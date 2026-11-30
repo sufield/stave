@@ -1,5 +1,7 @@
 # Stave the Hard Way
 
+PENDING : RECORD (replace old videos)
+
 Security is a set of verifiable configuration properties, not an empirical search for vulnerabilities. This tutorial teaches that idea by making you verify each property yourself, from raw observation to compound chain finding to remediation proof.
 
 ## What You Will Learn

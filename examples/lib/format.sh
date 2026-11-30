@@ -82,7 +82,7 @@ fmt_after() {
 # Reads multi-line prose from stdin, emits indented under an
 # "Interpretation" header. Use here-doc:
 #   fmt_interpretation <<'EOF'
-#   Plain-language explanation of what changed and why.
+#   Explanation of what changed and why.
 #   EOF
 fmt_interpretation() {
     fmt_block_header "Interpretation"

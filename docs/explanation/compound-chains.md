@@ -1,8 +1,8 @@
 # Compound Chains
 
-Why compound risk exists and why chains are separate from controls.
+Why compound risk exists and why they are separate from controls.
 
-## Single Misconfigurations Are Rarely Catastrophic
+## Single Misconfigurations are Rarely Catastrophic
 
 A public S3 bucket with no data is a policy violation, not a breach. An unencrypted RDS database behind a VPC with no internet route is a compliance gap, not a data exposure. Individual misconfigurations create *conditions* for compromise.
 
@@ -10,7 +10,7 @@ The catastrophic scenario is the combination: a public S3 bucket *containing PHI
 
 Chains capture this compound risk.
 
-## Why Chains Are Separate from Controls
+## Why Chains are Separate from Controls
 
 A control is a predicate about a single asset property. It answers: "is this one thing configured correctly?" A chain is a relationship between multiple controls. It answers: "do these failures *together* create a risk greater than the sum of the parts?"
 

@@ -229,6 +229,6 @@ scope is verified.
 
 ## Related
 
-- [Architecture Overview](overview.md) — the pipeline this document scopes
+- [Architecture Overview](overview.md) — the pipeline in this document
 - [Fact Export reference](https://www.systeminvariant.dev/docs/reference/fact-export)  The SIR's projected scope (separate boundary, separate doc)
 - [How to use a reasoning engine with Stave facts](https://www.systeminvariant.dev/docs/how-to/controls/reasoning-engines)  Composing UNSAT verdicts with the scope caveat

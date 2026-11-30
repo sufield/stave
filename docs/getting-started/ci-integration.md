@@ -1,7 +1,7 @@
 # CI Integration
 
 Gate merges on security findings. Stave outputs SARIF, JSON, and
-text — compatible with GitHub Code Scanning, GitLab SAST, and
+text which is compatible with GitHub Code Scanning, GitLab SAST, and
 any CI system.
 
 ## GitHub Actions with SARIF
