@@ -43,7 +43,7 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        last_audited: "2a91cacc49"
+        last_audited: "76873c358d"
     auto_regen: false
 
   - sources: ["internal/platform/providers/aws/organizations/scp.go",

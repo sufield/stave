@@ -38,7 +38,7 @@ The **MITRE** column appears only when at least one finding has a MITRE ATT&CK m
 
 After the findings table, the output shows:
 
-- **Indeterminate** findings (controls that could not be evaluated due to data missing from the observation snapshot) — text output caps display at 3 by default and prints `... and N more (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate findings. JSON and SARIF outputs always include all indeterminate findings.
+- **Indeterminate** findings (controls that could not be evaluated due to data missing from the observation snapshot) — text output lists each control **once**, with the assets it could not be evaluated on (`N assets: a, b, c`, truncated after 5 as `+N more`) and the missing fields merged across those assets. The heading counts unique controls and the assets they span, e.g. `Indeterminate (16 controls on 7 assets)`. Text output caps display at 3 controls by default and prints `... and N more controls (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate controls. JSON and SARIF outputs always include every indeterminate finding, one entry per control and asset.
 - **Compound Chains** and **Near-Miss Chains** (when present)
 
 Pass `--verbose` for the full view with evidence, reasoning, remediation actions, and exploitability tiers.
