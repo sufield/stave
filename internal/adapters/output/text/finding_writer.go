@@ -15,8 +15,11 @@ package text
 import (
 	"bytes"
 	"errors"
+	"fmt"
+	"slices"
 	"strings"
 
+	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
@@ -397,35 +400,106 @@ func joinControls(ids []kernel.ControlID) string {
 // shown in text output. Use --indeterminate-only to see all.
 const maxIndeterminateDisplay = 3
 
+// maxIndeterminateAssetsListed caps how many asset names one grouped
+// indeterminate row prints before summarising the rest as "+N more".
+const maxIndeterminateAssetsListed = 5
+
+// indeterminateGroup is one control that could not be evaluated, with
+// every asset it was indeterminate on and the union of missing fields.
+type indeterminateGroup struct {
+	controlID string
+	severity  string
+	assets    []string
+	missing   []string
+}
+
+// groupIndeterminate collapses (control, asset) indeterminate results into
+// one group per control, preserving the input order of first appearance
+// and de-duplicating assets and missing fields within each group.
+func groupIndeterminate(fs []appcontracts.EnrichedFinding) []indeterminateGroup {
+	var groups []indeterminateGroup
+	index := map[string]int{}
+	for i := range fs {
+		f := &fs[i]
+		id := string(f.ControlID)
+		gi, ok := index[id]
+		if !ok {
+			gi = len(groups)
+			index[id] = gi
+			groups = append(groups, indeterminateGroup{controlID: id, severity: f.ControlSeverity.String()})
+		}
+		g := &groups[gi]
+		if a := shortAssetID(string(f.AssetID)); !slices.Contains(g.assets, a) {
+			g.assets = append(g.assets, a)
+		}
+		for _, m := range f.MissingFields() {
+			if !slices.Contains(g.missing, m) {
+				g.missing = append(g.missing, m)
+			}
+		}
+	}
+	return groups
+}
+
+func countUniqueAssets(fs []appcontracts.EnrichedFinding) int {
+	seen := map[asset.ID]struct{}{}
+	for i := range fs {
+		seen[fs[i].AssetID] = struct{}{}
+	}
+	return len(seen)
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return fmt.Sprintf("%d %s", n, one)
+	}
+	return fmt.Sprintf("%d %s", n, many)
+}
+
 // writeIndeterminate renders the indeterminate section — controls that
 // could not be evaluated because required fields were absent from the
-// observation snapshot. Text output caps display at maxIndeterminateDisplay;
-// use --indeterminate-only to see the full list.
+// observation snapshot. Each control is listed once, with the assets it
+// could not be evaluated on. Text output caps display at
+// maxIndeterminateDisplay controls; use --indeterminate-only to see all.
+// (JSON output keeps one entry per control and asset.)
 func (w *FindingWriter) writeIndeterminate(d *drawer, enriched *appcontracts.EnrichedResult) {
 	if !enriched.HasIndeterminateFindings() {
 		return
 	}
-	total := len(enriched.IndeterminateFindings)
-	d.f("\nIndeterminate (%d) — cannot evaluate, data missing\n", total)
+	groups := groupIndeterminate(enriched.IndeterminateFindings)
+	total := len(groups)
+	d.f("\nIndeterminate (%s on %s) — cannot evaluate, data missing\n",
+		plural(total, "control", "controls"),
+		plural(countUniqueAssets(enriched.IndeterminateFindings), "asset", "assets"))
 	d.ln(strings.Repeat("-", 50))
 	limit := total
 	if !w.ShowAllIndeterminate && limit > maxIndeterminateDisplay {
 		limit = maxIndeterminateDisplay
 	}
-	for i := 0; i < limit; i++ {
-		f := &enriched.IndeterminateFindings[i]
-		missing := f.MissingFields()
-		d.f("  %-10s %-40s %s\n",
-			f.ControlSeverity,
-			shortControlID(string(f.ControlID)),
-			shortAssetID(string(f.AssetID)),
-		)
-		if len(missing) > 0 {
-			d.f("             Missing: %s\n", strings.Join(missing, ", "))
+	for _, g := range groups[:limit] {
+		d.f("  %-10s %-40s %s\n", g.severity, shortControlID(g.controlID), assetSummary(g.assets))
+		if len(g.missing) > 0 {
+			d.f("             Missing: %s\n", strings.Join(g.missing, ", "))
 		}
 	}
 	if limit < total {
-		d.f("  ... and %d more (use --indeterminate-only to see all)\n", total-limit)
+		d.f("  ... and %s (use --indeterminate-only to see all)\n",
+			plural(total-limit, "more control", "more controls"))
 	}
 	d.f("\n  Collect the missing fields to convert these to confirmed findings or passes.\n")
+}
+
+// assetSummary renders a group's assets: the name alone for one asset,
+// otherwise "N assets: a, b, c" truncated after maxIndeterminateAssetsListed.
+func assetSummary(assets []string) string {
+	if len(assets) == 1 {
+		return assets[0]
+	}
+	shown := assets
+	extra := ""
+	if len(shown) > maxIndeterminateAssetsListed {
+		extra = fmt.Sprintf(", +%d more", len(shown)-maxIndeterminateAssetsListed)
+		shown = shown[:maxIndeterminateAssetsListed]
+	}
+	return fmt.Sprintf("%d assets: %s%s", len(assets), strings.Join(shown, ", "), extra)
 }
