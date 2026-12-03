@@ -139,9 +139,9 @@ func (w *FindingWriter) writeConciseTable(d *drawer, enriched *appcontracts.Enri
 	d.ln("Findings")
 	d.ln("--------")
 	if hasMITRE {
-		d.f("  %-4s %-10s %-12s %-40s %s\n", "#", "Severity", "MITRE", "Control", "Asset")
+		d.f("  %-4s %-10s %-12s %-44s %s\n", "#", "Severity", "MITRE", "Control", "Asset")
 	} else {
-		d.f("  %-4s %-10s %-40s %s\n", "#", "Severity", "Control", "Asset")
+		d.f("  %-4s %-10s %-44s %s\n", "#", "Severity", "Control", "Asset")
 	}
 	for i := range enriched.Findings {
 		writeConciseRow(d, i+1, &enriched.Findings[i], hasMITRE)
@@ -150,13 +150,13 @@ func (w *FindingWriter) writeConciseTable(d *drawer, enriched *appcontracts.Enri
 
 func writeConciseRow(d *drawer, num int, f *appcontracts.EnrichedFinding, hasMITRE bool) {
 	mitre := extractMITRE(f.CorpusReference)
-	control := shortControlID(string(f.ControlID))
+	control := string(f.ControlID)
 	assetName := shortAssetID(string(f.AssetID))
 	if hasMITRE {
-		d.f("  %-4d %-10s %-12s %-40s %s\n",
+		d.f("  %-4d %-10s %-12s %-44s %s\n",
 			num, f.ControlSeverity, mitre, control, assetName)
 	} else {
-		d.f("  %-4d %-10s %-40s %s\n",
+		d.f("  %-4d %-10s %-44s %s\n",
 			num, f.ControlSeverity, control, assetName)
 	}
 	if f.ControlName != "" {
@@ -172,21 +172,6 @@ func extractMITRE(ref string) string {
 		return ref[len("MITRE:"):]
 	}
 	return ""
-}
-
-func shortControlID(id string) string {
-	// Strip the CTL.<domain>. prefix if present, keep the rest.
-	// CTL.IAM.ESCALATE.CREATEACCESSKEY.001 → ESCALATE.CREATEACCESSKEY.001
-	// CTL.IAM.POLICY.ADMIN.001 → POLICY.ADMIN.001
-	// CTL.S3.PUBLIC.READ.001 → PUBLIC.READ.001
-	if strings.HasPrefix(id, "CTL.") {
-		if idx := strings.IndexByte(id[4:], '.'); idx >= 0 {
-			if strings.IndexByte(id[4+idx+1:], '.') >= 0 {
-				return id[4+idx+1:]
-			}
-		}
-	}
-	return id
 }
 
 func shortAssetID(id string) string {
@@ -477,7 +462,7 @@ func (w *FindingWriter) writeIndeterminate(d *drawer, enriched *appcontracts.Enr
 		limit = maxIndeterminateDisplay
 	}
 	for _, g := range groups[:limit] {
-		d.f("  %-10s %-40s %s\n", g.severity, shortControlID(g.controlID), assetSummary(g.assets))
+		d.f("  %-10s %-44s %s\n", g.severity, g.controlID, assetSummary(g.assets))
 		if len(g.missing) > 0 {
 			d.f("             Missing: %s\n", strings.Join(g.missing, ", "))
 		}
