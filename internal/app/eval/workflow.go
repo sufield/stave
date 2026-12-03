@@ -179,6 +179,10 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 			cfg.PolicySource,
 			cfg.ObservationSource,
 		),
+		// Durations and --max-unsafe verdicts are measured against
+		// the evaluation clock, so a different clock must not hit
+		// another run's report.
+		EvalTime: cfg.Clock.Now().UTC().Format(time.RFC3339Nano),
 	}
 	cacheDir, _ := cache.DefaultCacheDir()
 	cache := cache.New(cacheDir)

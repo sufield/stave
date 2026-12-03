@@ -81,10 +81,12 @@ func DefaultCacheDir() (string, error) {
 // (SLA rules, exemptions, exceptions, acknowledgments — all of
 // which mutate findings in-place during the engine pass).
 //
-// Excluded from the key:
-//   - Clock now-value: cached reports may have stale SLA deadlines
-//     when replayed later; the caller should re-run SLA annotation
-//     after a cache hit if it wants fresh deadlines.
+// EvalTime (the evaluation clock, --eval-time or the wall clock) is
+// part of the key: the report's unsafe durations, and every
+// verdict that compares a duration with --max-unsafe, are measured
+// against it. Without it, a second run over the same observations
+// at a different --eval-time was served the first run's durations
+// and verdicts.
 //
 // SourcePaths is foundational for correctness: the report embeds
 // the controls / observations directory paths in Run.ResolvedPaths.
@@ -102,6 +104,7 @@ type Key struct {
 	ChainsDigest    string
 	ConfigDigest    string
 	SourcePaths     string // SHA-256 of controls-dir|observations-dir
+	EvalTime        string // evaluation clock, RFC 3339 with nanoseconds, UTC
 }
 
 // Hex returns the hex-encoded composite key. Used as the cache
@@ -116,6 +119,7 @@ func (k Key) Hex() string {
 		k.ChainsDigest,
 		k.ConfigDigest,
 		k.SourcePaths,
+		k.EvalTime,
 	} {
 		h.Write([]byte(field))
 		h.Write([]byte{0})
@@ -199,9 +203,8 @@ func ComputeChainsDigest(chains []policy.ChainDefinition) string {
 // empty struct.
 //
 // Inputs intentionally NOT in this digest:
-//   - Clock: cached reports tolerate stale "now" values; callers
-//     should re-run any clock-dependent annotation after a cache
-//     hit (e.g. SLA deadline computation).
+//   - Clock: not part of this digest because Key.EvalTime carries
+//     it; durations and --max-unsafe verdicts depend on it.
 //   - Output writer, Hasher, Tracer: pure side-effect channels,
 //     they don't shape the report.
 //   - PredicateParser, PredicateEval: their behaviour is
