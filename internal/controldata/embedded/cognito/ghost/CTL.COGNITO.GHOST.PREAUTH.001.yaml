@@ -57,7 +57,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "user_pool_id": "us-east-1_abcdefg",
           "trigger_type": "pre_authentication",
@@ -71,7 +71,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.trigger_type
       op: eq
       value: pre_authentication
@@ -112,7 +112,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             user_pool_id: "us-east-1_abcdefg"
             trigger_type: "pre_authentication"
@@ -127,7 +127,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             user_pool_id: "us-east-1_abcdefg"
             trigger_type: "pre_authentication"

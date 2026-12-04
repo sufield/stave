@@ -59,7 +59,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "social_provider": "Google",
           "social_allowed_domains": ["company.com"],
@@ -71,7 +71,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - any:
         - field: properties.identity.cognito.social_allows_any_domain
           op: eq
@@ -114,7 +114,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_provider: "Google"
             social_allowed_domains: []
@@ -127,7 +127,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_provider: "Google"
             social_allowed_domains: ["company.com"]
@@ -141,7 +141,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_allows_any_domain: false
             idp_identifier_public_domain: true
@@ -153,7 +153,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_allows_any_domain: false
             idp_identifier_public_domain: false

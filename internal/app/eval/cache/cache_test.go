@@ -275,3 +275,15 @@ func TestKey_HexRotatesOnSourcePathsChange(t *testing.T) {
 		t.Fatal("composite key must rotate when source paths differ")
 	}
 }
+
+// A report's unsafe durations and --max-unsafe verdicts are measured
+// against the evaluation clock, so two runs over the same inputs at
+// different --eval-time values must not share a cache entry.
+func TestKey_EvalTimeRotatesKey(t *testing.T) {
+	a := Key{StaveVersion: "v", ControlsDigest: "c", InputHashesHash: "i", EvalTime: "2026-01-12T00:00:00Z"}
+	b := a
+	b.EvalTime = "2026-01-18T00:00:00Z"
+	if a.Hex() == b.Hex() {
+		t.Fatal("keys with different EvalTime share a hex; a cached report would be served for the wrong eval time")
+	}
+}

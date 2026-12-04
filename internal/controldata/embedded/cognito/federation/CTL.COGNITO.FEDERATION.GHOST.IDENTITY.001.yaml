@@ -58,7 +58,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "ghost_identity_chain_present": false
         }
@@ -68,7 +68,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.ghost_identity_chain_present
       op: present
     - field: properties.identity.cognito.ghost_identity_chain_present
@@ -83,7 +83,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             ghost_identity_chain_present: true
             ghost_identity_idp: "PartnerIdP"
@@ -96,7 +96,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             ghost_identity_chain_present: false
   - name: only one of two IdPs has the sensitive mapping fires for that IdP (false-negative trap — names the risky IdP)
@@ -107,7 +107,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             ghost_identity_chain_present: true
             ghost_identity_idp: "PartnerIdP"

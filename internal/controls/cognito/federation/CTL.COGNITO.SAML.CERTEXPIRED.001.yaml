@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "saml_signing_cert_expires_days": 60,
           "saml_signing_cert_expired": false
@@ -65,7 +65,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.saml_signing_cert_expired
       op: present
     - field: properties.identity.cognito.saml_signing_cert_expired
@@ -104,7 +104,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_signing_cert_expires_days: -10
             saml_signing_cert_expired: true
@@ -116,7 +116,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_signing_cert_expires_days: 60
             saml_signing_cert_expired: false

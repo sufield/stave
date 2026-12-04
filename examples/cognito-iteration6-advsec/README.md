@@ -50,33 +50,15 @@ writeup     → 6 ctls, 0 chains
 remediated  → 0, 0
 ```
 
-## Catalog observation: `kind` discriminator inconsistency
+## Catalog note: one `kind` for user pools
 
-The fixture splits its observation across **two user-pool
-asset entries** because the catalog uses two different `kind`
-discriminators on `aws_cognito_user_pool` properties:
-
-- `kind: user_pool` — used by ADVANCED.SECURITY, DEVICETRACK,
-  VERIFY.EMAIL, VERIFY.PHONE, MFA.001 (Iteration 3),
-  PASSWORD.001 (Iteration 3), LOCKOUT.NONE.001, SELFREG.001.
-- `kind: cognito_user_pool` — used by DOMAIN.HTTPS,
-  DOMAIN.CERTEXPIRY, the Iteration 1 ghost-trigger family
-  (PRESIGNUP, PREAUTH, …), SAMLMETA, DOMAINCERT, DOMAINDNS.
-
-A single user-pool asset can only declare one `kind` value, so
-fixtures that need to fire controls from both groups need
-two asset entries. In production this means the collector
-emits two observation entries per user pool — one with each
-`kind` value — which is wasteful but works.
-
-This is the same kind of catalog-content gap that was closed
-in the Iteration 3 dedup pass (`PASSWORD.001` ↔
-`PASSWORD.POLICY.001` and `MFA.001` ↔ `MFA.ENFORCE.001` —
-each pair retired the duplicate, kept the canonical path).
-The `kind` split here would be fixed the same way: pick ONE
-canonical value and migrate the predicates. Out of scope for
-the Iteration 6 fixture build; flagged for the broader
-auth-baseline / catalog-content review.
+The fixture carries two user-pool asset entries. They were split
+because the catalog once used two `kind` discriminators on
+`aws_cognito_user_pool` (`user_pool` and `cognito_user_pool`), and an
+asset can declare only one. The catalog now uses `user_pool` for every
+user-pool control, the value Stave's Steampipe contract
+(`internal/contracts/steampipe/aws_cognito_user_pool.yaml`) emits, so
+both entries carry `kind: user_pool` and a collector needs only one.
 
 ## Catalog observation: ADVSEC subdivisions
 

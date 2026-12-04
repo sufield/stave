@@ -52,7 +52,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "trigger_type": "user_migration",
           "trigger_lambda_arn": "arn:aws:lambda:us-east-1:111122223333:function:cog-migrate",
@@ -65,7 +65,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.trigger_type
       op: eq
       value: user_migration
@@ -105,7 +105,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             trigger_type: "user_migration"
             trigger_lambda_arn: "arn:aws:lambda:us-east-1:111122223333:function:deleted-fn"
@@ -119,7 +119,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             trigger_type: "user_migration"
             trigger_lambda_arn: "arn:aws:lambda:us-east-1:111122223333:function:cog-migrate"

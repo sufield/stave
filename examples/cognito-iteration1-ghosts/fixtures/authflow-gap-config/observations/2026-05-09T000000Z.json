@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "authflow-pool",
             "trigger_type": "pre_authentication",
@@ -25,7 +25,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "authflow-pool",
             "trigger_type": "define_auth_challenge",
@@ -41,7 +41,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "authflow-pool",
             "trigger_type": "create_auth_challenge",
@@ -57,7 +57,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "authflow-pool",
             "trigger_type": "verify_auth_challenge_response",

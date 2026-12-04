@@ -55,7 +55,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "saml_metadata_valid_until_days": 90,
           "saml_metadata_expired": false
@@ -66,7 +66,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.saml_metadata_expired
       op: present
     - field: properties.identity.cognito.saml_metadata_expired
@@ -102,7 +102,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_metadata_valid_until_days: -3
             saml_metadata_expired: true
@@ -114,7 +114,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_metadata_valid_until_days: 90
             saml_metadata_expired: false

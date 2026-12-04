@@ -57,7 +57,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "custom_domain": "auth.example.com",
           "domain_enforces_https": true
@@ -68,7 +68,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.domain_enforces_https
       op: ne
       value: true
@@ -104,7 +104,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             custom_domain: "auth.example.com"
             domain_enforces_https: false
@@ -116,7 +116,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             custom_domain: "auth.example.com"
             domain_enforces_https: true

@@ -55,7 +55,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "saml_provider_name": "Okta",
           "saml_metadata_url": "https://example.okta.com/metadata",
@@ -68,7 +68,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.has_ghost_saml_metadata
       op: present
     - field: properties.identity.cognito.has_ghost_saml_metadata
@@ -107,7 +107,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_provider_name: "Okta"
             saml_metadata_url: "https://expired.example/metadata"
@@ -121,7 +121,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_provider_name: "Okta"
             saml_metadata_url: "https://example.okta.com/metadata"

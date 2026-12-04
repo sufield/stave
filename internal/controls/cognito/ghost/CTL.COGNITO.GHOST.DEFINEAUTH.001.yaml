@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "trigger_type": "define_auth_challenge",
           "trigger_lambda_arn": "arn:aws:lambda:us-east-1:111122223333:function:cog-defineauth",
@@ -67,7 +67,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.trigger_type
       op: eq
       value: define_auth_challenge
@@ -106,7 +106,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             trigger_type: "define_auth_challenge"
             trigger_lambda_arn: "arn:aws:lambda:us-east-1:111122223333:function:deleted-fn"
@@ -120,7 +120,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             trigger_type: "define_auth_challenge"
             trigger_lambda_arn: "arn:aws:lambda:us-east-1:111122223333:function:cog-defineauth"

@@ -60,7 +60,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "external_idp_count": 2,
           "has_presignup_trigger": true
@@ -71,7 +71,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.external_idp_count
       op: gt
       value: 0
@@ -87,7 +87,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             external_idp_count: 2
             has_presignup_trigger: false
@@ -99,7 +99,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             external_idp_count: 1
             has_presignup_trigger: true
@@ -111,7 +111,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             external_idp_count: 1
             has_presignup_trigger: false
@@ -123,7 +123,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             external_idp_count: 0
             has_presignup_trigger: false

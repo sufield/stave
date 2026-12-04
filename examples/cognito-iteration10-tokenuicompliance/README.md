@@ -62,20 +62,18 @@ remediated  → 0, 0
 
 ## Architecture observation: 4 asset types per fixture
 
-The writeup fixture carries 4 asset entries because the 13
-controls split across 4 `kind` discriminators:
+The writeup fixture carries 4 asset entries, one per `kind`
+discriminator the 13 controls use, with the user pool split in two:
 
-- `kind: user_pool` (10 controls) — most common
-- `kind: cognito_user_pool` (1 control: `HOSTEDUI.CORS.001`)
+- `kind: user_pool` (11 controls), in two entries: the main pool and
+  a `#cors` entry for `HOSTEDUI.CORS.001`
 - `kind: cognito_app_client` (1 control: `TOKEN.REFRESHNOROT.001`)
 - `kind: cognito_resource_server` (1 control: `RESOURCESRV.BROADSCOPE.001`)
 
-The `user_pool` vs `cognito_user_pool` discriminator
-inconsistency is the same gap Iteration 6's README flagged —
-two different `kind` values for the same logical asset type.
-The fixture fires the CORS check by emitting a separate
-`#cors` asset entry with `kind: cognito_user_pool`, the same
-workaround Iteration 6 used.
+The `#cors` entry dates from when `HOSTEDUI.CORS.001` matched
+`kind: cognito_user_pool` while the other user-pool controls matched
+`user_pool` (the split Iteration 6's README describes). The catalog now
+uses `user_pool` throughout, so the two entries could be merged.
 
 The cross-account family relies on collector-side join logic:
 

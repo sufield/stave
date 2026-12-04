@@ -56,7 +56,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "custom_domain": "auth.example.com",
           "custom_domain_target": "d1234.cloudfront.net",
@@ -69,7 +69,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.has_ghost_domain_dns
       op: present
     - field: properties.identity.cognito.has_ghost_domain_dns
@@ -107,7 +107,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             custom_domain: "auth.example.com"
             custom_domain_target: "d1234.cloudfront.net"
@@ -121,7 +121,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             custom_domain: "auth.example.com"
             custom_domain_target: "d1234.cloudfront.net"

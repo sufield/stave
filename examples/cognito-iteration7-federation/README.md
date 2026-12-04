@@ -11,7 +11,7 @@ in the catalog or the plan.
 
 ## Controls covered
 
-All 12 evaluate on a single `cognito_user_pool` asset. Each
+All 12 evaluate on a single user-pool asset (`kind: user_pool`). Each
 predicate reduces to a pre-computed boolean — same
 denormalisation pattern as previous iterations.
 
@@ -97,7 +97,7 @@ individual controls and stops.
 
 - **12 individual controls** for SAML / OIDC / social
   federation hygiene fire end-to-end on a single
-  `cognito_user_pool` asset.
+  user-pool asset (`kind: user_pool`).
 - **No compound chain** — by design.
 
 No Stave engine changes required. Same trajectory as

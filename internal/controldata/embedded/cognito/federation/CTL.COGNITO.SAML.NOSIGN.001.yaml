@@ -55,7 +55,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "saml_assertion_signed": true
         }
@@ -65,7 +65,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.saml_assertion_signed
       op: ne
       value: true
@@ -102,7 +102,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_assertion_signed: false
   - name: signed assertions pass
@@ -113,6 +113,6 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             saml_assertion_signed: true

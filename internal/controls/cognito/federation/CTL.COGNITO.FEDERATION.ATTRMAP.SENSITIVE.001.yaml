@@ -61,7 +61,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "sensitive_attribute_mapped": false
         }
@@ -71,7 +71,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.sensitive_attribute_mapped
       op: present
     - field: properties.identity.cognito.sensitive_attribute_mapped
@@ -86,7 +86,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             sensitive_attribute_mapped: true
             sensitive_attribute_idp: "CorpIdP"
@@ -100,7 +100,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             sensitive_attribute_mapped: false
   - name: custom:accessLevel mapped fires (false-negative trap — case-insensitive pattern, not exact list)
@@ -111,7 +111,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             sensitive_attribute_mapped: true
             sensitive_attribute_idp: "PartnerIdP"

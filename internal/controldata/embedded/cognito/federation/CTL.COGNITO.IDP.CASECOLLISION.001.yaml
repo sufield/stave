@@ -44,7 +44,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "case_only_collision": false
         }
@@ -54,7 +54,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.case_only_collision
       op: present
     - field: properties.identity.cognito.case_only_collision
@@ -69,7 +69,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             case_only_collision: true
   - name: distinct provider names pass (false-positive trap)
@@ -80,6 +80,6 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             case_only_collision: false

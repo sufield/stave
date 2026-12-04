@@ -58,7 +58,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "social_provider": "Google",
           "social_email_marked_verified": true
@@ -69,7 +69,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.social_email_marked_verified
       op: ne
       value: true
@@ -112,7 +112,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_provider: "Google"
             social_email_marked_verified: false
@@ -124,7 +124,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             social_provider: "Google"
             social_email_marked_verified: true

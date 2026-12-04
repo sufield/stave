@@ -14,7 +14,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "auth": {
             "mfa_enforced": false,
             "mfa_configuration": "OFF",

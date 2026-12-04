@@ -28,13 +28,10 @@ individual findings.
 
 After — remediated-config: every flag safe. 0 findings.
 
-Notable catalog observation: the fixture splits its
-observation across two user-pool entries because the catalog
-uses two different `kind` discriminators (user_pool vs
-cognito_user_pool) across its cognito control families. A
-single asset can only declare one kind, so fixtures targeting
-both groups need two entries. Same content-review issue
-flagged in iteration 3.
+Catalog note: the fixture keeps two user-pool entries from
+when the catalog used two `kind` discriminators (user_pool vs
+cognito_user_pool). Every user-pool control now uses
+user_pool, so one entry per pool is enough.
 
 In an AWS workflow: advanced security is the Cognito feature
 that detects credential-stuffing and auto-blocks risky

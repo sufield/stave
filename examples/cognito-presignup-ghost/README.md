@@ -21,7 +21,7 @@ the following derived booleans on each user pool asset:
 
 | Property path | Type | Meaning |
 |---|---|---|
-| `properties.identity.kind` | `"cognito_user_pool"` | Asset shape discriminator |
+| `properties.identity.kind` | `"user_pool"` | Asset shape discriminator |
 | `properties.identity.cognito.trigger_type` | string | `pre_sign_up`, `pre_authentication`, ... — one of the 10 trigger names |
 | `properties.identity.cognito.trigger_lambda_arn` | string | The ARN configured in `lambda_config.<trigger_type>` |
 | `properties.identity.cognito.trigger_lambda_exists` | bool | Whether the Lambda asset exists in the same observation |

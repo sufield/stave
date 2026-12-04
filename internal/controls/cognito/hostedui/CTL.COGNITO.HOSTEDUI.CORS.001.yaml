@@ -55,7 +55,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "oauth_cors_allowed_origins": ["https://app.example.com"],
           "oauth_cors_wildcard": false
@@ -66,7 +66,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.oauth_cors_wildcard
       op: present
     - field: properties.identity.cognito.oauth_cors_wildcard
@@ -105,7 +105,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oauth_cors_allowed_origins: ["*"]
             oauth_cors_wildcard: true
@@ -117,7 +117,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oauth_cors_allowed_origins: ["https://app.example.com"]
             oauth_cors_wildcard: false

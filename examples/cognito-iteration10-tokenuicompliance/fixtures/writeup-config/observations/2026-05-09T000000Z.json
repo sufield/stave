@@ -37,7 +37,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "us-east-1_iter10Pool",
             "oauth_cors_wildcard": true

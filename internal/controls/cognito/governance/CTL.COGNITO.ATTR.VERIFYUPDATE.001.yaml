@@ -51,7 +51,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "attr_verification_before_update": true
         }
@@ -61,7 +61,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.attr_verification_before_update
       op: ne
       value: true
@@ -74,7 +74,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             attr_verification_before_update: false
             attr_verification_missing: "email"
@@ -86,6 +86,6 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             attr_verification_before_update: true

@@ -32,7 +32,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "us-east-1_domainBad",
             "custom_domain": "auth.acme.example",

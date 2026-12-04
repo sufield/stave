@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool",
+          "kind": "user_pool",
           "cognito": {
             "user_pool_id": "us-east-1_fedGoodPool",
             "saml_metadata_url": "https://idp.acme.example/metadata.xml",

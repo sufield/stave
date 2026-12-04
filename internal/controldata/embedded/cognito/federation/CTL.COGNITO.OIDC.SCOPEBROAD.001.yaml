@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "oidc_authorize_scopes": ["openid", "email", "profile"],
           "oidc_scopes_broad": false
@@ -64,7 +64,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.oidc_scopes_broad
       op: present
     - field: properties.identity.cognito.oidc_scopes_broad
@@ -106,7 +106,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oidc_authorize_scopes:
               - "openid"
@@ -124,7 +124,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oidc_authorize_scopes: ["openid", "email", "profile"]
             oidc_scopes_broad: false

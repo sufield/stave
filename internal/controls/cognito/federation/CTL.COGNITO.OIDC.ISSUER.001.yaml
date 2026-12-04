@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool",
+        "kind": "user_pool",
         "cognito": {
           "oidc_issuer_url": "https://idp.example.com",
           "oidc_issuer_reachable": true
@@ -64,7 +64,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool
+      value: user_pool
     - field: properties.identity.cognito.oidc_issuer_reachable
       op: ne
       value: true
@@ -96,7 +96,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oidc_issuer_url: "https://expired.example/"
             oidc_issuer_reachable: false
@@ -108,7 +108,7 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool
+          kind: user_pool
           cognito:
             oidc_issuer_url: "https://idp.example.com"
             oidc_issuer_reachable: true
