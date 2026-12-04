@@ -1,6 +1,6 @@
 # Well-Architected Lens Coverage Scorecard
 
-**Date:** 2026-12-03
+**Date:** 2026-12-04
 **Method:** Automated monthly check — parse WA custom lens JSONs,
 run Stave against committed inverted fixtures, compare violation
 counts against baseline.
@@ -10,13 +10,13 @@ counts against baseline.
 **Invertible (CONFIG + ARCHITECTURAL):** 324
 **Procedural (skipped):** 36
 
-**Stave eval results:** 88 risk signals from 121 unique controls
+**Stave eval results:** 90 risk signals from 121 unique controls
 
 ## Violations by Fixture
 
 | Fixture | Violations | Unique Controls |
 |---|---|---|
-| cognito | 4 | 28 |
+| cognito | 6 | 28 |
 | documentdb | 7 | 9 |
 | dynamodb | 5 | 6 |
 | ecs | 9 | 10 |
@@ -58,7 +58,7 @@ counts against baseline.
 - **Athena-SQL-Lens** (6 invertible practices) — needs fixture generation
 
 <!-- BASELINE (machine-readable — do not edit manually)
-cognito: 4
+cognito: 6
 documentdb: 7
 dynamodb: 5
 ecs: 9
