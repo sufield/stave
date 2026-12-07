@@ -36,7 +36,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "auto_minor_version_upgrade": true
       }
     }
@@ -44,7 +44,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.auto_minor_version_upgrade
       op: eq
       value: false

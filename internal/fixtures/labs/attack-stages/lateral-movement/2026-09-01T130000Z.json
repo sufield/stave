@@ -72,7 +72,7 @@
       "vendor": "aws",
       "properties": {
         "database": {
-          "kind": "instance",
+          "kind": "rds_instance",
           "access": {
             "publicly_accessible": true
           }

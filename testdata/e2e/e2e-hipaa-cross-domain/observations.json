@@ -30,7 +30,7 @@
           "vendor": "aws",
           "properties": {
             "database": {
-              "kind": "instance",
+              "kind": "rds_instance",
               "encryption": {
                 "storage_encrypted": false
               },
@@ -348,7 +348,7 @@
           "vendor": "aws",
           "properties": {
             "database": {
-              "kind": "instance",
+              "kind": "rds_instance",
               "encryption": {
                 "storage_encrypted": false
               },

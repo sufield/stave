@@ -35,7 +35,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "access": {
           "multi_az": true
         }
@@ -45,7 +45,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.access.multi_az
       op: eq
       value: false

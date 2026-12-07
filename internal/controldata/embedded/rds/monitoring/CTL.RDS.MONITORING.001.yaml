@@ -45,7 +45,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "enhanced_monitoring_enabled": true
       }
     }
@@ -53,7 +53,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.enhanced_monitoring_enabled
       op: eq
       value: false

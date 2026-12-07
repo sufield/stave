@@ -22,7 +22,7 @@
       "vendor": "aws",
       "properties": {
         "database": {
-          "kind": "instance",
+          "kind": "rds_instance",
           "governance": {
             "region_authorized": false
           }

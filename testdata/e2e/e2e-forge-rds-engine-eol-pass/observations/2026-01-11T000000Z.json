@@ -7,7 +7,7 @@
           "engine_version": {
             "is_eol": false
           },
-          "kind": "instance"
+          "kind": "rds_instance"
         }
       },
       "type": "aws_rds_instance",

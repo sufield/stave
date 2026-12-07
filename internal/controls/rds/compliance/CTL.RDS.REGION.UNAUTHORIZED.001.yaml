@@ -37,7 +37,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "governance": {
           "region_authorized": true
         }
@@ -47,7 +47,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.governance.region_authorized
       op: eq
       value: false
@@ -60,7 +60,7 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           governance:
             region_authorized: false
   - name: instance in authorized region passes
@@ -71,6 +71,6 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           governance:
             region_authorized: true

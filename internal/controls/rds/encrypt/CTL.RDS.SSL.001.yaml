@@ -42,7 +42,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "encryption": {
           "require_ssl": true
         }
@@ -52,7 +52,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.encryption.require_ssl
       op: eq
       value: false

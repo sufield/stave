@@ -51,7 +51,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "encryption": {
           "kms_key_policy_broad": false
         }
@@ -61,7 +61,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.encryption.kms_key_policy_broad
       op: eq
       value: true
@@ -74,7 +74,7 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           encryption:
             kms_key_policy_broad: true
   - name: "RDS with scoped KMS key policy — passes"
@@ -85,6 +85,6 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           encryption:
             kms_key_policy_broad: false

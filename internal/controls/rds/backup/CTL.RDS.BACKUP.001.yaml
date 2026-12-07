@@ -34,7 +34,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "backup": {
           "enabled": true,
           "retention_days": 7
@@ -45,7 +45,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.backup.enabled
       op: eq
       value: false

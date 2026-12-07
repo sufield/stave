@@ -8,7 +8,7 @@
       "vendor": "aws",
       "properties": {
         "database": {
-          "kind": "instance",
+          "kind": "rds_instance",
           "encryption": {
             "storage_encrypted": true,
             "require_ssl": false

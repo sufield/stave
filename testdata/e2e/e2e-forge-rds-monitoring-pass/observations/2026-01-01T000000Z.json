@@ -4,7 +4,7 @@
       "id": "test-rds-instance",
       "properties": {
         "database": {
-          "kind": "instance",
+          "kind": "rds_instance",
           "enhanced_monitoring_enabled": true
         }
       },

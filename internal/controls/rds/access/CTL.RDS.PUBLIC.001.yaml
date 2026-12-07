@@ -48,7 +48,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "access": {
           "publicly_accessible": false
         }
@@ -58,7 +58,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.access.publicly_accessible
       op: eq
       value: true

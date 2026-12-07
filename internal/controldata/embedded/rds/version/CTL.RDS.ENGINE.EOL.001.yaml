@@ -60,7 +60,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "engine_version": {
           "is_eol": false
         }
@@ -72,7 +72,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.engine_version.is_eol
       op: eq
       value: true

@@ -35,7 +35,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "logging": {
           "audit_log_enabled": true
         }
@@ -45,7 +45,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.logging.audit_log_enabled
       op: eq
       value: false

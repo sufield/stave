@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "database": {
-        "kind": "instance",
+        "kind": "rds_instance",
         "deletion_protection": true,
         "backup": {
           "enabled": true,
@@ -66,7 +66,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.deletion_protection
       op: eq
       value: true
@@ -93,7 +93,7 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           deletion_protection: true
           backup:
             enabled: false
@@ -105,7 +105,7 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           deletion_protection: true
           backup:
             enabled: true
@@ -118,7 +118,7 @@ tests:
       vendor: aws
       properties:
         database:
-          kind: instance
+          kind: rds_instance
           deletion_protection: false
           backup:
             enabled: false
