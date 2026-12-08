@@ -109,13 +109,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 			d.f("  [%s] %s\n", result.ChainFindings[i].Severity, result.ChainFindings[i].ChainID)
 		}
 	}
-	if result.HasNearMissChains() {
-		d.f("\nNear-Miss Chains: %d\n", len(result.NearMissChains))
-		for i := range result.NearMissChains {
-			nm := &result.NearMissChains[i]
-			d.f("  [%s] %s — missing: %s\n", nm.Severity, nm.ChainID, nm.MissingControl)
-		}
-	}
+	writeConciseNearMiss(d, &result)
 
 	if !env.Demo.IsTrue() {
 		d.f("\nRun with --verbose for full evidence, reasoning, and remediation.\n")
@@ -125,6 +119,22 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 		return nil, d.err
 	}
 	return buf.Bytes(), nil
+}
+
+// writeConciseNearMiss shows only the highest-severity near-miss chain
+// in concise output, plus a pointer to the full list in JSON output.
+func writeConciseNearMiss(d *drawer, result *evaluation.ComplianceReport) {
+	nm := result.TopNearMissChain()
+	if nm == nil {
+		return
+	}
+	total := len(result.NearMissChains)
+	d.f("\nNear-Miss Chains: %d\n", total)
+	d.f("  [%s] %s — missing: %s\n", nm.Severity, nm.ChainID, nm.MissingControl)
+	if total > 1 {
+		d.f("  ... and %d more. To list all near-miss chains, re-run with:\n", total-1)
+		d.f("    stave apply <same flags> --format json | jq '.near_miss_chains'\n")
+	}
 }
 
 func (w *FindingWriter) writeConciseTable(d *drawer, enriched *appcontracts.EnrichedResult) {

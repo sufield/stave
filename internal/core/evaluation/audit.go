@@ -448,6 +448,22 @@ func (r *ComplianceReport) HasNearMissChains() bool {
 	return r != nil && len(r.NearMissChains) > 0
 }
 
+// TopNearMissChain returns the highest-severity near-miss chain, or nil
+// when there are none. Ties keep the first entry in report order, so
+// the choice is deterministic given the engine's sorted output.
+func (r *ComplianceReport) TopNearMissChain() *findings.NearMissChain {
+	if !r.HasNearMissChains() {
+		return nil
+	}
+	top := &r.NearMissChains[0]
+	for i := 1; i < len(r.NearMissChains); i++ {
+		if r.NearMissChains[i].Severity.Compare(top.Severity) > 0 {
+			top = &r.NearMissChains[i]
+		}
+	}
+	return top
+}
+
 // HasIssues reports whether the report records any non-finding issues or errors.
 func (r *ComplianceReport) HasIssues() bool {
 	return r != nil && len(r.Issues) > 0
