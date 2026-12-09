@@ -12,12 +12,14 @@
 # Environment (from Packer's `environment_vars`):
 #   STAVE_REF    git ref to build — branch, tag, or commit. Empty = main.
 #                For a marketplace submission, pin to a release tag.
-#   GO_VERSION   Go toolchain to install. Must match go.mod.
+#
+# The Go toolchain is read from the checked-out ref's go.mod (the
+# `toolchain` directive if present, else `go`, as the Makefile does),
+# so it always matches the code being built.
 
 set -euo pipefail
 
 STAVE_REF="${STAVE_REF:-main}"
-GO_VERSION="${GO_VERSION:-1.27.3}"
 STEAMPIPE_VERSION="1.0.0"
 
 echo "── System packages ─────────────────────────────────────────"
@@ -25,6 +27,15 @@ apt-get update
 apt-get install -y --no-install-recommends \
     ca-certificates curl wget git jq unzip bash-completion sudo less
 rm -rf /var/lib/apt/lists/*
+
+echo "── Stave source (ref: ${STAVE_REF}) ────────────────────────"
+git clone https://github.com/sufield/stave.git /opt/stave
+cd /opt/stave
+git checkout "${STAVE_REF}"
+
+GO_VERSION="$(sed -n 's/^toolchain go//p' go.mod)"
+[ -n "${GO_VERSION}" ] || GO_VERSION="$(sed -n 's/^go //p' go.mod)"
+[ -n "${GO_VERSION}" ] || { echo "no Go version in /opt/stave/go.mod" >&2; exit 1; }
 
 echo "── Go ${GO_VERSION} ────────────────────────────────────────"
 curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go.tar.gz
@@ -52,10 +63,9 @@ steampipe --version
 # image size lean.
 HOME=/root steampipe plugin install aws
 
-echo "── Stave (ref: ${STAVE_REF}) ───────────────────────────────"
-git clone https://github.com/sufield/stave.git /opt/stave
+
+echo "── Stave build ─────────────────────────────────────────────"
 cd /opt/stave
-git checkout "${STAVE_REF}"
 
 # `make build` runs sync-schemas + sync-controls + sync-alternatives
 # before `go build` so the embedded mirrors match canonical sources.

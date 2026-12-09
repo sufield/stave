@@ -38,7 +38,7 @@ If you'd rather work in your own environment:
 
 **Prerequisites**
 
-- Go 1.27.3 or later
+- Go at the version in [`go.mod`](../go.mod) or later
 - golangci-lint (optional, for linting)
 - Make (for convenience targets)
 

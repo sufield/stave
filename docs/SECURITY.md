@@ -94,7 +94,7 @@ sudo dtruss -f ./stave apply \
 
 ```bash
 # doctest:skip — requires docker and user-supplied paths
-docker run --rm --network=none -v "$(pwd):/work" -w /work golang:1.27 \
+docker run --rm --network=none -v "$(pwd):/work" -w /work "golang:$(awk '/^go /{print $2}' go.mod)" \
   ./stave apply --controls ./controls --observations ./obs
 # If this succeeds, the binary works with zero network access
 ```

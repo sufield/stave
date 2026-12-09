@@ -8,7 +8,7 @@ triggers:
   - set up Stave
   - get started with Stave
 requires:
-  - go (>= 1.27 — see https://go.dev/dl/)
+  - go (the version in go.mod or later — see https://go.dev/dl/)
   - git
   - jq (apt: sudo apt install jq)
 ---
@@ -24,17 +24,18 @@ already passes.
 
 ## Steps
 
-### 1. Check Go (>= 1.27 required)
+### 1. Check Go (the version in `go.mod` or later)
 ```
 go version
 ```
-- Go >= 1.27 → proceed.
-- Missing or older → install Go 1.27.x:
+- Go at or above the `go` directive in `go.mod` → proceed.
+- Missing or older → install the version `go.mod` names (run from the repo root):
   ```
-  wget https://go.dev/dl/go1.27.3.linux-amd64.tar.gz
-  sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf go1.27.3.linux-amd64.tar.gz
+  GO_VERSION=$(awk '/^go /{print $2}' go.mod)
+  wget "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz"
+  sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf "go${GO_VERSION}.linux-amd64.tar.gz"
   export PATH=$PATH:/usr/local/go/bin
-  go version   # → go1.27.3
+  go version   # → go${GO_VERSION}
   ```
 
 ### 2. Check jq

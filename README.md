@@ -25,13 +25,25 @@ Or build from source:
 git clone https://github.com/sufield/stave.git && cd stave && make build
 ```
 
-### One-command setup with [mise](https://mise.jdx.dev/)
+### Setup with [mise](https://mise.jdx.dev/)
+
+mise installs the exact Go and golangci-lint versions pinned in [`mise.toml`](mise.toml).
 
 ```bash
+curl https://mise.run | sh
+echo 'eval "$(~/.local/bin/mise activate zsh)"' >> ~/.zshrc && exec zsh
+
 git clone https://github.com/sufield/stave.git && cd stave
-mise install   # installs Go 1.27.3 and golangci-lint 2.14.0
+mise install
 make build
 ```
+
+The second line activates mise in your shell, which puts the installed tools on your `PATH`;
+without it, `make build` can't find Go. If your shell is bash, use `bash` and `~/.bashrc` in
+place of `zsh` and `~/.zshrc`.
+
+To build without editing your shell config, skip the activation line and run
+`mise exec -- make build` instead of `make build`.
 
 For zero-setup options, click **Open in GitHub Codespaces** above, or see [`stave-workspace/README.md`](stave-workspace/README.md) for Coder workspaces and Docker.
 
