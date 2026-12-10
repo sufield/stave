@@ -90,17 +90,15 @@ func FuzzSerializeSMT2(f *testing.F) {
 	}
 
 	f.Fuzz(func(t *testing.T, subj, pred, obj string) {
-		for _, closed := range []bool{false, true} {
-			var buf bytes.Buffer
-			err := SerializeSMT2([]Fact{{Subject: subj, Predicate: pred, Object: obj}}, &buf, SMT2Options{ClosedWorld: closed})
-			if err != nil {
-				// Refusing an un-representable identifier is the fail-loud contract.
-				continue
-			}
-			if !smtStructurallyBalanced(buf.String()) {
-				t.Fatalf("SerializeSMT2 (closedWorld=%v) emitted structurally malformed SMT-LIB for subj=%q pred=%q obj=%q:\n%s",
-					closed, subj, pred, obj, buf.String())
-			}
+		var buf bytes.Buffer
+		err := SerializeSMT2([]Fact{{Subject: subj, Predicate: pred, Object: obj}}, &buf, SMT2Options{})
+		if err != nil {
+			// Refusing an un-representable identifier is the fail-loud contract.
+			return
+		}
+		if !smtStructurallyBalanced(buf.String()) {
+			t.Fatalf("SerializeSMT2 emitted structurally malformed SMT-LIB for subj=%q pred=%q obj=%q:\n%s",
+				subj, pred, obj, buf.String())
 		}
 	})
 }

@@ -3,7 +3,7 @@
 ;; against an SLA.
 ;;
 ;; Append this query to a fact file produced by
-;;   stave export-sir --format smt2   (or sirfacts.SerializeSMT2, closed-world)
+;;   stave export sir --format smt2   (or sirfacts.SerializeSMT2, closed-world)
 ;; then feed the concatenation to z3 / cvc5.
 ;;
 ;; A clamped / zero-dwell exposure window — flagged by the SIR with

@@ -2,7 +2,7 @@
 # Soufflé blast-radius reachability across the SMT-paired fixtures.
 #
 # Pipeline per fixture:
-#   stave export-sir --format jsonl   →  facts.jsonl
+#   stave export sir --format jsonl   →  facts.jsonl
 #   transform.sh                      →  per-predicate .facts TSVs
 #   souffle -F facts/ -D out/ reach.dl → per-relation .csv outputs
 #
@@ -47,11 +47,11 @@ run_one() {
     local out_dir="$work_dir/$label-out"
     mkdir -p "$out_dir"
 
-    "$stave_bin" export-sir \
+    "$stave_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts_jsonl" 2>/dev/null
+        --format jsonl > "$facts_jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     bash "$transform" "$facts_jsonl" "$facts_dir"
     souffle -F "$facts_dir" -D "$out_dir" "$program" >/dev/null 2>&1
@@ -71,20 +71,20 @@ run_one() {
 # anonymous_reachable + self_register_reachable both shrink to 0
 # on remediated.
 run_one "Cognito writeup-config" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/writeup-config/observations"
 run_one "Cognito remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/remediated-config/observations"
 
 # Multi-hop assume chain — privesc_chain enumerates with hop
 # counts. Three hops on vulnerable → six chain rows
 # (1+2+3 prefixes); zero on remediated.
 run_one "Multi-hop vulnerable" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-multi-hop-trust/fixtures/vulnerable/observations"
 run_one "Multi-hop remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-multi-hop-trust/fixtures/remediated/observations"
 
 # Rhino — exploitable_overperm fires when contributed_by AND
@@ -93,10 +93,10 @@ run_one "Multi-hop remediated" \
 # join produces zero — but the *components* are visible in
 # reachable, which is the blast-radius read.
 run_one "Rhino vulnerable" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/rhino-vulnerable/observations"
 run_one "Rhino remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/remediated/observations"
 
 # Bybit — production_reachable fires when has_tag emits
@@ -105,8 +105,8 @@ run_one "Rhino remediated" \
 # vanishes on bybit-pattern-after where the wildcard policy is
 # scoped down to specific (non-production) ARNs.
 run_one "Bybit before" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-overpermission-wildcard/fixtures/bybit-pattern-before/observations"
 run_one "Bybit after" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-overpermission-wildcard/fixtures/bybit-pattern-after/observations"

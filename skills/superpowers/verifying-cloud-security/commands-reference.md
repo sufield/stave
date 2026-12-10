@@ -70,9 +70,9 @@ individual findings; they're the high-leverage signal.
 
 | Command | Purpose | Exit codes |
 |---|---|---|
-| `stave export-sir --format jsonl --observations <dir>` | One (subject, predicate, object) triple per line — Soufflé / Clingo | 0 always |
-| `stave export-sir --format smt2 --observations <dir>` | SMT-LIB v2 declarations + assertions — Z3 / cvc5 / Yices | 0 always |
-| `stave export-sir --format json --observations <dir>` | Full nested SIR document for inspection | 0 always |
+| `stave export sir --format jsonl --observations <dir>` | One (subject, predicate, object) triple per line — Soufflé / Clingo | 0 always |
+| `stave export sir --format smt2 --observations <dir>` | SMT-LIB v2 declarations + assertions — Z3 / cvc5 / Yices | 0 always |
+| `stave export sir --format json --observations <dir>` | Full nested SIR document for inspection | 0 always |
 
 Always pass `--eval-time` for byte-stable output. The export covers the SIR's
 projected scope (13 top-level domains today); see `--help` for the

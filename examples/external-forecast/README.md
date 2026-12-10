@@ -72,6 +72,11 @@ formatting — the math is identical. `run.sh` normalizes
 whole-number floats to ints before comparing so the
 semantic equality survives the formatting quirk.
 
+Floats are then compared with a 1e-9 relative tolerance, not
+bit-for-bit: the Go compiler may fuse multiply-adds (FMA) on
+arm64, so the last bits of a result (e.g. `83.6` vs
+`83.59999999999992`) can differ from Python's unfused math.
+
 ## Why this matters
 
 `internal/app/forecast/` is one of the "bloat" items from

@@ -59,8 +59,8 @@ type FindingDTO struct {
 	Delta                      []DeltaPathDTO           `json:"delta,omitempty"`
 	// ContributingFactIDs links a CEL finding to the SIR fact_ids
 	// that describe the same asset. Each id matches the `fact_id`
-	// emitted by `stave export-sir --format jsonl` and the
-	// `;; fact_id:` comment in `stave export-sir --format smt2`.
+	// emitted by `stave export sir --format jsonl` and the
+	// `;; fact_id:` comment in `stave export sir --format smt2`.
 	// Populated when applycore could build the SIR projection
 	// post-evaluation; empty (omitted from JSON) when SIR build
 	// failed or the field was never stamped on the source finding.

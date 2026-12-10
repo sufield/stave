@@ -34,7 +34,7 @@ run_one() {
     result=$(mktemp)
     trap 'rm -f "$query" "$result"' RETURN
 
-    python3 "$script_dir/compile_requirements.py" "$req_file" "$query" 2>/dev/null
+    python3 "$script_dir/compile_requirements.py" "$req_file" "$query"
     z3 "$query" > "$result" 2>&1 || true
 
     if [[ "$FMT_RAW" == "1" ]]; then

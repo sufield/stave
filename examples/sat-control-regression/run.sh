@@ -2,7 +2,7 @@
 # Boolean compound-of-finding regression check via pysat.
 #
 # Pipeline per fixture:
-#   stave export-sir --format jsonl  →  facts.jsonl
+#   stave export sir --format jsonl  →  facts.jsonl
 #   facts.jsonl + compound_rules.py  →  pysat (Glucose3)
 #   prints SAFE / UNSAFE per fixture, listing fired compounds
 #
@@ -44,11 +44,11 @@ run_one() {
     local mode=${4:-check}
 
     local facts="$work_dir/$label.jsonl"
-    "$stave_bin" export-sir \
+    "$stave_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts" 2>/dev/null
+        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     "$venv_python" "$runner" "$label" "$facts" "$mode"
 }
@@ -57,21 +57,21 @@ run_one() {
 # possibly exploitable_overperm_compound depending on which
 # wildcard controls fire.
 run_one "rhino-vulnerable" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/rhino-vulnerable/observations"
 
 run_one "rhino-remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/remediated/observations"
 
 # Cognito self-register chain — should hit cognito_open_door
 # on writeup if both COGNITO.SELFREG and IAM.WILDCARD fire.
 run_one "cognito-writeup" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/writeup-config/observations"
 
 run_one "cognito-remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/remediated-config/observations"
 
 # Staging endpoint exposed — the environment-aware staleness control
@@ -90,27 +90,27 @@ run_one "staging-active" \
 
 # Bedrock agent overpermissioned
 run_one "bedrock-agent" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/bedrock-agent-overpermissioned/fixtures/writeup-config/observations"
 
 # Shadow admin detection
 run_one "shadow-admin" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/shadow-admin-detection/fixtures/writeup-config/observations"
 
 # VPC peering exfiltration
 run_one "vpc-peering" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/vpc-peering-exfiltration/fixtures/writeup-config/observations"
 
 # S3 delegation failure
 run_one "s3-delegation" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/s3-delegation-failure/fixtures/writeup-config/observations"
 
 # Cognito iteration 1 ghosts
 run_one "cognito-iteration1-ghosts" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-iteration1-ghosts/fixtures/writeup-config/observations"
 
 # Rhino-remediated → what-if: smallest set of additional
@@ -118,6 +118,6 @@ run_one "cognito-iteration1-ghosts" \
 # The genuine SAT scaling demonstration — picks a minimal
 # trigger across the candidate space.
 run_one "rhino-remediated-what-if" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/remediated/observations" \
     "what-if"

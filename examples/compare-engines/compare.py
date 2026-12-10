@@ -110,7 +110,7 @@ FIXTURES = [
         "label": "Rhino privesc (vulnerable)",
         "expected": "UNSAFE",
         "observations": EXAMPLES_DIR / "iam-21-privesc-5-patterns/fixtures/rhino-vulnerable/observations",
-        "narrow_controls": EXAMPLES_DIR / "iam-21-privesc-5-patterns/controls",
+        "narrow_controls": EXAMPLES_DIR.parent / "internal/controls/iam/escalation",
         "engine_labels": {
             "z3": ("z3-rhino-pattern1-self-mutation", "rhino-vulnerable"),
             "clingo": "rhino-vulnerable",
@@ -127,7 +127,7 @@ FIXTURES = [
         "label": "Rhino privesc (remediated)",
         "expected": "SAFE",
         "observations": EXAMPLES_DIR / "iam-21-privesc-5-patterns/fixtures/remediated/observations",
-        "narrow_controls": EXAMPLES_DIR / "iam-21-privesc-5-patterns/controls",
+        "narrow_controls": EXAMPLES_DIR.parent / "internal/controls/iam/escalation",
         "engine_labels": {
             "z3": ("z3-rhino-pattern1-self-mutation", "remediated"),
             "clingo": "rhino-remediated",

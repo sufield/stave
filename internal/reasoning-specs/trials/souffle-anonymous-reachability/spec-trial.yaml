@@ -12,7 +12,7 @@ context: 'AWS Cognito identity pools can map unauthenticated principals to an IA
 
   '
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

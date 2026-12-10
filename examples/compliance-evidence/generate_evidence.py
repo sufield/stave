@@ -371,7 +371,7 @@ def main() -> int:
     parser.add_argument("--framework", required=True,
                         help="framework basename (e.g. soc2-cc, hipaa-technical)")
     parser.add_argument("--findings", required=True, help="path to findings.json (stave apply --format json)")
-    parser.add_argument("--facts", required=True, help="path to facts.jsonl (stave export-sir --format jsonl)")
+    parser.add_argument("--facts", required=True, help="path to facts.jsonl (stave export sir --format jsonl)")
     parser.add_argument("--catalog", required=True, help="path to the Stave control catalog directory")
     parser.add_argument("--output", required=True, help="output directory for evidence artefacts")
     parser.add_argument("--consensus", help="optional path to harness consensus JSON")

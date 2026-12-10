@@ -53,9 +53,9 @@ build_facts() {
 for s in vuln fp fn; do
   d="$HERE/facts-$s"; build_facts "$d"
   mkdir -p "$d/out"
-  souffle "$HERE/reachable.dl" -F "$d" -D "$d/out" 2>/dev/null
+  souffle "$HERE/reachable.dl" -F "$d" -D "$d/out"
   sou=$([ -s "$d/out/reachable.csv" ] && echo PATH || echo NONE)
-  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in 2>/dev/null || true)
+  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in || true)
   z3v=${z3out%%$'\n'*}   # first line (sat/unsat) without a SIGPIPE-prone head
   printf '%-5s  souffle=%-4s  z3=%-5s\n' "$s" "$sou" "$z3v"
 done

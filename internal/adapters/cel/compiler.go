@@ -443,21 +443,20 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 		return resolveValueExprFn(r, v)
 	}
 
+	unknown := unknownOnAbsent(field, scopeVar, hf)
 	switch op {
 	case predicate.OpEq:
-		// Fail-OPEN semantics for OpEq: a missing field can never
-		// equal anything, so the rule does not fire (`hasField &&
-		// field == value`). Equality predicates are typically
-		// "this state must hold" assertions where the control
-		// fires WHEN the equality holds — an absent field is the
-		// "we don't know" state and produces no false-positive
-		// violation. Pair with OpPresent if you need to also fail
-		// on the absence itself.
+		// Comparison operators (eq, gt, lt, gte, lte, in, contains)
+		// are three-valued on a missing field: see unknownOnAbsent.
+		// When the asset carries the field's domain object but not the
+		// field, the leaf fires and the finding is classified
+		// INDETERMINATE (FieldAbsent evidence) instead of passing
+		// silently.
 		if isEnumConstant(val) {
 			// ponytail: case-insensitive for enum constants (PUBLIC_ONLY, CONNECT_SSH, etc.)
-			return resolveAndFormatBinary("op eq", "(%s && string(%s).upperAscii() == %s)", val, hf, fa, resolveValueExpr)
+			return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op eq", "(%s && string(%s).upperAscii() == %s)", val, hf, fa, resolveValueExpr))
 		}
-		return resolveAndFormatBinary("op eq", "(%s && %s == %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op eq", "(%s && %s == %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpNe:
 		// Fail-CLOSED semantics for OpNe (asymmetric vs OpEq): a
 		// missing field is itself the violation
@@ -477,17 +476,17 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 		}
 		return resolveAndFormatBinary("op ne", "(!(%s) || %s != %s)", val, hf, fa, resolveValueExpr)
 	case predicate.OpGt:
-		return resolveAndFormatBinary("op gt", "(%s && %s > %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op gt", "(%s && %s > %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpLt:
-		return resolveAndFormatBinary("op lt", "(%s && %s < %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op lt", "(%s && %s < %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpGte:
-		return resolveAndFormatBinary("op gte", "(%s && %s >= %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op gte", "(%s && %s >= %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpLte:
-		return resolveAndFormatBinary("op lte", "(%s && %s <= %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op lte", "(%s && %s <= %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpIn:
-		return resolveAndFormatBinary("op in", "(%s && %s in %s)", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op in", "(%s && %s in %s)", val, hf, fa, resolveValueExpr))
 	case predicate.OpContains:
-		return resolveAndFormatBinary("op contains", "(%[1]s && (type(%[2]s) == type([]) ? %[3]s in %[2]s : (type(%[2]s) == type(\"\") ? string(%[2]s).contains(%[3]s) : false)))", val, hf, fa, resolveValueExpr)
+		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op contains", "(%[1]s && (type(%[2]s) == type([]) ? %[3]s in %[2]s : (type(%[2]s) == type(\"\") ? string(%[2]s).contains(%[3]s) : false)))", val, hf, fa, resolveValueExpr))
 	case predicate.OpMissing:
 		return ruleToExprMissing(val, hf, fa)
 	case predicate.OpPresent:
@@ -551,6 +550,42 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 // per-operator template captures both the existence guard and the
 // comparison; OpEq/OpNe carry different fail-open / fail-closed
 // semantics through their respective templates.
+// unknownOnAbsent returns the CEL condition under which a comparison
+// leaf's truth value is unknown because its field was not collected:
+// the field is absent but the asset carries the field's domain object
+// (the first segment under properties, e.g. properties.storage for
+// properties.storage.controls.public_access_block.block_public_acls).
+// Gating on the domain object keeps unrelated asset types (an IAM role
+// has no storage object) from reporting every storage control as
+// unknown. Nested any_match scopes keep two-valued semantics.
+//
+// Without this, `field: x, op: eq, value: false` passed silently when
+// x was missing: a control that should have reported "cannot tell"
+// reported "safe".
+func unknownOnAbsent(field, scopeVar, hf string) string {
+	if scopeVar != scopeVarTopLevel {
+		return ""
+	}
+	parts := strings.Split(field, ".")
+	if len(parts) < 3 || parts[0] != "properties" {
+		return ""
+	}
+	domain := scopedHasField(parts[0]+"."+parts[1], scopeVarTopLevel)
+	return fmt.Sprintf("(!(%s) && %s)", hf, domain)
+}
+
+// withUnknownOnAbsent ORs the unknown condition into a compiled
+// comparison so a missing field fires the leaf (later classified
+// INDETERMINATE) rather than evaluating to false.
+func withUnknownOnAbsent(unknown string) func(string, error) (string, error) {
+	return func(expr string, err error) (string, error) {
+		if err != nil || unknown == "" {
+			return expr, err
+		}
+		return "(" + expr + " || " + unknown + ")", nil
+	}
+}
+
 func resolveAndFormatBinary(
 	opName, template string,
 	val any,

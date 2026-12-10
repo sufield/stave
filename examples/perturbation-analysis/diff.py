@@ -2,7 +2,7 @@
 """
 Diff two SIR fact exports (JSONL) by fact_id.
 
-Each line of `stave export-sir --format jsonl` is a fact carrying a
+Each line of `stave export sir --format jsonl` is a fact carrying a
 deterministic 12-char fact_id derived from sha256(subject|predicate|
 object). Identical (subject, predicate, object) tuples produce
 identical fact_ids, so the diff is an exact set operation — no

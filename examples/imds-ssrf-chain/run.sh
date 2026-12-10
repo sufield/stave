@@ -34,12 +34,17 @@ apply_filtered() {
     "$stave_bin" apply \
         --observations "$obs" \
         --eval-time 2026-05-10T12:00:00Z \
-        --max-unsafe 168h --format json --include-atomic > "$tmp" 2>/dev/null || rc=$?
+        --max-unsafe 168h --format json --include-atomic > "$tmp" || rc=$?
     rc=${rc:-0}
-    if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
+    # 5 = indeterminate: controls outside this IMDS scenario read fields
+    # the fixture does not model. Report the count; do not hide it.
+    if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ] && [ "$rc" -ne 5 ]; then
         echo "stave apply exited $rc (unexpected)" >&2
         rm -f "$tmp"
         exit "$rc"
+    fi
+    if [ "$rc" -eq 5 ]; then
+        echo "note: $(jq '.indeterminate | length' "$tmp") control(s) indeterminate — fields not modelled by this fixture" >&2
     fi
     jq '{
         controls: ([.findings[] | select(.control_id | test("CTL\\.EC2"))] | map(.control_id) | sort | unique),

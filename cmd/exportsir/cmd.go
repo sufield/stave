@@ -1,4 +1,4 @@
-// Package exportsir implements the `stave export-sir` command,
+// Package exportsir implements the `stave export sir` command,
 // which materializes the Stave Intermediate Representation (SIR)
 // for the configured controls + observations and emits it as
 // JSON to stdout. The command is read-only and deterministic:
@@ -41,15 +41,14 @@ type options struct {
 	EvalTime        string
 	Validate        bool
 	AllowlistMode   string
-	ClosedWorld     bool
 	StripCatalog    bool
 }
 
-// NewCmd constructs the export-sir command. The command routes
+// NewCmd constructs the export sir command. The command routes
 // the evaluation + SIR build through cliapi.Apply — the same
 // entry point cmd/apply uses — so there is one load path, one
 // evaluation, and one SIR builder in the entire CLI. Output
-// formatting (json | jsonl | smt2) is the only piece export-sir
+// formatting (json | jsonl | smt2) is the only piece export sir
 // adds on top of what stave apply already does.
 //
 // No factory injection: cliapi.Apply owns the loaders. Tests
@@ -60,7 +59,7 @@ func NewCmd() *cobra.Command {
 	opts := &options{}
 
 	cmd := &cobra.Command{
-		Use:   "export-sir",
+		Use:   "sir",
 		Short: "Export the Stave Intermediate Representation as JSON",
 		Long: `Export the Stave Intermediate Representation (SIR) for the configured
 controls and observations as a deterministic document.
@@ -111,19 +110,19 @@ Exit codes:
   130 SIGINT
 `,
 		Example: `  # Export SIR for the project's default controls + observations
-  stave export-sir > sir.json
+  stave export sir > sir.json
 
   # Pin --eval-time for byte-identical reproduction
-  stave export-sir --eval-time 2026-05-01T12:00:00Z > sir.json
+  stave export sir --eval-time 2026-05-01T12:00:00Z > sir.json
 
   # Pretty-print for inspection
-  stave export-sir | jq .
+  stave export sir | jq .
 
   # Triple form for Datalog / ASP consumers
-  stave export-sir --format jsonl > facts.jsonl
+  stave export sir --format jsonl > facts.jsonl
 
   # SMT-LIB v2 facts; append a query before piping into z3 / cvc5
-  stave export-sir --format smt2 > facts.smt2
+  stave export sir --format smt2 > facts.smt2
   cat facts.smt2 query.smt2 | z3 -in`,
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
@@ -146,10 +145,6 @@ Exit codes:
 			"full (experimental — emit one auto_prop_<path> triple per control-read property "+
 			"path the predicate index advertises; measures coverage gain, no downstream solver "+
 			"consumes the auto_prop_* names yet)")
-	flags.BoolVar(&opts.ClosedWorld, "closed-world", false,
-		"emit closed-world forall axioms in SMT2 output (restricts each predicate to its "+
-			"asserted tuples only; needed for negative proofs but causes solver timeout on "+
-			"large fact sets)")
 	flags.BoolVar(&opts.StripCatalog, "strip-catalog", false,
 		"omit control catalog metadata (has_severity, has_type, has_domain) from the fact "+
 			"stream; reduces SMT2/JSONL output to observation-derived facts only")
@@ -164,7 +159,7 @@ Exit codes:
 //
 // The body routes through cliapi.Apply — the same entry cmd/apply
 // uses. One load, one CEL evaluator build, one SIR build, one
-// fact extraction. export-sir adds output formatting (jsonl /
+// fact extraction. export sir adds output formatting (jsonl /
 // smt2 / json) on top, nothing else.
 func run(ctx context.Context, w io.Writer, errW io.Writer, opts *options) error {
 	trimmed := strings.TrimSpace(opts.AllowlistMode)
@@ -193,7 +188,6 @@ func run(ctx context.Context, w io.Writer, errW io.Writer, opts *options) error 
 		EvalTime:        now,
 		Validate:        opts.Validate,
 		AllowlistMode:   allowlistMode,
-		ClosedWorld:     opts.ClosedWorld,
 		StripCatalog:    opts.StripCatalog,
 	})
 	if err != nil {
@@ -220,7 +214,7 @@ func run(ctx context.Context, w io.Writer, errW io.Writer, opts *options) error 
 // against the SIR fact provenance for the same asset. The
 // resolveEvalTime returns the parsed --eval-time value or, when --eval-time is
 // empty, the current wall-clock time. The empty case is the
-// only place export-sir reads the wall clock; downstream
+// only place export sir reads the wall clock; downstream
 // determinism for fixture tests requires --eval-time to be supplied.
 func normalizeFormat(raw string) string {
 	trimmed := strings.TrimSpace(raw)

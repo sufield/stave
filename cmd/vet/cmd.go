@@ -71,7 +71,7 @@ Three checks:
 Inputs:
   --file FILE        Mapping YAML to vet (required)
   --controls DIR     Control catalog (default: controls)
-  --chains DIR       Chain catalog (default: chains)
+  --chains DIR       Chain catalog (default: embedded chains)
   --format F         text (default) | json
   --strict           Treat coverage gaps and unknown-to-schema paths
                      as failures (exit 3) instead of warnings.

@@ -1,7 +1,7 @@
 % constraints.lp — security constraint definitions over Stave facts.
 %
 % Loaded after the per-fixture facts.lp produced from
-% `stave export-sir --format jsonl`. Each rule defines a
+% `stave export sir --format jsonl`. Each rule defines a
 % violation pattern that fires when a combination of facts
 % matches the conjunction in the rule body.
 %

@@ -39,14 +39,14 @@ if [[ "$FMT_RAW" != "1" ]]; then
     fmt_kv "safe baseline" "$safe_dir"
 fi
 
-python3 "$script_dir/mutate.py" "$safe_dir" "$work_dir/mutations" 2>/dev/null
+python3 "$script_dir/mutate.py" "$safe_dir" "$work_dir/mutations"
 total_mutations=$(jq 'length' "$work_dir/mutations/manifest.json")
 if [[ "$FMT_RAW" != "1" ]]; then
     fmt_kv "mutations generated" "$total_mutations (one per boolean leaf)"
     echo ""
 fi
 
-python3 "$script_dir/verify.py" "$stave_bin" "$safe_dir" "$work_dir/mutations" "$work_dir/report.json" 2>/dev/null
+python3 "$script_dir/verify.py" "$stave_bin" "$safe_dir" "$work_dir/mutations" "$work_dir/report.json"
 
 if [[ "$FMT_RAW" == "1" ]]; then
     cat "$work_dir/report.json"

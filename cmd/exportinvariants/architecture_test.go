@@ -10,7 +10,7 @@ import (
 )
 
 // TestArchitecture_NoInternalImports enforces the facade rule for
-// `stave export-controls`: every Go file in this directory must
+// `stave export controls`: every Go file in this directory must
 // depend only on pkg/stave, cmd/cmdutil, cobra, and the standard
 // library. The orchestration (load catalog, project, render) lives
 // in [stave.ExportInvariants]; the command is now flag binding +

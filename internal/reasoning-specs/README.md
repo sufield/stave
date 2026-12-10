@@ -36,7 +36,7 @@ question: >
 context: >
   Why the question matters and what the input represents.
 input:
-  source: stave export-sir --format <smt2|jsonl>
+  source: stave export sir --format <smt2|jsonl>
   format: <smt-lib|jsonl>
   fixture: <path to trial input>
 reasoning:

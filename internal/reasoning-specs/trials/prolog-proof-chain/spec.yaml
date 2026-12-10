@@ -25,7 +25,7 @@ context: >
   (resource, action) leaf the rules derive.
 
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

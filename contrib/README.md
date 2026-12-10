@@ -4,19 +4,20 @@ Community-contributed integration scripts for running Stave in external toolchai
 
 ## atlantis/
 
-**`stave-post-plan.sh`** -- Atlantis post-plan hook that evaluates a Terraform plan for safety violations before `atlantis apply`.
+**`stave-post-plan.sh`** -- Atlantis post-plan hook that gates `atlantis apply` on a Stave evaluation.
 
-The script converts the plan JSON to `obs.v0.1` observations (extracting resources from all root and child modules), runs `stave apply` against them, and blocks the plan if violations are found (exit 3).
+Stave does not convert Terraform plans. The hook runs **your** extractor (`STAVE_EXTRACTOR`), which must write `obs.v0.1` observations, then runs `stave apply` and fails closed: the plan passes only when Stave exits 0. Violations (exit 3), data gaps (exit 5), errors (exit 2/4), a missing prerequisite, or a failed extractor all fail the plan.
 
 Configuration via environment variables:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
+| `STAVE_EXTRACTOR` | _(required)_ | Command run as `$STAVE_EXTRACTOR <plan-file> <observations-dir>`; writes obs.v0.1 JSON into the directory |
 | `STAVE_CONTROLS` | _(built-in catalog)_ | Path to custom controls directory |
-| `STAVE_PROFILE` | _(none)_ | Compliance profile (e.g. `hipaa`, `soc2`) |
-| `STAVE_MAX_UNSAFE` | `0s` | Max unsafe duration threshold |
+| `STAVE_PROFILE` | _(none)_ | Compliance profile (e.g. `hipaa`, `soc2`); needs `jq` |
+| `STAVE_MAX_UNSAFE` | _(Stave default)_ | Max unsafe duration threshold |
 
-Prerequisites: `stave` and `jq` on the Atlantis server PATH.
+Prerequisites: `stave` on the Atlantis server PATH, plus your extractor.
 
 ## hooks/
 

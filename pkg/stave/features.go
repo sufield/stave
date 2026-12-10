@@ -153,7 +153,7 @@ func discoverInScope() []InScopeFeature {
 		{Label: "Compliance Frameworks", Detail: frameworkDetail()},
 		{Label: "Risk Reasoning", Detail: riskDetail()},
 		{Label: "Snapshot Diff", Detail: "asset/property change comparison between two snapshots"},
-		{Label: "Air-Gapped Operation", Detail: "no network during evaluation (--require-offline asserts it)"},
+		{Label: "Air-Gapped Operation", Detail: "no network connections, ever; no flag needed"},
 	}
 }
 

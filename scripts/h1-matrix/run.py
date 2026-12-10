@@ -120,7 +120,7 @@ def find_fixtures() -> list[dict]:
             # have per-fixture controls. Fall back to the main catalog if not found.
             controls = example / "controls"
             if not controls.is_dir():
-                controls = STAVE / "controls"
+                controls = STAVE / "internal" / "controls"
             out.append({
                 "example": example.name,
                 "fixture": fix.name,
@@ -147,9 +147,9 @@ def cell_cel(fix: dict) -> dict:
     rc, out, err = run([str(STAVE_BIN), "apply",
                         "--controls", fix["controls"],
                         "--observations", fix["obs"],
-                        "--now", NOW,
+                        "--eval-time", NOW,
                         "--format", "json"])
-    if rc not in (0, 3) or not out:
+    if rc not in (0, 3, 5) or not out:
         return {"verdict": "error", "detail": err.strip()[:120] or f"rc={rc}"}
     try:
         d = json.loads(out)
@@ -164,10 +164,10 @@ def cell_cel(fix: dict) -> dict:
 
 
 def cell_export(fix: dict, fmt: str, dest: pathlib.Path) -> dict:
-    rc, out, err = run([str(STAVE_BIN), "export-sir",
+    rc, out, err = run([str(STAVE_BIN), "export", "sir",
                         "--controls", fix["controls"],
                         "--observations", fix["obs"],
-                        "--now", NOW,
+                        "--eval-time", NOW,
                         "--format", fmt])
     if rc != 0 or not out:
         return {"verdict": "error", "lines": 0, "detail": err.strip()[:120]}
@@ -188,6 +188,14 @@ def cell_smt(facts_smt2: pathlib.Path, query: pathlib.Path, solver: str) -> dict
     elif solver == "cvc5":
         cmd = ["cvc5", "--lang", "smt2", "--finite-model-find", "--produce-models"]
     elif solver == "yices-smt2":
+        # Yices has no String theory; translate string names to distinct
+        # uninterpreted constants. Queries using str.* functions cannot be
+        # translated and are reported as unsupported.
+        rc, payload, err = run(["python3", str(EXAMPLES / "lib" / "smt2_to_uf.py")], stdin=payload)
+        if rc == 3:
+            return {"verdict": "unsupported", "detail": err.strip()[:120]}
+        if rc != 0:
+            return {"verdict": "error", "detail": err.strip()[:120]}
         cmd = ["yices-smt2"]
     else:
         return {"verdict": "n/a"}

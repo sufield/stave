@@ -54,7 +54,7 @@ For zero-setup options, click **Open in GitHub Codespaces** above, or see [`stav
 stave apply --observations ./my-snapshot/
 
 # Discover attack chains across IAM, data, and audit surfaces
-stave export-sir --format jsonl --output facts.jsonl
+stave export sir --format jsonl --output facts.jsonl
 make chain-discover ARGS="-snapshot observations/"
 
 # Try a demo (AWS access is not required)

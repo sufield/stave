@@ -16,7 +16,7 @@ context: "Clingo's stable-model semantics enumerates every grounded atom derivab
   \ with S3 read grants\n  - wildcard_action_resource: any IAM role with an action\
   \ containing a \"*\" wildcard on a wildcard resource\n"
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

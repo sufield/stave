@@ -3,7 +3,7 @@
 JSONL fact streams that exercise the Phase 7 access-graph pipeline
 against incident shapes drawn from public breach analyses. Each
 fixture is a hand-authored set of (subject, predicate, object)
-triples in the same shape `stave export-sir --format jsonl`
+triples in the same shape `stave export sir --format jsonl`
 produces.
 
 Use these to drive the triage report with real-distribution data.
@@ -77,9 +77,9 @@ program but no compound CEL control flags the
 
 These fixtures are JSONL fact streams, NOT full Stave snapshots
 (`obs.v0.1` JSON). The extractor's `-jsonl` mode skips the
-`stave export-sir` step and reads the facts directly. To run the
+`stave export sir` step and reads the facts directly. To run the
 pipeline against a real production snapshot, use `-snapshot`
-instead and let the extractor invoke `stave export-sir
+instead and let the extractor invoke `stave export sir
 --format jsonl`.
 
 The JSONL form is small and easy to author / audit; the snapshot

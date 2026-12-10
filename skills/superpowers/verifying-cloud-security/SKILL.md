@@ -177,7 +177,7 @@ failure.
 For chains the SIR projects, export facts and run an external solver:
 
 ```bash
-stave export-sir --format smt2 \
+stave export sir --format smt2 \
     --observations ./observations \
     --eval-time $(date -u +%Y-%m-%dT%H:%M:%SZ) > facts.smt2
 ```
@@ -199,7 +199,7 @@ query:
 
 Replace `<bucket-arn>` with the asset id from your fixture. Predicate
 names come from the SIR's vocabulary — run
-`stave export-sir --format smt2 ... | grep '^(declare-fun'` to list
+`stave export sir --format smt2 ... | grep '^(declare-fun'` to list
 what's available before authoring more complex queries. For full
 solver-spec authoring discipline (engine selection, blind-trial,
 scope caveats), use the `stave:writing-reasoning-specs` skill.
@@ -220,7 +220,7 @@ credential lifecycle, trail logging, network, parts of compute/k8s).
 Properties in uncovered domains (Azure, GCP, M365, databases, messaging,
 secrets, monitoring, and others) are evaluated by CEL inside `stave apply`
 but are not in the export, so the proof is silent about chains whose
-members live in those domains. See `stave export-sir --help` and the
+members live in those domains. See `stave export sir --help` and the
 [Fact Export reference](https://github.com/sufield/stave-guide/blob/main/reference/fact-export.md#scope-of-the-exported-fact-set)
 for the full domain table.
 

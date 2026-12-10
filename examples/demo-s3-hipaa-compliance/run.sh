@@ -24,7 +24,7 @@ fmt_section "Findings — HIPAA Multi-Violation"
 # capture output and continue.
 "$stave_bin" apply --observations "$obs" \
     --eval-time 2026-01-15T00:00:00Z --max-unsafe 168h \
-    --format json --include-atomic > "$tmp" 2>/dev/null || rc=$?
+    --format json --include-atomic > "$tmp" || rc=$?
 rc=${rc:-0}
 if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
     echo "stave apply exited $rc (unexpected)" >&2
@@ -33,7 +33,7 @@ fi
 jq '{summary, status, controls: ([.findings[].control_id] | sort | unique), findings_count: (.findings | length)}' "$tmp"
 
 fmt_section "Encoding — fact projection check"
-"$stave_bin" export-sir --format jsonl --observations "$obs" \
-    --eval-time 2026-01-15T00:00:00Z > "$tmp" 2>/dev/null
+"$stave_bin" export sir --format jsonl --observations "$obs" \
+    --eval-time 2026-01-15T00:00:00Z > "$tmp" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 python3 "$stave_root/examples/explain/verify_encoding.py" --strict \
     "$tmp" "$obs"

@@ -35,7 +35,7 @@ script uses Glucose3 by default.)
 ## Run
 
 ```bash
-stave export-sir --format jsonl --observations ./my-snapshots > facts.jsonl
+stave export sir --format jsonl --observations ./my-snapshots > facts.jsonl
 python3 compound_sat.py facts.jsonl
 
 # Override the predicates checked:

@@ -18,7 +18,7 @@
 //   router_account(router, account_id)
 //
 // Pipeline:
-//   stave export-sir --format jsonl → extract.go → .facts
+//   stave export sir --format jsonl → extract.go → .facts
 //   souffle -F facts/ -D out/ -I reasoning/souffle/iam/ bucket_hijack.dl
 
 #include "discovery.dl"

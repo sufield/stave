@@ -3,7 +3,7 @@
 Render a SIR JSONL fact export as a human-readable encoding
 report grouped by asset.
 
-Reads the same JSONL `stave export-sir --format jsonl` produces.
+Reads the same JSONL `stave export sir --format jsonl` produces.
 Filters out control-catalog facts (has_severity / has_type on
 controls themselves; useful for solver consumers, noise for a
 human reading what the encoding extracted from observations).
@@ -15,7 +15,7 @@ boolean values become legible interpretations ("true" →
 configuration?" without reading SMT-LIB or Go.
 
 Usage:
-    stave export-sir --format jsonl --observations <obs-dir> 2>/dev/null \
+    stave export sir --format jsonl --observations <obs-dir> 2>/dev/null \
         | python3 format_facts.py
 or
     python3 format_facts.py <jsonl-file>

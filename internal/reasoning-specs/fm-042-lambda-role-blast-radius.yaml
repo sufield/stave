@@ -208,7 +208,7 @@ fact_schema:
           2. Pre-computation in Go is straightforward: the projector
              already has the has_resource patterns and the
              resource_exists inventory. A Go glob matcher implementing
-             IAM semantics runs once during export-sir.
+             IAM semantics runs once during export sir.
 
           3. Scale: for 2,000 roles × 50,000 resources, the naive
              cross-product is 100M comparisons. But most roles have

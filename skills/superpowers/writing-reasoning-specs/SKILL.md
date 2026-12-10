@@ -103,7 +103,7 @@ engine: z3                          # one of: z3 | cvc5 | souffle | clingo | pro
 reasoning_kind: reachability        # reachability | enumeration | derivation | probability
 
 input:
-  fact_source: stave export-sir --format smt2 --observations <dir> --eval-time <RFC3339>
+  fact_source: stave export sir --format smt2 --observations <dir> --eval-time <RFC3339>
   query_file: query.smt2
 
 reasoning:
@@ -146,7 +146,7 @@ shape (expect `sat`), one with the remediated shape (expect `unsat`).
 # generated_by.source_type (true of most fixtures and hand-authored
 # test cases); omit it only when strict source-type provenance is a
 # requirement.
-stave export-sir --format smt2 \
+stave export sir --format smt2 \
     --observations fixtures/dangerous/observations \
     --eval-time 2026-05-17T00:00:00Z > /tmp/dangerous.smt2
 
@@ -155,7 +155,7 @@ cat /tmp/dangerous.smt2 query.smt2 | z3 -in
 # Expected: sat <constructive witness>
 
 # Generate facts for the remediated snapshot
-stave export-sir --format smt2 \
+stave export sir --format smt2 \
     --observations fixtures/remediated/observations \
     --eval-time 2026-05-17T00:00:00Z > /tmp/remediated.smt2
 
@@ -250,7 +250,7 @@ output:
     13 covered domains. The verdict is silent about chains whose
     members live in uncovered domains (Azure, GCP, M365, databases,
     messaging, secrets, monitoring, plus 80+ smaller domains).
-    See `stave export-sir --help` for the current domain list.
+    See `stave export sir --help` for the current domain list.
 ```
 
 **Checkpoint 3:** the scope caveat is present in the spec and matches

@@ -28,8 +28,8 @@ apply_filtered() {
     local obs=$1
     "$stave_bin" apply \
         --observations "$obs" \
-        --controls "$stave_root/controls/ec2" \
-        --eval-time 2026-05-10T12:00:00Z --format json --include-atomic 2>/dev/null \
+        --controls "$stave_root/internal/controls/ec2" \
+        --eval-time 2026-05-10T12:00:00Z --format json --include-atomic \
       | jq '{
             controls: ([.findings[] | select(.control_id | test("INCOMPLETE") | not) | .control_id] | sort | unique),
             chains:   ([(.chain_findings // [])[]] | map(.chain // .chain_id) | sort | unique),

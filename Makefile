@@ -1246,12 +1246,12 @@ verify-encoding-demos: build
 		label=$$(echo "$$obs_dir" \
 			| sed -E 's|^\.\./docs-content/demo/scenarios/([^/]+)/observations$$|docs-content:\1|; \
 			          s|^examples/([^/]+)/fixtures/([^/]+)/observations$$|\1/\2|'); \
-		./stave export-sir --format jsonl \
+		./stave export sir --format jsonl \
 			--observations "$$obs_dir" \
 			--now 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
-			echo "  SKIP: $$label — export-sir rc=$$rc"; \
+			echo "  SKIP: $$label — export sir rc=$$rc"; \
 			skip=$$((skip+1)); \
 			continue; \
 		fi; \
@@ -1289,12 +1289,12 @@ verify-encoding-controls: build
 	                       -type d 2>/dev/null | sort); do \
 		label=$$(echo "$$obs_dir" \
 			| sed -E 's|^internal/controldata/testdata/||; s|/observations$$||'); \
-		./stave export-sir --format jsonl \
+		./stave export sir --format jsonl \
 			--observations "$$obs_dir" \
 			--now 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
-			echo "  SKIP: $$label — export-sir rc=$$rc"; \
+			echo "  SKIP: $$label — export sir rc=$$rc"; \
 			skip=$$((skip+1)); \
 			continue; \
 		fi; \
@@ -1330,7 +1330,7 @@ verify-encoding-e2e: build
 		name="$$(basename "$$(dirname "$$obs")")"; \
 		[ -d "$$obs" ] || continue; \
 		if ! ls "$$obs"/*.json >/dev/null 2>&1; then continue; fi; \
-		./stave export-sir --format jsonl \
+		./stave export sir --format jsonl \
 			--observations "$$obs" \
 			--now 2026-01-15T00:00:00Z > "$$tmp" 2>/dev/null || continue; \
 		[ -s "$$tmp" ] || continue; \

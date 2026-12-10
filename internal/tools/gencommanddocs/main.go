@@ -308,7 +308,7 @@ var categoryPrefixes = []struct {
 	{"export tickets", "Compliance & Evidence"},
 	{"export changes", "Compliance & Evidence"},
 	{"export controls", "Interop & Export"},
-	{"export-sir", "Interop & Export"},
+	{"export sir", "Interop & Export"},
 	{"export", "Compliance & Evidence"},
 	{"graph path", "Security Analysis"},
 	{"graph", "Interop & Export"},

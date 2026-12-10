@@ -10,15 +10,21 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 
 Structured output following the `out.v0.1` schema. Machine-readable, suitable for piping to `jq` or ingestion by other tools. Results go to stdout; errors and logs go to stderr. Text is the default format; pass `--format json` explicitly.
 
+`findings` holds confirmed violations only. Controls that could not be evaluated because a field was missing from the observations are listed separately in `indeterminate`, each with its `missing_fields`:
+
+```bash
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.indeterminate // [] | length'
+```
+
 ```bash
 # Count violations
-stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | jq '.summary.violations'
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.summary.violations'
 
 # List violated asset IDs
-stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | jq -r '.findings[].asset_id'
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq -r '.findings[].asset_id'
 
 # Get unique violated control IDs
-stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | jq -r '.findings[].control_id' | sort -u
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq -r '.findings[].control_id' | sort -u
 ```
 
 ## Text
@@ -51,6 +57,8 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 
 SARIF v2.1.0 output for integration with GitHub Code Scanning, VS Code SARIF Viewer, and other SARIF-compatible tools. Supports `--baseline` for baseline state comparison.
 
+Indeterminate results are emitted as `kind: "review"`, `level: "warning"`, with the missing fields in `properties["stave/missing_fields"]`. Confirmed findings use the severity mapping below.
+
 ## Quiet Mode
 
 ```bash
@@ -58,8 +66,12 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 ```
 
 Suppresses all output. Use the exit code to determine the result:
-- `0` = no violations
+- `0` = no violations and no data gaps
 - `3` = violations found
+- `5` = no violations, but some controls are indeterminate (data missing)
+- `2` / `4` = input or internal error
+
+Treat anything other than `0` as not passing in a gate.
 
 ## Writing Output to a File
 

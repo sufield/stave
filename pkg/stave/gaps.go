@@ -7,6 +7,7 @@ import (
 
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/app/gaps"
+	"github.com/sufield/stave/internal/chaindata"
 	"github.com/sufield/stave/internal/core/capabilities"
 	policy "github.com/sufield/stave/internal/core/controldef"
 )
@@ -28,10 +29,9 @@ type FieldGap = gaps.FieldGap
 // ControlsDir empty selects the embedded builtin catalog. Set it to a
 // YAML control directory to evaluate gaps against a fork.
 //
-// ChainsDir empty omits chain-blocking analysis; the per-gap rollup
-// still reports controls_blocked. Set it to load chain YAML and
-// populate chains_blocked; a missing directory is non-fatal and
-// reduces to the empty-chains case.
+// ChainsDir empty selects the embedded chain catalog, so chains_blocked
+// is populated by default. Set it to a chain YAML directory to use a
+// fork; a missing directory is non-fatal and reduces to no chains.
 //
 // TopN <= 0 applies the analyzer default.
 type GapsOptions struct {
@@ -91,14 +91,16 @@ func loadControlsOrBuiltin(ctx context.Context, dir string) ([]policy.ControlDef
 }
 
 // loadChainsOptional loads chain YAML from dir using the builtin
-// capability registry. Empty dir or a directory-not-found error
-// returns no chains — chain analysis is optional, mirroring the
-// "missing chains dir is non-fatal" behaviour cmd/gaps and
-// cmd/readiness used to implement themselves. Shared by [Gaps] and
-// [Readiness].
+// capability registry. Empty dir loads the embedded chain catalog, so
+// every command sees all chains without a flag. A directory-not-found
+// error returns no chains (a missing fork dir is non-fatal).
 func loadChainsOptional(dir string) ([]policy.ChainDefinition, error) {
 	if dir == "" {
-		return nil, nil
+		chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
+		if err != nil {
+			return nil, fmt.Errorf("load embedded chains: %w", err)
+		}
+		return chains, nil
 	}
 	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
 	if err != nil {

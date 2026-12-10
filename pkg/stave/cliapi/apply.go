@@ -45,7 +45,7 @@ type ApplyResult struct {
 
 	// SIRDocument is the projection applycore built for fact-id
 	// correlation during evaluation. Surfaced here so cmd/exportsir
-	// can reuse it for `stave export-sir` output without re-loading
+	// can reuse it for `stave export sir` output without re-loading
 	// controls + snapshots and re-running the SIR builder. nil when
 	// the builder failed during evaluation — annotateContributingFactIDs
 	// is best-effort, so a SIR failure leaves findings un-annotated

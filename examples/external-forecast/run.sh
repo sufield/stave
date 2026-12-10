@@ -29,7 +29,7 @@ def normalize(obj):
     """Recursively coerce whole-number floats to ints so the
     semantic equality is insensitive to Python's 24.0 vs Go's
     24 serialization quirk. Real floats (with non-zero
-    fractional part) stay as floats and compare bit-for-bit."""
+    fractional part) stay as floats and are compared with close()."""
     if isinstance(obj, float) and obj.is_integer():
         return int(obj)
     if isinstance(obj, dict):
@@ -38,10 +38,25 @@ def normalize(obj):
         return [normalize(v) for v in obj]
     return obj
 
+import math
+
+def close(x, y):
+    """Equal up to float rounding. Go may fuse multiply-adds (FMA) on
+    arm64, so the last bits of a float can differ from Python's
+    unfused result; compare floats with a 1e-9 relative tolerance."""
+    if isinstance(x, (int, float)) and isinstance(y, (int, float)) \
+            and not isinstance(x, bool) and not isinstance(y, bool):
+        return math.isclose(x, y, rel_tol=1e-9, abs_tol=1e-12)
+    if isinstance(x, dict) and isinstance(y, dict):
+        return x.keys() == y.keys() and all(close(x[k], y[k]) for k in x)
+    if isinstance(x, list) and isinstance(y, list):
+        return len(x) == len(y) and all(close(i, j) for i, j in zip(x, y))
+    return x == y
+
 a = normalize(external)
 b = normalize(core)
-if a == b:
-    print("external matches core — semantic equality on normalized JSON")
+if close(a, b):
+    print("external matches core — normalized JSON equal within 1e-9 relative tolerance")
     sys.exit(0)
 
 import difflib

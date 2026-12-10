@@ -30,7 +30,6 @@ type ExportSIRConfig struct {
 	EvalTime        time.Time
 	Validate        bool
 	AllowlistMode   string
-	ClosedWorld     bool
 	StripCatalog    bool
 }
 
@@ -40,7 +39,7 @@ type ExportSIRConfig struct {
 // requested format. It returns the rendered SIR bytes and, when Validate
 // is set, the projection-coverage report to write to stderr. An unknown
 // format wraps [stave.ErrInvalidInput] (exit 2); load/build failures stay
-// plain (exit 4). It is the library entry point behind `stave export-sir`.
+// plain (exit 4). It is the library entry point behind `stave export sir`.
 func ExportSIR(ctx context.Context, cfg ExportSIRConfig) (output []byte, validationOutput []byte, err error) {
 	// Validate the format up front so a bad value fails fast — before the
 	// expensive load + evaluation.
@@ -88,7 +87,7 @@ func ExportSIR(ctx context.Context, cfg ExportSIRConfig) (output []byte, validat
 		facts = sirfacts.FilterOutCatalog(facts)
 	}
 
-	output, err = renderSIR(doc, facts, cfg.ClosedWorld, cfg.Format)
+	output, err = renderSIR(doc, facts, cfg.Format)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -97,7 +96,7 @@ func ExportSIR(ctx context.Context, cfg ExportSIRConfig) (output []byte, validat
 
 // renderSIR renders the SIR as the nested JSON document, a JSONL triple
 // stream, or SMT-LIB v2 facts. Split out so it is unit-testable.
-func renderSIR(doc *sir.Document, facts []sirfacts.Fact, closedWorld bool, format string) ([]byte, error) {
+func renderSIR(doc *sir.Document, facts []sirfacts.Fact, format string) ([]byte, error) {
 	var buf bytes.Buffer
 	switch format {
 	case "", "json":
@@ -111,7 +110,7 @@ func renderSIR(doc *sir.Document, facts []sirfacts.Fact, closedWorld bool, forma
 			return nil, fmt.Errorf("encode jsonl: %w", err)
 		}
 	case "smt2":
-		if err := sirfacts.SerializeSMT2(facts, &buf, sirfacts.SMT2Options{ClosedWorld: closedWorld}); err != nil {
+		if err := sirfacts.SerializeSMT2(facts, &buf, sirfacts.SMT2Options{}); err != nil {
 			return nil, fmt.Errorf("encode smt2: %w", err)
 		}
 	default:

@@ -312,5 +312,5 @@ $ git diff --stat HEAD~3 stave/examples/clingo-constraints \
 (empty — engine examples unchanged)
 
 $ ./stave apply ...   # substantive output identical to baseline
-$ ./stave export-sir ...   # identical
+$ ./stave export sir ...   # identical
 ```

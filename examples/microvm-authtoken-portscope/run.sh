@@ -24,8 +24,8 @@ build() {
 }
 for s in vuln fp fn wildcard; do
   d="$HERE/facts-$s"; build "$d"; mkdir -p "$d/out"
-  souffle "$HERE/portscope.dl" -F "$d" -D "$d/out" 2>/dev/null
+  souffle "$HERE/portscope.dl" -F "$d" -D "$d/out"
   reason=$(cut -f2 "$d/out/bad_port.csv" 2>/dev/null); reason=${reason%%$'\n'*}; reason=${reason:-NONE}
-  z3o=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in 2>/dev/null); z3v=${z3o%%$'\n'*}
+  z3o=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in); z3v=${z3o%%$'\n'*}
   printf '%-9s souffle=%-10s z3=%-5s\n' "$s" "$reason" "$z3v"
 done

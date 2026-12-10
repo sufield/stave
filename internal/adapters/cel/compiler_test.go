@@ -137,9 +137,21 @@ func TestCompile_MissingField(t *testing.T) {
 	if err != nil {
 		t.Fatalf("eval: %v", err)
 	}
-	// eq false on missing field should return false (Stave semantics)
+	// A missing field on an asset that has the storage domain is
+	// unknown, not safe: the leaf fires so the finding is classified
+	// INDETERMINATE (FieldAbsent evidence) instead of passing silently.
+	if !result {
+		t.Fatal("expected true (unknown → INDETERMINATE) for missing versioning field (eq false)")
+	}
+
+	// An asset without the storage domain at all (e.g. an IAM role) is
+	// not a candidate: the leaf stays false.
+	result, err = evaluateWithParams(cp, map[string]any{"identity": map[string]any{"kind": "role"}}, nil, nil)
+	if err != nil {
+		t.Fatalf("eval: %v", err)
+	}
 	if result {
-		t.Fatal("expected false for missing versioning field (eq false)")
+		t.Fatal("expected false when the asset has no storage domain")
 	}
 }
 
@@ -697,9 +709,11 @@ func TestCompile_AsymmetricNullSemantics(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The core invariant: OpEq is fail-OPEN (absent field → false),
-	// OpNe is fail-CLOSED (absent field → true). This asymmetry is
-	// the structural resolution of the SILENT_RISK behavioral concern.
+	// The core invariant: neither OpEq nor OpNe passes silently on an
+	// absent field. Both fire when the asset has the field's domain
+	// object, and the engine classifies the finding INDETERMINATE
+	// (FieldAbsent evidence). OpEq is gated on the domain object so
+	// unrelated asset types stay false.
 
 	eqPred := policy.UnsafePredicate{
 		All: []policy.PredicateRule{
@@ -730,8 +744,8 @@ func TestCompile_AsymmetricNullSemantics(t *testing.T) {
 	if err != nil {
 		t.Fatalf("eval eq/absent: %v", err)
 	}
-	if eqResult {
-		t.Error("OpEq must be fail-OPEN: absent field → false (no false-positive violation)")
+	if !eqResult {
+		t.Error("OpEq on an absent field must be unknown (true → INDETERMINATE), not a silent pass")
 	}
 
 	neResult, err := evaluateWithParams(neCP, absent, nil, nil)

@@ -631,10 +631,16 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		SuppressedFindings:      suppressed,
 	})
 
+	// exposedAssets counts assets with at least one confirmed, active
+	// finding. An asset whose only results are INDETERMINATE (data
+	// gaps) is not exposed: counting it would report "unknown" as
+	// "exposed".
 	activeCount := 0
+	exposedAssets := map[asset.ID]struct{}{}
 	for i := range confirmedFindings {
 		if confirmedFindings[i].IsActive() {
 			activeCount++
+			exposedAssets[confirmedFindings[i].AssetID] = struct{}{}
 		}
 	}
 	posture := evaluation.DeriveSecurityState(activeCount, riskSignals)
@@ -652,7 +658,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		},
 		Summary: evaluation.ComplianceSummary{
 			TotalAssets:      s.collector.SeenAssetCount(),
-			ExposedResources: s.collector.NonCompliantAssetCount(),
+			ExposedResources: len(exposedAssets),
 			Violations:       activeCount,
 			Indeterminate:    len(indeterminateFindings),
 		},

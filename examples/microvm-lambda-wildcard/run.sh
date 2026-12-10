@@ -19,8 +19,8 @@ build() {
 }
 for s in vuln_cicd fp fn_managed fn_agent; do
   d="$HERE/facts-$s"; build "$d"; mkdir -p "$d/out"
-  souffle "$HERE/wildcard.dl" -F "$d" -D "$d/out" 2>/dev/null
+  souffle "$HERE/wildcard.dl" -F "$d" -D "$d/out"
   sev=$(cut -f2 "$d/out/silent_blast_radius.csv" 2>/dev/null); sev=${sev%%$'\n'*}; sev=${sev:-NONE}
-  z3o=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in 2>/dev/null); z3v=${z3o%%$'\n'*}
+  z3o=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in); z3v=${z3o%%$'\n'*}
   printf '%-11s souffle=%-9s z3=%-5s\n' "$s" "$sev" "$z3v"
 done

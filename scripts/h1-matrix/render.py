@@ -265,7 +265,7 @@ def render_catalog(matrix: dict, by_example: dict[str, list[dict]]) -> str:
         "| Question | Engine | How |",
         "|---|---|---|",
         "| Detect per-control violations on a snapshot | **CEL** (built-in) | `stave apply --observations …` |",
-        "| Prove an attack path *exists* | **Z3 / cvc5 / Yices** | `stave export-sir --format smt2 \\| z3 -in` with a query |",
+        "| Prove an attack path *exists* | **Z3 / cvc5 / Yices** | `stave export sir --format smt2 \\| z3 -in` with a query |",
         "| Enumerate the full blast radius | **Soufflé** | `bash examples/souffle-reachability/run.sh` |",
         "| Enumerate every constraint violation | **Clingo** | `bash examples/clingo-constraints/run.sh` |",
         "| Derive a proof tree (\"why is this reachable?\") | **Prolog** | `bash examples/prolog-proof-trees/run.sh` |",

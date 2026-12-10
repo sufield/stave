@@ -19,7 +19,7 @@ import (
 //   - Control groups   (service + category buckets across controls)
 //   - Compound chains  (chains/*.yaml)
 //   - Operational      (hard-coded list of CLI features: readiness,
-//     gaps, drift, validate, export-sir, etc.)
+//     gaps, drift, validate, export sir, etc.)
 //
 // Keywords represents a domain collection of keyword strings with query methods.
 type Keywords []string
@@ -265,7 +265,7 @@ func operationalCaps() []Capability {
 			Title:       "Export facts for mathematical safety proofs",
 			Description: "Emit the snapshot's evaluation as JSONL triples or SMT-LIB v2 assertions for external reasoning engines (Z3, cvc5, Yices, Soufflé, Clingo, PySAT).",
 			UseWhen:     "You want a solver to prove a dangerous state is unreachable, or enumerate every reachable violation atom.",
-			ExampleCmd:  "stave export-sir --format smt2 --observations ./snapshots/ > facts.smt2",
+			ExampleCmd:  "stave export sir --format smt2 --observations ./snapshots/ > facts.smt2",
 			Keywords:    []string{"proof", "z3", "cvc5", "yices", "smt", "soufflé", "clingo", "pysat", "formal", "verification", "engine", "export"},
 		},
 		{

@@ -62,11 +62,11 @@ run_one() {
     local expected=$3
 
     local facts="$work_dir/$label.smt2"
-    "$stave_bin" export-sir \
+    "$stave_bin" export sir \
         --controls "$control_dir" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format smt2 > "$facts" 2>/dev/null
+        --format smt2 > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     local z3_verdict cvc5_verdict
     z3_verdict=$(solve_with_z3 "$facts")

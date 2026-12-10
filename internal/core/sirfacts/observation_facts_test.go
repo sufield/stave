@@ -177,15 +177,15 @@ func TestSerializeSMT2_QuotesUnsafeObservationPredicate(t *testing.T) {
 		{Subject: "asset-1", Predicate: "identity.condition.iam:PassedToService", Object: "ec2.amazonaws.com", Source: "observation"},
 	}
 	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{ClosedWorld: true}); err != nil {
+	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	out := buf.String()
-	if !strings.Contains(out, "(declare-fun |identity.condition.iam:PassedToService| (String String) Bool)") {
+	if !strings.Contains(out, "(define-fun |identity.condition.iam:PassedToService| ((x String) (y String)) Bool ") {
 		t.Errorf("missing pipe-quoted declaration:\n%s", out)
 	}
-	if !strings.Contains(out, "(assert (|identity.condition.iam:PassedToService| \"asset-1\" \"ec2.amazonaws.com\"))") {
-		t.Errorf("missing pipe-quoted assertion:\n%s", out)
+	if !strings.Contains(out, "(define-fun |identity.condition.iam:PassedToService| ((x String) (y String)) Bool (and (= x \"asset-1\") (= y \"ec2.amazonaws.com\")))") {
+		t.Errorf("missing pipe-quoted definition body:\n%s", out)
 	}
 	if o, c := strings.Count(out, "("), strings.Count(out, ")"); o != c {
 		t.Errorf("unbalanced parentheses: %d open, %d close", o, c)

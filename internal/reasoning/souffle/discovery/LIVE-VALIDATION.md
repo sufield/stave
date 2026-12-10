@@ -267,7 +267,7 @@ rm -rf /tmp/stave-live-discovery
 Check the SIR facts export directly:
 
 ```bash
-./stave export-sir \
+./stave export sir \
   --controls controls \
   --observations /tmp/stave-live-discovery/observations \
   --eval-time 2026-01-11T00:00:00Z \

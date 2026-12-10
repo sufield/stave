@@ -34,7 +34,7 @@
 // =============================================================
 //
 // Pipeline:
-//   snapshot → stave export-sir --format jsonl → (subject, predicate, object) JSONL
+//   snapshot → stave export sir --format jsonl → (subject, predicate, object) JSONL
 //   JSONL → extract.go (this directory) → per-predicate TSV .facts files
 //   .facts → souffle -F<facts-dir> schema.dl (this file) + downstream G1+
 //

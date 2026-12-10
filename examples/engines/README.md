@@ -6,15 +6,15 @@ independent reasoning engines — without Stave knowing or caring
 which engine you use.
 
 ```
-stave export-sir → facts.jsonl / facts.smt2 → engine of choice
+stave export sir → facts.jsonl / facts.smt2 → engine of choice
 ```
 
 ## Quick start
 
 ```bash
 # 1. Generate the fact export from any Stave observation set
-stave export-sir --format jsonl --observations ./my-snapshots > facts.jsonl
-stave export-sir --format smt2  --observations ./my-snapshots > facts.smt2
+stave export sir --format jsonl --observations ./my-snapshots > facts.jsonl
+stave export sir --format smt2  --observations ./my-snapshots > facts.smt2
 
 # 2. Run any engine (each directory has its own README + run.sh)
 cd z3      && bash run.sh ../facts.smt2
@@ -57,7 +57,7 @@ format never changes per consumer.
 
 Everything in this directory is consumer-side. The conversion scripts
 are one-line `jq` invocations. The rule files are engine-native.
-Stave's job ends at `export-sir`; the engines pick up from there.
+Stave's job ends at `export sir`; the engines pick up from there.
 
 ## Related directories
 

@@ -20,7 +20,7 @@ control cannot see.
 
 ```
 Observation snapshots
-  → stave export-sir --format jsonl
+  → stave export sir --format jsonl
   → extract.go (per-predicate TSV .facts files)
   → souffle -F facts/ -D out/ program.dl
   → emit_findings.go / report.go (CompoundFindings back into Stave)

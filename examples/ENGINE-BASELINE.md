@@ -65,7 +65,7 @@ the rule expansion (2026-05-12 … 05-28) and badly undercounting
 coverage. It has now been **regenerated and committed** (the numbers
 below are measured, not projected). Regeneration also required fixing
 a harness bug: `cell_export` produced no output for fixtures lacking
-`generated_by.source_type`, so `export-sir` failed and the SMT cell
+`generated_by.source_type`, so `export sir` failed and the SMT cell
 crashed on the missing file.
 
 Measured coverage (regenerated 2026-05-28, `clingo`/`pysat` run via

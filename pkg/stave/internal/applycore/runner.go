@@ -305,7 +305,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 // stamps each finding's ContributingFactIDs from the resulting
 // fact_ids whose Subject equals the finding's AssetID. The
 // annotation closes the trace from a CEL finding to the
-// `stave export-sir` outputs that describe the same asset.
+// `stave export sir` outputs that describe the same asset.
 //
 // Best-effort: a SIR builder failure is silent — findings ship
 // un-annotated rather than blocking the report. The omitempty
@@ -328,13 +328,13 @@ func annotateContributingFactIDs(
 	// The SIR is built unconditionally — even with zero findings
 	// there are consumers (Result.SIRDocument → cmd/exportsir,
 	// pkg/stave.ExportGraph) that need the document. Skipping when
-	// findings is empty would silently break `stave export-sir`
+	// findings is empty would silently break `stave export sir`
 	// on a fixture that has nothing to flag (a remediated-config
 	// snapshot, for example).
 	//
 	// The CoverageSource matches cmd/exportsir's expectations
 	// (same DefaultContinuityLimit thresholds) so applycore's
-	// Result.SIRDocument and `stave export-sir --format json`
+	// Result.SIRDocument and `stave export sir --format json`
 	// are byte-identical for the same (controls, snapshots, now)
 	// triple. Coverage source has no effect on fact extraction —
 	// facts don't include the coverage report — but having both

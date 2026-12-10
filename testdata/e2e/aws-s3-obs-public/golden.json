@@ -7,19 +7,79 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "725779c1ee6f3b80a06f69988d1ad108afb622d9ceced33f4986965e5ee6e884",
+    "policy_fingerprint": "16629cf7f40c0bdf5458eff25d57e4f6eabb422ccaae5d1ef97cbaa01b3b727b",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 1,
     "exposed_resources": 1,
     "violations": 10,
-    "indeterminate": 4
+    "indeterminate": 69
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
     {
+      "control_id": "CTL.S3.ACCEL.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.004",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.GRANTS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.GRANTS.002",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.ACCESSLOG.DESTINATION.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESSPOINT.BROAD.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCOUNT.BOUNDARY.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -39,7 +99,167 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.ACCOUNT.SCP.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACL.EXTERNAL.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACL.OBJECT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACL.RECON.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.AP.BYPASS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.AUDIT.OBJECTLEVEL.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CDN.BYPASS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CDN.EXPOSURE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CDN.OAC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CDN.TRANSPORT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CLASSIFY.COVERAGE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.CORS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.DETECT.MACIE.002",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.ENCRYPT.DENY.UNENCRYPTED.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.KMS.ENCRYPT.BROAD.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.KMS.OWNERSHIP.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.KMS.POLICY.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -59,7 +279,137 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.ENCRYPT.TLS.VERSION.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.GLACIER.RESTORE.POLICY.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.GLACIER.RESTORE.WINDOW.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.INTELLIGENT.TIERING.EXPOSURE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.INVENTORY.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.LIFECYCLE.MULTIPART.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LIST.RESTRICT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOCALZONE.NOREPLICATION.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOCK.LEGALHOLD.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.LIFECYCLE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.LOCK.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.PUBLIC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.VERSIONING.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.RETENTION.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -79,7 +429,47 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.MRAP.PAB.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.MRAP.POLICY.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.POLICY.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.NETWORK.VPC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.NOTIFICATION.GHOST.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -139,6 +529,126 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.PERIMETER.COMPLETENESS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.PERIMETER.IDENTITY.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.DENY.BYPASS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.DISCLOSURE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.EXISTS.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.GHOSTREF.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.LOCKOUT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.OBJECTSCOPED.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.ORGID.BROAD.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.SHADOW.ALLOW.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.POLICY.WRITE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.PRESIGNED.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.PUBLIC.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
@@ -149,7 +659,137 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.REGION.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.003",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.DELETE.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.KMS.DELETION.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.OVERPRIVILEGED.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.PUBLIC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.EXTERNAL.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.NORTC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REPO.ARTIFACT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.REQUESTPAYER.PUBLIC.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.SSEC.DISABLED.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSIONING.LIFECYCLE.CONFLICT.001",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSIONING.NOEXPIRY.001",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -1870,6 +2510,56 @@
   ],
   "indeterminate": [
     {
+      "control_id": "CTL.S3.ACCEL.001",
+      "control_name": "S3 Transfer Acceleration Must Not Be Unexpectedly Enabled",
+      "severity": "low",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.transfer_acceleration.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.004",
+      "control_name": "Bucket Policy Must Not Be Effectively Public",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.policy_is_effectively_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.GRANTS.001",
+      "control_name": "S3 Access Grants Must Not Grant Broad Permissions",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access_grants.has_broad_write_grant",
+        "storage.access_grants.instance_exists"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.GRANTS.002",
+      "control_name": "S3 Access Grants Identity Center Must Be Attached",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access_grants.identity_center_attached",
+        "storage.access_grants.instance_exists"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.ACCESSLOG.DESTINATION.001",
       "control_name": "S3 Access Log Destination Must Be in Same Account or Org",
       "severity": "high",
@@ -1878,6 +2568,201 @@
       "verdict": "INDETERMINATE",
       "missing_fields": [
         "storage.logging.destination_in_org"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESSPOINT.BROAD.001",
+      "control_name": "S3 Access Point Policy Overly Broad",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.accesspoint.policy_broader_than_bucket"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCOUNT.BOUNDARY.001",
+      "control_name": "S3 Bucket Owned by Account Not in Organization",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.account.in_organization"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCOUNT.SCP.001",
+      "control_name": "S3 Bucket Account SCP Does Not Restrict S3 Public Access",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.account.scp_restricts_s3_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACL.EXTERNAL.001",
+      "control_name": "S3 ACL Grants Access to External Canonical ID",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_external_acl_grant"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACL.OBJECT.001",
+      "control_name": "Objects Must Not Be Individually Public via ACL",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.acl.objects_can_be_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACL.RECON.001",
+      "control_name": "No Public ACL Readability",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.acl_public_read"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACL.RECUR.001",
+      "control_name": "S3 Bucket ACL Must Not Oscillate to Public-Read Repeatedly",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.acl.public_read_grant"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.AP.BYPASS.001",
+      "control_name": "Bucket Must Not Be Publicly Accessible Via An Access Point While Its Own Controls Pass",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.policy_is_effectively_public",
+        "storage.exposure.has_public_access_point"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.AUDIT.OBJECTLEVEL.001",
+      "control_name": "CloudTrail Object-Level Logging Required",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging.object_level_logging.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CDN.BYPASS.001",
+      "control_name": "CloudFront-Fronted Bucket Must Not Allow Direct Public Access",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.cdn_access.is_cloudfront_origin"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CDN.EXPOSURE.001",
+      "control_name": "Private Bucket Must Not Be Publicly Exposed Via CloudFront",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.cdn_access.bucket_policy_grants_cloudfront"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CDN.OAC.001",
+      "control_name": "CloudFront Access Must Use OAC Not Legacy OAI",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.cdn_access.cloudfront_oai.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CDN.TRANSPORT.001",
+      "control_name": "CloudFront to S3 Origin Uses HTTP",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.cdn_access.origin_uses_http"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CLASSIFY.COVERAGE.001",
+      "control_name": "All S3 Buckets Must Have a Data Classification Tag",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.classification.is_unclassified"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.CORS.001",
+      "control_name": "S3 CORS Wildcard Origin Must Be Explicitly Intended",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.cors.allows_wildcard_origin",
+        "storage.cors.configured"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.DETECT.MACIE.002",
+      "control_name": "Macie Automated Sensitive Data Discovery Must Be Active",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.macie.automated_discovery",
+        "storage.macie.enabled"
       ],
       "gap_cause": "derived_gap"
     },
@@ -1894,6 +2779,102 @@
       "gap_cause": "derived_gap"
     },
     {
+      "control_id": "CTL.S3.ENCRYPT.KMS.ENCRYPT.BROAD.001",
+      "control_name": "KMS Key Policy Grants Broad Encrypt Access",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.kms_key_encrypt_broad"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.KMS.OWNERSHIP.001",
+      "control_name": "S3 Bucket Encrypted with External Account KMS Key",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.kms_key_external"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.KMS.POLICY.001",
+      "control_name": "KMS Key Policy for S3 Encryption Is Overly Broad",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.kms_key_policy_broad"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.TLS.VERSION.001",
+      "control_name": "S3 Bucket Policy Must Enforce TLS 1.2 Minimum",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.tls_version_enforced"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.GLACIER.RESTORE.POLICY.001",
+      "control_name": "Glacier Restore Creates Temporarily Accessible Copy",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.glacier.restore_access_unrestricted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.GLACIER.RESTORE.WINDOW.001",
+      "control_name": "Glacier Restore Window Exceeds Acceptable Duration",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.glacier.restore_window_excessive"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.INTELLIGENT.TIERING.EXPOSURE.001",
+      "control_name": "S3 Batch Operations Must Not Copy Objects to External Accounts",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.batch_ops_restricted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.INVENTORY.001",
+      "control_name": "S3 Inventory Must Be Enabled for Visibility",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.inventory.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.LIFECYCLE.MULTIPART.001",
       "control_name": "S3 Bucket Must Abort Incomplete Multipart Uploads",
       "severity": "medium",
@@ -1906,6 +2887,424 @@
       "gap_cause": "derived_gap"
     },
     {
+      "control_id": "CTL.S3.LIST.RESTRICT.001",
+      "control_name": "S3 Buckets Must Not Allow Unauthenticated Bucket Listing",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.allows_anonymous_list"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOCALZONE.NOREPLICATION.001",
+      "control_name": "S3 Bucket in Local Zone Without Replication",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.availability_zone_type",
+        "storage.replication.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOCK.LEGALHOLD.001",
+      "control_name": "S3 Object Lock Without Legal Hold Capability",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.object_lock.legal_hold_applied"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.LIFECYCLE.001",
+      "control_name": "Log Destination Bucket Must Have Lifecycle Policy",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging_destination.lifecycle_policy_configured"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.LOCK.001",
+      "control_name": "Log Destination Bucket Must Have Object Lock Enabled",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging_destination.object_lock_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.PUBLIC.001",
+      "control_name": "Log Destination Bucket Must Not Be Publicly Accessible",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging_destination.public_access_blocked"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.BUCKET.VERSIONING.001",
+      "control_name": "Log Destination Bucket Must Have Versioning Enabled",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging_destination.versioning_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.RETENTION.001",
+      "control_name": "Log Retention Must Be At Least 90 Days",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging_destination.lifecycle_expiration_days",
+        "storage.logging_destination.lifecycle_expiration_days"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.MRAP.PAB.001",
+      "control_name": "Multi-Region Access Point Must Have Block Public Access Enabled",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.mrap_public_access_blocked"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.MRAP.POLICY.001",
+      "control_name": "Multi-Region Access Point Policy Must Not Be Public",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.mrap_policy_is_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.POLICY.001",
+      "control_name": "VPC Endpoint Policy Must Restrict Access",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.network.vpc_endpoint_policy.attached",
+        "storage.network.vpc_endpoint_policy.is_default_full_access"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.NOTIFICATION.GHOST.001",
+      "control_name": "S3 Event Notifications Must Not Target Deleted Resources",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.notification.has_ghost_target"
+      ],
+      "gap_cause": "collector_gap"
+    },
+    {
+      "control_id": "CTL.S3.PERIMETER.COMPLETENESS.001",
+      "control_name": "S3 Bucket Data Perimeter Is Incomplete",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.perimeter.complete"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.PERIMETER.IDENTITY.001",
+      "control_name": "S3 Bucket Cross-Account Grant Without PrincipalOrgID",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_cross_account_grant",
+        "storage.perimeter.identity_enforced"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.DENY.BYPASS.001",
+      "control_name": "Bucket Policy Must Not Allow Access Despite IAM Deny",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_deny_bypass_risk"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.DISCLOSURE.001",
+      "control_name": "No Public Read of Bucket Policy",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.exposes_bucket_policy"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.EXISTS.001",
+      "control_name": "S3 Bucket Must Have an Explicit Bucket Policy Attached",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.policy_json"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.GHOSTREF.001",
+      "control_name": "S3 Bucket Policy Must Not Reference Deleted Principals",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.policy.has_ghost_principal"
+      ],
+      "gap_cause": "collector_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.LOCKOUT.001",
+      "control_name": "Bucket Policy Must Not Self-Lock Out Administration",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_self_lockout_deny"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.OBJECTSCOPED.001",
+      "control_name": "Public Read Grants Must Not Target Specific Objects",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.public_read_scope"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.ORGID.BROAD.001",
+      "control_name": "Bucket Policy Grants s3:* via PrincipalOrgID Condition",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.policy_orgid_broad_action"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.SHADOW.ALLOW.001",
+      "control_name": "Bucket Policy Must Not Grant Access Bypassing IAM Restrictions",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_shadow_allow"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.POLICY.WRITE.001",
+      "control_name": "No Public Write via Bucket Policy",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.write_via_resource"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.PRESIGNED.001",
+      "control_name": "Presigned URL Access Must Be Restricted",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.presigned_url_restricted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REGION.001",
+      "control_name": "S3 Buckets Must Be in Approved Regions",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.region_approved"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.003",
+      "control_name": "Replication Destination Must Be Encrypted",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.destination_encrypted",
+        "storage.replication.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.DELETE.001",
+      "control_name": "Replication Delete Marker Replication Enabled",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.delete_marker_replication"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.KMS.DELETION.001",
+      "control_name": "Replication Destination KMS Key Allows Unrestricted Deletion",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.destination_kms_deletion_unrestricted",
+        "storage.replication.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.OVERPRIVILEGED.001",
+      "control_name": "Replication Destination Policy Grants Excessive Permissions",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.destination_overprivileged",
+        "storage.replication.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.DEST.PUBLIC.001",
+      "control_name": "Replication Destination Bucket Allows Public Access",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.destination_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.EXTERNAL.001",
+      "control_name": "S3 Replication Must Not Target External Accounts",
+      "severity": "critical",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.destination_in_org",
+        "storage.replication.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPLICATION.NORTC.001",
+      "control_name": "Replication Without Replication Time Control",
+      "severity": "low",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.replication.enabled",
+        "storage.replication.replication_time_control"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REPO.ARTIFACT.001",
+      "control_name": "Public Buckets Must Not Expose VCS Artifacts",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.content.exposed_repo_artifacts"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.REQUESTPAYER.PUBLIC.001",
+      "control_name": "Public S3 Buckets Should Use Requester Pays",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.is_public",
+        "storage.billing.requester_pays"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.SSEC.DISABLED.001",
       "control_name": "SSE-C Must Be Disabled on S3 Buckets",
       "severity": "critical",
@@ -1914,6 +3313,42 @@
       "verdict": "INDETERMINATE",
       "missing_fields": [
         "storage.encryption.ssec_disabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "control_name": "Backup Buckets Must Have MFA Delete Enabled",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.tags.backup"
+      ],
+      "gap_cause": "tag_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSIONING.LIFECYCLE.CONFLICT.001",
+      "control_name": "S3 Versioning Undermined by Aggressive Lifecycle Expiration",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.versioning.lifecycle_defeats_versioning"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSIONING.NOEXPIRY.001",
+      "control_name": "Versioned Bucket Without Noncurrent Version Expiration",
+      "severity": "medium",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.lifecycle.has_noncurrent_expiration"
       ],
       "gap_cause": "derived_gap"
     }

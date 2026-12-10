@@ -74,10 +74,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
-    - name: require-offline
-      default_value: "false"
-      usage: |
-        Assert offline operation: fail if proxy env vars (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY) are set
     - name: sanitize
       default_value: "false"
       usage: |
@@ -101,12 +97,12 @@ inherited_options:
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
       # Built-in catalog → JSON to stdout
-      stave export-controls > controls.json
+      stave export controls > controls.json
 
       # Filter to controls that author a forbidden_state block
-      stave export-controls | jq '[.invariants[] | select(.forbidden_state.combine != "")]'
+      stave export controls | jq '[.invariants[] | select(.forbidden_state.combine != "")]'
 
       # Custom controls directory
-      stave export-controls --controls ./my-controls > controls.json
+      stave export controls --controls ./my-controls > controls.json
 see_also:
     - stave export - Export controls and compliance evidence

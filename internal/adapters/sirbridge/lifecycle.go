@@ -14,7 +14,7 @@ import (
 // delegating to the engine's canonical
 // BuildLifecyclesPerControl. The CEL evaluator is injected at
 // construction time — the SIR core forbids importing celeval
-// directly, so the caller (the export-sir CLI, future
+// directly, so the caller (the export sir CLI, future
 // integration tests) constructs the evaluator and hands it in.
 //
 // Returning the engine's map directly preserves the lifecycle

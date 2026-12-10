@@ -26,7 +26,7 @@ flowchart TD
 stave/
 ├── cmd/stave/              Entry point (main.go)
 │   └── cmd/                Cobra command definitions
-│       ├── root.go         Global flags, --require-offline, --sanitize, --force
+│       ├── root.go         Global flags, --sanitize, --force
 │       ├── apply/          apply command tree (handler, options, deps, validate, verify)
 │       ├── diagnose/       diagnose command tree (artifacts, docs, report)
 │       ├── enforce/        CI commands (baseline, cidiff, diff, fix, gate, graph)

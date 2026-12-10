@@ -87,7 +87,7 @@ Inputs:
   --asset-type T     Asset type to show (e.g. aws_s3_bucket)
   --list             List every asset type with controls (no --asset-type)
   --controls DIR     Control catalog (default: controls)
-  --chains DIR       Chain catalog (default: chains)
+  --chains DIR       Chain catalog (default: embedded chains)
   --steampipe DIR    Directory of Steampipe mappings (default: contracts/steampipe)
   --format F         text (default) | json
 

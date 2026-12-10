@@ -56,7 +56,6 @@ func AddGlobalFlags(root *cobra.Command, flags *globalFlagsType) {
 	p.Var(&flags.PathMode, cliflags.FlagPathMode, cliflags.WithDynamicDefaultHelp("Path rendering in errors/logs: base (basename only) or full (absolute paths)"))
 	p.BoolVar(&flags.Force, cliflags.FlagForce, false, "Allow overwriting existing output files")
 	p.BoolVar(&flags.AllowSymlinkOut, cliflags.FlagSymlink, false, "Allow writing output through symlinks (default: refuse)")
-	p.BoolVar(&flags.RequireOffline, cliflags.FlagOffline, false, "Assert offline operation: fail if proxy env vars (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY) are set")
 	p.BoolVar(&flags.Strict, "strict", false, "Enable strict integrity checks for embedded registries and references")
 
 	// Developer (hidden). MarkHidden returns an error only when the

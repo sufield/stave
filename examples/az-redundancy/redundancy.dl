@@ -7,7 +7,7 @@
 // and an AZ skew detector.
 //
 // Pipeline:
-//   stave export-sir --format jsonl  →  facts.jsonl
+//   stave export sir --format jsonl  →  facts.jsonl
 //   transform.sh                     →  per-predicate .facts TSVs
 //   souffle -F facts/ -D out/ redundancy.dl  →  per-relation .csv
 //

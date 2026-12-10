@@ -29,8 +29,8 @@ func TestWireCommands_CommandCount(t *testing.T) {
 	// 66 after adding `template` (init/new/verify/eject subcommands).
 	// 67 after adding `render` (JSON data + Go template = output).
 	// 68 after adding `toolmap` (offensive tool prerequisite mapping).
-	// 67 after moving `export-sir` under `export sir` (no top-level alias).
-	// 66 after moving `export-controls` under `export controls`.
+	// 67 after moving `export sir` under `export sir` (no top-level alias).
+	// 66 after moving `export controls` under `export controls`.
 	// 65 after moving `schemas` under `contract schemas`.
 	// 64 after removing top-level `packs` (pack list/show already exist).
 	// 63 after moving `path` under `graph path`.

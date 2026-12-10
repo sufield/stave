@@ -126,28 +126,21 @@ Representation as SMT-LIB v2.
 ; Stave SIR facts export — SMT-LIB v2
 (set-logic ALL)
 
-; --- Predicate declarations ---
-(declare-fun has_encryption (String String) Bool)
-(declare-fun public_access_enabled (String String) Bool)
+; --- Predicate definitions ---
+(define-fun has_encryption ((x String) (y String)) Bool
+  (and (= x "arn:aws:s3:::my-bucket") (= y "AES256")))
+(define-fun public_access_enabled ((x String) (y String)) Bool false)
 ...
 
 ; --- Facts ---
-(assert (has_encryption "arn:aws:s3:::my-bucket" "AES256"))
-(assert (not (public_access_enabled "arn:aws:s3:::my-bucket" "true")))
+;; fact_id: 3f2a...
+;; fact: has_encryption "arn:aws:s3:::my-bucket" "AES256"
 ...
-
-; --- Closed-world axioms (with --closed-world) ---
-(assert (forall ((s String) (o String))
-  (=> (has_encryption s o)
-      (or (and (= s "arn:aws:s3:::my-bucket") (= o "AES256")) ...))))
 ```
 
-**Modes:**
-- **Open-world** (default): facts are asserted but not bounded. Suitable
-  for targeted queries appended to the file.
-- **Closed-world** (`--closed-world`): adds `forall` axioms per predicate
-  so only the asserted tuples are true. Required for complete enumeration
-  queries (Souffle, Clingo).
+**Closed world, always:** each predicate is a quantifier-free
+`define-fun` that is true only for the exported pairs, so `unsat`
+is a sound negative proof. There is no open-world mode and no flag.
 
 The SMT2 export is a **facts-only file**. Append your query before invoking
 the solver: `cat sir.smt2 my-query.smt2 | z3 -in`.
@@ -229,5 +222,4 @@ stave prove -o observations --query universal \
 # doctest:skip — requires observation fixtures
 # SIR as SMT-LIB (facts for external solver)
 stave export sir -o observations --format smt2
-stave export sir -o observations --format smt2 --closed-world
 ```

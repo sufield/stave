@@ -8,7 +8,7 @@
 //
 // This is the Go port of `examples/engines/souffle/convert.sh`'s
 // predicate-split logic, plus the optional first hop that invokes
-// `stave export-sir --format jsonl` against a snapshot directory.
+// `stave export sir --format jsonl` against a snapshot directory.
 //
 // Usage:
 //
@@ -173,7 +173,7 @@ func parseFlags() *options {
 	flag.StringVar(&opts.jsonl, "jsonl", "",
 		"Path to a pre-existing JSONL fact stream. Mutually exclusive with -snapshot.")
 	flag.StringVar(&opts.snapshot, "snapshot", "",
-		"Path to a Stave snapshot directory. Invokes `stave export-sir --format jsonl`.")
+		"Path to a Stave snapshot directory. Invokes `stave export sir --format jsonl`.")
 	flag.StringVar(&opts.controls, "controls", "controls",
 		"Path to the control catalog directory (only used with -snapshot).")
 	flag.StringVar(&opts.staveBinary, "stave", "stave",
@@ -215,7 +215,7 @@ func main() {
 	case opts.snapshot != "":
 		buf, err := runExportSIR(opts)
 		if err != nil {
-			fail("invoke stave export-sir: %v", err)
+			fail("invoke stave export sir: %v", err)
 		}
 		stream = bytes.NewReader(buf)
 	}
@@ -997,11 +997,11 @@ func emitFederationFacts(outDir string) (map[string]int, error) {
 	return counts, nil
 }
 
-// runExportSIR invokes `stave export-sir --format jsonl --controls ... --observations ...`
+// runExportSIR invokes `stave export sir --format jsonl --controls ... --observations ...`
 // and returns the captured stdout. Errors include stderr for triage.
 func runExportSIR(opts *options) ([]byte, error) {
 	args := []string{
-		"export-sir",
+		"export", "sir",
 		"--format", "jsonl",
 		"--controls", opts.controls,
 		"--observations", opts.snapshot,

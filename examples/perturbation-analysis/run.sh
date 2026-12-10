@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Round-trip the perturbation-analysis pipeline:
 #
-#   stave export-sir (before, after) → JSONL fact pairs
+#   stave export sir (before, after) → JSONL fact pairs
 #   diff.py JSONL pair               → delta.json
-#   stave export-controls          → invariants.json
+#   stave export controls          → invariants.json
 #   impact.py obs pair + invariants  → impact.json (regressions / improvements)
 
 set -uo pipefail
@@ -42,15 +42,15 @@ if [[ "$FMT_RAW" != "1" ]]; then
     echo ""
 fi
 
-"$stave_bin" export-sir --format jsonl \
+"$stave_bin" export sir --format jsonl \
     --observations "$fixtures/writeup-config/observations" --eval-time "$now" \
-    > "$work_dir/before.jsonl" 2>/dev/null
-"$stave_bin" export-sir --format jsonl \
+    > "$work_dir/before.jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+"$stave_bin" export sir --format jsonl \
     --observations "$fixtures/remediated-config/observations" --eval-time "$now" \
-    > "$work_dir/after.jsonl" 2>/dev/null
+    > "$work_dir/after.jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
 python3 "$script_dir/diff.py" "$work_dir/before.jsonl" "$work_dir/after.jsonl" "$work_dir/delta.json" >/dev/null 2>&1
-"$stave_bin" export-controls --format json > "$work_dir/invariants.json" 2>/dev/null
+"$stave_bin" export controls --format json > "$work_dir/invariants.json" || { echo "error: stave export controls failed; rerun without to see why" >&2; exit 1; }
 python3 "$script_dir/impact.py" \
     "$fixtures/writeup-config/observations" \
     "$fixtures/remediated-config/observations" \

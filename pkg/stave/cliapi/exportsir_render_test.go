@@ -11,7 +11,7 @@ import (
 // These exercise the SIR renderers that moved here from cmd/exportsir.
 
 func TestRenderSIR_JSONNonEmpty(t *testing.T) {
-	out, err := renderSIR(&sir.Document{}, nil, false, "json")
+	out, err := renderSIR(&sir.Document{}, nil, "json")
 	if err != nil {
 		t.Fatalf("renderSIR json: %v", err)
 	}
@@ -22,14 +22,14 @@ func TestRenderSIR_JSONNonEmpty(t *testing.T) {
 
 func TestRenderSIR_FactStreamsNoError(t *testing.T) {
 	for _, format := range []string{"jsonl", "smt2"} {
-		if _, err := renderSIR(&sir.Document{}, []sirfacts.Fact{}, false, format); err != nil {
+		if _, err := renderSIR(&sir.Document{}, []sirfacts.Fact{}, format); err != nil {
 			t.Errorf("renderSIR(%q): unexpected error: %v", format, err)
 		}
 	}
 }
 
 func TestRenderSIR_UnknownFormatErrors(t *testing.T) {
-	_, err := renderSIR(&sir.Document{}, nil, false, "yaml")
+	_, err := renderSIR(&sir.Document{}, nil, "yaml")
 	if err == nil {
 		t.Fatal("expected error for unknown format")
 	}

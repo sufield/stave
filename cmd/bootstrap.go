@@ -19,7 +19,6 @@ import (
 	appconfig "github.com/sufield/stave/internal/app/config"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/logging"
@@ -93,12 +92,9 @@ func (a *App) phaseConfig(cmd *cobra.Command) error {
 	return nil
 }
 
-// phaseValidate checks the offline guarantee, dev/prod guard, config health,
+// phaseValidate checks the dev/prod guard, config health,
 // and rejects --sanitize on commands that don't implement it.
 func (a *App) phaseValidate(cmd *cobra.Command) error {
-	if err := a.checkRequireOffline(); err != nil {
-		return err
-	}
 	if err := a.checkDevProductionGuard(cmd); err != nil {
 		return err
 	}
@@ -386,21 +382,6 @@ func (a *App) writeMemProfileTo(stderr io.Writer) {
 	if writeErr := pprof.WriteHeapProfile(f); writeErr != nil {
 		warnf("write memory profile", writeErr)
 	}
-}
-
-// checkRequireOffline validates the offline guarantee when --require-offline is set.
-// It checks that no proxy environment variables are set, which would indicate the
-// environment expects network connectivity that Stave does not use.
-func (a *App) checkRequireOffline() error {
-	if a.Flags.AllowsNetworkAccess() {
-		return nil
-	}
-	for _, env := range kernel.DefaultPolicy().ProxyEnvVars() {
-		if val := os.Getenv(env); val != "" {
-			return fmt.Errorf("--require-offline: environment variable %s is set (%q); Stave makes zero network connections and proxy settings are unnecessary - unset it or remove --require-offline", env, val)
-		}
-	}
-	return nil
 }
 
 // validateBuiltins checks integrity of embedded data (aliases, control IDs)

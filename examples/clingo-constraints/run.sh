@@ -2,7 +2,7 @@
 # Clingo/ASP constraint check across multiple Stave fixtures.
 #
 # Pipeline per fixture:
-#   stave export-sir --format jsonl  →  facts.jsonl
+#   stave export sir --format jsonl  →  facts.jsonl
 #   facts.jsonl + constraints.lp     →  Clingo grounder/solver
 #   prints every grounded violation atom + latent risks
 #
@@ -49,11 +49,11 @@ run_one() {
     local obs_dir=$3
 
     local facts="$work_dir/$label.jsonl"
-    "$stave_bin" export-sir \
+    "$stave_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts" 2>/dev/null
+        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     "$venv_python" "$runner" "$label" "$facts" "$constraints"
 }
@@ -70,10 +70,10 @@ run_one "multi-hop-remediated" \
 # Rhino vulnerable — V1 (exploitable_overperm) fires on
 # every role with a finding + service trust.
 run_one "rhino-vulnerable" \
-    "$example_root/iam-21-privesc-5-patterns/controls" \
+    "$stave_root/internal/controls/iam/escalation" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/rhino-vulnerable/observations"
 run_one "rhino-remediated" \
-    "$example_root/iam-21-privesc-5-patterns/controls" \
+    "$stave_root/internal/controls/iam/escalation" \
     "$example_root/iam-21-privesc-5-patterns/fixtures/remediated/observations"
 
 # Cognito self-register chain — V3 (unauth) and V4

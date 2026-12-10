@@ -84,7 +84,7 @@ cognito_demo_run() {
         out=$("$stave_bin" apply \
             --observations "$obs_dir" \
             --eval-time 2026-05-09T12:00:00Z \
-            --format json 2>/dev/null) || true
+            --format json) || true
 
         if [[ "$raw_mode" == "1" ]]; then
             # Raw mode: emit one JSON document per fixture

@@ -20,7 +20,7 @@ context: >
   fact base satisfies the conjunction.
 
 input:
-  source: stave export-sir --format smt2  +  appended query
+  source: stave export sir --format smt2  +  appended query
   format: smt-lib
   fixture: input.smt2
   required_fields:

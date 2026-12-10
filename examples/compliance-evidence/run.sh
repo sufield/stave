@@ -3,7 +3,7 @@
 #
 # Pipeline per (fixture, framework) pair:
 #   stave apply       → findings.json
-#   stave export-sir  → facts.jsonl
+#   stave export sir  → facts.jsonl
 #   generate_evidence → evidence-packet.md + control-matrix.csv
 #                        + executive-summary.md
 
@@ -14,7 +14,7 @@ example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 repo_root=$(cd "$stave_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
-catalog="$stave_root/controls"
+catalog="$stave_root/internal/controls"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 
@@ -51,12 +51,12 @@ run_one() {
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format json > "$findings" 2>/dev/null || true
-    "$stave_bin" export-sir \
+        --format json > "$findings" || true
+    "$stave_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts" 2>/dev/null
+        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     echo "=== $label / $framework ==="
     python3 "$script_dir/generate_evidence.py" \
@@ -73,11 +73,11 @@ mkdir -p "$script_dir/results"
 
 # SOC 2 against the cognito pair (writeup vs remediated).
 run_one "cognito-writeup" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/writeup-config/observations" \
     "soc2-cc"
 run_one "cognito-remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/remediated-config/observations" \
     "soc2-cc"
 
@@ -85,10 +85,10 @@ run_one "cognito-remediated" \
 # regulatory mapping, derived from each control's compliance.hipaa
 # metadata.
 run_one "cognito-writeup" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/writeup-config/observations" \
     "hipaa-technical"
 run_one "cognito-remediated" \
-    "$stave_root/controls" \
+    "$stave_root/internal/controls" \
     "$example_root/cognito-self-register-to-aws-creds/fixtures/remediated-config/observations" \
     "hipaa-technical"

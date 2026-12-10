@@ -46,9 +46,9 @@ build_facts() {
 for s in vuln fp fn; do
   d="$HERE/facts-$s"; build_facts "$d"
   mkdir -p "$d/out"
-  souffle "$HERE/takeover.dl" -F "$d" -D "$d/out" 2>/dev/null
+  souffle "$HERE/takeover.dl" -F "$d" -D "$d/out"
   sou=$([ -s "$d/out/scim_provisioning_takeover.csv" ] && echo TAKEOVER || echo NONE)
-  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in 2>/dev/null || true)
+  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in || true)
   z3v=${z3out%%$'\n'*}
   printf '%-5s  souffle=%-8s  z3=%-5s\n' "$s" "$sou" "$z3v"
 done

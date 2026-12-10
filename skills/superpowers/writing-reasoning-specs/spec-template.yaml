@@ -21,7 +21,7 @@ reasoning_kind: TODO
 # Phase 4: input artefacts.
 input:
   # Exact command line that produces the facts this spec consumes.
-  fact_source: stave export-sir --format smt2 --observations TODO --eval-time TODO_RFC3339
+  fact_source: stave export sir --format smt2 --observations TODO --eval-time TODO_RFC3339
   # Path to the query file the engine appends/loads.
   query_file: TODO_query.smt2
 
@@ -57,7 +57,7 @@ output:
   # domain is meaningless — the engine simply doesn't see those facts.
   scope_caveat: >
     The verdict is valid for chains the SIR projects. See
-    `stave export-sir --help` and the Fact Export reference at
+    `stave export sir --help` and the Fact Export reference at
     https://github.com/sufield/stave-guide/blob/main/reference/fact-export.md
     for the covered-domain list.
 

@@ -14,7 +14,7 @@ JSONL_FILE=$1
 OUTPUT_FILE=$2
 
 {
-    echo "% Stave facts — auto-generated from export-sir --format jsonl"
+    echo "% Stave facts — auto-generated from export sir --format jsonl"
     echo ":- discontiguous has_severity/2."
     echo ":- discontiguous has_type/2."
     echo ":- discontiguous has_intent_rationale/2."

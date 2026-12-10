@@ -180,7 +180,7 @@ type Finding struct {
 	// ContributingFactIDs lists the SIR fact_ids that describe the
 	// configuration properties of this finding's asset. Use these
 	// to grep from a CEL finding back to the specific JSONL triples
-	// and SMT-LIB assertions emitted by `stave export-sir`, closing
+	// and SMT-LIB assertions emitted by `stave export sir`, closing
 	// the trace from finding → fact → property → engine verdict.
 	//
 	// Populated when the apply pipeline can build a SIR document

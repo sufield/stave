@@ -17,7 +17,7 @@ context: "PRISM (probabilistic risk-state model) decomposes a known attack patte
   \ the trial agent reads them as given. The work is to determine which steps are\
   \ \"reachable\" given the observed facts and compute the product.\n"
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

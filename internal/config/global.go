@@ -48,10 +48,6 @@ type GlobalSettings struct {
 	// means no file logging.
 	LogFile string
 
-	// RequireOffline refuses execution when the runtime cannot
-	// prove it is offline.
-	RequireOffline bool
-
 	// AllowSymlinkOut permits symlinks in the output tree.
 	AllowSymlinkOut bool
 }

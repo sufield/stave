@@ -1,7 +1,7 @@
 # z3-overpermission-fixture — first end-to-end SMT consumer
 
 This example is the first proof that Stave's
-`stave export-sir --format smt2` round-trips through real SMT
+`stave export sir --format smt2` round-trips through real SMT
 solvers and produces mathematically correct verdicts. Two
 independent solvers (Z3 + cvc5) agree on both fixtures; that
 agreement is the validation the pipeline is solver-agnostic.
@@ -90,7 +90,7 @@ examples/z3-overpermission-fixture/
 
 ## Why no Go code
 
-The whole point of `stave export-sir --format smt2` is that
+The whole point of `stave export sir --format smt2` is that
 external programs reason in the language they're written in.
 This example is a 16-line shell script and a 27-line SMT
 query. No Go binding, no library import, no cgo, no libz3

@@ -26,7 +26,7 @@ context: >
     - wildcard_action_resource: any IAM role with an action containing a "*" wildcard on a wildcard resource
 
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

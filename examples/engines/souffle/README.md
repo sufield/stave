@@ -14,7 +14,7 @@ apt install souffle    # Ubuntu
 ## Run
 
 ```bash
-stave export-sir --format jsonl --observations ./my-snapshots > facts.jsonl
+stave export sir --format jsonl --observations ./my-snapshots > facts.jsonl
 bash run.sh facts.jsonl
 
 # Use a different rule file:

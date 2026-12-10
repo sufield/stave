@@ -110,7 +110,7 @@ vendor. Label it that way during the talk.
 
 | Tool | Source | Used for |
 |---|---|---|
-| stave | built in the devcontainer | apply, export-sir |
+| stave | built in the devcontainer | apply, export sir |
 | jq | apt | output filtering |
 | python3 | apt (default) | encoding verifier |
 | Z3 / cvc5 | apt + manual | optional — referenced in Act 3 but not invoked unless forbidden_state queries exist |

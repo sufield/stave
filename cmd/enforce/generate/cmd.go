@@ -81,8 +81,9 @@ Exit Codes:
   0   - Success
   2   - Input error
   4   - Internal error` + metadata.OfflineHelpSuffix,
-		Example: `  stave enforce --input evaluation.json --mode terraform`,
-		Args:    cobra.NoArgs,
+		Example: `  stave enforce --in evaluation.json --out ./enforcement --mode pab
+  stave enforce --in evaluation.json --out ./enforcement --mode scp`,
+		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			mode, err := ParseMode(opts.ModeRaw)
 			if err != nil {

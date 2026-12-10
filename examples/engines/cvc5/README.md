@@ -20,7 +20,7 @@ brew install cvc5                # macOS
 ## Run
 
 ```bash
-stave export-sir --format smt2 --observations ./my-snapshots > facts.smt2
+stave export sir --format smt2 --observations ./my-snapshots > facts.smt2
 bash run.sh facts.smt2
 
 # Cross-check against Z3 on the same file:

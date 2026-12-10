@@ -448,9 +448,17 @@ func (s *unsafeRecurrenceStrategy) Evaluate(t *asset.ExposureLifecycle, now time
 		// shape without routing through emitViolationFinding (which
 		// is wired for duration-style construction).
 		summary := t.FormatExposureSummary(s.ctl.MaxUnsafeDuration(), now)
+		// Attach predicate evidence so a recurrence that fired only
+		// because a field was not collected is classified
+		// INDETERMINATE (FieldAbsent) rather than as a confirmed
+		// violation. Duration findings get this from
+		// CreateDurationFinding; recurrence findings had none.
+		evalCtx := policy.NewAssetEvalContext(t.Asset(), s.ctl.Params, s.deps.PredicateParser(), ids.At(t.LastObservedAt())...)
+		misconfigs := policy.ExtractMisconfigurations(&s.ctl.UnsafePredicate, evalCtx)
 		for i := range recurrenceViolations {
 			if recurrenceViolations[i] != nil {
 				recurrenceViolations[i].Evidence.TemporalRisk = summary
+				recurrenceViolations[i].Evidence.Misconfigurations = misconfigs
 			}
 		}
 		span.RecordStep("recurrence_check", nil, map[string]any{

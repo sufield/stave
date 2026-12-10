@@ -597,7 +597,7 @@ chain_definition:
     When ≥2 of the listed controls fire on assets that share a VPC
     (scope_field candidate: properties.network.vpc_id), the chain
     engine emits a compound finding. The Soufflé program runs
-    separately via the export-sir pipeline and produces the graph-level
+    separately via the export sir pipeline and produces the graph-level
     findings (single_az_behind_lb, nat_single_egress, etc.) that
     name the full dependency chain and blast radius.
 

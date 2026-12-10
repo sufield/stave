@@ -166,7 +166,7 @@ func TestSerializeSMT2_FactsOnlyNoQueries(t *testing.T) {
 	t.Parallel()
 	facts := ExtractFacts(fixtureDoc())
 	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{ClosedWorld: true}); err != nil {
+	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	body := buf.String()
@@ -179,17 +179,17 @@ func TestSerializeSMT2_FactsOnlyNoQueries(t *testing.T) {
 
 // TestSerializeSMT2_DeclaresEachPredicate confirms every
 // predicate appearing in facts is also declared upstream as a
-// (declare-fun ... Bool). SMT solvers reject undeclared symbols.
+// (define-fun ... Bool ...). SMT solvers reject undeclared symbols.
 func TestSerializeSMT2_DeclaresEachPredicate(t *testing.T) {
 	t.Parallel()
 	facts := ExtractFacts(fixtureDoc())
 	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{ClosedWorld: true}); err != nil {
+	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	body := buf.String()
 	for _, p := range uniquePredicates(facts) {
-		decl := "(declare-fun " + p + " (String String) Bool)"
+		decl := "(define-fun " + p + " ((x String) (y String)) Bool "
 		if !strings.Contains(body, decl) {
 			t.Errorf("missing declaration for predicate %q", p)
 		}
@@ -222,67 +222,60 @@ func TestSerializeSMT2_DeclaresBaselinePredicates(t *testing.T) {
 	// the projection should still yield a complete declaration
 	// header.
 	var buf bytes.Buffer
-	if err := SerializeSMT2(nil, &buf, SMT2Options{ClosedWorld: true}); err != nil {
+	if err := SerializeSMT2(nil, &buf, SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	body := buf.String()
 	for _, p := range baselineSMT2Predicates {
-		decl := "(declare-fun " + p + " (String String) Bool)"
+		decl := "(define-fun " + p + " ((x String) (y String)) Bool "
 		if !strings.Contains(body, decl) {
 			t.Errorf("baseline predicate %q not declared on empty fact set", p)
 		}
 	}
 }
 
-// TestSerializeSMT2_ClosedWorldAxiomsPresent confirms each
-// declared predicate has a forall-axiom restricting it to the
-// asserted facts. Without these axioms, queries against the
-// open-world default would be trivially SAT.
-func TestSerializeSMT2_ClosedWorldAxiomsPresent(t *testing.T) {
+// TestSerializeSMT2_ClosedWorldDefinitions confirms the export is
+// closed-world with no forall quantifiers: every predicate is a
+// define-fun over its asserted tuples. Under the old open-world
+// default, queries were trivially SAT and UNSAT proofs impossible.
+func TestSerializeSMT2_ClosedWorldDefinitions(t *testing.T) {
 	t.Parallel()
 	facts := ExtractFacts(fixtureDoc())
 	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{ClosedWorld: true}); err != nil {
+	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	body := buf.String()
+	if strings.Contains(body, "forall") || strings.Contains(body, "declare-fun") {
+		t.Fatalf("closed-world export must be quantifier-free define-funs; got forall/declare-fun")
+	}
 	for _, p := range baselineSMT2Predicates {
-		// Every predicate should appear in at least one forall
-		// axiom — either as the negative-everywhere form (no
-		// facts) or the disjunctive (=> (P x y) (or ...)) form.
-		marker := "(forall ((x String) (y String))"
-		if !strings.Contains(body, marker) {
-			t.Fatalf("no forall axioms found in output (broken serializer)")
-		}
-		if !strings.Contains(body, p) {
-			t.Errorf("predicate %q absent from output entirely", p)
+		if !strings.Contains(body, "(define-fun "+p+" ((x String) (y String)) Bool ") {
+			t.Errorf("predicate %q has no closed-world definition", p)
 		}
 	}
 }
 
-// TestClosedWorldAxiom_EmptyTuples confirms the predicate-false-
-// everywhere form when the projection produced no facts of the
-// given type — the after-fixture case for the overpermission
-// control's exposure_window predicate.
-func TestClosedWorldAxiom_EmptyTuples(t *testing.T) {
+// TestClosedWorldDefinition_EmptyTuples confirms a predicate with no
+// facts is defined false everywhere.
+func TestClosedWorldDefinition_EmptyTuples(t *testing.T) {
 	t.Parallel()
-	got := closedWorldAxiom("has_exposure_window", nil)
-	want := "(assert (forall ((x String) (y String)) (not (has_exposure_window x y))))"
+	got := closedWorldDefinition("has_exposure_window", nil)
+	want := "(define-fun has_exposure_window ((x String) (y String)) Bool false)"
 	if got != want {
-		t.Errorf("empty axiom mismatch:\ngot:  %q\nwant: %q", got, want)
+		t.Errorf("empty definition mismatch:\ngot:  %q\nwant: %q", got, want)
 	}
 }
 
-// TestClosedWorldAxiom_SingleTuple confirms the single-disjunct
-// form: a predicate with exactly one fact gets a (=> (P x y)
-// (and (= x A) (= y B))) axiom — no surrounding (or ...) wrapper.
-func TestClosedWorldAxiom_SingleTuple(t *testing.T) {
+// TestClosedWorldDefinition_SingleTuple confirms the single-disjunct
+// form has no surrounding (or ...) wrapper.
+func TestClosedWorldDefinition_SingleTuple(t *testing.T) {
 	t.Parallel()
 	tuples := []Fact{{Subject: "ARN", Predicate: "has_severity", Object: "high"}}
-	got := closedWorldAxiom("has_severity", tuples)
-	want := `(assert (forall ((x String) (y String)) (=> (has_severity x y) (and (= x "ARN") (= y "high")))))`
+	got := closedWorldDefinition("has_severity", tuples)
+	want := `(define-fun has_severity ((x String) (y String)) Bool (and (= x "ARN") (= y "high")))`
 	if got != want {
-		t.Errorf("single-tuple axiom mismatch:\ngot:  %q\nwant: %q", got, want)
+		t.Errorf("single-tuple definition mismatch:\ngot:  %q\nwant: %q", got, want)
 	}
 }
 

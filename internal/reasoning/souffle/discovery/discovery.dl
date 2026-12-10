@@ -6,7 +6,7 @@
 //   3. Edge conditions: surface condition facts per hop for Z3 input.
 //
 // Pipeline:
-//   stave export-sir --format jsonl → extract.go → .facts
+//   stave export sir --format jsonl → extract.go → .facts
 //   souffle -F facts/ -D out/ -I reasoning/souffle/iam/ discovery.dl
 //
 // The -I flag tells Soufflé where to find schema.dl (included by rules.dl).

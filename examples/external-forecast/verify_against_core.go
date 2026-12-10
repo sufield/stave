@@ -4,7 +4,8 @@
 // Python script consumes, runs the same internal/app/forecast.Compute
 // the Stave binary uses, and writes core.json. The example's run.sh
 // then diffs external.json vs core.json to prove the Python port
-// is byte-identical to core (modulo float-formatting tolerance).
+// matches core (within float-rounding tolerance; Go may fuse
+// multiply-adds on arm64).
 //
 // Build-ignored so this file never participates in normal `go build`.
 // Run with `go run verify_against_core.go input.json output.json`.
@@ -53,9 +54,14 @@ func main() {
 		mttrHistory[sev] = v
 	}
 
+	history := make(forecast.ScoreHistory, len(in.ScoreHistory))
+	for i, v := range in.ScoreHistory {
+		history[i] = forecast.PostureScore(v)
+	}
+
 	result, err := forecast.Compute(forecast.Input{
-		ScoreHistory: in.ScoreHistory,
-		HorizonDays:  in.HorizonDays,
+		ScoreHistory: history,
+		HorizonDays:  forecast.HorizonDays(in.HorizonDays),
 		SLADeadlines: slaDeadlines,
 		MTTRHistory:  mttrHistory,
 	})

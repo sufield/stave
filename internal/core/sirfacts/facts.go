@@ -117,7 +117,7 @@ type Fact struct {
 //	jq -s 'sort_by(.freshness.age_seconds) | .[]' facts.jsonl
 //
 // AgeSeconds is computed against an export-time `now` supplied
-// by the caller (export-sir's --eval-time flag, falling back to the
+// by the caller (export sir's --eval-time flag, falling back to the
 // system clock). Pinning --eval-time produces byte-stable freshness
 // fields across runs — required for golden tests and CI diffs.
 //
@@ -232,7 +232,7 @@ func ExtractFacts(doc *sir.Document) []Fact {
 // Kept as a separate boundary pass rather than folded into
 // ExtractFacts so callers that don't surface freshness — e.g.
 // pkg/stave/internal/applycore building fact-id correlations —
-// don't pay the parse cost. The export-sir command runs both;
+// don't pay the parse cost. The export sir command runs both;
 // applycore runs only ExtractFacts.
 //
 // Determinism: when --eval-time is pinned, all facts produce
@@ -2051,24 +2051,30 @@ var baselineSMT2Predicates = []string{
 // so no escaping is needed for predicate symbols. String literals
 // follow SMT-LIB v2.6 string theory: surrounded by ", embedded "
 // escaped as "" (per the standard).
-// SMT2Options controls SMT-LIB v2 serialization behavior.
-type SMT2Options struct {
-	ClosedWorld bool
-}
+// SMT2Options controls SMT-LIB v2 serialization behavior. It has no
+// fields today: the export is always closed-world (see SerializeSMT2).
+type SMT2Options struct{}
 
-func SerializeSMT2(facts []Fact, w io.Writer, opts SMT2Options) error {
+// SerializeSMT2 writes facts as SMT-LIB v2.
+//
+// Closed-world by construction: every predicate is a define-fun whose
+// body is the finite disjunction of its asserted (subject, object)
+// tuples, or false when it has none. A query asking "does X hold?" is
+// SAT iff the configuration exhibits X, so UNSAT is a sound negative
+// proof. The definitions are quantifier-free, so solvers do not need
+// to instantiate forall axioms (the old opt-in --closed-world mode
+// emitted forall axioms, which timed out on large fact sets, and the
+// open-world default let solvers invent facts, so a remediated
+// configuration came back SAT).
+//
+// Each fact is listed as a ";; fact:" comment with its fact_id and
+// projector comments for traceability; the definitions are what the
+// solver reads.
+func SerializeSMT2(facts []Fact, w io.Writer, _ SMT2Options) error {
 	bw := newBufferedWriter(w)
 	bw.writeLine("; Stave SIR facts export — SMT-LIB v2")
-	bw.writeLine("; Predicates declared as Bool functions over String args.")
-	if opts.ClosedWorld {
-		bw.writeLine("; Closed-world axioms emitted per predicate: the predicate is true")
-		bw.writeLine("; ONLY for the (subject, object) pairs explicitly asserted; for")
-		bw.writeLine("; every other input it is false.")
-	} else {
-		bw.writeLine("; Open-world mode: no closed-world axioms. Predicates may be true")
-		bw.writeLine("; for inputs beyond those explicitly asserted. Use --closed-world")
-		bw.writeLine("; for small targeted queries where completeness matters.")
-	}
+	bw.writeLine("; Closed world: each predicate is defined as true ONLY for the")
+	bw.writeLine("; (subject, object) pairs listed below and false for every other input.")
 	bw.writeLine("; This file contains FACTS ONLY. Append your query (check-sat / get-model / etc.) before invoking the solver.")
 	bw.writeLine("(set-logic ALL)")
 	bw.writeLine("")
@@ -2085,34 +2091,17 @@ func SerializeSMT2(facts []Fact, w io.Writer, opts SMT2Options) error {
 	}
 	bw.writeLine(fmt.Sprintf("; total_facts: %d", len(facts)))
 	bw.writeLine(fmt.Sprintf("; total_predicates: %d", len(predicates)))
-	if opts.ClosedWorld {
-		bw.writeLine("; mode: closed-world (forall axioms emitted)")
-	} else {
-		bw.writeLine("; mode: open-world (no forall axioms)")
-		bw.writeLine("; recommended: souffle, clingo (enumeration at scale)")
-		bw.writeLine("; scoped_queries: z3, cvc5, prolog (append targeted query)")
-	}
+	bw.writeLine("; mode: closed-world (quantifier-free predicate definitions)")
 	bw.writeLine("")
-	bw.writeLine("; --- Predicate declarations ---")
+	bw.writeLine("; --- Predicate definitions ---")
 	for _, p := range predicates {
-		bw.writeLine(fmt.Sprintf("(declare-fun %s (String String) Bool)", smt2Symbol(p)))
+		bw.writeLine(closedWorldDefinition(p, factsByPredicate(facts, p)))
 	}
 	bw.writeLine("")
 
 	bw.writeLine("; --- Facts ---")
 	for _, f := range facts {
 		writeSMT2Fact(bw, &f)
-	}
-
-	if opts.ClosedWorld {
-		bw.writeLine("")
-		bw.writeLine("; --- Closed-world axioms ---")
-		bw.writeLine("; Each axiom restricts the predicate to its asserted positive facts.")
-		bw.writeLine("; For predicates with no facts, the axiom asserts the predicate is")
-		bw.writeLine("; false everywhere.")
-		for _, p := range predicates {
-			bw.writeLine(closedWorldAxiom(p, factsByPredicate(facts, p)))
-		}
 	}
 	return bw.err
 }
@@ -2134,7 +2123,13 @@ func writeSMT2Fact(bw *bufferedWriter, f *Fact) {
 		days := f.Freshness.AgeSeconds / 86400
 		bw.writeLine(fmt.Sprintf(";; age: %ds (%dd)", f.Freshness.AgeSeconds, days))
 	}
-	bw.writeLine(fmt.Sprintf("(assert (%s %s %s))", smt2Symbol(f.Predicate), smt2Quote(f.Subject), smt2Quote(f.Object)))
+	// The fact is a comment, not an (assert ...): the predicate's
+	// define-fun already makes it true, and asserting every tuple
+	// against a disjunction of all tuples is quadratic in the fact
+	// count (a full-catalog export would not finish solving).
+	// strconv.Quote keeps the comment on one line even when an ID
+	// contains a newline, so it cannot break out into live SMT-LIB.
+	bw.writeLine(fmt.Sprintf(";; fact: %s %s %s", f.Predicate, strconv.Quote(f.Subject), strconv.Quote(f.Object)))
 }
 
 // allDeclaredPredicates returns the sorted union of the baseline
@@ -2171,33 +2166,27 @@ func factsByPredicate(facts []Fact, predicate string) []Fact {
 	return out
 }
 
-// closedWorldAxiom builds the SMT-LIB universal axiom that
-// restricts a binary predicate to be true only for the asserted
-// tuples.
+// closedWorldDefinition defines a binary predicate as true exactly
+// for its asserted tuples:
 //
-//	No tuples → (assert (forall ((x String) (y String)) (not (P x y))))
-//	One tuple → (assert (forall (...) (=> (P x y) (and (= x A) (= y B)))))
-//	N tuples  → (assert (forall (...) (=> (P x y) (or (and ...) ...))))
-//
-// The axiom's quantifier-free body is a finite disjunction so
-// even Z3's default solver instantiates it efficiently for the
-// tuple counts the SIR projection produces (typically tens to
-// low hundreds per predicate).
-func closedWorldAxiom(predicate string, tuples []Fact) string {
+//	No tuples → (define-fun P ((x String) (y String)) Bool false)
+//	One tuple → (define-fun P (...) Bool (and (= x A) (= y B)))
+//	N tuples  → (define-fun P (...) Bool (or (and ...) ...))
+func closedWorldDefinition(predicate string, tuples []Fact) string {
 	sym := smt2Symbol(predicate)
-	if len(tuples) == 0 {
-		return fmt.Sprintf("(assert (forall ((x String) (y String)) (not (%s x y))))", sym)
+	body := "false"
+	if len(tuples) > 0 {
+		disjuncts := make([]string, 0, len(tuples))
+		for _, t := range tuples {
+			disjuncts = append(disjuncts,
+				fmt.Sprintf("(and (= x %s) (= y %s))", smt2Quote(t.Subject), smt2Quote(t.Object)))
+		}
+		body = disjuncts[0]
+		if len(disjuncts) > 1 {
+			body = "(or " + strings.Join(disjuncts, " ") + ")"
+		}
 	}
-	disjuncts := make([]string, 0, len(tuples))
-	for _, t := range tuples {
-		disjuncts = append(disjuncts,
-			fmt.Sprintf("(and (= x %s) (= y %s))", smt2Quote(t.Subject), smt2Quote(t.Object)))
-	}
-	body := disjuncts[0]
-	if len(disjuncts) > 1 {
-		body = "(or " + strings.Join(disjuncts, " ") + ")"
-	}
-	return fmt.Sprintf("(assert (forall ((x String) (y String)) (=> (%s x y) %s)))", sym, body)
+	return fmt.Sprintf("(define-fun %s ((x String) (y String)) Bool %s)", sym, body)
 }
 
 // smt2Quote renders a Go string as an SMT-LIB v2 string

@@ -93,7 +93,6 @@ _177 commands across 13 groups._
 | `export compliance` | Export compliance evidence package |
 | `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |
 | `export oscal` | Export findings as OSCAL 1.1.2 Assessment Results JSON |
-| `export sir` | Export the Stave Intermediate Representation as JSON |
 | `export tickets` | Export findings as canonical ticket records |
 | `profile` | Manage compliance profiles |
 | `profile create` | Generate a starter profile YAML |
@@ -209,6 +208,7 @@ _177 commands across 13 groups._
 | `cel eval` | Evaluate a CEL expression against observation assets |
 | `enforce` | Generate deterministic enforcement templates from evaluation output |
 | `export controls` | Export the control catalog for external solver consumption |
+| `export sir` | Export the Stave Intermediate Representation as JSON |
 | `graph` | Visualize control and asset relationships |
 | `graph coverage` | Show which controls cover which assets |
 | `graph export` | Export assessment as JSON, STIX 2.1, JSON-LD, or GraphML |

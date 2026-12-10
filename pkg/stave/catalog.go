@@ -16,7 +16,7 @@ import (
 )
 
 // CatalogOptions parameterizes [RenderCatalog]. Empty ControlsDir/ChainsDir
-// default at the CLI to "controls"/"chains". Format is "json", "wide", or
+// select the embedded control and chain catalogs. Format is "json", "wide", or
 // "text"/"auto"/"" (the human view). Service/Category/KindFilter/Severity/
 // Leaf select the drill-down view.
 type CatalogOptions struct {

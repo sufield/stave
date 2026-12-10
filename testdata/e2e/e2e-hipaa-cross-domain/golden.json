@@ -7,14 +7,14 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "86bb75c8b7dea8b1a3363cf324a7bdc8d82258ac513a25c5744270183d8fdfe8",
+    "policy_fingerprint": "7dbc2c5f6b5ae0e601a985cf261f52da554a7b99faaec19fde52e6446a0cfa95",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 13,
     "exposed_resources": 12,
     "violations": 21,
-    "indeterminate": 8
+    "indeterminate": 69
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -39,9 +39,29 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.CLOUDTRAIL.RETENTION.001",
+      "asset_id": "main-trail",
+      "asset_type": "aws_cloudtrail_trail",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.CLOUDTRAIL.VALIDATION.001",
       "asset_id": "main-trail",
       "asset_type": "aws_cloudtrail_trail",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001",
+      "asset_id": "patient-portal",
+      "asset_type": "aws_cognito_user_pool",
       "status": "UPCOMING",
       "due_at": "2026-01-17T00:00:00Z",
       "remaining_hours": 48,
@@ -129,9 +149,89 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.DYNAMODB.ACCESS.EXPORT.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.AUDIT.DATAEVENTS.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.DYNAMODB.ENCRYPT.001",
       "asset_id": "phi-events-table",
       "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.EXPORT.UNENCRYPTED.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.GLOBAL.ENCRYPT.MISMATCH.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.PITR.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.DYNAMODB.TTL.MISSING.001",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.ELASTICACHE.GLOBAL.ENCRYPT.MISMATCH.001",
+      "asset_id": "session-cache",
+      "asset_type": "aws_elasticache_cluster",
       "status": "UPCOMING",
       "due_at": "2026-01-17T00:00:00Z",
       "remaining_hours": 48,
@@ -169,6 +269,76 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.KMS.ALARM.DELETION.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.ALARM.DISABLE.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.ALARM.POLICYCHANGE.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.DELETION.MINWAIT.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.DELETION.NOPROTECTION.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.LIFECYCLE.DORMANT.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.MATERIAL.EXPIRED.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.KMS.POLICY.001",
       "asset_id": "phi-cmk",
       "asset_type": "aws_kms_key",
@@ -179,7 +349,117 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.KMS.POLICY.DECRYPT.BROAD.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.POLICY.GHOSTREF.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.SEPARATION.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.STATE.DISABLED.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.STATE.PENDINGDELETION.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.KMS.STATE.PENDINGIMPORT.001",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
+      "asset_id": "app-logs",
+      "asset_type": "aws_cloudwatch_log_group",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.AUTH.MASTERPASSWORD.AGE.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.RDS.BACKUP.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.BACKUP.CROSSREGION.ENCRYPT.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.BACKUP.RETENTION.COMPLIANCE.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.DELETEPROT.NOBACKUP.001",
       "asset_id": "phi-database",
       "asset_type": "aws_rds_instance",
       "status": "UPCOMING",
@@ -199,7 +479,77 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.RDS.ENCRYPT.BACKUP.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.CMK.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.KMS.POLICY.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.ENGINE.EOL.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.IAMAUTH.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.RDS.LOG.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.LOG.RETENTION.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.MONITORING.001",
       "asset_id": "phi-database",
       "asset_type": "aws_rds_instance",
       "status": "UPCOMING",
@@ -219,9 +569,69 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.RDS.PARAM.LOGEXPORT.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.RDS.PUBLIC.001",
       "asset_id": "phi-database",
       "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.REGION.UNAUTHORIZED.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.SECRET.EXISTS.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.SSL.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.RDS.SSL.ENFORCE.001",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRET.BLAST.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
       "status": "UPCOMING",
       "due_at": "2026-01-17T00:00:00Z",
       "remaining_hours": 48,
@@ -259,6 +669,96 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.SECRETS.GHOST.DELETION.REFERENCED.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.GHOST.ROTATIONLAMBDA.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.INTEGRATION.RDS.NOSECRET.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.LIFECYCLE.DORMANT.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.POLICY.CROSSACCOUNT.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.REPLICA.NONCOMPLIANT.REGION.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.INTERVAL.LONG.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.NEVER.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.STALE.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.SECRETSMANAGER.ACCESS.001",
       "asset_id": "db-credentials",
       "asset_type": "aws_secretsmanager_secret",
@@ -279,9 +779,69 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.SECRETSMANAGER.POLICY.PUBLIC.001",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SNS.AUDIT.DATAEVENTS.001",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SNS.DELIVERY.LOG.RETENTION.001",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.SNS.ENCRYPT.001",
       "asset_id": "phi-alerts",
       "asset_type": "aws_sns_topic",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SNS.ENCRYPT.CMK.001",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SNS.ENCRYPT.TRANSPORT.001",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SQS.AUDIT.DATAEVENTS.001",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
       "status": "UPCOMING",
       "due_at": "2026-01-17T00:00:00Z",
       "remaining_hours": 48,
@@ -299,7 +859,57 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.SQS.ENCRYPT.CMK.001",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.SQS.ENCRYPT.TRANSPORT.001",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.VPC.FLOWLOG.001",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.VPC.IPV6.EGRESSONLY.001",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.VPC.SEGMENT.BASTION.001",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.VPC.SEGMENT.ENVMIX.001",
       "asset_id": "vpc-prod-001",
       "asset_type": "aws_vpc",
       "status": "UPCOMING",
@@ -3702,6 +4312,30 @@
   ],
   "indeterminate": [
     {
+      "control_id": "CTL.CLOUDTRAIL.RETENTION.001",
+      "control_name": "CloudTrail Logs Must Be Retained Beyond 90 Days",
+      "severity": "high",
+      "asset_id": "main-trail",
+      "asset_type": "aws_cloudtrail_trail",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "audit_trail.retention.long_term_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001",
+      "control_name": "Cognito Advanced Security in AUDIT Mode (Visibility Without Enforcement)",
+      "severity": "medium",
+      "asset_id": "patient-portal",
+      "asset_type": "aws_cognito_user_pool",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "identity.advanced_security.mode"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.COGNITO.COMPLIANCE.LOGRETENTION.001",
       "control_name": "Cognito Authentication Logs Retained Below Compliance Window",
       "severity": "medium",
@@ -3762,6 +4396,489 @@
       "gap_cause": "derived_gap"
     },
     {
+      "control_id": "CTL.DYNAMODB.ACCESS.EXPORT.001",
+      "control_name": "IAM Policy Grants Unrestricted DynamoDB Export Permission",
+      "severity": "high",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.iam_export_unrestricted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.AUDIT.DATAEVENTS.001",
+      "control_name": "DynamoDB Table Has No CloudTrail Data Event Coverage",
+      "severity": "high",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.cloudtrail_data_events"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.EXPORT.UNENCRYPTED.001",
+      "control_name": "DynamoDB Export Targets Unencrypted S3 Bucket",
+      "severity": "high",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.export_bucket_cmk",
+        "database.dynamodb.has_export"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.GLOBAL.ENCRYPT.MISMATCH.001",
+      "control_name": "Global Table Replicas Have Inconsistent Encryption",
+      "severity": "high",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.global_encrypt_consistent",
+        "database.dynamodb.is_global_table"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001",
+      "control_name": "Global Table Replica Missing Point-in-Time Recovery",
+      "severity": "high",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.global_pitr_consistent",
+        "database.dynamodb.is_global_table"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.PITR.001",
+      "control_name": "Point-in-Time Recovery Must Be Enabled",
+      "severity": "medium",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.pitr_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.DYNAMODB.TTL.MISSING.001",
+      "control_name": "DynamoDB Temporal Table Has No TTL Configured",
+      "severity": "medium",
+      "asset_id": "phi-events-table",
+      "asset_type": "aws_dynamodb_table",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.dynamodb.has_temporal_tags",
+        "database.dynamodb.ttl_enabled"
+      ],
+      "gap_cause": "tag_gap"
+    },
+    {
+      "control_id": "CTL.ELASTICACHE.GLOBAL.ENCRYPT.MISMATCH.001",
+      "control_name": "Global Datastore Replicas Have Inconsistent Encryption",
+      "severity": "high",
+      "asset_id": "session-cache",
+      "asset_type": "aws_elasticache_cluster",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cache.elasticache.global_encrypt_consistent",
+        "cache.elasticache.is_global_datastore"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.ALARM.DELETION.001",
+      "control_name": "KMS Key Has No CloudWatch Alarm for ScheduleKeyDeletion",
+      "severity": "critical",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.alarms.has_schedule_deletion_alarm"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.ALARM.DISABLE.001",
+      "control_name": "KMS Key Has No CloudWatch Alarm for DisableKey",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.alarms.has_disable_key_alarm"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.ALARM.POLICYCHANGE.001",
+      "control_name": "KMS Key Has No CloudWatch Alarm for PutKeyPolicy",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.alarms.has_put_key_policy_alarm"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.DELETION.MINWAIT.001",
+      "control_name": "KMS Key Deletion Scheduled With Minimum Waiting Period",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.lifecycle.deletion_wait_minimum",
+        "cryptography.lifecycle.pending_deletion"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.DELETION.NOPROTECTION.001",
+      "control_name": "KMS Key Has No Deletion Protection",
+      "severity": "critical",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.alarms.has_schedule_deletion_alarm",
+        "cryptography.deletion_protection.has_scp_deny"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.LIFECYCLE.DORMANT.001",
+      "control_name": "KMS Key Not Used for 90+ Days With Active Policy",
+      "severity": "medium",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.is_dormant"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.MATERIAL.EXPIRED.001",
+      "control_name": "KMS Imported Key Material Has Expired",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.imported_material_expired"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.POLICY.DECRYPT.BROAD.001",
+      "control_name": "KMS Key Policy Grants Decrypt to Overly Broad Principals",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.is_aws_managed",
+        "cryptography.policy.decrypt_broadly_granted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.POLICY.GHOSTREF.001",
+      "control_name": "KMS Key Policy Must Not Reference Deleted Principals",
+      "severity": "critical",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.policy.has_ghost_principal"
+      ],
+      "gap_cause": "collector_gap"
+    },
+    {
+      "control_id": "CTL.KMS.SEPARATION.001",
+      "control_name": "KMS Key Admin and Key User on Same Principal",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.principal_has_admin_and_usage"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.STATE.DISABLED.001",
+      "control_name": "KMS Key Is Disabled While Referenced by Active Resources",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.dependent_resource_count",
+        "cryptography.is_disabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.STATE.PENDINGDELETION.001",
+      "control_name": "KMS Key Scheduled for Deletion While Referenced by Active Resources",
+      "severity": "critical",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.dependent_resource_count",
+        "cryptography.lifecycle.pending_deletion"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.KMS.STATE.PENDINGIMPORT.001",
+      "control_name": "KMS Key in PendingImport State Has No Key Material",
+      "severity": "high",
+      "asset_id": "phi-cmk",
+      "asset_type": "aws_kms_key",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "cryptography.is_pending_import"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
+      "control_name": "CloudWatch Log Group Exists for Deleted Lambda Function",
+      "severity": "low",
+      "asset_id": "app-logs",
+      "asset_type": "aws_cloudwatch_log_group",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "log_group.is_orphaned_lambda"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.AUTH.MASTERPASSWORD.AGE.001",
+      "control_name": "RDS Master Password Must Be Rotated Within Threshold",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.auth.master_password_stale"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.BACKUP.CROSSREGION.ENCRYPT.001",
+      "control_name": "RDS Cross-Region Backup Copies Must Be Encrypted at Destination",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.backup.cross_region_copy_encrypted",
+        "database.backup.has_cross_region_copy"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.BACKUP.RETENTION.COMPLIANCE.001",
+      "control_name": "RDS Backup Retention Must Meet the Active Compliance Floor",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.backup.has_compliance_obligation",
+        "database.backup.retention_meets_compliance"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.DELETEPROT.NOBACKUP.001",
+      "control_name": "Deletion Protection Enabled but Automated Backups Disabled",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.deletion_protection"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.BACKUP.001",
+      "control_name": "RDS Automated Backups Must Be Encrypted",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.backup.encrypted"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.CMK.001",
+      "control_name": "RDS Instances Should Be Encrypted with a Customer-Managed KMS Key",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.encryption.encrypted",
+        "database.encryption.uses_cmk"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.KMS.POLICY.001",
+      "control_name": "KMS Key Policy for RDS Encryption Is Overly Broad",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.encryption.kms_key_policy_broad"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.ENGINE.EOL.001",
+      "control_name": "RDS Instances Must Not Run End-of-Life Database Engine Versions",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.engine_version.is_eol"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.IAMAUTH.001",
+      "control_name": "RDS Must Enable IAM Authentication",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.access.iam_authentication_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.LOG.RETENTION.001",
+      "control_name": "RDS CloudWatch Log Group Retention Must Meet Compliance Floor",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.logging.log_exports_configured",
+        "database.logging.log_group_retention_adequate"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.MONITORING.001",
+      "control_name": "RDS Enhanced Monitoring Must Be Enabled",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.enhanced_monitoring_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.PARAM.LOGEXPORT.001",
+      "control_name": "RDS Instances Must Export Logs to CloudWatch Logs",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.logging.log_exports_configured"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.REGION.UNAUTHORIZED.001",
+      "control_name": "RDS Instance Deployed In Unauthorized Region",
+      "severity": "medium",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.governance.region_authorized"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.SECRET.EXISTS.001",
+      "control_name": "RDS Database Credentials Must Be Managed by Secrets Manager",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.auth.manages_credentials_via_sm"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.SSL.001",
+      "control_name": "RDS Must Require SSL Connections",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.encryption.require_ssl"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.RDS.SSL.ENFORCE.001",
+      "control_name": "RDS Instances Must Enforce SSL/TLS for All Connections",
+      "severity": "high",
+      "asset_id": "phi-database",
+      "asset_type": "aws_rds_instance",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "database.ssl_enforcement_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRET.BLAST.001",
+      "control_name": "Secret with Multiple Readers Must Not Target Sensitive Resource",
+      "severity": "critical",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.blast_radius.privileged_reader_count",
+        "secret.blast_radius.target_sensitivity"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.SECRETS.ALARM.PUTVALUE.001",
       "control_name": "No CloudWatch Alarm for Secrets Manager PutSecretValue",
       "severity": "high",
@@ -3794,6 +4911,260 @@
       "verdict": "INDETERMINATE",
       "missing_fields": [
         "secret.monitoring.cloudtrail_data_events"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.GHOST.DELETION.REFERENCED.001",
+      "control_name": "Secret Scheduled for Deletion While Referenced by Active Resources",
+      "severity": "critical",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.lifecycle.dependent_resource_count",
+        "secret.lifecycle.is_scheduled_deletion"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.GHOST.ROTATIONLAMBDA.001",
+      "control_name": "Secret Rotation Lambda Function Deleted",
+      "severity": "critical",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.rotation.has_ghost_rotation_lambda",
+        "secret.rotation.rotation_enabled"
+      ],
+      "gap_cause": "collector_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.INTEGRATION.RDS.NOSECRET.001",
+      "control_name": "RDS Instance Master Credential Not Managed by Secrets Manager",
+      "severity": "high",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.integration.rds_has_sm_secret",
+        "secret.integration.rds_iam_auth_enabled",
+        "secret.integration.rds_master_managed"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.LIFECYCLE.DORMANT.001",
+      "control_name": "Secret Not Accessed in 90+ Days",
+      "severity": "medium",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.lifecycle.is_dormant"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.POLICY.CROSSACCOUNT.001",
+      "control_name": "Secret Resource Policy Grants Cross-Account Access Without Organizational Boundary",
+      "severity": "high",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.policy.policy_cross_account",
+        "secret.policy.policy_has_org_condition"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.REPLICA.NONCOMPLIANT.REGION.001",
+      "control_name": "Secret Replicated to Non-Compliant Region",
+      "severity": "high",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.replication.has_noncompliant_replica",
+        "secret.replication.is_replicated"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.INTERVAL.LONG.001",
+      "control_name": "Secret Rotation Interval Exceeds 90 Days",
+      "severity": "medium",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.rotation.rotation_enabled",
+        "secret.rotation.rotation_interval_long"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.NEVER.001",
+      "control_name": "Secret Rotation Enabled But Never Successfully Completed",
+      "severity": "high",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.rotation.has_ever_rotated",
+        "secret.rotation.rotation_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETS.ROTATION.STALE.001",
+      "control_name": "Secret Rotation Enabled But Last Rotation Was Long Ago",
+      "severity": "high",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.rotation.rotation_enabled",
+        "secret.rotation.rotation_overdue"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SECRETSMANAGER.POLICY.PUBLIC.001",
+      "control_name": "Secrets Manager Secret Must Not Have Public Resource Policy",
+      "severity": "critical",
+      "asset_id": "db-credentials",
+      "asset_type": "aws_secretsmanager_secret",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "secret.policy.has_public_access"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SNS.AUDIT.DATAEVENTS.001",
+      "control_name": "CloudTrail Data Events Not Enabled for SNS",
+      "severity": "medium",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sns.cloudtrail_data_events"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SNS.DELIVERY.LOG.RETENTION.001",
+      "control_name": "SNS Delivery Status Log Group Has Insufficient Retention",
+      "severity": "medium",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sns.delivery_log_retention_set",
+        "messaging.sns.has_any_delivery_logging"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SNS.ENCRYPT.CMK.001",
+      "control_name": "SNS Topic Not Encrypted with Customer-Managed KMS Key",
+      "severity": "medium",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sns.encrypted",
+        "messaging.sns.uses_cmk"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SNS.ENCRYPT.TRANSPORT.001",
+      "control_name": "SNS Topic Policy Does Not Enforce HTTPS (aws:SecureTransport)",
+      "severity": "high",
+      "asset_id": "phi-alerts",
+      "asset_type": "aws_sns_topic",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sns.policy_enforces_ssl"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SQS.AUDIT.DATAEVENTS.001",
+      "control_name": "CloudTrail Data Events Not Enabled for SQS",
+      "severity": "medium",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sqs.cloudtrail_data_events"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SQS.ENCRYPT.CMK.001",
+      "control_name": "SQS Queue Not Encrypted with Customer-Managed KMS Key",
+      "severity": "medium",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sqs.encrypted",
+        "messaging.sqs.uses_cmk"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.SQS.ENCRYPT.TRANSPORT.001",
+      "control_name": "SQS Queue Policy Does Not Enforce HTTPS (aws:SecureTransport)",
+      "severity": "high",
+      "asset_id": "phi-notifications",
+      "asset_type": "aws_sqs_queue",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "messaging.sqs.policy_enforces_ssl"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.VPC.IPV6.EGRESSONLY.001",
+      "control_name": "IPv6 VPC Without Egress-Only Internet Gateway",
+      "severity": "high",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "network.vpc.has_egress_only_igw",
+        "network.vpc.has_ipv6_cidr"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.VPC.SEGMENT.BASTION.001",
+      "control_name": "Bastion Host Has Unrestricted Internal Access",
+      "severity": "high",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "network.bastion.egress_unrestricted_internal",
+        "network.bastion.identified"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.VPC.SEGMENT.ENVMIX.001",
+      "control_name": "Production and Non-Production Workloads Share Network Path",
+      "severity": "high",
+      "asset_id": "vpc-prod-001",
+      "asset_type": "aws_vpc",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "network.vpc.has_mixed_environments"
       ],
       "gap_cause": "derived_gap"
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Demonstrate the encoding-report pipeline: stave export-sir
+# Demonstrate the encoding-report pipeline: stave export sir
 # produces JSONL, format_facts.py renders it as a per-asset
 # human-readable summary in cloud-security language.
 #
@@ -39,8 +39,8 @@ echo ""
 facts_jsonl=$(mktemp)
 trap 'rm -f "$facts_jsonl"' EXIT
 
-"$stave_bin" export-sir --format jsonl --observations "$obs_dir" \
-    --eval-time 2026-05-09T12:00:00Z > "$facts_jsonl" 2>/dev/null
+"$stave_bin" export sir --format jsonl --observations "$obs_dir" \
+    --eval-time 2026-05-09T12:00:00Z > "$facts_jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
 python3 "$script_dir/format_facts.py" "$facts_jsonl"
 

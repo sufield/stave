@@ -5,7 +5,7 @@
 // Discovers attack chains in a Stave snapshot that aren't covered
 // by the existing manually authored chain YAMLs. The pipeline:
 //
-//	stave export-sir --format jsonl  →  JSONL facts
+//	stave export sir --format jsonl  →  JSONL facts
 //	extract.go                       →  per-predicate .facts TSVs
 //	souffle discovery.dl             →  path-tracking reachability
 //	verify (--verify)                →  per-chain condition satisfiability
@@ -120,7 +120,7 @@ func main() {
 	} else {
 		data, err := exportSIR(opts)
 		if err != nil {
-			fail("export-sir: %v", err)
+			fail("export sir: %v", err)
 		}
 		os.WriteFile(jsonlPath, data, 0o644)
 	}
@@ -182,7 +182,7 @@ func main() {
 
 func exportSIR(opts *options) ([]byte, error) {
 	args := []string{
-		"export-sir",
+		"export", "sir",
 		"--controls", opts.controls,
 		"--observations", opts.snapshot,
 		"--eval-time", opts.now,

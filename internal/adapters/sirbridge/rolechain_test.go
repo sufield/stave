@@ -133,7 +133,7 @@ func TestAWSRoleChainSource_CrossAccountChainSurfaces(t *testing.T) {
 func TestAWSRoleChainSource_FlowsThroughBuilderToJSON(t *testing.T) {
 	// Drive the bridge through sir.Builder and verify the chain
 	// surfaces in the marshaled SIR document. This is the closest
-	// unit test to the success criterion "stave export-sir for a
+	// unit test to the success criterion "stave export sir for a
 	// cross-account fixture now shows the transitive role hops in
 	// the JSON" — the CLI is Iteration 1.4, but the wiring it
 	// will use must already work.

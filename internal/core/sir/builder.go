@@ -36,7 +36,7 @@ type ResourceFactGrouper interface {
 // engine's exposure-lifecycle pipeline. The lifecycle map is
 // produced by engine.BuildLifecyclesPerControl, which itself
 // requires a CEL evaluator the SIR core cannot import. Callers
-// (the export-sir CLI, integration tests) build the lifecycle map
+// (the export sir CLI, integration tests) build the lifecycle map
 // outside the SIR package and inject it via WithLifecycleSource.
 //
 // The returned map is keyed (controlID → assetID → *ExposureLifecycle)

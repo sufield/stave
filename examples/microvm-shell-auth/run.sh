@@ -37,8 +37,8 @@ build_facts() {
 
 for s in vuln fp fn_cicd fn_agent; do
   d="$HERE/facts-$s"; build_facts "$d"; mkdir -p "$d/out"
-  souffle "$HERE/shellauth.dl" -F "$d" -D "$d/out" 2>/dev/null
+  souffle "$HERE/shellauth.dl" -F "$d" -D "$d/out"
   sev=$(cut -f2 "$d/out/unauthorized_shell_access.csv" 2>/dev/null || true); sev=${sev%%$'\n'*}; sev=${sev:-NONE}
-  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in 2>/dev/null || true); z3v=${z3out%%$'\n'*}
+  z3out=$(cat "$d/facts.smt2" "$HERE/query.smt2" | z3 -in || true); z3v=${z3out%%$'\n'*}
   printf '%-9s souffle=%-9s z3=%-5s\n' "$s" "$sev" "$z3v"
 done

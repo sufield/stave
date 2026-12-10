@@ -52,11 +52,11 @@ fi
 write_facts() {
     local fixture=$1
     local out_file=$2
-    "$stave_bin" export-sir \
+    "$stave_bin" export sir \
         --controls "$control_dir" \
         --observations "$fixture_root/fixtures/$fixture/observations" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format smt2 > "$out_file" 2>/dev/null
+        --format smt2 > "$out_file" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 }
 
 solve_with_z3() {

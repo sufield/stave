@@ -11,7 +11,7 @@ context: 'In AWS, an S3 bucket is publicly readable when (a) the bucket policy o
 
   '
 input:
-  source: stave export-sir --format smt2  +  appended query
+  source: stave export sir --format smt2  +  appended query
   format: smt-lib
   fixture: input.smt2
   required_fields:

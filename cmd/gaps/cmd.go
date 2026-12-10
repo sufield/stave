@@ -73,7 +73,7 @@ data_classification, and that's blocking 98 chains").
 Inputs:
   --observations DIR    Observation snapshot directory
   --controls DIR        Control catalog (default: controls)
-  --chains DIR          Chain catalog (default: chains)
+  --chains DIR          Chain catalog (default: embedded chains)
   --format FORMAT       Output: text (default) | json
   --top N               Action plan entries (default: 5)
 

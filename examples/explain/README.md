@@ -18,7 +18,7 @@ Three human-readable layers around the SMT solver:
   read PHI..." rather than "sat".
 
 ```
-stave export-sir --format jsonl  →  format_facts.py  →  Configuration Summary: ...
+stave export sir --format jsonl  →  format_facts.py  →  Configuration Summary: ...
                                                          Asset: arn:aws:s3:::prod-phi (aws_s3_bucket)
                                                            ├── Public read access: ENABLED
                                                            │     Source: ...
@@ -228,7 +228,7 @@ Encoding mismatch: 2 of 3 verifiable fact(s) do NOT match the observations they 
 What this catches | What this does NOT catch
 ---|---
 Wrong property path | Predicate naming errors (semantic, not data — is `has_public_read` the right name for this property?)
-Wrong value at path | Missing facts (`stave export-sir --validate` covers projection gaps)
+Wrong value at path | Missing facts (`stave export sir --validate` covers projection gaps)
 Type coercion bugs (`true` vs `True`) | Wrong observation file (the observation itself is wrong — upstream of Stave)
 Stale projector (path moved) |
 Tag-path key mismatch (path drift) |
@@ -320,7 +320,7 @@ Three layers of defense, each catching a different bug class:
 
 | Layer | What it catches | When |
 |---|---|---|
-| `stave export-sir --validate` | Missing projections (CEL evaluates a property, no SIR fact) | Developer runs manually |
+| `stave export sir --validate` | Missing projections (CEL evaluates a property, no SIR fact) | Developer runs manually |
 | `verify_encoding.py` | Wrong values, stale paths, missing subjects, tag-path drift | Every demo / e2e run via Makefile |
 | `regenerate-goldens-strict` | Regen that produces drifted encoding | Every CI golden-update step |
 

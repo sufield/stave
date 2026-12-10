@@ -54,10 +54,6 @@ options:
       default_value: curated
       usage: |
         scalar projector mode: curated (default — 59 hand-authored entries) | full (experimental — emit one auto_prop_<path> triple per control-read property path the predicate index advertises; measures coverage gain, no downstream solver consumes the auto_prop_* names yet)
-    - name: closed-world
-      default_value: "false"
-      usage: |
-        emit closed-world forall axioms in SMT2 output (restricts each predicate to its asserted tuples only; needed for negative proofs but causes solver timeout on large fact sets)
     - name: controls
       shorthand: i
       usage: 'control definitions directory (default: embedded catalog)'
@@ -118,10 +114,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
-    - name: require-offline
-      default_value: "false"
-      usage: |
-        Assert offline operation: fail if proxy env vars (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY) are set
     - name: sanitize
       default_value: "false"
       usage: |
@@ -145,19 +137,19 @@ inherited_options:
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
       # Export SIR for the project's default controls + observations
-      stave export-sir > sir.json
+      stave export sir > sir.json
 
       # Pin --eval-time for byte-identical reproduction
-      stave export-sir --eval-time 2026-05-01T12:00:00Z > sir.json
+      stave export sir --eval-time 2026-05-01T12:00:00Z > sir.json
 
       # Pretty-print for inspection
-      stave export-sir | jq .
+      stave export sir | jq .
 
       # Triple form for Datalog / ASP consumers
-      stave export-sir --format jsonl > facts.jsonl
+      stave export sir --format jsonl > facts.jsonl
 
       # SMT-LIB v2 facts; append a query before piping into z3 / cvc5
-      stave export-sir --format smt2 > facts.smt2
+      stave export sir --format smt2 > facts.smt2
       cat facts.smt2 query.smt2 | z3 -in
 see_also:
     - stave export - Export controls and compliance evidence

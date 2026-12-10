@@ -86,17 +86,6 @@ func (g *globalFlagsType) SetPathMode(v string) error {
 	return fmt.Errorf("invalid path-mode %q (allowed: \"base\", \"full\")", v)
 }
 
-// AllowsNetworkAccess reports whether the operator has NOT asserted
-// the offline-only guarantee via --require-offline. Renames the
-// inverse of the technical RequireOffline flag into a behaviour-
-// oriented permission so callers in cmd/bootstrap stop reading
-// !RequireOffline directly. Stave never makes network calls in
-// normal operation; the flag exists to surface mis-configured proxy
-// envs to operators who rely on the airgap guarantee.
-func (g *globalFlagsType) AllowsNetworkAccess() bool {
-	return g != nil && !g.RequireOffline
-}
-
 // globalFlagsType groups all persistent CLI flags into a single struct,
 // following the same pattern as applyFlagsType in cmd/apply/command.go.
 type globalFlagsType struct {
@@ -112,7 +101,6 @@ type globalFlagsType struct {
 	PathMode        cliflags.PathModeFlag // "base" (default) or "full" — controls path rendering; validated at parse time
 	Force           bool                  // allow overwriting existing output files
 	AllowSymlinkOut bool                  // allow writing through symlinks
-	RequireOffline  bool                  // runtime self-check for offline operation
 	Strict          bool                  // enable strict runtime integrity checks
 	NoColor         bool                  // disable colored output even on TTY
 	CPUProfile      string                // write CPU profile to file

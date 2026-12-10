@@ -6,7 +6,8 @@ Run stave as a post-plan safety check in Atlantis PR workflows.
 
 - Ubuntu 24
 - Atlantis server running (https://www.runatlantis.io/)
-- Terraform project with S3 resources
+- Terraform project
+- An extractor that writes obs.v0.1 observations from a plan
 - stave binary available on the Atlantis server
 
 ## Install
@@ -19,41 +20,17 @@ cd /tmp/stave && make build
 sudo cp /tmp/stave/stave /usr/local/bin/
 ```
 
-Save the Terraform extractor on the Atlantis server:
+Install the post-plan hook and your extractor. Stave does not convert
+Terraform plans; the extractor (yours) must write obs.v0.1 observations:
 
 ```bash
-cat > /usr/local/bin/extract-tf-s3.sh << 'SCRIPT'
-#!/bin/bash
-set -euo pipefail
-terraform show -json "$1" | jq '{
-  schema_version: "obs.v0.1",
-  generated_by: {source_type: "terraform-plan", tool: "terraform"},
-  captured_at: (now | todate),
-  assets: [
-    .values.root_module.resources[]
-    | select(.type == "aws_s3_bucket")
-    | {
-        id: .values.bucket,
-        type: "aws_s3_bucket",
-        vendor: "aws",
-        properties: {
-          storage: {
-            kind: "bucket",
-            name: .values.bucket,
-            tags: (.values.tags // {})
-          }
-        }
-      }
-  ]
-}'
-SCRIPT
-chmod +x /usr/local/bin/extract-tf-s3.sh
+sudo cp /tmp/stave/contrib/atlantis/stave-post-plan.sh /usr/local/bin/stave-post-plan
+sudo cp my-plan-extractor /usr/local/bin/    # $1 = plan file, $2 = observations dir
 ```
 
 Add the stave check to your `atlantis.yaml`:
 
-```bash
-cat > atlantis.yaml << 'EOF'
+```yaml
 version: 3
 projects:
   - dir: .
@@ -64,24 +41,23 @@ workflows:
       steps:
         - init
         - plan
-    policy_check:
+    post_plan:
       steps:
-        - run: |
-            mkdir -p /tmp/stave-obs
-            extract-tf-s3.sh $PLANFILE > /tmp/stave-obs/snap.json
-            stave apply \
-              --observations /tmp/stave-obs \
-              --max-unsafe 0s \
-              --format text
-EOF
+        - env:
+            name: STAVE_EXTRACTOR
+            value: /usr/local/bin/my-plan-extractor
+        - run: stave-post-plan
 ```
+
+The hook blocks the apply unless Stave exits 0: violations (3), data
+gaps (5), errors (2/4), or a missing or failing extractor all block.
 
 ## Run
 
 1. Open a pull request that modifies Terraform S3 resources
 2. Atlantis runs `terraform plan` then the stave policy check
-3. If stave finds violations, Atlantis comments on the PR with the
-   findings and blocks the apply
+3. Unless Stave exits 0, Atlantis comments on the PR with the
+   result and blocks the apply
 
 ## What you see
 

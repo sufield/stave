@@ -1,4 +1,4 @@
-// Package exportinvariants implements the `stave export-controls`
+// Package exportinvariants implements the `stave export controls`
 // command. The command projects Stave's control catalog as a JSON document —
 // each entry carries the predicate tree, authored intent rationale,
 // and the optional forbidden_state block external Z3 / SMT
@@ -29,14 +29,14 @@ type options struct {
 	Format      string
 }
 
-// NewCmd constructs the export-controls command. The command
+// NewCmd constructs the export controls command. The command
 // reads the control catalog (built-in by default, YAML directory
 // when --controls is set) and writes the export to stdout.
 func NewCmd() *cobra.Command {
 	opts := &options{}
 
 	cmd := &cobra.Command{
-		Use:   "export-controls",
+		Use:   "controls",
 		Short: "Export the control catalog for external solver consumption",
 		Long: `Export the control catalog as a JSON document — each entry carries the
 control's predicate tree, authored intent rationale, and the optional
@@ -66,13 +66,13 @@ Exit codes:
   130 SIGINT
 `,
 		Example: `  # Built-in catalog → JSON to stdout
-  stave export-controls > controls.json
+  stave export controls > controls.json
 
   # Filter to controls that author a forbidden_state block
-  stave export-controls | jq '[.invariants[] | select(.forbidden_state.combine != "")]'
+  stave export controls | jq '[.invariants[] | select(.forbidden_state.combine != "")]'
 
   # Custom controls directory
-  stave export-controls --controls ./my-controls > controls.json`,
+  stave export controls --controls ./my-controls > controls.json`,
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,

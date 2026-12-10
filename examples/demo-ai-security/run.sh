@@ -40,7 +40,7 @@ apply_json() {
     local out rc
     out=$("$STAVE" apply --observations "$1" \
         --eval-time "$NOW" --max-unsafe 168h \
-        --format json --include-atomic 2>/dev/null) || rc=$?
+        --format json --include-atomic) || rc=$?
     rc=${rc:-0}
     if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
         echo "stave apply exited $rc (unexpected)" >&2
@@ -98,7 +98,7 @@ divider
 printf '%sACT 3: Engines independently confirm the encoding.%s\n' "$BOLD" "$NC"
 divider
 
-"$STAVE" export-sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" 2>/dev/null > /tmp/demo-ai-facts.jsonl
+"$STAVE" export sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" > /tmp/demo-ai-facts.jsonl || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 FACT_COUNT=$(wc -l < /tmp/demo-ai-facts.jsonl | tr -d ' ')
 printf 'Facts exported: %s\n\n' "$FACT_COUNT"
 
@@ -192,7 +192,7 @@ divider
 rm -f /tmp/demo-ai-facts.jsonl
 
 printf '%sDemo complete.%s\n\n' "$BOLD" "$NC"
-CATALOG_JSON=$("$STAVE" controls list --format json 2>/dev/null)
+CATALOG_JSON=$("$STAVE" controls list --format json)
 CATALOG_COUNT=$(jq 'length' <<<"$CATALOG_JSON")
 SERVICE_COUNT=$(jq '[.[].domain] | unique | length' <<<"$CATALOG_JSON")
 printf '  AI findings: %s on writeup  →  %s on remediated\n' "$AI_TOTAL" "$REM_AI"

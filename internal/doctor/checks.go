@@ -173,7 +173,7 @@ func checkOfflineProxyEnv(ctx *SystemEnvironment) Diagnostic {
 			Name:        CheckProxyEnv,
 			Status:      outcome.Warn,
 			Message:     "active proxy variables detected: " + strings.Join(found, ", "),
-			Remediation: "unset proxy variables for strict air-gap compliance, or use --require-offline",
+			Remediation: "Stave makes no network connections, so proxy variables are unused; unset them for strict air-gap compliance",
 		}
 	}
 

@@ -36,7 +36,6 @@ const (
 	FlagPathMode      = "path-mode"
 	FlagStrict        = "strict"
 	FlagLogFile       = "log-file"
-	FlagOffline       = "require-offline"
 	FlagSymlink       = "allow-symlink-output"
 	FlagYes           = "yes"
 	FlagControls      = "controls"
@@ -56,7 +55,6 @@ type GlobalFlags struct {
 	PathMode        sanitize.PathMode
 	Strict          bool
 	LogFile         string
-	RequireOffline  bool
 	AllowSymlinkOut bool
 }
 
@@ -76,7 +74,6 @@ func GetGlobalFlags(cmd *cobra.Command) GlobalFlags {
 		PathMode:        ParsePathMode(getStr(rootFlags, FlagPathMode)),
 		Strict:          getBool(rootFlags, FlagStrict),
 		LogFile:         getStr(rootFlags, FlagLogFile),
-		RequireOffline:  getBool(rootFlags, FlagOffline),
 		AllowSymlinkOut: getBool(rootFlags, FlagSymlink),
 	}
 }

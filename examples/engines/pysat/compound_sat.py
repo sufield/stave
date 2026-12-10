@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PySAT: compound-chain satisfiability check.
 
-Given a JSONL fact export from `stave export-sir --format jsonl`,
+Given a JSONL fact export from `stave export sir --format jsonl`,
 encodes each chain member control as a boolean variable and asks:
 "can all member controls of a compound chain fail simultaneously?"
 

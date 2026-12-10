@@ -36,13 +36,9 @@ Subcommands:
 	cmd.AddCommand(newChangesCmd())
 	cmd.AddCommand(newTicketsCmd())
 
-	sirCmd := exportsir.NewCmd()
-	sirCmd.Use = "sir"
-	cmd.AddCommand(sirCmd)
+	cmd.AddCommand(exportsir.NewCmd())
 
-	controlsExportCmd := exportinvariants.NewCmd()
-	controlsExportCmd.Use = "controls"
-	cmd.AddCommand(controlsExportCmd)
+	cmd.AddCommand(exportinvariants.NewCmd())
 
 	return cmd
 }

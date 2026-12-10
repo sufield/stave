@@ -52,7 +52,7 @@ func dwellFixtureDoc(reliable, clamped string) *sir.Document {
 func factsSMT2(t *testing.T, doc *sir.Document) string {
 	t.Helper()
 	var buf bytes.Buffer
-	if err := sirfacts.SerializeSMT2(sirfacts.ExtractFacts(doc), &buf, sirfacts.SMT2Options{ClosedWorld: true}); err != nil {
+	if err := sirfacts.SerializeSMT2(sirfacts.ExtractFacts(doc), &buf, sirfacts.SMT2Options{}); err != nil {
 		t.Fatalf("SerializeSMT2: %v", err)
 	}
 	return buf.String()

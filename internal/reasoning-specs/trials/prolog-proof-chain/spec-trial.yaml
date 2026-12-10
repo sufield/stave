@@ -11,7 +11,7 @@ context: "Prolog's strength over the other engines is constructive proof. Z3 ret
   \ 4. role grants on a specific resource\n\nThe trial agent's output is the full\
   \ ordered chain for every (resource, action) leaf the rules derive.\n"
 input:
-  source: stave export-sir --format jsonl
+  source: stave export sir --format jsonl
   format: jsonl
   fixture: input.jsonl
   required_fields:

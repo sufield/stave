@@ -41,10 +41,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
-    - name: require-offline
-      default_value: "false"
-      usage: |
-        Assert offline operation: fail if proxy env vars (HTTP_PROXY, HTTPS_PROXY, ALL_PROXY) are set
     - name: sanitize
       default_value: "false"
       usage: |

@@ -1,6 +1,6 @@
 # Stave JSONL Export Schema
 
-Produced by `stave export-sir --format jsonl`.
+Produced by `stave export sir --format jsonl`.
 
 Each line is one JSON object — a single SIR fact triple — with this shape:
 

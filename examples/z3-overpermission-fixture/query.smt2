@@ -4,7 +4,7 @@
 ;   "Does any asset have an exposure window in this snapshot
 ;    contributed by the IAM resource-wildcard control?"
 ;
-; The closed-world axioms emitted by `stave export-sir --format smt2`
+; The closed-world axioms emitted by `stave export sir --format smt2`
 ; restrict each predicate to be true ONLY for the (subject, object)
 ; tuples explicitly asserted; they are false everywhere else.
 ;

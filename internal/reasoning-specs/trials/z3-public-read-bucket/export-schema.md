@@ -1,6 +1,6 @@
 # Stave SMT-LIB Export Schema
 
-Produced by `stave export-sir --format smt2`.
+Produced by `stave export sir --format smt2`.
 
 The output is SMT-LIB v2 with three layers:
 
