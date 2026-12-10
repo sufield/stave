@@ -110,6 +110,7 @@
 //	RunDoctor          — local environment readiness checks (text/json).
 //	ExportOCSF         — findings as OCSF 1.1 Compliance Finding NDJSON.
 //	ExportOSCAL        — findings as OSCAL assessment-results / POA&M JSON.
+//	ExportASFF         — findings as AWS Security Finding Format JSON.
 //	ExportChanges      — remediation property changes as JSON.
 //	ExportTickets      — findings as ticket records (json/csv).
 //	RenderFeatures     — in-scope (discovered) + out-of-scope capability report.

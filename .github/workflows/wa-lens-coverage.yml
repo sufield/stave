@@ -2,15 +2,35 @@ name: WA Lens Coverage Check
 
 on:
   schedule:
-    # First Monday of every month at 10 AM UTC (staggered from catalog sweep at 9 AM)
-    - cron: '0 10 1-7 * 1'
+    # Every Monday at 10 AM UTC (staggered from catalog sweep at 9 AM).
+    # The gate job below narrows this to the first Monday of the month.
+    # cron can't express "first Monday" directly: when both day-of-month
+    # and day-of-week are set, it fires when EITHER matches, so
+    # '0 10 1-7 * 1' would run on days 1-7 plus every Monday.
+    - cron: '0 10 * * 1'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%-d)" -le 7 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Not the first Monday of the month; skipping."
+          fi
+
   wa-lens-check:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_176 commands across 13 groups._
+_177 commands across 13 groups._
 
 ## Getting Started
 
@@ -88,6 +88,7 @@ _176 commands across 13 groups._
 | `compare` | Compare compliance posture between two frameworks |
 | `compliance` | Evaluate a snapshot against a compliance framework and report coverage |
 | `export` | Export controls and compliance evidence |
+| `export asff` | Export findings as AWS Security Finding Format (ASFF) for Security Hub |
 | `export changes` | Export remediation property changes from assessment findings |
 | `export compliance` | Export compliance evidence package |
 | `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |

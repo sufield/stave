@@ -242,3 +242,23 @@ func IsSentinel(err error) bool {
 		errors.Is(err, appcontracts.ErrInvalidInput) ||
 		errors.Is(err, appcontracts.ErrFailingTests)
 }
+
+// IsReportableInputError reports whether err is a facade input error
+// (wrapping ErrInvalidInput, classified as exit 2) whose message has NOT
+// been shown to the user yet.
+//
+// IsSentinel deliberately includes ErrInvalidInput so the error is never
+// presented as an INTERNAL_ERROR. But unlike the finding/validation
+// sentinels — returned only after the command printed its own output —
+// an ErrInvalidInput error ("--format must be json: invalid input")
+// carries the only copy of its message. The executor must therefore
+// still print it, or the command exits 2 in silence.
+//
+// The validation sentinels are excluded: commands that return them have
+// already printed their diagnostic listing.
+func IsReportableInputError(err error) bool {
+	return errors.Is(err, appcontracts.ErrInvalidInput) &&
+		ExitCode(err) == ExitInputError &&
+		!errors.Is(err, ErrValidationFailed) &&
+		!errors.Is(err, ErrValidationWarnings)
+}

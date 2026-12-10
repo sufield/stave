@@ -64,10 +64,16 @@ type ASFFOptions struct {
 }
 
 // resolveProductARN builds the ProductARN from explicit options or
-// observation ARNs. Returns an error when neither source provides
-// account or region. Environment variable fallback belongs at the
-// CLI boundary, not here.
-func resolveProductARN(opts ASFFOptions, assessment *report.Assessment) (string, error) {
+// observation ARNs, and returns the resolved account ID alongside it.
+// Returns an error when neither source provides account or region.
+// Environment variable fallback belongs at the CLI boundary, not here.
+//
+// The ARN uses the account's default custom-integration product
+// (product/<account>/default): Security Hub's BatchImportFindings accepts
+// that ProductArn for findings an account imports itself. A named product
+// (product/<account>/stave) is valid only for a registered partner
+// integration, which Stave is not, so Security Hub would reject it.
+func resolveProductARN(opts ASFFOptions, assessment *report.Assessment) (productARN, account string, err error) {
 	acct := opts.AccountID
 	region := opts.Region
 
@@ -89,11 +95,13 @@ func resolveProductARN(opts ASFFOptions, assessment *report.Assessment) (string,
 		if region == "" {
 			missing = append(missing, "region")
 		}
-		return "", fmt.Errorf("ASFF output requires %s; pass --asff-account/--asff-region or ensure observations contain ARNs with account information",
-			strings.Join(missing, " and "))
+		// The adapter names no CLI flags: each caller (export asff,
+		// bundle) decorates this with its own flag/env hint.
+		return "", "", fmt.Errorf("%w: no %s supplied and none found in finding asset ARNs",
+			ErrMissingIdentity, strings.Join(missing, " or "))
 	}
 
-	return fmt.Sprintf("arn:aws:securityhub:%s:%s:product/%s/stave", region, acct, acct), nil
+	return fmt.Sprintf("arn:aws:securityhub:%s:%s:product/%s/default", region, acct, acct), acct, nil
 }
 
 // deriveFromFindings extracts account ID and region from the first
@@ -139,7 +147,12 @@ func scanChainARNsForContext(chains []findings.CompoundFinding, account, region 
 	return account, region
 }
 
-func mapFinding(f *remediation.Finding, timestamp, version, productARN string) ASFFinding {
+// mapFinding maps one atomic finding. account is the importing account
+// (the one in productARN): with the default product ARN, Security Hub
+// requires every finding's AwsAccountId to equal the calling account, and
+// an asset ARN may carry no account at all (S3 bucket ARNs) or a different
+// one. The asset's own identity stays in Resources[0].Id.
+func mapFinding(f *remediation.Finding, timestamp, version, productARN, account string) ASFFinding {
 	sev := mapSeverity(f.SeverityLabel())
 
 	af := ASFFinding{
@@ -147,7 +160,7 @@ func mapFinding(f *remediation.Finding, timestamp, version, productARN string) A
 		ID:            fmt.Sprintf("stave/%s/%s", f.ControlID, f.AssetID),
 		ProductARN:    productARN,
 		GeneratorID:   "stave-logic-engine",
-		AWSAccountID:  extractAWSAccountID(string(f.AssetID)),
+		AWSAccountID:  account,
 		Types:         []string{"Software and Configuration Checks/Vulnerabilities/Misconfiguration"},
 		CreatedAt:     timestamp,
 		UpdatedAt:     timestamp,
@@ -172,18 +185,8 @@ func mapFinding(f *remediation.Finding, timestamp, version, productARN string) A
 	return af
 }
 
-// extractAWSAccountID pulls the 12-digit AWS account from an asset
-// identifier (typically an ARN). Returns "unknown" when no account
-// could be parsed.
-func extractAWSAccountID(assetID string) string {
-	if id := iam.ExtractAccountID(assetID); id != "" {
-		return id
-	}
-	return "unknown"
-}
-
 // mapChainFindings adds compound chain findings as ASFF entries.
-func mapChainFindings(assessment *report.Assessment, timestamp, productARN string) []ASFFinding {
+func mapChainFindings(assessment *report.Assessment, timestamp, productARN, account string) []ASFFinding {
 	if !assessment.HasChainFindings() {
 		return nil
 	}
@@ -200,7 +203,7 @@ func mapChainFindings(assessment *report.Assessment, timestamp, productARN strin
 			ID:            fmt.Sprintf("stave/chain/%s/%s", cf.ChainID, cf.AssetID),
 			ProductARN:    productARN,
 			GeneratorID:   "stave-logic-engine",
-			AWSAccountID:  extractAWSAccountID(string(cf.AssetID)),
+			AWSAccountID:  account,
 			Types:         []string{"Software and Configuration Checks/Vulnerabilities/Compound Risk"},
 			CreatedAt:     timestamp,
 			UpdatedAt:     timestamp,
@@ -228,11 +231,13 @@ func MarshalASFF(assessment *report.Assessment) ([]byte, error) {
 
 // MarshalASFFWithOptions is MarshalASFF with configurable output.
 func MarshalASFFWithOptions(assessment *report.Assessment, opts ASFFOptions) ([]byte, error) {
-	if assessment == nil {
+	// Nothing to stamp: a clean assessment exports [] without needing an
+	// account/region, so a compliant run never fails on identity.
+	if assessment == nil || len(assessment.Findings)+len(assessment.ChainFindings) == 0 {
 		return []byte("[]"), nil
 	}
 
-	productARN, err := resolveProductARN(opts, assessment)
+	productARN, account, err := resolveProductARN(opts, assessment)
 	if err != nil {
 		return nil, err
 	}
@@ -243,9 +248,9 @@ func MarshalASFFWithOptions(assessment *report.Assessment, opts ASFFOptions) ([]
 
 	for i := range assessment.Findings {
 		f := &assessment.Findings[i]
-		all = append(all, mapFinding(f, timestamp, version, productARN))
+		all = append(all, mapFinding(f, timestamp, version, productARN, account))
 	}
-	all = append(all, mapChainFindings(assessment, timestamp, productARN)...)
+	all = append(all, mapChainFindings(assessment, timestamp, productARN, account)...)
 
 	if len(all) == 0 {
 		return []byte("[]"), nil

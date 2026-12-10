@@ -22,6 +22,8 @@ Subcommands:
   controls     Export the control catalog for external solver consumption
   ocsf         Export findings as OCSF 1.1 events
   oscal        Export findings as OSCAL 1.1.2 documents
+  asff         Export findings as AWS Security Finding Format for Security Hub
+  tickets      Export findings as canonical ticket records
   changes      Export remediation property changes for external tooling`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -30,6 +32,7 @@ Subcommands:
 	cmd.AddCommand(compliance.NewCmd())
 	cmd.AddCommand(newOCSFCmd())
 	cmd.AddCommand(newOSCALCmd())
+	cmd.AddCommand(newASFFCmd())
 	cmd.AddCommand(newChangesCmd())
 	cmd.AddCommand(newTicketsCmd())
 

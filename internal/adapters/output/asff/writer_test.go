@@ -2,6 +2,7 @@ package asff
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -125,7 +126,7 @@ func TestMarshalASFF_NoZerosInProductARN(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	want := "arn:aws:securityhub:eu-west-1:987654321098:product/987654321098/stave"
+	want := "arn:aws:securityhub:eu-west-1:987654321098:product/987654321098/default"
 	if got[0].ProductARN != want {
 		t.Errorf("ProductARN = %q, want %q", got[0].ProductARN, want)
 	}
@@ -160,7 +161,7 @@ func TestMarshalASFF_ExplicitOptionsOverrideARN(t *testing.T) {
 		t.Fatalf("unmarshal: %v", err)
 	}
 
-	want := "arn:aws:securityhub:ap-southeast-1:999888777666:product/999888777666/stave"
+	want := "arn:aws:securityhub:ap-southeast-1:999888777666:product/999888777666/default"
 	if got[0].ProductARN != want {
 		t.Errorf("ProductARN = %q, want %q", got[0].ProductARN, want)
 	}
@@ -186,14 +187,52 @@ func TestMarshalASFF_NoARNsReturnsError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error when no account/region derivable, got nil")
 	}
-	if !strings.Contains(err.Error(), "account ID") && !strings.Contains(err.Error(), "ASFF output requires") {
-		t.Errorf("error = %q, want mention of account ID or ASFF requirement", err)
+	if !errors.Is(err, ErrMissingIdentity) {
+		t.Errorf("error = %q, want it to wrap ErrMissingIdentity", err)
+	}
+	if strings.Contains(err.Error(), "--") {
+		t.Errorf("error = %q: the adapter must not name CLI flags", err)
 	}
 }
 
-func TestExtractAWSAccountID_NoARN(t *testing.T) {
-	got := extractAWSAccountID("not-an-arn")
-	if got != "unknown" {
-		t.Errorf("extractAWSAccountID(non-ARN) = %q, want unknown", got)
+// TestMarshalASFF_AwsAccountIDIsImportingAccount: with the default product
+// ARN, Security Hub requires every finding's AwsAccountId to equal the
+// importing account. S3 bucket ARNs carry no account, so deriving it from
+// the asset ARN produced "unknown", which Security Hub rejects.
+func TestMarshalASFF_AwsAccountIDIsImportingAccount(t *testing.T) {
+	assessment := &report.Assessment{
+		Run: evaluation.RunInfo{EvalTime: time.Date(2026, 1, 15, 12, 0, 0, 0, time.UTC)},
+		ChainFindings: []findings.CompoundFinding{{
+			ChainID:     kernel.ChainID("chain.s3"),
+			AssetID:     asset.ID("arn:aws:s3:::lab-bucket"),
+			Severity:    policy.SeverityHigh,
+			Description: "test",
+		}},
+	}
+	data, err := MarshalASFFWithOptions(assessment, ASFFOptions{AccountID: "111122223333", Region: "us-east-1"})
+	if err != nil {
+		t.Fatalf("MarshalASFFWithOptions: %v", err)
+	}
+	var got []ASFFinding
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if got[0].AWSAccountID != "111122223333" {
+		t.Errorf("AwsAccountId = %q, want the importing account 111122223333", got[0].AWSAccountID)
+	}
+	if want := "arn:aws:securityhub:us-east-1:111122223333:product/111122223333/default"; got[0].ProductARN != want {
+		t.Errorf("ProductArn = %q, want %q", got[0].ProductARN, want)
+	}
+}
+
+// TestMarshalASFF_EmptyAssessmentNeedsNoIdentity: a clean run has no
+// ProductArn to stamp, so it must export [] even with no account/region.
+func TestMarshalASFF_EmptyAssessmentNeedsNoIdentity(t *testing.T) {
+	got, err := MarshalASFF(&report.Assessment{})
+	if err != nil {
+		t.Fatalf("MarshalASFF(empty) err = %v", err)
+	}
+	if string(got) != "[]" {
+		t.Errorf("MarshalASFF(empty) = %q, want []", got)
 	}
 }

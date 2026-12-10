@@ -13,7 +13,6 @@ import (
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	"github.com/sufield/stave/internal/adapters/evidence"
 	"github.com/sufield/stave/internal/adapters/observations"
-	"github.com/sufield/stave/internal/adapters/output/asff"
 	"github.com/sufield/stave/internal/app/auditbundle"
 	appexempt "github.com/sufield/stave/internal/app/exempt"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -38,14 +37,33 @@ func (r EvidenceBundleResult) HasViolations() bool {
 	return r.Violations > 0
 }
 
-// BuildEvidenceBundle assembles a sealed evidence bundle from a `stave
-// apply` assessment (JSON) and the observation snapshots that produced it:
-// it parses the assessment, loads + prunes the snapshots, builds the
-// tar.gz bundle (optionally Ed25519-signed with privateKeyPEM), and — when
-// includeASFF is set — also marshals the ASFF findings. All failures stay
-// plain (exit 4). It is the library entry point behind `stave bundle`
-// (the command owns the self-assessment subprocess + the file writes).
+// BuildEvidenceBundle is [BuildEvidenceBundleWithASFF] with the ASFF
+// identity read from the AWS_ACCOUNT_ID and AWS_REGION environment
+// variables when includeASFF is set. Kept for library callers; the CLI
+// resolves the identity from flags first and calls
+// BuildEvidenceBundleWithASFF directly.
 func BuildEvidenceBundle(ctx context.Context, assessmentJSON []byte, observationsDir string, privateKeyPEM []byte, includeASFF bool) (EvidenceBundleResult, error) {
+	var id *ASFFIdentity
+	if includeASFF {
+		id = &ASFFIdentity{
+			AccountID: os.Getenv("AWS_ACCOUNT_ID"),
+			Region:    os.Getenv("AWS_REGION"),
+		}
+	}
+	return BuildEvidenceBundleWithASFF(ctx, assessmentJSON, observationsDir, privateKeyPEM, id)
+}
+
+// BuildEvidenceBundleWithASFF assembles a sealed evidence bundle from a
+// `stave apply` assessment (JSON) and the observation snapshots that
+// produced it: it parses the assessment, loads + prunes the snapshots,
+// builds the tar.gz bundle (optionally Ed25519-signed with privateKeyPEM),
+// and — when asffID is non-nil — also marshals the ASFF findings with that
+// account/region (empty fields fall back to finding ARNs). An ASFF
+// account/region that cannot be resolved wraps [ErrInvalidInput] (exit 2);
+// all other failures stay plain (exit 4). It is the library entry point
+// behind `stave bundle` (the command owns the self-assessment subprocess +
+// the file writes).
+func BuildEvidenceBundleWithASFF(ctx context.Context, assessmentJSON []byte, observationsDir string, privateKeyPEM []byte, asffID *ASFFIdentity) (EvidenceBundleResult, error) {
 	var assessment report.Assessment
 	if err := json.Unmarshal(assessmentJSON, &assessment); err != nil {
 		return EvidenceBundleResult{}, fmt.Errorf("parse assessment: %w", err)
@@ -76,14 +94,10 @@ func BuildEvidenceBundle(ctx context.Context, assessmentJSON []byte, observation
 		Violations:    assessment.Summary.Violations,
 		ChainFindings: len(assessment.ChainFindings),
 	}
-	if includeASFF {
-		opts := asff.ASFFOptions{
-			AccountID: os.Getenv("AWS_ACCOUNT_ID"),
-			Region:    os.Getenv("AWS_REGION"),
-		}
-		asffData, asffErr := asff.MarshalASFFWithOptions(&assessment, opts)
+	if asffID != nil {
+		asffData, asffErr := marshalASFF(&assessment, *asffID)
 		if asffErr != nil {
-			return EvidenceBundleResult{}, fmt.Errorf("marshal ASFF: %w", asffErr)
+			return EvidenceBundleResult{}, asffErr
 		}
 		res.ASFFData = asffData
 	}

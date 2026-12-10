@@ -98,6 +98,14 @@ func (a *App) errorInfoFromError(err error, message string) *ui.ErrorInfo {
 // wrapping should override a generic sentinel") edits one place
 // instead of unwinding the original if-cascade.
 func resolvePrimaryErrorSignal(err error, message, suggested, docsRef string) *ui.ErrorInfo {
+	// 0. Facade input error (ErrInvalidInput): a sentinel for exit-code
+	//    purposes, but it carries its own message, so it renders like a
+	//    UserError — not with the exit-2 template, whose "run `stave
+	//    lint`" action only fits control/observation validation.
+	if ui.IsReportableInputError(err) {
+		return inputErrorInfo(message, suggested, docsRef)
+	}
+
 	if ui.IsSentinel(err) {
 		exit := ExitCode(err)
 		if tmpl, ok := sentinelTemplates[exit]; ok {
@@ -111,10 +119,7 @@ func resolvePrimaryErrorSignal(err error, message, suggested, docsRef string) *u
 	}
 
 	if _, ok := errors.AsType[*ui.UserError](err); ok {
-		return ui.NewErrorInfo(ui.CodeInvalidInput, message).
-			WithTitle("Input validation failed").
-			WithAction(suggested + "Check the command arguments and rerun with -v or -vv for additional context.").
-			WithURL(docsRef)
+		return inputErrorInfo(message, suggested, docsRef)
 	}
 
 	return ui.NewErrorInfo(ui.CodeInternalError, message).
@@ -136,8 +141,19 @@ func (a *App) writeErrorInfo(errInfo *ui.ErrorInfo) {
 	}
 }
 
+func inputErrorInfo(message, suggested, docsRef string) *ui.ErrorInfo {
+	return ui.NewErrorInfo(ui.CodeInvalidInput, message).
+		WithTitle("Input validation failed").
+		WithAction(suggested + "Check the command arguments and rerun with -v or -vv for additional context.").
+		WithURL(docsRef)
+}
+
 // isSentinelError returns true if the error is a sentinel error that signals
-// a specific exit condition rather than a failure message to display.
+// a specific exit condition rather than a failure message to display —
+// i.e. the command already printed its output, so the executor must not
+// add a banner. Facade input errors are sentinels for exit-code purposes
+// but are NOT pre-printed (see ui.IsReportableInputError), so they are
+// excluded here; otherwise they exit 2 with no message.
 func isSentinelError(err error) bool {
-	return ui.IsSentinel(err)
+	return ui.IsSentinel(err) && !ui.IsReportableInputError(err)
 }

@@ -28,7 +28,14 @@ type options struct {
 	SignKeyPath     string
 	OutputPath      string
 	IncludeASFF     bool
+	ASFFAccountID   string
+	ASFFRegion      string
 }
+
+const (
+	asffAccountFlag = "asff-account"
+	asffRegionFlag  = "asff-region"
+)
 
 // NewCmd constructs the top-level bundle command.
 func NewCmd() *cobra.Command {
@@ -53,22 +60,32 @@ Inputs:
   --sign-key         Path to Ed25519 private key PEM for signing
   --output           Output file path (default: evidence-<timestamp>.stave-bundle)
   --include-asff     Include ASFF-formatted findings for Security Hub integration
+  --asff-account     12-digit AWS account ID for the ASFF ProductArn
+                     (default: $AWS_ACCOUNT_ID, then finding asset ARNs)
+  --asff-region      AWS region for the ASFF ProductArn
+                     (default: $AWS_REGION, then finding asset ARNs)
 
 Outputs:
   .stave-bundle      Tar.gz archive with assessment, trace, snapshots, manifest
+  <output>.asff.json ASFF findings, when --include-asff is set
 
 Exit Codes:
   0   Bundle created, no violations
-  2   Input or configuration error
+  2   Input or configuration error (including an ASFF account/region
+      that is malformed or cannot be resolved)
   3   Bundle created with violations
   4   Internal error`,
 		Example: `  stave bundle --controls ./controls --observations ./observations
   stave bundle -i ./controls -o ./observations --sign-key audit-private.pem
-  stave bundle -i ./controls -o ./observations --include-asff --output evidence.stave-bundle`,
+  stave bundle -i ./controls -o ./observations --include-asff --output evidence.stave-bundle
+  stave bundle -i ./controls -o ./observations --include-asff --asff-account 123456789012 --asff-region us-east-1`,
 		Args:          cobra.NoArgs,
 		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		PreRunE: func(cmd *cobra.Command, _ []string) error {
+			return opts.prepareASFF(cmd)
+		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			return run(cmd.Context(), cmd.OutOrStdout(), cmd.ErrOrStderr(), opts)
 		},
@@ -80,6 +97,8 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.SignKeyPath, "sign-key", "", "Path to Ed25519 private key PEM for signing")
 	cmd.Flags().StringVar(&opts.OutputPath, "output", "", "Output file path")
 	cmd.Flags().BoolVar(&opts.IncludeASFF, "include-asff", false, "Include ASFF-formatted findings")
+	cmd.Flags().StringVar(&opts.ASFFAccountID, asffAccountFlag, "", "12-digit AWS account ID for the ASFF ProductArn (default: $AWS_ACCOUNT_ID, then finding ARNs)")
+	cmd.Flags().StringVar(&opts.ASFFRegion, asffRegionFlag, "", "AWS region for the ASFF ProductArn (default: $AWS_REGION, then finding ARNs)")
 
 	cmd.AddCommand(newAuditCmd())
 	cmd.AddCommand(newVerifyCmd())
@@ -87,12 +106,28 @@ Exit Codes:
 	return cmd
 }
 
-func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
-	if _, err := os.Stat(opts.ControlsDir); err != nil {
-		return fmt.Errorf("controls directory: %w", err)
+// prepareASFF validates the ASFF identity flags before the (slow)
+// self-assessment runs, so a typo fails in milliseconds, not minutes.
+func (o *options) prepareASFF(cmd *cobra.Command) error {
+	if !o.IncludeASFF {
+		for _, name := range []string{asffAccountFlag, asffRegionFlag} {
+			if cmd.Flags().Changed(name) {
+				return &ui.UserError{Err: fmt.Errorf("--%s requires --include-asff", name)}
+			}
+		}
+		return nil
 	}
-	if _, err := os.Stat(opts.ObservationsDir); err != nil {
-		return fmt.Errorf("observations directory: %w", err)
+	account, region, err := cmdutil.ResolveASFFIdentity(o.ASFFAccountID, o.ASFFRegion, asffAccountFlag, asffRegionFlag)
+	if err != nil {
+		return err //nolint:wrapcheck // already a ui.UserError (exit 2).
+	}
+	o.ASFFAccountID, o.ASFFRegion = account, region
+	return nil
+}
+
+func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
+	if err := checkInputDirs(opts); err != nil {
+		return err
 	}
 
 	// Resolve output path.
@@ -126,9 +161,16 @@ func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
 	// Assemble the bundle (parse + snapshot load/prune + tar.gz + sign +
 	// optional ASFF) behind the facade; the command owns the file writes.
 	fmt.Fprintf(stderr, "Packaging evidence bundle...\n")
-	res, err := stave.BuildEvidenceBundle(ctx, assessmentJSON, opts.ObservationsDir, privateKeyPEM, opts.IncludeASFF)
+	var asffID *stave.ASFFIdentity
+	if opts.IncludeASFF {
+		asffID = &stave.ASFFIdentity{AccountID: opts.ASFFAccountID, Region: opts.ASFFRegion}
+	}
+	res, err := stave.BuildEvidenceBundleWithASFF(ctx, assessmentJSON, opts.ObservationsDir, privateKeyPEM, asffID)
 	if err != nil {
-		return err //nolint:wrapcheck // facade already wrapped ("build bundle"/"marshal ASFF"); preserve exit 4.
+		if errors.Is(err, stave.ErrMissingASFFIdentity) {
+			return cmdutil.ASFFIdentityError(err, asffAccountFlag, asffRegionFlag) //nolint:wrapcheck // already a displayable ui.UserError (exit 2).
+		}
+		return err //nolint:wrapcheck // facade already wrapped ("build bundle"); preserve exit 4.
 	}
 
 	if writeErr := fsutil.SafeWriteFile(outputPath, res.BundleData, fsutil.ConfigWriteOpts()); writeErr != nil {
@@ -156,15 +198,41 @@ func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
 	return nil
 }
 
-func runAssessment(ctx context.Context, binary string, opts *options) ([]byte, error) {
-	args := []string{
-		"apply",
-		"--controls", opts.ControlsDir,
+// checkInputDirs verifies the input directories exist before the
+// self-assessment runs. An empty ControlsDir means "embedded catalog"
+// (the documented default), so it is not checked. A missing directory is
+// a user input error (exit 2), not an internal failure.
+func checkInputDirs(opts *options) error {
+	if opts.ControlsDir != "" {
+		if _, err := os.Stat(opts.ControlsDir); err != nil {
+			return &ui.UserError{Err: fmt.Errorf("controls directory: %w", err)}
+		}
+	}
+	if _, err := os.Stat(opts.ObservationsDir); err != nil {
+		return &ui.UserError{Err: fmt.Errorf("observations directory: %w", err)}
+	}
+	return nil
+}
+
+// assessmentArgs builds the `stave apply` argv for the self-assessment.
+// --controls is passed only when set: omitting it lets apply use the
+// embedded catalog, matching this command's documented default (passing
+// --controls "" would instead point apply at an empty path).
+func assessmentArgs(opts *options, evalTime time.Time) []string {
+	args := []string{"apply"}
+	if opts.ControlsDir != "" {
+		args = append(args, "--controls", opts.ControlsDir)
+	}
+	return append(args,
 		"--observations", opts.ObservationsDir,
 		"--max-unsafe", opts.MaxUnsafe,
-		"--eval-time", time.Now().UTC().Format(time.RFC3339),
+		"--eval-time", evalTime.UTC().Format(time.RFC3339),
 		"--format", "json",
-	}
+	)
+}
+
+func runAssessment(ctx context.Context, binary string, opts *options) ([]byte, error) {
+	args := assessmentArgs(opts, time.Now())
 
 	cmd := exec.CommandContext(ctx, binary, args...) //nolint:gosec // binary is os.Executable()
 	var stdout, stderr bytes.Buffer

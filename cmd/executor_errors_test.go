@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // TestSentinelTemplatesCoverEveryExitCode asserts that every exit
@@ -114,5 +116,43 @@ func TestUserErrorRendering(t *testing.T) {
 	}
 	if info.Code != ui.CodeInvalidInput {
 		t.Errorf("Code = %q, want %q", info.Code, ui.CodeInvalidInput)
+	}
+}
+
+// TestFacadeInputErrorIsDisplayed pins the fix for the silent exit-2
+// bug: an error wrapping stave.ErrInvalidInput carries the only copy of
+// its message, so the executor must print it (not suppress it like the
+// pre-printed sentinels) and present it as an input error rather than
+// with the exit-2 "run `stave lint`" template. Sentinels whose commands
+// already printed their output must stay suppressed.
+func TestFacadeInputErrorIsDisplayed(t *testing.T) {
+	inputErr := fmt.Errorf("--format must be json: %w", stave.ErrInvalidInput)
+
+	if isSentinelError(inputErr) {
+		t.Fatal("facade input error is suppressed: the command would exit 2 with no message")
+	}
+	if got := ui.ExitCode(inputErr); got != ui.ExitInputError {
+		t.Fatalf("ExitCode = %d, want %d", got, ui.ExitInputError)
+	}
+	info := (&App{}).errorInfoFromError(inputErr, inputErr.Error())
+	if info.Code != ui.CodeInvalidInput || info.Title != "Input validation failed" {
+		t.Errorf("got Code=%q Title=%q, want input-validation presentation", info.Code, info.Title)
+	}
+	if strings.Contains(info.Action, "stave lint") {
+		t.Errorf("Action %q points at `stave lint`, which does not apply to a bad flag", info.Action)
+	}
+
+	stillSuppressed := map[string]error{
+		"validation failed":      ui.ErrValidationFailed,
+		"validation warnings":    ui.ErrValidationWarnings,
+		"validation + input":     fmt.Errorf("%w: %w", ui.ErrValidationFailed, stave.ErrInvalidInput),
+		"failing control tests":  fmt.Errorf("control tests: %w", stave.ErrFailingTests),
+		"violations":             ui.ErrViolationsFound,
+		"violations wraps input": fmt.Errorf("%w: %w", ui.ErrViolationsFound, stave.ErrInvalidInput),
+	}
+	for name, err := range stillSuppressed {
+		if !isSentinelError(err) {
+			t.Errorf("%s: pre-printed sentinel must stay suppressed", name)
+		}
 	}
 }

@@ -39,6 +39,7 @@ func TestExport_ParseErrorWrapsInvalidInput(t *testing.T) {
 		"oscal":   func() error { _, e := ExportOSCAL([]byte("not json"), "", "", now); return e },
 		"changes": func() error { _, e := ExportChanges([]byte("not json"), 0, now); return e },
 		"tickets": func() error { _, e := ExportTickets([]byte("not json"), "", "", "json"); return e },
+		"asff":    func() error { _, e := ExportASFF([]byte("not json"), ASFFIdentity{}); return e },
 	}
 	for name, fn := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -18,17 +18,29 @@ description: |-
       --sign-key         Path to Ed25519 private key PEM for signing
       --output           Output file path (default: evidence-<timestamp>.stave-bundle)
       --include-asff     Include ASFF-formatted findings for Security Hub integration
+      --asff-account     12-digit AWS account ID for the ASFF ProductArn
+                         (default: $AWS_ACCOUNT_ID, then finding asset ARNs)
+      --asff-region      AWS region for the ASFF ProductArn
+                         (default: $AWS_REGION, then finding asset ARNs)
 
     Outputs:
       .stave-bundle      Tar.gz archive with assessment, trace, snapshots, manifest
+      <output>.asff.json ASFF findings, when --include-asff is set
 
     Exit Codes:
       0   Bundle created, no violations
-      2   Input or configuration error
+      2   Input or configuration error (including an ASFF account/region
+          that is malformed or cannot be resolved)
       3   Bundle created with violations
       4   Internal error
 usage: stave bundle [flags]
 options:
+    - name: asff-account
+      usage: |
+        12-digit AWS account ID for the ASFF ProductArn (default: $AWS_ACCOUNT_ID, then finding ARNs)
+    - name: asff-region
+      usage: |
+        AWS region for the ASFF ProductArn (default: $AWS_REGION, then finding ARNs)
     - name: controls
       shorthand: i
       usage: |
@@ -114,6 +126,7 @@ example: |4-
       stave bundle --controls ./controls --observations ./observations
       stave bundle -i ./controls -o ./observations --sign-key audit-private.pem
       stave bundle -i ./controls -o ./observations --include-asff --output evidence.stave-bundle
+      stave bundle -i ./controls -o ./observations --include-asff --asff-account 123456789012 --asff-region us-east-1
 see_also:
     - stave - Configuration safety evaluator
     - stave bundle audit - Assemble a compliance-period evidence package
