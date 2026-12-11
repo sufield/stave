@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7161 lines / `smt2` 28834 lines
-- *runtime*: 13.6s
+- *fact export*: `jsonl` 7163 lines / `smt2` 28846 lines
+- *runtime*: 12.04s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 6 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`, `CTL.COGNITO.ORPHAN.IDPOOL.001`, `CTL.COGNITO.ORPHAN.NOCLIENTS.001`, `CTL.COGNITO.ORPHAN.NOUSERS.001`, `CTL.COGNITO.ORPHAN.RESOURCESRV.001`, `CTL.COGNITO.ORPHAN.TRIGGERS.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7161 lines / `smt2` 28834 lines
-- *runtime*: 11.92s
+- *fact export*: `jsonl` 7173 lines / `smt2` 28906 lines
+- *runtime*: 10.76s
 
 ## Reading the matrix
 

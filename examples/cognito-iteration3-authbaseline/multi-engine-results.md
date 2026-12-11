@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `recovery-bypass-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.MFA.SMSONLY.001`, `CTL.COGNITO.RECOVERY.NOMFA.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,8 +19,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7149 lines / `smt2` 28765 lines
-- *runtime*: 10.73s
+- *fact export*: `jsonl` 7153 lines / `smt2` 28789 lines
+- *runtime*: 13.4s
 
 ### `remediated-config`
 
@@ -34,22 +35,23 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7149 lines / `smt2` 28765 lines
-- *runtime*: 10.34s
+- *runtime*: 11.97s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 4 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.LOCKOUT.NONE.001`, `CTL.COGNITO.MFA.001`, `CTL.COGNITO.PASSWORD.001`, `CTL.COGNITO.SELFREG.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — 1 kind(s): mfa_disabled
 - **Prolog** — 1 proof step(s)
-- **PySAT** — SAFE
-- **Risk model** — P=49% (CRITICAL)
+- **PySAT** — UNSAFE
+- **Risk model** — P=31% (CRITICAL)
 - **TLA+** — AT_RISK
 - **Game theory** — $1500
 
-- *fact export*: `jsonl` 7148 lines / `smt2` 28757 lines
-- *runtime*: 10.45s
+- *fact export*: `jsonl` 7156 lines / `smt2` 28805 lines
+- *runtime*: 14.27s
 
 ## Reading the matrix
 

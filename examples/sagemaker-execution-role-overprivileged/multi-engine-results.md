@@ -19,7 +19,7 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7135 lines / `smt2` 28668 lines
-- *runtime*: 13.54s
+- *runtime*: 9.27s
 
 ### `remediated-config`
 
@@ -34,11 +34,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7152 lines / `smt2` 28775 lines
-- *runtime*: 11.06s
+- *runtime*: 9.61s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 5 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.SAGEMAKER.NOTEBOOK.IDLE.001`, `CTL.SAGEMAKER.NOTEBOOK.LIFECYCLE.001`, `CTL.SAGEMAKER.NOTEBOOK.OVERPERM.ADMIN.001`, `CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001`, `CTL.SAGEMAKER.NOTEBOOK.OVERPERM.S3.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -48,8 +49,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7152 lines / `smt2` 28775 lines
-- *runtime*: 10.55s
+- *fact export*: `jsonl` 7162 lines / `smt2` 28835 lines
+- *runtime*: 9.82s
 
 ## Reading the matrix
 

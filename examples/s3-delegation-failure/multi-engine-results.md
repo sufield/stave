@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.S3.OWNERSHIP.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,23 +19,24 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7156 lines / `smt2` 28804 lines
-- *runtime*: 11.9s
+- *fact export*: `jsonl` 7160 lines / `smt2` 28828 lines
+- *runtime*: 10.55s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 6 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.S3.DELEGATION.ESCALATION.001`, `CTL.S3.DELEGATION.KNOWN.001`, `CTL.S3.DELEGATION.LIFECYCLE.001`, `CTL.S3.DELEGATION.REVOCABLE.001`, `CTL.S3.DELEGATION.SCOPE.001`, `CTL.S3.OWNERSHIP.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — SAFE
+- **PySAT** — UNSAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7159 lines / `smt2` 28822 lines
-- *runtime*: 12.53s
+- *fact export*: `jsonl` 7173 lines / `smt2` 28906 lines
+- *runtime*: 10.47s
 
 ## Reading the matrix
 

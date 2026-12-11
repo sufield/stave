@@ -19,11 +19,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7142 lines / `smt2` 28717 lines
-- *runtime*: 12.97s
+- *runtime*: 11.14s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 7 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.IDPOOL.AUTHROLE.ASSUMEROLE.001`, `CTL.COGNITO.IDPOOL.AUTHROLE.BROAD.001`, `CTL.COGNITO.IDPOOL.AUTHROLE.CROSSACCT.001`, `CTL.COGNITO.IDPOOL.AUTHROLE.PASSROLE.001`, `CTL.COGNITO.IDPOOL.CLASSICFLOW.001`, `CTL.COGNITO.IDPOOL.PROVIDER.NOVALIDATION.001`, `CTL.COGNITO.IDPOOL.ROLEMAPPING.NONE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +34,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7142 lines / `smt2` 28717 lines
-- *runtime*: 11.38s
+- *fact export*: `jsonl` 7156 lines / `smt2` 28801 lines
+- *runtime*: 12.36s
 
 ## Reading the matrix
 

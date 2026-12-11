@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`, `CTL.COGNITO.SOCIAL.ANYDOMAIN.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7147 lines / `smt2` 28752 lines
-- *runtime*: 10.63s
+- *fact export*: `jsonl` 7151 lines / `smt2` 28776 lines
+- *runtime*: 11.62s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 13 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`, `CTL.COGNITO.OIDC.ISSUER.001`, `CTL.COGNITO.OIDC.SCOPEBROAD.001`, `CTL.COGNITO.OIDC.SECRETROT.001`, `CTL.COGNITO.SAML.ATTRMAP.001`, `CTL.COGNITO.SAML.CERTEXPIRED.001`, `CTL.COGNITO.SAML.METAEXPIRED.001`, `CTL.COGNITO.SAML.NOENCRYPT.001`, `CTL.COGNITO.SAML.NOREFRESH.001`, `CTL.COGNITO.SAML.NOSIGN.001`, `CTL.COGNITO.SOCIAL.ANYDOMAIN.001`, `CTL.COGNITO.SOCIAL.NOVERIFY.001`, `CTL.COGNITO.SOCIAL.TESTCREDS.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7147 lines / `smt2` 28752 lines
-- *runtime*: 11.18s
+- *fact export*: `jsonl` 7173 lines / `smt2` 28908 lines
+- *runtime*: 23.73s
 
 ## Reading the matrix
 

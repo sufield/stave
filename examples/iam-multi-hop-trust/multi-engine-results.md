@@ -19,7 +19,7 @@ against each fixture's observation snapshots.
 - **Game theory** — $1500
 
 - *fact export*: `jsonl` 64 lines / `smt2` 498 lines
-- *runtime*: 4.3s
+- *runtime*: 4.13s
 
 ### `vulnerable`
 
@@ -34,7 +34,7 @@ against each fixture's observation snapshots.
 - **Game theory** — $2300
 
 - *fact export*: `jsonl` 65 lines / `smt2` 504 lines
-- *runtime*: 4.56s
+- *runtime*: 4.33s
 
 ## Reading the matrix
 

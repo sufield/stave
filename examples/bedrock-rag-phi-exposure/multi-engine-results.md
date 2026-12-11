@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 3 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001`, `CTL.S3.OWNERSHIP.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,8 +19,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7160 lines / `smt2` 28823 lines
-- *runtime*: 10.22s
+- *fact export*: `jsonl` 7174 lines / `smt2` 28907 lines
+- *runtime*: 13.92s
 
 ### `training-crossaccount`
 
@@ -34,11 +35,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7134 lines / `smt2` 28661 lines
-- *runtime*: 10.89s
+- *runtime*: 11.82s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 5 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001`, `CTL.BEDROCK.AGENT.PUBLIC.INVOCATION.001`, `CTL.BEDROCK.KB.DATASOURCE.CROSSACCOUNT.001`, `CTL.BEDROCK.KB.DATASOURCE.UNENCRYPTED.001`, `CTL.S3.OWNERSHIP.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -48,8 +50,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7153 lines / `smt2` 28781 lines
-- *runtime*: 11.4s
+- *fact export*: `jsonl` 7169 lines / `smt2` 28877 lines
+- *runtime*: 10.99s
 
 ## Reading the matrix
 

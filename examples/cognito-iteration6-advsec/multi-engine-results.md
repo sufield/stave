@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7152 lines / `smt2` 28780 lines
-- *runtime*: 10.83s
+- *fact export*: `jsonl` 7156 lines / `smt2` 28804 lines
+- *runtime*: 13.56s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 8 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.ADVANCED.SECURITY.001`, `CTL.COGNITO.ADVSEC.DEVICETRACK.001`, `CTL.COGNITO.DOMAIN.CERTEXPIRY.001`, `CTL.COGNITO.DOMAIN.HTTPS.001`, `CTL.COGNITO.INCOMPLETE.001`, `CTL.COGNITO.VERIFY.EMAIL.001`, `CTL.COGNITO.VERIFY.PHONE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — 1 kind(s): advanced_security_off
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7150 lines / `smt2` 28767 lines
-- *runtime*: 10.94s
+- *fact export*: `jsonl` 7166 lines / `smt2` 28863 lines
+- *runtime*: 13.03s
 
 ## Reading the matrix
 

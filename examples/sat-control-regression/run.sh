@@ -37,6 +37,21 @@ if [[ ! -x "$venv_python" ]]; then
     exit 1
 fi
 
+latest_capture() {
+    python3 - "$1" <<'PY'
+import json, pathlib, sys
+from datetime import datetime
+def parse(t): return datetime.fromisoformat(t.replace("Z", "+00:00"))
+stamps = [parse("2026-01-09T00:00:00Z")]
+for f in sorted(pathlib.Path(sys.argv[1]).glob("*.json")):
+    d = json.loads(f.read_text())
+    for snap in d.get("snapshots", [d]) if isinstance(d, dict) else []:
+        if isinstance(snap, dict) and snap.get("captured_at"):
+            stamps.append(parse(snap["captured_at"]))
+print(max(stamps).strftime("%Y-%m-%dT%H:%M:%SZ"))
+PY
+}
+
 run_one() {
     local label=$1
     local controls=$2
@@ -44,10 +59,14 @@ run_one() {
     local mode=${4:-check}
 
     local facts="$work_dir/$label.jsonl"
+    # Evaluate at the fixture's latest snapshot (never before 2026-01-09):
+    # stave rejects an --eval-time earlier than any captured_at.
+    local eval_time
+    eval_time=$(latest_capture "$obs_dir") || exit 1
     "$stave_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
-        --eval-time 2026-01-09T00:00:00Z \
+        --eval-time "$eval_time" \
         --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
 
     "$venv_python" "$runner" "$label" "$facts" "$mode"

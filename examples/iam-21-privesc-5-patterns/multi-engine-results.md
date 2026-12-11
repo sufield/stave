@@ -12,45 +12,45 @@ against each fixture's observation snapshots.
   - controls fired: `CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001`
 - **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat; query: sat; query: sat
 - **Soufflé** — 58 reach / 0 anon / 0 self-reg
-- **Clingo** — 2 kind(s): escalation_via_passrole_autoscaling, exploitable_overperm
-- **Prolog** — 1143 proof step(s)
+- **Clingo** — 1 kind(s): escalation_via_passrole_autoscaling
+- **Prolog** — 3 proof step(s)
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — $1100
 
-- *fact export*: `jsonl` 7415 lines / `smt2` 30353 lines
-- *runtime*: 16.81s
+- *fact export*: `jsonl` 7243 lines / `smt2` 29321 lines
+- *runtime*: 13.35s
 
 ### `real-world-pattern3`
 
 - **CEL** — 0 finding(s) (AT_RISK)
 - **SMT (Z3 / cvc5 / Yices)** — query: unsat; query: unsat; query: sat; query: unsat; query: unsat
 - **Soufflé** — 12 reach / 0 anon / 0 self-reg
-- **Clingo** — 1 kind(s): exploitable_overperm
-- **Prolog** — 114 proof step(s)
+- **Clingo** — no violations
+- **Prolog** — no proof
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
-- **Game theory** — $1100
+- **Game theory** — no-path
 
-- *fact export*: `jsonl` 7359 lines / `smt2` 30023 lines
-- *runtime*: 14.32s
+- *fact export*: `jsonl` 7187 lines / `smt2` 28991 lines
+- *runtime*: 13.41s
 
 ### `remediated`
 
 - **CEL** — 0 finding(s) (AT_RISK)
 - **SMT (Z3 / cvc5 / Yices)** — query: unsat; query: unsat; query: unsat; query: unsat; query: unsat
 - **Soufflé** — 9 reach / 0 anon / 0 self-reg
-- **Clingo** — 1 kind(s): exploitable_overperm
-- **Prolog** — 114 proof step(s)
+- **Clingo** — no violations
+- **Prolog** — no proof
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
-- **Game theory** — $1100
+- **Game theory** — no-path
 
-- *fact export*: `jsonl` 7329 lines / `smt2` 29837 lines
-- *runtime*: 13.73s
+- *fact export*: `jsonl` 7157 lines / `smt2` 28805 lines
+- *runtime*: 15.86s
 
 ### `rhino-vulnerable`
 
@@ -58,15 +58,15 @@ against each fixture's observation snapshots.
   - controls fired: `CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001`
 - **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat; query: sat; query: sat
 - **Soufflé** — 58 reach / 0 anon / 0 self-reg
-- **Clingo** — 2 kind(s): escalation_via_passrole_autoscaling, exploitable_overperm
-- **Prolog** — 1488 proof step(s)
+- **Clingo** — 1 kind(s): escalation_via_passrole_autoscaling
+- **Prolog** — 6 proof step(s)
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — $1100
 
-- *fact export*: `jsonl` 7648 lines / `smt2` 31751 lines
-- *runtime*: 14.02s
+- *fact export*: `jsonl` 7248 lines / `smt2` 29351 lines
+- *runtime*: 12.96s
 
 ## Reading the matrix
 

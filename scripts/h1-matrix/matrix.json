@@ -5,17 +5,19 @@
       "example": "ai-shadow-and-ghosts",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28790
+        "lines": 28802
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7154
+        "lines": 7156
       },
       "smt_queries": [],
       "souffle": {
@@ -52,24 +54,29 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.83
+      "elapsed_s": 18.26
     },
     {
       "label": "ai-shadow-and-ghosts/writeup-config",
       "example": "ai-shadow-and-ghosts",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 4,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.BEDROCK.AGENT.SHADOW.001",
+          "CTL.BEDROCK.AGENT.STALE.001",
+          "CTL.BEDROCK.GHOST.KNOWLEDGEBASE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28790
+        "lines": 28838
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7154
+        "lines": 7162
       },
       "smt_queries": [],
       "souffle": {
@@ -106,7 +113,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.7
+      "elapsed_s": 16.47
     },
     {
       "label": "apigw-private-api-scoped-deny/broadened-allow",
@@ -175,7 +182,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.97
+      "elapsed_s": 4.87
     },
     {
       "label": "apigw-private-api-scoped-deny/remediated-config",
@@ -244,7 +251,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.97
+      "elapsed_s": 4.58
     },
     {
       "label": "apigw-private-api-scoped-deny/writeup-config",
@@ -313,24 +320,28 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.92
+      "elapsed_s": 4.4
     },
     {
       "label": "bedrock-agent-overpermissioned/partial-remediation",
       "example": "bedrock-agent-overpermissioned",
       "fixture": "partial-remediation",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.BEDROCK.AGENT.LOGGING.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28733
+        "lines": 28769
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7145
+        "lines": 7151
       },
       "smt_queries": [],
       "souffle": {
@@ -367,24 +378,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.71
+      "elapsed_s": 13.04
     },
     {
       "label": "bedrock-agent-overpermissioned/remediated-config",
       "example": "bedrock-agent-overpermissioned",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28770
+        "lines": 28782
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7151
+        "lines": 7153
       },
       "smt_queries": [],
       "souffle": {
@@ -421,20 +434,145 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.72
+      "elapsed_s": 12.62
     },
     {
       "label": "bedrock-agent-overpermissioned/writeup-config",
       "example": "bedrock-agent-overpermissioned",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 10,
+        "controls": [
+          "CTL.BEDROCK.AGENT.ACTIONGROUPS.SPRAWL.001",
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.BEDROCK.AGENT.GHOST.LAMBDA.001",
+          "CTL.BEDROCK.AGENT.GUARDRAIL.001",
+          "CTL.BEDROCK.AGENT.LOGGING.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.MODEL.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.S3.001",
+          "CTL.BEDROCK.AGENT.SESSION.TTL.001",
+          "CTL.BEDROCK.KB.OVERPERM.S3.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28770
+        "lines": 28890
+      },
+      "export_jsonl": {
+        "verdict": "ok",
+        "lines": 7171
+      },
+      "smt_queries": [],
+      "souffle": {
+        "verdict": "ok",
+        "rels": {
+          "anonymous_reachable": 0,
+          "exploitable_overperm": 0,
+          "privesc_chain": 0,
+          "production_reachable": 0,
+          "reachable": 0,
+          "self_register_reachable": 0
+        }
+      },
+      "clingo": {
+        "verdict": "empty",
+        "violations": [],
+        "count": 0
+      },
+      "prolog": {
+        "verdict": "empty",
+        "proof_steps": 0
+      },
+      "pysat": {
+        "verdict": "UNSAFE",
+        "compounds": []
+      },
+      "risk": {
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
+      },
+      "tla": {
+        "verdict": "AT_RISK",
+        "drift_margin": null
+      },
+      "game": {
+        "verdict": "no-path"
+      },
+      "elapsed_s": 13.47
+    },
+    {
+      "label": "bedrock-agent-tool-phi/remediated-config",
+      "example": "bedrock-agent-tool-phi",
+      "fixture": "remediated-config",
+      "cel": {
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.S3.OWNERSHIP.001"
+        ]
+      },
+      "export_smt2": {
+        "verdict": "ok",
+        "lines": 28753
+      },
+      "export_jsonl": {
+        "verdict": "ok",
+        "lines": 7149
+      },
+      "smt_queries": [],
+      "souffle": {
+        "verdict": "ok",
+        "rels": {
+          "anonymous_reachable": 0,
+          "exploitable_overperm": 0,
+          "privesc_chain": 0,
+          "production_reachable": 0,
+          "reachable": 0,
+          "self_register_reachable": 0
+        }
+      },
+      "clingo": {
+        "verdict": "empty",
+        "violations": [],
+        "count": 0
+      },
+      "prolog": {
+        "verdict": "empty",
+        "proof_steps": 0
+      },
+      "pysat": {
+        "verdict": "SAFE"
+      },
+      "risk": {
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
+      },
+      "tla": {
+        "verdict": "AT_RISK",
+        "drift_margin": null
+      },
+      "game": {
+        "verdict": "no-path"
+      },
+      "elapsed_s": 13.38
+    },
+    {
+      "label": "bedrock-agent-tool-phi/writeup-config",
+      "example": "bedrock-agent-tool-phi",
+      "fixture": "writeup-config",
+      "cel": {
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.LAMBDA.OVERPERM.S3PHI.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
+      },
+      "export_smt2": {
+        "verdict": "ok",
+        "lines": 28765
       },
       "export_jsonl": {
         "verdict": "ok",
@@ -475,132 +613,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.44
-    },
-    {
-      "label": "bedrock-agent-tool-phi/remediated-config",
-      "example": "bedrock-agent-tool-phi",
-      "fixture": "remediated-config",
-      "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
-      },
-      "export_smt2": {
-        "verdict": "ok",
-        "lines": 28705
-      },
-      "export_jsonl": {
-        "verdict": "ok",
-        "lines": 7141
-      },
-      "smt_queries": [],
-      "souffle": {
-        "verdict": "ok",
-        "rels": {
-          "anonymous_reachable": 0,
-          "exploitable_overperm": 0,
-          "privesc_chain": 0,
-          "production_reachable": 0,
-          "reachable": 0,
-          "self_register_reachable": 0
-        }
-      },
-      "clingo": {
-        "verdict": "empty",
-        "violations": [],
-        "count": 0
-      },
-      "prolog": {
-        "verdict": "empty",
-        "proof_steps": 0
-      },
-      "pysat": {
-        "verdict": "SAFE"
-      },
-      "risk": {
-        "verdict": "MINIMAL",
-        "p_exploit_pct": 0.0
-      },
-      "tla": {
-        "verdict": "AT_RISK",
-        "drift_margin": null
-      },
-      "game": {
-        "verdict": "no-path"
-      },
-      "elapsed_s": 9.63
-    },
-    {
-      "label": "bedrock-agent-tool-phi/writeup-config",
-      "example": "bedrock-agent-tool-phi",
-      "fixture": "writeup-config",
-      "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
-      },
-      "export_smt2": {
-        "verdict": "ok",
-        "lines": 28705
-      },
-      "export_jsonl": {
-        "verdict": "ok",
-        "lines": 7141
-      },
-      "smt_queries": [],
-      "souffle": {
-        "verdict": "ok",
-        "rels": {
-          "anonymous_reachable": 0,
-          "exploitable_overperm": 0,
-          "privesc_chain": 0,
-          "production_reachable": 0,
-          "reachable": 0,
-          "self_register_reachable": 0
-        }
-      },
-      "clingo": {
-        "verdict": "empty",
-        "violations": [],
-        "count": 0
-      },
-      "prolog": {
-        "verdict": "empty",
-        "proof_steps": 0
-      },
-      "pysat": {
-        "verdict": "SAFE"
-      },
-      "risk": {
-        "verdict": "MINIMAL",
-        "p_exploit_pct": 0.0
-      },
-      "tla": {
-        "verdict": "AT_RISK",
-        "drift_margin": null
-      },
-      "game": {
-        "verdict": "no-path"
-      },
-      "elapsed_s": 9.81
+      "elapsed_s": 13.62
     },
     {
       "label": "bedrock-rag-phi-exposure/remediated-config",
       "example": "bedrock-rag-phi-exposure",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28823
+        "lines": 28907
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7160
+        "lines": 7174
       },
       "smt_queries": [],
       "souffle": {
@@ -637,7 +670,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.22
+      "elapsed_s": 13.92
     },
     {
       "label": "bedrock-rag-phi-exposure/training-crossaccount",
@@ -691,24 +724,30 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.89
+      "elapsed_s": 11.82
     },
     {
       "label": "bedrock-rag-phi-exposure/writeup-config",
       "example": "bedrock-rag-phi-exposure",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 5,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.BEDROCK.AGENT.PUBLIC.INVOCATION.001",
+          "CTL.BEDROCK.KB.DATASOURCE.CROSSACCOUNT.001",
+          "CTL.BEDROCK.KB.DATASOURCE.UNENCRYPTED.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28781
+        "lines": 28877
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7153
+        "lines": 7169
       },
       "smt_queries": [],
       "souffle": {
@@ -745,7 +784,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.4
+      "elapsed_s": 10.99
     },
     {
       "label": "cloudtrail-stop-logging/after",
@@ -824,7 +863,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.29
+      "elapsed_s": 4.23
     },
     {
       "label": "cloudtrail-stop-logging/before",
@@ -907,7 +946,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.62
+      "elapsed_s": 4.34
     },
     {
       "label": "cloudtrail-stop-logging/data-events-after",
@@ -986,7 +1025,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.71
+      "elapsed_s": 4.55
     },
     {
       "label": "cloudtrail-stop-logging/data-events-before",
@@ -1065,24 +1104,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.57
+      "elapsed_s": 4.64
     },
     {
       "label": "cognito-advsec-tristate/audit-mode",
       "example": "cognito-advsec-tristate",
       "fixture": "audit-mode",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001",
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28687
+        "lines": 28711
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7138
+        "lines": 7142
       },
       "smt_queries": [],
       "souffle": {
@@ -1119,24 +1161,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.31
+      "elapsed_s": 11.24
     },
     {
       "label": "cognito-advsec-tristate/enforced-mode",
       "example": "cognito-advsec-tristate",
       "fixture": "enforced-mode",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28687
+        "lines": 28699
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7138
+        "lines": 7140
       },
       "smt_queries": [],
       "souffle": {
@@ -1173,24 +1217,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.35
+      "elapsed_s": 10.83
     },
     {
       "label": "cognito-advsec-tristate/off-mode",
       "example": "cognito-advsec-tristate",
       "fixture": "off-mode",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.ADVANCED.SECURITY.001",
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28687
+        "lines": 28711
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7138
+        "lines": 7142
       },
       "smt_queries": [],
       "souffle": {
@@ -1229,24 +1276,30 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.26
+      "elapsed_s": 9.99
     },
     {
       "label": "cognito-iteration1-ghosts/authflow-gap-config",
       "example": "cognito-iteration1-ghosts",
       "fixture": "authflow-gap-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 8,
+        "controls": [
+          "CTL.COGNITO.GHOST.CREATEAUTH.001",
+          "CTL.COGNITO.GHOST.DEFINEAUTH.001",
+          "CTL.COGNITO.GHOST.PREAUTH.001",
+          "CTL.COGNITO.GHOST.VERIFYAUTH.001",
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28909
+        "lines": 29005
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7175
+        "lines": 7191
       },
       "smt_queries": [],
       "souffle": {
@@ -1270,7 +1323,8 @@
         "proof_steps": 0
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "MINIMAL",
@@ -1283,24 +1337,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.66
+      "elapsed_s": 10.88
     },
     {
       "label": "cognito-iteration1-ghosts/remediated-config",
       "example": "cognito-iteration1-ghosts",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 10,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 29504
+        "lines": 29624
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7271
+        "lines": 7291
       },
       "smt_queries": [],
       "souffle": {
@@ -1337,24 +1393,40 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.0
+      "elapsed_s": 12.28
     },
     {
       "label": "cognito-iteration1-ghosts/writeup-config",
       "example": "cognito-iteration1-ghosts",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 24,
+        "controls": [
+          "CTL.COGNITO.GHOST.CREATEAUTH.001",
+          "CTL.COGNITO.GHOST.CUSTOMMSG.001",
+          "CTL.COGNITO.GHOST.DEFINEAUTH.001",
+          "CTL.COGNITO.GHOST.DOMAINCERT.001",
+          "CTL.COGNITO.GHOST.DOMAINDNS.001",
+          "CTL.COGNITO.GHOST.IDPOOL.001",
+          "CTL.COGNITO.GHOST.POSTAUTH.001",
+          "CTL.COGNITO.GHOST.POSTCONFIRM.001",
+          "CTL.COGNITO.GHOST.PREAUTH.001",
+          "CTL.COGNITO.GHOST.PRETOKEN.001",
+          "CTL.COGNITO.GHOST.RESOURCESRV.001",
+          "CTL.COGNITO.GHOST.SAMLMETA.001",
+          "CTL.COGNITO.GHOST.USERMIGRATE.001",
+          "CTL.COGNITO.GHOST.VERIFYAUTH.001",
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 29552
+        "lines": 29840
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7279
+        "lines": 7327
       },
       "smt_queries": [],
       "souffle": {
@@ -1378,7 +1450,8 @@
         "proof_steps": 0
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "MINIMAL",
@@ -1391,24 +1464,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 14.08
+      "elapsed_s": 13.57
     },
     {
       "label": "cognito-iteration10-tokenuicompliance/remediated-config",
       "example": "cognito-iteration10-tokenuicompliance",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28889
+        "lines": 28913
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7169
+        "lines": 7173
       },
       "smt_queries": [],
       "souffle": {
@@ -1445,24 +1520,38 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.37
+      "elapsed_s": 14.47
     },
     {
       "label": "cognito-iteration10-tokenuicompliance/writeup-config",
       "example": "cognito-iteration10-tokenuicompliance",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 14,
+        "controls": [
+          "CTL.COGNITO.COMPLIANCE.LOGRETENTION.001",
+          "CTL.COGNITO.COMPLIANCE.NOCMK.001",
+          "CTL.COGNITO.COMPLIANCE.NOTAG.001",
+          "CTL.COGNITO.COMPLIANCE.REGION.001",
+          "CTL.COGNITO.CROSSACCT.LAMBDA.001",
+          "CTL.COGNITO.CROSSACCT.OIDC.001",
+          "CTL.COGNITO.CROSSACCT.SAML.001",
+          "CTL.COGNITO.HOSTEDUI.CORS.001",
+          "CTL.COGNITO.HOSTEDUI.DEFAULT.001",
+          "CTL.COGNITO.HOSTEDUI.SIGNUPADMIN.001",
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.COGNITO.RESOURCESRV.BROADSCOPE.001",
+          "CTL.COGNITO.RESOURCESRV.NONE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28889
+        "lines": 29057
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7169
+        "lines": 7197
       },
       "smt_queries": [],
       "souffle": {
@@ -1499,24 +1588,29 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.64
+      "elapsed_s": 12.11
     },
     {
       "label": "cognito-iteration2-unauth/cross-resource-config",
       "example": "cognito-iteration2-unauth",
       "fixture": "cross-resource-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 5,
+        "controls": [
+          "CTL.COGNITO.IDENTITY.GUEST.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.BROAD.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.S3.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28775
+        "lines": 28871
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7152
+        "lines": 7168
       },
       "smt_queries": [],
       "souffle": {
@@ -1553,7 +1647,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.39
+      "elapsed_s": 11.24
     },
     {
       "label": "cognito-iteration2-unauth/remediated-config",
@@ -1607,24 +1701,32 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.65
+      "elapsed_s": 10.1
     },
     {
       "label": "cognito-iteration2-unauth/writeup-config",
       "example": "cognito-iteration2-unauth",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 7,
+        "controls": [
+          "CTL.COGNITO.IDENTITY.GUEST.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.BROAD.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.DDB.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.IAM.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.LAMBDA.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.S3.001",
+          "CTL.COGNITO.IDPOOL.UNAUTH.UNUSED.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28710
+        "lines": 28794
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7141
+        "lines": 7155
       },
       "smt_queries": [],
       "souffle": {
@@ -1661,24 +1763,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.02
+      "elapsed_s": 10.5
     },
     {
       "label": "cognito-iteration3-authbaseline/recovery-bypass-config",
       "example": "cognito-iteration3-authbaseline",
       "fixture": "recovery-bypass-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.MFA.SMSONLY.001",
+          "CTL.COGNITO.RECOVERY.NOMFA.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28765
+        "lines": 28789
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7149
+        "lines": 7153
       },
       "smt_queries": [],
       "souffle": {
@@ -1715,7 +1820,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.73
+      "elapsed_s": 13.4
     },
     {
       "label": "cognito-iteration3-authbaseline/remediated-config",
@@ -1769,24 +1874,29 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.34
+      "elapsed_s": 11.97
     },
     {
       "label": "cognito-iteration3-authbaseline/writeup-config",
       "example": "cognito-iteration3-authbaseline",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 4,
+        "controls": [
+          "CTL.COGNITO.LOCKOUT.NONE.001",
+          "CTL.COGNITO.MFA.001",
+          "CTL.COGNITO.PASSWORD.001",
+          "CTL.COGNITO.SELFREG.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28757
+        "lines": 28805
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7148
+        "lines": 7156
       },
       "smt_queries": [],
       "souffle": {
@@ -1812,11 +1922,12 @@
         "proof_steps": 1
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "CRITICAL",
-        "p_exploit_pct": 49.1
+        "p_exploit_pct": 31.0
       },
       "tla": {
         "verdict": "AT_RISK",
@@ -1826,7 +1937,7 @@
         "verdict": "$1500",
         "cost": 1500
       },
-      "elapsed_s": 10.45
+      "elapsed_s": 14.27
     },
     {
       "label": "cognito-iteration4-clientconfig/open-redirect-config",
@@ -1880,7 +1991,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.46
+      "elapsed_s": 17.17
     },
     {
       "label": "cognito-iteration4-clientconfig/remediated-config",
@@ -1934,7 +2045,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.23
+      "elapsed_s": 15.72
     },
     {
       "label": "cognito-iteration4-clientconfig/writeup-config",
@@ -1988,7 +2099,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.89
+      "elapsed_s": 11.61
     },
     {
       "label": "cognito-iteration5-authrole/remediated-config",
@@ -2042,24 +2153,32 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.97
+      "elapsed_s": 11.14
     },
     {
       "label": "cognito-iteration5-authrole/writeup-config",
       "example": "cognito-iteration5-authrole",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 7,
+        "controls": [
+          "CTL.COGNITO.IDPOOL.AUTHROLE.ASSUMEROLE.001",
+          "CTL.COGNITO.IDPOOL.AUTHROLE.BROAD.001",
+          "CTL.COGNITO.IDPOOL.AUTHROLE.CROSSACCT.001",
+          "CTL.COGNITO.IDPOOL.AUTHROLE.PASSROLE.001",
+          "CTL.COGNITO.IDPOOL.CLASSICFLOW.001",
+          "CTL.COGNITO.IDPOOL.PROVIDER.NOVALIDATION.001",
+          "CTL.COGNITO.IDPOOL.ROLEMAPPING.NONE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28717
+        "lines": 28801
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7142
+        "lines": 7156
       },
       "smt_queries": [],
       "souffle": {
@@ -2096,24 +2215,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.38
+      "elapsed_s": 12.36
     },
     {
       "label": "cognito-iteration6-advsec/remediated-config",
       "example": "cognito-iteration6-advsec",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28780
+        "lines": 28804
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7152
+        "lines": 7156
       },
       "smt_queries": [],
       "souffle": {
@@ -2150,24 +2271,32 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.83
+      "elapsed_s": 13.56
     },
     {
       "label": "cognito-iteration6-advsec/writeup-config",
       "example": "cognito-iteration6-advsec",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 8,
+        "controls": [
+          "CTL.COGNITO.ADVANCED.SECURITY.001",
+          "CTL.COGNITO.ADVSEC.DEVICETRACK.001",
+          "CTL.COGNITO.DOMAIN.CERTEXPIRY.001",
+          "CTL.COGNITO.DOMAIN.HTTPS.001",
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.COGNITO.VERIFY.EMAIL.001",
+          "CTL.COGNITO.VERIFY.PHONE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28767
+        "lines": 28863
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7150
+        "lines": 7166
       },
       "smt_queries": [],
       "souffle": {
@@ -2206,24 +2335,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.94
+      "elapsed_s": 13.03
     },
     {
       "label": "cognito-iteration7-federation/remediated-config",
       "example": "cognito-iteration7-federation",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.COGNITO.SOCIAL.ANYDOMAIN.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28752
+        "lines": 28776
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7147
+        "lines": 7151
       },
       "smt_queries": [],
       "souffle": {
@@ -2260,24 +2392,38 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.63
+      "elapsed_s": 11.62
     },
     {
       "label": "cognito-iteration7-federation/writeup-config",
       "example": "cognito-iteration7-federation",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 13,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.COGNITO.OIDC.ISSUER.001",
+          "CTL.COGNITO.OIDC.SCOPEBROAD.001",
+          "CTL.COGNITO.OIDC.SECRETROT.001",
+          "CTL.COGNITO.SAML.ATTRMAP.001",
+          "CTL.COGNITO.SAML.CERTEXPIRED.001",
+          "CTL.COGNITO.SAML.METAEXPIRED.001",
+          "CTL.COGNITO.SAML.NOENCRYPT.001",
+          "CTL.COGNITO.SAML.NOREFRESH.001",
+          "CTL.COGNITO.SAML.NOSIGN.001",
+          "CTL.COGNITO.SOCIAL.ANYDOMAIN.001",
+          "CTL.COGNITO.SOCIAL.NOVERIFY.001",
+          "CTL.COGNITO.SOCIAL.TESTCREDS.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28752
+        "lines": 28908
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7147
+        "lines": 7173
       },
       "smt_queries": [],
       "souffle": {
@@ -2314,7 +2460,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.18
+      "elapsed_s": 23.73
     },
     {
       "label": "cognito-iteration8-monitoring/remediated-config",
@@ -2368,24 +2514,35 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.95
+      "elapsed_s": 23.17
     },
     {
       "label": "cognito-iteration8-monitoring/writeup-config",
       "example": "cognito-iteration8-monitoring",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 10,
+        "controls": [
+          "CTL.COGNITO.ALARM.ADMINCREATE.001",
+          "CTL.COGNITO.ALARM.ADMINPWD.001",
+          "CTL.COGNITO.ALARM.CREATEIDPOOL.001",
+          "CTL.COGNITO.ALARM.DELETEPOOL.001",
+          "CTL.COGNITO.ALARM.FAILEDAUTH.001",
+          "CTL.COGNITO.ALARM.MFAFAIL.001",
+          "CTL.COGNITO.ALARM.REGSPIKE.001",
+          "CTL.COGNITO.ALARM.RISKCONFIG.001",
+          "CTL.COGNITO.ALARM.UPDATEPOOL.001",
+          "CTL.COGNITO.METRICS.LOGINS.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28731
+        "lines": 28851
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7144
+        "lines": 7164
       },
       "smt_queries": [],
       "souffle": {
@@ -2422,24 +2579,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.22
+      "elapsed_s": 15.93
     },
     {
       "label": "cognito-iteration9-orphans/remediated-config",
       "example": "cognito-iteration9-orphans",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28834
+        "lines": 28846
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7161
+        "lines": 7163
       },
       "smt_queries": [],
       "souffle": {
@@ -2476,24 +2635,31 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.6
+      "elapsed_s": 12.04
     },
     {
       "label": "cognito-iteration9-orphans/writeup-config",
       "example": "cognito-iteration9-orphans",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 6,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.COGNITO.ORPHAN.IDPOOL.001",
+          "CTL.COGNITO.ORPHAN.NOCLIENTS.001",
+          "CTL.COGNITO.ORPHAN.NOUSERS.001",
+          "CTL.COGNITO.ORPHAN.RESOURCESRV.001",
+          "CTL.COGNITO.ORPHAN.TRIGGERS.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28834
+        "lines": 28906
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7161
+        "lines": 7173
       },
       "smt_queries": [],
       "souffle": {
@@ -2530,7 +2696,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.92
+      "elapsed_s": 10.76
     },
     {
       "label": "cognito-no-mfa-advanced-security/after",
@@ -2597,7 +2763,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.33
+      "elapsed_s": 4.2
     },
     {
       "label": "cognito-no-mfa-advanced-security/before",
@@ -2669,24 +2835,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.26
+      "elapsed_s": 4.06
     },
     {
       "label": "cognito-presignup-ghost/remediated-config",
       "example": "cognito-presignup-ghost",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.INCOMPLETE.001",
+          "CTL.LAMBDA.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28738
+        "lines": 28762
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7146
+        "lines": 7150
       },
       "smt_queries": [],
       "souffle": {
@@ -2723,24 +2892,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.46
+      "elapsed_s": 9.44
     },
     {
       "label": "cognito-presignup-ghost/writeup-config",
       "example": "cognito-presignup-ghost",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.COGNITO.GHOST.PRESIGNUP.001",
+          "CTL.COGNITO.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28700
+        "lines": 28724
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7140
+        "lines": 7144
       },
       "smt_queries": [],
       "souffle": {
@@ -2777,7 +2949,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.59
+      "elapsed_s": 9.38
     },
     {
       "label": "cognito-self-register-to-aws-creds/remediated-config",
@@ -2871,7 +3043,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.78
+      "elapsed_s": 4.98
     },
     {
       "label": "cognito-self-register-to-aws-creds/writeup-config",
@@ -2973,24 +3145,27 @@
         "verdict": "$300",
         "cost": 300
       },
-      "elapsed_s": 5.52
+      "elapsed_s": 5.06
     },
     {
       "label": "demo-ai-security/remediated-config",
       "example": "demo-ai-security",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28968
+        "lines": 29064
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7182
+        "lines": 7198
       },
       "smt_queries": [],
       "souffle": {
@@ -3027,24 +3202,32 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.57
+      "elapsed_s": 10.63
     },
     {
       "label": "demo-ai-security/writeup-config",
       "example": "demo-ai-security",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 7,
+        "controls": [
+          "CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001",
+          "CTL.BEDROCK.AGENT.GUARDRAIL.001",
+          "CTL.BEDROCK.AGENT.LOGGING.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001",
+          "CTL.BEDROCK.AGENT.OVERPERM.S3.001",
+          "CTL.LAMBDA.OVERPERM.S3PHI.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28926
+        "lines": 29058
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7175
+        "lines": 7197
       },
       "smt_queries": [],
       "souffle": {
@@ -3081,7 +3264,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.62
+      "elapsed_s": 10.55
     },
     {
       "label": "ecs-ssrf-credential-theft/remediated-config",
@@ -3135,24 +3318,28 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.12
+      "elapsed_s": 9.42
     },
     {
       "label": "ecs-ssrf-credential-theft/writeup-config",
       "example": "ecs-ssrf-credential-theft",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.ECS.METADATA.CREDENTIAL.001",
+          "CTL.ECS.TASKMETADATA.001",
+          "CTL.VPC.SG.EGRESS.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28713
+        "lines": 28749
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7142
+        "lines": 7148
       },
       "smt_queries": [],
       "souffle": {
@@ -3189,7 +3376,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.66
+      "elapsed_s": 9.37
     },
     {
       "label": "eks-aws-auth-template-injection/after",
@@ -3256,7 +3443,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.92
+      "elapsed_s": 3.82
     },
     {
       "label": "eks-aws-auth-template-injection/before",
@@ -3327,7 +3514,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.24
+      "elapsed_s": 3.8
     },
     {
       "label": "eks-rbac-webhook-config-access/after",
@@ -3394,7 +3581,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.18
+      "elapsed_s": 3.87
     },
     {
       "label": "eks-rbac-webhook-config-access/before",
@@ -3465,7 +3652,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.18
+      "elapsed_s": 3.76
     },
     {
       "label": "iam-21-privesc-5-patterns/partial-deny",
@@ -3480,11 +3667,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 30353
+        "lines": 29321
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7415
+        "lines": 7243
       },
       "smt_queries": [
         {
@@ -3552,7 +3739,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 570,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 58,
@@ -3562,21 +3749,20 @@
       "clingo": {
         "verdict": "ok",
         "violations": [
-          "escalation_via_passrole_autoscaling",
-          "exploitable_overperm"
+          "escalation_via_passrole_autoscaling"
         ],
-        "count": 2
+        "count": 1
       },
       "prolog": {
         "verdict": "ok",
-        "proof_steps": 1143
+        "proof_steps": 3
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
-        "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
       },
       "tla": {
         "verdict": "AT_RISK",
@@ -3586,7 +3772,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 16.81
+      "elapsed_s": 13.35
     },
     {
       "label": "iam-21-privesc-5-patterns/real-world-pattern3",
@@ -3599,11 +3785,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 30023
+        "lines": 28991
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7359
+        "lines": 7187
       },
       "smt_queries": [
         {
@@ -3671,7 +3857,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 57,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 12,
@@ -3679,32 +3865,29 @@
         }
       },
       "clingo": {
-        "verdict": "ok",
-        "violations": [
-          "exploitable_overperm"
-        ],
-        "count": 1
+        "verdict": "empty",
+        "violations": [],
+        "count": 0
       },
       "prolog": {
-        "verdict": "ok",
-        "proof_steps": 114
+        "verdict": "empty",
+        "proof_steps": 0
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
-        "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
       },
       "tla": {
         "verdict": "AT_RISK",
         "drift_margin": null
       },
       "game": {
-        "verdict": "$1100",
-        "cost": 1100
+        "verdict": "no-path"
       },
-      "elapsed_s": 14.32
+      "elapsed_s": 13.41
     },
     {
       "label": "iam-21-privesc-5-patterns/remediated",
@@ -3717,11 +3900,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 29837
+        "lines": 28805
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7329
+        "lines": 7157
       },
       "smt_queries": [
         {
@@ -3789,7 +3972,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 57,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 9,
@@ -3797,32 +3980,29 @@
         }
       },
       "clingo": {
-        "verdict": "ok",
-        "violations": [
-          "exploitable_overperm"
-        ],
-        "count": 1
+        "verdict": "empty",
+        "violations": [],
+        "count": 0
       },
       "prolog": {
-        "verdict": "ok",
-        "proof_steps": 114
+        "verdict": "empty",
+        "proof_steps": 0
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
-        "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
       },
       "tla": {
         "verdict": "AT_RISK",
         "drift_margin": null
       },
       "game": {
-        "verdict": "$1100",
-        "cost": 1100
+        "verdict": "no-path"
       },
-      "elapsed_s": 13.73
+      "elapsed_s": 15.86
     },
     {
       "label": "iam-21-privesc-5-patterns/rhino-vulnerable",
@@ -3837,11 +4017,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 31751
+        "lines": 29351
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7648
+        "lines": 7248
       },
       "smt_queries": [
         {
@@ -3909,7 +4089,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 741,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 58,
@@ -3919,21 +4099,20 @@
       "clingo": {
         "verdict": "ok",
         "violations": [
-          "escalation_via_passrole_autoscaling",
-          "exploitable_overperm"
+          "escalation_via_passrole_autoscaling"
         ],
-        "count": 2
+        "count": 1
       },
       "prolog": {
         "verdict": "ok",
-        "proof_steps": 1488
+        "proof_steps": 6
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
-        "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "verdict": "MINIMAL",
+        "p_exploit_pct": 0.0
       },
       "tla": {
         "verdict": "AT_RISK",
@@ -3943,7 +4122,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 14.02
+      "elapsed_s": 12.96
     },
     {
       "label": "iam-attach-user-policy-self/after",
@@ -4010,7 +4189,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.02
+      "elapsed_s": 4.19
     },
     {
       "label": "iam-attach-user-policy-self/before",
@@ -4081,7 +4260,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.06
+      "elapsed_s": 4.23
     },
     {
       "label": "iam-autoscaling-privesc-bypass/remediated-config",
@@ -4094,11 +4273,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 526
+        "lines": 514
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 69
+        "lines": 67
       },
       "smt_queries": [
         {
@@ -4118,7 +4297,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 1,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 19,
@@ -4126,32 +4305,29 @@
         }
       },
       "clingo": {
-        "verdict": "ok",
-        "violations": [
-          "exploitable_overperm"
-        ],
-        "count": 1
+        "verdict": "empty",
+        "violations": [],
+        "count": 0
       },
       "prolog": {
-        "verdict": "ok",
-        "proof_steps": 2
+        "verdict": "empty",
+        "proof_steps": 0
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
         "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "p_exploit_pct": 40.0
       },
       "tla": {
         "verdict": "UNSAFE",
         "drift_margin": null
       },
       "game": {
-        "verdict": "$900",
-        "cost": 900
+        "verdict": "no-path"
       },
-      "elapsed_s": 4.27
+      "elapsed_s": 4.11
     },
     {
       "label": "iam-autoscaling-privesc-bypass/writeup-config",
@@ -4166,11 +4342,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 492
+        "lines": 480
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 63
+        "lines": 61
       },
       "smt_queries": [
         {
@@ -4190,7 +4366,7 @@
         "verdict": "ok",
         "rels": {
           "anonymous_reachable": 0,
-          "exploitable_overperm": 1,
+          "exploitable_overperm": 0,
           "privesc_chain": 0,
           "production_reachable": 0,
           "reachable": 19,
@@ -4200,21 +4376,20 @@
       "clingo": {
         "verdict": "ok",
         "violations": [
-          "exploitable_overperm",
           "passrole_autoscaling_bypass"
         ],
-        "count": 2
+        "count": 1
       },
       "prolog": {
         "verdict": "ok",
-        "proof_steps": 5
+        "proof_steps": 3
       },
       "pysat": {
         "verdict": "SAFE"
       },
       "risk": {
         "verdict": "CRITICAL",
-        "p_exploit_pct": 65.0
+        "p_exploit_pct": 40.0
       },
       "tla": {
         "verdict": "UNSAFE",
@@ -4224,24 +4399,26 @@
         "verdict": "$900",
         "cost": 900
       },
-      "elapsed_s": 4.47
+      "elapsed_s": 4.23
     },
     {
       "label": "iam-cred-ttl-exceeded/no-expiry",
       "example": "iam-cred-ttl-exceeded",
       "fixture": "no-expiry",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.IAM.CRED.EXPIRY.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28703
+        "lines": 28715
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7140
+        "lines": 7142
       },
       "smt_queries": [],
       "souffle": {
@@ -4278,24 +4455,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.69
+      "elapsed_s": 9.48
     },
     {
       "label": "iam-cred-ttl-exceeded/ttl-exceeded",
       "example": "iam-cred-ttl-exceeded",
       "fixture": "ttl-exceeded",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.IAM.CRED.TTL.EXCEEDED.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28710
+        "lines": 28722
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7141
+        "lines": 7143
       },
       "smt_queries": [],
       "souffle": {
@@ -4332,7 +4511,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.56
+      "elapsed_s": 9.67
     },
     {
       "label": "iam-cred-ttl-exceeded/ttl-valid",
@@ -4386,7 +4565,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.98
+      "elapsed_s": 9.7
     },
     {
       "label": "iam-multi-hop-trust/remediated",
@@ -4454,7 +4633,7 @@
         "verdict": "$1500",
         "cost": 1500
       },
-      "elapsed_s": 4.3
+      "elapsed_s": 4.13
     },
     {
       "label": "iam-multi-hop-trust/vulnerable",
@@ -4524,7 +4703,7 @@
         "verdict": "$2300",
         "cost": 2300
       },
-      "elapsed_s": 4.56
+      "elapsed_s": 4.33
     },
     {
       "label": "iam-overpermission-wildcard/after",
@@ -4616,7 +4795,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.93
+      "elapsed_s": 4.36
     },
     {
       "label": "iam-overpermission-wildcard/before",
@@ -4714,7 +4893,7 @@
         "verdict": "$900",
         "cost": 900
       },
-      "elapsed_s": 4.75
+      "elapsed_s": 4.59
     },
     {
       "label": "iam-overpermission-wildcard/bybit-pattern-after",
@@ -4806,7 +4985,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.96
+      "elapsed_s": 4.92
     },
     {
       "label": "iam-overpermission-wildcard/bybit-pattern-before",
@@ -4898,7 +5077,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.04
+      "elapsed_s": 4.59
     },
     {
       "label": "imds-ssrf-chain/remediated-config",
@@ -4952,24 +5131,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.03
+      "elapsed_s": 9.36
     },
     {
       "label": "imds-ssrf-chain/writeup-config",
       "example": "imds-ssrf-chain",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.EC2.IMDS.HOPLIMIT.001",
+          "CTL.EC2.IMDSV2.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28682
+        "lines": 28706
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7137
+        "lines": 7141
       },
       "smt_queries": [],
       "souffle": {
@@ -5006,7 +5188,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.19
+      "elapsed_s": 9.65
     },
     {
       "label": "meta-observation-stale/boundary",
@@ -5060,7 +5242,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.67
+      "elapsed_s": 9.21
     },
     {
       "label": "meta-observation-stale/fresh",
@@ -5114,7 +5296,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.03
+      "elapsed_s": 9.22
     },
     {
       "label": "meta-observation-stale/stale",
@@ -5168,7 +5350,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.02
+      "elapsed_s": 9.39
     },
     {
       "label": "s3-broad-write-scope/after",
@@ -5235,7 +5417,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.55
+      "elapsed_s": 4.52
     },
     {
       "label": "s3-broad-write-scope/before",
@@ -5306,7 +5488,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.31
+      "elapsed_s": 4.63
     },
     {
       "label": "s3-bucket-name-dangling/after",
@@ -5373,7 +5555,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.65
+      "elapsed_s": 3.9
     },
     {
       "label": "s3-bucket-name-dangling/before",
@@ -5445,7 +5627,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.99
+      "elapsed_s": 4.01
     },
     {
       "label": "s3-cross-account-replication-overperm/remediated-config",
@@ -5512,7 +5694,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.63
+      "elapsed_s": 4.62
     },
     {
       "label": "s3-cross-account-replication-overperm/writeup-config",
@@ -5581,24 +5763,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.53
+      "elapsed_s": 4.89
     },
     {
       "label": "s3-delegation-failure/remediated-config",
       "example": "s3-delegation-failure",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28804
+        "lines": 28828
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7156
+        "lines": 7160
       },
       "smt_queries": [],
       "souffle": {
@@ -5635,24 +5819,31 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.9
+      "elapsed_s": 10.55
     },
     {
       "label": "s3-delegation-failure/writeup-config",
       "example": "s3-delegation-failure",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 6,
+        "controls": [
+          "CTL.S3.DELEGATION.ESCALATION.001",
+          "CTL.S3.DELEGATION.KNOWN.001",
+          "CTL.S3.DELEGATION.LIFECYCLE.001",
+          "CTL.S3.DELEGATION.REVOCABLE.001",
+          "CTL.S3.DELEGATION.SCOPE.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28822
+        "lines": 28906
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7159
+        "lines": 7173
       },
       "smt_queries": [],
       "souffle": {
@@ -5676,7 +5867,8 @@
         "proof_steps": 0
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "MINIMAL",
@@ -5689,7 +5881,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.53
+      "elapsed_s": 10.47
     },
     {
       "label": "s3-dotgit-readable/after",
@@ -5758,7 +5950,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.19
+      "elapsed_s": 4.51
     },
     {
       "label": "s3-dotgit-readable/before",
@@ -5830,7 +6022,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.09
+      "elapsed_s": 4.44
     },
     {
       "label": "s3-public-list-policy/after",
@@ -5897,7 +6089,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.12
+      "elapsed_s": 4.5
     },
     {
       "label": "s3-public-list-policy/before",
@@ -5969,7 +6161,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.29
+      "elapsed_s": 4.52
     },
     {
       "label": "s3-public-read-policy/after",
@@ -6036,7 +6228,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.15
+      "elapsed_s": 4.45
     },
     {
       "label": "s3-public-read-policy/before",
@@ -6108,7 +6300,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.34
+      "elapsed_s": 4.67
     },
     {
       "label": "s3-tenant-prefix-isolation/after",
@@ -6162,7 +6354,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.65
+      "elapsed_s": 4.09
     },
     {
       "label": "s3-tenant-prefix-isolation/before",
@@ -6220,7 +6412,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.09
+      "elapsed_s": 4.15
     },
     {
       "label": "sagemaker-execution-role-overprivileged/partial-remediation",
@@ -6274,7 +6466,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.54
+      "elapsed_s": 9.27
     },
     {
       "label": "sagemaker-execution-role-overprivileged/remediated-config",
@@ -6328,24 +6520,30 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.06
+      "elapsed_s": 9.61
     },
     {
       "label": "sagemaker-execution-role-overprivileged/writeup-config",
       "example": "sagemaker-execution-role-overprivileged",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 5,
+        "controls": [
+          "CTL.SAGEMAKER.NOTEBOOK.IDLE.001",
+          "CTL.SAGEMAKER.NOTEBOOK.LIFECYCLE.001",
+          "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.ADMIN.001",
+          "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+          "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.S3.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28775
+        "lines": 28835
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7152
+        "lines": 7162
       },
       "smt_queries": [],
       "souffle": {
@@ -6382,7 +6580,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.55
+      "elapsed_s": 9.82
     },
     {
       "label": "sagemaker-notebook-prod-escape/remediated-config",
@@ -6395,11 +6593,11 @@
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28733
+        "lines": 28745
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7145
+        "lines": 7147
       },
       "smt_queries": [],
       "souffle": {
@@ -6436,24 +6634,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.65
+      "elapsed_s": 10.0
     },
     {
       "label": "sagemaker-notebook-prod-escape/writeup-config",
       "example": "sagemaker-notebook-prod-escape",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.SAGEMAKER.NOTEBOOK.ASSUMEROLE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28740
+        "lines": 28764
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7146
+        "lines": 7150
       },
       "smt_queries": [],
       "souffle": {
@@ -6490,7 +6690,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.6
+      "elapsed_s": 9.97
     },
     {
       "label": "shadow-admin-detection/remediated-config",
@@ -6544,24 +6744,28 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.6
+      "elapsed_s": 10.41
     },
     {
       "label": "shadow-admin-detection/writeup-config",
       "example": "shadow-admin-detection",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.IAM.ROLE.CATEGORYMIX.001",
+          "CTL.IAM.ROLE.INTENTMISMATCH.001",
+          "CTL.IAM.ROLE.PERMISSIONDRIFT.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28893
+        "lines": 28929
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7170
+        "lines": 7176
       },
       "smt_queries": [],
       "souffle": {
@@ -6585,7 +6789,8 @@
         "proof_steps": 0
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "MINIMAL",
@@ -6598,24 +6803,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.16
+      "elapsed_s": 10.88
     },
     {
       "label": "shadow-ec2-lateral-movement/remediated-config",
       "example": "shadow-ec2-lateral-movement",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.EC2.INCOMPLETE.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28773
+        "lines": 28785
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7151
+        "lines": 7153
       },
       "smt_queries": [],
       "souffle": {
@@ -6652,24 +6859,29 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.13
+      "elapsed_s": 10.08
     },
     {
       "label": "shadow-ec2-lateral-movement/writeup-config",
       "example": "shadow-ec2-lateral-movement",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 4,
+        "controls": [
+          "CTL.EC2.INCOMPLETE.001",
+          "CTL.EC2.INSTANCE.STOPPED.AGED.001",
+          "CTL.EC2.NETWORK.DUALHOMED.001",
+          "CTL.EC2.PROFILE.OVERBROAD.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28773
+        "lines": 28821
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7151
+        "lines": 7159
       },
       "smt_queries": [],
       "souffle": {
@@ -6706,7 +6918,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.01
+      "elapsed_s": 10.03
     },
     {
       "label": "sns-secrets-compound-chain/remediated-config",
@@ -6773,7 +6985,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.6
+      "elapsed_s": 4.36
     },
     {
       "label": "sns-secrets-compound-chain/writeup-config",
@@ -6842,7 +7054,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.78
+      "elapsed_s": 4.57
     },
     {
       "label": "staging-stale-endpoint/active-staging",
@@ -6896,7 +7108,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.16
+      "elapsed_s": 3.86
     },
     {
       "label": "staging-stale-endpoint/prod-dormant",
@@ -6950,7 +7162,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.02
+      "elapsed_s": 4.03
     },
     {
       "label": "staging-stale-endpoint/stale-staging",
@@ -7006,7 +7218,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.33
+      "elapsed_s": 4.06
     },
     {
       "label": "staging-stale-endpoint/stale-staging-public",
@@ -7066,7 +7278,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.15
+      "elapsed_s": 3.98
     },
     {
       "label": "vpc-peering-exfiltration/remediated-config",
@@ -7120,24 +7332,27 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.31
+      "elapsed_s": 10.73
     },
     {
       "label": "vpc-peering-exfiltration/writeup-config",
       "example": "vpc-peering-exfiltration",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.VPC.PEERING.CROSSACCOUNT.001",
+          "CTL.VPC.PEERING.ROUTES.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28821
+        "lines": 28845
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7159
+        "lines": 7163
       },
       "smt_queries": [],
       "souffle": {
@@ -7161,7 +7376,8 @@
         "proof_steps": 0
       },
       "pysat": {
-        "verdict": "SAFE"
+        "verdict": "UNSAFE",
+        "compounds": []
       },
       "risk": {
         "verdict": "MINIMAL",
@@ -7174,24 +7390,26 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.13
+      "elapsed_s": 10.34
     },
     {
       "label": "z3-forbidden-state/remediated-config",
       "example": "z3-forbidden-state",
       "fixture": "remediated-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 1,
+        "controls": [
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28660
+        "lines": 28696
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7134
+        "lines": 7140
       },
       "smt_queries": [],
       "souffle": {
@@ -7228,24 +7446,28 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.31
+      "elapsed_s": 9.38
     },
     {
       "label": "z3-forbidden-state/writeup-config",
       "example": "z3-forbidden-state",
       "fixture": "writeup-config",
       "cel": {
-        "verdict": "AT_RISK",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 3,
+        "controls": [
+          "CTL.S3.ACCESS.001",
+          "CTL.S3.ACCESS.EXTERNAL.ORG.001",
+          "CTL.S3.OWNERSHIP.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 28660
+        "lines": 28720
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 7134
+        "lines": 7144
       },
       "smt_queries": [],
       "souffle": {
@@ -7282,7 +7504,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.3
+      "elapsed_s": 9.61
     }
   ],
   "z3_runners": {

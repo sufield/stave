@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `cross-resource-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 5 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.IDENTITY.GUEST.001`, `CTL.COGNITO.IDPOOL.UNAUTH.BROAD.001`, `CTL.COGNITO.IDPOOL.UNAUTH.S3.001`, `CTL.S3.OWNERSHIP.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,8 +19,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7152 lines / `smt2` 28775 lines
-- *runtime*: 10.39s
+- *fact export*: `jsonl` 7168 lines / `smt2` 28871 lines
+- *runtime*: 11.24s
 
 ### `remediated-config`
 
@@ -34,11 +35,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7140 lines / `smt2` 28703 lines
-- *runtime*: 11.65s
+- *runtime*: 10.1s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 7 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.IDENTITY.GUEST.001`, `CTL.COGNITO.IDPOOL.UNAUTH.BROAD.001`, `CTL.COGNITO.IDPOOL.UNAUTH.DDB.001`, `CTL.COGNITO.IDPOOL.UNAUTH.IAM.001`, `CTL.COGNITO.IDPOOL.UNAUTH.LAMBDA.001`, `CTL.COGNITO.IDPOOL.UNAUTH.S3.001`, `CTL.COGNITO.IDPOOL.UNAUTH.UNUSED.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -48,8 +50,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7141 lines / `smt2` 28710 lines
-- *runtime*: 12.02s
+- *fact export*: `jsonl` 7155 lines / `smt2` 28794 lines
+- *runtime*: 10.5s
 
 ## Reading the matrix
 

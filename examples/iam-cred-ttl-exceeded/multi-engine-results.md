@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `no-expiry`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.IAM.CRED.EXPIRY.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7140 lines / `smt2` 28703 lines
-- *runtime*: 9.69s
+- *fact export*: `jsonl` 7142 lines / `smt2` 28715 lines
+- *runtime*: 9.48s
 
 ### `ttl-exceeded`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.IAM.CRED.TTL.EXCEEDED.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7141 lines / `smt2` 28710 lines
-- *runtime*: 9.56s
+- *fact export*: `jsonl` 7143 lines / `smt2` 28722 lines
+- *runtime*: 9.67s
 
 ### `ttl-valid`
 
@@ -49,7 +51,7 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7141 lines / `smt2` 28710 lines
-- *runtime*: 9.98s
+- *runtime*: 9.7s
 
 ## Reading the matrix
 

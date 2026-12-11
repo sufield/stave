@@ -11,15 +11,15 @@ against each fixture's observation snapshots.
 - **CEL** — 0 finding(s) (AT_RISK)
 - **SMT (Z3 / cvc5 / Yices)** — query: unsat
 - **Soufflé** — 19 reach / 0 anon / 0 self-reg
-- **Clingo** — 1 kind(s): exploitable_overperm
-- **Prolog** — 2 proof step(s)
+- **Clingo** — no violations
+- **Prolog** — no proof
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=40% (CRITICAL)
 - **TLA+** — UNSAFE
-- **Game theory** — $900
+- **Game theory** — no-path
 
-- *fact export*: `jsonl` 69 lines / `smt2` 526 lines
-- *runtime*: 4.27s
+- *fact export*: `jsonl` 67 lines / `smt2` 514 lines
+- *runtime*: 4.11s
 
 ### `writeup-config`
 
@@ -27,15 +27,15 @@ against each fixture's observation snapshots.
   - controls fired: `CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001`
 - **SMT (Z3 / cvc5 / Yices)** — query: sat
 - **Soufflé** — 19 reach / 0 anon / 0 self-reg
-- **Clingo** — 2 kind(s): exploitable_overperm, passrole_autoscaling_bypass
-- **Prolog** — 5 proof step(s)
+- **Clingo** — 1 kind(s): passrole_autoscaling_bypass
+- **Prolog** — 3 proof step(s)
 - **PySAT** — SAFE
-- **Risk model** — P=65% (CRITICAL)
+- **Risk model** — P=40% (CRITICAL)
 - **TLA+** — UNSAFE
 - **Game theory** — $900
 
-- *fact export*: `jsonl` 63 lines / `smt2` 492 lines
-- *runtime*: 4.47s
+- *fact export*: `jsonl` 61 lines / `smt2` 480 lines
+- *runtime*: 4.23s
 
 ## Reading the matrix
 

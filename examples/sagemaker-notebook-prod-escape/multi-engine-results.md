@@ -18,12 +18,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7145 lines / `smt2` 28733 lines
-- *runtime*: 10.65s
+- *fact export*: `jsonl` 7147 lines / `smt2` 28745 lines
+- *runtime*: 10.0s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.SAGEMAKER.NOTEBOOK.ASSUMEROLE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +34,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7146 lines / `smt2` 28740 lines
-- *runtime*: 10.6s
+- *fact export*: `jsonl` 7150 lines / `smt2` 28764 lines
+- *runtime*: 9.97s
 
 ## Reading the matrix
 

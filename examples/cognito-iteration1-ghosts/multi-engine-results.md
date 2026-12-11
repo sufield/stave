@@ -8,22 +8,24 @@ against each fixture's observation snapshots.
 
 ### `authflow-gap-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 8 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.GHOST.CREATEAUTH.001`, `CTL.COGNITO.GHOST.DEFINEAUTH.001`, `CTL.COGNITO.GHOST.PREAUTH.001`, `CTL.COGNITO.GHOST.VERIFYAUTH.001`, `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — SAFE
+- **PySAT** — UNSAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7175 lines / `smt2` 28909 lines
-- *runtime*: 11.66s
+- *fact export*: `jsonl` 7191 lines / `smt2` 29005 lines
+- *runtime*: 10.88s
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 10 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,23 +35,24 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7271 lines / `smt2` 29504 lines
-- *runtime*: 13.0s
+- *fact export*: `jsonl` 7291 lines / `smt2` 29624 lines
+- *runtime*: 12.28s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 24 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.GHOST.CREATEAUTH.001`, `CTL.COGNITO.GHOST.CUSTOMMSG.001`, `CTL.COGNITO.GHOST.DEFINEAUTH.001`, `CTL.COGNITO.GHOST.DOMAINCERT.001`, `CTL.COGNITO.GHOST.DOMAINDNS.001`, `CTL.COGNITO.GHOST.IDPOOL.001`, `CTL.COGNITO.GHOST.POSTAUTH.001`, `CTL.COGNITO.GHOST.POSTCONFIRM.001`, `CTL.COGNITO.GHOST.PREAUTH.001`, `CTL.COGNITO.GHOST.PRETOKEN.001`, `CTL.COGNITO.GHOST.RESOURCESRV.001`, `CTL.COGNITO.GHOST.SAMLMETA.001`, `CTL.COGNITO.GHOST.USERMIGRATE.001`, `CTL.COGNITO.GHOST.VERIFYAUTH.001`, `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — SAFE
+- **PySAT** — UNSAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7279 lines / `smt2` 29552 lines
-- *runtime*: 14.08s
+- *fact export*: `jsonl` 7327 lines / `smt2` 29840 lines
+- *runtime*: 13.57s
 
 ## Reading the matrix
 

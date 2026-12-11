@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `audit-mode`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001`, `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7138 lines / `smt2` 28687 lines
-- *runtime*: 11.31s
+- *fact export*: `jsonl` 7142 lines / `smt2` 28711 lines
+- *runtime*: 11.24s
 
 ### `enforced-mode`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,12 +35,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7138 lines / `smt2` 28687 lines
-- *runtime*: 12.35s
+- *fact export*: `jsonl` 7140 lines / `smt2` 28699 lines
+- *runtime*: 10.83s
 
 ### `off-mode`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.ADVANCED.SECURITY.001`, `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — 1 kind(s): advanced_security_off
@@ -48,8 +51,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7138 lines / `smt2` 28687 lines
-- *runtime*: 11.26s
+- *fact export*: `jsonl` 7142 lines / `smt2` 28711 lines
+- *runtime*: 9.99s
 
 ## Reading the matrix
 

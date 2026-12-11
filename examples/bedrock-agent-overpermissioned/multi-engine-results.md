@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `partial-remediation`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 3 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001`, `CTL.BEDROCK.AGENT.LOGGING.001`, `CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7145 lines / `smt2` 28733 lines
-- *runtime*: 9.71s
+- *fact export*: `jsonl` 7151 lines / `smt2` 28769 lines
+- *runtime*: 13.04s
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,23 +35,24 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7151 lines / `smt2` 28770 lines
-- *runtime*: 9.72s
+- *fact export*: `jsonl` 7153 lines / `smt2` 28782 lines
+- *runtime*: 12.62s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 10 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.BEDROCK.AGENT.ACTIONGROUPS.SPRAWL.001`, `CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001`, `CTL.BEDROCK.AGENT.GHOST.LAMBDA.001`, `CTL.BEDROCK.AGENT.GUARDRAIL.001`, `CTL.BEDROCK.AGENT.LOGGING.001`, `CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001`, `CTL.BEDROCK.AGENT.OVERPERM.MODEL.001`, `CTL.BEDROCK.AGENT.OVERPERM.S3.001`, `CTL.BEDROCK.AGENT.SESSION.TTL.001`, `CTL.BEDROCK.KB.OVERPERM.S3.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — SAFE
+- **PySAT** — UNSAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7151 lines / `smt2` 28770 lines
-- *runtime*: 9.44s
+- *fact export*: `jsonl` 7171 lines / `smt2` 28890 lines
+- *runtime*: 13.47s
 
 ## Reading the matrix
 

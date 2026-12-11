@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7169 lines / `smt2` 28889 lines
-- *runtime*: 13.37s
+- *fact export*: `jsonl` 7173 lines / `smt2` 28913 lines
+- *runtime*: 14.47s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 14 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.COMPLIANCE.LOGRETENTION.001`, `CTL.COGNITO.COMPLIANCE.NOCMK.001`, `CTL.COGNITO.COMPLIANCE.NOTAG.001`, `CTL.COGNITO.COMPLIANCE.REGION.001`, `CTL.COGNITO.CROSSACCT.LAMBDA.001`, `CTL.COGNITO.CROSSACCT.OIDC.001`, `CTL.COGNITO.CROSSACCT.SAML.001`, `CTL.COGNITO.HOSTEDUI.CORS.001`, `CTL.COGNITO.HOSTEDUI.DEFAULT.001`, `CTL.COGNITO.HOSTEDUI.SIGNUPADMIN.001`, `CTL.COGNITO.INCOMPLETE.001`, `CTL.COGNITO.RESOURCESRV.BROADSCOPE.001`, `CTL.COGNITO.RESOURCESRV.NONE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7169 lines / `smt2` 28889 lines
-- *runtime*: 13.64s
+- *fact export*: `jsonl` 7197 lines / `smt2` 29057 lines
+- *runtime*: 12.11s
 
 ## Reading the matrix
 

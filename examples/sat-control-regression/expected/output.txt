@@ -26,6 +26,36 @@
 === staging-active ===
   SAFE: no compound rule fires on this fixture
 
+=== bedrock-agent ===
+  UNSAFE: 1 compound(s) fire
+    - bedrock_agent_overperm_ghost_lambda
+        fired: CTL.BEDROCK.AGENT.OVERPERM.LAMBDA.001
+        fired: CTL.BEDROCK.AGENT.GHOST.LAMBDA.001
+
+=== shadow-admin ===
+  UNSAFE: 1 compound(s) fire
+    - shadow_admin_category_mix_drift
+        fired: CTL.IAM.ROLE.CATEGORYMIX.001
+        fired: CTL.IAM.ROLE.PERMISSIONDRIFT.001
+
+=== vpc-peering ===
+  UNSAFE: 1 compound(s) fire
+    - vpc_peering_crossaccount_routes
+        fired: CTL.VPC.PEERING.CROSSACCOUNT.001
+        fired: CTL.VPC.PEERING.ROUTES.001
+
+=== s3-delegation ===
+  UNSAFE: 1 compound(s) fire
+    - s3_delegation_unrevocable_escalation
+        fired: CTL.S3.DELEGATION.ESCALATION.001
+        fired: CTL.S3.DELEGATION.REVOCABLE.001
+
+=== cognito-iteration1-ghosts ===
+  UNSAFE: 1 compound(s) fire
+    - cognito_ghost_auth_triggers
+        fired: CTL.COGNITO.GHOST.CREATEAUTH.001
+        fired: CTL.COGNITO.GHOST.DEFINEAUTH.001
+
 === rhino-remediated-what-if ===
 === rhino-remediated-what-if (current verdicts) ===
   SAFE: no compound rule fires on this fixture

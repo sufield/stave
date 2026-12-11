@@ -19,7 +19,7 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 19 lines / `smt2` 225 lines
-- *runtime*: 3.97s
+- *runtime*: 4.87s
 
 ### `remediated-config`
 
@@ -34,7 +34,7 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 19 lines / `smt2` 225 lines
-- *runtime*: 3.97s
+- *runtime*: 4.58s
 
 ### `writeup-config`
 
@@ -49,7 +49,7 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 19 lines / `smt2` 225 lines
-- *runtime*: 3.92s
+- *runtime*: 4.4s
 
 ## Reading the matrix
 

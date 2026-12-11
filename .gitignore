@@ -35,3 +35,4 @@ data/iamauth/
 go-mutesting-report.html
 go-mutesting-summary.json
 report.json
+/stave-linux-amd64

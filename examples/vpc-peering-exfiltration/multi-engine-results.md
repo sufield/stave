@@ -19,22 +19,23 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7159 lines / `smt2` 28821 lines
-- *runtime*: 11.31s
+- *runtime*: 10.73s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.VPC.PEERING.CROSSACCOUNT.001`, `CTL.VPC.PEERING.ROUTES.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — SAFE
+- **PySAT** — UNSAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7159 lines / `smt2` 28821 lines
-- *runtime*: 11.13s
+- *fact export*: `jsonl` 7163 lines / `smt2` 28845 lines
+- *runtime*: 10.34s
 
 ## Reading the matrix
 

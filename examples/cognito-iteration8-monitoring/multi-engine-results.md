@@ -19,11 +19,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7144 lines / `smt2` 28731 lines
-- *runtime*: 13.95s
+- *runtime*: 23.17s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 10 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.COGNITO.ALARM.ADMINCREATE.001`, `CTL.COGNITO.ALARM.ADMINPWD.001`, `CTL.COGNITO.ALARM.CREATEIDPOOL.001`, `CTL.COGNITO.ALARM.DELETEPOOL.001`, `CTL.COGNITO.ALARM.FAILEDAUTH.001`, `CTL.COGNITO.ALARM.MFAFAIL.001`, `CTL.COGNITO.ALARM.REGSPIKE.001`, `CTL.COGNITO.ALARM.RISKCONFIG.001`, `CTL.COGNITO.ALARM.UPDATEPOOL.001`, `CTL.COGNITO.METRICS.LOGINS.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +34,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7144 lines / `smt2` 28731 lines
-- *runtime*: 12.22s
+- *fact export*: `jsonl` 7164 lines / `smt2` 28851 lines
+- *runtime*: 15.93s
 
 ## Reading the matrix
 

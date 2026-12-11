@@ -19,11 +19,12 @@ against each fixture's observation snapshots.
 - **Game theory** — no-path
 
 - *fact export*: `jsonl` 7142 lines / `smt2` 28713 lines
-- *runtime*: 12.12s
+- *runtime*: 9.42s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 3 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.ECS.METADATA.CREDENTIAL.001`, `CTL.ECS.TASKMETADATA.001`, `CTL.VPC.SG.EGRESS.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +34,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7142 lines / `smt2` 28713 lines
-- *runtime*: 11.66s
+- *fact export*: `jsonl` 7148 lines / `smt2` 28749 lines
+- *runtime*: 9.37s
 
 ## Reading the matrix
 

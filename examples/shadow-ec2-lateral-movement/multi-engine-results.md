@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 1 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.EC2.INCOMPLETE.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7151 lines / `smt2` 28773 lines
-- *runtime*: 11.13s
+- *fact export*: `jsonl` 7153 lines / `smt2` 28785 lines
+- *runtime*: 10.08s
 
 ### `writeup-config`
 
-- **CEL** — 0 finding(s) (AT_RISK)
+- **CEL** — 4 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.EC2.INCOMPLETE.001`, `CTL.EC2.INSTANCE.STOPPED.AGED.001`, `CTL.EC2.NETWORK.DUALHOMED.001`, `CTL.EC2.PROFILE.OVERBROAD.001`
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +35,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 7151 lines / `smt2` 28773 lines
-- *runtime*: 11.01s
+- *fact export*: `jsonl` 7159 lines / `smt2` 28821 lines
+- *runtime*: 10.03s
 
 ## Reading the matrix
 
