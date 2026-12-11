@@ -148,5 +148,8 @@ func runProfile(ctx context.Context, cs cobraState, cfg RunConfig) error {
 	if res.HasViolations {
 		return ui.ErrViolationsFound
 	}
+	if res.Indeterminate {
+		return ui.ErrIndeterminateOnly
+	}
 	return nil
 }

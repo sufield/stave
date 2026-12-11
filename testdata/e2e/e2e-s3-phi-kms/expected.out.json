@@ -14,14 +14,13 @@
       },
       "overall": "8bf4bc75c8133f2d4b32533ae9a287e7a52ee3e85e9c5f2f5910dc12c8feb529"
     },
-    "policy_fingerprint": "fed3b78cdcb159c11457371fbe4cd0da9ebc00252fcd6c2cbce974e6b0d08ead",
+    "policy_fingerprint": "09f75987f9f5fb5f1588e7ebd5142bff298533d473aec964be548344d4b42260",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 4,
     "exposed_resources": 2,
-    "violations": 2,
-    "indeterminate": 1
+    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -38,16 +37,6 @@
     {
       "control_id": "CTL.S3.ENCRYPT.003",
       "asset_id": "phi-bucket-no-config",
-      "asset_type": "aws_s3_bucket",
-      "status": "OVERDUE",
-      "due_at": "2026-01-08T00:00:00Z",
-      "remaining_hours": -72,
-      "first_unsafe_at": "2026-01-01T00:00:00Z",
-      "threshold_hours": 168
-    },
-    {
-      "control_id": "CTL.S3.ENCRYPT.003",
-      "asset_id": "public-bucket-aes256",
       "asset_type": "aws_s3_bucket",
       "status": "OVERDUE",
       "due_at": "2026-01-08T00:00:00Z",
@@ -456,20 +445,6 @@
         "1ea32b65951b",
         "e7bdd2cd0245"
       ]
-    }
-  ],
-  "indeterminate": [
-    {
-      "control_id": "CTL.S3.ENCRYPT.003",
-      "control_name": "PHI Buckets Must Use SSE-KMS with Customer-Managed Key",
-      "severity": "high",
-      "asset_id": "public-bucket-aes256",
-      "asset_type": "aws_s3_bucket",
-      "verdict": "INDETERMINATE",
-      "missing_fields": [
-        "storage.tags.data-classification"
-      ],
-      "gap_cause": "tag_gap"
     }
   ],
   "issues": [

@@ -171,7 +171,7 @@ func TestEngineCoverageSource_RoundTripThroughBuilder(t *testing.T) {
 	snap1 := asset.Snapshot{Source: asset.SourceDeployed, CapturedAt: now.Add(-25 * time.Hour), Assets: []asset.Asset{a}}
 	snap2 := asset.Snapshot{Source: asset.SourceDeployed, CapturedAt: now.Add(-time.Hour), Assets: []asset.Asset{a}}
 
-	lcSrc := NewEngineLifecycleSource(stubPredicateEval)
+	lcSrc := NewEngineLifecycleSource(stubPredicateEval, nil)
 	covSrc, err := NewEngineCoverageSource(12*time.Hour, 12*time.Hour)
 	if err != nil {
 		t.Fatalf("constructor: %v", err)

@@ -6,6 +6,7 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/engine"
 	"github.com/sufield/stave/internal/core/kernel"
 )
@@ -22,7 +23,8 @@ import (
 // state) the SIR builder reads in exposureWindowsFromLifecycles.
 // No translation happens here.
 type EngineLifecycleSource struct {
-	predicateEval controldef.PredicateEval
+	predicateEval   controldef.PredicateEval
+	predicateParser controldef.PredicateParser
 }
 
 // NewEngineLifecycleSource returns a lifecycle source that
@@ -30,9 +32,11 @@ type EngineLifecycleSource struct {
 // supplied predicate evaluator. The evaluator must be the same
 // one the assessor would use; mismatched evaluators would make
 // the SIR's Temporal.Windows disagree with the assessor's
-// findings, breaking differential-test parity in Iter 4.
-func NewEngineLifecycleSource(eval controldef.PredicateEval) *EngineLifecycleSource {
-	return &EngineLifecycleSource{predicateEval: eval}
+// findings, breaking differential-test parity in Iter 4. The parser
+// must be the assessor's too: dropIndeterminate uses it to expand
+// predicates when classifying a lifecycle as indeterminate.
+func NewEngineLifecycleSource(eval controldef.PredicateEval, parser controldef.PredicateParser) *EngineLifecycleSource {
+	return &EngineLifecycleSource{predicateEval: eval, predicateParser: parser}
 }
 
 // Lifecycles satisfies sir.LifecycleSource.
@@ -46,5 +50,41 @@ func (s *EngineLifecycleSource) Lifecycles(controls []controldef.ControlDefiniti
 	if err != nil {
 		return nil, fmt.Errorf("build lifecycles: %w", err)
 	}
+	s.dropIndeterminate(lc, controls, snapshots)
 	return lc, nil
+}
+
+// dropIndeterminate removes (control, asset) lifecycles whose predicate
+// matched only because a field it reads is absent. The CEL compiler
+// treats a comparison on an absent field as "unknown → fire" so the
+// assessor can report the control INDETERMINATE; the assessor then
+// classifies those findings with Finding.IsIndeterminate. The SIR has
+// no such classification, so without this filter an unevaluable
+// control would be exported as an exposure window and contributed_by
+// fact, and every downstream engine would read "could not check" as
+// "exposed".
+func (s *EngineLifecycleSource) dropIndeterminate(lc map[kernel.ControlID]map[asset.ID]*asset.ExposureLifecycle, controls []controldef.ControlDefinition, snapshots []asset.Snapshot) {
+	byID := make(map[kernel.ControlID]*controldef.ControlDefinition, len(controls))
+	for i := range controls {
+		byID[controls[i].ID] = &controls[i]
+	}
+	ids := engine.BuildIdentityIndex(snapshots)
+	for ctlID, perAsset := range lc {
+		ctl, ok := byID[ctlID]
+		if !ok {
+			continue
+		}
+		for assetID, l := range perAsset {
+			if l == nil {
+				continue
+			}
+			ctx := controldef.NewAssetEvalContext(l.Asset(), ctl.Params, s.predicateParser, ids.At(l.LastObservedAt())...)
+			f := evaluation.Finding{Evidence: evaluation.Evidence{
+				Misconfigurations: controldef.ExtractMisconfigurations(&ctl.UnsafePredicate, ctx),
+			}}
+			if f.IsIndeterminate() {
+				delete(perAsset, assetID)
+			}
+		}
+	}
 }

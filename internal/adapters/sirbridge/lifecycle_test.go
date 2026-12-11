@@ -41,7 +41,7 @@ func TestEngineLifecycleSource_RoundTripThroughBuilder(t *testing.T) {
 	snap1 := asset.Snapshot{Source: asset.SourceDeployed, CapturedAt: now.Add(-3 * time.Hour), Assets: []asset.Asset{bucket}}
 	snap2 := asset.Snapshot{Source: asset.SourceDeployed, CapturedAt: now.Add(-time.Hour), Assets: []asset.Asset{bucket}}
 
-	src := NewEngineLifecycleSource(stubPredicateEval)
+	src := NewEngineLifecycleSource(stubPredicateEval, nil)
 	b := sir.NewBuilder(sir.WithLifecycleSource(src))
 	doc, err := b.Build([]controldef.ControlDefinition{ctl}, []asset.Snapshot{snap1, snap2}, now)
 	if err != nil {

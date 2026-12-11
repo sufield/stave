@@ -14,30 +14,19 @@
       },
       "overall": "40dbcf072fc9b4887e48b61b992f867deaf7263f0937e4c3b3bd4bfe68fc2293"
     },
-    "policy_fingerprint": "53563717766ad794d308b575ea8b11da0b4dc36e2e58378cd4e132339d87f2f5",
+    "policy_fingerprint": "5012b78c0285992e056fd060dad801408fba1ef30e448549683f6000ceac3fa9",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 3,
     "exposed_resources": 1,
-    "violations": 1,
-    "indeterminate": 1
+    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
     {
       "control_id": "CTL.S3.VERSION.002",
       "asset_id": "backup-no-mfa",
-      "asset_type": "aws_s3_bucket",
-      "status": "OVERDUE",
-      "due_at": "2026-01-08T00:00:00Z",
-      "remaining_hours": -72,
-      "first_unsafe_at": "2026-01-01T00:00:00Z",
-      "threshold_hours": 168
-    },
-    {
-      "control_id": "CTL.S3.VERSION.002",
-      "asset_id": "non-backup-no-mfa",
       "asset_type": "aws_s3_bucket",
       "status": "OVERDUE",
       "due_at": "2026-01-08T00:00:00Z",
@@ -202,20 +191,6 @@
         "0228b8528206",
         "bab79e33bfac"
       ]
-    }
-  ],
-  "indeterminate": [
-    {
-      "control_id": "CTL.S3.VERSION.002",
-      "control_name": "Backup Buckets Must Have MFA Delete Enabled",
-      "severity": "medium",
-      "asset_id": "non-backup-no-mfa",
-      "asset_type": "aws_s3_bucket",
-      "verdict": "INDETERMINATE",
-      "missing_fields": [
-        "storage.tags.backup"
-      ],
-      "gap_cause": "tag_gap"
     }
   ],
   "issues": [

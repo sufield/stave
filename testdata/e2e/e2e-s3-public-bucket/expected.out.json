@@ -14,14 +14,13 @@
       },
       "overall": "1c786462481e7edac6d8e9242adbf26d4b56124668970d1ffde2bad726e9e0d8"
     },
-    "policy_fingerprint": "ca090c54af25474b556642622aedb48ba3b7f6a18f94a5ed394fd1a8bebf677e",
+    "policy_fingerprint": "5f2dc39a49cc61b21167f98ed40f39b031cab5b04d8be82f3572930af7c3ec39",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 4,
     "exposed_resources": 2,
-    "violations": 3,
-    "indeterminate": 1
+    "violations": 3
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -48,16 +47,6 @@
     {
       "control_id": "CTL.S3.PUBLIC.002",
       "asset_id": "phi-data-bucket",
-      "asset_type": "aws_s3_bucket",
-      "status": "OVERDUE",
-      "due_at": "2026-01-08T00:00:00Z",
-      "remaining_hours": -72,
-      "first_unsafe_at": "2026-01-01T00:00:00Z",
-      "threshold_hours": 168
-    },
-    {
-      "control_id": "CTL.S3.PUBLIC.002",
-      "asset_id": "public-assets-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "OVERDUE",
       "due_at": "2026-01-08T00:00:00Z",
@@ -560,9 +549,7 @@
         "ffeab7fbd406",
         "16088ca4acf3",
         "29700659ccef",
-        "f35e5c7b9156",
-        "29700659ccef",
-        "a46e66b333a1"
+        "f35e5c7b9156"
       ]
     },
     {
@@ -853,22 +840,6 @@
         "2c168e6abaf3",
         "222836d4ae6c"
       ]
-    }
-  ],
-  "indeterminate": [
-    {
-      "control_id": "CTL.S3.PUBLIC.002",
-      "control_name": "No Public S3 Buckets With Sensitive Data",
-      "severity": "critical",
-      "asset_id": "public-assets-bucket",
-      "asset_type": "aws_s3_bucket",
-      "verdict": "INDETERMINATE",
-      "missing_fields": [
-        "storage.tags.data-classification",
-        "storage.tags.data-classification",
-        "storage.tags.data-classification"
-      ],
-      "gap_cause": "tag_gap"
     }
   ],
   "near_miss_chains": [

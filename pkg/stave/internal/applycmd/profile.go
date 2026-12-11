@@ -75,6 +75,10 @@ type ProfileResult struct {
 	Warnings      []string
 	DiagnoseHint  string
 	HasViolations bool
+	// Indeterminate reports a run that certified nothing as safe: no
+	// violations, but either indeterminate results (missing fields) or
+	// no asset in scope at all. The command exits 5, not 0.
+	Indeterminate bool
 }
 
 // EvaluateProfile runs the `apply --profile` pipeline: load bundle, filter by
@@ -118,9 +122,17 @@ func EvaluateProfile(ctx context.Context, req ProfileRequest) (ProfileResult, er
 			return ProfileResult{}, emptyErr
 		}
 		res.Output = out
-		res.Warnings = append(res.Warnings, finalize.Warnings...)
+		for _, w := range finalize.Warnings {
+			// "No violations found" is misleading when nothing was evaluated.
+			if w != noViolationsMsg {
+				res.Warnings = append(res.Warnings, w)
+			}
+		}
 		res.DiagnoseHint = finalize.DiagnoseHint
 		res.HasViolations = finalize.HasViolations
+		// Nothing in scope means nothing was evaluated: not a pass.
+		res.Indeterminate = !finalize.HasViolations
+		res.Warnings = append(res.Warnings, emptyScopeHint(primary, req))
 		return res, nil
 	}
 
@@ -165,7 +177,20 @@ func EvaluateProfile(ctx context.Context, req ProfileRequest) (ProfileResult, er
 	res.Warnings = append(res.Warnings, finalize.Warnings...)
 	res.DiagnoseHint = finalize.DiagnoseHint
 	res.HasViolations = finalize.HasViolations
+	res.Indeterminate = finalize.Indeterminate
 	return res, nil
+}
+
+// emptyScopeHint tells the operator why nothing was evaluated and how to
+// widen the scope.
+func emptyScopeHint(primary Profile, req ProfileRequest) string {
+	if len(req.BucketAllowlist) > 0 {
+		return fmt.Sprintf("Nothing evaluated: no %s matched --bucket-allowlist. Check the names/ARNs.", primary.AssetTypeLabel())
+	}
+	if primary.UsesPHIScope() {
+		return fmt.Sprintf("Nothing evaluated: --profile %s only evaluates %s tagged DataDomain=health or containsPHI=true. Pass --include-all to evaluate every bucket, or --bucket-allowlist to name them.", primary, primary.AssetTypeLabel())
+	}
+	return fmt.Sprintf("Nothing evaluated: no %s found in the observations.", primary.AssetTypeLabel())
 }
 
 // evaluateEmptyScope writes one document for a run whose scope filter matched
@@ -273,6 +298,7 @@ type finalizeOutcome struct {
 	Warnings      []string
 	DiagnoseHint  string
 	HasViolations bool
+	Indeterminate bool
 }
 
 func finalizeProfileEvaluation(results *evaluation.ComplianceReport, snapshots []asset.Snapshot, ctlDir, inputFile string) finalizeOutcome {
@@ -287,6 +313,13 @@ func finalizeProfileEvaluation(results *evaluation.ComplianceReport, snapshots [
 		return out
 	}
 
-	out.Warnings = append(out.Warnings, "Evaluation complete. No violations found.")
+	if n := len(results.IndeterminateFindings); n > 0 {
+		out.Indeterminate = true
+		out.Warnings = append(out.Warnings, fmt.Sprintf("Evaluation complete. No violations found, but %d result(s) are indeterminate (data missing); safety is not proven.", n))
+		return out
+	}
+	out.Warnings = append(out.Warnings, noViolationsMsg)
 	return out
 }
+
+const noViolationsMsg = "Evaluation complete. No violations found."

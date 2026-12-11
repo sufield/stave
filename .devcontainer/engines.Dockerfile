@@ -13,7 +13,7 @@
 #   clingo      Potassco clingo (Ubuntu "gringo" package)
 #   python3     /opt/engines venv with python-sat (PySAT) and the clingo module
 #   prowler     Prowler 5.29.2 in /opt/prowler (own venv: Prowler pins many deps)
-#   go          Go 1.27.4 (checksum-pinned; matches stave/go.mod)
+#   go          Go 1.27.5 (checksum-pinned; matches stave/go.mod)
 ARG BASE=stave-devcontainer:latest
 FROM ${BASE}
 
@@ -40,8 +40,8 @@ RUN ARCH="$(dpkg --print-architecture)" \
 # Go — examples/external-forecast runs a Go helper against the core
 # forecast package. Matches stave/go.mod; the repo vendors its modules,
 # so `go run` needs no network inside the container.
-ARG GO_VERSION=1.27.4
-ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+ARG GO_VERSION=1.27.5
+ARG GO_SHA256=174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 RUN wget -q -O /tmp/go.tgz "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
     && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
     && tar -xzf /tmp/go.tgz -C /usr/local \

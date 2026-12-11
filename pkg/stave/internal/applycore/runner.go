@@ -348,7 +348,7 @@ func annotateContributingFactIDs(
 	// prior behaviour rather than degrading findings.
 	opts := []sir.Option{
 		sir.WithRoleChainSource(sirbridge.NewAWSRoleChainSource()),
-		sir.WithLifecycleSource(sirbridge.NewEngineLifecycleSource(celEval)),
+		sir.WithLifecycleSource(sirbridge.NewEngineLifecycleSource(celEval, ctlyaml.ParsePredicate)),
 		sir.WithResourceFactGrouper(sirbridge.NewAWSS3FactGrouper()),
 	}
 	if coverageSrc, covErr := sirbridge.NewEngineCoverageSource(engine.DefaultContinuityLimit, engine.DefaultContinuityLimit); covErr == nil {

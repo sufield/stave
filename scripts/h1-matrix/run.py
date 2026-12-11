@@ -127,8 +127,37 @@ def find_fixtures() -> list[dict]:
                 "label": f"{example.name}/{fix.name}",
                 "obs": str(obs),
                 "controls": str(controls),
+                "eval_time": max(NOW, latest_capture(obs) or NOW),
             })
     return out
+
+
+def latest_capture(obs: pathlib.Path) -> str | None:
+    """Latest captured_at across a fixture's observation files.
+
+    A fixture is evaluated at NOW, or at its latest snapshot time when
+    that is later. A fixed eval time earlier than a capture date is invalid
+    input (stave exits 2); before stave rejected it, it silently
+    evaluated the "future" snapshot and reported nothing.
+    """
+    stamps = []
+    for f in sorted(obs.glob("*.json")):
+        try:
+            d = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        snaps = d.get("snapshots") if isinstance(d, dict) and "snapshots" in d else [d]
+        for snap in snaps or []:
+            if isinstance(snap, dict) and snap.get("captured_at"):
+                stamps.append(snap["captured_at"])
+    if not stamps:
+        return None
+    # RFC3339 UTC strings sort chronologically only when normalized.
+    from datetime import datetime
+    def parse(t: str) -> datetime:
+        return datetime.fromisoformat(t.replace("Z", "+00:00"))
+    latest = max(stamps, key=parse)
+    return parse(latest).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def run(cmd: list[str], stdin: str = "", timeout: int = 60) -> tuple[int, str, str]:
@@ -147,7 +176,7 @@ def cell_cel(fix: dict) -> dict:
     rc, out, err = run([str(STAVE_BIN), "apply",
                         "--controls", fix["controls"],
                         "--observations", fix["obs"],
-                        "--eval-time", NOW,
+                        "--eval-time", fix["eval_time"],
                         "--format", "json",
                         # Without this, a firing chain hides atomic
                         # findings and the count reads 0.
@@ -170,7 +199,7 @@ def cell_export(fix: dict, fmt: str, dest: pathlib.Path) -> dict:
     rc, out, err = run([str(STAVE_BIN), "export", "sir",
                         "--controls", fix["controls"],
                         "--observations", fix["obs"],
-                        "--eval-time", NOW,
+                        "--eval-time", fix["eval_time"],
                         "--format", fmt])
     if rc != 0 or not out:
         return {"verdict": "error", "lines": 0, "detail": err.strip()[:120]}
