@@ -7,16 +7,16 @@ description: |
 
     Inputs:
       --format F       text (default) | json
-      --controls DIR   Control catalog directory (default: embedded catalog)
-
-    With no flags, stats covers the full embedded catalog: every control
-    and every chain.
+      --controls DIR   Control catalog directory (default: controls)
+      --chains DIR     Chain catalog directory (default: chains)
 
     Exit codes:
       0   Success
       4   Internal error
 usage: stave catalog stats [flags]
 options:
+    - name: chains
+      usage: 'chain catalog directory (default: embedded chains)'
     - name: controls
       shorthand: i
       usage: 'control catalog directory (default: embedded catalog)'
