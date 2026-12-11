@@ -25,7 +25,7 @@ func (validateTextRenderer) Render(w io.Writer, r *stave.CatalogValidateResult) 
 		{"Cross-Reference", r.CrossReference},
 	}
 	for _, s := range sections {
-		if len(s.sec.Errors)+len(s.sec.Warnings) == 0 {
+		if s.sec.IsEmpty() {
 			continue
 		}
 		fmt.Fprintf(w, "== %s ==\n", s.name)

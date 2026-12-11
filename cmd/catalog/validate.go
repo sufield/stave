@@ -65,11 +65,11 @@ Exit codes:
 			if renderErr := renderer.Render(cmd.OutOrStdout(), result); renderErr != nil {
 				return fmt.Errorf("render lint output: %w", renderErr)
 			}
-			if result.TotalErrors > 0 {
+			if result.HasErrors() {
 				return fmt.Errorf("%d catalog lint error(s): %w",
 					result.TotalErrors, ui.ErrViolationsFound)
 			}
-			if strict && result.TotalWarnings > 0 {
+			if strict && result.HasWarnings() {
 				return fmt.Errorf("%d catalog lint warning(s) (--strict): %w",
 					result.TotalWarnings, ui.ErrViolationsFound)
 			}

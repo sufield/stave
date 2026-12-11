@@ -22,8 +22,10 @@ and a per-service summary table.
 
 Inputs:
   --format F       text (default) | json
-  --controls DIR   Control catalog directory (default: controls)
-  --chains DIR     Chain catalog directory (default: chains)
+  --controls DIR   Control catalog directory (default: embedded catalog)
+
+With no flags, stats covers the full embedded catalog: every control
+and every chain.
 
 Exit codes:
   0   Success
@@ -40,7 +42,6 @@ Exit codes:
 			}
 			out, err := stave.RenderCatalogStats(cmd.Context(), stave.CatalogStatsOptions{
 				ControlsDir: opts.ControlsDir,
-				ChainsDir:   opts.ChainsDir,
 				Format:      opts.Format,
 			})
 			if err != nil {
@@ -52,6 +53,5 @@ Exit codes:
 	}
 	cmd.Flags().StringVarP(&opts.Format, "format", "f", "text", "output format: text | json")
 	cmd.Flags().StringVarP(&opts.ControlsDir, "controls", "i", "", "control catalog directory (default: embedded catalog)")
-	cmd.Flags().StringVar(&opts.ChainsDir, "chains", "", "chain catalog directory (default: embedded chains)")
 	return cmd
 }

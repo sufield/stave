@@ -45,7 +45,7 @@ func NewCmd() *cobra.Command {
 		Short: "Print the user-facing capability catalog",
 		Long: `Catalog emits the grouped view of what Stave can check: control
 groups by (service, category), compound chains, and operational
-features (readiness, gaps, drift, validate, export-sir). Pair with
+features (readiness, gaps, drift, validate, export sir). Pair with
 ` + "`stave search <query>`" + ` to look up by intent.
 
 Use --service to filter to one service (s3, iam, lambda, …) or
