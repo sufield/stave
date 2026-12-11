@@ -9,7 +9,7 @@ against each fixture's observation snapshots.
 ### `after`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat; query: unsat; query: unsat
 - **Soufflé** — 15 reach / 0 anon / 0 self-reg
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -18,14 +18,14 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 17 lines / `smt2` 211 lines
-- *runtime*: 6.72s
+- *fact export*: `jsonl` 22 lines / `smt2` 243 lines
+- *runtime*: 4.93s
 
 ### `before`
 
 - **CEL** — 1 finding(s) (NON_COMPLIANT)
   - controls fired: `CTL.IAM.POLICY.RESOURCE.WILDCARD.001`
-- **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: sat; query: unsat; query: sat
 - **Soufflé** — 8 reach / 0 anon / 0 self-reg
 - **Clingo** — 2 kind(s): exploitable_overperm, wildcard_action_resource
 - **Prolog** — 2 proof step(s)
@@ -34,13 +34,13 @@ against each fixture's observation snapshots.
 - **TLA+** — UNSAFE
 - **Game theory** — $900
 
-- *fact export*: `jsonl` 17 lines / `smt2` 211 lines
-- *runtime*: 6.61s
+- *fact export*: `jsonl` 22 lines / `smt2` 243 lines
+- *runtime*: 4.75s
 
 ### `bybit-pattern-after`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat; query: unsat; query: unsat
 - **Soufflé** — 16 reach / 0 anon / 0 self-reg
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -49,13 +49,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 38 lines / `smt2` 342 lines
-- *runtime*: 6.4s
+- *fact export*: `jsonl` 43 lines / `smt2` 374 lines
+- *runtime*: 4.96s
 
 ### `bybit-pattern-before`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat; query: sat; query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat; query: sat; query: unsat
 - **Soufflé** — 8 reach / 0 anon / 0 self-reg
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -64,8 +64,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 34 lines / `smt2` 318 lines
-- *runtime*: 7.34s
+- *fact export*: `jsonl` 39 lines / `smt2` 350 lines
+- *runtime*: 5.04s
 
 ## Reading the matrix
 

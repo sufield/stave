@@ -52,7 +52,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.75
+      "elapsed_s": 11.83
     },
     {
       "label": "ai-shadow-and-ghosts/writeup-config",
@@ -106,7 +106,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.99
+      "elapsed_s": 9.7
     },
     {
       "label": "apigw-private-api-scoped-deny/broadened-allow",
@@ -135,8 +135,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -176,7 +175,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.95
+      "elapsed_s": 3.97
     },
     {
       "label": "apigw-private-api-scoped-deny/remediated-config",
@@ -205,8 +204,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -246,7 +244,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.65
+      "elapsed_s": 3.97
     },
     {
       "label": "apigw-private-api-scoped-deny/writeup-config",
@@ -275,8 +273,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -316,7 +313,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.82
+      "elapsed_s": 3.92
     },
     {
       "label": "bedrock-agent-overpermissioned/partial-remediation",
@@ -370,7 +367,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.62
+      "elapsed_s": 9.71
     },
     {
       "label": "bedrock-agent-overpermissioned/remediated-config",
@@ -424,7 +421,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.06
+      "elapsed_s": 9.72
     },
     {
       "label": "bedrock-agent-overpermissioned/writeup-config",
@@ -478,7 +475,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.33
+      "elapsed_s": 9.44
     },
     {
       "label": "bedrock-agent-tool-phi/remediated-config",
@@ -532,7 +529,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 8.97
+      "elapsed_s": 9.63
     },
     {
       "label": "bedrock-agent-tool-phi/writeup-config",
@@ -586,7 +583,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.17
+      "elapsed_s": 9.81
     },
     {
       "label": "bedrock-rag-phi-exposure/remediated-config",
@@ -640,7 +637,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.43
+      "elapsed_s": 10.22
     },
     {
       "label": "bedrock-rag-phi-exposure/training-crossaccount",
@@ -694,7 +691,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.78
+      "elapsed_s": 10.89
     },
     {
       "label": "bedrock-rag-phi-exposure/writeup-config",
@@ -748,7 +745,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.95
+      "elapsed_s": 11.4
     },
     {
       "label": "cloudtrail-stop-logging/after",
@@ -777,8 +774,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -790,8 +786,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -829,7 +824,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.01
+      "elapsed_s": 4.29
     },
     {
       "label": "cloudtrail-stop-logging/before",
@@ -837,8 +832,10 @@
       "fixture": "before",
       "cel": {
         "verdict": "NON_COMPLIANT",
-        "findings": 0,
-        "controls": []
+        "findings": 1,
+        "controls": [
+          "CTL.CLOUDTRAIL.STOP.DETECT.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
@@ -858,8 +855,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -871,8 +867,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -912,7 +907,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.89
+      "elapsed_s": 4.62
     },
     {
       "label": "cloudtrail-stop-logging/data-events-after",
@@ -941,8 +936,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -954,8 +948,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -993,7 +986,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.2
+      "elapsed_s": 4.71
     },
     {
       "label": "cloudtrail-stop-logging/data-events-before",
@@ -1022,8 +1015,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -1035,8 +1027,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -1074,7 +1065,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.35
+      "elapsed_s": 4.57
     },
     {
       "label": "cognito-advsec-tristate/audit-mode",
@@ -1128,7 +1119,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.85
+      "elapsed_s": 11.31
     },
     {
       "label": "cognito-advsec-tristate/enforced-mode",
@@ -1182,7 +1173,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.84
+      "elapsed_s": 12.35
     },
     {
       "label": "cognito-advsec-tristate/off-mode",
@@ -1238,7 +1229,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.04
+      "elapsed_s": 11.26
     },
     {
       "label": "cognito-iteration1-ghosts/authflow-gap-config",
@@ -1292,7 +1283,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.91
+      "elapsed_s": 11.66
     },
     {
       "label": "cognito-iteration1-ghosts/remediated-config",
@@ -1346,7 +1337,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.81
+      "elapsed_s": 13.0
     },
     {
       "label": "cognito-iteration1-ghosts/writeup-config",
@@ -1400,7 +1391,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 16.29
+      "elapsed_s": 14.08
     },
     {
       "label": "cognito-iteration10-tokenuicompliance/remediated-config",
@@ -1454,7 +1445,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.97
+      "elapsed_s": 13.37
     },
     {
       "label": "cognito-iteration10-tokenuicompliance/writeup-config",
@@ -1508,7 +1499,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.74
+      "elapsed_s": 13.64
     },
     {
       "label": "cognito-iteration2-unauth/cross-resource-config",
@@ -1562,7 +1553,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.49
+      "elapsed_s": 10.39
     },
     {
       "label": "cognito-iteration2-unauth/remediated-config",
@@ -1616,7 +1607,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.49
+      "elapsed_s": 11.65
     },
     {
       "label": "cognito-iteration2-unauth/writeup-config",
@@ -1670,7 +1661,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.31
+      "elapsed_s": 12.02
     },
     {
       "label": "cognito-iteration3-authbaseline/recovery-bypass-config",
@@ -1724,7 +1715,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.11
+      "elapsed_s": 10.73
     },
     {
       "label": "cognito-iteration3-authbaseline/remediated-config",
@@ -1778,7 +1769,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.79
+      "elapsed_s": 10.34
     },
     {
       "label": "cognito-iteration3-authbaseline/writeup-config",
@@ -1835,7 +1826,7 @@
         "verdict": "$1500",
         "cost": 1500
       },
-      "elapsed_s": 13.72
+      "elapsed_s": 10.45
     },
     {
       "label": "cognito-iteration4-clientconfig/open-redirect-config",
@@ -1889,7 +1880,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.35
+      "elapsed_s": 10.46
     },
     {
       "label": "cognito-iteration4-clientconfig/remediated-config",
@@ -1943,7 +1934,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.59
+      "elapsed_s": 12.23
     },
     {
       "label": "cognito-iteration4-clientconfig/writeup-config",
@@ -1997,7 +1988,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.86
+      "elapsed_s": 11.89
     },
     {
       "label": "cognito-iteration5-authrole/remediated-config",
@@ -2051,7 +2042,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.05
+      "elapsed_s": 12.97
     },
     {
       "label": "cognito-iteration5-authrole/writeup-config",
@@ -2105,7 +2096,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.1
+      "elapsed_s": 11.38
     },
     {
       "label": "cognito-iteration6-advsec/remediated-config",
@@ -2159,7 +2150,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.31
+      "elapsed_s": 10.83
     },
     {
       "label": "cognito-iteration6-advsec/writeup-config",
@@ -2215,7 +2206,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.56
+      "elapsed_s": 10.94
     },
     {
       "label": "cognito-iteration7-federation/remediated-config",
@@ -2269,7 +2260,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.28
+      "elapsed_s": 10.63
     },
     {
       "label": "cognito-iteration7-federation/writeup-config",
@@ -2323,7 +2314,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.15
+      "elapsed_s": 11.18
     },
     {
       "label": "cognito-iteration8-monitoring/remediated-config",
@@ -2377,7 +2368,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.85
+      "elapsed_s": 13.95
     },
     {
       "label": "cognito-iteration8-monitoring/writeup-config",
@@ -2431,7 +2422,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.26
+      "elapsed_s": 12.22
     },
     {
       "label": "cognito-iteration9-orphans/remediated-config",
@@ -2485,7 +2476,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.0
+      "elapsed_s": 13.6
     },
     {
       "label": "cognito-iteration9-orphans/writeup-config",
@@ -2539,7 +2530,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.46
+      "elapsed_s": 11.92
     },
     {
       "label": "cognito-no-mfa-advanced-security/after",
@@ -2568,8 +2559,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -2607,7 +2597,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.98
+      "elapsed_s": 4.33
     },
     {
       "label": "cognito-no-mfa-advanced-security/before",
@@ -2638,8 +2628,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -2680,7 +2669,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.14
+      "elapsed_s": 4.26
     },
     {
       "label": "cognito-presignup-ghost/remediated-config",
@@ -2734,7 +2723,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.69
+      "elapsed_s": 12.46
     },
     {
       "label": "cognito-presignup-ghost/writeup-config",
@@ -2788,7 +2777,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.49
+      "elapsed_s": 13.59
     },
     {
       "label": "cognito-self-register-to-aws-creds/remediated-config",
@@ -2817,8 +2806,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         },
         {
@@ -2830,8 +2819,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         },
         {
@@ -2843,8 +2832,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         }
       ],
@@ -2882,7 +2871,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.69
+      "elapsed_s": 5.78
     },
     {
       "label": "cognito-self-register-to-aws-creds/writeup-config",
@@ -2913,8 +2902,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         },
         {
@@ -2926,8 +2915,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         },
         {
@@ -2939,8 +2928,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.prefixof"
           }
         }
       ],
@@ -2984,7 +2973,7 @@
         "verdict": "$300",
         "cost": 300
       },
-      "elapsed_s": 5.98
+      "elapsed_s": 5.52
     },
     {
       "label": "demo-ai-security/remediated-config",
@@ -3038,7 +3027,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.62
+      "elapsed_s": 12.57
     },
     {
       "label": "demo-ai-security/writeup-config",
@@ -3092,7 +3081,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 12.5
+      "elapsed_s": 12.62
     },
     {
       "label": "ecs-ssrf-credential-theft/remediated-config",
@@ -3146,7 +3135,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.82
+      "elapsed_s": 12.12
     },
     {
       "label": "ecs-ssrf-credential-theft/writeup-config",
@@ -3200,7 +3189,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.67
+      "elapsed_s": 11.66
     },
     {
       "label": "eks-aws-auth-template-injection/after",
@@ -3229,8 +3218,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -3268,7 +3256,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.11
+      "elapsed_s": 3.92
     },
     {
       "label": "eks-aws-auth-template-injection/before",
@@ -3299,8 +3287,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -3340,7 +3327,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.25
+      "elapsed_s": 4.24
     },
     {
       "label": "eks-rbac-webhook-config-access/after",
@@ -3369,8 +3356,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -3408,7 +3394,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.0
+      "elapsed_s": 4.18
     },
     {
       "label": "eks-rbac-webhook-config-access/before",
@@ -3439,8 +3425,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -3480,7 +3465,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.19
+      "elapsed_s": 4.18
     },
     {
       "label": "iam-21-privesc-5-patterns/partial-deny",
@@ -3511,8 +3496,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3524,8 +3508,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3537,8 +3520,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3550,8 +3532,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3563,8 +3544,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -3606,7 +3586,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 15.78
+      "elapsed_s": 16.81
     },
     {
       "label": "iam-21-privesc-5-patterns/real-world-pattern3",
@@ -3635,8 +3615,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3648,8 +3627,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3661,8 +3639,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3674,8 +3651,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3687,8 +3663,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -3729,7 +3704,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 16.65
+      "elapsed_s": 14.32
     },
     {
       "label": "iam-21-privesc-5-patterns/remediated",
@@ -3758,8 +3733,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3771,8 +3745,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3784,8 +3757,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3797,8 +3769,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -3810,8 +3781,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -3852,7 +3822,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 15.39
+      "elapsed_s": 13.73
     },
     {
       "label": "iam-21-privesc-5-patterns/rhino-vulnerable",
@@ -3883,8 +3853,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3896,8 +3865,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3909,8 +3877,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3922,8 +3889,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -3935,8 +3901,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -3978,7 +3943,7 @@
         "verdict": "$1100",
         "cost": 1100
       },
-      "elapsed_s": 13.85
+      "elapsed_s": 14.02
     },
     {
       "label": "iam-attach-user-policy-self/after",
@@ -4007,8 +3972,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4046,7 +4010,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.24
+      "elapsed_s": 4.02
     },
     {
       "label": "iam-attach-user-policy-self/before",
@@ -4054,8 +4018,10 @@
       "fixture": "before",
       "cel": {
         "verdict": "NON_COMPLIANT",
-        "findings": 0,
-        "controls": []
+        "findings": 1,
+        "controls": [
+          "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
@@ -4075,8 +4041,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -4116,7 +4081,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.39
+      "elapsed_s": 4.06
     },
     {
       "label": "iam-autoscaling-privesc-bypass/remediated-config",
@@ -4145,8 +4110,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4187,7 +4151,7 @@
         "verdict": "$900",
         "cost": 900
       },
-      "elapsed_s": 4.37
+      "elapsed_s": 4.27
     },
     {
       "label": "iam-autoscaling-privesc-bypass/writeup-config",
@@ -4218,8 +4182,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -4261,7 +4224,7 @@
         "verdict": "$900",
         "cost": 900
       },
-      "elapsed_s": 4.25
+      "elapsed_s": 4.47
     },
     {
       "label": "iam-cred-ttl-exceeded/no-expiry",
@@ -4315,7 +4278,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.24
+      "elapsed_s": 9.69
     },
     {
       "label": "iam-cred-ttl-exceeded/ttl-exceeded",
@@ -4369,7 +4332,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.76
+      "elapsed_s": 9.56
     },
     {
       "label": "iam-cred-ttl-exceeded/ttl-valid",
@@ -4423,7 +4386,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.44
+      "elapsed_s": 9.98
     },
     {
       "label": "iam-multi-hop-trust/remediated",
@@ -4452,8 +4415,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4492,7 +4454,7 @@
         "verdict": "$1500",
         "cost": 1500
       },
-      "elapsed_s": 4.55
+      "elapsed_s": 4.3
     },
     {
       "label": "iam-multi-hop-trust/vulnerable",
@@ -4521,8 +4483,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -4563,7 +4524,7 @@
         "verdict": "$2300",
         "cost": 2300
       },
-      "elapsed_s": 4.34
+      "elapsed_s": 4.56
     },
     {
       "label": "iam-overpermission-wildcard/after",
@@ -4592,8 +4553,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -4605,8 +4565,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.suffixof"
           }
         },
         {
@@ -4618,8 +4578,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4657,7 +4616,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.42
+      "elapsed_s": 4.93
     },
     {
       "label": "iam-overpermission-wildcard/before",
@@ -4688,8 +4647,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         },
         {
@@ -4701,8 +4659,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.suffixof"
           }
         },
         {
@@ -4714,8 +4672,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -4757,7 +4714,7 @@
         "verdict": "$900",
         "cost": 900
       },
-      "elapsed_s": 4.35
+      "elapsed_s": 4.75
     },
     {
       "label": "iam-overpermission-wildcard/bybit-pattern-after",
@@ -4786,8 +4743,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -4799,8 +4755,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.suffixof"
           }
         },
         {
@@ -4812,8 +4768,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4851,7 +4806,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.51
+      "elapsed_s": 4.96
     },
     {
       "label": "iam-overpermission-wildcard/bybit-pattern-before",
@@ -4880,8 +4835,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         },
         {
@@ -4893,8 +4847,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsupported",
+            "detail": "smt2_to_uf: unsupported string function str.suffixof"
           }
         },
         {
@@ -4906,8 +4860,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -4945,7 +4898,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.51
+      "elapsed_s": 5.04
     },
     {
       "label": "imds-ssrf-chain/remediated-config",
@@ -4999,7 +4952,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.78
+      "elapsed_s": 10.03
     },
     {
       "label": "imds-ssrf-chain/writeup-config",
@@ -5053,7 +5006,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.94
+      "elapsed_s": 10.19
     },
     {
       "label": "meta-observation-stale/boundary",
@@ -5107,7 +5060,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.3
+      "elapsed_s": 10.67
     },
     {
       "label": "meta-observation-stale/fresh",
@@ -5161,7 +5114,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.61
+      "elapsed_s": 11.03
     },
     {
       "label": "meta-observation-stale/stale",
@@ -5215,7 +5168,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.43
+      "elapsed_s": 11.02
     },
     {
       "label": "s3-broad-write-scope/after",
@@ -5244,8 +5197,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -5283,7 +5235,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.62
+      "elapsed_s": 5.55
     },
     {
       "label": "s3-broad-write-scope/before",
@@ -5314,8 +5266,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -5355,7 +5306,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.77
+      "elapsed_s": 5.31
     },
     {
       "label": "s3-bucket-name-dangling/after",
@@ -5384,8 +5335,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -5423,7 +5373,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.48
+      "elapsed_s": 4.65
     },
     {
       "label": "s3-bucket-name-dangling/before",
@@ -5454,8 +5404,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -5496,7 +5445,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.2
+      "elapsed_s": 4.99
     },
     {
       "label": "s3-cross-account-replication-overperm/remediated-config",
@@ -5525,8 +5474,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -5564,7 +5512,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.71
+      "elapsed_s": 5.63
     },
     {
       "label": "s3-cross-account-replication-overperm/writeup-config",
@@ -5593,8 +5541,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -5634,7 +5581,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.13
+      "elapsed_s": 5.53
     },
     {
       "label": "s3-delegation-failure/remediated-config",
@@ -5688,7 +5635,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.99
+      "elapsed_s": 11.9
     },
     {
       "label": "s3-delegation-failure/writeup-config",
@@ -5742,7 +5689,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.33
+      "elapsed_s": 12.53
     },
     {
       "label": "s3-dotgit-readable/after",
@@ -5771,8 +5718,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -5812,7 +5758,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.74
+      "elapsed_s": 5.19
     },
     {
       "label": "s3-dotgit-readable/before",
@@ -5843,8 +5789,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -5885,7 +5830,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.61
+      "elapsed_s": 5.09
     },
     {
       "label": "s3-public-list-policy/after",
@@ -5914,8 +5859,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -5953,7 +5897,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.71
+      "elapsed_s": 5.12
     },
     {
       "label": "s3-public-list-policy/before",
@@ -5984,8 +5928,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -6026,7 +5969,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.57
+      "elapsed_s": 5.29
     },
     {
       "label": "s3-public-read-policy/after",
@@ -6055,8 +5998,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -6094,7 +6036,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.28
+      "elapsed_s": 5.15
     },
     {
       "label": "s3-public-read-policy/before",
@@ -6125,8 +6067,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -6167,7 +6108,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.47
+      "elapsed_s": 5.34
     },
     {
       "label": "s3-tenant-prefix-isolation/after",
@@ -6221,7 +6162,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.85
+      "elapsed_s": 4.65
     },
     {
       "label": "s3-tenant-prefix-isolation/before",
@@ -6279,7 +6220,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 3.91
+      "elapsed_s": 5.09
     },
     {
       "label": "sagemaker-execution-role-overprivileged/partial-remediation",
@@ -6333,7 +6274,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.0
+      "elapsed_s": 13.54
     },
     {
       "label": "sagemaker-execution-role-overprivileged/remediated-config",
@@ -6387,7 +6328,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.87
+      "elapsed_s": 11.06
     },
     {
       "label": "sagemaker-execution-role-overprivileged/writeup-config",
@@ -6441,7 +6382,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.3
+      "elapsed_s": 10.55
     },
     {
       "label": "sagemaker-notebook-prod-escape/remediated-config",
@@ -6495,7 +6436,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.83
+      "elapsed_s": 10.65
     },
     {
       "label": "sagemaker-notebook-prod-escape/writeup-config",
@@ -6549,7 +6490,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.79
+      "elapsed_s": 10.6
     },
     {
       "label": "shadow-admin-detection/remediated-config",
@@ -6603,7 +6544,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.61
+      "elapsed_s": 13.6
     },
     {
       "label": "shadow-admin-detection/writeup-config",
@@ -6657,7 +6598,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 13.44
+      "elapsed_s": 12.16
     },
     {
       "label": "shadow-ec2-lateral-movement/remediated-config",
@@ -6711,7 +6652,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 14.46
+      "elapsed_s": 11.13
     },
     {
       "label": "shadow-ec2-lateral-movement/writeup-config",
@@ -6765,7 +6706,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.93
+      "elapsed_s": 11.01
     },
     {
       "label": "sns-secrets-compound-chain/remediated-config",
@@ -6794,8 +6735,7 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "unsat"
           }
         }
       ],
@@ -6833,7 +6773,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 5.04
+      "elapsed_s": 4.6
     },
     {
       "label": "sns-secrets-compound-chain/writeup-config",
@@ -6862,8 +6802,7 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "error",
-            "detail": "(error \"at line 12, column 40: undefined sort: string\")"
+            "verdict": "sat"
           }
         }
       ],
@@ -6903,7 +6842,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.97
+      "elapsed_s": 4.78
     },
     {
       "label": "staging-stale-endpoint/active-staging",
@@ -6957,7 +6896,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.21
+      "elapsed_s": 4.16
     },
     {
       "label": "staging-stale-endpoint/prod-dormant",
@@ -7011,7 +6950,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.29
+      "elapsed_s": 4.02
     },
     {
       "label": "staging-stale-endpoint/stale-staging",
@@ -7067,7 +7006,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.4
+      "elapsed_s": 4.33
     },
     {
       "label": "staging-stale-endpoint/stale-staging-public",
@@ -7127,7 +7066,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 4.4
+      "elapsed_s": 4.15
     },
     {
       "label": "vpc-peering-exfiltration/remediated-config",
@@ -7181,7 +7120,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 11.23
+      "elapsed_s": 11.31
     },
     {
       "label": "vpc-peering-exfiltration/writeup-config",
@@ -7235,7 +7174,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.91
+      "elapsed_s": 11.13
     },
     {
       "label": "z3-forbidden-state/remediated-config",
@@ -7289,7 +7228,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 9.86
+      "elapsed_s": 10.31
     },
     {
       "label": "z3-forbidden-state/writeup-config",
@@ -7343,7 +7282,7 @@
       "game": {
         "verdict": "no-path"
       },
-      "elapsed_s": 10.29
+      "elapsed_s": 10.3
     }
   ],
   "z3_runners": {

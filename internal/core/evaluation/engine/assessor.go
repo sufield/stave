@@ -14,6 +14,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/risk"
@@ -161,6 +162,22 @@ var (
 // Mirrors the precondition error returned by Assess at its boundary.
 var ErrClockMissing = errors.New("assessor: clock is nil; supply WithClock to NewAssessor")
 
+// ErrSnapshotAfterEvalTime marks an evaluation time earlier than a
+// snapshot's captured_at. It wraps contracts.ErrInvalidInput so the CLI
+// exits 2.
+var ErrSnapshotAfterEvalTime = fmt.Errorf("snapshot captured after --eval-time: %w", contracts.ErrInvalidInput)
+
+// SnapshotAfterEvalTimeError carries the offending times.
+type SnapshotAfterEvalTimeError struct {
+	CapturedAt time.Time
+	EvalTime   time.Time
+}
+
+func (e *SnapshotAfterEvalTimeError) Error() string {
+	return fmt.Sprintf("observation captured_at %s is after --eval-time %s; set --eval-time at or after the latest snapshot",
+		e.CapturedAt.UTC().Format(time.RFC3339), e.EvalTime.UTC().Format(time.RFC3339))
+}
+
 func (a *Assessor) currentSpan() ports.AssessmentSpan { return nopSpan{} }
 
 // Logger returns the structured logger configured at construction.
@@ -238,7 +255,19 @@ func (a *Assessor) referenceTime(snapshots []asset.Snapshot) (time.Time, error) 
 		return time.Time{}, ErrClockMissing
 	}
 	if a.clock.IsUserProvided() {
-		return a.clock.Now(), nil
+		now := a.clock.Now()
+		// A snapshot captured after the evaluation time describes the
+		// future: exposure durations come out negative, duration
+		// controls never fire, and the run reports a silent pass.
+		// Reject it as invalid input instead.
+		for _, snap := range snapshots {
+			if snap.CapturedAt.After(now) {
+				return time.Time{}, fmt.Errorf("%w: %w", ErrSnapshotAfterEvalTime, &SnapshotAfterEvalTimeError{
+					CapturedAt: snap.CapturedAt, EvalTime: now,
+				})
+			}
+		}
+		return now, nil
 	}
 	if len(snapshots) > 0 {
 		// Find the latest CapturedAt rather than trusting slice

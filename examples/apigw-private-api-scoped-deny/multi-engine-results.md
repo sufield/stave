@@ -18,13 +18,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 19 lines / `smt2` 228 lines
-- *runtime*: 7.21s
+- *fact export*: `jsonl` 19 lines / `smt2` 225 lines
+- *runtime*: 3.97s
 
 ### `remediated-config`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat
 - **Soufflé** — 0 reachable
 - **Clingo** — 1 kind(s): broad_resource_policy_principal
 - **Prolog** — 2 proof step(s)
@@ -33,8 +33,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 19 lines / `smt2` 228 lines
-- *runtime*: 7.5s
+- *fact export*: `jsonl` 19 lines / `smt2` 225 lines
+- *runtime*: 3.97s
 
 ### `writeup-config`
 
@@ -48,8 +48,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 19 lines / `smt2` 228 lines
-- *runtime*: 7.0s
+- *fact export*: `jsonl` 19 lines / `smt2` 225 lines
+- *runtime*: 3.92s
 
 ## Reading the matrix
 

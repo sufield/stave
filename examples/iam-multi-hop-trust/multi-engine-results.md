@@ -9,7 +9,7 @@ against each fixture's observation snapshots.
 ### `remediated`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat
 - **Soufflé** — 6 reach / 0 anon / 0 self-reg
 - **Clingo** — no violations
 - **Prolog** — 2 proof step(s)
@@ -18,8 +18,8 @@ against each fixture's observation snapshots.
 - **TLA+** — UNSAFE
 - **Game theory** — $1500
 
-- *fact export*: `jsonl` 44 lines / `smt2` 376 lines
-- *runtime*: 6.75s
+- *fact export*: `jsonl` 64 lines / `smt2` 498 lines
+- *runtime*: 4.3s
 
 ### `vulnerable`
 
@@ -33,8 +33,8 @@ against each fixture's observation snapshots.
 - **TLA+** — UNSAFE
 - **Game theory** — $2300
 
-- *fact export*: `jsonl` 45 lines / `smt2` 382 lines
-- *runtime*: 6.85s
+- *fact export*: `jsonl` 65 lines / `smt2` 504 lines
+- *runtime*: 4.56s
 
 ## Reading the matrix
 

@@ -18,8 +18,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5398 lines / `smt2` 21812 lines
-- *runtime*: 15.89s
+- *fact export*: `jsonl` 7169 lines / `smt2` 28889 lines
+- *runtime*: 13.37s
 
 ### `writeup-config`
 
@@ -33,8 +33,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5422 lines / `smt2` 21956 lines
-- *runtime*: 15.97s
+- *fact export*: `jsonl` 7169 lines / `smt2` 28889 lines
+- *runtime*: 13.64s
 
 ## Reading the matrix
 

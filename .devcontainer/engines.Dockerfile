@@ -13,6 +13,7 @@
 #   clingo      Potassco clingo (Ubuntu "gringo" package)
 #   python3     /opt/engines venv with python-sat (PySAT) and the clingo module
 #   prowler     Prowler 5.29.2 in /opt/prowler (own venv: Prowler pins many deps)
+#   go          Go 1.27.4 (checksum-pinned; matches stave/go.mod)
 ARG BASE=stave-devcontainer:latest
 FROM ${BASE}
 
@@ -36,6 +37,17 @@ RUN ARCH="$(dpkg --print-architecture)" \
     && ln -s /opt/yices/bin/yices /usr/local/bin/yices \
     && rm "/tmp/${TGZ}"
 
+# Go — examples/external-forecast runs a Go helper against the core
+# forecast package. Matches stave/go.mod; the repo vendors its modules,
+# so `go run` needs no network inside the container.
+ARG GO_VERSION=1.27.4
+ARG GO_SHA256=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840
+RUN wget -q -O /tmp/go.tgz "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" \
+    && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \
+    && tar -xzf /tmp/go.tgz -C /usr/local \
+    && rm /tmp/go.tgz
+ENV PATH="/usr/local/go/bin:${PATH}" GOTOOLCHAIN=local GOFLAGS=-mod=vendor
+
 RUN python3 -m venv /opt/engines \
     && /opt/engines/bin/pip install --no-cache-dir python-sat clingo \
     && python3 -m venv /opt/prowler \
@@ -46,8 +58,10 @@ RUN python3 -m venv /opt/engines \
 ENV PATH="/opt/engines/bin:${PATH}"
 # examples/clingo-constraints and sat-control-regression look for these.
 ENV CLINGO_VENV=/opt/engines PYSAT_VENV=/opt/engines
+# The repo is bind-mounted; never write __pycache__/*.pyc into it.
+ENV PYTHONDONTWRITEBYTECODE=1
 
 RUN z3 --version && cvc5 --version | head -1 && yices-smt2 --version | head -1 \
     && clingo --version | head -1 && swipl --version && souffle --version | head -1 \
     && python3 -c 'import pysat; print("pysat", pysat.__version__)' \
-    && prowler --version
+    && prowler --version && go version

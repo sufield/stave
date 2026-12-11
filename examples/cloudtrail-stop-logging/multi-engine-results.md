@@ -9,7 +9,7 @@ against each fixture's observation snapshots.
 ### `after`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query-data-events: sat; query-mgmt: sat
+- **SMT (Z3 / cvc5 / Yices)** — query-data-events: unsat; query-mgmt: unsat
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -18,14 +18,14 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 11 lines / `smt2` 177 lines
-- *runtime*: 7.48s
+- *fact export*: `jsonl` 11 lines / `smt2` 174 lines
+- *runtime*: 4.29s
 
 ### `before`
 
 - **CEL** — 1 finding(s) (NON_COMPLIANT)
   - controls fired: `CTL.CLOUDTRAIL.STOP.DETECT.001`
-- **SMT (Z3 / cvc5 / Yices)** — query-data-events: sat; query-mgmt: sat
+- **SMT (Z3 / cvc5 / Yices)** — query-data-events: unsat; query-mgmt: sat
 - **Soufflé** — 0 reachable
 - **Clingo** — 1 kind(s): logging_disabled
 - **Prolog** — 1 proof step(s)
@@ -34,13 +34,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 14 lines / `smt2` 196 lines
-- *runtime*: 7.52s
+- *fact export*: `jsonl` 14 lines / `smt2` 193 lines
+- *runtime*: 4.62s
 
 ### `data-events-after`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query-data-events: sat; query-mgmt: sat
+- **SMT (Z3 / cvc5 / Yices)** — query-data-events: unsat; query-mgmt: unsat
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -49,13 +49,13 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 53 lines / `smt2` 435 lines
-- *runtime*: 7.5s
+- *fact export*: `jsonl` 53 lines / `smt2` 432 lines
+- *runtime*: 4.71s
 
 ### `data-events-before`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query-data-events: sat; query-mgmt: sat
+- **SMT (Z3 / cvc5 / Yices)** — query-data-events: sat; query-mgmt: unsat
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -64,8 +64,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 50 lines / `smt2` 417 lines
-- *runtime*: 6.78s
+- *fact export*: `jsonl` 50 lines / `smt2` 414 lines
+- *runtime*: 4.57s
 
 ## Reading the matrix
 

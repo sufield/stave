@@ -13,17 +13,17 @@ against each fixture's observation snapshots.
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — UNSAFE
+- **PySAT** — SAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5410 lines / `smt2` 21868 lines
-- *runtime*: 15.49s
+- *fact export*: `jsonl` 7175 lines / `smt2` 28909 lines
+- *runtime*: 11.66s
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (COMPLIANT)
+- **CEL** — 0 finding(s) (AT_RISK)
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -33,8 +33,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5498 lines / `smt2` 22415 lines
-- *runtime*: 17.85s
+- *fact export*: `jsonl` 7271 lines / `smt2` 29504 lines
+- *runtime*: 13.0s
 
 ### `writeup-config`
 
@@ -43,13 +43,13 @@ against each fixture's observation snapshots.
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — UNSAFE
+- **PySAT** — SAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5534 lines / `smt2` 22631 lines
-- *runtime*: 18.27s
+- *fact export*: `jsonl` 7279 lines / `smt2` 29552 lines
+- *runtime*: 14.08s
 
 ## Reading the matrix
 

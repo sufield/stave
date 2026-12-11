@@ -148,7 +148,10 @@ def cell_cel(fix: dict) -> dict:
                         "--controls", fix["controls"],
                         "--observations", fix["obs"],
                         "--eval-time", NOW,
-                        "--format", "json"])
+                        "--format", "json",
+                        # Without this, a firing chain hides atomic
+                        # findings and the count reads 0.
+                        "--include-atomic"])
     if rc not in (0, 3, 5) or not out:
         return {"verdict": "error", "detail": err.strip()[:120] or f"rc={rc}"}
     try:

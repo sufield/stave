@@ -116,7 +116,7 @@ through for full per-fixture detail.
 | [bedrock-agent-overpermissioned](bedrock-agent-overpermissioned/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [bedrock-agent-tool-phi](bedrock-agent-tool-phi/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [bedrock-rag-phi-exposure](bedrock-rag-phi-exposure/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
-| [cloudtrail-stop-logging](cloudtrail-stop-logging/multi-engine-results.md) | 1 | sat | 0 anon, 0 total | P=0% | no-path |
+| [cloudtrail-stop-logging](cloudtrail-stop-logging/multi-engine-results.md) | 1 | sat (some) | 0 anon, 0 total | P=0% | no-path |
 | [cognito-advsec-tristate](cognito-advsec-tristate/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [cognito-iteration1-ghosts](cognito-iteration1-ghosts/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [cognito-iteration10-tokenuicompliance](cognito-iteration10-tokenuicompliance/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
@@ -135,12 +135,12 @@ through for full per-fixture detail.
 | [ecs-ssrf-credential-theft](ecs-ssrf-credential-theft/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [eks-aws-auth-template-injection](eks-aws-auth-template-injection/multi-engine-results.md) | 1 | sat | 0 anon, 0 total | P=0% | no-path |
 | [eks-rbac-webhook-config-access](eks-rbac-webhook-config-access/multi-engine-results.md) | 1 | sat | 0 anon, 0 total | P=0% | no-path |
-| [iam-21-privesc-5-patterns](iam-21-privesc-5-patterns/multi-engine-results.md) | 1 | sat | 0 anon, 58 total | P=0% | $1100 |
+| [iam-21-privesc-5-patterns](iam-21-privesc-5-patterns/multi-engine-results.md) | 1 | sat | 0 anon, 58 total | P=65% | $1100 |
 | [iam-attach-user-policy-self](iam-attach-user-policy-self/multi-engine-results.md) | 1 | sat | 0 anon, 3 total | P=0% | no-path |
-| [iam-autoscaling-privesc-bypass](iam-autoscaling-privesc-bypass/multi-engine-results.md) | 1 | sat | 0 anon, 19 total | P=40% | $900 |
+| [iam-autoscaling-privesc-bypass](iam-autoscaling-privesc-bypass/multi-engine-results.md) | 1 | sat | 0 anon, 19 total | P=65% | $900 |
 | [iam-cred-ttl-exceeded](iam-cred-ttl-exceeded/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
-| [iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md) | 0 | sat | 0 anon, 6 total | P=40% | $1500 |
-| [iam-overpermission-wildcard](iam-overpermission-wildcard/multi-engine-results.md) | 1 | sat | 0 anon, 8 total | P=65% | $900 |
+| [iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md) | 0 | sat | 0 anon, 10 total | P=73% | $2300 |
+| [iam-overpermission-wildcard](iam-overpermission-wildcard/multi-engine-results.md) | 1 | sat (some) | 0 anon, 8 total | P=65% | $900 |
 | [imds-ssrf-chain](imds-ssrf-chain/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [meta-observation-stale](meta-observation-stale/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [s3-broad-write-scope](s3-broad-write-scope/multi-engine-results.md) | 1 | sat | 0 anon, 0 total | P=0% | no-path |
@@ -155,7 +155,7 @@ through for full per-fixture detail.
 | [sagemaker-notebook-prod-escape](sagemaker-notebook-prod-escape/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [shadow-admin-detection](shadow-admin-detection/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [shadow-ec2-lateral-movement](shadow-ec2-lateral-movement/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
-| [sns-secrets-compound-chain](sns-secrets-compound-chain/multi-engine-results.md) | 0 | sat | 0 anon, 18 total | P=0% | no-path |
+| [sns-secrets-compound-chain](sns-secrets-compound-chain/multi-engine-results.md) | 0 | sat | 0 anon, 10 total | P=0% | no-path |
 | [staging-stale-endpoint](staging-stale-endpoint/multi-engine-results.md) | 2 | — | 0 anon, 0 total | P=0% | no-path |
 | [vpc-peering-exfiltration](vpc-peering-exfiltration/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
 | [z3-forbidden-state](z3-forbidden-state/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
@@ -183,12 +183,12 @@ through for full per-fixture detail.
 |---|---:|---:|---:|---:|
 | cel | 18 | 97 | 0 | 0 |
 | souffle | 115 | 0 | 0 | 0 |
-| clingo | 27 | 88 | 0 | 0 |
-| prolog | 28 | 87 | 0 | 0 |
-| pysat | 8 | 107 | 0 | 0 |
-| risk | 7 | 108 | 0 | 0 |
+| clingo | 30 | 85 | 0 | 0 |
+| prolog | 31 | 84 | 0 | 0 |
+| pysat | 1 | 114 | 0 | 0 |
+| risk | 11 | 104 | 0 | 0 |
 | tla | 6 | 109 | 0 | 0 |
-| game | 8 | 107 | 0 | 0 |
+| game | 11 | 104 | 0 | 0 |
 
 *Useful* counts cells that surfaced a positive signal
 (non-zero finding count, sat verdict, non-trivial

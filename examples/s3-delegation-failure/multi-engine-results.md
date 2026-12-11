@@ -18,8 +18,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5389 lines / `smt2` 21751 lines
-- *runtime*: 17.52s
+- *fact export*: `jsonl` 7156 lines / `smt2` 28804 lines
+- *runtime*: 11.9s
 
 ### `writeup-config`
 
@@ -28,13 +28,13 @@ against each fixture's observation snapshots.
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
-- **PySAT** — UNSAFE
+- **PySAT** — SAFE
 - **Risk model** — P=0% (MINIMAL)
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5402 lines / `smt2` 21829 lines
-- *runtime*: 17.79s
+- *fact export*: `jsonl` 7159 lines / `smt2` 28822 lines
+- *runtime*: 12.53s
 
 ## Reading the matrix
 

@@ -8,7 +8,7 @@ against each fixture's observation snapshots.
 
 ### `remediated-config`
 
-- **CEL** — 0 finding(s) (COMPLIANT)
+- **CEL** — 0 finding(s) (AT_RISK)
 - **SMT (Z3 / cvc5 / Yices)** — —
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
@@ -18,8 +18,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5381 lines / `smt2` 21701 lines
-- *runtime*: 18.98s
+- *fact export*: `jsonl` 7154 lines / `smt2` 28790 lines
+- *runtime*: 11.83s
 
 ### `writeup-config`
 
@@ -33,8 +33,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 5393 lines / `smt2` 21773 lines
-- *runtime*: 18.95s
+- *fact export*: `jsonl` 7154 lines / `smt2` 28790 lines
+- *runtime*: 9.7s
 
 ## Reading the matrix
 

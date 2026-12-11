@@ -9,7 +9,7 @@ against each fixture's observation snapshots.
 ### `after`
 
 - **CEL** — 0 finding(s) (COMPLIANT)
-- **SMT (Z3 / cvc5 / Yices)** — query: sat
+- **SMT (Z3 / cvc5 / Yices)** — query: unsat
 - **Soufflé** — 0 reachable
 - **Clingo** — no violations
 - **Prolog** — no proof
@@ -18,8 +18,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 19 lines / `smt2` 231 lines
-- *runtime*: 6.2s
+- *fact export*: `jsonl` 19 lines / `smt2` 228 lines
+- *runtime*: 4.33s
 
 ### `before`
 
@@ -34,8 +34,8 @@ against each fixture's observation snapshots.
 - **TLA+** — AT_RISK
 - **Game theory** — no-path
 
-- *fact export*: `jsonl` 18 lines / `smt2` 223 lines
-- *runtime*: 6.35s
+- *fact export*: `jsonl` 18 lines / `smt2` 220 lines
+- *runtime*: 4.26s
 
 ## Reading the matrix
 
