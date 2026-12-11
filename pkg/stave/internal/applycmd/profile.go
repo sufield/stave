@@ -166,6 +166,12 @@ func EvaluateProfile(ctx context.Context, req ProfileRequest) (ProfileResult, er
 	}
 
 	appeval.EnrichReport(&result, controls, chains, filtered)
+	// Bundle snapshots often leave "source" to the bundle header, which the
+	// loader does not propagate; an empty evaluated_state fails the output
+	// schema (exit 4). Stamp it the same way the empty-scope path does.
+	if result.Run.EvaluatedState == "" {
+		result.Run.EvaluatedState = string(latestSnapshotSource(snapshots))
+	}
 
 	out, err := writeResults(ctx, req, sanitizer, &result, controls)
 	if err != nil {

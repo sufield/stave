@@ -1,7 +1,19 @@
 # Exercise apply --profile with built-in controls
 
-# Profile evaluation with built-in controls
-exec stave apply --profile aws-s3 --input observations.json --now 2026-01-15T00:00:00Z --format json
+# The bucket carries no PHI tag, so the default health scope evaluates
+# nothing. That is not a pass: exit 5 and say why.
+! exec stave apply --profile aws-s3 --input observations.json --eval-time 2026-01-15T00:00:00Z --format json
+stdout '"total_assets": 0'
+
+# Text format explains it on stderr (machine formats keep stderr quiet).
+! exec stave apply --profile aws-s3 --input observations.json --eval-time 2026-01-15T00:00:00Z --format text
+stderr 'Nothing evaluated: --profile aws-s3 only evaluates'
+stderr 'include-all'
+! stderr 'No violations found'
+
+# --include-all evaluates the public bucket: violations, exit 3.
+! exec stave apply --profile aws-s3 --input observations.json --eval-time 2026-01-15T00:00:00Z --include-all --format json
+stdout '"violations": [1-9]'
 
 -- observations.json --
 {

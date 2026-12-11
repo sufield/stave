@@ -19,7 +19,7 @@ const fixtureGhostref = "../../../../testdata/e2e/e2e-forge-iam-policy-ghostref-
 // deferred dir-loading path. This drives a real Run against a controls dir and
 // asserts the evaluated set is exactly the allowlisted subset.
 func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
-	now := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	now := time.Date(2026, 1, 11, 0, 0, 0, 0, time.UTC) // latest fixture snapshot
 
 	ids := func(r *Result) []string {
 		out := make([]string, len(r.Controls))

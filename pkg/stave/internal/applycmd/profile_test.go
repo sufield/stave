@@ -219,4 +219,9 @@ func TestEmptyScope_EmitsDocument(t *testing.T) {
 	if err := json.Unmarshal(out, &doc); err != nil {
 		t.Fatalf("stdout is not parseable JSON: %v\n%s", err, out)
 	}
+	// Nothing in scope means nothing was evaluated: the run must not
+	// read as a pass (the command maps Indeterminate to exit 5).
+	if res.HasViolations || !res.Indeterminate {
+		t.Fatalf("empty scope: HasViolations=%v Indeterminate=%v, want false/true", res.HasViolations, res.Indeterminate)
+	}
 }
