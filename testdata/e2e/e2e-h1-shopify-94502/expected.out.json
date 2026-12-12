@@ -14,14 +14,14 @@
       },
       "overall": "dc22b6fe3206dca1fdda772ee929e95ec8c40c8f8120b2715161ab23a137f093"
     },
-    "policy_fingerprint": "19550daf5cb31b75b3a671c8231fd42517e3f22acb4432cee68f4a866ef0d639",
+    "policy_fingerprint": "8fe1bf13fd9474ad507aaa47c38f277d3330cb3af595de3b0f0d3ff24a919f86",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 3,
     "exposed_resources": 3,
     "violations": 10,
-    "indeterminate": 3
+    "indeterminate": 27
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -56,6 +56,66 @@
       "threshold_hours": 0
     },
     {
+      "control_id": "CTL.S3.ACCESS.002",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.002",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.002",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.CONTROLS.001",
       "asset_id": "shopify-owned-1",
       "asset_type": "aws_s3_bucket",
@@ -86,6 +146,66 @@
       "threshold_hours": 168
     },
     {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
       "control_id": "CTL.S3.ENCRYPT.004",
       "asset_id": "shopify-owned-1",
       "asset_type": "aws_s3_bucket",
@@ -107,6 +227,66 @@
     },
     {
       "control_id": "CTL.S3.ENCRYPT.004",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
       "asset_id": "shopify-writeable-1",
       "asset_type": "aws_s3_bucket",
       "status": "OVERDUE",
@@ -147,6 +327,66 @@
     },
     {
       "control_id": "CTL.S3.PUBLIC.003",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "status": "OVERDUE",
+      "due_at": "2015-10-25T00:00:00Z",
+      "remaining_hours": -89544,
+      "first_unsafe_at": "2015-10-18T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
       "asset_id": "shopify-writeable-1",
       "asset_type": "aws_s3_bucket",
       "status": "OVERDUE",
@@ -325,8 +565,6 @@
         "ee36038e0fa2",
         "b4468b971aa6",
         "ee36038e0fa2",
-        "bed80686a657",
-        "ee36038e0fa2",
         "4d71428195be",
         "ee36038e0fa2",
         "1a1bad2125bc"
@@ -500,8 +738,6 @@
         "2da1fdd521f0",
         "c4b5c4c8b892",
         "2da1fdd521f0",
-        "90736660739a",
-        "2da1fdd521f0",
         "c0d2b6f1b2df",
         "2da1fdd521f0",
         "294e64ccb1c6"
@@ -674,8 +910,6 @@
         "f8421ce18371",
         "9c93f4129d5d",
         "becbbded6a1e",
-        "9c93f4129d5d",
-        "24826196987a",
         "9c93f4129d5d",
         "2129b0ec861c",
         "9c93f4129d5d",
@@ -966,8 +1200,6 @@
         "ee36038e0fa2",
         "b4468b971aa6",
         "ee36038e0fa2",
-        "bed80686a657",
-        "ee36038e0fa2",
         "4d71428195be",
         "ee36038e0fa2",
         "1a1bad2125bc"
@@ -1254,8 +1486,6 @@
         "2ce53d85a9ac",
         "2da1fdd521f0",
         "c4b5c4c8b892",
-        "2da1fdd521f0",
-        "90736660739a",
         "2da1fdd521f0",
         "c0d2b6f1b2df",
         "2da1fdd521f0",
@@ -1544,8 +1774,6 @@
         "9c93f4129d5d",
         "becbbded6a1e",
         "9c93f4129d5d",
-        "24826196987a",
-        "9c93f4129d5d",
         "2129b0ec861c",
         "9c93f4129d5d",
         "f04aa886fdb8",
@@ -1712,8 +1940,6 @@
         "f8421ce18371",
         "9c93f4129d5d",
         "becbbded6a1e",
-        "9c93f4129d5d",
-        "24826196987a",
         "9c93f4129d5d",
         "2129b0ec861c",
         "9c93f4129d5d",
@@ -1883,8 +2109,6 @@
         "ee36038e0fa2",
         "b4468b971aa6",
         "ee36038e0fa2",
-        "bed80686a657",
-        "ee36038e0fa2",
         "4d71428195be",
         "ee36038e0fa2",
         "1a1bad2125bc"
@@ -2050,8 +2274,6 @@
         "2ce53d85a9ac",
         "2da1fdd521f0",
         "c4b5c4c8b892",
-        "2da1fdd521f0",
-        "90736660739a",
         "2da1fdd521f0",
         "c0d2b6f1b2df",
         "2da1fdd521f0",
@@ -2219,8 +2441,6 @@
         "9c93f4129d5d",
         "becbbded6a1e",
         "9c93f4129d5d",
-        "24826196987a",
-        "9c93f4129d5d",
         "2129b0ec861c",
         "9c93f4129d5d",
         "f04aa886fdb8",
@@ -2230,6 +2450,150 @@
     }
   ],
   "indeterminate": [
+    {
+      "control_id": "CTL.S3.ACCESS.002",
+      "control_name": "No Wildcard Principal Policies",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_wildcard_principal"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.002",
+      "control_name": "No Wildcard Principal Policies",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_wildcard_principal"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.002",
+      "control_name": "No Wildcard Principal Policies",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_wildcard_principal"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "control_name": "No External Write Access",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_external_write"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "control_name": "No External Write Access",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_external_write"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.003",
+      "control_name": "No External Write Access",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.has_external_write"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "control_name": "Encryption at Rest Required",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.at_rest_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "control_name": "Encryption at Rest Required",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.at_rest_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "control_name": "Encryption at Rest Required",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.at_rest_enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "control_name": "Transport Encryption Required",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.in_transit_enforced"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "control_name": "Transport Encryption Required",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.in_transit_enforced"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.002",
+      "control_name": "Transport Encryption Required",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.encryption.in_transit_enforced"
+      ],
+      "gap_cause": "derived_gap"
+    },
     {
       "control_id": "CTL.S3.ENCRYPT.004",
       "control_name": "Sensitive Data Requires KMS Encryption",
@@ -2265,6 +2629,153 @@
         "storage.encryption.algorithm"
       ],
       "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "control_name": "Access Logging Required",
+      "severity": "medium",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "control_name": "Access Logging Required",
+      "severity": "medium",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.LOG.001",
+      "control_name": "Access Logging Required",
+      "severity": "medium",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.logging.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
+      "control_name": "Public-Principal Policies Must Have Network Conditions",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.effective_network_scope"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
+      "control_name": "Public-Principal Policies Must Have Network Conditions",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.effective_network_scope"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.NETWORK.001",
+      "control_name": "Public-Principal Policies Must Have Network Conditions",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.effective_network_scope"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "control_name": "Versioning Required",
+      "severity": "medium",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.versioning.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "control_name": "Versioning Required",
+      "severity": "medium",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.versioning.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.001",
+      "control_name": "Versioning Required",
+      "severity": "medium",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.versioning.enabled"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "control_name": "Backup Buckets Must Have MFA Delete Enabled",
+      "severity": "medium",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.tags.backup",
+        "storage.versioning.mfa_delete_enabled"
+      ],
+      "gap_cause": "tag_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "control_name": "Backup Buckets Must Have MFA Delete Enabled",
+      "severity": "medium",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.tags.backup",
+        "storage.versioning.mfa_delete_enabled"
+      ],
+      "gap_cause": "tag_gap"
+    },
+    {
+      "control_id": "CTL.S3.VERSION.002",
+      "control_name": "Backup Buckets Must Have MFA Delete Enabled",
+      "severity": "medium",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.tags.backup",
+        "storage.versioning.mfa_delete_enabled"
+      ],
+      "gap_cause": "tag_gap"
     }
   ],
   "near_miss_chains": [
