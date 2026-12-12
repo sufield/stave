@@ -14,7 +14,7 @@
       },
       "overall": "b8317fb0654894c2d67c770376237335430371fc27be946dc32a02b28f0f11e9"
     },
-    "policy_fingerprint": "bedbb9b5da428cd1a31a58252e7c9658c2fc88564b058fa3c9496c461178c11b",
+    "policy_fingerprint": "8e4ad485acd640f6672e81221ba7515e62e0aba8b7f4c11553635546ad104e1a",
     "evaluated_state": "deployed"
   },
   "summary": {
@@ -54,6 +54,9 @@
       "narrative": "IAM privilege escalation via policy attachment. A user or role has iam:AttachUserPolicy, iam:AttachRolePolicy, or iam:AttachGroupPolicy permission — enabling them to attach an admin-grade managed policy to any principal they can reach, including themselves. This is a single-API-call escalation path documented in Rhino Security's CloudGoat and Bishop Fox's IAM Vulnerable. The escalation is latent: the principal currently has low privileges, but one API call (AttachUserPolicy) grants full admin. No runtime exploit is required — the configuration alone enables the path. Threshold of 1: AttachUserPolicy alone is sufficient for escalation. The inline-policy member is an amplifier — if the account also has roles with inline policies (shadow permissions), the escalation target surface is broader than managed-policy auditing reveals.\n Failing: CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001.",
       "attack_stages": [
         "privilege_escalation"
+      ],
+      "dependency_diagnostics": [
+        "Datalog reachability engine output not available. Assessment uses observation-layer counts only, which may undercount transitive role assumptions."
       ]
     }
   ],
