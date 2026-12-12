@@ -265,38 +265,6 @@ func TestSetDefaultLogger(t *testing.T) {
 	}
 }
 
-func TestWithRunID(t *testing.T) {
-	var buf bytes.Buffer
-	base := slog.New(slog.NewTextHandler(&buf, nil))
-
-	got := WithRunID(base, "abc123")
-	if got == nil {
-		t.Fatal("WithRunID returned nil logger")
-	}
-	got.Info("run id context")
-
-	output := buf.String()
-	if !strings.Contains(output, RunIDKey+"=abc123") {
-		t.Fatalf("output missing run_id context: %s", output)
-	}
-}
-
-func TestWithRunID_EmptyIDReturnsBase(t *testing.T) {
-	var buf bytes.Buffer
-	base := slog.New(slog.NewTextHandler(&buf, nil))
-
-	got := WithRunID(base, "   ")
-	if got != base {
-		t.Fatal("WithRunID should return base logger when runID is empty")
-	}
-	got.Info("no run id")
-
-	output := buf.String()
-	if strings.Contains(output, RunIDKey+"=") {
-		t.Fatalf("unexpected run_id in output: %s", output)
-	}
-}
-
 func TestScrub_SourcePathSanitized(t *testing.T) {
 	cfg := Config{FullPaths: false}
 

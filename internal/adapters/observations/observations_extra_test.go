@@ -92,16 +92,6 @@ func TestStdinObservationLoader_LoadSnapshots_EmptyInput(t *testing.T) {
 // ObservationLoader options
 // ---------------------------------------------------------------------------
 
-func TestWithOnProgress(t *testing.T) {
-	called := false
-	fn := func(_, _ int) { called = true }
-	l := NewObservationLoader(WithOnProgress(fn))
-	l.onProgress(1, 1)
-	if !called {
-		t.Fatal("progress callback not called")
-	}
-}
-
 func TestWithIntegrityCheck(t *testing.T) {
 	l := NewObservationLoader(WithIntegrityCheck("/manifest.json", "/key.pem"))
 	if l.integrityManifestPath != "/manifest.json" {

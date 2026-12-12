@@ -1772,6 +1772,11 @@ contracts:
     consumers:
       - CTL.CLOUDTRAIL.INTEGRITY.DIGEST.SAMEBUCKET.001
 
+  - field: audit.cloudtrail.has_bedrock_data_event_gap
+    type: boolean
+    consumers:
+      - CTL.CLOUDTRAIL.DATAEVENTS.BEDROCK.001
+
   - field: audit.cloudtrail.has_ghost_cw_logs
     type: boolean
     consumers:
@@ -1791,11 +1796,6 @@ contracts:
     type: boolean
     consumers:
       - CTL.CLOUDTRAIL.GHOST.SNSTOPIC.001
-
-  - field: audit.cloudtrail.has_bedrock_data_event_gap
-    type: boolean
-    consumers:
-      - CTL.CLOUDTRAIL.DATAEVENTS.BEDROCK.001
 
   - field: audit.cloudtrail.has_s3_data_event_gap
     type: boolean
@@ -1912,6 +1912,7 @@ contracts:
       - CTL.CLOUDTRAIL.CWLOGS.ENCRYPT.001
       - CTL.CLOUDTRAIL.CWLOGS.RETENTION.SHORT.001
       - CTL.CLOUDTRAIL.DATA.S3VECTORS.001
+      - CTL.CLOUDTRAIL.DATAEVENTS.BEDROCK.001
       - CTL.CLOUDTRAIL.DATAEVENTS.S3.001
       - CTL.CLOUDTRAIL.DELIVERY.HEALTH.001
       - CTL.CLOUDTRAIL.ENCRYPT.CMK.001
@@ -22054,6 +22055,13 @@ contracts:
     consumers:
       - CTL.S3.ACCESS.PHI.001
 
+  - field: storage.access.policy_grants_wildcard_action
+    type: boolean
+    postcondition: >
+      True if any Allow statement in the bucket policy has Action "*" or "s3:*" (case-insensitive), for any principal. Deny statements do not count. False if a policy exists and no Allow statement uses a wildcard action, or if the bucket has no policy. Absent if the policy could not be read or parsed. Derived from s3:GetBucketPolicy.
+    consumers:
+      - CTL.S3.ACCESS.005
+
   - field: storage.access.policy_has_scoping_condition
     type: boolean
     consumers:
@@ -22508,6 +22516,7 @@ contracts:
       - CTL.S3.ACCESS.002
       - CTL.S3.ACCESS.003
       - CTL.S3.ACCESS.004
+      - CTL.S3.ACCESS.005
       - CTL.S3.ACCESS.EXTERNAL.ORG.001
       - CTL.S3.ACCESS.GRANTS.001
       - CTL.S3.ACCESS.GRANTS.002

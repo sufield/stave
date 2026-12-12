@@ -153,45 +153,6 @@ func TestShouldShowWorkflowHandoff_WithShortFlags(t *testing.T) {
 	}
 }
 
-func TestRuntime_PrintNextSteps(t *testing.T) {
-	var buf bytes.Buffer
-	r := &Runtime{Stderr: &buf}
-	r.PrintNextSteps("step one", "step two")
-	out := buf.String()
-	if !strings.Contains(out, "Next steps:") {
-		t.Errorf("missing header: %q", out)
-	}
-	if !strings.Contains(out, "1. step one") {
-		t.Errorf("missing step 1: %q", out)
-	}
-	if !strings.Contains(out, "2. step two") {
-		t.Errorf("missing step 2: %q", out)
-	}
-}
-
-func TestRuntime_PrintNextSteps_Quiet(t *testing.T) {
-	var buf bytes.Buffer
-	r := &Runtime{Stderr: &buf, Quiet: true}
-	r.PrintNextSteps("step one")
-	if buf.Len() != 0 {
-		t.Error("expected no output in quiet mode")
-	}
-}
-
-func TestRuntime_PrintNextSteps_Empty(t *testing.T) {
-	var buf bytes.Buffer
-	r := &Runtime{Stderr: &buf}
-	r.PrintNextSteps()
-	if buf.Len() != 0 {
-		t.Error("expected no output for empty steps")
-	}
-}
-
-func TestRuntime_PrintNextSteps_Nil(t *testing.T) {
-	var r *Runtime
-	r.PrintNextSteps("step") // should not panic
-}
-
 func TestRuntime_BeginProgress_Quiet(t *testing.T) {
 	r := &Runtime{Quiet: true}
 	done := r.BeginProgress("test")

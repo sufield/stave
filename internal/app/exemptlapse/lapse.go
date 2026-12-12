@@ -5,7 +5,6 @@
 package exemptlapse
 
 import (
-	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -31,19 +30,9 @@ const (
 // DaysSinceExpiry encapsulates the elapsed time in days since an exemption expired.
 type DaysSinceExpiry int
 
-// Int returns the raw integer number of days.
-func (d DaysSinceExpiry) Int() int {
-	return int(d)
-}
-
 // IsSeverityBumped reports whether the elapsed days exceed the severity bump threshold (30 days).
 func (d DaysSinceExpiry) IsSeverityBumped() bool {
 	return d > severityBumpThresholdDays
-}
-
-// Duration returns the elapsed time as a time.Duration.
-func (d DaysSinceExpiry) Duration() time.Duration {
-	return time.Duration(d) * 24 * time.Hour
 }
 
 // ExemptionID represents a unique exemption identifier composed of control, asset type, and asset ID.
@@ -52,29 +41,6 @@ type ExemptionID string
 // String returns the raw string value of the exemption ID.
 func (id ExemptionID) String() string {
 	return string(id)
-}
-
-// IsEmpty reports whether the exemption ID is empty.
-func (id ExemptionID) IsEmpty() bool {
-	return strings.TrimSpace(string(id)) == ""
-}
-
-// ControlID returns the control ID portion of the exemption ID (before the first '@').
-func (id ExemptionID) ControlID() string {
-	parts := strings.Split(string(id), "@")
-	if len(parts) > 0 {
-		return parts[0]
-	}
-	return ""
-}
-
-// AssetID returns the asset ID portion of the exemption ID (after the last '@').
-func (id ExemptionID) AssetID() string {
-	parts := strings.Split(string(id), "@")
-	if len(parts) > 1 {
-		return parts[len(parts)-1]
-	}
-	return ""
 }
 
 // NewExemptionID constructs an ExemptionID from control ID, asset type, and asset ID.

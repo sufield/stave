@@ -114,16 +114,6 @@ func (r *Registry) ToolsForCapability(capability string) []Tool {
 	return out
 }
 
-// CapabilitiesForTool returns the set of capability tokens a
-// tool requires.
-func (r *Registry) CapabilitiesForTool(name string) []string {
-	t, ok := r.tools[name]
-	if !ok {
-		return nil
-	}
-	return t.Prerequisites.Capabilities()
-}
-
 var builtinTools = []Tool{
 	{
 		Name:        "pacu",

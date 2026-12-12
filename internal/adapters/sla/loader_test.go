@@ -142,23 +142,6 @@ func TestValidate_EscalationOutOfRange(t *testing.T) {
 	}
 }
 
-func TestAvailableProfiles(t *testing.T) {
-	profiles := AvailableProfiles()
-	if len(profiles) < 5 {
-		t.Errorf("expected at least 5 profiles, got %d: %v", len(profiles), profiles)
-	}
-	want := map[string]struct{}{
-		"default": {}, "pci_dss_v4": {}, "hipaa": {},
-		"soc2": {}, "fedramp_moderate": {},
-	}
-	for _, p := range profiles {
-		delete(want, p)
-	}
-	for missing := range want {
-		t.Errorf("missing profile: %s", missing)
-	}
-}
-
 func TestDeadlineHoursFor_UnknownSeverity(t *testing.T) {
 	p, _ := LoadEmbedded("default")
 	if p.DeadlineHoursFor("info") != 0 {

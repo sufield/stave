@@ -2,13 +2,18 @@ package eval
 
 import (
 	"bufio"
+	"errors"
 	"fmt"
+	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -176,25 +181,31 @@ var graphChainRegistry = map[string]graphChainSpec{
 
 // ingestGraphFindings reads Soufflé output from dir and converts each
 // tuple to a CompoundFinding using the graph chain registry.
-// Returns nil findings (not error) if dir does not exist or is empty.
+// The caller passed dir explicitly (--graph-findings), so a missing or
+// non-directory path is an input error, not "no findings". A relation
+// with no .csv file is normal; any other read error fails the run, since
+// skipping it would drop that relation's chain findings silently.
 func ingestGraphFindings(dir string) ([]findings.CompoundFinding, error) {
 	info, statErr := os.Stat(dir)
 	if statErr != nil {
-		if os.IsNotExist(statErr) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("stat graph findings dir: %w", statErr)
+		return nil, fmt.Errorf("--graph-findings %s: %w: %w", dir, statErr, appcontracts.ErrInvalidInput)
 	}
 	if !info.IsDir() {
-		return nil, nil
+		return nil, fmt.Errorf("--graph-findings %s is not a directory: %w", dir, appcontracts.ErrInvalidInput)
 	}
 
 	var result []findings.CompoundFinding
-	for relation, spec := range graphChainRegistry {
+	// Sorted, not map order: map iteration is random, and the output must
+	// be the same on every run.
+	for _, relation := range slices.Sorted(maps.Keys(graphChainRegistry)) {
+		spec := graphChainRegistry[relation]
 		path := filepath.Join(dir, relation+".csv")
 		tuples, err := readTSVFile(path)
-		if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
 			continue
+		}
+		if err != nil {
+			return nil, fmt.Errorf("read graph findings: %w", err)
 		}
 		result = convertGraphTuples(relation, spec, tuples, result)
 	}
@@ -311,5 +322,35 @@ func markDegradedGraphEdges(gf []findings.CompoundFinding, snapshots []asset.Sna
 			gf[i].DegradedEdge = true
 			gf[i].DegradedEdgeReason = reason
 		}
+	}
+}
+
+// soufflePrefix names implicit-dependency sources produced by the
+// Soufflé run whose output --graph-findings points at, e.g.
+// "reasoning.souffle.reachable_resource" -> reachable_resource.csv.
+const soufflePrefix = "reasoning.souffle."
+
+// graphDependencyResolver reports whether a Soufflé relation a chain
+// depends on was supplied. It is the only upstream Stave can see:
+// snapshots do not record which collector features ran, so every
+// other source resolves to DependencyUnknown.
+type graphDependencyResolver struct{ dir string }
+
+func (r graphDependencyResolver) Status(source string) policy.DependencyStatus {
+	relation, ok := strings.CutPrefix(source, soufflePrefix)
+	if !ok {
+		return policy.DependencyUnknown
+	}
+	if r.dir == "" {
+		return policy.DependencyNotRun
+	}
+	info, err := os.Stat(filepath.Join(r.dir, relation+".csv"))
+	switch {
+	case err != nil:
+		return policy.DependencyNotRun
+	case info.Size() == 0:
+		return policy.DependencyRanEmpty
+	default:
+		return policy.DependencyRanOK
 	}
 }

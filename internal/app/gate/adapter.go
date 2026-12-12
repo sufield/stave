@@ -74,6 +74,18 @@ func (f *FindingsCounter) CountFindings(ctx context.Context, path string) (int, 
 	return len(eval.Findings), nil
 }
 
+// CountIndeterminate loads an evaluation and returns how many results are
+// indeterminate (data missing). It takes the larger of the summary count
+// and the listed results, so neither a trimmed list nor a missing summary
+// hides them.
+func (f *FindingsCounter) CountIndeterminate(ctx context.Context, path string) (int, error) {
+	eval, err := f.loadEvaluation(ctx, path)
+	if err != nil {
+		return 0, err
+	}
+	return max(eval.Summary.Indeterminate, len(eval.IndeterminateFindings)), nil
+}
+
 // BaselineComparer compares an evaluation against a baseline artifact.
 type BaselineComparer struct {
 	sanitizer      kernel.Sanitizer

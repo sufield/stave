@@ -806,3 +806,20 @@ func TestChainBuckets_HasResolvedScope(t *testing.T) {
 		t.Error("nil chain should return false")
 	}
 }
+
+// A source the resolver does not track must not produce a "did not
+// run" diagnostic: Stave cannot know that.
+func TestAnnotateDependencies_UnknownSourceIsSilent(t *testing.T) {
+	findings := []findingsdata.CompoundFinding{{ChainID: "c1"}}
+	chains := []policy.ChainDefinition{{
+		ID: "c1",
+		ImplicitDependencies: []policy.ImplicitDependency{
+			{Source: "observation.x", Fallback: policy.FallbackFailClosed, Diagnostic: "x not captured"},
+			{Source: "observation.y", Fallback: policy.FallbackCrossValidate, Diagnostic: "y not run"},
+		},
+	}}
+	got := AnnotateDependencies(findings, chains, &stubResolver{})
+	if len(got[0].DependencyDiagnostics) != 0 {
+		t.Errorf("unknown sources should attach nothing, got %v", got[0].DependencyDiagnostics)
+	}
+}

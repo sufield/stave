@@ -3,7 +3,6 @@ package sirbridge
 import (
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/sir"
-	"github.com/sufield/stave/internal/platform/providers/aws/compliance"
 )
 
 // extractPublicAccessBlock returns the bucket-level and
@@ -27,15 +26,19 @@ import (
 // flow through verbatim. The extractor does NOT compute
 // "is this bucket effectively blocked" — that's solver work.
 func extractPublicAccessBlock(a asset.Asset) []sir.PublicAccessBlockFact {
-	props := compliance.ParseS3Properties(a)
+	storage, _ := a.Properties["storage"].(map[string]any)
+	ctl, _ := storage["controls"].(map[string]any)
+	block, bucketLevel := ctl["public_access_block"].(map[string]any)
+	accountBlocked, _ := ctl["account_public_access_fully_blocked"].(bool)
+	flag := func(k string) bool { v, _ := block[k].(bool); return v }
 
 	var facts []sir.PublicAccessBlockFact
-	if props.Controls.PublicAccessBlock.Present {
+	if bucketLevel {
 		facts = append(facts, sir.PublicAccessBlockFact{
-			BlockPublicAcls:       props.Controls.PublicAccessBlock.BlockPublicACLs,
-			IgnorePublicAcls:      props.Controls.PublicAccessBlock.IgnorePublicACLs,
-			BlockPublicPolicy:     props.Controls.PublicAccessBlock.BlockPublicPolicy,
-			RestrictPublicBuckets: props.Controls.PublicAccessBlock.RestrictPublicBuckets,
+			BlockPublicAcls:       flag("block_public_acls"),
+			IgnorePublicAcls:      flag("ignore_public_acls"),
+			BlockPublicPolicy:     flag("block_public_policy"),
+			RestrictPublicBuckets: flag("restrict_public_buckets"),
 			Source: sir.SourceRef{
 				Kind: "s3_public_access_block",
 				ID:   string(a.ID),
@@ -52,7 +55,7 @@ func extractPublicAccessBlock(a asset.Asset) []sir.PublicAccessBlockFact {
 	// false, the account-level PAB might still be partially
 	// configured — the asset model doesn't surface that yet,
 	// so we emit nothing rather than fabricate inputs.
-	if props.Controls.AccountPublicAccessFullyBlocked {
+	if accountBlocked {
 		facts = append(facts, sir.PublicAccessBlockFact{
 			BlockPublicAcls:       true,
 			IgnorePublicAcls:      true,

@@ -45,6 +45,8 @@ Exit Codes:
   0   - Policy passed; no violations detected
   2   - Invalid input or configuration error
   3   - Policy failed; violations detected
+  4   - Internal error
+  5   - No violations, but indeterminate results (data missing): not a pass
   130 - Interrupted (SIGINT)` + metadata.OfflineHelpSuffix,
 		Example: `  # Fail on any findings in evaluation output
   stave ci gate --policy fail_on_any_violation --in output/evaluation.json
@@ -61,7 +63,7 @@ Exit Codes:
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			gf := cliflags.GetGlobalFlags(cmd)
 
-			out, warnings, passed, err := stave.RunGate(cmd.Context(), stave.GateRunConfig{
+			out, warnings, result, err := stave.RunGateResult(cmd.Context(), stave.GateRunConfig{
 				Policy:          opts.Policy,
 				InPath:          opts.InPath,
 				BaselinePath:    opts.BaselinePath,
@@ -85,7 +87,10 @@ Exit Codes:
 			if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
 				return fmt.Errorf("write gate output: %w", werr)
 			}
-			if !passed {
+			if result.IsIndeterminate() {
+				return ui.ErrIndeterminateOnly
+			}
+			if !result.Passed {
 				return ui.ErrViolationsFound
 			}
 			return nil

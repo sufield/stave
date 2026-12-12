@@ -33,19 +33,20 @@ func fromCompoundFindings(in []findings.CompoundFinding, atomics []remediation.F
 
 func fromCompoundFinding(c *findings.CompoundFinding, idx map[findingKey]*remediation.Finding) ChainFindingDTO {
 	dto := ChainFindingDTO{
-		FindingID:          c.FindingID,
-		ChainID:            c.ChainID,
-		AssetID:            c.AssetID,
-		ScopeID:            c.ScopeID,
-		ScopeField:         c.ScopeField,
-		ContributingAssets: c.ContributingAssets,
-		Description:        c.Description,
-		ControlsFailing:    c.ControlsFailing,
-		MissingSafeguards:  c.MissingSafeguards,
-		CompoundScore:      c.CompoundScore,
-		Severity:           c.SeverityLabel(),
-		Narrative:          c.Narrative,
-		AttackStages:       c.AttackStages,
+		FindingID:             c.FindingID,
+		ChainID:               c.ChainID,
+		AssetID:               c.AssetID,
+		ScopeID:               c.ScopeID,
+		ScopeField:            c.ScopeField,
+		ContributingAssets:    c.ContributingAssets,
+		Description:           c.Description,
+		ControlsFailing:       c.ControlsFailing,
+		MissingSafeguards:     c.MissingSafeguards,
+		CompoundScore:         c.CompoundScore,
+		Severity:              c.SeverityLabel(),
+		Narrative:             c.Narrative,
+		AttackStages:          c.AttackStages,
+		DependencyDiagnostics: c.DependencyDiagnostics,
 	}
 
 	assets := c.ContributingAssets

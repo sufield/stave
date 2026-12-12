@@ -223,12 +223,6 @@ func mapChainFindings(assessment *report.Assessment, timestamp, productARN, acco
 	return findings
 }
 
-// MarshalASFF produces the complete ASFF JSON output.
-// Returns an error when account ID or region cannot be determined.
-func MarshalASFF(assessment *report.Assessment) ([]byte, error) {
-	return MarshalASFFWithOptions(assessment, ASFFOptions{})
-}
-
 // MarshalASFFWithOptions is MarshalASFF with configurable output.
 func MarshalASFFWithOptions(assessment *report.Assessment, opts ASFFOptions) ([]byte, error) {
 	// Nothing to stamp: a clean assessment exports [] without needing an

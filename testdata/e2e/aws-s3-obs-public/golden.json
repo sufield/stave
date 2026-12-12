@@ -7,14 +7,14 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "16629cf7f40c0bdf5458eff25d57e4f6eabb422ccaae5d1ef97cbaa01b3b727b",
+    "policy_fingerprint": "5a6a9a2edb15b672123418d3f0329bf1d167ead8f720bd9db8a3589596c1ceb9",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 1,
     "exposed_resources": 1,
     "violations": 10,
-    "indeterminate": 69
+    "indeterminate": 70
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -30,6 +30,16 @@
     },
     {
       "control_id": "CTL.S3.ACCESS.004",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "status": "UPCOMING",
+      "due_at": "2026-01-17T00:00:00Z",
+      "remaining_hours": 48,
+      "first_unsafe_at": "2026-01-10T00:00:00Z",
+      "threshold_hours": 168
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.005",
       "asset_id": "public-test-bucket",
       "asset_type": "aws_s3_bucket",
       "status": "UPCOMING",
@@ -1734,6 +1744,7 @@
       "control_compliance": {
         "cis_aws_v3.0": "2.1.2",
         "fedramp_moderate": "AC-3",
+        "hipaa": "164.312(a)(1)",
         "iso_27001_2022": "A.8.3",
         "nist_800_53_r5": "AC-3",
         "soc2": "CC6.1"
@@ -2530,6 +2541,18 @@
       "verdict": "INDETERMINATE",
       "missing_fields": [
         "storage.access.policy_is_effectively_public"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.005",
+      "control_name": "No Wildcard Action Grants in Bucket Policy",
+      "severity": "high",
+      "asset_id": "public-test-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.policy_grants_wildcard_action"
       ],
       "gap_cause": "derived_gap"
     },

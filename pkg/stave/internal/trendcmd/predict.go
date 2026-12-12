@@ -10,6 +10,7 @@ import (
 
 	"github.com/sufield/stave/internal/app/trendpredict"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/pkg/stave/internal/cmderr"
 )
 
 // PredictConfig parameterizes [PredictReadiness].
@@ -29,7 +30,7 @@ type PredictConfig struct {
 // library entry point behind `stave trend predict`.
 func PredictReadiness(ctx context.Context, cfg PredictConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
-		return nil, nil, errors.New("either --history or --files is required")
+		return nil, nil, &cmderr.InputError{Err: errors.New("either --history or --files is required")}
 	}
 	assessments, warnings, err := loadAssessments(ctx, cfg.HistoryDir, cfg.Files)
 	if err != nil {
@@ -39,7 +40,16 @@ func PredictReadiness(ctx context.Context, cfg PredictConfig) ([]byte, []string,
 		return nil, warnings, fmt.Errorf("prediction requires at least 2 assessment files (found %d)", len(assessments))
 	}
 
-	now := time.Now().UTC()
+	// Measure from the newest assessment, not the wall clock (as forecast
+	// does): the same history must give the same prediction on any day,
+	// and a 90-day lookback from today would drop older history entirely.
+	var now time.Time
+	for _, a := range assessments {
+		if a.Run.EvalTime.After(now) {
+			now = a.Run.EvalTime
+		}
+	}
+	now = now.UTC()
 	window := time.Duration(cfg.WindowDays) * 24 * time.Hour
 
 	prediction := trendpredict.Predict(trendpredict.Input{

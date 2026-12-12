@@ -107,12 +107,6 @@ func (g GlobalFlags) ResolveStdout(w io.Writer) io.Writer {
 	return w
 }
 
-// AutoConfirm returns true when interactive prompts should be auto-confirmed.
-// This is true when --yes is set or when stderr is not a TTY (non-interactive).
-func (g GlobalFlags) AutoConfirm() bool {
-	return g.Yes
-}
-
 // GetSanitizer returns a configured sanitizer based on the global flags.
 func (g GlobalFlags) GetSanitizer() *sanitize.Sanitizer {
 	policy := sanitize.Policy{

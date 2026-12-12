@@ -27,7 +27,7 @@ type GateRunConfig struct {
 	ControlsDir     string
 	ObservationsDir string
 	MaxUnsafe       string // raw duration
-	EvalTime        string // RFC3339 (validated but not applied — see note)
+	EvalTime        string // RFC3339 reference time for the verdict; empty = wall clock
 	Format          string // text | json
 	Quiet           bool
 	Team            string
@@ -46,62 +46,74 @@ func EnforcementGatePolicies() []string { return appconfig.AllEnforcementGates()
 // failure stays plain (exit 4). It is the library entry point behind
 // `stave ci gate`.
 //
-// Note: --eval-time is validated for format but not applied to the verdict, and
-// --sanitize does not affect the verdict — preserving the pre-facade command
-// behavior exactly (both were resolved into a config the runner never read).
+// --eval-time sets the reference time for the verdict (checked_at and the
+// overdue policy's deadline math). --sanitize does not affect the verdict.
 func RunGate(ctx context.Context, cfg GateRunConfig) (output []byte, warnings []string, passed bool, err error) {
+	output, warnings, result, err := RunGateResult(ctx, cfg)
+	if err != nil {
+		return nil, nil, false, err
+	}
+	return output, warnings, result.Passed, nil
+}
+
+// RunGateResult is [RunGate] returning the full [GateResult], so a caller
+// can tell a definite failure (exit 3) from an indeterminate one
+// ([GateResult.IsIndeterminate], exit 5).
+func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warnings []string, result *GateResult, err error) {
 	policy, err := appconfig.ParseEnforcementGate(cfg.Policy)
 	if err != nil {
-		return nil, nil, false, fmt.Errorf("invalid policy: %w: %w", err, ErrInvalidInput)
+		return nil, nil, nil, fmt.Errorf("invalid policy: %w: %w", err, ErrInvalidInput)
 	}
 
 	var maxUnsafe time.Duration
 	if !policy.SkipsMaxUnsafe() {
 		maxUnsafe, err = kernel.ParseDuration(cfg.MaxUnsafe)
 		if err != nil {
-			return nil, nil, false, fmt.Errorf("invalid --max-unsafe %q: %w: %w", cfg.MaxUnsafe, err, ErrInvalidInput)
+			return nil, nil, nil, fmt.Errorf("invalid --max-unsafe %q: %w: %w", cfg.MaxUnsafe, err, ErrInvalidInput)
 		}
 	}
 
-	// --eval-time is validated (a bad value is an input error) but intentionally
-	// not applied to the gate verdict — see the function note.
+	var evalTime time.Time
 	if cfg.EvalTime != "" {
-		if _, perr := time.Parse(time.RFC3339, cfg.EvalTime); perr != nil {
-			return nil, nil, false, fmt.Errorf("parse --eval-time %q: %w: %w", cfg.EvalTime, perr, ErrInvalidInput)
+		t, perr := time.Parse(time.RFC3339, cfg.EvalTime)
+		if perr != nil {
+			return nil, nil, nil, fmt.Errorf("parse --eval-time %q: %w: %w", cfg.EvalTime, perr, ErrInvalidInput)
 		}
+		evalTime = t.UTC()
 	}
 
 	format, err := parseGateFormat(cfg.Format)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, nil, err
 	}
 
 	inPath := fsutil.CleanUserPath(cfg.InPath)
 
-	result, err := Gate(ctx, GateConfig{
+	result, err = Gate(ctx, GateConfig{
 		Policy:          GatePolicy(policy),
 		EvaluationPath:  inPath,
 		BaselinePath:    fsutil.CleanUserPath(cfg.BaselinePath),
 		ControlsDir:     fsutil.CleanUserPath(cfg.ControlsDir),
 		ObservationsDir: fsutil.CleanUserPath(cfg.ObservationsDir),
 		MaxUnsafe:       maxUnsafe,
+		EvalTime:        evalTime,
 	})
 	if err != nil {
-		return nil, nil, false, fmt.Errorf("run gate: %w", err)
+		return nil, nil, nil, fmt.Errorf("run gate: %w", err)
 	}
 
 	var teamWarns []string
 	teamWarns, err = applyTeamGate(cfg, policy, inPath, result)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, nil, err
 	}
 	warnings = append(warnings, teamWarns...)
 
 	out, err := gateRenderResult(format, cfg.Quiet, result)
 	if err != nil {
-		return nil, nil, false, err
+		return nil, nil, nil, err
 	}
-	return out, warnings, result.Passed, nil
+	return out, warnings, result, nil
 }
 
 // gateJSONDoc is the JSON wire-format envelope. Field names + time encoding
@@ -114,6 +126,7 @@ type gateJSONDoc struct {
 	CurrentViolations int       `json:"current_violations,omitempty"`
 	NewViolations     int       `json:"new_violations,omitempty"`
 	OverdueUpcoming   int       `json:"overdue_upcoming,omitempty"`
+	Indeterminate     int       `json:"indeterminate,omitempty"`
 }
 
 // gateRenderResult renders the gate verdict. Text honors quiet (exit-code
@@ -165,6 +178,7 @@ func gateRenderResult(format string, quiet bool, result *GateResult) ([]byte, er
 			CurrentViolations: result.CurrentViolations,
 			NewViolations:     result.NewViolations,
 			OverdueUpcoming:   result.OverdueCount,
+			Indeterminate:     result.Indeterminate,
 		}); err != nil {
 			return nil, fmt.Errorf("write output: %w", err)
 		}

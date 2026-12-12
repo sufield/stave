@@ -92,6 +92,17 @@ type GateResult struct {
 	// OverdueCount is the number of upcoming actions whose deadline
 	// has passed. Only set under GateFailOnOverdueUpcoming.
 	OverdueCount int
+
+	// Indeterminate is non-zero when the gate failed only because the
+	// evaluation has indeterminate results (data missing) and no
+	// findings. The CLI exits 5 for it, as stave apply does.
+	Indeterminate int
+}
+
+// IsIndeterminate reports whether the gate failed only on indeterminate
+// results: nothing unsafe was found, but safety is not proven.
+func (r *GateResult) IsIndeterminate() bool {
+	return r != nil && !r.Passed && r.Indeterminate > 0
 }
 
 // PassLabel returns the canonical "PASS" / "FAIL" string used by CLI
@@ -100,6 +111,9 @@ type GateResult struct {
 func (r *GateResult) PassLabel() string {
 	if r.Passed {
 		return "PASS"
+	}
+	if r.IsIndeterminate() {
+		return "INDETERMINATE"
 	}
 	return "FAIL"
 }
@@ -130,6 +144,8 @@ func (r *GateResult) MergeTeamVerdict(teamID string, teamPassed bool, teamReason
 	if teamPassed {
 		return
 	}
+	// A failing team is a definite failure; it outranks indeterminate.
+	r.Indeterminate = 0
 	merged := "team " + teamID
 	if teamReason != "" {
 		merged += ": " + teamReason
@@ -200,7 +216,9 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		FindingsCounter:  findingsCounter,
 		BaselineComparer: baselineComparer,
 		OverdueCounter:   overdueCounter,
-		Clock:            ports.RealClock{},
+		// Same loader: an indeterminate-only evaluation does not pass.
+		IndeterminateCounter: findingsCounter,
+		Clock:                ports.RealClock{},
 	}
 	resp, err := infragate.Evaluate(ctx, req, deps)
 	if err != nil {
@@ -219,6 +237,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		CurrentViolations: resp.CurrentViolations,
 		NewViolations:     resp.NewViolations,
 		OverdueCount:      resp.OverdueUpcoming,
+		Indeterminate:     resp.Indeterminate,
 	}, nil
 }
 

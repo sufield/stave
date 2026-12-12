@@ -220,12 +220,3 @@ func Lookup(id string) (Archetype, bool) {
 	}
 	return Archetype{}, false
 }
-
-// IDs returns every archetype ID in catalog order.
-func IDs() []string {
-	out := make([]string, len(Catalog))
-	for i, a := range Catalog {
-		out[i] = a.ID.String()
-	}
-	return out
-}

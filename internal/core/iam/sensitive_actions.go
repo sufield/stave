@@ -139,30 +139,6 @@ func (r *SensitiveActionRegistry) HasPrivEsc(actionOrPattern string) bool {
 	return r.hasCategory(actionOrPattern, ActionPrivEsc)
 }
 
-// CountByCategory counts actions in the given category from a list.
-func (r *SensitiveActionRegistry) CountByCategory(
-	actions []string, category ActionRiskCategory,
-) int {
-	if r == nil {
-		return 0
-	}
-	n := 0
-	for _, a := range actions {
-		if slices.Contains(r.Classify(a), category) {
-			n++
-		}
-	}
-	return n
-}
-
-// Len returns the number of classified actions.
-func (r *SensitiveActionRegistry) Len() int {
-	if r == nil {
-		return 0
-	}
-	return len(r.actions)
-}
-
 func (r *SensitiveActionRegistry) hasCategory(actionOrPattern string, cat ActionRiskCategory) bool {
 	var cats []ActionRiskCategory
 	if strings.ContainsRune(actionOrPattern, '*') {

@@ -105,6 +105,7 @@ type Key struct {
 	ConfigDigest    string
 	SourcePaths     string // SHA-256 of controls-dir|observations-dir
 	EvalTime        string // evaluation clock, RFC 3339 with nanoseconds, UTC
+	GraphFindings   string // digest of the --graph-findings directory, "" when unused
 }
 
 // Hex returns the hex-encoded composite key. Used as the cache
@@ -120,6 +121,7 @@ func (k Key) Hex() string {
 		k.ConfigDigest,
 		k.SourcePaths,
 		k.EvalTime,
+		k.GraphFindings,
 	} {
 		h.Write([]byte(field))
 		h.Write([]byte{0})
@@ -255,6 +257,40 @@ func ComputeSourcePathsKey(controlsDir, observationsDir string) string {
 	h.Write([]byte{0})
 	h.Write([]byte(observationsDir))
 	return hex.EncodeToString(h.Sum(nil))
+}
+
+// ComputeGraphFindingsDigest hashes the name and content of every .csv
+// file in the --graph-findings directory (Soufflé output), so a changed,
+// added or removed relation file changes the cache key. An empty dir
+// argument returns "" (flag unused). A missing directory hashes as empty.
+func ComputeGraphFindingsDigest(dir string) (string, error) {
+	if dir == "" {
+		return "", nil
+	}
+	h := sha256.New()
+	h.Write([]byte(filepath.Clean(dir)))
+	h.Write([]byte{0})
+	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return hex.EncodeToString(h.Sum(nil)), nil
+	}
+	if err != nil {
+		return "", fmt.Errorf("read graph findings dir: %w", err)
+	}
+	for _, e := range entries { // os.ReadDir returns entries sorted by name
+		if e.IsDir() || filepath.Ext(e.Name()) != ".csv" {
+			continue
+		}
+		data, err := os.ReadFile(filepath.Join(dir, e.Name())) //nolint:gosec // operator-supplied --graph-findings dir
+		if err != nil {
+			return "", fmt.Errorf("read graph findings file: %w", err)
+		}
+		h.Write([]byte(e.Name()))
+		h.Write([]byte{0})
+		h.Write(data)
+		h.Write([]byte{0})
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // ComputeInputHashesKey returns the canonical key derived from an

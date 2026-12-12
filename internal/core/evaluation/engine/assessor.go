@@ -1053,12 +1053,21 @@ const DefaultContinuityLimit = 12 * time.Hour
 // before calling, but a hand-built session or future caller might
 // not. Mirrors the explicit-max pattern referenceTime and
 // compileReport's evidence selection already use.
+// evaluatedState returns the source of the newest snapshot that declares
+// one. `source` is optional in obs.v0.1, but run.evaluated_state is a
+// required enum in the output, so a snapshot without it counts as
+// "deployed" (the same rule apply's profile path uses). Without this,
+// any snapshot lacking `source` failed output validation with exit 2.
 func evaluatedState(snapshots []asset.Snapshot) string {
 	if len(snapshots) == 0 {
 		return ""
 	}
-	latest := slices.MaxFunc(snapshots, func(a, b asset.Snapshot) int {
-		return a.CapturedAt.Compare(b.CapturedAt)
-	})
-	return string(latest.Source)
+	state := asset.SourceDeployed
+	var latest time.Time
+	for i := range snapshots {
+		if s := snapshots[i].Source; s != "" && !snapshots[i].CapturedAt.Before(latest) {
+			state, latest = s, snapshots[i].CapturedAt
+		}
+	}
+	return string(state)
 }

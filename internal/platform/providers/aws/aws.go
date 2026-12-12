@@ -22,8 +22,6 @@ import (
 // Defined here (not in core/kernel) because it is vendor-specific:
 // the kernel is vendor-neutral and surfaces only AlgorithmAES256
 // and AlgorithmNone as built-in cryptographic primitives.
-// Register adds this algorithm to kernel.ParseAlgorithm so callers
-// can parse the wire-format value.
 const AlgorithmAWSKMS kernel.EncryptionAlgorithm = "aws:kms"
 
 // SourceTypeAWSS3Snapshot is the canonical source type for AWS S3
@@ -40,8 +38,6 @@ const SourceTypeAWSS3Snapshot kernel.ObservationSourceType = "aws-s3-snapshot"
 func Register() {
 	kernel.RegisterURIScheme("arn:")
 	kernel.RegisterPrincipalSuffix(".amazonaws.com")
-	kernel.RegisterEncryptionAlgorithm(AlgorithmAWSKMS)
-	kernel.RegisterObservationSourceType(SourceTypeAWSS3Snapshot)
 
 	kernel.RegisterBannedCredentialKeys(
 		"AWS_ACCESS_KEY_ID",

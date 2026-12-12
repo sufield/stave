@@ -85,20 +85,6 @@ func TestWriteHint_EmptyIsNoOp(t *testing.T) {
 	}
 }
 
-func TestRuntimePrintNextSteps(t *testing.T) {
-	var stderr bytes.Buffer
-	rt := NewRuntime(&bytes.Buffer{}, &stderr)
-	rt.PrintNextSteps("Do A", "Do B")
-
-	out := stderr.String()
-	if !strings.Contains(out, "Next steps:") {
-		t.Fatalf("missing header: %q", out)
-	}
-	if !strings.Contains(out, "1. Do A") || !strings.Contains(out, "2. Do B") {
-		t.Fatalf("missing steps: %q", out)
-	}
-}
-
 func TestRuntimePrintWorkflowHandoff(t *testing.T) {
 	var stderr bytes.Buffer
 	rt := NewRuntime(&bytes.Buffer{}, &stderr)

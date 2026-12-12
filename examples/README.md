@@ -196,7 +196,6 @@ an AWS account.
 | Example | What It Demonstrates |
 |---------|---------------------|
 | [agents](agents/) | Agent-driven Steampipe integration — collapses capture-to-finding pipeline to minutes |
-| [collectors](collectors/) | Minimal AWS collector script (`aws_minimal_collector.py`) |
 | [compliance-evidence](compliance-evidence/) | Proof-to-evidence translator for auditor-facing compliance packets |
 | [counterfactual-simulate](counterfactual-simulate/) | "What if I fixed these controls?" posture-score simulator |
 | [forecast](forecast/) | Posture-score trend forecaster via linear extrapolation |

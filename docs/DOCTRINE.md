@@ -102,7 +102,7 @@ JSON. Anything reads it.
 **In the code:** the schemas are at [`schemas/`](../internal/schemas/);
 the Steampipe integration
 shows the mapping query. The CLI is a Unix tool: stdout, stderr,
-exit codes 0/2/3/4. `stave apply --format json | stave ci gate
+exit codes 0/2/3/4/5. `stave apply --format json | stave ci gate
 --policy fail_on_any_violation --in -` works because both sides
 agreed on the schema, not the transport.
 

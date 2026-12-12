@@ -40,8 +40,8 @@ jobs:
         run: |
           mkdir -p snapshot
           aws s3 sync "s3://${CONFIG_BUCKET}/AWSLogs/" ./snapshot/
-          # Or use the Stave collector script:
-          # python3 examples/collectors/aws_minimal_collector.py \
+          # Or use the sample collector from the iam-lean repo:
+          # python3 iam-lean/collectors/aws_minimal_collector.py \
           #   --region "$AWS_REGION" --out ./snapshot
 
       - name: Evaluate

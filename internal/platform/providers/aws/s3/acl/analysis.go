@@ -54,11 +54,6 @@ func (l List) Assess() Assessment {
 	}
 }
 
-// Assess is a package-level convenience for one-off grant evaluation.
-func Assess(grants []Grant) Assessment {
-	return New(grants).Assess()
-}
-
 // classifyGrantee determines the audience of a grantee URI by suffix matching.
 // This is the single source of truth for public grantee detection — both
 // IsPublicGrantee and Grant.Audience delegate here.
@@ -75,11 +70,4 @@ func classifyGrantee(uri string) Audience {
 	default:
 		return AudiencePrivate
 	}
-}
-
-// IsPublicGrantee reports whether a grantee URI matches the S3 AllUsers or
-// AuthenticatedUsers group. Uses suffix matching to handle varied input
-// sources while avoiding false positives from similarly-named IAM principals.
-func IsPublicGrantee(uri string) bool {
-	return classifyGrantee(uri) != AudiencePrivate
 }

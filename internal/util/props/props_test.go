@@ -32,13 +32,6 @@ func TestGetIn_WrongType(t *testing.T) {
 	}
 }
 
-func TestGetBool_True(t *testing.T) {
-	m := map[string]any{"enabled": true}
-	if !GetBool(m, []string{"enabled"}) {
-		t.Error("expected true")
-	}
-}
-
 func TestGetString_Empty(t *testing.T) {
 	m := map[string]any{}
 	if GetString(m, []string{"missing"}) != "" {

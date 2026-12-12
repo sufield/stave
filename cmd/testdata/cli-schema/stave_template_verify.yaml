@@ -84,8 +84,5 @@ inherited_options:
 example: |4-
       # Verify a specific template
       stave template verify bucket-hijacking-assessment
-
-      # Verify all templates
-      stave template verify --all
 see_also:
     - stave template - Manage assessment templates

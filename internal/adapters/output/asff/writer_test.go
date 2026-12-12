@@ -17,9 +17,9 @@ import (
 
 // TestMarshalASFF_NilAssessment covers the empty-input shortcut.
 func TestMarshalASFF_NilAssessment(t *testing.T) {
-	got, err := MarshalASFF(nil)
+	got, err := MarshalASFFWithOptions(nil, ASFFOptions{})
 	if err != nil {
-		t.Fatalf("MarshalASFF(nil) err = %v", err)
+		t.Fatalf("MarshalASFFWithOptions(nil, ASFFOptions{}) err = %v", err)
 	}
 	if string(got) != "[]" {
 		t.Errorf("nil assessment output = %q, want []", string(got))
@@ -52,7 +52,7 @@ func TestMarshalASFF_ChainFindings(t *testing.T) {
 		},
 	}
 
-	data, err := MarshalASFF(assessment)
+	data, err := MarshalASFFWithOptions(assessment, ASFFOptions{})
 	if err != nil {
 		t.Fatalf("MarshalASFF err = %v", err)
 	}
@@ -112,7 +112,7 @@ func TestMarshalASFF_NoZerosInProductARN(t *testing.T) {
 		},
 	}
 
-	data, err := MarshalASFF(assessment)
+	data, err := MarshalASFFWithOptions(assessment, ASFFOptions{})
 	if err != nil {
 		t.Fatalf("MarshalASFF err = %v", err)
 	}
@@ -183,7 +183,7 @@ func TestMarshalASFF_NoARNsReturnsError(t *testing.T) {
 		},
 	}
 
-	_, err := MarshalASFF(assessment)
+	_, err := MarshalASFFWithOptions(assessment, ASFFOptions{})
 	if err == nil {
 		t.Fatal("expected error when no account/region derivable, got nil")
 	}
@@ -228,11 +228,11 @@ func TestMarshalASFF_AwsAccountIDIsImportingAccount(t *testing.T) {
 // TestMarshalASFF_EmptyAssessmentNeedsNoIdentity: a clean run has no
 // ProductArn to stamp, so it must export [] even with no account/region.
 func TestMarshalASFF_EmptyAssessmentNeedsNoIdentity(t *testing.T) {
-	got, err := MarshalASFF(&report.Assessment{})
+	got, err := MarshalASFFWithOptions(&report.Assessment{}, ASFFOptions{})
 	if err != nil {
-		t.Fatalf("MarshalASFF(empty) err = %v", err)
+		t.Fatalf("MarshalASFFWithOptions(empty) err = %v", err)
 	}
 	if string(got) != "[]" {
-		t.Errorf("MarshalASFF(empty) = %q, want []", got)
+		t.Errorf("MarshalASFFWithOptions(empty) = %q, want []", got)
 	}
 }

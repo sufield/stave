@@ -67,7 +67,7 @@ func TestCache_WarmStartHitsDiskCache(t *testing.T) {
 	if cp1.Expression != cp2.Expression {
 		t.Fatalf("expression drift: %q != %q", cp1.Expression, cp2.Expression)
 	}
-	if !cp2.IsValid() {
+	if cp2.program == nil {
 		t.Fatalf("warm compiler returned invalid CompiledPredicate")
 	}
 }

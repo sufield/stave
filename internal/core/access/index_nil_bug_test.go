@@ -29,9 +29,4 @@ func TestResourceAccessIndex_NilReceiver(t *testing.T) {
 	if count != 0 {
 		t.Errorf("expected count 0 from Range, got %d", count)
 	}
-
-	hasNonDesig := idx.HasNonDesignatedPHIAccess("arn:aws:s3:::my-bucket", map[string]struct{}{})
-	if hasNonDesig {
-		t.Errorf("expected false for HasNonDesignatedPHIAccess on nil receiver, got true")
-	}
 }

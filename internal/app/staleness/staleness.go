@@ -18,11 +18,6 @@ func (sh StalenessHours) Value() float64 {
 	return float64(sh)
 }
 
-// Days returns the duration in days (hours / 24).
-func (sh StalenessHours) Days() float64 {
-	return float64(sh) / 24.0
-}
-
 // Result holds the staleness check outcome.
 type Result struct {
 	MostRecent   time.Time      `json:"most_recent_snapshot"`

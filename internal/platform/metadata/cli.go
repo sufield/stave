@@ -59,11 +59,3 @@ func DocsRef(topic string) string {
 }
 
 const defaultDocsURL = "https://www.systeminvariant.dev/docs"
-
-// Command returns the fully-qualified CLI command string.
-func Command(command string) string {
-	if command == "" {
-		return CLIName
-	}
-	return CLIName + " " + command
-}

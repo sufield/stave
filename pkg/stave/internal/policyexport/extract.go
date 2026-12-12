@@ -265,7 +265,7 @@ func (r *resultBuilder) processAsset(a *asset.Asset) {
 		}
 	}
 
-	if keyRef := firstNonEmpty(
+	if keyRef := cmp.Or(
 		props.GetString(a.Properties, kmsKeyArnPath),
 		props.GetString(a.Properties, kmsKeyIDPath),
 	); keyRef != "" {
@@ -570,13 +570,4 @@ func distinctPrincipals(stmts []PolicyStatement) []string {
 		}
 	}
 	return out
-}
-
-func firstNonEmpty(values ...string) string {
-	for _, v := range values {
-		if v != "" {
-			return v
-		}
-	}
-	return ""
 }

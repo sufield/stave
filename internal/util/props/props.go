@@ -39,12 +39,3 @@ func GetString(m map[string]any, path []string) string {
 	v, _ := GetIn[string](m, path)
 	return v
 }
-
-// GetBool is a convenience wrapper for bool properties. Returns
-// false when the path is missing or the value isn't a bool. Callers
-// that need to distinguish "missing" from "explicitly false" should
-// use GetIn[bool] directly and inspect the existence flag.
-func GetBool(m map[string]any, path []string) bool {
-	v, _ := GetIn[bool](m, path)
-	return v
-}

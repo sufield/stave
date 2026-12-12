@@ -75,11 +75,20 @@ type EvaluateResponse struct {
 	CurrentViolations int       `json:"current_violations,omitempty"`
 	NewViolations     int       `json:"new_violations,omitempty"`
 	OverdueUpcoming   int       `json:"overdue_upcoming,omitempty"`
+	// Indeterminate is set when the gate fails only because results are
+	// indeterminate (data missing): no findings, but safety is not proven.
+	Indeterminate int `json:"indeterminate,omitempty"`
 }
 
 // FindingsCounterPort counts findings in an evaluation artifact.
 type FindingsCounterPort interface {
 	CountFindings(ctx context.Context, path string) (int, error)
+}
+
+// IndeterminateCounterPort counts indeterminate results (controls that
+// could not be evaluated because data was missing) in an evaluation.
+type IndeterminateCounterPort interface {
+	CountIndeterminate(ctx context.Context, path string) (int, error)
 }
 
 // BaselineComparerPort compares evaluation findings against a baseline.
@@ -97,7 +106,11 @@ type EvaluateDeps struct {
 	FindingsCounter  FindingsCounterPort
 	BaselineComparer BaselineComparerPort
 	OverdueCounter   OverdueCounterPort
-	Clock            ports.Clock
+	// IndeterminateCounter, when set, makes the any/new policies fail on
+	// an evaluation with no findings but indeterminate results, the same
+	// way stave apply exits 5 instead of 0. Missing data is not a pass.
+	IndeterminateCounter IndeterminateCounterPort
+	Clock                ports.Clock
 }
 
 // Evaluate enforces a CI failure policy and returns the gate result.
@@ -143,14 +156,35 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		reason = "no current findings"
 	}
 
-	return EvaluateResponse{
+	resp := EvaluateResponse{
 		Policy:            req.Policy,
 		Passed:            pass,
 		Reason:            reason,
 		CheckedAt:         now,
 		EvaluationPath:    req.EvaluationPath,
 		CurrentViolations: count,
-	}, nil
+	}
+	return blockOnIndeterminate(ctx, req, deps, resp, "findings")
+}
+
+// blockOnIndeterminate turns a passing any/new verdict into a failure
+// when the evaluation has indeterminate results, so a gate never reports
+// PASS for controls it could not evaluate.
+func blockOnIndeterminate(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, resp EvaluateResponse, noun string) (EvaluateResponse, error) {
+	if !resp.Passed || deps.IndeterminateCounter == nil {
+		return resp, nil
+	}
+	n, err := deps.IndeterminateCounter.CountIndeterminate(ctx, req.EvaluationPath)
+	if err != nil {
+		return EvaluateResponse{}, fmt.Errorf("gate: load evaluation %s: %w", req.EvaluationPath, err)
+	}
+	if n == 0 {
+		return resp, nil
+	}
+	resp.Passed = false
+	resp.Indeterminate = n
+	resp.Reason = fmt.Sprintf("no %s, but %d indeterminate results (data missing): safety not proven", noun, n)
+	return resp, nil
 }
 
 func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, now time.Time) (EvaluateResponse, error) {
@@ -168,7 +202,7 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		reason = "no new findings compared to baseline"
 	}
 
-	return EvaluateResponse{
+	resp := EvaluateResponse{
 		Policy:            req.Policy,
 		Passed:            pass,
 		Reason:            reason,
@@ -177,7 +211,8 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		BaselinePath:      req.BaselinePath,
 		CurrentViolations: currentCount,
 		NewViolations:     newCount,
-	}, nil
+	}
+	return blockOnIndeterminate(ctx, req, deps, resp, "new findings")
 }
 
 func evaluateOverdue(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, now time.Time) (EvaluateResponse, error) {

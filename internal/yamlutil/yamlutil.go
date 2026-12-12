@@ -50,32 +50,3 @@ func Quote(s string) string {
 	b.WriteByte('"')
 	return b.String()
 }
-
-// Block returns a YAML literal block scalar at the given indent level.
-// Safe for multi-line strings — preserves line breaks as block content.
-//
-// Empty input returns an empty double-quoted scalar rather than a
-// "|" header followed by a blank line, which most YAML parsers
-// reject at the top level. CRLF inputs are normalized to LF before
-// splitting so a Windows-authored multi-line string round-trips
-// cleanly.
-func Block(s string, indent int) string {
-	if s == "" {
-		return `""`
-	}
-	s = strings.ReplaceAll(s, "\r\n", "\n")
-	prefix := strings.Repeat(" ", indent)
-	// TrimSuffix removes only ONE trailing newline so an authored
-	// "paragraph\n\n" keeps the visible blank line at the end of the
-	// block. TrimRight stripped every trailing newline, collapsing
-	// authored spacing into a single line break.
-	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
-	var b strings.Builder
-	b.WriteString("|\n")
-	for _, line := range lines {
-		b.WriteString(prefix)
-		b.WriteString(line)
-		b.WriteByte('\n')
-	}
-	return b.String()
-}

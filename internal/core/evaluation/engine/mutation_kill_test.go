@@ -571,16 +571,6 @@ func TestCollector_SeenAssetCount(t *testing.T) {
 	}
 }
 
-func TestCollector_NonCompliantAssetCount(t *testing.T) {
-	c := NewCollector(10)
-	c.RecordNonCompliantAsset("a")
-	c.RecordNonCompliantAsset("b")
-	c.RecordNonCompliantAsset("a") // duplicate
-	if got := c.NonCompliantAssetCount(); got != 2 {
-		t.Fatalf("expected 2 unique non-compliant assets, got %d", got)
-	}
-}
-
 // --- EvaluationCoverage ---
 
 func TestEvaluationCoverage_NilMap(t *testing.T) {

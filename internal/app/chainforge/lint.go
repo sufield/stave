@@ -3,7 +3,6 @@ package chainforge
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -19,16 +18,6 @@ type LintResult struct {
 
 // LintMessages is a domain collection of error or warning message strings with querying methods.
 type LintMessages []string
-
-// Len returns the number of messages in the collection.
-func (lm LintMessages) Len() int {
-	return len(lm)
-}
-
-// Contains returns true if target message is present in the collection.
-func (lm LintMessages) Contains(target string) bool {
-	return slices.Contains(lm, target)
-}
 
 // LintResults is a domain collection of LintResult items with querying methods.
 type LintResults []LintResult

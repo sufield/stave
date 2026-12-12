@@ -5,13 +5,6 @@ import (
 	"testing"
 )
 
-func TestDefaultRegistryLen(t *testing.T) {
-	r := DefaultRegistry()
-	if r.Len() < 400 {
-		t.Fatalf("expected ≥400 actions, got %d", r.Len())
-	}
-}
-
 func TestClassifyKnownActions(t *testing.T) {
 	r := DefaultRegistry()
 
@@ -104,20 +97,6 @@ func TestHasCredentialExposure(t *testing.T) {
 	}
 	if r.HasCredentialExposure("s3:PutObject") {
 		t.Error("s3:PutObject should not have CredentialExposure")
-	}
-}
-
-func TestCountByCategory(t *testing.T) {
-	r := DefaultRegistry()
-	actions := []string{
-		"s3:GetObject",
-		"s3:PutBucketPolicy",
-		"iam:CreateAccessKey",
-		"nosuchservice:Nope",
-	}
-	n := r.CountByCategory(actions, ActionDataAccess)
-	if n != 1 {
-		t.Errorf("expected 1 DataAccess action, got %d", n)
 	}
 }
 

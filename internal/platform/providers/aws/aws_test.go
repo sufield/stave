@@ -73,21 +73,6 @@ func TestRegister_IsIdempotent(t *testing.T) {
 	}
 }
 
-func TestAlgorithmAWSKMS_ParseRoundTrip(t *testing.T) {
-	aws.Register()
-	got, err := kernel.ParseAlgorithm("aws:kms")
-	if err != nil {
-		t.Fatalf("ParseAlgorithm(\"aws:kms\") error = %v after aws.Register", err)
-	}
-	if got != aws.AlgorithmAWSKMS {
-		t.Errorf("ParseAlgorithm(\"aws:kms\") = %v, want %v", got, aws.AlgorithmAWSKMS)
-	}
-	// Sanity: case-insensitive normalisation still works.
-	if _, err := kernel.ParseAlgorithm("AWS:KMS"); err != nil {
-		t.Errorf("ParseAlgorithm(\"AWS:KMS\") error = %v after aws.Register", err)
-	}
-}
-
 func TestAlgorithmAWSKMS_String(t *testing.T) {
 	if aws.AlgorithmAWSKMS.String() != "aws:kms" {
 		t.Errorf("AlgorithmAWSKMS.String() = %q, want %q", aws.AlgorithmAWSKMS.String(), "aws:kms")
@@ -98,14 +83,6 @@ func TestSourceTypeAWSS3Snapshot_String(t *testing.T) {
 	if aws.SourceTypeAWSS3Snapshot.String() != "aws-s3-snapshot" {
 		t.Errorf("SourceTypeAWSS3Snapshot.String() = %q, want %q",
 			aws.SourceTypeAWSS3Snapshot.String(), "aws-s3-snapshot")
-	}
-}
-
-func TestSourceTypeAWSS3Snapshot_RegisteredViaRegister(t *testing.T) {
-	aws.Register()
-	known := kernel.KnownObservationSourceTypes()
-	if !slices.Contains(known, aws.SourceTypeAWSS3Snapshot) {
-		t.Errorf("after aws.Register, %q missing from KnownObservationSourceTypes()", aws.SourceTypeAWSS3Snapshot)
 	}
 }
 

@@ -33,11 +33,6 @@ type ObservationLoader struct {
 // LoaderOption configures an ObservationLoader.
 type LoaderOption func(*ObservationLoader)
 
-// WithOnProgress sets a callback invoked after each file is processed.
-func WithOnProgress(fn func(processed, total int)) LoaderOption {
-	return func(l *ObservationLoader) { l.onProgress = fn }
-}
-
 // WithIntegrityCheck enables manifest verification for loaded snapshots.
 func WithIntegrityCheck(manifestPath, publicKeyPath string) LoaderOption {
 	return func(l *ObservationLoader) {

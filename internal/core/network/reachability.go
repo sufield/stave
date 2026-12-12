@@ -161,15 +161,6 @@ func (g *Graph) ReachabilityAnyPort(src, dst *Host) *RuleMatch {
 	return g.findRuleMatching(src, dst, SGRule.IsIngress)
 }
 
-// CanReach reports whether src can reach dst on the given port via SG rules.
-// Safe on nil receiver, src, or dst.
-func (g *Graph) CanReach(src, dst *Host, port int) (bool, string) {
-	if match := g.Reachability(src, dst, port); match != nil {
-		return true, match.PathType
-	}
-	return false, ""
-}
-
 // EnumerateSSHPaths finds all SSH paths to production hosts.
 func (g *Graph) EnumerateSSHPaths(port int) []SSHPath {
 	if g == nil {

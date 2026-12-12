@@ -1,0 +1,78 @@
+dsl_version: ctrl.v1
+id: CTL.S3.ACCESS.005
+name: No Wildcard Action Grants in Bucket Policy
+description: >
+  S3 bucket policies must not contain an Allow statement whose Action is
+  "*" or "s3:*", whatever the principal. A wildcard action grants every
+  S3 operation, including DeleteObject, PutBucketPolicy and PutBucketAcl,
+  so even a grant to one specific role lets that role delete data or
+  rewrite the bucket's own access rules. Deny statements with "s3:*"
+  (for example the common aws:SecureTransport deny) are not grants and
+  do not count. Distinct from CTL.S3.ACCESS.002, which checks who the
+  principal is, not what the statement allows.
+domain: exposure
+severity: high
+compliance:
+  hipaa: "164.312(a)(1)"
+  nist_800_53_r5: "AC-6"
+scope_tags:
+  - aws
+  - s3
+taxonomy:
+  - identity-perimeter
+type: unsafe_state
+classification: state_assertion
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: impact
+remediation:
+  description: >
+    The bucket policy has an Allow statement with Action "*" or "s3:*".
+    Whoever it names can perform every S3 operation on the bucket,
+    including deleting objects and changing the bucket policy and ACLs.
+  action: >
+    Replace the wildcard with the actions the caller needs. A typical sync
+    job needs only s3:GetObject, s3:PutObject, s3:DeleteObject,
+    s3:ListBucket and s3:GetBucketLocation. Keep administrative actions
+    (s3:PutBucketPolicy, s3:PutBucketAcl, s3:DeleteBucket) off data roles.
+  example: |
+    {
+      "storage": {
+        "kind": "bucket",
+        "access": {
+          "policy_grants_wildcard_action": false
+        }
+      }
+    }
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.access.policy_grants_wildcard_action
+      op: eq
+      value: true
+tests:
+  - name: allow s3:* to a specific role fires
+    verdict: VIOLATION
+    asset:
+      asset_id: "arn:aws:s3:::sync-target"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          access:
+            policy_grants_wildcard_action: true
+  - name: scoped actions pass
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:s3:::scoped-bucket"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          access:
+            policy_grants_wildcard_action: false

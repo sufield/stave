@@ -38,31 +38,6 @@ func TestQuote_SimpleString(t *testing.T) {
 	}
 }
 
-func TestBlock_PreservesLineBreaks(t *testing.T) {
-	got := Block("line1\nline2\nline3", 4)
-	if !strings.HasPrefix(got, "|\n") {
-		t.Error("block should start with |\\n")
-	}
-	if !strings.Contains(got, "    line1\n") {
-		t.Error("lines should be indented")
-	}
-	if strings.Count(got, "\n") != 4 { // header + 3 lines
-		t.Errorf("expected 4 newlines, got %d", strings.Count(got, "\n"))
-	}
-}
-
-func TestBlock_PreventsStructureInjection(t *testing.T) {
-	// A malicious value with YAML keys should be safely indented
-	got := Block("key: value\nevil: true", 2)
-	// Both lines should be indented — not at root level
-	if strings.Contains(got, "\nevil:") {
-		t.Error("injection should be prevented by indentation")
-	}
-	if !strings.Contains(got, "  evil: true") {
-		t.Error("evil line should be safely indented")
-	}
-}
-
 // TestQuote_EscapesC0Controls pins that every C0 control character
 // (NUL, BEL, ESC, DEL) is escaped via \xNN. Earlier shape passed
 // these through verbatim and produced YAML that yaml.v3 refused to
@@ -133,22 +108,5 @@ func TestQuote_RoundTripsThroughYAMLParser(t *testing.T) {
 		if got != in {
 			t.Errorf("round-trip mismatch: input=%q quoted=%q got=%q", in, quoted, got)
 		}
-	}
-}
-
-func TestBlock_EmptyString(t *testing.T) {
-	if got := Block("", 2); got != `""` {
-		t.Errorf("Block(\"\") = %q, want \"\\\"\\\"\"", got)
-	}
-}
-
-func TestBlock_NormalizesCRLF(t *testing.T) {
-	got := Block("line1\r\nline2\r\nline3", 0)
-	if strings.Contains(got, "\r") {
-		t.Errorf("CRLF should be normalized; got %q", got)
-	}
-	want := "|\nline1\nline2\nline3\n"
-	if got != want {
-		t.Errorf("got %q, want %q", got, want)
 	}
 }

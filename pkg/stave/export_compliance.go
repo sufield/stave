@@ -24,6 +24,8 @@ const (
 	ComplianceIncomplete = compliancexport.OutcomeIncomplete
 	// ComplianceFailed — at least one required requirement not met (exit 1).
 	ComplianceFailed = compliancexport.OutcomeFailed
+	// ComplianceNotEvaluated — a profile had no evaluable requirement (exit 5).
+	ComplianceNotEvaluated = compliancexport.OutcomeNotEvaluated
 )
 
 // ExportCompliance evaluates a snapshot against one or more compliance

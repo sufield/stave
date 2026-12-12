@@ -184,12 +184,26 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// another run's report.
 		EvalTime: cfg.Clock.Now().UTC().Format(time.RFC3339Nano),
 	}
+	// Soufflé output feeds chain findings, so it must be part of the key:
+	// otherwise a new graph finding is served from a stale cached report.
+	// If the directory cannot be read, skip the cache for this run.
+	var graphFindings []findings.CompoundFinding
+	if cfg.GraphFindingsDir != "" {
+		gf, gerr := ingestGraphFindings(cfg.GraphFindingsDir)
+		if gerr != nil {
+			return evaluation.ComplianceReport{}, evaluation.StateUnknown, gerr
+		}
+		graphFindings = gf
+	}
+	graphDigest, graphErr := cache.ComputeGraphFindingsDigest(cfg.GraphFindingsDir)
+	cacheKey.GraphFindings = graphDigest
+	useCache := graphErr == nil
 	cacheDir, _ := cache.DefaultCacheDir()
 	cache := cache.New(cacheDir)
 
 	var report evaluation.ComplianceReport
 	cacheHit := false
-	if cached, ok := cache.Load(cacheKey); ok {
+	if cached, ok := cache.Load(cacheKey); useCache && ok {
 		report = cached
 		cacheHit = true
 		// ControlRemediation is json:"-", so the cache's JSON
@@ -238,15 +252,19 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// NOTE: CompoundFindings are not counted in Summary.Violations or
 		// exit code. Correct while every chain composes existing CEL
 		// findings; update when Soufflé emits independent findings.
-		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, cfg.GraphFindingsDir, auditData.Snapshots)
+		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, graphFindings, graphDependencyResolver{dir: cfg.GraphFindingsDir}, auditData.Snapshots)
 
 		// Persist BEFORE the SLA pass so the cached report stays
 		// clock-independent. Best-effort: a persist failure is a
 		// missed optimisation, not a correctness problem, so log
 		// and continue rather than poisoning the assessment.
-		if persistErr := cache.Persist(cacheKey, &report); persistErr != nil {
-			if w.Logger != nil {
-				w.Logger.Warn("assessment cache persist failed", "err", persistErr)
+		// An unreadable --graph-findings input is never stored: the key
+		// could not describe what produced the report.
+		if useCache {
+			if persistErr := cache.Persist(cacheKey, &report); persistErr != nil {
+				if w.Logger != nil {
+					w.Logger.Warn("assessment cache persist failed", "err", persistErr)
+				}
 			}
 		}
 	}
@@ -323,7 +341,8 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	report *evaluation.ComplianceReport,
 	controls []policy.ControlDefinition,
 	chainDefs []policy.ChainDefinition,
-	graphFindingsDir string,
+	graphFindings []findings.CompoundFinding,
+	deps policy.DependencyResolver,
 	snapshots []asset.Snapshot,
 ) {
 	// Build per-asset failure list for asset-aware chain and
@@ -345,6 +364,7 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 		warnOrphanedChainRefs(chainDefs, controlLookup)
 		scopeResolver := risk.NewScopeResolverFromSnapshots(snapshots)
 		report.ChainFindings = risk.DetectChains(failures, chainDefs, controlLookup, scopeResolver)
+		report.ChainFindings = risk.AnnotateDependencies(report.ChainFindings, chainDefs, deps)
 		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, scopeResolver)
 	}
 
@@ -358,11 +378,7 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	// CEL chains fire from control-level violations while graph chains
 	// fire from Datalog-derived relations (effective_access, bucket
 	// hijack paths, etc.). No cross-path deduplication is performed.
-	if graphFindingsDir != "" {
-		graphFindings, err := ingestGraphFindings(graphFindingsDir)
-		if err != nil && w.Logger != nil {
-			w.Logger.Warn("graph findings ingestion failed", "dir", graphFindingsDir, "err", err)
-		}
+	if len(graphFindings) > 0 {
 		markDegradedGraphEdges(graphFindings, snapshots)
 		report.ChainFindings = append(report.ChainFindings, graphFindings...)
 	}
@@ -637,7 +653,7 @@ func hasAnyPrefix(s string, prefixes ...string) bool {
 // != nil` but a future reader would silently drop diagnostic output.
 func EnrichReport(report *evaluation.ComplianceReport, controls []policy.ControlDefinition, chainDefs []policy.ChainDefinition, snapshots []asset.Snapshot) {
 	w := &AuditWorkflow{Logger: slog.Default()}
-	w.enrichWithRiskReasoning(report, controls, chainDefs, "", snapshots)
+	w.enrichWithRiskReasoning(report, controls, chainDefs, nil, nil, snapshots)
 }
 
 // sharedRoleControlIDs lists controls that detect shared execution roles.

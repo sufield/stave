@@ -718,12 +718,12 @@ func TestCanReach_TGW(t *testing.T) {
 			{AttachmentID: "tgw-att-2", TransitGatewayID: "tgw-01", VPCID: "vpc-b"},
 		},
 	}
-	ok, pathType := g.CanReach(g.Hosts["i-src"], g.Hosts["i-dst"], 22)
-	if !ok {
+	m := g.Reachability(g.Hosts["i-src"], g.Hosts["i-dst"], 22)
+	if m == nil {
 		t.Fatal("expected reachability via TGW")
 	}
-	if pathType != "cross-vpc" {
-		t.Errorf("expected cross-vpc path type, got %s", pathType)
+	if m.PathType != "cross-vpc" {
+		t.Errorf("expected cross-vpc path type, got %s", m.PathType)
 	}
 }
 
@@ -2745,9 +2745,12 @@ func TestGraph_CanReach(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			gotOk, gotPathType := tc.g.CanReach(tc.src, tc.dst, tc.port)
+			var gotOk, gotPathType = false, ""
+			if m := tc.g.Reachability(tc.src, tc.dst, tc.port); m != nil {
+				gotOk, gotPathType = true, m.PathType
+			}
 			if gotOk != tc.wantOk || gotPathType != tc.wantPathType {
-				t.Errorf("CanReach(%v, %v, %d) = (%v, %q), want (%v, %q)",
+				t.Errorf("Reachability(%v, %v, %d) = (%v, %q), want (%v, %q)",
 					tc.src, tc.dst, tc.port, gotOk, gotPathType, tc.wantOk, tc.wantPathType)
 			}
 		})

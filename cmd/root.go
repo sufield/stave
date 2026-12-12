@@ -21,12 +21,6 @@ import (
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/internal/platform/providers/aws"
 
-	// Blank import: each control's init() registers into the global
-	// compliance.ControlCatalog. Importing the AWS provider package
-	// itself does not transitively load this — the AWS package
-	// stays leaf-imported so providers/aws/compliance can depend on
-	// providers/aws without creating a cycle.
-	_ "github.com/sufield/stave/internal/platform/providers/aws/compliance"
 	"github.com/sufield/stave/internal/sanitize"
 	staveversion "github.com/sufield/stave/internal/version"
 )

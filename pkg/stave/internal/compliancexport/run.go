@@ -11,11 +11,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
+	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	evidenceadapter "github.com/sufield/stave/internal/adapters/evidence"
 	"github.com/sufield/stave/internal/adapters/observations"
@@ -40,6 +39,9 @@ const (
 	OutcomeIncomplete
 	// OutcomeFailed — at least one required requirement not met (exit 1).
 	OutcomeFailed
+	// OutcomeNotEvaluated — no requirement of some profile could be
+	// evaluated, so the run proves nothing (exit 5).
+	OutcomeNotEvaluated
 )
 
 // Config parameterizes [Run]. It mirrors the `stave export compliance`
@@ -88,13 +90,19 @@ func Run(ctx context.Context, cfg *Config) (Result, error) {
 		return Result{}, &cmderr.InputError{Err: errors.New("snapshot file contains no observations")}
 	}
 
-	repo := ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(predicate.ResolverFunc()))
-	allControls, err := repo.LoadControls(ctx, resolveControlsDir())
+	allControls, err := ctlbuiltin.NewControlStore(
+		ctlbuiltin.EmbeddedFS(),
+		"embedded",
+		ctlbuiltin.WithAliasResolver(predicate.ResolverFunc()),
+	).All()
 	if err != nil {
-		return Result{}, fmt.Errorf("load controls: %w", err)
+		return Result{}, fmt.Errorf("load builtin controls: %w", err)
 	}
 
 	controls := filterByFrameworks(allControls, profiles)
+	if len(controls) == 0 {
+		return Result{}, errors.New("no built-in controls map to the requested profile(s)")
+	}
 
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
@@ -202,6 +210,14 @@ func loadProfiles(cfg *Config) ([]*evidence.FrameworkProfile, error) {
 // computeOutcome returns the worst outcome across all assessments: a single
 // not-met requirement fails the run (exit 1) ahead of any incomplete (exit 3).
 func computeOutcome(assessments []*evidence.ProfileAssessment) Outcome {
+	// A profile with no evaluated requirement is a vacuous pass: the
+	// snapshot held nothing its controls could check. Never report
+	// that as satisfied.
+	for _, a := range assessments {
+		if a.TotalRequirements > 0 && a.NotEvaluatedCount == a.TotalRequirements {
+			return OutcomeNotEvaluated
+		}
+	}
 	for _, a := range assessments {
 		if a.NotMetCount > 0 {
 			return OutcomeFailed
@@ -213,17 +229,4 @@ func computeOutcome(assessments []*evidence.ProfileAssessment) Outcome {
 		}
 	}
 	return OutcomeSatisfied
-}
-
-// resolveControlsDir returns the controls directory, using the same fallback
-// logic as `stave apply`: try <binary-dir>/controls first, then fall back to
-// ./controls relative to cwd.
-func resolveControlsDir() string {
-	if exe, err := os.Executable(); err == nil {
-		dir := filepath.Join(filepath.Dir(exe), "controls")
-		if fi, statErr := os.Stat(dir); statErr == nil && fi.IsDir() {
-			return dir
-		}
-	}
-	return "controls"
 }

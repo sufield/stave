@@ -15,7 +15,7 @@ import (
 // load → evaluate → render pipeline to the facade, writes the rendered
 // document to stdout, and maps the compliance outcome to the
 // standard exit-code sentinels.
-func runCompliance(ctx context.Context, opts *options, w io.Writer) error {
+func runCompliance(ctx context.Context, opts *options, w, errw io.Writer) error {
 	cfg := stave.ComplianceExportConfig{
 		SnapshotPath:   opts.Snapshot,
 		ProfileIDs:     splitProfiles(opts.Profile),
@@ -47,6 +47,9 @@ func runCompliance(ctx context.Context, opts *options, w io.Writer) error {
 		return ui.ErrSecurityAuditFindings
 	case stave.ComplianceIncomplete:
 		return ui.ErrViolationsFound
+	case stave.ComplianceNotEvaluated:
+		fmt.Fprintln(errw, "No requirement could be evaluated: the snapshot has no assets the profile's controls check.")
+		return ui.ErrIndeterminateOnly
 	}
 	return nil
 }

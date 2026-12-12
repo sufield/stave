@@ -10,7 +10,6 @@ package logging
 import (
 	"log/slog"
 	"os"
-	"strings"
 )
 
 // Format specifies log output format.
@@ -126,14 +125,4 @@ func SetDefaultLogger(logger *slog.Logger) {
 		}))
 	}
 	slog.SetDefault(logger)
-}
-
-// WithRunID returns the logger enriched with run_id, or the logger
-// unchanged when runID is blank.
-func WithRunID(logger *slog.Logger, runID string) *slog.Logger {
-	id := strings.TrimSpace(runID)
-	if id == "" {
-		return logger
-	}
-	return logger.With(slog.String(RunIDKey, id))
 }

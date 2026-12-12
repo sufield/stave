@@ -3,8 +3,8 @@
 > Auto-generated from the built-in control catalog.
 > Do not edit manually. Run: `go run ./internal/tools/gencontroldocs`
 
-**Total controls:** 3559
-**Pack hash:** `392142e2a667d2c5fa660204590077def1e641d87d6a8cb797c0826fe189dab3`
+**Total controls:** 3560
+**Pack hash:** `e1b2b05412d785210032bf1d8bd8c8dbf5f024f21095a09a87ce201995267ce4`
 
 The full per-control detail is split by service so every page renders on
 GitHub. Pick a service below.
@@ -14,7 +14,7 @@ GitHub. Pick a service below.
 | Severity | Count |
 |----------|-------|
 | critical | 379 |
-| high | 1522 |
+| high | 1523 |
 | info | 19 |
 | low | 280 |
 | medium | 1359 |
@@ -29,7 +29,7 @@ GitHub. Pick a service below.
 | config | 2 |
 | detection | 163 |
 | encryption | 137 |
-| exposure | 1549 |
+| exposure | 1550 |
 | governance | 711 |
 | hygiene | 21 |
 | identity | 699 |
@@ -149,7 +149,7 @@ GitHub. Pick a service below.
 | [REDSHIFT](reference/redshift.md) | 27 |
 | [REKOGNITION](reference/rekognition.md) | 3 |
 | [ROUTE53](reference/route53.md) | 54 |
-| [S3](reference/s3.md) | 158 |
+| [S3](reference/s3.md) | 159 |
 | [S3EXPRESS](reference/s3express.md) | 6 |
 | [S3TABLES](reference/s3tables.md) | 3 |
 | [S3VECTORS](reference/s3vectors.md) | 5 |

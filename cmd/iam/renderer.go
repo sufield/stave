@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"sort"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/cli/ui"
@@ -46,7 +47,7 @@ func renderProperties(w io.Writer, props map[string]any, indent string) {
 	}
 
 	if policies, ok := identity["policies"].(map[string]any); ok {
-		keys := sortedKeys(policies)
+		keys := slices.Sorted(maps.Keys(policies))
 		for _, k := range keys {
 			v := policies[k]
 			switch val := v.(type) {
@@ -74,7 +75,7 @@ func renderProperties(w io.Writer, props map[string]any, indent string) {
 	}
 
 	if ea, ok := identity["effective_access"].(map[string]any); ok {
-		services := sortedKeys(ea)
+		services := slices.Sorted(maps.Keys(ea))
 		fmt.Fprintf(w, "%s%-38s %s\n", indent, "effective_access:", strings.Join(services, ", "))
 	}
 
@@ -96,15 +97,6 @@ func renderTrustSection(w io.Writer, trust map[string]any, indent string) {
 			fmt.Fprintf(w, "%s  %-36s %v\n", indent, k+":", val)
 		}
 	}
-}
-
-func sortedKeys(m map[string]any) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 type jsonRenderer struct{}

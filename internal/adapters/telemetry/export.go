@@ -31,7 +31,7 @@ func WriteTraceFile(lt *trace.LogicTrace, path string) error {
 		_ = os.Remove(tmpName) //nolint:gosec // best-effort cleanup
 		return fmt.Errorf("write trace data: %w", writeErr)
 	}
-	// Sync before Close: matches fsutil.WriteFileAtomic. A close
+	// Sync before Close. A close
 	// without a prior fsync can return success while the data sits
 	// in the page cache, so a crash after Close-then-Rename can
 	// produce a present-but-zero-byte trace file.

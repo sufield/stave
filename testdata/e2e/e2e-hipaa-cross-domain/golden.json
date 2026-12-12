@@ -7,7 +7,7 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "7dbc2c5f6b5ae0e601a985cf261f52da554a7b99faaec19fde52e6446a0cfa95",
+    "policy_fingerprint": "89b4283ad0b172b3254153dea980f428348d26693a5e9f36e4c98a87ea98fd57",
     "evaluated_state": "deployed"
   },
   "summary": {
@@ -6723,19 +6723,15 @@
         ]
       },
       "s3": {
-        "covered": 9,
+        "covered": 13,
         "total": 21,
         "not_covered_checks": [
           "s3_account_level_public_access_blocks",
-          "s3_bucket_acl_prohibited",
           "s3_bucket_cross_account_access",
           "s3_bucket_event_notifications_enabled",
-          "s3_bucket_kms_encryption",
-          "s3_bucket_level_public_access_block",
           "s3_bucket_lifecycle_enabled",
           "s3_bucket_no_mfa_delete",
           "s3_bucket_policy_public_write_access",
-          "s3_bucket_public_list_acl",
           "s3_bucket_public_write_acl",
           "s3_bucket_shadow_resource_vulnerability"
         ]

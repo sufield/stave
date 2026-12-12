@@ -38,26 +38,6 @@ func TestRegistry_ToolsForCapability(t *testing.T) {
 	}
 }
 
-func TestRegistry_CapabilitiesForTool(t *testing.T) {
-	r := NewRegistry()
-	caps := r.CapabilitiesForTool("pacu")
-	if len(caps) == 0 {
-		t.Fatal("expected capabilities for pacu")
-	}
-}
-
-func TestRegistry_UnknownTool(t *testing.T) {
-	r := NewRegistry()
-	_, ok := r.Tool("nonexistent")
-	if ok {
-		t.Error("nonexistent tool should not be found")
-	}
-	caps := r.CapabilitiesForTool("nonexistent")
-	if caps != nil {
-		t.Error("expected nil capabilities for unknown tool")
-	}
-}
-
 func TestRegistry_AllSorted(t *testing.T) {
 	r := NewRegistry()
 	all := r.All()

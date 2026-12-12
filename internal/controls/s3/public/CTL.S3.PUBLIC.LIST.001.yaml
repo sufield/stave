@@ -5,6 +5,7 @@ description: >
   S3 buckets must not allow anonymous listing of objects.
   Public listing exposes object keys, enabling targeted data exfiltration.
 compliance:
+  hipaa: "164.312(a)(1)"
   ccm_v4: ["DSP-07", "DSP-17"]
 domain: exposure
 exposure:

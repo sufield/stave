@@ -259,20 +259,6 @@ func (c *AssessmentCollector) SeenAssetCount() int {
 	return total
 }
 
-// NonCompliantAssetCount returns the number of unique non-compliant
-// assets seen so far. See SeenAssetCount for the cross-stripe sum
-// note.
-func (c *AssessmentCollector) NonCompliantAssetCount() int {
-	var total int
-	for i := range c.stripes {
-		s := c.stripes[i]
-		s.mu.Lock()
-		total += len(s.nonCompliantAssets)
-		s.mu.Unlock()
-	}
-	return total
-}
-
 // CollectorSnapshot is the read-only view compileReport needs.
 // All fields are slices owned by the receiver — the caller must
 // not mutate them in place. Snapshot returns deep-cloned slices

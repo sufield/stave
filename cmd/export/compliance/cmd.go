@@ -46,7 +46,9 @@ Exit Codes:
   0   All required requirements satisfied
   1   One or more required requirements failed
   2   Invalid input (bad profile ID, missing snapshot)
+  3   One or more requirements incomplete (missing evidence)
   4   Internal error
+  5   No requirement could be evaluated against this snapshot
 
 Examples:
   stave export compliance --snapshot obs.json --profile hipaa
@@ -62,7 +64,7 @@ Examples:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runCompliance(cmd.Context(), opts, cmd.OutOrStdout())
+			return runCompliance(cmd.Context(), opts, cmd.OutOrStdout(), cmd.ErrOrStderr())
 		},
 	}
 

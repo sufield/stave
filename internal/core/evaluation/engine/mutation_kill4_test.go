@@ -911,16 +911,6 @@ func TestMK4_RecordSeenAsset_Counts(t *testing.T) {
 	}
 }
 
-func TestMK4_RecordNonCompliantAsset_Counts(t *testing.T) {
-	c := NewCollector(10)
-	c.RecordNonCompliantAsset("a-1")
-	c.RecordNonCompliantAsset("a-2")
-	c.RecordNonCompliantAsset("a-1") // duplicate
-	if got := c.NonCompliantAssetCount(); got != 2 {
-		t.Fatalf("expected 2 unique non-compliant assets, got %d", got)
-	}
-}
-
 func TestMK4_RecordSkippedControl(t *testing.T) {
 	c := NewCollector(10)
 	c.RecordSkippedControl("CTL.X", "Skip Test", "unsupported type")

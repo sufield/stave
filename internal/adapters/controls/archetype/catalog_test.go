@@ -59,15 +59,3 @@ func TestLookup_UnknownID(t *testing.T) {
 		t.Error("Lookup of unknown ID returned ok=true; want false")
 	}
 }
-
-func TestIDs_MatchesCatalog(t *testing.T) {
-	ids := IDs()
-	if len(ids) != len(Catalog) {
-		t.Fatalf("IDs() length = %d, want %d", len(ids), len(Catalog))
-	}
-	for i, id := range ids {
-		if id != Catalog[i].ID.String() {
-			t.Errorf("IDs[%d] = %q, want %q", i, id, Catalog[i].ID)
-		}
-	}
-}

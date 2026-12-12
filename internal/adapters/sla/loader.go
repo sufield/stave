@@ -5,8 +5,6 @@ import (
 	"embed"
 	"errors"
 	"fmt"
-	"io/fs"
-	"log/slog"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/kernel"
@@ -160,33 +158,4 @@ func LoadEmbedded(id string) (*Policy, error) {
 		return nil, fmt.Errorf("parse sla policy %q: %w", id, err)
 	}
 	return &p, nil
-}
-
-// AvailableProfiles returns the IDs of all embedded SLA policies.
-//
-// The embedded filesystem is built into the binary, so a walk error
-// here is structural — likely a missing build-time embed directive.
-// It cannot be returned to the caller without a signature change,
-// so log a warning instead. The earlier shape silently swallowed
-// the error, leaving operators without any signal when a build
-// shipped without the embedded SLA catalog.
-func AvailableProfiles() []string {
-	var ids []string
-	walkErr := fs.WalkDir(policiesFS, "embedded", func(_ string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		if d.IsDir() {
-			return nil
-		}
-		if name, ok := strings.CutSuffix(d.Name(), ".yaml"); ok {
-			ids = append(ids, name)
-		}
-		return nil
-	})
-	if walkErr != nil {
-		slog.Warn("sla: failed to walk embedded SLA profile catalog",
-			"error", walkErr)
-	}
-	return ids
 }

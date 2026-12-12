@@ -34,8 +34,4 @@ func TestSensitiveActionRegistry_NilReceiver(t *testing.T) {
 	if r.HasPrivEsc("iam:PutRolePolicy") {
 		t.Errorf("expected HasPrivEsc false for nil registry")
 	}
-
-	if count := r.CountByCategory([]string{"s3:GetObject"}, ActionDataAccess); count != 0 {
-		t.Errorf("expected CountByCategory 0 for nil registry, got %d", count)
-	}
 }

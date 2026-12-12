@@ -13,20 +13,23 @@ import (
 // JSON tags must remain identical to the source type — the
 // schema is part of the out.v0.1 contract.
 type ChainFindingDTO struct {
-	FindingID          kernel.FindingID         `json:"finding_id"`
-	ChainID            kernel.ChainID           `json:"chain"`
-	AssetID            asset.ID                 `json:"asset_id,omitempty"`
-	ScopeID            string                   `json:"scope_id,omitempty"`
-	ScopeField         string                   `json:"scope_field,omitempty"`
-	ContributingAssets []asset.ID               `json:"contributing_assets,omitempty"`
-	Description        string                   `json:"description,omitempty"`
-	ControlsFailing    []kernel.ControlID       `json:"controls_failing"`
-	MissingSafeguards  []kernel.ControlID       `json:"missing_safeguards,omitempty"`
-	CompoundScore      float64                  `json:"compound_score"`
-	Severity           string                   `json:"severity"`
-	Narrative          string                   `json:"narrative"`
-	AttackStages       []kernel.AttackStage     `json:"attack_stages,omitempty"`
-	MemberEvidence     []ChainMemberEvidenceDTO `json:"member_evidence,omitempty"`
+	FindingID          kernel.FindingID     `json:"finding_id"`
+	ChainID            kernel.ChainID       `json:"chain"`
+	AssetID            asset.ID             `json:"asset_id,omitempty"`
+	ScopeID            string               `json:"scope_id,omitempty"`
+	ScopeField         string               `json:"scope_field,omitempty"`
+	ContributingAssets []asset.ID           `json:"contributing_assets,omitempty"`
+	Description        string               `json:"description,omitempty"`
+	ControlsFailing    []kernel.ControlID   `json:"controls_failing"`
+	MissingSafeguards  []kernel.ControlID   `json:"missing_safeguards,omitempty"`
+	CompoundScore      float64              `json:"compound_score"`
+	Severity           string               `json:"severity"`
+	Narrative          string               `json:"narrative"`
+	AttackStages       []kernel.AttackStage `json:"attack_stages,omitempty"`
+	// DependencyDiagnostics: an implicit dependency of the chain (e.g. a
+	// Soufflé relation) did not run or produced nothing.
+	DependencyDiagnostics []string                 `json:"dependency_diagnostics,omitempty"`
+	MemberEvidence        []ChainMemberEvidenceDTO `json:"member_evidence,omitempty"`
 }
 
 // ChainMemberEvidenceDTO carries the evidence from an atomic finding

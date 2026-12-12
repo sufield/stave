@@ -476,7 +476,10 @@ func buildNarrative(chain *policy.ChainDefinition, failing []kernel.ControlID) s
 // finding whose chain declares implicit_dependencies, resolve each
 // dependency via the supplied resolver and attach diagnostics. When
 // resolver is nil, all dependencies resolve as RanOK (backward-
-// compatible no-op).
+// compatible no-op). A source the resolver does not recognize
+// (DependencyUnknown) attaches nothing: diagnostics state that the
+// upstream did not run, and Stave cannot claim that about a source it
+// does not track.
 func AnnotateDependencies(
 	findings []findingsdata.CompoundFinding,
 	chains []policy.ChainDefinition,
@@ -506,13 +509,13 @@ func annotateFindingDependencies(f *findingsdata.CompoundFinding, chain *policy.
 		status := resolver.Status(dep.Source)
 		switch dep.Fallback {
 		case policy.FallbackFailClosed:
-			if status == policy.DependencyNotRun || status == policy.DependencyRanEmpty || status == policy.DependencyUnknown {
+			if status == policy.DependencyNotRun || status == policy.DependencyRanEmpty {
 				if dep.Diagnostic != "" {
 					f.DependencyDiagnostics = append(f.DependencyDiagnostics, dep.Diagnostic)
 				}
 			}
 		case policy.FallbackCrossValidate:
-			if status != policy.DependencyRanOK && dep.Diagnostic != "" {
+			if (status == policy.DependencyNotRun || status == policy.DependencyRanEmpty) && dep.Diagnostic != "" {
 				f.DependencyDiagnostics = append(f.DependencyDiagnostics, dep.Diagnostic)
 			}
 		case policy.FallbackFailOpen:

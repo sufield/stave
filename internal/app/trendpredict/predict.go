@@ -192,14 +192,6 @@ type MTTRDays float64
 // Float64 returns the raw float64 value in days.
 func (m MTTRDays) Float64() float64 { return float64(m) }
 
-// Duration converts MTTR days to a time.Duration.
-func (m MTTRDays) Duration() time.Duration {
-	return time.Duration(float64(m) * float64(24*time.Hour))
-}
-
-// IsZero reports whether MTTR is 0.
-func (m MTTRDays) IsZero() bool { return m == 0 }
-
 type mttrWindow struct {
 	sev     policy.Severity
 	openAt  time.Time

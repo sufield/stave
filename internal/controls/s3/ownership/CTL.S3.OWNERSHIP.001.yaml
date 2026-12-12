@@ -13,6 +13,7 @@ description: >
 domain: exposure
 severity: high
 compliance:
+  hipaa: "164.312(a)(1)"
   cis_aws_v3.0: "2.1.2"
   soc2: "CC6.1"
   nist_800_53_r5: "AC-3"

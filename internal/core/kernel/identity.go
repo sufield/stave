@@ -228,55 +228,6 @@ func (u *ResourceURI) UnmarshalJSON(b []byte) error {
 // ObservationSourceType identifies the extraction method that produced an observation.
 type ObservationSourceType string
 
-// observationSourceTypeRegistry is the concurrency-safe set of known
-// observation source types. Bundling the slice with the RWMutex that guards it
-// keeps the lock and data in one type; providers register via
-// RegisterObservationSourceType from their Register() entrypoint.
-type observationSourceTypeRegistry struct {
-	mu    sync.RWMutex
-	types []ObservationSourceType
-}
-
-// register adds t to the set. Idempotent; empty input is ignored.
-func (r *observationSourceTypeRegistry) register(t ObservationSourceType) {
-	if t.IsEmpty() {
-		return
-	}
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if !slices.Contains(r.types, t) {
-		r.types = append(r.types, t)
-	}
-}
-
-// snapshot returns a copy of the registered source types.
-func (r *observationSourceTypeRegistry) snapshot() []ObservationSourceType {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
-	return slices.Clone(r.types)
-}
-
-// observationSourceTypeReg is the process-wide source-type registry — one
-// cohesive instance rather than a loose mutex+slice pair.
-var observationSourceTypeReg = &observationSourceTypeRegistry{}
-
-// RegisterObservationSourceType adds t to the kernel's known
-// source-type registry. Idempotent: registering the same type twice
-// is a no-op. Provider packages call this from their Register()
-// entrypoint so the type is enumerable through
-// KnownObservationSourceTypes without the kernel needing per-vendor
-// constants.
-func RegisterObservationSourceType(t ObservationSourceType) {
-	observationSourceTypeReg.register(t)
-}
-
-// KnownObservationSourceTypes returns a copy of the registered
-// source types. Used by the capabilities manifest so it doesn't
-// need to enumerate vendor-specific types itself.
-func KnownObservationSourceTypes() []ObservationSourceType {
-	return observationSourceTypeReg.snapshot()
-}
-
 func (t ObservationSourceType) String() string { return string(t) }
 
 // IsEmpty reports whether the source type is unset.

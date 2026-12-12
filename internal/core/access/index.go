@@ -69,27 +69,6 @@ func (idx *ResourceAccessIndex) Range(fn func(resourceID asset.ID, entry Resourc
 	}
 }
 
-// HasNonDesignatedPHIAccess checks if a PHI resource has any
-// accessor that is not in the designated principal set. Public
-// access is never considered designated.
-func (idx *ResourceAccessIndex) HasNonDesignatedPHIAccess(
-	resourceID asset.ID,
-	designatedPrincipals map[string]struct{},
-) bool {
-	if idx == nil {
-		return false
-	}
-	for _, entry := range idx.entries[resourceID] {
-		if entry.IsPublic {
-			return true
-		}
-		if _, ok := designatedPrincipals[entry.PrincipalARN]; !ok {
-			return true
-		}
-	}
-	return false
-}
-
 // ResourcePolicyGrant is a resolved grant from a resource-based
 // policy, included in extended access reports.
 type ResourcePolicyGrant struct {

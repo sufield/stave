@@ -37,15 +37,3 @@ func TestIssuesRef(_ *testing.T) {
 	got := IssuesRef()
 	_ = got
 }
-
-func TestCommand_Empty(t *testing.T) {
-	if got := Command(""); got != CLIName {
-		t.Errorf("Command('') = %q, want %q", got, CLIName)
-	}
-}
-
-func TestCommand_WithSubcommand(t *testing.T) {
-	if got := Command("apply"); got != "stave apply" {
-		t.Errorf("Command('apply') = %q", got)
-	}
-}
