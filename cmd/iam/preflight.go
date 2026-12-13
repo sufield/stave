@@ -1,7 +1,9 @@
 package iam
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"os"
 	"time"
 
@@ -33,7 +35,13 @@ func addPreflightFlags(cmd *cobra.Command, o *preflightOptions) {
 }
 
 func (o *preflightOptions) Prepare(_ *cobra.Command) error {
-	o.PolicyPath = fsutil.CleanUserPath(o.PolicyPath)
+	if o.PolicyPath != "-" {
+		o.PolicyPath = fsutil.CleanUserPath(o.PolicyPath)
+	} else if o.Watch {
+		return stave.NewInputError(errors.New("--watch needs a policy file, not stdin"), //nolint:wrapcheck // carries its own fix and reason
+			"Pass the policy file's path instead of -, e.g. stave iam preflight policy.json --watch.",
+			"--watch re-checks when the file changes; stdin has no file to watch.")
+	}
 	if o.TrustPath != "" {
 		o.TrustPath = fsutil.CleanUserPath(o.TrustPath)
 	}
@@ -41,12 +49,15 @@ func (o *preflightOptions) Prepare(_ *cobra.Command) error {
 	return err
 }
 
-func (o *preflightOptions) config() stave.PreflightConfig {
+func (o *preflightOptions) config(stdin io.Reader) stave.PreflightConfig {
 	cfg := stave.PreflightConfig{
 		PolicyPath: o.PolicyPath,
 		TrustPath:  o.TrustPath,
 		As:         o.As,
 		AccountID:  o.AccountID,
+	}
+	if o.PolicyPath == "-" {
+		cfg.PolicyReader = stdin
 	}
 	if !o.NoCompare {
 		cfg.StateDir = stave.DefaultPreflightStateDir()
@@ -62,7 +73,7 @@ func runPreflight(cmd *cobra.Command, o *preflightOptions) error {
 	if err != nil {
 		return err
 	}
-	res, err := stave.Preflight(cmd.Context(), o.config())
+	res, err := stave.Preflight(cmd.Context(), o.config(cmd.InOrStdin()))
 	if err != nil {
 		return err //nolint:wrapcheck // fixable errors carry their own fix and reason
 	}
@@ -90,7 +101,7 @@ func watchPreflight(cmd *cobra.Command, o *preflightOptions) error {
 		if stamp != last {
 			last = stamp
 			fmt.Fprintf(out, "\n— %s —\n", time.Now().Format("15:04:05"))
-			res, err := stave.Preflight(ctx, o.config())
+			res, err := stave.Preflight(ctx, o.config(cmd.InOrStdin()))
 			if err != nil {
 				fmt.Fprintf(errOut, "%v\n", err)
 				if fix, reason, ok := ui.FixFor(err); ok {

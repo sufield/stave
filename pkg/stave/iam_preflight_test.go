@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/sufield/stave/internal/core/contracts"
@@ -144,5 +145,54 @@ func TestParsePolicyInput_AcceptsStatementArrayAndSingleStatement(t *testing.T) 
 		if esc["create_policy_version"].(map[string]any)["present"] != true {
 			t.Errorf("%s: create_policy_version not derived", name)
 		}
+	}
+}
+
+func TestPreflight_NotAction_GrantsEverythingNotExcluded(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) string {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	// Allows every action except S3: that includes all of IAM, so it is
+	// admin-equivalent and opens every escalation path.
+	allButS3 := write("all-but-s3.json", `{"Statement":[{"Sid":"AllButS3","Effect":"Allow","NotAction":"s3:*","Resource":"*"}]}`)
+	res := runPreflightTest(t, PreflightConfig{PolicyPath: allButS3, As: "user"})
+	got := preflightIDs(res.Findings)
+	for _, want := range []string{"CTL.IAM.POLICY.ADMIN.001", "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"} {
+		if !slices.Contains(got, want) {
+			t.Errorf("NotAction s3:* should fire %s; got %v", want, got)
+		}
+	}
+
+	// Allows every action except IAM: no IAM self-escalation, not admin.
+	allButIAM := write("all-but-iam.json", `{"Statement":[{"Effect":"Allow","NotAction":"iam:*","Resource":"*"}]}`)
+	res = runPreflightTest(t, PreflightConfig{PolicyPath: allButIAM, As: "user"})
+	for _, id := range preflightIDs(res.Findings) {
+		if id == "CTL.IAM.POLICY.ADMIN.001" || id == "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001" {
+			t.Errorf("NotAction iam:* excludes IAM actions but fired %s", id)
+		}
+	}
+}
+
+func TestPreflight_Stdin_ReadsPolicyAndSkipsComparison(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join(preflightTestdata, "escalation.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := filepath.Join(t.TempDir(), "state")
+	cfg := PreflightConfig{PolicyPath: "-", PolicyReader: strings.NewReader(string(data)), StateDir: state}
+	res := runPreflightTest(t, cfg)
+	if !slices.Equal(preflightIDs(res.Findings), []string{"CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"}) {
+		t.Fatalf("stdin findings = %v", preflightIDs(res.Findings))
+	}
+	if res.Compared || res.PolicyPath != "stdin" {
+		t.Errorf("stdin run: compared=%v path=%q, want false and \"stdin\"", res.Compared, res.PolicyPath)
+	}
+	if _, err := os.Stat(state); !os.IsNotExist(err) {
+		t.Errorf("stdin run should not save state, but %s exists", state)
 	}
 }

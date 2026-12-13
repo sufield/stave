@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -23,10 +24,14 @@ import (
 
 // PreflightConfig configures a check of a draft IAM policy.
 type PreflightConfig struct {
-	PolicyPath string // permission policy (document, Statement array or one Statement)
-	TrustPath  string // optional trust policy, for a role
-	As         string // "role" (default) or "user"
-	AccountID  string // optional; enables the cross-account trust checks
+	PolicyPath string // permission policy (document, Statement array or one Statement); "-" reads PolicyReader
+	// PolicyReader supplies the policy when PolicyPath is "-" (stdin).
+	// A policy read this way has no file to remember, so it is never
+	// compared with a previous run.
+	PolicyReader io.Reader
+	TrustPath    string // optional trust policy, for a role
+	As           string // "role" (default) or "user"
+	AccountID    string // optional; enables the cross-account trust checks
 	// StateDir holds the previous run per policy file, for "new since
 	// last run" and "fixed since last run". Empty disables the comparison.
 	StateDir string
@@ -85,7 +90,14 @@ func Preflight(ctx context.Context, cfg PreflightConfig) (*PreflightResult, erro
 			"only roles have a trust policy; a user is signed in to directly.")
 	}
 
-	perms, err := readPolicy(cfg.PolicyPath, "policy")
+	var perms awsiam.PolicyDocument
+	var err error
+	if cfg.PolicyPath == "-" {
+		perms, err = readPolicyFrom(cfg.PolicyReader)
+		cfg.StateDir = ""
+	} else {
+		perms, err = readPolicy(cfg.PolicyPath, "policy")
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -105,6 +117,9 @@ func Preflight(ctx context.Context, cfg PreflightConfig) (*PreflightResult, erro
 	}
 
 	res := &PreflightResult{PolicyPath: cfg.PolicyPath, Findings: []PreflightFinding{}}
+	if cfg.PolicyPath == "-" {
+		res.PolicyPath = "stdin"
+	}
 	for i := range report.Findings {
 		res.Findings = append(res.Findings, toPreflightFinding(&report.Findings[i], proj))
 	}
@@ -117,6 +132,17 @@ func Preflight(ctx context.Context, cfg PreflightConfig) (*PreflightResult, erro
 		}
 	}
 	return res, nil
+}
+
+func readPolicyFrom(r io.Reader) (awsiam.PolicyDocument, error) {
+	if r == nil {
+		return awsiam.PolicyDocument{}, errors.New("preflight: PolicyPath is \"-\" but PolicyReader is nil")
+	}
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return awsiam.PolicyDocument{}, fmt.Errorf("read policy from stdin: %w", err)
+	}
+	return parsePolicyInput(data, "policy", "from stdin")
 }
 
 func readPolicy(path, what string) (awsiam.PolicyDocument, error) {
@@ -137,6 +163,9 @@ func evaluatePreflight(ctx context.Context, kind string, cfg PreflightConfig, pr
 		acct = "000000000000"
 	}
 	name := strings.TrimSuffix(filepath.Base(cfg.PolicyPath), filepath.Ext(cfg.PolicyPath))
+	if cfg.PolicyPath == "-" {
+		name = "stdin"
+	}
 	now := time.Now().UTC().Truncate(time.Second)
 	snap := map[string]any{
 		"schema_version": "obs.v0.1",

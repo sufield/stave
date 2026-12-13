@@ -75,6 +75,28 @@ func grantsAction(granted []string, required string) bool {
 	return false
 }
 
+// statementGrants reports whether an Allow statement grants required: it
+// lists it under Action, or it has a NotAction that does not exclude it
+// (NotAction allows every action except those listed).
+func statementGrants(st *awsiam.Statement, required string) bool {
+	if string(st.Effect) != string(awsiam.EffectAllow) {
+		return false
+	}
+	if len(st.NotAction) > 0 {
+		return !grantsAction(st.NotAction, required)
+	}
+	return grantsAction(st.Action, required)
+}
+
+// statementIsAdmin reports an Allow on every resource of every action
+// ("*"), or of every action but a NotAction list, which still covers IAM
+// and so lets the holder grant itself the rest.
+func statementIsAdmin(st *awsiam.Statement) bool {
+	return string(st.Effect) == string(awsiam.EffectAllow) &&
+		slices.Equal(st.Resource, []string{"*"}) &&
+		(slices.Contains(st.Action, "*") || (len(st.NotAction) > 0 && statementGrants(st, "iam:AttachUserPolicy")))
+}
+
 // statementLabel names a statement in output: its Sid, or its position.
 func statementLabel(prefix string, i int, st *awsiam.Statement) string {
 	if st.Sid != "" {
@@ -104,16 +126,10 @@ func (p *policyProjection) note(path, label string) {
 func projectPolicy(kind string, perms awsiam.PolicyDocument, trust *awsiam.PolicyDocument, accountID string) policyProjection {
 	p := policyProjection{identity: map[string]any{"kind": kind}, sources: map[string][]string{}}
 
-	// Allow-statement actions, as iam-lean's allowActions reads them.
-	var granted []string
 	isAdmin := false
 	for i := range perms.Statement {
 		st := &perms.Statement[i]
-		if string(st.Effect) != string(awsiam.EffectAllow) {
-			continue
-		}
-		granted = append(granted, st.Action...)
-		if slices.Contains(st.Action, "*") && slices.Equal(st.Resource, []string{"*"}) {
+		if statementIsAdmin(st) {
 			isAdmin = true
 			p.note("identity.policies.has_admin_access", statementLabel("", i, st))
 		}
@@ -125,7 +141,7 @@ func projectPolicy(kind string, perms awsiam.PolicyDocument, trust *awsiam.Polic
 	for _, v := range escalationVectors {
 		hit := true
 		for _, req := range v.requires {
-			if !grantsAction(granted, req) {
+			if !slices.ContainsFunc(perms.Statement, func(st awsiam.Statement) bool { return statementGrants(&st, req) }) {
 				hit = false
 				break
 			}
@@ -138,11 +154,8 @@ func projectPolicy(kind string, perms awsiam.PolicyDocument, trust *awsiam.Polic
 			path := "identity.escalation." + v.key + ".present"
 			for i := range perms.Statement {
 				st := &perms.Statement[i]
-				if string(st.Effect) != string(awsiam.EffectAllow) {
-					continue
-				}
 				for _, req := range v.requires {
-					if grantsAction(st.Action, req) {
+					if statementGrants(st, req) {
 						p.note(path, statementLabel("", i, st))
 					}
 				}

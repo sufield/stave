@@ -39,7 +39,8 @@ preflight counts them and does not report them as passed. Run
 
 Inputs:
   <policy.json>     Permission policy: a full document, a bare Statement
-                    array, or a single Statement object
+                    array, or a single Statement object. Use - to read it
+                    from stdin (no comparison with a previous run)
   --trust           Trust policy of the role (optional; enables trust checks)
   --as              Principal the policy is attached to: role (default), user
   --account-id      Account the role lives in (optional; enables the
@@ -61,6 +62,10 @@ Exit codes:
 
   # Check a role, including its trust policy
   stave iam preflight policy.json --trust trust.json
+
+  # Pipe a policy in
+  aws iam get-policy-version --policy-arn ARN --version-id v1 \
+    --query PolicyVersion.Document | stave iam preflight -
 
   # Re-check on every save
   stave iam preflight policy.json --watch`,
