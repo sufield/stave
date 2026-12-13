@@ -1072,7 +1072,7 @@ OpenSearch domain with dedicated masters has master count of 1 or 2. Master coun
 - **Domain:** resilience
 - **Compliance:** fedramp_moderate: SC-5; iso_27001_2022: A.8.14; nist_800_53_r5: SC-5; soc2: A1.1, A1.2;
 
-OpenSearch production-tier domain has no dedicated master nodes. Without dedicated masters, cluster-state operations (shard reallocation, mapping update, ISM transitions) contend with user query load on the same nodes. Heavy workload episodes drag the master process and can cause split-brain or stalled state propagation.
+OpenSearch production-tier domain has no dedicated master nodes. Without dedicated masters, cluster-state operations (shard reallocation, mapping update, ISM transitions) contend with user query load on the same nodes. Heavy workloads drag the master process and can cause split-brain or stalled state propagation.
 
 **Remediation:** Configure 3 dedicated masters (m6g.large or larger depending on cluster size). Update via UpdateDomainConfig --cluster-config dedicated-master-enabled.
 

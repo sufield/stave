@@ -21,7 +21,7 @@ func run(cmd *cobra.Command, o *options) error {
 func executeAndRender(ctx context.Context, w io.Writer, cfg stave.NetworkEnumerateConfig, r Renderer) error {
 	result, err := stave.NetworkEnumerate(ctx, cfg)
 	if err != nil {
-		return fmt.Errorf("network enumerate: %w", err)
+		return err //nolint:wrapcheck // stave.Network* already prefixes "network enumerate:"
 	}
 
 	if err := r.Render(w, result); err != nil {

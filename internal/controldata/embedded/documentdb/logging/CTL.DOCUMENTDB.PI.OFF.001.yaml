@@ -6,8 +6,8 @@ description: >
   Insights so per-query wait-state and load-by-wait data are
   retained for post-incident analysis. PI captures information
   that the audit log and profiler do not — specifically, which
-  wait events dominated during an outage or query saturation
-  episode. Without PI, root-cause analysis of a slowdown reduces
+  wait events dominated during an outage or query
+  saturation. Without PI, root-cause analysis of a slowdown reduces
   to "the cluster was slow then it wasn't" because the
   underlying wait-state data was never recorded.
 domain: audit

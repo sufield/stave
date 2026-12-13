@@ -90,3 +90,23 @@ enriched with `AttachedPolicies`. Each element needs `Arn`,
 | CTL.IAM.TRUST.OIDC.001 | Unscoped subject claim | critical |
 | CTL.IAM.TRUST.OIDC.002 | Wildcard subject claim | critical |
 | CTL.IAM.TRUST.OIDC.003 | Admin permissions on OIDC role | high |
+
+## Working example
+
+`iam-lean/examples/extractors/supply-chain/` has a `vulnerable/` and a `safe/` input
+folder. `transform` runs this extractor when the folder contains `iam_roles.json` and `role-attached-<role>.json`.
+From the iam-lean folder:
+
+```bash
+examples/extractors/run.sh supply-chain
+```
+
+Or by hand:
+
+```bash
+lake build transform
+.lake/build/bin/transform examples/extractors/supply-chain/vulnerable /tmp/obs --account-id 111111111111
+stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z
+```
+
+The controls that fire are listed in `examples/extractors/supply-chain/expected-controls.txt`.

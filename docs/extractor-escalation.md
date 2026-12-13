@@ -98,3 +98,23 @@ The `effectiveActions` field is the union of all `Allow` actions.
 | CTL.IAM.ESCALATE.CHAIN.001 | Multi-step admin path | critical |
 | CTL.IAM.POLICY.ESCALATION.001 | Self-modification (single step) | critical |
 | CTL.IAM.POLICY.PASSROLE.001 | Unrestricted PassRole | high |
+
+## Working example
+
+`iam-lean/examples/extractors/escalation/` has a `vulnerable/` and a `safe/` input
+folder. `transform` runs this extractor when the folder contains `iam_users.json` and a `get-user-policy` response.
+From the iam-lean folder:
+
+```bash
+examples/extractors/run.sh escalation
+```
+
+Or by hand:
+
+```bash
+lake build transform
+.lake/build/bin/transform examples/extractors/escalation/vulnerable /tmp/obs --account-id 111111111111
+stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z
+```
+
+The controls that fire are listed in `examples/extractors/escalation/expected-controls.txt`.

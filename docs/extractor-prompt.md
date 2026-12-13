@@ -32,6 +32,19 @@ AWS CLI / Steampipe JSON  →  Lean 4 extractor  →  obs.v0.1 JSON  →  stave 
 | `Escalation.lean` | Privilege escalation pattern matching | [details](extractor-escalation.md) |
 | `Exfiltration.lean` | Data exfiltration reverse reachability | [details](extractor-exfiltration.md) |
 | `Reachability.lean` | Anonymous principal BFS | [details](extractor-reachability.md) |
+| `LeakedKeys.lean` | Root keys, unused credentials, management-account principals | account summary, credential report, organization |
+
+## Working examples
+
+`iam-lean/examples/extractors/` has a runnable example for S3 and for
+each analysis extractor below: an input folder, `transform`, a snapshot,
+`stave apply`. `transform` runs every extractor whose input file is in the
+folder. From the iam-lean folder:
+
+```bash
+docker build -f .devcontainer/lean.Dockerfile -t iam-lean:latest .
+examples/extractors/run.sh
+```
 
 ## The obs.v0.1 contract
 

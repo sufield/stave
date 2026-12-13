@@ -39,7 +39,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.access.iam_authentication_enabled
       op: eq
       value: false

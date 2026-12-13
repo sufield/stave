@@ -294,16 +294,16 @@ type PostureDrift struct {
 // Returns nil if the asset is not currently in an unsafe state.
 //
 // The classification logic lives on asset.ExposureLifecycle.DriftFacts;
-// this function wraps the raw (pattern string, episodes int) pair into
+// this function wraps the raw (pattern string, windows int) pair into
 // the typed DriftPattern / PostureDrift wire shape so callers in
 // evaluation continue to receive the typed result.
 func ComputePostureDrift(t *asset.ExposureLifecycle) *PostureDrift {
-	pattern, episodes := t.DriftFacts()
+	pattern, windows := t.DriftFacts()
 	if pattern == "" {
 		return nil
 	}
 	return &PostureDrift{
 		Pattern:             DriftPattern(pattern),
-		ExposureWindowCount: episodes,
+		ExposureWindowCount: windows,
 	}
 }

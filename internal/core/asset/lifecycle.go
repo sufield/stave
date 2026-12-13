@@ -369,7 +369,7 @@ func (l *ExposureLifecycle) VerdictWithReason(now time.Time, threshold time.Dura
 }
 
 // DriftFacts returns the raw drift-pattern classification and the
-// total exposure-episode count for this lifecycle. The values are
+// total exposure-window count for this lifecycle. The values are
 // returned as a plain string + int so the asset package does not
 // have to import internal/core/evaluation's typed DriftPattern /
 // PostureDrift wrappers — evaluation.ComputePostureDrift wraps
@@ -381,12 +381,12 @@ func (l *ExposureLifecycle) VerdictWithReason(now time.Time, threshold time.Dura
 // classification on the type that owns the lifecycle facts means
 // callers stop stitching IsSecure + HasActiveWindow + Stats +
 // FirstExposedAt at every site.
-func (l *ExposureLifecycle) DriftFacts() (pattern string, episodes int) {
+func (l *ExposureLifecycle) DriftFacts() (pattern string, windows int) {
 	if l == nil || l.IsSecure() {
 		return "", 0
 	}
 	closedCount := l.History().Count()
-	episodes = closedCount + 1
+	windows = closedCount + 1
 	switch {
 	case closedCount > 0:
 		// Closed exposure windows in history mean the asset toggled
@@ -403,7 +403,7 @@ func (l *ExposureLifecycle) DriftFacts() (pattern string, episodes int) {
 	default:
 		pattern = "persistent"
 	}
-	return pattern, episodes
+	return pattern, windows
 }
 
 // ExceedsSLA reports whether the asset has been exposed long enough to

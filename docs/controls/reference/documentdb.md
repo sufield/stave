@@ -194,7 +194,7 @@ DocumentDB clusters must deploy across multiple availability zones.
 - **Domain:** audit
 - **Compliance:** nist_800_53_r5: AU-12; soc2: CC7.2;
 
-Production DocumentDB clusters should enable Performance Insights so per-query wait-state and load-by-wait data are retained for post-incident analysis. PI captures information that the audit log and profiler do not — specifically, which wait events dominated during an outage or query saturation episode. Without PI, root-cause analysis of a slowdown reduces to "the cluster was slow then it wasn't" because the underlying wait-state data was never recorded.
+Production DocumentDB clusters should enable Performance Insights so per-query wait-state and load-by-wait data are retained for post-incident analysis. PI captures information that the audit log and profiler do not — specifically, which wait events dominated during an outage or query saturation. Without PI, root-cause analysis of a slowdown reduces to "the cluster was slow then it wasn't" because the underlying wait-state data was never recorded.
 
 **Remediation:** Enable Performance Insights: `aws docdb modify-db-instance --enable-performance-insights` on each member instance. Default retention is 7 days; extend to 731 days if the operator wants long-baseline trend data.
 

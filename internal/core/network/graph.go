@@ -1,6 +1,7 @@
 package network
 
 import (
+	"errors"
 	"slices"
 	"strings"
 
@@ -345,7 +346,27 @@ type Graph struct {
 	Routes         map[string][]Route // route_table_id -> routes
 	Firewalls      map[string]bool    // firewall endpoint IDs
 	TGWAttachments []TGWAttachment
+	// Incomplete lists assets whose network data is missing from the
+	// snapshot. A proof can't call the graph safe while any exist.
+	Incomplete []IncompleteAsset
 }
+
+// IncompleteAsset is an asset whose network data the snapshot lacks.
+type IncompleteAsset struct {
+	ID      string `json:"id"`
+	Type    string `json:"type"`
+	Missing string `json:"missing"` // the absent property path
+}
+
+// ErrNoGraphTypes is returned when no provider has registered the asset
+// types the network graph reads, so every asset would be skipped.
+//
+// This is a caller's mistake, not the user's: the CLI and pkg/stave
+// register the AWS types before building the graph.
+var ErrNoGraphTypes = errors.New("network graph: no provider asset types registered. " +
+	"Fix: call aws.Register() (internal/platform/providers/aws) before BuildGraph. " +
+	"Why: the graph reads only the asset types a provider registers; without them " +
+	"every asset is skipped and every proof would be vacuous")
 
 // NewGraph allocates an initialized Graph with empty collections.
 func NewGraph() *Graph {
@@ -359,17 +380,50 @@ func NewGraph() *Graph {
 }
 
 // BuildGraph extracts network topology from observation snapshots.
-func BuildGraph(snapshots []asset.Snapshot) *Graph {
-	g := NewGraph()
+//
+// Each asset ID is taken once, from the snapshot with the latest
+// CapturedAt (on a tie, the later snapshot in input order), so an asset
+// present in several snapshots is neither doubled nor chosen by file
+// name.
+func BuildGraph(snapshots []asset.Snapshot) (*Graph, error) {
 	if GraphTypes.Instance == "" {
-		return g
+		return nil, ErrNoGraphTypes
 	}
+	type pick struct{ snap, idx int }
+	latest := make(map[asset.ID]pick)
 	for i := range snapshots {
 		for j := range snapshots[i].Assets {
-			g.extractAsset(&snapshots[i].Assets[j]) //nolint:gosec // index is within range
+			id := snapshots[i].Assets[j].ID
+			if prev, ok := latest[id]; ok && snapshots[prev.snap].CapturedAt.After(snapshots[i].CapturedAt) {
+				continue
+			}
+			latest[id] = pick{i, j}
 		}
 	}
-	return g
+	g := NewGraph()
+	for i := range snapshots {
+		for j := range snapshots[i].Assets {
+			a := &snapshots[i].Assets[j] //nolint:gosec // index is within range
+			if latest[a.ID] == (pick{i, j}) {
+				g.extractAsset(a)
+			}
+		}
+	}
+	return g, nil
+}
+
+func (g *Graph) markIncomplete(a *asset.Asset, missing string) {
+	g.Incomplete = append(g.Incomplete, IncompleteAsset{ID: string(a.ID), Type: string(a.Type), Missing: missing})
+}
+
+// hasNetworkKey reports whether network.<section>.<key> is present.
+func hasNetworkKey(a *asset.Asset, section, key string) bool {
+	m, ok := nested(a.Properties, "network", section)
+	if !ok {
+		return false
+	}
+	_, ok = m[key]
+	return ok
 }
 
 // extractAsset routes an asset to its specialized topology extractor.
@@ -468,9 +522,18 @@ func parseHost(a *asset.Asset) *Host {
 }
 
 func (g *Graph) extractHost(a *asset.Asset) {
-	if h := parseHost(a); h != nil {
-		g.Hosts[h.ID] = h
+	h := parseHost(a)
+	if h == nil {
+		return
 	}
+	// Every EC2 instance has at least one security group, so an empty
+	// list means the collector didn't capture it, not that it's closed.
+	if _, ok := nested(a.Properties, "compute", "instance"); !ok {
+		g.markIncomplete(a, "compute.instance")
+	} else if len(h.SGIDs) == 0 {
+		g.markIncomplete(a, "compute.instance.security_groups")
+	}
+	g.Hosts[h.ID] = h
 }
 
 func parseSGRule(rm map[string]any) SGRule {
@@ -510,6 +573,10 @@ func parseSGRules(a *asset.Asset) (string, []SGRule) {
 }
 
 func (g *Graph) extractSGRules(a *asset.Asset) {
+	// An empty rules list is a group with no rules; a missing key is missing data.
+	if !hasNetworkKey(a, "security_group", "rules") {
+		g.markIncomplete(a, "network.security_group.rules")
+	}
 	if sgID, rules := parseSGRules(a); sgID != "" && len(rules) > 0 {
 		g.SGRules[sgID] = append(g.SGRules[sgID], rules...)
 	}
@@ -717,6 +784,9 @@ func parseRouteTableRoutes(a *asset.Asset) (string, []Route) {
 }
 
 func (g *Graph) extractRouteTable(a *asset.Asset) {
+	if !hasNetworkKey(a, "route_table", "routes") {
+		g.markIncomplete(a, "network.route_table.routes")
+	}
 	if rtID, routes := parseRouteTableRoutes(a); rtID != "" && len(routes) > 0 {
 		g.Routes[rtID] = append(g.Routes[rtID], routes...)
 	}

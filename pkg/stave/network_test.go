@@ -4,6 +4,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/sufield/stave/internal/core/network"
 )
 
 func TestNetworkEnumerate_Validation(t *testing.T) {
@@ -131,4 +133,21 @@ func TestNetworkProveConfig_NormalizedPort(t *testing.T) {
 			t.Errorf("NormalizedPort() = %d, want 443", p)
 		}
 	})
+}
+
+func TestNetworkProve_WithoutCLI_RegistersProvider(t *testing.T) {
+	saved := network.GraphTypes
+	t.Cleanup(func() { network.GraphTypes = saved })
+	network.GraphTypes.Instance = ""
+
+	r, err := NetworkProve(context.Background(), NetworkProveConfig{
+		SnapshotsDir: "../../internal/fixtures/labs/bastion-routing/bastion-enforced/observations",
+		Property:     network.PropertyBastionSSH,
+	})
+	if err != nil {
+		t.Fatalf("NetworkProve without the CLI: %v", err)
+	}
+	if r.Result != network.VerdictUNSAT {
+		t.Fatalf("expected UNSAT on the enforced fixture, got %s", r.Result)
+	}
 }

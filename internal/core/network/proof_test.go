@@ -7,12 +7,13 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
 func TestProveBastionSSH_Enforced(t *testing.T) {
 	snapshots := []asset.Snapshot{bastionEnforcedSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -34,7 +35,7 @@ func TestProveBastionSSH_Enforced(t *testing.T) {
 
 func TestProveBastionSSH_Bypassed(t *testing.T) {
 	snapshots := []asset.Snapshot{bastionBypassedSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -57,7 +58,7 @@ func TestProveBastionSSH_Bypassed(t *testing.T) {
 
 func TestProveBastionSSH_PeeringBypass(t *testing.T) {
 	snapshots := []asset.Snapshot{peeringBypassSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -76,7 +77,7 @@ func TestProveBastionSSH_PeeringBypass(t *testing.T) {
 
 func TestEnumerateSSHPaths(t *testing.T) {
 	snapshots := []asset.Snapshot{bastionBypassedSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	paths := g.EnumerateSSHPaths(22)
 	if len(paths) == 0 {
@@ -95,7 +96,7 @@ func TestEnumerateSSHPaths(t *testing.T) {
 
 func TestProveBastionSSH_VacuousNoProduction(t *testing.T) {
 	snapshots := []asset.Snapshot{noProductionSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	_, err := g.ProveBastionSSH(22)
 	if err == nil {
@@ -105,7 +106,7 @@ func TestProveBastionSSH_VacuousNoProduction(t *testing.T) {
 
 func TestProveBastionSSH_VacuousNoBastions(t *testing.T) {
 	snapshots := []asset.Snapshot{noBastionSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	_, err := g.ProveBastionSSH(22)
 	if err == nil {
@@ -115,7 +116,7 @@ func TestProveBastionSSH_VacuousNoBastions(t *testing.T) {
 
 func TestProveBastionSSH_CaseInsensitiveEnvironment(t *testing.T) {
 	snapshots := []asset.Snapshot{mixedCaseEnvSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -128,7 +129,7 @@ func TestProveBastionSSH_CaseInsensitiveEnvironment(t *testing.T) {
 
 func TestProveBastionSSH_CaseInsensitiveBastion(t *testing.T) {
 	snapshots := []asset.Snapshot{mixedCaseBastionSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -141,7 +142,7 @@ func TestProveBastionSSH_CaseInsensitiveBastion(t *testing.T) {
 
 func TestProveBastionSSH_IPv6ExternalBypass(t *testing.T) {
 	snapshots := []asset.Snapshot{ipv6ExternalBypassSnapshot()}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 
 	result, err := g.ProveBastionSSH(22)
 	if err != nil {
@@ -431,7 +432,7 @@ func firewallAsset(id string, endpoints []string) asset.Asset {
 // --- prod-dev-isolation tests ---
 
 func TestProveProdDevIsolation_Isolated(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{prodDevIsolatedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{prodDevIsolatedSnapshot()})
 	result, err := g.ProveProdDevIsolation()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -442,7 +443,7 @@ func TestProveProdDevIsolation_Isolated(t *testing.T) {
 }
 
 func TestProveProdDevIsolation_Connected(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{prodDevConnectedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{prodDevConnectedSnapshot()})
 	result, err := g.ProveProdDevIsolation()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -459,7 +460,7 @@ func TestProveProdDevIsolation_Connected(t *testing.T) {
 }
 
 func TestProveProdDevIsolation_VacuousNoDev(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{bastionEnforcedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{bastionEnforcedSnapshot()})
 	_, err := g.ProveProdDevIsolation()
 	if err == nil {
 		t.Fatal("expected error when no development hosts found")
@@ -532,7 +533,7 @@ func prodDevConnectedSnapshot() asset.Snapshot {
 // --- database-isolation tests ---
 
 func TestProveDatabaseIsolation_Isolated(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{databaseIsolatedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{databaseIsolatedSnapshot()})
 	result, err := g.ProveDatabaseIsolation()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -543,7 +544,7 @@ func TestProveDatabaseIsolation_Isolated(t *testing.T) {
 }
 
 func TestProveDatabaseIsolation_Exposed(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{databaseExposedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{databaseExposedSnapshot()})
 	result, err := g.ProveDatabaseIsolation()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -560,7 +561,7 @@ func TestProveDatabaseIsolation_Exposed(t *testing.T) {
 }
 
 func TestProveDatabaseIsolation_ExternalIngress(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{databaseExternalIngressSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{databaseExternalIngressSnapshot()})
 	result, err := g.ProveDatabaseIsolation()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -574,7 +575,7 @@ func TestProveDatabaseIsolation_ExternalIngress(t *testing.T) {
 }
 
 func TestProveDatabaseIsolation_VacuousNoDatabase(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{bastionEnforcedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{bastionEnforcedSnapshot()})
 	_, err := g.ProveDatabaseIsolation()
 	if err == nil {
 		t.Fatal("expected error when no database hosts found")
@@ -624,7 +625,7 @@ func databaseExternalIngressSnapshot() asset.Snapshot {
 // --- firewall-mandatory tests ---
 
 func TestProveFirewallMandatory_Enforced(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{firewallEnforcedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{firewallEnforcedSnapshot()})
 	result, err := g.ProveFirewallMandatory()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -635,7 +636,7 @@ func TestProveFirewallMandatory_Enforced(t *testing.T) {
 }
 
 func TestProveFirewallMandatory_Bypassed(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{firewallBypassedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{firewallBypassedSnapshot()})
 	result, err := g.ProveFirewallMandatory()
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -652,7 +653,7 @@ func TestProveFirewallMandatory_Bypassed(t *testing.T) {
 }
 
 func TestProveFirewallMandatory_VacuousNoSubnets(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{bastionEnforcedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{bastionEnforcedSnapshot()})
 	_, err := g.ProveFirewallMandatory()
 	if err == nil {
 		t.Fatal("expected error when no private subnets found")
@@ -660,7 +661,7 @@ func TestProveFirewallMandatory_VacuousNoSubnets(t *testing.T) {
 }
 
 func TestProveFirewallMandatory_VacuousNoFirewall(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{{
+	g := mustBuildGraph(t, []asset.Snapshot{{
 		Assets: []asset.Asset{
 			subnetAsset("subnet-priv-01", "vpc-app", "rt-priv-01", map[string]string{"stave:subnet-type": "private"}),
 			routeTableAsset("rt-priv-01", []Route{
@@ -973,7 +974,7 @@ func TestProveTransitiveEgress_UNSAT(t *testing.T) {
 }
 
 func TestProveTransitiveEgress_VacuousNoIsolated(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{bastionEnforcedSnapshot()})
+	g := mustBuildGraph(t, []asset.Snapshot{bastionEnforcedSnapshot()})
 	_, err := g.ProveTransitiveEgress()
 	if err == nil {
 		t.Fatal("expected error when no isolated hosts found")
@@ -981,7 +982,7 @@ func TestProveTransitiveEgress_VacuousNoIsolated(t *testing.T) {
 }
 
 func TestProveTransitiveEgress_BuildGraph_SAT(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{{
+	g := mustBuildGraph(t, []asset.Snapshot{{
 		Assets: []asset.Asset{
 			hostAsset("i-iso", "vpc-ml", "subnet-iso", []string{"sg-iso"}, map[string]string{"stave:network-zone": "isolated"}),
 			hostAsset("i-egress", "vpc-ml", "subnet-egr", []string{"sg-egr"}, map[string]string{"stave:role": "mirror"}),
@@ -1014,7 +1015,7 @@ func TestProveTransitiveEgress_BuildGraph_SAT(t *testing.T) {
 }
 
 func TestProveTransitiveEgress_BuildGraph_UNSAT(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{{
+	g := mustBuildGraph(t, []asset.Snapshot{{
 		Assets: []asset.Asset{
 			hostAsset("i-iso", "vpc-ml", "subnet-iso", []string{"sg-iso"}, map[string]string{"stave:network-zone": "isolated"}),
 			hostAsset("i-egress", "vpc-ml", "subnet-egr", []string{"sg-egr"}, map[string]string{"stave:role": "mirror"}),
@@ -1041,7 +1042,7 @@ func TestProveTransitiveEgress_BuildGraph_UNSAT(t *testing.T) {
 }
 
 func TestProveTransitiveEgress_BuildGraph_EvidenceGated(t *testing.T) {
-	g := BuildGraph([]asset.Snapshot{{
+	g := mustBuildGraph(t, []asset.Snapshot{{
 		Assets: []asset.Asset{
 			hostAsset("i-iso", "vpc-ml", "subnet-iso", []string{"sg-iso"}, map[string]string{"stave:network-zone": "isolated"}),
 			hostAsset("i-relay", "vpc-ml", "subnet-tgw", []string{"sg-relay"}, map[string]string{"stave:role": "relay"}),
@@ -1312,7 +1313,7 @@ func TestTransitiveEgressFixtures(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			g := BuildGraph([]asset.Snapshot{{Assets: tt.assets}})
+			g := mustBuildGraph(t, []asset.Snapshot{{Assets: tt.assets}})
 			result, err := g.ProveTransitiveEgress()
 			if tt.wantErr {
 				if err == nil {
@@ -3351,7 +3352,7 @@ func TestBuildGraph_EmptyAssetType(t *testing.T) {
 			},
 		},
 	}
-	g := BuildGraph(snapshots)
+	g := mustBuildGraph(t, snapshots)
 	if len(g.Hosts) != 0 || len(g.Subnets) != 0 || len(g.Routes) != 0 {
 		t.Errorf("expected empty graph for asset with empty type, got %+v", g)
 	}
@@ -4054,7 +4055,7 @@ func Test_parseTGWAttachment(t *testing.T) {
 
 func Test_vacuousErr(t *testing.T) {
 	t.Run("wraps ErrVacuousProof without params", func(t *testing.T) {
-		err := vacuousErr("simple reason")
+		err := vacuousErr("fix it", "because", "simple reason")
 		if !errors.Is(err, ErrVacuousProof) {
 			t.Errorf("expected errors.Is(err, ErrVacuousProof) to be true, got %v", err)
 		}
@@ -4064,7 +4065,7 @@ func Test_vacuousErr(t *testing.T) {
 	})
 
 	t.Run("formats string with params", func(t *testing.T) {
-		err := vacuousErr("subnet %s missing %s", "sub-1", "routes")
+		err := vacuousErr("fix it", "because", "subnet %s missing %s", "sub-1", "routes")
 		if !errors.Is(err, ErrVacuousProof) {
 			t.Errorf("expected errors.Is(err, ErrVacuousProof) to be true, got %v", err)
 		}
@@ -4072,6 +4073,23 @@ func Test_vacuousErr(t *testing.T) {
 			t.Errorf("err.Error() = %q, want 'vacuous proof: subnet sub-1 missing routes'", got)
 		}
 	})
+}
+
+func TestProveBastionSSH_NoProductionHosts_CarriesFixAndReason(t *testing.T) {
+	g := mustBuildGraph(t, []asset.Snapshot{{Assets: []asset.Asset{
+		hostAsset("i-1", "vpc-1", "subnet-1", []string{"sg-1"}, nil),
+	}}})
+	_, err := g.ProveBastionSSH(22)
+	fe, ok := errors.AsType[*contracts.FixableError](err)
+	if !ok {
+		t.Fatalf("expected a FixableError, got %v", err)
+	}
+	if !strings.Contains(fe.Fix, "stave:environment=production") || fe.Reason == "" {
+		t.Fatalf("fix must name the tag and give a reason: fix=%q reason=%q", fe.Fix, fe.Reason)
+	}
+	if !errors.Is(err, ErrVacuousProof) || !errors.Is(err, contracts.ErrInvalidInput) {
+		t.Fatalf("expected ErrVacuousProof and ErrInvalidInput in the chain: %v", err)
+	}
 }
 
 func Test_newProofResult(t *testing.T) {
@@ -5522,7 +5540,7 @@ func TestGraph_findCrossVPCDatabaseBypass(t *testing.T) {
 	})
 
 	t.Run("detects cross-vpc bypass", func(t *testing.T) {
-		g := BuildGraph([]asset.Snapshot{databaseExposedSnapshot()})
+		g := mustBuildGraph(t, []asset.Snapshot{databaseExposedSnapshot()})
 		dbHosts := g.DatabaseHosts()
 		if len(dbHosts) == 0 {
 			t.Fatal("expected database hosts")
@@ -5567,7 +5585,7 @@ func TestGraph_findCrossVPCHostBypass(t *testing.T) {
 	})
 
 	t.Run("detects cross-vpc reachability to database host", func(t *testing.T) {
-		g := BuildGraph([]asset.Snapshot{databaseExposedSnapshot()})
+		g := mustBuildGraph(t, []asset.Snapshot{databaseExposedSnapshot()})
 		dbHosts := g.DatabaseHosts()
 		if len(dbHosts) == 0 {
 			t.Fatal("expected database hosts")
@@ -5621,7 +5639,7 @@ func TestGraph_findInternetDatabaseBypass(t *testing.T) {
 	})
 
 	t.Run("detects internet bypass", func(t *testing.T) {
-		g := BuildGraph([]asset.Snapshot{databaseExternalIngressSnapshot()})
+		g := mustBuildGraph(t, []asset.Snapshot{databaseExternalIngressSnapshot()})
 		dbHosts := g.DatabaseHosts()
 		if len(dbHosts) == 0 {
 			t.Fatal("expected database hosts")
@@ -5831,7 +5849,7 @@ func TestGraph_enumerateHostSSHPaths(t *testing.T) {
 	})
 
 	t.Run("enumerates paths for host in bypassed snapshot", func(t *testing.T) {
-		g := BuildGraph([]asset.Snapshot{bastionBypassedSnapshot()})
+		g := mustBuildGraph(t, []asset.Snapshot{bastionBypassedSnapshot()})
 		prodHosts := g.ProductionHosts()
 		if len(prodHosts) == 0 {
 			t.Fatal("expected production hosts in bypassed snapshot")
@@ -7375,4 +7393,14 @@ func TestProperty_TransitiveEgress(t *testing.T) {
 	if !IsSupportedProperty(PropertyTransitiveEgress) {
 		t.Error("expected PropertyTransitiveEgress to be supported")
 	}
+}
+
+// mustBuildGraph builds a graph and fails the test on error.
+func mustBuildGraph(t *testing.T, snapshots []asset.Snapshot) *Graph {
+	t.Helper()
+	g, err := BuildGraph(snapshots)
+	if err != nil {
+		t.Fatalf("BuildGraph: %v", err)
+	}
+	return g
 }

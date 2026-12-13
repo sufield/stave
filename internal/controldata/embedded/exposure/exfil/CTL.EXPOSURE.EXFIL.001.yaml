@@ -31,7 +31,6 @@ subtractive_category:
   - S06
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_resource]
 params:
   base_impact: 10
   attack_stage: exfiltration

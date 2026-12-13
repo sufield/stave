@@ -81,3 +81,23 @@ configuration file.
 |---|---|---|
 | CTL.IAM.CROSS.ENV.001 | Direct cross-env access (boolean) | critical |
 | CTL.IAM.CROSS.ENV.PATH.001 | Transitive trust path | critical |
+
+## Working example
+
+`iam-lean/examples/extractors/cross-env/` has a `vulnerable/` and a `safe/` input
+folder. `transform` runs this extractor when the folder contains `iam_roles.json` and `account-environments.json`.
+From the iam-lean folder:
+
+```bash
+examples/extractors/run.sh cross-env
+```
+
+Or by hand:
+
+```bash
+lake build transform
+.lake/build/bin/transform examples/extractors/cross-env/vulnerable /tmp/obs --account-id 111111111111
+stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z
+```
+
+The controls that fire are listed in `examples/extractors/cross-env/expected-controls.txt`.

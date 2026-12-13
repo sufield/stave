@@ -8,7 +8,7 @@
 #   docker build --platform linux/amd64 -t stave-engines:latest \
 #     -f .devcontainer/engines.Dockerfile .devcontainer
 #
-# Adds to the devcontainer (z3, cvc5, swipl, Soufflé, Java):
+# Adds to the devcontainer (Z3 5.5.0, cvc5, swipl, Soufflé, Java):
 #   yices-smt2  Yices 2.8.0 (SRI release, checksum-pinned)
 #   clingo      Potassco clingo (Ubuntu "gringo" package)
 #   python3     /opt/engines venv with python-sat (PySAT) and the clingo module
@@ -61,7 +61,10 @@ ENV CLINGO_VENV=/opt/engines PYSAT_VENV=/opt/engines
 # The repo is bind-mounted; never write __pycache__/*.pyc into it.
 ENV PYTHONDONTWRITEBYTECODE=1
 
-RUN z3 --version && cvc5 --version | head -1 && yices-smt2 --version | head -1 \
+# Each tool must be on PATH: a pipe into head would hide a missing one.
+RUN for t in z3 cvc5 yices-smt2 clingo swipl souffle prowler go; do command -v "$t" >/dev/null || { echo "missing: $t"; exit 1; }; done \
+    && z3 --version | grep -q "Z3 version 5.5.0" \
+    && z3 --version && cvc5 --version | head -1 && yices-smt2 --version | head -1 \
     && clingo --version | head -1 && swipl --version && souffle --version | head -1 \
     && python3 -c 'import pysat; print("pysat", pysat.__version__)' \
     && prowler --version && go version

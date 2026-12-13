@@ -262,3 +262,12 @@ func IsReportableInputError(err error) bool {
 		!errors.Is(err, ErrValidationFailed) &&
 		!errors.Is(err, ErrValidationWarnings)
 }
+
+// FixFor returns the user's fix and its reason when err carries them.
+func FixFor(err error) (fix, reason string, ok bool) {
+	fe, ok := errors.AsType[*appcontracts.FixableError](err)
+	if !ok {
+		return "", "", false
+	}
+	return fe.Fix, fe.Reason, true
+}

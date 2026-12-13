@@ -94,10 +94,26 @@ func (a *App) errorInfoFromError(err error, message string) *ui.ErrorInfo {
 //     arguments" remediation.
 //  4. Generic command failure: the catch-all CodeInternalError.
 //
+// Before all of these, an error that carries its own fix and reason
+// (contracts.FixableError) is shown with them.
+//
 // Centralising the policy here means a future change ("UserError
 // wrapping should override a generic sentinel") edits one place
 // instead of unwinding the original if-cascade.
 func resolvePrimaryErrorSignal(err error, message, suggested, docsRef string) *ui.ErrorInfo {
+	// The error names its own fix: show it, with the reason, instead of
+	// a generic hint.
+	if fix, reason, ok := ui.FixFor(err); ok {
+		action := fix
+		if reason != "" {
+			action += " Why: " + reason
+		}
+		return ui.NewErrorInfo(ui.CodeInvalidInput, message).
+			WithTitle("Action needed").
+			WithAction(action).
+			WithURL(docsRef)
+	}
+
 	// 0. Facade input error (ErrInvalidInput): a sentinel for exit-code
 	//    purposes, but it carries its own message, so it renders like a
 	//    UserError — not with the exit-2 template, whose "run `stave

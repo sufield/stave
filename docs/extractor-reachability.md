@@ -199,3 +199,23 @@ over egress:
 | CTL.EXPOSURE.ANON.004 | No inspection boundary | medium |
 | CTL.EXPOSURE.ANON.PARTIAL.001 | Path not fully resolved | medium |
 | CTL.EXPOSURE.ANON.INCOMPLETE.001 | Missing reachable field | low |
+
+## Working example
+
+`iam-lean/examples/extractors/reachability/` has a `vulnerable/` and a `safe/` input
+folder. `transform` runs this extractor when the folder contains `reachability-graph.json`.
+From the iam-lean folder:
+
+```bash
+examples/extractors/run.sh reachability
+```
+
+Or by hand:
+
+```bash
+lake build transform
+.lake/build/bin/transform examples/extractors/reachability/vulnerable /tmp/obs --account-id 111111111111
+stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z
+```
+
+The controls that fire are listed in `examples/extractors/reachability/expected-controls.txt`.

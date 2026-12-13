@@ -54,6 +54,6 @@ cd stave
 ## Duration Semantics
 
 - Duration is calculated from the first snapshot where the predicate matches to the last consecutive match.
-- When an asset transitions from unsafe to safe, the episode closes and the streak resets.
+- When an asset transitions from unsafe to safe, the exposure window closes and the streak resets.
 - The threshold comparison is strict: duration must **exceed** `--max-unsafe`, not merely equal it.
 - Use `--eval-time` for deterministic output. Stave caps `--eval-time` to the last snapshot's `captured_at`.

@@ -29,3 +29,22 @@ var ErrAttestationFailed = errors.New("attestation verification failed")
 // ErrFailingTests signals that control tests completed but at least
 // one test case did not match its expected verdict. CLI maps to exit 3.
 var ErrFailingTests = errors.New("control tests failed")
+
+// FixableError is an input problem the user can resolve. Fix says what to
+// do; Reason says why Stave needs it. It counts as invalid input (exit 2),
+// and the CLI prints Fix and Reason instead of a generic hint.
+type FixableError struct {
+	Err    error
+	Fix    string
+	Reason string
+}
+
+// NewFixableError wraps err with the user's fix and the reason for it.
+func NewFixableError(err error, fix, reason string) *FixableError {
+	return &FixableError{Err: err, Fix: fix, Reason: reason}
+}
+
+func (e *FixableError) Error() string { return e.Err.Error() }
+
+// Unwrap exposes the cause and ErrInvalidInput, so errors.Is matches both.
+func (e *FixableError) Unwrap() []error { return []error{e.Err, ErrInvalidInput} }

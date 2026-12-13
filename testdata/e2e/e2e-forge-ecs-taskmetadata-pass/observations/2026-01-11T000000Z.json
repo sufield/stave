@@ -5,7 +5,8 @@
       "properties": {
         "container": {
           "task_role": {
-            "phi_overprivileged": false
+            "phi_overprivileged": false,
+            "is_overprivileged": false
           },
           "kind": "task_definition"
         }

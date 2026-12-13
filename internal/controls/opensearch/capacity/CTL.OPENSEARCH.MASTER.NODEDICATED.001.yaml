@@ -7,7 +7,7 @@ description: >
   masters, cluster-state operations (shard
   reallocation, mapping update, ISM transitions)
   contend with user query load on the same
-  nodes. Heavy workload episodes drag the master
+  nodes. Heavy workloads drag the master
   process and can cause split-brain or stalled
   state propagation.
 domain: resilience
@@ -64,7 +64,7 @@ defect: >
   Production domain without dedicated masters.
 infection: >
   Master operations contend with user load;
-  heavy episodes risk split-brain.
+  heavy load risks split-brain.
 failure: >
   Cluster stability dependent on workload
   patterns.

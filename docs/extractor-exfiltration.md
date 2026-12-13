@@ -106,3 +106,23 @@ Assemble `ExfilPath` values by joining three data sources:
 | CTL.EXPOSURE.EXFIL.001 | Sensitive data + internet egress | critical |
 | CTL.EXPOSURE.EXFIL.002 | Wildcard write + internet egress | high |
 | CTL.EXPOSURE.EXFIL.INCOMPLETE.001 | Missing egress data | low |
+
+## Working example
+
+`iam-lean/examples/extractors/exfiltration/` has a `vulnerable/` and a `safe/` input
+folder. `transform` runs this extractor when the folder contains `exfiltration-paths.json`.
+From the iam-lean folder:
+
+```bash
+examples/extractors/run.sh exfiltration
+```
+
+Or by hand:
+
+```bash
+lake build transform
+.lake/build/bin/transform examples/extractors/exfiltration/vulnerable /tmp/obs --account-id 111111111111
+stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z
+```
+
+The controls that fire are listed in `examples/extractors/exfiltration/expected-controls.txt`.

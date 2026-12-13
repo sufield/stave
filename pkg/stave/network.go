@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/sufield/stave/internal/core/network"
+	"github.com/sufield/stave/internal/platform/providers/aws"
 )
 
 // NetworkEnumerateConfig configures SSH path enumeration.
@@ -98,5 +99,12 @@ func loadNetworkGraph(ctx context.Context, dir string) (*network.Graph, error) {
 	if err != nil {
 		return nil, err
 	}
-	return network.BuildGraph(snapshots), nil
+	// Library callers don't go through the CLI, which registers the
+	// provider; Register is idempotent.
+	aws.Register()
+	g, err := network.BuildGraph(snapshots)
+	if err != nil {
+		return nil, fmt.Errorf("build network graph: %w", err)
+	}
+	return g, nil
 }

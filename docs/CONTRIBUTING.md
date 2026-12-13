@@ -285,7 +285,7 @@ internal/
 Use descriptive branch names:
 
 - `feature/add-sarif-output`
-- `fix/episode-duration-calculation`
+- `fix/exposure-window-duration`
 - `docs/improve-readme`
 
 ### Commit Messages

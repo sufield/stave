@@ -45,7 +45,7 @@ unsafe_predicate:
   all:
     - field: properties.database.kind
       op: eq
-      value: instance
+      value: rds_instance
     - field: properties.database.encryption.require_ssl
       op: eq
       value: false

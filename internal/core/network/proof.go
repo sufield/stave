@@ -27,6 +27,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/sufield/stave/internal/core/contracts"
 )
 
 // ProofResult is the outcome of a network safety property proof.
@@ -69,6 +71,22 @@ func (r *ProofResult) unsat(interpretation string, start time.Time) (*ProofResul
 
 func (r *ProofResult) gated(ce *Counterexample, interpretation string, start time.Time) (*ProofResult, error) {
 	return r.finish(VerdictEvidenceGated, interpretation, ce, start)
+}
+
+// unsatUnlessIncomplete returns UNSAT, or EVIDENCE_GATED when the graph
+// has assets with missing network data: no path was found, but a missing
+// security group or route could hide one.
+func (g *Graph) unsatUnlessIncomplete(r *ProofResult, interpretation string, start time.Time) (*ProofResult, error) {
+	if g == nil || len(g.Incomplete) == 0 {
+		return r.unsat(interpretation, start)
+	}
+	ids := make([]string, 0, len(g.Incomplete))
+	for _, a := range g.Incomplete {
+		ids = append(ids, a.ID+" ("+a.Missing+")")
+	}
+	return r.gated(nil, "No violating path found, but network data is missing for: "+strings.Join(ids, ", ")+
+		". Fix: recapture these assets with their security groups, rules and routes (the iam-lean collector writes them), then rerun. "+
+		"Why: a missing security group or route could hide a path, so the network can't be proved safe until they're known.", start)
 }
 
 // IsUNSAT reports whether the proof confirmed that no violation exists.
@@ -253,11 +271,20 @@ func (r *EnumerateResult) HasPaths() bool {
 // scope sets (production hosts, bastion hosts) are empty.
 var ErrVacuousProof = errors.New("vacuous proof")
 
-func vacuousErr(format string, a ...any) error {
+// vacuousErr reports that a proof has nothing to check, with what the
+// user must change in the snapshot and why the proof needs it.
+func vacuousErr(fix, reason, format string, a ...any) error {
 	if len(a) > 0 {
 		format = fmt.Sprintf(format, a...)
 	}
-	return fmt.Errorf("%w: %s", ErrVacuousProof, format)
+	return contracts.NewFixableError(fmt.Errorf("%w: %s", ErrVacuousProof, format), fix, reason)
+}
+
+// vacuousTagErr reports a proof whose scope is defined by a tag no asset carries.
+func vacuousTagErr(kind, tag, msg string) error {
+	return vacuousErr(fmt.Sprintf("Tag the %s with %s in AWS (or in the snapshot's tags), then capture a new snapshot and rerun.", kind, tag),
+		fmt.Sprintf("this property is checked only over %s tagged %s. With none, there is nothing to check, and reporting the network as safe would be a proof about an empty set.", kind, tag),
+		"%s", msg)
 }
 
 // PropertyBastionSSH is the safety property name for bastion SSH routing proofs.
@@ -342,10 +369,10 @@ func (g *Graph) ProveBastionSSH(port int) (*ProofResult, error) {
 	bastions := g.BastionHosts()
 
 	if len(prod) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:environment=production — cannot prove bastion routing")
+		return nil, vacuousTagErr("instances", "stave:environment=production", "no hosts tagged stave:environment=production — cannot prove bastion routing")
 	}
 	if len(bastions) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:role=bastion — cannot prove bastion routing")
+		return nil, vacuousTagErr("bastion instances", "stave:role=bastion", "no hosts tagged stave:role=bastion — cannot prove bastion routing")
 	}
 
 	result := newBastionProofResult(PropertyBastionSSH, len(prod), len(bastions))
@@ -358,7 +385,7 @@ func (g *Graph) ProveBastionSSH(port int) (*ProofResult, error) {
 		}
 	}
 
-	return result.unsat(InterpretationBastionUNSAT, start)
+	return g.unsatUnlessIncomplete(result, InterpretationBastionUNSAT, start)
 }
 
 const (
@@ -452,10 +479,10 @@ func (g *Graph) ProveProdDevIsolation() (*ProofResult, error) {
 	dev := g.DevelopmentHosts()
 
 	if len(prod) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:environment=production")
+		return nil, vacuousTagErr("instances", "stave:environment=production", "no hosts tagged stave:environment=production")
 	}
 	if len(dev) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:environment=development")
+		return nil, vacuousTagErr("instances", "stave:environment=development", "no hosts tagged stave:environment=development")
 	}
 
 	result := newProofResult(PropertyProdDevIsolation, map[string]int{"production_hosts": len(prod), "development_hosts": len(dev)})
@@ -465,7 +492,7 @@ func (g *Graph) ProveProdDevIsolation() (*ProofResult, error) {
 		return result.sat(ce, ReasonProdDevViolation, start)
 	}
 
-	return result.unsat(InterpretationProdDevIsolated, start)
+	return g.unsatUnlessIncomplete(result, InterpretationProdDevIsolated, start)
 }
 
 // formatCrossEnvExplanation formats the explanation for a cross-environment reachability violation.
@@ -548,7 +575,7 @@ func (g *Graph) ProveDatabaseIsolation() (*ProofResult, error) {
 
 	dbHosts := g.DatabaseHosts()
 	if len(dbHosts) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:tier=database")
+		return nil, vacuousTagErr("database instances", "stave:tier=database", "no hosts tagged stave:tier=database")
 	}
 
 	result := newProofResult(PropertyDatabaseIsolation, map[string]int{"database_hosts": len(dbHosts)})
@@ -557,7 +584,7 @@ func (g *Graph) ProveDatabaseIsolation() (*ProofResult, error) {
 		return result.sat(ce, reason, start)
 	}
 
-	return result.unsat(InterpretationDatabaseIsolated, start)
+	return g.unsatUnlessIncomplete(result, InterpretationDatabaseIsolated, start)
 }
 
 func (g *Graph) findDatabaseTierBypass(dbHosts []*Host) (*Counterexample, string) {
@@ -674,7 +701,7 @@ func (g *Graph) ProveTransitiveSSH(port int) (*ProofResult, error) {
 	bastions := g.BastionHosts()
 
 	if len(prod) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:environment=production — cannot prove transitive SSH")
+		return nil, vacuousTagErr("instances", "stave:environment=production", "no hosts tagged stave:environment=production — cannot prove transitive SSH")
 	}
 
 	result := newBastionProofResult(PropertyTransitiveSSH, len(prod), len(bastions))
@@ -685,7 +712,7 @@ func (g *Graph) ProveTransitiveSSH(port int) (*ProofResult, error) {
 		}
 	}
 
-	return result.unsat(InterpretationTransitiveSSHUNSAT, start)
+	return g.unsatUnlessIncomplete(result, InterpretationTransitiveSSHUNSAT, start)
 }
 
 func (g *Graph) findRelayCandidateTransitiveSSHBypass(relay, dst *Host, port int) (*Counterexample, string) {
@@ -840,24 +867,28 @@ func (g *Graph) ProveFirewallMandatory() (*ProofResult, error) {
 
 	privateSubnets := g.PrivateSubnets()
 	if len(privateSubnets) == 0 {
-		return nil, vacuousErr("no subnets tagged stave:subnet-type=private")
+		return nil, vacuousTagErr("private subnets", "stave:subnet-type=private", "no subnets tagged stave:subnet-type=private")
 	}
 	if g.FirewallCount() == 0 {
-		return nil, vacuousErr("no firewall endpoints found — cannot prove firewall routing")
+		return nil, vacuousErr("Include the AWS Network Firewall (type aws_networkfirewall_firewall, with network.firewall.endpoints) in the snapshot, then rerun.",
+			"the property checks that private subnets route through a firewall endpoint; without any endpoint in the snapshot there is no route to check against.",
+			"no firewall endpoints found — cannot prove firewall routing")
 	}
 
 	result := newProofResult(PropertyFirewallMandatory, map[string]int{"private_subnets": len(privateSubnets), "firewall_endpoints": g.FirewallCount()})
 
 	for _, sub := range privateSubnets {
 		if !sub.HasRouteTable() {
-			return nil, vacuousErr("subnet %s has no route table association — cannot prove firewall routing", sub.ID)
+			return nil, vacuousErr("Capture the subnet's route table association (route_table_id on the subnet, from describe-route-tables), then rerun.",
+				"every private subnet's route must be checked for a firewall hop; without its route table the subnet's traffic path is unknown.",
+				"subnet %s has no route table association — cannot prove firewall routing", sub.ID)
 		}
 		if ce := g.findSubnetFirewallBypass(sub); ce != nil {
 			return result.sat(ce, ReasonFirewallBypass, start)
 		}
 	}
 
-	return result.unsat(InterpretationFirewallMandatory, start)
+	return g.unsatUnlessIncomplete(result, InterpretationFirewallMandatory, start)
 }
 
 func (g *Graph) findSubnetBypassingRoute(sub *Subnet) (Route, bool) {
@@ -986,12 +1017,14 @@ func (g *Graph) ProveTransitiveEgress() (*ProofResult, error) {
 
 	isolated := g.IsolatedHosts()
 	if len(isolated) == 0 {
-		return nil, vacuousErr("no hosts tagged stave:network-zone=isolated")
+		return nil, vacuousTagErr("isolated instances", "stave:network-zone=isolated", "no hosts tagged stave:network-zone=isolated")
 	}
 
 	candidates := g.findEgressCandidates()
 	if candidates.IsEmpty() {
-		return nil, vacuousErr("no non-isolated hosts in subnets with internet egress routes")
+		return nil, vacuousErr("If instances do have internet access, capture their subnets and route tables (network.route_table.routes with the 0.0.0.0/0 route), then rerun. If none do, there is no egress path to prove absent.",
+			"the property asks whether isolated hosts can reach a host with internet egress; with no such host in the snapshot there is nothing to check.",
+			"no non-isolated hosts in subnets with internet egress routes")
 	}
 
 	result := newProofResult(PropertyTransitiveEgress, map[string]int{
@@ -1008,7 +1041,7 @@ func (g *Graph) ProveTransitiveEgress() (*ProofResult, error) {
 		return result.gated(ce, ReasonTransitiveEgressGated, start)
 	}
 
-	return result.unsat(InterpretationTransitiveEgressUNSAT, start)
+	return g.unsatUnlessIncomplete(result, InterpretationTransitiveEgressUNSAT, start)
 }
 
 // formatEgressReachabilityPrefix formats the reachability statement of a transitive egress explanation.

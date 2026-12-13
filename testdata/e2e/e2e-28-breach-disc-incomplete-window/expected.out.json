@@ -29,7 +29,7 @@
       "finding_id": "sha256:da00d85d52e88d30",
       "control_id": "CTL.EXP.RECURRENCE.001",
       "control_name": "Unsafe Exposure Recurrence Limit",
-      "control_description": "An asset must not have too many unsafe episodes within a rolling window.",
+      "control_description": "An asset must not have too many exposure windows within a rolling window.",
       "asset_id": "res:aws:s3:bucket:recurring-bucket",
       "asset_type": "storage_bucket",
       "asset_vendor": "aws",

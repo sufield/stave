@@ -5,7 +5,9 @@
       "properties": {
         "identity": {
           "policy": {
-            "has_dangling_kms_refs": false
+            "has_dangling_kms_refs": false,
+            "has_ghost_resource_refs": false,
+            "has_write_ghost_refs": false
           }
         }
       },

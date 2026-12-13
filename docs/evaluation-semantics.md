@@ -52,19 +52,20 @@ how the timeline interprets state changes:
   ```
   t0: bucket public=true  → unsafe
   t1: bucket absent       → unsafe (unchanged)
-  t2: bucket public=true  → unsafe (episode continues)
+  t2: bucket public=true  → unsafe (exposure window continues)
   ```
 
-- **Open episodes stay open.** An episode closes only on explicit evidence of
-  safety (an observed unsafe→safe transition). An episode still unsafe at the
-  final snapshot remains open and is not treated as a completed, closed episode.
+- **Open exposure windows stay open.** An exposure window closes only on
+  explicit evidence of safety (an observed unsafe→safe transition). A window
+  still unsafe at the final snapshot remains open and is not treated as a
+  completed, closed window.
 
-### Episode-based duration
+### Duration of the current exposure window
 
-Unsafe duration is measured from the start of the **current** episode, not the
-first-ever unsafe observation. A bucket that went unsafe, was remediated, then
-went unsafe again reports the duration of the latest episode. The "why now"
-narrative reads "unsafe since &lt;current episode start&gt;". Recurrence findings
+Unsafe duration is measured from the start of the **current** exposure
+window, not the first-ever unsafe observation. A bucket that went unsafe, was
+remediated, then went unsafe again reports the duration of the latest window.
+The "why now" narrative reads "unsafe since &lt;current window start&gt;". Recurrence findings
 do not carry a duration, because the first-to-last span would include
 intervening safe periods.
 
