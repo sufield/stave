@@ -4,105 +4,92 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"maps"
-	"slices"
 	"strings"
 
-	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/pkg/stave"
 )
 
-// Renderer is the format-dispatch interface for `stave iam loop`.
+// Renderer writes a preflight result in one output format.
 type Renderer interface {
-	Render(w io.Writer, r *IAMLoopResult) error
+	Render(w io.Writer, r *stave.PreflightResult) error
 }
 
-// NewRenderer maps a format string to its Renderer.
+// NewRenderer maps --format to its Renderer. An unknown format is an input
+// error (exit 2) that names the valid formats.
 func NewRenderer(format string) (Renderer, error) {
 	switch format {
 	case "text", "":
-		return textRenderer{}, nil
+		return TextRenderer{}, nil
 	case "json":
-		return jsonRenderer{}, nil
+		return JSONRenderer{}, nil
 	}
-	return nil, &ui.UserError{
-		Err: fmt.Errorf("unknown format %q (valid: text, json)", format),
-	}
+	return nil, stave.NewInputError(fmt.Errorf("unknown --format %q", format), //nolint:wrapcheck // carries its own fix and reason
+		"Use --format text (the default) or --format json.",
+		"preflight writes findings only in those two formats.")
 }
 
-type textRenderer struct{}
+// JSONRenderer writes the full result for scripts and editors.
+type JSONRenderer struct{}
 
-func (textRenderer) Render(w io.Writer, r *IAMLoopResult) error {
-	for _, asset := range r.Observation.Assets {
-		fmt.Fprintf(w, "Role: %s\n", asset.ID)
-		renderProperties(w, asset.Properties, "  ")
+// Render implements Renderer.
+func (JSONRenderer) Render(w io.Writer, r *stave.PreflightResult) error {
+	enc := json.NewEncoder(w)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(r); err != nil {
+		return fmt.Errorf("encode preflight JSON: %w", err)
 	}
 	return nil
 }
 
-func renderProperties(w io.Writer, props map[string]any, indent string) {
-	identity, ok := props["identity"].(map[string]any)
-	if !ok {
-		fmt.Fprintf(w, "%s(no identity properties)\n", indent)
+// TextRenderer writes findings, then what changed since the last run.
+type TextRenderer struct{}
+
+// Render implements Renderer.
+func (TextRenderer) Render(w io.Writer, r *stave.PreflightResult) error {
+	var b strings.Builder
+	if len(r.Findings) == 0 {
+		fmt.Fprintf(&b, "No findings in %s.\n", r.PolicyPath)
+	} else {
+		fmt.Fprintf(&b, "%d finding(s) in %s:\n\n", len(r.Findings), r.PolicyPath)
+		for i := range r.Findings {
+			writeFinding(&b, &r.Findings[i])
+		}
+	}
+	if r.Compared {
+		if len(r.New) == 0 && len(r.Fixed) == 0 {
+			b.WriteString("\nNo change since the last run.\n")
+		}
+		writeChanges(&b, "New since the last run:", "+", r.New)
+		writeChanges(&b, "Fixed since the last run:", "-", r.Fixed)
+	}
+	if r.Undecided > 0 {
+		fmt.Fprintf(&b, "\n%d IAM control(s) need account context a policy alone can't give "+
+			"(other policies, SCPs, usage). They were not checked; run `stave apply` on a snapshot for those.\n", r.Undecided)
+	}
+	if _, err := io.WriteString(w, b.String()); err != nil {
+		return fmt.Errorf("write preflight text: %w", err)
+	}
+	return nil
+}
+
+func writeChanges(b *strings.Builder, title, mark string, fs []stave.PreflightFinding) {
+	if len(fs) == 0 {
 		return
 	}
-
-	if policies, ok := identity["policies"].(map[string]any); ok {
-		keys := slices.Sorted(maps.Keys(policies))
-		for _, k := range keys {
-			v := policies[k]
-			switch val := v.(type) {
-			case []any:
-				strs := make([]string, 0, len(val))
-				for _, item := range val {
-					strs = append(strs, fmt.Sprint(item))
-				}
-				fmt.Fprintf(w, "%s%-38s %s\n", indent, k+":", strings.Join(strs, ", "))
-			default:
-				fmt.Fprintf(w, "%s%-38s %v\n", indent, k+":", v)
-			}
-		}
-	}
-
-	if trust, ok := identity["trust"].(map[string]any); ok {
-		renderTrustSection(w, trust, indent)
-	}
-
-	if cicd, ok := identity["cicd"].(map[string]any); ok {
-		fmt.Fprintf(w, "%scicd:\n", indent)
-		for k, v := range cicd {
-			fmt.Fprintf(w, "%s  %-36s %v\n", indent, k+":", v)
-		}
-	}
-
-	if ea, ok := identity["effective_access"].(map[string]any); ok {
-		services := slices.Sorted(maps.Keys(ea))
-		fmt.Fprintf(w, "%s%-38s %s\n", indent, "effective_access:", strings.Join(services, ", "))
-	}
-
-	if cicdRole, ok := identity["cicd_role"]; ok {
-		fmt.Fprintf(w, "%s%-38s %v\n", indent, "cicd_role:", cicdRole)
+	fmt.Fprintf(b, "\n%s\n", title)
+	for i := range fs {
+		fmt.Fprintf(b, "  %s %s  %s\n", mark, fs[i].ControlID, fs[i].Name)
 	}
 }
 
-func renderTrustSection(w io.Writer, trust map[string]any, indent string) {
-	fmt.Fprintf(w, "%strust:\n", indent)
-	for k, v := range trust {
-		switch val := v.(type) {
-		case map[string]any:
-			fmt.Fprintf(w, "%s  %s:\n", indent, k)
-			for kk, vv := range val {
-				fmt.Fprintf(w, "%s    %-34s %v\n", indent, kk+":", vv)
-			}
-		default:
-			fmt.Fprintf(w, "%s  %-36s %v\n", indent, k+":", val)
-		}
+func writeFinding(b *strings.Builder, f *stave.PreflightFinding) {
+	fmt.Fprintf(b, "  [%s] %s  %s\n", strings.ToUpper(f.Severity), f.ControlID, f.Name)
+	if len(f.Statements) > 0 {
+		fmt.Fprintf(b, "      caused by: %s\n", strings.Join(f.Statements, ", "))
 	}
-}
-
-type jsonRenderer struct{}
-
-func (jsonRenderer) Render(w io.Writer, r *IAMLoopResult) error {
-	enc := json.NewEncoder(w)
-	enc.SetIndent("", "  ")
-	return enc.Encode(r.Observation)
+	if f.Remediation != "" {
+		line, _, _ := strings.Cut(strings.TrimSpace(f.Remediation), "\n")
+		fmt.Fprintf(b, "      fix: %s\n", line)
+	}
+	b.WriteString("\n")
 }

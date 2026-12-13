@@ -24,8 +24,9 @@ const (
 // mutually exclusive (as are Resource and NotResource); AWS rejects
 // policies that specify both, so the parser does not enforce this.
 //
-// NotPrincipal and Condition are left as `any` because no IAM-side
-// consumer reads them structurally today.
+// Principal, NotPrincipal and Condition are left as `any`: their wire
+// shapes vary ("*", {"AWS": ...}, {"Service": [...]}), and readers
+// inspect them directly.
 type Statement struct {
 	Sid          string   `json:"Sid"`
 	Effect       Effect   `json:"Effect"`
@@ -33,6 +34,7 @@ type Statement struct {
 	NotAction    []string // normalized; inverse of Action
 	Resource     []string // normalized from string or []string by UnmarshalJSON
 	NotResource  []string // normalized; inverse of Resource
+	Principal    any      `json:"Principal"`
 	NotPrincipal any      `json:"NotPrincipal"`
 	Condition    any      `json:"Condition"`
 }
@@ -51,6 +53,7 @@ func (s *Statement) UnmarshalJSON(data []byte) error {
 		NotAction    any    `json:"NotAction"`
 		Resource     any    `json:"Resource"`
 		NotResource  any    `json:"NotResource"`
+		Principal    any    `json:"Principal"`
 		NotPrincipal any    `json:"NotPrincipal"`
 		Condition    any    `json:"Condition"`
 	}
@@ -80,6 +83,7 @@ func (s *Statement) UnmarshalJSON(data []byte) error {
 	s.NotAction = notActions
 	s.Resource = resources
 	s.NotResource = notResources
+	s.Principal = a.Principal
 	s.NotPrincipal = a.NotPrincipal
 	s.Condition = a.Condition
 	return nil

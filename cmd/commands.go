@@ -179,7 +179,7 @@ func WireCommands(app *App) error {
 	// Net Effective Permissions (CIEM)
 	root.AddCommand(stavenep.NewCmd())
 
-	// IAM policy analysis (composition spine — iam-explain bridge)
+	// IAM policy analysis (iam preflight: check a draft policy locally)
 	root.AddCommand(staveiam.NewCmd())
 
 	// CEL expression tools

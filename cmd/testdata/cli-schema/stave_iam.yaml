@@ -1,7 +1,7 @@
 name: stave iam
 synopsis: IAM policy analysis commands
 description: |-
-    Grouped IAM policy analysis commands: loop.
+    Grouped IAM policy analysis commands: preflight.
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 options:
@@ -66,4 +66,4 @@ inherited_options:
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 see_also:
     - stave - Configuration safety evaluator
-    - stave iam loop - Run one IAM policy analysis cycle
+    - stave iam preflight - Check a draft IAM policy before you deploy it

@@ -870,7 +870,7 @@ func (g *Graph) ProveFirewallMandatory() (*ProofResult, error) {
 		return nil, vacuousTagErr("private subnets", "stave:subnet-type=private", "no subnets tagged stave:subnet-type=private")
 	}
 	if g.FirewallCount() == 0 {
-		return nil, vacuousErr("Include the AWS Network Firewall (type aws_networkfirewall_firewall, with network.firewall.endpoints) in the snapshot, then rerun.",
+		return nil, vacuousErr("Include the Network Firewall and its endpoints (network.firewall.endpoints) in the snapshot, then rerun.",
 			"the property checks that private subnets route through a firewall endpoint; without any endpoint in the snapshot there is no route to check against.",
 			"no firewall endpoints found — cannot prove firewall routing")
 	}

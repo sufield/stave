@@ -11,52 +11,59 @@ func NewCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "iam",
 		Short: "IAM policy analysis commands",
-		Long:  "Grouped IAM policy analysis commands: loop." + metadata.OfflineHelpSuffix,
+		Long:  "Grouped IAM policy analysis commands: preflight." + metadata.OfflineHelpSuffix,
 		Args:  cobra.NoArgs,
 	}
-	cmd.AddCommand(newLoopCmd())
+	cmd.AddCommand(newPreflightCmd())
 	return cmd
 }
 
-func newLoopCmd() *cobra.Command {
-	opts := &loopOptions{}
+func newPreflightCmd() *cobra.Command {
+	opts := &preflightOptions{}
 	cmd := &cobra.Command{
-		Use:   "loop <policy.json>",
-		Short: "Run one IAM policy analysis cycle",
-		Long: `Loop runs one cycle of the IAM policy analysis pipeline: parse a policy
-JSON file, generate a micro-observation (obs.v0.1), and render the
-structural risk signals that the observation captured.
+		Use:   "preflight <policy.json>",
+		Short: "Check a draft IAM policy before you deploy it",
+		Long: `Preflight checks a draft IAM policy on your machine, before you deploy it.
+It needs no AWS account, no credentials and no network.
 
-The composition spine connects iam-explain (parser, risk evaluator, SMT
-exporter) to stave's evaluation engine via obs.v0.1 files. This command
-runs one pass — no catalog verdicts, no diff, no watch.
+It reads the policy, works out what it grants (admin access, privilege
+escalation paths, and for a role, risky trust), and runs Stave's IAM
+controls on the result. Each finding names the statement that caused it.
+Every run is remembered per file, so the next run lists what is new and
+what you fixed. Edit, rerun, repeat until it is clean, then deploy.
+
+Only controls a policy alone can decide are checked. The rest need the
+account around the policy (other attached policies, SCPs, usage data);
+preflight counts them and does not report them as passed. Run
+"stave apply" on a snapshot of the account for those.
 
 Inputs:
-  <policy.json>   IAM policy document (positional, required). Accepts a
-                  full policy document, a bare Statement array, or a single
-                  Statement object — iam-explain's parser handles all three.
-  --format, -f    Output format: text (default), json
+  <policy.json>     Permission policy: a full document, a bare Statement
+                    array, or a single Statement object
+  --trust           Trust policy of the role (optional; enables trust checks)
+  --as              Principal the policy is attached to: role (default), user
+  --account-id      Account the role lives in (optional; enables the
+                    cross-account trust checks)
+  --format, -f      Output format: text (default), json
+  --no-compare      Don't compare with, or remember, the previous run
+  --watch           Re-check every time the policy file is saved
 
 Outputs:
-  stdout: micro-observation rendered as structured risk signals (text) or
-          raw obs.v0.1 JSON (json)
-  stderr: cycle wall-clock time
+  stdout: findings, then new and fixed since the last run
 
 Exit codes:
-  0   Cycle completed successfully
-  2   Input error (missing policy, iam-explain not found)
-  4   Internal error (parse failure, obs validation failure)
-  130 Interrupted (SIGINT)
+  0   No findings
+  2   Input error (missing file, invalid policy)
+  3   The policy creates at least one finding
+  130 Interrupted (SIGINT)` + metadata.OfflineHelpSuffix,
+		Example: `  # Check a draft policy
+  stave iam preflight policy.json
 
-Requires: iam-explain binary in PATH (build from projects/iam-explain/).` + metadata.OfflineHelpSuffix,
-		Example: `  # Analyze a dangerous policy
-  stave iam loop examples/dangerous-policy.json
+  # Check a role, including its trust policy
+  stave iam preflight policy.json --trust trust.json
 
-  # JSON output for piping
-  stave iam loop --format json policy.json
-
-  # From iam-explain's test fixtures
-  stave iam loop projects/iam-explain/testdata/dangerous-policy.json`,
+  # Re-check on every save
+  stave iam preflight policy.json --watch`,
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -65,9 +72,9 @@ Requires: iam-explain binary in PATH (build from projects/iam-explain/).` + meta
 			return opts.Prepare(cmd)
 		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runLoop(cmd, opts)
+			return runPreflight(cmd, opts)
 		},
 	}
-	addLoopFlags(cmd, opts)
+	addPreflightFlags(cmd, opts)
 	return cmd
 }

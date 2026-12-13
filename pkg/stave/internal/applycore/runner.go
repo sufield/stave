@@ -14,6 +14,8 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -128,6 +130,16 @@ type Inputs struct {
 	// output. When set, graph-based chain findings are ingested and appended
 	// to the report's ChainFindings alongside threshold-based chains.
 	GraphFindingsDir string
+
+	// SkipChains evaluates atomic controls only. Used by `iam preflight`,
+	// which checks one draft policy: chains compose findings across
+	// resources, and with a scoped control set they only warn about the
+	// controls left out.
+	SkipChains bool
+
+	// ControlIDPrefix keeps only controls whose ID starts with it (e.g.
+	// "CTL.IAM."). Empty keeps all. Applied after ControlIDAllowlist.
+	ControlIDPrefix string
 }
 
 // Result is the engine's output: the full ComplianceReport plus the
@@ -235,7 +247,10 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		SnapshotEnricher: iam.NewChainPropertyEnricher(),
 	}
 
-	chainDefs, err := loadChainDefs(in.ChainsDir)
+	var chainDefs []policy.ChainDefinition
+	if !in.SkipChains {
+		chainDefs, err = loadChainDefs(in.ChainsDir)
+	}
 	if err != nil {
 		return nil, fmt.Errorf("load chains: %w", err)
 	}
@@ -460,6 +475,20 @@ func applyControlFilters(ctx context.Context, controls []policy.ControlDefinitio
 			ctlRepo = nil
 		}
 		controls = filterControlsByID(controls, in.ControlIDAllowlist)
+	}
+
+	if in.ControlIDPrefix != "" {
+		if controls == nil && ctlRepo != nil {
+			var err error
+			controls, err = ctlRepo.LoadControls(ctx, in.ControlsDir)
+			if err != nil {
+				return nil, nil, nil, fmt.Errorf("load controls for prefix scope: %w", err)
+			}
+			ctlRepo = nil
+		}
+		controls = slices.DeleteFunc(controls, func(c policy.ControlDefinition) bool {
+			return !strings.HasPrefix(string(c.ID), in.ControlIDPrefix)
+		})
 	}
 
 	if len(in.ExcludeLifecycle) > 0 {

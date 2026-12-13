@@ -1,0 +1,4 @@
+{"Version":"2012-10-17","Statement":[{"Sid":"GitHubDeploy","Effect":"Allow",
+ "Principal":{"Federated":"arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"},
+ "Action":"sts:AssumeRoleWithWebIdentity",
+ "Condition":{"StringLike":{"token.actions.githubusercontent.com:sub":"*"}}}]}

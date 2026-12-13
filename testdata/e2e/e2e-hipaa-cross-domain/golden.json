@@ -7,11 +7,11 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "89b4283ad0b172b3254153dea980f428348d26693a5e9f36e4c98a87ea98fd57",
+    "policy_fingerprint": "d002bf530c54013edf6e6783ec5403980ca95c3f6d1fb07e656ba58506106f3f",
     "evaluated_state": "deployed"
   },
   "summary": {
-    "total_assets": 13,
+    "total_assets": 20,
     "exposed_resources": 12,
     "violations": 21,
     "indeterminate": 69
