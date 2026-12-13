@@ -95,6 +95,7 @@ examples/extractors/run.sh cross-env
 Or by hand:
 
 ```bash
+# doctest:skip — runs in the iam-lean repo on transform output; examples/extractors/run.sh checks it
 lake build transform
 .lake/build/bin/transform examples/extractors/cross-env/vulnerable /tmp/obs --account-id 111111111111
 stave apply --observations /tmp/obs --include-atomic --eval-time 2026-01-02T00:00:00Z

@@ -56,7 +56,7 @@ _177 commands across 13 groups._
 |---|---|
 | `graph path` | Export attack path graph data from active chain findings |
 | `iam` | IAM policy analysis commands |
-| `iam preflight` | Check a draft IAM policy locally before you deploy it |
+| `iam preflight` | Check a draft IAM policy before you deploy it |
 | `inspect` | Low-level security analysis primitives |
 | `inspect acl` | Analyze S3 ACL grants |
 | `inspect aliases` | List predicate aliases with metadata |
