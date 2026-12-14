@@ -3,9 +3,9 @@
 // controls in the catalog into instance/refinement/unmapped categories
 // and reports per-universal domain coverage.
 //
-// Direction 1 (formulas validate controls via Z3) is handled by
-// prove-universals, which grounds observations into SMT-LIB and
-// runs Z3 subprocess on each formula.
+// Direction 1 (formulas validate controls) is handled by
+// `stave export smt --query universal`, which grounds observations into
+// SMT-LIB for the user to pipe into a solver.
 //
 // Usage: go run ./internal/tools/bidirectional-validate
 package main
@@ -466,8 +466,8 @@ func main() {
 	fmt.Println("Direction 1 — Formulas Validate Controls")
 	fmt.Println("─────────────────────────────────────────")
 	fmt.Println("  Status: AVAILABLE")
-	fmt.Println("  Tool:   make prove-universals ARGS='--observations <dir>'")
-	fmt.Println("  Method: Z3 subprocess on grounded SMT-LIB formulas (U26-U33)")
+	fmt.Println("  Tool:   stave export smt --query universal -o <dir> | z3 -in")
+	fmt.Println("  Method: grounded SMT-LIB formulas (U26-U33), piped into a solver")
 	fmt.Println("  Files:  data/universals/u26-u33 (8 files)")
 	fmt.Println("          docs-internal/security/universals.smt2 (U1-U25, not yet grounded)")
 }

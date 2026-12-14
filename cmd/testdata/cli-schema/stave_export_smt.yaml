@@ -1,0 +1,105 @@
+name: stave export smt
+synopsis: Export an SMT-LIB query to pipe into a solver
+description: |-
+    Write one SMT-LIB 2 document to stdout for a solver to check. Stave
+    never runs a solver: pipe the output into z3, cvc5 or yices yourself.
+
+    Queries:
+      universal   Do all universal security statements hold for these snapshots?
+
+    Each universal is one block, introduced by (echo "U<id> grounded=<n>")
+    and the formula's own (echo "U<id>: ...") label, then (check-sat).
+    sat means the universal is violated; unsat means it holds. grounded=0
+    is marked vacuous: no asset was in scope, so unsat proves nothing.
+    Blocks are separated by (reset).
+
+    Inputs:
+      --query           query to export (required): universal
+      --observations    snapshot directory (required)
+      --formulas        directory of U<id>-*.smt2 formulas (default data/universals)
+      --grounding-map   grounding map (default <formulas>/grounding-map.yaml)
+
+    Outputs:
+      stdout: the SMT-LIB document.
+      stderr: errors.
+
+    Exit Codes:
+      0   Export complete
+      2   Invalid input (unknown query, unreadable snapshots or formulas)
+usage: stave export smt [flags]
+options:
+    - name: formulas
+      default_value: data/universals
+      usage: directory of universal SMT-LIB formulas
+    - name: grounding-map
+      usage: 'grounding map (default: <formulas>/grounding-map.yaml)'
+    - name: help
+      shorthand: h
+      default_value: "false"
+      usage: help for smt
+    - name: observations
+      shorthand: o
+      usage: snapshot directory (required)
+    - name: query
+      usage: 'query to export: universal (required)'
+inherited_options:
+    - name: allow-symlink-output
+      default_value: "false"
+      usage: 'Allow writing output through symlinks (default: refuse)'
+    - name: cpu-profile
+      usage: Write CPU profile to file
+    - name: force
+      default_value: "false"
+      usage: Allow overwriting existing output files
+    - name: log-file
+      usage: 'Write logs to file (default: stderr)'
+    - name: log-format
+      default_value: text
+      usage: 'Log format: text|json'
+    - name: log-level
+      usage: 'Log level: debug|info|warn|error (overrides -v)'
+    - name: log-timestamps
+      default_value: "false"
+      usage: Include timestamps in logs (breaks determinism)
+    - name: log-timings
+      default_value: "false"
+      usage: Include timing information (breaks determinism)
+    - name: mem-profile
+      usage: Write heap profile to file
+    - name: no-color
+      default_value: "false"
+      usage: Disable ANSI colors in output
+    - name: path-mode
+      usage: |
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: quiet
+      default_value: "false"
+      usage: |
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: sanitize
+      default_value: "false"
+      usage: |
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: show-dev
+      default_value: "false"
+      usage: |
+        In --help, list only development-only commands (default: hide them from the listing)
+    - name: strict
+      default_value: "false"
+      usage: |
+        Enable strict integrity checks for embedded registries and references
+    - name: verbose
+      shorthand: v
+      default_value: "0"
+      usage: Increase verbosity (-v=INFO, -vv=DEBUG)
+    - name: "yes"
+      shorthand: "y"
+      default_value: "false"
+      usage: |
+        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
+example: |4-
+      stave export smt --query universal -o ./observations | z3 -in
+      stave export smt --query universal -o ./observations | cvc5 --lang smt2
+      stave export smt --query universal -o ./observations > universal.smt2
+see_also:
+    - stave export - Export controls and compliance evidence

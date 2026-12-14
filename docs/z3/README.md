@@ -62,9 +62,10 @@ expected result.
 returns `errors.New("Z3 solver not available")`. The rest of Stave
 (CEL evaluation, chains, SIR export) works without Z3.
 
-### 2. Universal Property Evaluation (Subprocess)
+### 2. Universal Property Evaluation (Pipe)
 
-No CGO required. Calls the `z3` binary on PATH.
+No CGO, and Stave starts no solver. `stave export smt --query universal`
+writes one SMT-LIB document to stdout; you pipe it into z3, cvc5 or yices.
 
 **Pipeline:**
 
@@ -79,17 +80,23 @@ Observations
         │                   (declare-const, assert predicates,
         │                    forall closure over known universe)
         ▼
-  EvaluateAll()          ← for each *.smt2 formula:
+  WriteSMT()             ← for each *.smt2 formula:
         │                   1. Read formula template
-        │                   2. Prepend grounding assertions
-        │                   3. Write temp .smt2 file
-        │                   4. Exec `z3 <file>`
-        │                   5. Parse verdict: sat/unsat/unknown
+        │                   2. Insert grounding assertions
+        │                   3. Write a labelled block:
+        │                      (echo "U28 grounded=3") ... (check-sat)
+        │                      blocks separated by (reset)
         ▼
-  UniversalSummary       ← per-universal results
+  stdout  ──pipe──▶  z3 -in   ← prints each label, then sat/unsat
 ```
 
-**Entry point:** `pkg/stave/prove_universal.go` → `ProveUniversal(ctx, cfg)`.
+sat means the universal is violated; unsat means it holds. A block with
+`grounded=0` is marked vacuous: no asset was in scope, so unsat proves
+nothing.
+
+**Entry point:** `pkg/stave/prove_universal.go` → `ExportUniversalSMT(ctx, w, cfg)`.
+Library users who want verdicts in Go can call `ProveUniversal` with their
+own `Solver` function; Stave never supplies one.
 
 **Universals** (U26–U33): cross-cutting security properties that must
 hold across all assets of a given type.
@@ -213,9 +220,9 @@ stave prove -o observations --query compatibility \
   --certificate proof.smt2
 z3 proof.smt2  # verify independently
 
-# Universal properties (no CGO, z3 binary on PATH)
-stave prove -o observations --query universal \
-  --formulas formulas/ --grounding-map grounding-map.yaml
+# Universal properties: export, then pipe into any SMT-LIB solver
+stave export smt --query universal -o observations \
+  --formulas formulas/ --grounding-map grounding-map.yaml | z3 -in
 ```
 
 ```bash

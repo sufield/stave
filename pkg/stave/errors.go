@@ -43,3 +43,12 @@ func (e invalidInputError) Error() string { return e.err.Error() }
 func (e invalidInputError) Unwrap() error { return e.err }
 
 func (e invalidInputError) Is(target error) bool { return target == ErrInvalidInput }
+
+// FixableError is an input problem the user can resolve: Fix says what to
+// do and Reason why. The CLI exits 2 and prints both.
+type FixableError = appcontracts.FixableError
+
+// NewFixableError wraps err with the user's fix and the reason for it.
+func NewFixableError(err error, fix, reason string) *FixableError {
+	return appcontracts.NewFixableError(err, fix, reason)
+}

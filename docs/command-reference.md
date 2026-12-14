@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_166 commands across 13 groups._
+_167 commands across 13 groups._
 
 ## Getting Started
 
@@ -90,6 +90,7 @@ _166 commands across 13 groups._
 | `export compliance` | Export compliance evidence package |
 | `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |
 | `export oscal` | Export findings as OSCAL 1.1.2 Assessment Results JSON |
+| `export smt` | Export an SMT-LIB query to pipe into a solver |
 | `export tickets` | Export findings as canonical ticket records |
 | `profile` | Manage compliance profiles |
 | `profile create` | Generate a starter profile YAML |

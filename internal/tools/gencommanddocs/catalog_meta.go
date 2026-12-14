@@ -63,6 +63,7 @@ var catalogAnnotations = []catalogAnnotation{
 	{Path: "export tickets", Group: "Data & Artifacts", When: "Bulk-filing findings into a tracker"},
 	{Path: "export controls", Group: "Data & Artifacts", When: "Feeding controls to an external reasoner"},
 	{Path: "export sir", Group: "Data & Artifacts", When: "Feeding facts to external engines (Z3/Soufflé/Clingo/etc.)"},
+	{Path: "export smt", Group: "Data & Artifacts", When: "Piping universal checks into an SMT solver (z3 -in, cvc5)"},
 	{Path: "bundle", Group: "Data & Artifacts", When: "Producing a tamper-evident evidence package"},
 	{Path: "bundle audit", Group: "Data & Artifacts", When: "Period-end audit packaging"},
 	{Path: "bundle verify", Group: "Data & Artifacts", When: "Verifying bundle integrity and signature"},

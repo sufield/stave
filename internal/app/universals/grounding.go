@@ -169,3 +169,6 @@ func GenerateGrounding(sortName string, preds []string, gs []grounded) string {
 
 	return buf.String()
 }
+
+// Asset is an observed asset loaded for grounding (see LoadAssetsFromDir).
+type Asset = asset

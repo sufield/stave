@@ -964,9 +964,12 @@ validate-universals:
 	@$(MAKE) build >&2
 	@$(GOCMD) run ./internal/tools/validate-universals
 
-## prove-universals: Direction 1 — ground observations into SMT-LIB, verify via Z3
-prove-universals:
-	@$(GOCMD) run ./internal/tools/prove-universals $(ARGS)
+## prove-universals: Direction 1 — export the universal checks as SMT-LIB and pipe them into z3 (usage: make prove-universals OBS=<snapshot-dir>)
+prove-universals: build
+ifndef OBS
+	$(error Usage: make prove-universals OBS=<snapshot-dir>  (sat = universal violated, unsat = holds))
+endif
+	@./stave export smt --query universal -o "$(OBS)" | z3 -in
 
 ## validate-bidirectional: Run Direction 2 of Adam's architecture — controls validate formulas
 validate-bidirectional:
@@ -1468,6 +1471,9 @@ SYNC_EXCLUDES = \
 	--exclude='/gofixer.md' \
 	--exclude='.stave-backlog/' \
 	--exclude='docs-internal/' \
+	--exclude='.claude-security/' \
+	--exclude='.claude-security-run/' \
+	--exclude='CLAUDE-SECURITY-*/' \
 	--exclude='catalog-checks/' \
 	--exclude='catalog/' \
 	--exclude='formal/' \

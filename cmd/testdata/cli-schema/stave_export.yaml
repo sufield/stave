@@ -12,6 +12,7 @@ description: |-
       asff         Export findings as AWS Security Finding Format for Security Hub
       tickets      Export findings as canonical ticket records
       changes      Export remediation property changes for external tooling
+      smt          Export an SMT-LIB query to pipe into a solver
 options:
     - name: help
       shorthand: h
@@ -81,4 +82,5 @@ see_also:
     - stave export ocsf - Export findings as OCSF 1.1 Compliance Finding events
     - stave export oscal - Export findings as OSCAL 1.1.2 Assessment Results JSON
     - stave export sir - Export the Stave Intermediate Representation as JSON
+    - stave export smt - Export an SMT-LIB query to pipe into a solver
     - stave export tickets - Export findings as canonical ticket records

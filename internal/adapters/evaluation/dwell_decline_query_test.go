@@ -1,9 +1,12 @@
 package evaluation_test
 
 import (
+	"bufio"
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"flag"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -58,25 +61,65 @@ func factsSMT2(t *testing.T, doc *sir.Document) string {
 	return buf.String()
 }
 
-// solve appends the dwell-grading query to a fact block and runs an SMT
-// solver, returning the verdict ("sat"/"unsat") and the full output.
-func solve(t *testing.T, solverBin, facts, query string) (verdict, full string) {
+var updateDwellGolden = flag.Bool("update-dwell", false, "rewrite the dwell SMT-LIB golden documents")
+
+// recordedAnswer is one line of testdata/dwell_decline_answers.txt: the
+// verdict and witness a solver gave when the user piped the document in.
+type recordedAnswer struct {
+	sha, verdict, witness string
+}
+
+func loadRecordedAnswers(t *testing.T) map[string]recordedAnswer {
 	t.Helper()
-	args := []string{"-in"}
-	if filepath.Base(solverBin) == "cvc5" {
-		args = []string{"--lang", "smt2", "--produce-models"}
+	f, err := os.Open(filepath.Join("testdata", "dwell_decline_answers.txt"))
+	if err != nil {
+		t.Fatalf("open recorded answers: %v", err)
 	}
-	cmd := exec.Command(solverBin, args...)
-	cmd.Stdin = strings.NewReader(facts + "\n" + query)
-	out, _ := cmd.CombinedOutput() // solver exit code is non-zero for unsat models; read output regardless
-	full = string(out)
-	for line := range strings.SplitSeq(full, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "sat" || line == "unsat" {
-			return line, full
+	defer f.Close()
+	out := map[string]recordedAnswer{}
+	sc := bufio.NewScanner(f)
+	for sc.Scan() {
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
 		}
+		fields := strings.Fields(line)
+		if len(fields) != 4 {
+			t.Fatalf("recorded answers: want 4 fields (file sha256 verdict witness), got %q", line)
+		}
+		out[fields[0]] = recordedAnswer{sha: fields[1], verdict: fields[2], witness: fields[3]}
 	}
-	return "", full
+	if err := sc.Err(); err != nil {
+		t.Fatalf("read recorded answers: %v", err)
+	}
+	return out
+}
+
+// checkDocument compares the document Stave writes with its committed golden
+// copy, then checks that the recorded solver answer belongs to exactly this
+// document (by SHA-256) and returns that answer.
+func checkDocument(t *testing.T, name, doc string, answers map[string]recordedAnswer) recordedAnswer {
+	t.Helper()
+	golden := filepath.Join("testdata", name)
+	want, err := os.ReadFile(golden)
+	if err != nil {
+		t.Fatalf("read golden %s: %v (run with -update-dwell to create it)", golden, err)
+	}
+	if string(want) != doc {
+		t.Fatalf("%s: Stave's SMT-LIB output changed. If intended, run with -update-dwell, "+
+			"then re-pipe it (z3 -in < %s) and record the new answer in testdata/dwell_decline_answers.txt", name, golden)
+	}
+	sum := sha256.Sum256([]byte(doc))
+	got := hex.EncodeToString(sum[:])
+	a, ok := answers[name]
+	if !ok {
+		t.Fatalf("%s: no recorded solver answer; pipe it (z3 -in < %s) and add a line to testdata/dwell_decline_answers.txt", name, golden)
+	}
+	if a.sha != got {
+		t.Fatalf("%s: recorded answer is for a different document (sha256 %s, now %s); "+
+			"re-pipe it (z3 -in < %s) and update testdata/dwell_decline_answers.txt", name, a.sha, got, golden)
+	}
+	return a
 }
 
 // TestDwellGradingQuery_DeclinesOnClampedWindow is a worked SMT proof that the
@@ -84,10 +127,12 @@ func solve(t *testing.T, solverBin, facts, query string) (verdict, full string) 
 // has_unreliable_exposure_duration signal: it returns the reliable exposure as
 // a witness and DECLINES (UNSAT) when the only candidate window is clamped.
 //
-// This lives in internal/adapters/evaluation (not internal/core) because it
-// shells out to a solver — the core-test isolation gate forbids os/exec under
-// internal/core (see internal/app/architecture_core_isolation_test.go). It
-// skips cleanly when no solver is installed, so it never gates CI on z3/cvc5.
+// Stave never starts a solver, and neither does this test. It writes the two
+// documents Stave would emit (facts + query) and checks them against committed
+// copies in testdata/. The solver's answers were recorded by piping those
+// copies into z3 (z3 -in < testdata/dwell_mixed.smt2) and are stored, with
+// each document's SHA-256, in testdata/dwell_decline_answers.txt. If Stave's
+// output changes, the hashes no longer match and the test asks for a re-pipe.
 //
 // The query selects an asset with a confirmed exposure:
 //
@@ -101,13 +146,6 @@ func solve(t *testing.T, solverBin, facts, query string) (verdict, full string) 
 func TestDwellGradingQuery_DeclinesOnClampedWindow(t *testing.T) {
 	t.Parallel()
 
-	solverBin, err := exec.LookPath("z3")
-	if err != nil {
-		if solverBin, err = exec.LookPath("cvc5"); err != nil {
-			t.Skip("no SMT solver (z3 or cvc5) on PATH; skipping the solver proof")
-		}
-	}
-
 	queryBytes, err := os.ReadFile(filepath.Join("testdata", "dwell_decline_query.smt2"))
 	if err != nil {
 		t.Fatalf("read query fixture: %v", err)
@@ -119,21 +157,7 @@ func TestDwellGradingQuery_DeclinesOnClampedWindow(t *testing.T) {
 
 	// 1) Mixed corpus: one reliable + one clamped window. The grader must find
 	//    the reliable bucket and NOT the clamped one.
-	mixed := factsSMT2(t, dwellFixtureDoc(reliable, clamped))
-	verdict, full := solve(t, solverBin, mixed, query)
-	if verdict != "sat" {
-		t.Fatalf("mixed corpus: want sat (a gradeable exposure exists), got %q\n%s", verdict, full)
-	}
-	if !strings.Contains(full, reliable) {
-		t.Errorf("mixed corpus: witness should name the reliable bucket %q\n%s", reliable, full)
-	}
-	if strings.Contains(full, clamped) {
-		t.Errorf("mixed corpus: clamped bucket %q must NOT be a gradeable witness "+
-			"(its dwell is unreliable)\n%s", clamped, full)
-	}
-
-	// 2) Clamped-only corpus: the sole exposure window is unreliable, so there
-	//    is nothing trustworthy to grade — the proof must DECLINE (unsat).
+	mixed := factsSMT2(t, dwellFixtureDoc(reliable, clamped)) + "\n" + query
 	clampedOnly := factsSMT2(t, &sir.Document{
 		Assets: []sir.AssetFact{{ID: clamped, Type: "aws_s3_bucket", Vendor: "aws"}},
 		Temporal: sir.TemporalFacts{Windows: []sir.ExposureWindow{{
@@ -142,10 +166,31 @@ func TestDwellGradingQuery_DeclinesOnClampedWindow(t *testing.T) {
 			DurationUnreliable:     true,
 			ContributingControls:   []string{"CTL.S3.PUBLIC.001"},
 		}}},
-	})
-	verdict, full = solve(t, solverBin, clampedOnly, query)
-	if verdict != "unsat" {
-		t.Fatalf("clamped-only corpus: want unsat (decline to grade an unreliable dwell), got %q\n%s",
-			verdict, full)
+	}) + "\n" + query
+
+	if *updateDwellGolden {
+		for name, doc := range map[string]string{"dwell_mixed.smt2": mixed, "dwell_clamped_only.smt2": clampedOnly} {
+			if err := os.WriteFile(filepath.Join("testdata", name), []byte(doc), 0o600); err != nil {
+				t.Fatalf("write golden %s: %v", name, err)
+			}
+		}
+		t.Skip("goldens written; pipe each into a solver (z3 -in < testdata/<file>) and record the answers in testdata/dwell_decline_answers.txt")
+	}
+
+	answers := loadRecordedAnswers(t)
+	a := checkDocument(t, "dwell_mixed.smt2", mixed, answers)
+	if a.verdict != "sat" {
+		t.Fatalf("mixed corpus: want sat (a gradeable exposure exists), recorded %q", a.verdict)
+	}
+	if a.witness != reliable {
+		t.Errorf("mixed corpus: witness should be the reliable bucket %q, recorded %q "+
+			"(the clamped bucket's dwell is unreliable)", reliable, a.witness)
+	}
+
+	// 2) Clamped-only corpus: the sole exposure window is unreliable, so there
+	//    is nothing trustworthy to grade — the proof must DECLINE (unsat).
+	a = checkDocument(t, "dwell_clamped_only.smt2", clampedOnly, answers)
+	if a.verdict != "unsat" {
+		t.Fatalf("clamped-only corpus: want unsat (decline to grade an unreliable dwell), recorded %q", a.verdict)
 	}
 }

@@ -1,39 +1,22 @@
-//go:build z3
-
-// Phase 3: CEL ↔ SMT agreement, discharged with Z3.
+// CEL agreement with an independent reference evaluator.
 //
-// IMPORTANT SCOPE NOTE (flagged in Phase 0): Stave has no generic
-// predicate→SMT-query TRANSLATOR that it discharges to a verdict. The smt2
-// export is facts-only plus a forbidden_state block consumed by EXTERNAL
-// tooling, and the only end-to-end Z3 discharge in the repo is hand-coded per
-// example. Per-asset predicate evaluation is moreover GROUND boolean logic, so
-// Z3 adds no reasoning over unknowns there.
+// The same generated predicate is (a) evaluated through Stave's real CEL path,
+// the engine's truth source, and (b) evaluated by refEval below, a direct
+// reading of the operator semantics over the same AST. A divergence is a CEL
+// operator-semantics bug: the facts Stave exports to a reasoning engine would
+// disagree with the verdicts it renders internally.
 //
-// So this property does the achievable, on-point form of the task's intent: it
-// treats Z3 as an INDEPENDENT ORACLE for predicate-operator semantics. The same
-// generated predicate is (a) evaluated through Stave's real CEL path — the
-// engine's truth source — and (b) translated to SMT-LIB here and discharged
-// with the z3 binary. A divergence is a CEL operator-semantics bug, which is
-// exactly the failure the task warns about: a CEL/SMT mismatch means the facts
-// Stave exports to a reasoning engine would disagree with the verdicts it
-// renders internally.
+// This used to discharge the formula with the z3 binary. Stave never starts a
+// reasoning engine (they are reached only by piping Stave's output), and these
+// formulas are ground (b and n are fixed), so direct evaluation decides them
+// exactly. The SMT-LIB rendering is kept for failure messages, so a mismatch
+// can still be replayed by hand: echo the formula into z3 -in.
 //
-// Build-tagged `z3` and skipped unless the z3 binary is on PATH, so CI is never
-// made flaky. Run with:
-//
-//	PATH="$PATH:$HOME/.local/bin" go test -tags 'stavedev z3' \
-//	  -run TestProperty_CELMatchesZ3 ./internal/adapters/cel/
-//
-// Scoped to the cleanly-encodable operator subset: eq/ne on a Bool field,
-// eq/ne/gt/lt/gte/lte on an Int field, composed with any/all (incl. one nested
-// level). Strings, lists, present/missing, and cross-field operators are out of
-// scope (their faithful SMT encoding is a separate, larger effort) and are
-// deliberately not generated.
+// Scoped to eq/ne on a Bool field and eq/ne/gt/lt/gte/lte on an Int field,
+// composed with any/all (incl. one nested level).
 package cel_test
 
 import (
-	"os"
-	"os/exec"
 	"strconv"
 	"strings"
 	"testing"
@@ -183,50 +166,52 @@ func nodeToSMT(n node) string {
 	return "(" + conn + " " + strings.Join(parts, " ") + ")"
 }
 
-// dischargeZ3 pins b and n to the asset's values, asserts the predicate, and
-// returns whether the conjunction is satisfiable — i.e. whether the predicate
-// holds at those values.
-func dischargeZ3(t *testing.T, z3 string, bv bool, nv int, formula string) bool {
-	t.Helper()
-	smt := strings.Join([]string{
-		"(declare-const b Bool)",
-		"(declare-const n Int)",
-		"(assert (= b " + strconv.FormatBool(bv) + "))",
-		"(assert (= n " + strconv.Itoa(nv) + "))",
-		"(assert " + formula + ")",
-		"(check-sat)",
-		"",
-	}, "\n")
-	cmd := exec.Command(z3, "-smt2", "/dev/stdin")
-	cmd.Stdin = strings.NewReader(smt)
-	out, err := cmd.Output()
-	if err != nil {
-		t.Fatalf("z3 invocation failed: %v\nsmt:\n%s", err, smt)
+// refEval evaluates the predicate AST at b=bv, n=nv.
+func refEval(n node, bv bool, nv int) bool {
+	anyOf := n.logic == "any"
+	for _, r := range n.rules {
+		var v bool
+		if r.leaf != nil {
+			v = refLeaf(*r.leaf, bv, nv)
+		} else {
+			v = refEval(*r.nested, bv, nv)
+		}
+		if anyOf && v {
+			return true
+		}
+		if !anyOf && !v {
+			return false
+		}
 	}
-	res := strings.TrimSpace(string(out))
-	switch {
-	case strings.HasPrefix(res, "unsat"):
-		return false
-	case strings.HasPrefix(res, "sat"):
-		return true
-	default:
-		t.Fatalf("z3 returned neither sat nor unsat: %q\nsmt:\n%s", res, smt)
-		return false
+	return !anyOf
+}
+
+func refLeaf(l leaf, bv bool, nv int) bool {
+	if l.isBool {
+		if l.op == predicate.OpNe {
+			return bv != l.valBool
+		}
+		return bv == l.valBool
+	}
+	switch l.op {
+	case predicate.OpNe:
+		return nv != l.valInt
+	case predicate.OpGt:
+		return nv > l.valInt
+	case predicate.OpLt:
+		return nv < l.valInt
+	case predicate.OpGte:
+		return nv >= l.valInt
+	case predicate.OpLte:
+		return nv <= l.valInt
+	default: // OpEq
+		return nv == l.valInt
 	}
 }
 
-// TestProperty_CELMatchesZ3 asserts that for every generated predicate and
-// asset, Stave's CEL verdict equals the Z3 verdict on the same predicate.
-func TestProperty_CELMatchesZ3(t *testing.T) {
-	z3, err := exec.LookPath("z3")
-	if err != nil {
-		if _, statErr := os.Stat(os.Getenv("HOME") + "/.local/bin/z3"); statErr == nil {
-			z3 = os.Getenv("HOME") + "/.local/bin/z3"
-		} else {
-			t.Skip("z3 binary not found on PATH; skipping CEL↔SMT agreement (build tag z3 is set but the solver is absent)")
-		}
-	}
-
+// TestProperty_CELMatchesReference asserts that for every generated predicate
+// and asset, Stave's CEL verdict equals the reference evaluator's verdict.
+func TestProperty_CELMatchesReference(t *testing.T) {
 	eval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		t.Fatalf("NewPredicateEval: %v", err)
@@ -240,22 +225,22 @@ func TestProperty_CELMatchesZ3(t *testing.T) {
 		bv := rapid.Bool().Draw(rt, "asset_b")
 		nv := rapid.IntRange(0, 4).Draw(rt, "asset_n")
 		a := asset.Asset{
-			ID:         "z3-prop",
+			ID:         "ref-prop",
 			Type:       "test_resource",
 			Properties: map[string]any{"b": bv, "n": nv},
 		}
 
-		verdictCEL, evalErr := eval(policy.ControlDefinition{ID: "CTL.PROP.Z3.001", UnsafePredicate: pred}, a, nil)
+		verdictCEL, evalErr := eval(&policy.ControlDefinition{ID: "CTL.PROP.REF.001", UnsafePredicate: pred}, a, nil)
 		if evalErr != nil {
 			rt.Fatalf("CEL eval error on a well-formed predicate: %v\nformula: %s\nasset: b=%v n=%d", evalErr, formula, bv, nv)
 		}
 
-		verdictZ3 := dischargeZ3(t, z3, bv, nv, formula)
+		verdictRef := refEval(ast, bv, nv)
 
-		if verdictCEL != verdictZ3 {
-			rt.Fatalf("CEL and Z3 disagree on the same predicate:\n"+
-				"  predicate (SMT): %s\n  asset: b=%v n=%d\n  CEL=%v  Z3=%v",
-				formula, bv, nv, verdictCEL, verdictZ3)
+		if verdictCEL != verdictRef {
+			rt.Fatalf("CEL and the reference evaluator disagree on the same predicate:\n"+
+				"  predicate (SMT): %s\n  asset: b=%v n=%d\n  CEL=%v  reference=%v",
+				formula, bv, nv, verdictCEL, verdictRef)
 		}
 	})
 }
