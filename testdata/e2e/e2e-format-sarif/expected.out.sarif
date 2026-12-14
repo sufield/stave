@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "stave",
-          "version": "edge",
+          "version": "v0.0.0-20261214013357-a02f903f7584",
           "rules": [
             {
               "id": "CTL.EXP.DURATION.001",
