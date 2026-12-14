@@ -36,3 +36,7 @@ go-mutesting-report.html
 go-mutesting-summary.json
 report.json
 /stave-linux-amd64
+
+# Claude security plugin scan output (threat model is committed only after the IT-1 patent review)
+CLAUDE-SECURITY-*/
+.claude-security/

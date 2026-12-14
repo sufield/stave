@@ -40,7 +40,8 @@ func TestWireCommands_CommandCount(t *testing.T) {
 	// 63 after adding `iam`.
 	// 61 after moving `lint` (artifact) and `fmt` under `controls`.
 	// 60 after removing `transform` (extractor logic migrated to Lean 4).
-	const want = 60
+	// 59 after moving `iam preflight` to its own CLI, projects/stave-preflight.
+	const want = 59
 	if got != want {
 		t.Errorf("root command count = %d, want %d; update this constant if a command was added/removed", got, want)
 	}

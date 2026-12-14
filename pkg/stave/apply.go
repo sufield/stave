@@ -7,6 +7,7 @@ import (
 	"time"
 
 	covadapter "github.com/sufield/stave/internal/adapters/coverage"
+	"github.com/sufield/stave/internal/adapters/observations"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
@@ -25,11 +26,20 @@ import (
 // pkg/stave/cliapi.Apply instead — that path returns both the
 // trimmed public Assessment and the raw internal report.
 func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
-	if cfg.SnapshotsDir == "" {
-		return nil, errors.New("stave.Apply: Config.SnapshotsDir is required")
+	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
+		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")
 	}
 
-	r, err := applycore.Run(ctx, applyInputs(cfg))
+	in := applyInputs(cfg)
+	if cfg.Snapshot != nil {
+		repo, err := observations.NewStdinObservationLoader(nil, cfg.Snapshot)
+		if err != nil {
+			return nil, fmt.Errorf("read snapshot: %w", err)
+		}
+		in.SnapshotsDir = "-"
+		in.ObservationRepo = repo
+	}
+	r, err := applycore.Run(ctx, in)
 	if err != nil {
 		return nil, fmt.Errorf("run: %w", err)
 	}
@@ -63,6 +73,8 @@ func applyInputs(cfg Config) applycore.Inputs {
 		ProjectConfig:       cfg.ProjectConfig,
 		Tracer:              cfg.Tracer,
 		ContextName:         cfg.ContextName,
+		SkipChains:          cfg.SkipChains,
+		ControlIDPrefix:     cfg.ControlIDPrefix,
 	}
 }
 
@@ -138,6 +150,7 @@ func BuildAssessment(report *evaluation.ComplianceReport, controls []policy.Cont
 		Issues:         report.Issues,
 		Coverage:       buildCoverage(controls),
 		ChainFindings:  convertChainFindings(report.ChainFindings),
+		Indeterminate:  convertFindings(report.IndeterminateFindings),
 		SLABreaches:    slaBreaches,
 	}
 }

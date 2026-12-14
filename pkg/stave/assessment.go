@@ -68,6 +68,12 @@ type Assessment struct {
 	// was met on the observation set.
 	ChainFindings []ChainFinding
 
+	// Indeterminate lists the control/asset pairs the engine could not
+	// decide because a field the control reads is missing. They are
+	// neither findings nor passes (the CLI exits 5 when these exist and
+	// there are no findings).
+	Indeterminate []Finding
+
 	// SLABreaches counts the findings whose dwell time exceeded
 	// their severity-specific SLA deadline. Always 0 when
 	// [Config.SLAConfig] is nil. Use this for high-level

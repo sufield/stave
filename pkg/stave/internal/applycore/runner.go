@@ -131,10 +131,9 @@ type Inputs struct {
 	// to the report's ChainFindings alongside threshold-based chains.
 	GraphFindingsDir string
 
-	// SkipChains evaluates atomic controls only. Used by `iam preflight`,
-	// which checks one draft policy: chains compose findings across
-	// resources, and with a scoped control set they only warn about the
-	// controls left out.
+	// SkipChains evaluates atomic controls only (Config.SkipChains).
+	// Chains compose findings across resources; with a scoped control
+	// set they only warn about the controls left out.
 	SkipChains bool
 
 	// ControlIDPrefix keeps only controls whose ID starts with it (e.g.

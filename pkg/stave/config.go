@@ -1,6 +1,7 @@
 package stave
 
 import (
+	"io"
 	"time"
 
 	appeval "github.com/sufield/stave/internal/app/eval"
@@ -55,12 +56,23 @@ type Config struct {
 	// ChainFinding on the Assessment and annotates each contributing
 	// Finding's ChainMembership.
 	//
-	// Empty (default) skips chain detection. The CLI auto-discovers
-	// chains from the project-root "chains/" directory; the library
-	// requires an explicit path for now. A future iteration may add
-	// embedded-chain auto-loading to parallel the ControlsDir empty
-	// behavior.
+	// Empty (default) evaluates the embedded chain catalog, as the
+	// CLI does. Set SkipChains to evaluate atomic controls only.
 	ChainsDir string
+
+	// SkipChains evaluates atomic controls only: no chain definitions
+	// are loaded and Assessment.ChainFindings stays empty.
+	SkipChains bool
+
+	// ControlIDPrefix keeps only the controls whose ID starts with it
+	// (for example "CTL.IAM."). Empty keeps every control.
+	ControlIDPrefix string
+
+	// Snapshot, when non-nil, supplies one obs.v0.1 snapshot to
+	// evaluate instead of reading SnapshotsDir. It is read in memory;
+	// nothing is written to disk. Set exactly one of Snapshot and
+	// SnapshotsDir.
+	Snapshot io.Reader
 
 	// GraphFindingsDir points to pre-computed Soufflé .csv output.
 	// When set, graph-based chain findings are appended to the report.
