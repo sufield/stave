@@ -278,8 +278,6 @@ var categoryPrefixes = []struct {
 	prefix   string
 	category string
 }{
-	{"forge chain", "Control Authoring"},
-	{"forge", "Control Authoring"},
 	{"controls", "Control Authoring"},
 	{"exempt", "Risk Acceptance"},
 	{"permissions", "Security Analysis"},

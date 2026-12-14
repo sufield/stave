@@ -29,7 +29,7 @@ func wireHelpGroups(root *cobra.Command) {
 		groupControls: {
 			"controls", "test", "cel",
 			"template", "pack", "catalog", "search",
-			"recommend", "forge",
+			"recommend",
 		},
 		groupCompliance: {
 			"compliance", "score", "scorecard", "profile",

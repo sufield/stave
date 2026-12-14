@@ -15,14 +15,14 @@ requires:
 # stave-write-your-first-control
 
 ## What this skill does
-Walks you through authoring a new control using the `forge` toolchain, then
+Walks you through authoring a new control using the `stave-forge` CLI, then
 proves it fires on the positive case and stays quiet on the negative case.
 
 **Time:** ~20 minutes. **No AWS needed.**
 
 Controls are YAML match rules (`unsafe_predicate:` with `all:`/`any:` groups of
 `field`/`op`/`value`). CEL is the internal evaluation engine — you never write it.
-The `forge` commands generate, test, and lint the YAML for you.
+The `stave-forge` commands generate, test, and lint the YAML for you.
 
 ## Steps
 
@@ -32,14 +32,14 @@ e.g. "An S3 bucket must have access logging enabled."
 ### 2. Discover available fields
 Point `forge paths` at an observation snapshot to see what fields exist:
 ```
-./stave forge paths --snapshot examples/demo-s3-public-read/fixtures/writeup-config/observations/2026-01-10T000000Z.json \
+stave-forge paths --snapshot examples/demo-s3-public-read/fixtures/writeup-config/observations/2026-01-10T000000Z.json \
   --asset-type aws_s3_bucket
 ```
 This lists every property path, its type, and values. Find the field for your property.
 
 ### 3. Test the predicate before writing anything
 ```
-./stave forge preview --snapshot <same-snapshot> \
+stave-forge preview --snapshot <same-snapshot> \
   --field properties.storage.logging.enabled --op eq --value false
 ```
 `FAIL` means the predicate catches the unsafe state. `PASS` means the asset is safe.
@@ -47,7 +47,7 @@ If nothing fires on a known-unsafe snapshot, revise the predicate before proceed
 
 ### 4. Generate the control + fixtures
 ```
-./stave forge new --non-interactive \
+stave-forge new --non-interactive \
   --id CTL.S3.LOG.CUSTOM.001 \
   --name "S3 buckets must have access logging" \
   --field properties.storage.logging.enabled \
@@ -75,7 +75,7 @@ cat controls/s3/logging/CTL.S3.LOG.001.yaml
 
 ### 6. TDD — verify pass/fail
 ```
-./stave forge test \
+stave-forge test \
   --control ~/my-controls/.../CTL.S3.LOG.CUSTOM.001.yaml \
   --pass <pass-fixture>.json \
   --fail <fail-fixture>.json
@@ -84,7 +84,7 @@ The fail fixture must produce VIOLATION. The pass fixture must not fire.
 
 ### 7. Lint
 ```
-./stave forge lint --control ~/my-controls/ --semantic --strict
+stave-forge lint --control ~/my-controls/ --semantic --strict
 ```
 Must pass with 0 errors, 0 warnings. `--semantic` catches always-firing and never-firing predicates.
 

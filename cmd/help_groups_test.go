@@ -36,7 +36,6 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		"catalog":   groupControls,
 		"search":    groupControls,
 		"recommend": groupControls,
-		"forge":     groupControls,
 		// Compliance
 		"compliance": groupCompliance,
 		"score":      groupCompliance,

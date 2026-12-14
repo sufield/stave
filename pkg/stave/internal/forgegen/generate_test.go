@@ -1,4 +1,4 @@
-package main
+package forgegen
 
 import (
 	"io"
@@ -10,7 +10,7 @@ import (
 
 func TestRun_BasicControl(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID:          "CTL.TEST.BASIC.001",
 		Name:        "Basic Test Control",
 		Domain:      "exposure",
@@ -48,7 +48,7 @@ func TestRun_BasicControl(t *testing.T) {
 
 func TestRun_WithKind(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID:          "CTL.IAM.KIND.001",
 		Name:        "Kind Control",
 		Domain:      "identity",
@@ -81,7 +81,7 @@ func TestRun_WithKind(t *testing.T) {
 
 func TestRun_WithCompliance(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID:          "CTL.S3.COMP.001",
 		Name:        "Compliance Control",
 		Domain:      "exposure",
@@ -108,7 +108,7 @@ func TestRun_WithCompliance(t *testing.T) {
 
 func TestRun_PassFixtureHasSafeValue(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID:          "CTL.TEST.SAFE.001",
 		Name:        "Safe Value Test",
 		Domain:      "exposure",
@@ -142,7 +142,7 @@ func TestRun_ValidationRejectsInvalidYAML(t *testing.T) {
 	// An empty ID should still generate YAML that fails validation
 	// at the domain level (Prepare). However, the template produces
 	// syntactically valid YAML, so this tests the positive path.
-	cfg := config{
+	cfg := Config{
 		ID:          "CTL.VALID.001",
 		Name:        "Valid Control",
 		Domain:      "exposure",
@@ -164,10 +164,10 @@ func TestRun_ValidationRejectsInvalidYAML(t *testing.T) {
 }
 
 func TestValidate_RejectsEmpty(t *testing.T) {
-	cfg := config{}
+	cfg := Config{}
 	err := cfg.validate()
 	if err == nil {
-		t.Fatal("expected error for empty config")
+		t.Fatal("expected error for empty Config")
 	}
 	if !strings.Contains(err.Error(), "--id is required") {
 		t.Fatalf("expected --id error, got: %v", err)
@@ -175,7 +175,7 @@ func TestValidate_RejectsEmpty(t *testing.T) {
 }
 
 func TestValidate_RejectsNoRemediation(t *testing.T) {
-	cfg := config{
+	cfg := Config{
 		ID:    "CTL.X.001",
 		Name:  "X",
 		Field: "properties.x",
@@ -286,7 +286,7 @@ func TestAssetIDFromType(t *testing.T) {
 }
 
 func TestValidate_RejectsInvalidDomain(t *testing.T) {
-	cfg := config{
+	cfg := Config{
 		ID: "CTL.X.001", Name: "X", Field: "properties.x",
 		Remediation: "Fix.", Domain: "evil\ninjected: true",
 		Severity: "high", Op: "eq",
@@ -298,7 +298,7 @@ func TestValidate_RejectsInvalidDomain(t *testing.T) {
 }
 
 func TestValidate_RejectsInvalidSeverity(t *testing.T) {
-	cfg := config{
+	cfg := Config{
 		ID: "CTL.X.001", Name: "X", Field: "properties.x",
 		Remediation: "Fix.", Domain: "exposure",
 		Severity: "evil\ninjected: true", Op: "eq",
@@ -310,7 +310,7 @@ func TestValidate_RejectsInvalidSeverity(t *testing.T) {
 }
 
 func TestValidate_RejectsInvalidOp(t *testing.T) {
-	cfg := config{
+	cfg := Config{
 		ID: "CTL.X.001", Name: "X", Field: "properties.x",
 		Remediation: "Fix.", Domain: "exposure",
 		Severity: "high", Op: "eq\ninjected: true",
@@ -338,7 +338,7 @@ func TestSanitizeScalar(t *testing.T) {
 
 func TestRun_NameIsQuotedInOutput(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID: "CTL.TEST.QUOTE.001", Name: `Name with "quotes"`,
 		Domain: "exposure", Severity: "high", ScopeTags: "aws,s3",
 		AssetType: "aws_s3_bucket", Field: "properties.storage.access.public_read",
@@ -354,7 +354,7 @@ func TestRun_NameIsQuotedInOutput(t *testing.T) {
 
 func TestRun_NewlineInDescriptionSanitized(t *testing.T) {
 	dir := t.TempDir()
-	cfg := config{
+	cfg := Config{
 		ID: "CTL.TEST.NL.001", Name: "NL Test",
 		Domain: "exposure", Severity: "high", ScopeTags: "aws,s3",
 		AssetType: "aws_s3_bucket", Field: "properties.storage.access.public_read",

@@ -104,7 +104,7 @@ func (a *App) checkDevProductionGuard(cmd *cobra.Command) error {
 }
 
 // isDevOnlyCommand reports whether cmd or any of its ancestors is tagged with
-// cmdutil.AnnotationDevOnly, so tagging a parent command (forge, generate)
+// cmdutil.AnnotationDevOnly, so tagging a parent command (for example generate)
 // protects its whole subtree.
 func isDevOnlyCommand(cmd *cobra.Command) bool {
 	for c := cmd; c != nil; c = c.Parent() {

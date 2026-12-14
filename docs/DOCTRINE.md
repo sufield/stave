@@ -50,7 +50,8 @@ your account. Stave does not ship a vendor opinion that you cannot
 inspect, fork, or contradict.
 
 **In the code:** [`controls/`](../internal/controls/) is plain YAML. The
-[`stave forge`](../cmd/forge/) command authors and tests new controls.
+separate `stave-forge` CLI, built on the public `pkg/stave` library, authors
+and tests new controls.
 Every control carries an `intent_rationale` field that the engine
 surfaces verbatim into output — the *why* travels with the *what*.
 `stave apply --controls ./my-controls` evaluates against your fork.

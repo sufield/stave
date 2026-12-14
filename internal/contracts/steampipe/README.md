@@ -109,7 +109,7 @@ honours the same shape produces the same output.
 
 1. **Discover the property paths Stave reads for the type.**
    ```bash
-   stave forge paths --asset-type <type> --snapshot example.obs.json
+   stave-forge paths --asset-type <type> --snapshot example.obs.json
    ```
    Shows every path the catalog's predicates read on that type, with
    inferred types and presence counts.

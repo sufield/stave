@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_175 commands across 13 groups._
+_166 commands across 13 groups._
 
 ## Getting Started
 
@@ -29,7 +29,6 @@ _175 commands across 13 groups._
 | `diagnose trace` | Trace predicate evaluation for a single control against a single asset |
 | `expand` | Show every control sharing a structural defect archetype |
 | `explain` | Explain how a control evaluates and which fields it needs |
-| `lint` | Lint inputs without evaluation |
 
 ## Workflow & CI
 
@@ -132,15 +131,7 @@ _175 commands across 13 groups._
 | `controls list` | List control IDs and names |
 | `controls quality` | Analyze control catalog metadata completeness and coverage gaps |
 | `controls search` | Search the built-in control catalog |
-| `forge` | Author and test custom controls |
-| `forge chain` | Author and validate custom chains |
-| `forge chain lint` | Validate chain YAML |
-| `forge lint` | Static analysis for control YAML files |
-| `forge new` | Interactive control authoring wizard |
-| `forge paths` | List available observation property paths from a snapshot |
-| `forge preview` | Evaluate a predicate against a snapshot without writing files |
-| `forge scaffold` | Generate test fixtures from a real snapshot |
-| `forge test` | Run fixture-based assertions against a control |
+| `lint` | Lint inputs without evaluation |
 | `test` | Run embedded control test cases |
 
 ## Catalog & Coverage

@@ -7,30 +7,30 @@ Contribute a new control to the Stave catalog.
 ```bash
 # doctest:skip — interactive command
 # Create a new control interactively
-stave forge new
+stave-forge new
 
 # doctest:skip — requires bundle-format snapshot file
 # Preview a predicate before committing
-stave forge preview
+stave-forge preview
 
 # Discover fields to write a predicate against
-stave forge paths --asset-type aws_s3_bucket --snapshot snapshot-bundle.json
+stave-forge paths --asset-type aws_s3_bucket --snapshot snapshot-bundle.json
 ```
 
 ## Test the control
 
 ```bash
 # Lint a control definition
-stave forge lint --control internal/controls/s3/access/CTL.S3.ACCESS.001.yaml
+stave-forge lint --control internal/controls/s3/access/CTL.S3.ACCESS.001.yaml
 ```
 
 ```bash
 # doctest:skip — requires specific control and fixture scaffolding
 # Scaffold pass/fail fixtures
-stave forge scaffold CTL.S3.MY_CONTROL.001
+stave-forge scaffold CTL.S3.MY_CONTROL.001
 
 # Run the test
-stave forge test CTL.S3.MY_CONTROL.001
+stave-forge test CTL.S3.MY_CONTROL.001
 ```
 
 ## Guided walkthrough

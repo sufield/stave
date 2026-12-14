@@ -50,4 +50,4 @@ Chains are auto-discovered by `stave apply` from the `./chains` directory alongs
 stave apply --observations obs/
 ```
 
-The `stave forge chain` command scaffolds new chain files.
+The `stave-forge chain` command scaffolds new chain files.

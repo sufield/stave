@@ -102,7 +102,7 @@ The same `terraform show -json | jq` pattern works for any resource
 Terraform manages. Filter by `select(.type == "aws_iam_role")`,
 `select(.type == "aws_security_group")`, etc., and shape the
 `properties` object to match the path the relevant control reads.
-Use `stave forge paths --in observation.json` to discover the paths
+Use `stave-forge paths --in observation.json` to discover the paths
 the built-in controls expect for a given asset type.
 
 ## CI/CD

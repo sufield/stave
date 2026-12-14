@@ -165,7 +165,6 @@ see_also:
     - stave export - Export controls and compliance evidence
     - stave features - Show what Stave does and deliberately does not do
     - stave fingerprint - Policy fingerprint diagnostics
-    - stave forge - Author and test custom controls
     - stave gaps - Report which observation properties are absent + what they unlock
     - stave generate - Generate starter artifacts
     - stave graph - Visualize control and asset relationships

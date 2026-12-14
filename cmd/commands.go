@@ -30,7 +30,6 @@ import (
 	staveexport "github.com/sufield/stave/cmd/export"
 	stavefeatures "github.com/sufield/stave/cmd/features"
 	stavefingerprint "github.com/sufield/stave/cmd/fingerprint"
-	staveforge "github.com/sufield/stave/cmd/forge"
 	stavegaps "github.com/sufield/stave/cmd/gaps"
 	"github.com/sufield/stave/cmd/initcmd"
 	initalias "github.com/sufield/stave/cmd/initcmd/alias"
@@ -193,7 +192,6 @@ func WireCommands(app *App) error {
 	root.AddCommand(staveattest.NewCmd())
 
 	// Control authoring
-	root.AddCommand(staveforge.NewCmd())
 
 	// Posture trending
 	root.AddCommand(stavetrend.NewCmd())

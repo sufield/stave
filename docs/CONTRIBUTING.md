@@ -78,7 +78,7 @@ production commands: `apply`, `validate`, `diagnose`, `ci`, `attest`,
 `bundle`, `catalog`, `enforce`, `discover`, `readiness`, and more.
 Run `stave --help` to see the full list.
 
-Development-only commands (`forge`, `generate`) are compiled in but
+The development-only command (`generate`) is compiled in but
 hidden from the default help listing and blocked in production
 environments via the production guard (`STAVE_ENV=production`).
 

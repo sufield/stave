@@ -99,7 +99,7 @@ controls.
 `AWS::*::*` type AWS Config records — IAM roles, EC2 instances,
 security groups, RDS clusters. The shape of
 `supplementaryConfiguration` differs per type; use
-`stave forge paths --in observation.json` to discover the paths the
+`stave-forge paths --in observation.json` to discover the paths the
 built-in controls expect for a given asset.
 
 ## CI/CD

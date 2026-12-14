@@ -2,6 +2,7 @@ package stave
 
 import (
 	"github.com/sufield/stave/pkg/stave/internal/forgecmd"
+	"github.com/sufield/stave/pkg/stave/internal/forgegen"
 )
 
 // ForgePreview evaluates a control predicate (field/op/value, or a raw
@@ -69,10 +70,24 @@ func ForgeTest(controlPath, passFixture, failFixture, snapshotPath string, verbo
 	return forgecmd.Test(controlPath, passFixture, failFixture, snapshotPath, verbose) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
 
+// ForgeGenerateConfig describes a control to scaffold with ForgeGenerate.
+// Required: ID, Name, Field, Remediation. Empty optional fields default to
+// domain exposure, severity high, scope tags aws,s3, asset type
+// aws_s3_bucket, operator eq, unsafe value true and output testdata/e2e.
+type ForgeGenerateConfig = forgegen.Config
+
+// ForgeGenerate writes a new control and a failing and a passing E2E fixture
+// (two snapshots each) under cfg.OutDir, after loading the generated YAML
+// through the real control loader. Library entry point behind
+// `stave-forge new --non-interactive` and the gencontrol dev tool.
+func ForgeGenerate(cfg ForgeGenerateConfig) error {
+	return forgegen.Generate(cfg) //nolint:wrapcheck // forgegen errors already name the flag at fault
+}
+
 // ForgeValidateGenerated finds <controlID>.yaml under outDir and validates it
 // (parse + Prepare), returning the status output and a non-nil error when the
 // expected control is absent or invalid. Library entry point behind the
-// validation step of `stave forge new`.
+// validation step of `stave-forge new`.
 func ForgeValidateGenerated(controlID, outDir string) ([]byte, error) {
 	return forgecmd.ValidateGenerated(controlID, outDir) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
