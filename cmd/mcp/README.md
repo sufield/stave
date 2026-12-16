@@ -99,12 +99,12 @@ flag or the `STAVE_MCP_HOSTED=true` environment variable:
 | Mode | How | Tools registered |
 |---|---|---|
 | **local** (default) | no flag | all 14 tools |
-| **hosted** | `--hosted` or `STAVE_MCP_HOSTED=true` | catalog-query tools only: `stave.version`, `stave.search`, `stave.catalog_explain`, `stave.explain`, `stave.suggest_fix` |
+| **hosted** | `--hosted` or `STAVE_MCP_HOSTED=true` | catalog-query tools only: `stave.version`, `stave.search`, `stave.catalog_explain` |
 
 The split is by data trust. **Catalog-query tools** read only the
 embedded catalog — they never touch customer snapshot data, so they
 are safe to run on a shared/hosted server. **Data tools**
-(`stave.verify`, `stave.dashboard`, `stave.scorecard`, `stave.chains`,
+(`stave.verify`, `stave.explain`, `stave.suggest_fix`, `stave.dashboard`, `stave.scorecard`, `stave.chains`,
 `stave.context`, `stave.diff`, `stave.gaps`, `stave.readiness`,
 `stave.compliance`) take filesystem paths to observation snapshots and
 must run on the customer's own machine.

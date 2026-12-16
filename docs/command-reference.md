@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_167 commands across 13 groups._
+_165 commands across 13 groups._
 
 ## Getting Started
 
@@ -29,6 +29,7 @@ _167 commands across 13 groups._
 | `diagnose trace` | Trace predicate evaluation for a single control against a single asset |
 | `expand` | Show every control sharing a structural defect archetype |
 | `explain` | Explain how a control evaluates and which fields it needs |
+| `lint` | Lint inputs without evaluation |
 
 ## Workflow & CI
 
@@ -69,8 +70,6 @@ _167 commands across 13 groups._
 | `permissions principal` | Resolve permissions for a specific principal ARN |
 | `permissions resource` | Show who has effective access to a resource |
 | `permissions summary` | Aggregate NEP metrics across all principals |
-| `prove` | Run Z3 SMT queries against a Stave assessment |
-| `prove history` | Show proof result timeline |
 | `score` | Compute security posture score (0-100) |
 | `scorecard` | Multi-framework compliance scorecard |
 | `search` | Find catalog entries matching a free-form intent |
@@ -132,7 +131,6 @@ _167 commands across 13 groups._
 | `controls list` | List control IDs and names |
 | `controls quality` | Analyze control catalog metadata completeness and coverage gaps |
 | `controls search` | Search the built-in control catalog |
-| `lint` | Lint inputs without evaluation |
 | `test` | Run embedded control test cases |
 
 ## Catalog & Coverage

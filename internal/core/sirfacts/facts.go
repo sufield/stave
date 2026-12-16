@@ -33,6 +33,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
+	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // factID returns a deterministic 12-hex-character correlation ID
@@ -2085,7 +2086,7 @@ func SerializeSMT2(facts []Fact, w io.Writer, _ SMT2Options) error {
 	// written as malformed |...| text, silently corrupting the S-expression
 	// structure handed to the solver. Refuse rather than emit injectable SMT.
 	for _, p := range predicates {
-		if !smt2SymbolRepresentable(p) {
+		if !smtlib.SymbolRepresentable(p) {
 			return fmt.Errorf("predicate %q cannot be represented as an SMT-LIB symbol (contains '|' or '\\'); refusing to emit malformed SMT-LIB", p)
 		}
 	}
@@ -2173,13 +2174,13 @@ func factsByPredicate(facts []Fact, predicate string) []Fact {
 //	One tuple → (define-fun P (...) Bool (and (= x A) (= y B)))
 //	N tuples  → (define-fun P (...) Bool (or (and ...) ...))
 func closedWorldDefinition(predicate string, tuples []Fact) string {
-	sym := smt2Symbol(predicate)
+	sym := smtlib.Symbol(predicate)
 	body := "false"
 	if len(tuples) > 0 {
 		disjuncts := make([]string, 0, len(tuples))
 		for _, t := range tuples {
 			disjuncts = append(disjuncts,
-				fmt.Sprintf("(and (= x %s) (= y %s))", smt2Quote(t.Subject), smt2Quote(t.Object)))
+				fmt.Sprintf("(and (= x %s) (= y %s))", smtlib.Quote(t.Subject), smtlib.Quote(t.Object)))
 		}
 		body = disjuncts[0]
 		if len(disjuncts) > 1 {
@@ -2187,68 +2188,6 @@ func closedWorldDefinition(predicate string, tuples []Fact) string {
 		}
 	}
 	return fmt.Sprintf("(define-fun %s ((x String) (y String)) Bool %s)", sym, body)
-}
-
-// smt2Quote renders a Go string as an SMT-LIB v2 string
-// literal: surrounded by ", embedded " escaped as "".
-func smt2Quote(s string) string {
-	return `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
-}
-
-// smt2Symbol renders a predicate name as an SMT-LIB v2 symbol.
-//
-// Curated has_* / can_* predicates and the dot-joined observation
-// paths are valid SMT-LIB *simple symbols* and pass through bare —
-// so existing output is byte-identical. Names carrying characters
-// outside the simple-symbol charset (IAM condition keys such as
-// "iam:PassedToService" reach the projector as raw property keys)
-// are wrapped in |…| *quoted symbols*, which admit any character
-// except '|' and '\'. Property keys never contain those, so the
-// quoted form is always well-formed.
-//
-// Simple-symbol rule (SMT-LIB v2.6 §3.1): a non-empty sequence of
-// letters, digits, and the characters ~ ! @ $ % ^ & * _ - + = < >
-// . ? / that does not start with a digit.
-func smt2Symbol(name string) string {
-	if isSimpleSMTSymbol(name) {
-		return name
-	}
-	return "|" + name + "|"
-}
-
-// smt2SymbolRepresentable reports whether name can be rendered as a valid
-// SMT-LIB v2 symbol. Simple symbols pass through bare; everything else is
-// emitted as a |...| quoted symbol, which SMT-LIB v2.6 §3.1 forbids from
-// containing '|' or '\' — there is no escape sequence inside a quoted symbol.
-// A name carrying either character therefore has NO valid SMT-LIB
-// representation: wrapping it in |...| produces malformed text that breaks
-// S-expression structure and can inject solver input. SerializeSMT2 calls
-// this to fail loud instead of emitting a lie to the reasoning engine.
-func smt2SymbolRepresentable(name string) bool {
-	if isSimpleSMTSymbol(name) {
-		return true
-	}
-	return !strings.ContainsAny(name, "|\\")
-}
-
-func isSimpleSMTSymbol(name string) bool {
-	if name == "" {
-		return false
-	}
-	const extra = "~!@$%^&*_-+=<>.?/"
-	for i, r := range name {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z':
-		case r >= '0' && r <= '9':
-			if i == 0 {
-				return false // simple symbols cannot start with a digit
-			}
-		case strings.ContainsRune(extra, r):
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 // bufferedWriter is a minimal error-sticky line writer so the

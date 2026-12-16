@@ -1,18 +1,16 @@
 # How Stave Uses Z3
 
-Stave uses the Z3 SMT solver for formal verification of cloud
-configuration safety properties. Z3 integration serves two distinct
-purposes: **policy reasoning** (CGO-linked, in-process) and **universal
-property evaluation** (subprocess, no CGO required).
+Stave writes SMT-LIB v2 for the Z3 solver (or cvc5, yices) to check
+cloud configuration safety properties. Stave never runs a solver: it
+prints the SMT-LIB and you pipe it in. There are two kinds of query:
+**policy reasoning** (IAM queries) and **universal property evaluation**.
 
 ## Two Integration Modes
 
-### 1. In-Process Z3 (CGO Build)
+### 1. IAM Queries (Pipe)
 
-Build tag: `cgo,z3`. Requires `libz3` installed and
-`go build -tags 'cgo z3'`.
-
-Go binding: `github.com/aclements/go-z3/z3`.
+Stave writes each IAM query as one SMT-LIB v2 document on stdout and
+starts no solver; pipe it into `z3 -in`, `cvc5` or `yices-smt2`.
 
 **Pipeline:**
 
@@ -22,45 +20,39 @@ Observations + Controls
         ▼
   stave.Apply()          ← CEL evaluation engine
         │
-        ├── ExportPolicies()   → IAM/resource/KMS/trust policies
+        ├── ExportPolicies()   → resource/KMS/trust policies
         ├── ExportGraph()      → asset relationships
         └── ExportInvariants() → control predicate trees
                 │
                 ▼
-      compiler.Compile()       → CompiledModel (Z3 sorts, constants, assertions)
+      smtquery.Compile()       → Model (SMT-LIB terms per statement)
                 │
                 ▼
-         queries.Query*()      → QueryResult (sat/unsat, witness, certificate)
+      smtquery.Write()         → SMT-LIB document → | z3 -in
 ```
 
-**Entry point:** `pkg/stave/prove.go` → `Prove(ctx, ProveConfig)`.
+**Entry point:** `pkg/stave/export_smt.go` → `ExportSMT(ctx, w, ExportSMTConfig)`.
 
-**Compiler** (`internal/adapters/z3solver/compiler/`):
-- Creates Z3 sorts for Principal, Action, Resource.
-- Maps each IAM policy statement to Z3 boolean constraints
-  (`PrincipalMatch ∧ ActionMatch ∧ ResourceMatch ∧ ConditionMatch`).
-- Records trust edges (assume-role chains) and encryption edges (KMS).
-- Compiles control invariants from predicate trees into Z3 formulas.
-
-**Queries** (`internal/adapters/z3solver/queries/`):
+**Writer** (`internal/adapters/smtquery/`):
+- Declares sorts Principal, Action, Resource and one constant per value
+  seen in the policies (`|p:<arn>|`, `|a:<action>|`, `|r:<arn>|`).
+- Asserts the constants of each sort `distinct`, so two ARNs are never
+  the same value. A bare account ID in a policy is written as that
+  account's root ARN first, since IAM treats them as one principal.
+- Defines one Boolean per policy statement
+  (`principal ∧ action ∧ resource ∧ condition` match).
+- Precedes every `(check-sat)` with an `(echo)` label that says what sat
+  and unsat mean.
+- Refuses snapshot values containing `|` or `\`, which have no SMT-LIB
+  symbol form.
 
 | Query | Question | SAT means |
 |-------|----------|-----------|
 | `compatibility` | Can principal X perform action Y on resource Z? | Access is possible |
-| `reachability` | Can principal X reach resource Y through role assumption chains? | Attack path exists |
+| `reachability` | Can principal X reach resource Y through role assumption chains? (one block per chain) | Attack path exists |
 | `conflict` | Do any Allow and Deny statements overlap? | Policy contradiction found |
-| `choke-point` | What is the minimum set of statements to remove to break a reachability path? | Identified the fix |
+| `choke-point` | Which single Allow statement, removed, breaks every path? (one block per statement) | unsat on a block = that statement is a choke point |
 | `invariant` | Is a control's unsafe condition reachable for ANY input? | Violation is possible |
-| `shadow` | Is any Deny statement bypassed by a broader Allow? | Deny is ineffective |
-
-**Proof certificates:** Every query can emit an SMT-LIB file
-(`--certificate proof.smt2`) that is independently verifiable:
-`z3 proof.smt2`. The certificate contains all assertions plus the
-expected result.
-
-**Stub build:** Without the `cgo,z3` build tags, `pkg/stave/prove_stub.go`
-returns `errors.New("Z3 solver not available")`. The rest of Stave
-(CEL evaluation, chains, SIR export) works without Z3.
 
 ### 2. Universal Property Evaluation (Pipe)
 
@@ -168,30 +160,14 @@ scoped deny, CloudTrail stop-logging, Cognito self-registration, etc.).
 ## Architecture
 
 ```
-cmd/prove/           CLI entry point (stave prove)
+cmd/export/smt.go    CLI entry point (stave export smt)
 pkg/stave/
-  prove.go           Facade (CGO build) — loads, compiles, dispatches queries
-  prove_stub.go      Stub (non-CGO build) — returns error
-  prove_universal.go Facade — subprocess Z3 for universals
+  export_smt.go      Facade — IAM queries as SMT-LIB text
+  prove_universal.go Facade — universal checks as SMT-LIB text
 internal/
-  adapters/z3solver/
-    compiler/        Observation → Z3 model compilation
-      compiler.go    CompiledModel: sorts, constants, statements
-      conditions.go  IAM condition → Z3 boolean
-      graph.go       Asset graph → reachability constraints
-      invariant.go   Control predicate → Z3 formula
-      policy.go      IAM statement → Z3 assertion
-      scalars.go     Wildcard/glob → Z3 string matching
-    queries/         Z3 model → sat/unsat verdicts
-      compatibility  Can X do Y on Z?
-      reachability   Can X reach Y via role chains?
-      conflict       Allow ∧ Deny overlap?
-      choke_point    Minimum fix to break a path
-      invariant      ∀-verification of control predicates
-      shadow         Deny bypassed by broader Allow?
-  app/universals/    Subprocess Z3 for universal properties
-    evaluate.go      Formula loading + Z3 invocation
-    grounding.go     Asset → SMT-LIB constant generation
+  adapters/smtquery/ Policy exports → SMT-LIB IAM queries
+  app/universals/    Universal formulas + grounding → SMT-LIB
+  core/smtlib/       SMT-LIB quoting rules shared by every writer
   core/sirfacts/
     facts.go         SerializeSMT2() — SIR → SMT-LIB export
 ```
@@ -199,26 +175,20 @@ internal/
 ## CLI Reference
 
 ```bash
-# doctest:skip — requires CGO z3 build + observation fixtures
-# In-process Z3 queries (requires CGO build)
-stave prove -o observations --query compatibility \
+# doctest:skip — requires observation fixtures and a solver
+# IAM queries: export, then pipe into any SMT-LIB solver
+stave export smt -o observations --query compatibility \
   --principal arn:aws:iam::123:role/X --action s3:GetObject \
-  --resource arn:aws:s3:::bucket
+  --resource arn:aws:s3:::bucket | z3 -in
 
-stave prove -o observations --query reachability \
+stave export smt -o observations --query reachability \
   --principal arn:aws:iam::123:user/attacker \
-  --resource arn:aws:s3:::sensitive
+  --resource arn:aws:s3:::sensitive | z3 -in
 
-stave prove -o observations --query conflict
-stave prove -o observations --query choke-point \
-  --principal ... --resource ...
-stave prove -o observations --query invariant --invariant CTL.S3.PUBLIC.001
-
-# Proof certificate (independently verifiable)
-stave prove -o observations --query compatibility \
-  --principal ... --action ... --resource ... \
-  --certificate proof.smt2
-z3 proof.smt2  # verify independently
+stave export smt -o observations --query conflict | z3 -in
+stave export smt -o observations --query choke-point \
+  --principal ... --resource ... | z3 -in
+stave export smt -o observations --query invariant --invariant CTL.S3.PUBLIC.001 | z3 -in
 
 # Universal properties: export, then pipe into any SMT-LIB solver
 stave export smt --query universal -o observations \

@@ -42,7 +42,7 @@ COPY . .
 # the canonical sources — replicate that here.
 RUN make sync-schemas sync-controls sync-alternatives \
  && go build -trimpath -ldflags="-s -w" -o /out/stave     ./cmd/stave \
- && go build -trimpath -ldflags="-s -w" -o /out/stave-mcp ./cmd/stave-mcp
+ && go build -trimpath -ldflags="-s -w" -o /out/stave-mcp ./cmd/mcp
 
 # ─── Stage 2: runtime ────────────────────────────────────────────────
 FROM ubuntu:24.04

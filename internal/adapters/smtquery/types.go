@@ -1,9 +1,7 @@
-//go:build cgo && z3
-
-package compiler
+package smtquery
 
 // Types duplicated from pkg/stave to break the import cycle.
-// The prove facade converts between these and the public types.
+// pkg/stave converts its public export types into these.
 
 type Exports struct {
 	Policies   *PolicyExport

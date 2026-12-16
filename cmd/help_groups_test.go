@@ -59,7 +59,6 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		"graph":       groupAnalysis,
 		"permissions": groupAnalysis,
 		"fingerprint": groupAnalysis,
-		"prove":       groupAnalysis,
 		// Setup
 		"status":       groupSetup,
 		"doctor":       groupSetup,

@@ -1,0 +1,10 @@
+# Solver answers for each golden document, recorded by piping it into a solver:
+#   z3 -in < internal/adapters/smtquery/testdata/<file>
+# Recorded with Z3 5.5.0 on 2026-12-15. Format: <file> <sha256 of file> <answers in block order>
+# The sha256 pins each answer list to the exact document; rerecord after -update.
+choke-point.smt2 09bd5feab28c598f80c74ff6b584fc1efeab2a6cebf8cfbf2aa47b1a13773951 sat,sat,unsat,sat,sat
+compatibility-ungranted.smt2 8ba0e1775be27976c7859153fd5c6a5ebbee1d0e8c3b013e4b45fd46188ca4b6 unsat
+compatibility.smt2 d73b48e6240d35323e941996840119f62fccfb8c58ee2f76c570a846a625354a unsat
+conflict.smt2 e6090c219eafad4a685b9a1abdfc4694bf69c6260e111d9f2dedd8615b962428 sat
+invariant.smt2 e0861a8b7345a73224d7b2d5e7720265b9b562e866c6dc63ad99a340b77d47d3 sat
+reachability.smt2 e52b87859122cd342fa621db8642643bf55c0f0e1cf86aef4e7a1fb973fc419f unsat,unsat,sat

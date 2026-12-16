@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
+	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // iam002Assets mirrors the Datadog iam-002-to-admin lab snapshot:
@@ -162,8 +163,8 @@ func TestSMT2Symbol(t *testing.T) {
 		"1leading":                       "|1leading|", // simple symbols cannot start with a digit
 	}
 	for in, want := range cases {
-		if got := smt2Symbol(in); got != want {
-			t.Errorf("smt2Symbol(%q) = %q, want %q", in, got, want)
+		if got := smtlib.Symbol(in); got != want {
+			t.Errorf("smtlib.Symbol(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

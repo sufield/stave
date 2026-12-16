@@ -40,7 +40,7 @@ func wireHelpGroups(root *cobra.Command) {
 			"attest", "telemetry", "metrics", "render",
 		},
 		groupAnalysis: {
-			"inspect", "graph", "permissions", "fingerprint", "prove", "network", "iam",
+			"inspect", "graph", "permissions", "fingerprint", "network", "iam",
 		},
 		groupSetup: {
 			"status", "doctor", "version", "config",

@@ -237,6 +237,7 @@ func (r *resultBuilder) processAsset(a *asset.Asset) {
 		return
 	}
 	id := string(a.ID)
+	r.recordTrust(id, a.Properties)
 
 	for _, target := range resourcePolicyTargets {
 		raw := props.GetString(a.Properties, target.path)
@@ -281,9 +282,14 @@ func (r *resultBuilder) processIdentity(idn *asset.CloudIdentity) {
 	if idn.Properties == nil {
 		return
 	}
-	id := string(idn.ID)
+	r.recordTrust(string(idn.ID), idn.Properties)
+}
 
-	if raw := props.GetString(idn.Properties, []string{"identity", "trust_policy_json"}); raw != "" {
+// recordTrust reads a role trust document at identity.trust_policy_json.
+// Snapshots carry it on the snapshot's identities list or, as collectors
+// and fixtures write IAM roles, on an aws_iam_role asset.
+func (r *resultBuilder) recordTrust(id string, properties map[string]any) {
+	if raw := props.GetString(properties, []string{"identity", "trust_policy_json"}); raw != "" {
 		if stmts, err := parseStatements(raw); err == nil {
 			r.trustPolicies[id] = TrustDocument{
 				SourceAssetID: id,

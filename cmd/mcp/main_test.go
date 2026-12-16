@@ -964,19 +964,43 @@ func TestRun_HostedModeOmitsDataTools(t *testing.T) {
 		got[raw.(map[string]any)["name"].(string)] = true
 	}
 	// Local (catalog-query) tools must be present.
-	for _, n := range []string{"stave.version", "stave.search", "stave.catalog_explain", "stave.explain", "stave.suggest_fix"} {
+	for _, n := range []string{"stave.version", "stave.search", "stave.catalog_explain"} {
 		if !got[n] {
 			t.Errorf("hosted tools/list missing catalog tool %s", n)
 		}
 	}
 	// Data tools must be absent.
-	for _, n := range []string{"stave.verify", "stave.diff", "stave.gaps", "stave.readiness", "stave.compliance"} {
+	for _, n := range []string{"stave.verify", "stave.explain", "stave.suggest_fix", "stave.diff", "stave.gaps", "stave.readiness", "stave.compliance"} {
 		if got[n] {
 			t.Errorf("hosted tools/list must not advertise data tool %s", n)
 		}
 	}
-	if len(tools) != 5 {
-		t.Errorf("hosted tools/list = %d tools, want 5", len(tools))
+	if len(tools) != 3 {
+		t.Errorf("hosted tools/list = %d tools, want 3", len(tools))
+	}
+}
+
+// TestRun_FindingToolsRejectedInHostedMode confirms explain and
+// suggest_fix, which re-run verify on observations_dir, are refused in
+// hosted mode before any client path is read.
+func TestRun_FindingToolsRejectedInHostedMode(t *testing.T) {
+	t.Parallel()
+	for _, name := range []string{"stave.explain", "stave.suggest_fix"} {
+		in := strings.NewReader(
+			`{"jsonrpc":"2.0","id":22,"method":"tools/call","params":{"name":"` + name +
+				`","arguments":{"observations_dir":"/","controls_dir":"/","finding_id":"x"}}}` + "\n")
+		var out bytes.Buffer
+		if err := run(context.Background(), in, &out, true); err != nil {
+			t.Fatalf("%s: run: %v", name, err)
+		}
+		resp := decodeResponse(t, out.Bytes())
+		errBlock, ok := resp["error"].(map[string]any)
+		if !ok {
+			t.Fatalf("%s: expected hosted rejection, got result: %v", name, resp["result"])
+		}
+		if msg, _ := errBlock["message"].(string); msg != hostedDataToolMsg {
+			t.Errorf("%s: expected install guidance, got: %q", name, msg)
+		}
 	}
 }
 

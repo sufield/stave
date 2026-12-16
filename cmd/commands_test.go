@@ -42,7 +42,8 @@ func TestWireCommands_CommandCount(t *testing.T) {
 	// 60 after removing `transform` (extractor logic migrated to Lean 4).
 	// 59 after moving `iam preflight` to its own CLI, projects/stave-preflight;
 	// 58 after moving `forge` to projects/stave-forge.
-	const want = 58
+	// 57 after removing `prove` (its queries moved to `export smt`).
+	const want = 57
 	if got != want {
 		t.Errorf("root command count = %d, want %d; update this constant if a command was added/removed", got, want)
 	}

@@ -302,8 +302,9 @@ func dispatch(ctx context.Context, req *rpcRequest, hosted bool) rpcResponse {
 	return resp
 }
 
-// Hosted mode registers only catalog-query tools (version, search, explain, suggest_fix).
-// Snapshot-touching tools (verify, diff, gaps, readiness, compliance) are omitted
+// Hosted mode registers only catalog-query tools (version, search, catalog_explain).
+// Snapshot-touching tools (verify, explain, suggest_fix, diff, gaps, readiness,
+// compliance, ...) are omitted
 // because customer configuration data must never leave the customer's machine.
 // This separation is architectural, not policy — hosted mode physically cannot
 // receive snapshot data because the tools that process it don't exist in the
@@ -321,6 +322,9 @@ var dataTools = map[string]bool{
 	toolScorecard:  true,
 	toolChains:     true,
 	toolContext:    true,
+	// explain and suggest_fix re-run verify on observations_dir.
+	toolExplain:    true,
+	toolSuggestFix: true,
 }
 
 // isDataTool reports whether name is a snapshot-touching tool.
@@ -569,13 +573,13 @@ func dispatchTool(ctx context.Context, p *toolCallParams, hosted bool) (any, err
 		return dispatchDataTool(ctx, p)
 	}
 	// Catalog-query tools (and the unknown-tool fallthrough).
-	return dispatchCatalogTool(ctx, p)
+	return dispatchCatalogTool(p)
 }
 
 // dispatchCatalogTool routes the catalog-query tools — those that read
 // only the embedded catalog and never touch snapshot data. The
 // unknown-tool error lives here as the default branch.
-func dispatchCatalogTool(ctx context.Context, p *toolCallParams) (any, error) {
+func dispatchCatalogTool(p *toolCallParams) (any, error) {
 	switch p.Name {
 	case toolVersion:
 		out, err := runVersion()
@@ -603,6 +607,21 @@ func dispatchCatalogTool(ctx context.Context, p *toolCallParams) (any, error) {
 			return nil, err
 		}
 		return wrapToolResult(out)
+	default:
+		return nil, fmt.Errorf("unknown tool: %q", p.Name)
+	}
+}
+
+// dispatchDataTool routes the snapshot-touching tools — those that
+// require a path to observation data on the local filesystem.
+func dispatchDataTool(ctx context.Context, p *toolCallParams) (any, error) {
+	switch p.Name {
+	case toolVerify:
+		var args verifyArgs
+		if err := json.Unmarshal(p.Arguments, &args); err != nil {
+			return nil, fmt.Errorf("verify args: %w", err)
+		}
+		return runVerifyTool(ctx, args)
 	case toolExplain:
 		var args findingArgs
 		if err := json.Unmarshal(p.Arguments, &args); err != nil {
@@ -623,21 +642,6 @@ func dispatchCatalogTool(ctx context.Context, p *toolCallParams) (any, error) {
 			return nil, err
 		}
 		return wrapToolResult(out)
-	default:
-		return nil, fmt.Errorf("unknown tool: %q", p.Name)
-	}
-}
-
-// dispatchDataTool routes the snapshot-touching tools — those that
-// require a path to observation data on the local filesystem.
-func dispatchDataTool(ctx context.Context, p *toolCallParams) (any, error) {
-	switch p.Name {
-	case toolVerify:
-		var args verifyArgs
-		if err := json.Unmarshal(p.Arguments, &args); err != nil {
-			return nil, fmt.Errorf("verify args: %w", err)
-		}
-		return runVerifyTool(ctx, args)
 	case toolDashboard:
 		var args dashboardArgs
 		if err := json.Unmarshal(p.Arguments, &args); err != nil {

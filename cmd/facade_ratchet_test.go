@@ -97,7 +97,6 @@ var facadeCleanBaseline = map[string]struct{}{
 	"path":                  {},
 	"plan":                  {},
 	"profile":               {},
-	"prove":                 {},
 	"readiness":             {},
 	"recommend":             {},
 	"render":                {},

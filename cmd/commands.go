@@ -43,7 +43,6 @@ import (
 	stavepath "github.com/sufield/stave/cmd/path"
 	staveplan "github.com/sufield/stave/cmd/plan"
 	staveprofile "github.com/sufield/stave/cmd/profile"
-	staveprove "github.com/sufield/stave/cmd/prove"
 	stavereadiness "github.com/sufield/stave/cmd/readiness"
 	staverecommend "github.com/sufield/stave/cmd/recommend"
 	staverender "github.com/sufield/stave/cmd/render"
@@ -169,7 +168,6 @@ func WireCommands(app *App) error {
 	root.AddCommand(inspect.NewInspectCmd())
 
 	// Z3 SMT formal verification
-	root.AddCommand(staveprove.NewCmd())
 
 	// Network reachability analysis
 	root.AddCommand(stavenetwork.NewCmd())

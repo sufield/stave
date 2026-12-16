@@ -332,7 +332,6 @@ var categoryPrefixes = []struct {
 	{"expand", "Control Engine"},
 	{"explain", "Control Engine"},
 	{"lint", "Control Engine"},
-	{"prove", "Security Analysis"},
 	{"score", "Security Analysis"},
 	{"scorecard", "Security Analysis"},
 	{"search", "Security Analysis"},

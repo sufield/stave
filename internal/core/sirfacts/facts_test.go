@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
+	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // fixtureDoc returns a small SIR document covering each fact
@@ -202,7 +203,7 @@ func TestSerializeSMT2_DeclaresEachPredicate(t *testing.T) {
 // future asset whose ID is allowed to contain them.
 func TestSerializeSMT2_QuotesEmbeddedDoubles(t *testing.T) {
 	t.Parallel()
-	got := smt2Quote(`weird"name`)
+	got := smtlib.Quote(`weird"name`)
 	want := `"weird""name"`
 	if got != want {
 		t.Errorf("smt2Quote escape: got %q, want %q", got, want)
