@@ -613,7 +613,8 @@ rules-status:
 check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor test
 
 ## semantic-diff: Run CEL vs reference differential on S3 controls + iam_condition_bypass chain
-## Use ARGS for additional flags: make semantic-diff ARGS="-symbolic -v"
+## Use ARGS for additional flags: make semantic-diff ARGS="-v"
+## Symbolic check: go run ./internal/tools/semantic-diff -emit-smt | z3 -in
 semantic-diff: sync-controls
 	$(GOCMD) run ./internal/tools/semantic-diff $(ARGS)
 

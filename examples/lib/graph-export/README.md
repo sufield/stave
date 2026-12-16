@@ -19,8 +19,7 @@ go run -tags graphexample ./examples/lib/graph-export
 ```
 
 The `graphexample` build tag keeps the program out of the normal module
-build (`go build ./...` skips it), exactly like the `z3-public-exposure`
-example. You only pay for it when you ask for it.
+build (`go build ./...` skips it). You only pay for it when you ask for it.
 
 ## What `ExportGraph` does
 

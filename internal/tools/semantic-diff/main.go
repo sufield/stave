@@ -1,17 +1,20 @@
 // Command semantic-diff runs a differential test between Stave's CEL
-// predicate evaluator and an independent Z3-based reference evaluator.
-// For each control, it generates systematic test vectors (all field
-// combinations of present/absent/safe/unsafe), evaluates both engines,
-// and reports any divergence. A symbolic Z3 equivalence check proves
-// no divergence exists beyond the concrete vectors.
+// predicate evaluator and an independent reference evaluator. For each
+// control, it generates systematic test vectors (all field combinations of
+// present/absent/safe/unsafe), evaluates both engines, and reports any
+// divergence.
+//
+// With -emit-smt it instead writes one SMT-LIB query per control asking
+// whether the two can disagree on ANY input, beyond the concrete vectors.
+// It never starts a solver: pipe the output into one.
 //
 // This is development-time tooling. It does not touch runtime paths.
 //
 // Usage:
 //
 //	make semantic-diff                    # all S3 policy controls
-//	make semantic-diff ARGS="-controls controls/s3/access"
-//	make semantic-diff ARGS="-symbolic"   # include Z3 symbolic proof
+//	make semantic-diff ARGS="-controls internal/controls/s3/access"
+//	go run ./internal/tools/semantic-diff -emit-smt | z3 -in
 package main
 
 import (
@@ -37,7 +40,7 @@ import (
 func main() {
 	controlDirs := flag.String("controls", "", "comma-separated control directories (default: s3 policy controls)")
 	chainFile := flag.String("chain", "", "chain YAML file for compound differential (default: iam_condition_bypass)")
-	symbolic := flag.Bool("symbolic", false, "run Z3 symbolic equivalence proof (requires libz3)")
+	emitSMT := flag.Bool("emit-smt", false, "write SMT-LIB equivalence queries (CEL vs reference) to stdout instead of running the differential; pipe into a solver: | z3 -in")
 	verbose := flag.Bool("v", false, "verbose: print each test vector result")
 	flag.Parse()
 
@@ -56,23 +59,21 @@ func main() {
 		log.Fatalf("cel compiler: %v", err)
 	}
 
-	divergences := runControlDiff(controls, compiler, *verbose)
-
-	if *symbolic {
-		fmt.Println("\n--- symbolic equivalence ---")
+	if *emitSMT {
 		for i := range controls {
 			ctl := &controls[i]
 			if ctl.UnsafePredicate.IsEmpty() {
 				continue
 			}
-			fields := extractFields(ctl.UnsafePredicate)
-			result := symbolicCheck(ctl.UnsafePredicate, fields)
-			fmt.Printf("[%s] %s: %s\n", result.Status, ctl.ID, result.Detail)
+			writeEquivalenceSMT(os.Stdout, string(ctl.ID), ctl.UnsafePredicate, extractFields(ctl.UnsafePredicate))
 		}
+		return
 	}
 
+	divergences := runControlDiff(controls, compiler, *verbose)
+
 	// Chain differential
-	chainPath := "chains/iam_condition_bypass.yaml"
+	chainPath := "internal/chains/iam_condition_bypass.yaml"
 	if *chainFile != "" {
 		chainPath = *chainFile
 	}
@@ -304,7 +305,7 @@ func chainControlDirs(chain policy.ChainDefinition) []string {
 		// CTL.IAM.POLICY.CONDITION.ORGID.001 → controls/iam/policy
 		parts := strings.Split(string(cid), ".")
 		if len(parts) >= 4 {
-			dir := "controls/" + strings.ToLower(parts[1]) + "/" + strings.ToLower(parts[2])
+			dir := "internal/controls/" + strings.ToLower(parts[1]) + "/" + strings.ToLower(parts[2])
 			if !seen[dir] {
 				seen[dir] = true
 			}
@@ -319,10 +320,10 @@ func chainControlDirs(chain policy.ChainDefinition) []string {
 
 func defaultS3Dirs() []string {
 	return []string{
-		"controls/s3/access",
-		"controls/s3/network",
-		"controls/s3/perimeter",
-		"controls/s3/policy",
+		"internal/controls/s3/access",
+		"internal/controls/s3/network",
+		"internal/controls/s3/perimeter",
+		"internal/controls/s3/policy",
 	}
 }
 
@@ -778,21 +779,4 @@ func formatVector(vec testVector) string {
 		}
 	}
 	return "{" + strings.Join(parts, ", ") + "}"
-}
-
-// symbolicResult holds the outcome of a Z3 symbolic equivalence check.
-type symbolicResult struct {
-	Status string // "EQUIV", "DIVERGE", "SKIP"
-	Detail string
-}
-
-// symbolicCheck uses Z3 to prove that the CEL translation and the
-// reference semantics agree for ALL possible inputs, not just the
-// concrete test vectors. If Z3 finds a satisfying assignment to
-// (cel_result XOR ref_result), the control has a semantic gap.
-//
-// Build tag: this is a stub when Z3 is not available. The real
-// implementation is in z3check.go behind a build tag.
-func symbolicCheck(pred policy.UnsafePredicate, fields []fieldInfo) symbolicResult {
-	return symbolicCheckImpl(pred, fields)
 }

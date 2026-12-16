@@ -5,6 +5,10 @@ cloud configuration safety properties. Stave never runs a solver: it
 prints the SMT-LIB and you pipe it in. There are two kinds of query:
 **policy reasoning** (IAM queries) and **universal property evaluation**.
 
+**Tested solver:** Z3 5.5.0 (`z3 -in`). Building Stave needs no Z3
+headers, no libz3 and no cgo: `CGO_ENABLED=0 go build ./...` builds
+everything, and the Stave module has no solver dependency.
+
 ## Two Integration Modes
 
 ### 1. IAM Queries (Pipe)
@@ -160,10 +164,29 @@ is a sound negative proof. There is no open-world mode and no flag.
 The SMT2 export is a **facts-only file**. Append your query before invoking
 the solver: `cat sir.smt2 my-query.smt2 | z3 -in`.
 
+## Development Check: CEL vs Reference Equivalence
+
+`internal/tools/semantic-diff` compares the CEL evaluator with an
+independent reference evaluator on generated test vectors. With
+`-emit-smt` it writes one query per control asking whether the two can
+disagree on any input:
+
+```bash
+# doctest:skip — requires a solver
+go run ./internal/tools/semantic-diff -emit-smt | z3 -in
+```
+
+Each block prints `<control>: sat = DIVERGE ..., unsat = EQUIV ...`
+followed by the answer. Its tests pin the emitted queries and the answers
+recorded from Z3 5.5.0 (`internal/tools/semantic-diff/testdata/`), so
+`go test` runs no solver.
+
 ## Z3 Proof Examples
 
 The `examples/` directory contains 13 standalone Z3 proof scenarios in
-`*/z3prove/` subdirectories. Each is a self-contained Go program that:
+`*/z3prove/` subdirectories. Each is its own Go module that links libz3
+through a Go binding, so it is not part of the Stave build. Each is a
+self-contained Go program that:
 
 1. Builds a Z3 model from hand-crafted observations.
 2. Asserts the security property under test.

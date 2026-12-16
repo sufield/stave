@@ -1,5 +1,3 @@
-//go:build z3example
-
 // Command z3-public-exposure demonstrates how a Go program can
 // use Stave's library API to load an observation snapshot, then
 // encode a small property in Z3 (via a Go binding to libz3) and
@@ -16,12 +14,12 @@
 //	  -> per-bucket Z3 model
 //	  -> Z3 solver SAT/UNSAT verdict
 //
-// Stave's main binary is built with CGO_ENABLED=0; this example
-// is the only Go program in the repo that links libz3. Build it
-// with:
+// It is its own Go module, so its cgo dependency on libz3 stays out
+// of the Stave module, which builds with CGO_ENABLED=0. Build it from
+// this directory with:
 //
 //	apt install libz3-dev pkg-config
-//	CGO_ENABLED=1 go build -o z3-example ./examples/z3-public-exposure
+//	CGO_ENABLED=1 go build -o z3-example .
 //
 // Run it against any directory of obs.v0.1 snapshot files:
 //
@@ -38,10 +36,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/sufield/stave/internal/adapters/observations"
-	"github.com/sufield/stave/internal/core/asset"
-
 	"github.com/aclements/go-z3/z3"
+
+	"github.com/sufield/stave/pkg/stave"
 )
 
 func main() {
@@ -51,12 +48,10 @@ func main() {
 	}
 	obsDir := os.Args[1]
 
-	// Use the Stave library to load and parse the snapshot
-	// directory. The loader handles file walking, JSON
-	// validation, and error reporting consistently with the
-	// rest of Stave.
-	loader := observations.NewObservationLoader()
-	res, err := loader.LoadSnapshots(context.Background(), obsDir)
+	// Use the Stave library API to load and parse the snapshot
+	// directory. It handles file walking, JSON validation, and
+	// error reporting consistently with the rest of Stave.
+	snapshots, err := stave.LoadSnapshots(context.Background(), obsDir)
 	if err != nil {
 		log.Fatalf("load snapshots: %v", err)
 	}
@@ -67,13 +62,13 @@ func main() {
 	// leak between checks.
 	ctx := z3.NewContext(nil)
 
-	for _, snap := range res.Snapshots {
+	for _, snap := range snapshots {
 		for i := range snap.Assets {
 			a := &snap.Assets[i]
 			if string(a.Type) != "aws_s3_bucket" {
 				continue
 			}
-			verdict := checkBucket(ctx, a)
+			verdict := checkBucket(ctx, string(a.ID), a.Properties)
 			fmt.Println(verdict)
 		}
 	}
@@ -94,9 +89,9 @@ func main() {
 // A real solver would parse the full bucket-policy JSON and
 // encode condition operators; this example abstracts that work
 // into two booleans so the Z3 mechanics stay legible.
-func checkBucket(ctx *z3.Context, a *asset.Asset) string {
-	policyPublic, _ := a.Properties["policy_allows_public_read"].(bool)
-	pabBlocks, _ := a.Properties["public_access_block_enabled"].(bool)
+func checkBucket(ctx *z3.Context, id string, props map[string]any) string {
+	policyPublic, _ := props["policy_allows_public_read"].(bool)
+	pabBlocks, _ := props["public_access_block_enabled"].(bool)
 
 	policyVar := ctx.FromBool(policyPublic)
 	pabVar := ctx.FromBool(pabBlocks)
@@ -106,11 +101,11 @@ func checkBucket(ctx *z3.Context, a *asset.Asset) string {
 	s.Assert(unsafe)
 	sat, err := s.Check()
 	if err != nil {
-		return fmt.Sprintf("ERROR  %s — z3 check failed: %v", a.ID, err)
+		return fmt.Sprintf("ERROR  %s — z3 check failed: %v", id, err)
 	}
 	if sat {
 		return fmt.Sprintf("UNSAFE %s — public read is provably possible (policy_public=%v, pab=%v)",
-			a.ID, policyPublic, pabBlocks)
+			id, policyPublic, pabBlocks)
 	}
-	return fmt.Sprintf("SAFE   %s — public read is provably impossible under this model", a.ID)
+	return fmt.Sprintf("SAFE   %s — public read is provably impossible under this model", id)
 }

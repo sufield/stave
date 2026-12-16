@@ -11,7 +11,7 @@ RUN go mod download
 COPY . .
 RUN make sync-schemas sync-controls && \
     CGO_ENABLED=0 go build -ldflags "-s -w -X github.com/sufield/stave/internal/version.String=${VERSION}" -o /stave ./cmd/stave && \
-    CGO_ENABLED=1 go build -tags z3example -ldflags "-s -w" -o /z3-example ./examples/z3-public-exposure
+    cd examples/z3-public-exposure && CGO_ENABLED=1 go build -ldflags "-s -w" -o /z3-example .
 
 # Runtime stage: stave Go binary + Z3 Go example. The stave
 # binary is statically linked (CGO_ENABLED=0); only the Z3

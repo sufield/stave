@@ -70,28 +70,24 @@ You need libz3 development headers and pkg-config installed
 sudo apt install libz3-dev pkg-config
 ```
 
-The Go binding is `github.com/aclements/go-z3`. Add it to
-Stave's `go.mod` and tidy on first build:
+The Go binding is `github.com/aclements/go-z3`. This example is its
+own Go module (`go.mod` in this folder, with `replace` pointing at the
+Stave module), so the binding and its cgo dependency never enter
+Stave's own `go.mod`, and `go build ./...` in Stave skips this folder.
+It uses only Stave's public library API (`pkg/stave`).
+
+Build it with cgo enabled, from this folder:
 
 ```bash
-cd <repo-root>/stave
-go get github.com/aclements/go-z3
-go mod tidy
-```
-
-Build the example with cgo enabled. The source uses the
-`z3example` build tag so it stays out of bare `go build ./...`
-runs that don't have libz3 installed:
-
-```bash
-CGO_ENABLED=1 go build -tags z3example -o /tmp/z3-example ./examples/z3-public-exposure
+cd <repo-root>/stave/examples/z3-public-exposure
+CGO_ENABLED=1 go build -o /tmp/z3-example .
 ```
 
 Run it against any obs.v0.1 directory. The other examples in
 this folder ship suitable inputs:
 
 ```bash
-/tmp/z3-example examples/public-bucket/observations
+/tmp/z3-example ../public-bucket/observations
 ```
 
 Sample output:

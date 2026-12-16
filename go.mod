@@ -3,7 +3,6 @@ module github.com/sufield/stave
 go 1.27.5
 
 require (
-	github.com/aclements/go-z3 v0.0.0-20220809013456-4675d5f90ca5
 	github.com/arch-go/arch-go v1.7.0
 	github.com/google/cel-go v0.31.0
 	github.com/google/go-cmp v0.7.0

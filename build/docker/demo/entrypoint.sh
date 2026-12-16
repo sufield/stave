@@ -47,8 +47,9 @@ ensure_init() {
   if [ -f "$INIT_DONE" ]; then
     return
   fi
-  cd "$WORK_DIR"
-  stave init --profile aws-s3 >/dev/null 2>&1 || true
+  # Each run copies a scenario's snapshots into observations/ and
+  # writes its own stave.yaml, so the directory is all it needs.
+  mkdir -p "$WORK_DIR/observations"
   touch "$INIT_DONE"
 }
 
