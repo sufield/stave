@@ -31,7 +31,7 @@ func (s SanitizeStats) IsNoOp() bool {
 // sanitized snapshot remains evaluable by Apply. It is the library entry
 // point behind `stave sanitize`.
 func SanitizeSnapshot(snapshotPath, rulesPath string) ([]byte, SanitizeStats, error) {
-	snaps, err := observations.LoadBundle(snapshotPath)
+	snaps, err := observations.LoadFile(snapshotPath)
 	if err != nil {
 		return nil, SanitizeStats{}, fmt.Errorf("load snapshot: %w", err)
 	}

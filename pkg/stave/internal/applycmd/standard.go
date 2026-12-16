@@ -491,7 +491,7 @@ func annotateReachability(report *evaluation.ComplianceReport, obsDir string) er
 	}
 
 	bundlePath := filepath.Join(obsDir, reachabilityBundleName)
-	snapshots, err := observations.LoadBundle(bundlePath)
+	snapshots, err := observations.LoadFile(bundlePath)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			slog.Debug("annotate reachability: no bundle file in observations dir; skipping", "obs_dir", obsDir)

@@ -19,7 +19,7 @@ import (
 // loadSnapshots loads snapshots from a file, supporting both bundle format
 // ({"snapshots": [...]}) and single snapshot format ({"schema_version": ...}).
 func loadSnapshots(path string) ([]asset.Snapshot, error) {
-	snaps, err := observations.LoadBundle(path)
+	snaps, err := observations.LoadFile(path)
 	if err == nil && len(snaps) > 0 {
 		return snaps, nil
 	}

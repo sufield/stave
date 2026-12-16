@@ -58,7 +58,7 @@ Exit Codes:
 			}
 
 			if snapshotPath != "" {
-				snapshots, snapErr := observations.LoadBundle(snapshotPath)
+				snapshots, snapErr := observations.LoadFile(snapshotPath)
 				if snapErr != nil {
 					return fmt.Errorf("load snapshot: %w", snapErr)
 				}

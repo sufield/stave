@@ -22,7 +22,7 @@ type options struct {
 
 // NewCmd constructs the diff command.
 func NewCmd() *cobra.Command {
-	opts := &options{Format: "text"}
+	opts := &options{Format: "table"}
 
 	cmd := &cobra.Command{
 		Use:   "diff",
@@ -45,7 +45,10 @@ Exit Codes:
 			// the rendering lives in pkg/stave — so this does not trip the
 			// inline-format-switch lint).
 			if opts.Format != "json" && opts.Format != "table" && opts.Format != "" {
-				return fmt.Errorf("unsupported format %q (expected: table | json)", opts.Format)
+				return stave.NewFixableError(
+					fmt.Errorf("unsupported format %q", opts.Format),
+					"Pass --format table or --format json.",
+					"snapshot compare renders only a table or JSON.")
 			}
 			pageable := !opts.NoPager && opts.Format != "json"
 			pw, closePager := ui.NewPager(cmd.Context(), cmd.OutOrStdout(), pageable)
@@ -59,7 +62,7 @@ Exit Codes:
 
 	cmd.Flags().StringVar(&opts.SnapshotBefore, "snapshot-before", "", "path to before snapshot JSON")
 	cmd.Flags().StringVar(&opts.SnapshotAfter, "snapshot-after", "", "path to after snapshot JSON")
-	cmd.Flags().StringVarP(&opts.Format, "format", "f", "text", "output format: text | json")
+	cmd.Flags().StringVarP(&opts.Format, "format", "f", "table", "output format: table | json")
 	cmd.Flags().BoolVar(&opts.NoPager, "no-pager", false, "never page output, even on a terminal")
 
 	return cmd

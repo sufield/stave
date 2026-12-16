@@ -49,11 +49,11 @@ func DiffCatalogs(ctx context.Context, beforeDir, afterDir, format string) ([]by
 // DiffSnapshotBundles compares the latest snapshot in each of two
 // observation bundle files (by bundle order) and renders the structured
 // diff — per-property changes plus added/removed assets — in the
-// requested format ("json" or "text"/""). A load failure or an empty
+// requested format ("json", or "table"/"" for the text table). A load failure or an empty
 // bundle wraps [ErrInvalidInput]. It is the library entry point behind
 // `stave diff` (snapshot mode).
 func DiffSnapshotBundles(beforePath, afterPath, format string) ([]byte, error) {
-	beforeSnaps, err := observations.LoadBundle(beforePath)
+	beforeSnaps, err := observations.LoadFile(beforePath)
 	if err != nil {
 		return nil, fmt.Errorf("load before snapshot: %w: %w", err, ErrInvalidInput)
 	}
@@ -61,7 +61,7 @@ func DiffSnapshotBundles(beforePath, afterPath, format string) ([]byte, error) {
 		return nil, fmt.Errorf("before snapshot %s has no snapshots: %w", beforePath, ErrInvalidInput)
 	}
 
-	afterSnaps, err := observations.LoadBundle(afterPath)
+	afterSnaps, err := observations.LoadFile(afterPath)
 	if err != nil {
 		return nil, fmt.Errorf("load after snapshot: %w: %w", err, ErrInvalidInput)
 	}

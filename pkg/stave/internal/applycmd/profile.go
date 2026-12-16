@@ -102,7 +102,7 @@ func EvaluateProfile(ctx context.Context, req ProfileRequest) (ProfileResult, er
 
 	profiles := parseProfileNames(req.Profiles)
 
-	snapshots, err := observations.LoadBundle(req.InputFile)
+	snapshots, err := observations.LoadFile(req.InputFile)
 	if err != nil {
 		return ProfileResult{}, fmt.Errorf("load observation bundle: %w", err)
 	}

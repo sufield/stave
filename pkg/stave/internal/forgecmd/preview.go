@@ -155,7 +155,7 @@ func parseValue(s string) any {
 
 // loadLatestSnapshot loads the bundle and returns its most recent snapshot.
 func loadLatestSnapshot(path string) (*asset.Snapshot, error) {
-	snapshots, err := observations.LoadBundle(path)
+	snapshots, err := observations.LoadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("load snapshot: %w", err)
 	}

@@ -28,7 +28,7 @@ func Scaffold(controlPath, snapshotPath, outDir string) ([]byte, error) {
 		return nil, fmt.Errorf("parse control: %w", err)
 	}
 
-	snaps, err := observations.LoadBundle(snapshotPath)
+	snaps, err := observations.LoadFile(snapshotPath)
 	if err != nil {
 		return nil, fmt.Errorf("load snapshot: %w", err)
 	}

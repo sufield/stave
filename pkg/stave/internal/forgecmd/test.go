@@ -116,7 +116,7 @@ func Test(controlPath, passFixture, failFixture, snapshotPath string, verbose bo
 }
 
 func testSnapshot(buf *bytes.Buffer, ctl *policy.ControlDefinition, celEval policy.PredicateEval, snapshotPath string, verbose bool) (int, error) {
-	snaps, loadErr := observations.LoadBundle(snapshotPath)
+	snaps, loadErr := observations.LoadFile(snapshotPath)
 	if loadErr != nil {
 		return 0, fmt.Errorf("load snapshot: %w", loadErr)
 	}

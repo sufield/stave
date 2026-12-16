@@ -15,8 +15,8 @@ usage: stave snapshot compare [flags]
 options:
     - name: format
       shorthand: f
-      default_value: text
-      usage: 'output format: text | json'
+      default_value: table
+      usage: 'output format: table | json'
     - name: help
       shorthand: h
       default_value: "false"

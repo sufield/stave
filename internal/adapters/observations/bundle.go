@@ -77,7 +77,7 @@ func (BundleLoader) LoadBundle(ctx context.Context, path string) ([]asset.Snapsh
 	// fires first. CLI one-shot use only; daemon callers must own
 	// the read with a deadline-capable fd.
 	go func() {
-		snaps, err := LoadBundle(path)
+		snaps, err := LoadFile(path)
 		done <- result{snaps, err}
 	}()
 	select {
@@ -172,11 +172,36 @@ func validateBundleSnapshot(snap *asset.Snapshot, idx int) error {
 	return nil
 }
 
-// LoadBundle reads and unmarshals an observation bundle from the given path.
-func LoadBundle(path string) ([]asset.Snapshot, error) {
+// LoadFile reads one observation file in either accepted shape: a bundle
+// with a `snapshots` array, or a single obs.v0.1 snapshot (schema-checked,
+// as the directory loader does).
+func LoadFile(path string) ([]asset.Snapshot, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
 		return nil, fmt.Errorf("read observations file: %w", err)
 	}
-	return ParseBundle(data)
+	if !hasSnapshotShape(data) {
+		return nil, appcontracts.NewFixableError(
+			fmt.Errorf("%s is not an observation file: no top-level \"assets\" or \"snapshots\"", path),
+			`Pass an obs.v0.1 snapshot (top-level "assets") or a bundle (top-level "snapshots").`,
+			"Stave reads assets from a snapshot, or from the latest snapshot in a bundle; this file has neither.")
+	}
+	snaps, _, err := NewObservationLoader().process(data, path)
+	if err != nil {
+		return nil, err
+	}
+	return snaps, nil
+}
+
+// hasSnapshotShape reports whether data is a JSON object with a top-level
+// "assets" (one snapshot) or "snapshots" (a bundle) key. Files that have
+// the right shape but fail schema checks keep their specific errors.
+func hasSnapshotShape(data []byte) bool {
+	var probe map[string]json.RawMessage
+	if json.Unmarshal(data, &probe) != nil {
+		return false
+	}
+	_, assets := probe["assets"]
+	_, snapshots := probe["snapshots"]
+	return assets || snapshots
 }

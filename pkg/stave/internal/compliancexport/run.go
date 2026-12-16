@@ -82,7 +82,7 @@ func Run(ctx context.Context, cfg *Config) (Result, error) {
 
 	compositeMode := cfg.Composite || len(profiles) > 1
 
-	snapshots, err := observations.LoadBundle(cfg.SnapshotPath)
+	snapshots, err := observations.LoadFile(cfg.SnapshotPath)
 	if err != nil {
 		return Result{}, &cmderr.InputError{Err: fmt.Errorf("load snapshot: %w", err)}
 	}

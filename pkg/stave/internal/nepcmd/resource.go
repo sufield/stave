@@ -34,7 +34,7 @@ func ResolveResourceAccess(cfg ResourceConfig) (output []byte, warnings []string
 		return nil, nil, false, fmt.Errorf("snapshot file not found: %s", cfg.Snapshot)
 	}
 
-	snapshots, err := observations.LoadBundle(cfg.Snapshot)
+	snapshots, err := observations.LoadFile(cfg.Snapshot)
 	if err != nil {
 		return nil, nil, false, fmt.Errorf("load snapshot: %w", err)
 	}

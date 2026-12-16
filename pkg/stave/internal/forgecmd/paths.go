@@ -15,7 +15,7 @@ import (
 // (the wizard treats that distinctly from a load error). Used by the wizard's
 // "Loaded snapshot with N assets" banner.
 func SnapshotAssetCount(path string) (count int, loaded bool, err error) {
-	snapshots, err := observations.LoadBundle(path)
+	snapshots, err := observations.LoadFile(path)
 	if err != nil {
 		return 0, false, fmt.Errorf("load snapshot: %w", err)
 	}
