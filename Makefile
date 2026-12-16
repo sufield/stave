@@ -617,11 +617,13 @@ check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check a
 semantic-diff: sync-controls
 	$(GOCMD) run ./internal/tools/semantic-diff $(ARGS)
 
-## chain-discover: Datalog reachability + Z3 chain discovery
-## Discovers attack chains not covered by existing chain YAMLs.
-## Use ARGS for flags: make chain-discover ARGS="-snapshot observations/ -query escalation"
+## chain-discover: Datalog reachability chain discovery
+## Discovers attack chains not covered by existing chain YAMLs. Two passes;
+## Stave never starts Soufflé:
+##   make chain-discover ARGS="-snapshot observations/ -out /tmp/disc"   (writes facts, prints the souffle command)
+##   make chain-discover ARGS="-souffle-out /tmp/disc/souffle -query escalation"   (reads Soufflé's output)
 chain-discover: build
-	$(GOCMD) run ./reasoning/souffle/discovery/main.go ./reasoning/souffle/discovery/dedup.go ./reasoning/souffle/discovery/report.go ./reasoning/souffle/discovery/verify.go $(ARGS)
+	$(GOCMD) run ./internal/reasoning/souffle/discovery/main.go ./internal/reasoning/souffle/discovery/dedup.go ./internal/reasoning/souffle/discovery/report.go ./internal/reasoning/souffle/discovery/verify.go $(ARGS)
 
 ## ci: CI pipeline (tidy, check, build)
 ci: tidy check build ctf-coverage
@@ -1464,6 +1466,7 @@ SYNC_EXCLUDES = \
 	--exclude='.tmp/' \
 	--exclude='/stave' \
 	--exclude='.lychee.toml' \
+	--exclude='/graphify-out/' \
 	--exclude='dist-local/' \
 	--exclude='skills/' \
 	--exclude='*.pyc' \

@@ -7,21 +7,21 @@
 //
 //	stave export sir --format jsonl  →  JSONL facts
 //	extract.go                       →  per-predicate .facts TSVs
-//	souffle discovery.dl             →  path-tracking reachability
+//	souffle discovery.dl             →  path-tracking reachability (you run it)
 //	verify (--verify)                →  per-chain condition satisfiability
 //	dedup against chains/*.yaml      →  novel vs confirmed
 //	report
 //
-// Usage:
+// This program never starts Soufflé. It runs in two passes. Pass 1
+// writes the facts and prints the souffle command to run:
 //
-//	go run ./reasoning/souffle/discovery/*.go \
-//	    -snapshot observations/ -controls controls/
+//	go run ./internal/reasoning/souffle/discovery/*.go \
+//	    -snapshot observations/ -controls controls/ -out /tmp/disc
 //
-//	go run ./reasoning/souffle/discovery/*.go \
-//	    -jsonl /tmp/facts.jsonl -novel-only -verify
+// Run the printed souffle command, then pass 2 reads its output:
 //
-//	go run ./reasoning/souffle/discovery/*.go \
-//	    -snapshot observations/ -query escalation -json -verify
+//	go run ./internal/reasoning/souffle/discovery/*.go \
+//	    -souffle-out /tmp/disc/souffle -novel-only -verify
 //
 // Run from the stave/ directory so relative paths resolve.
 package main
@@ -47,7 +47,7 @@ type options struct {
 	controls   string
 	chains     string
 	stave      string
-	souffle    string
+	souffleOut string
 	out        string
 	now        string
 	query      string
@@ -62,10 +62,10 @@ func parseFlags() *options {
 	flag.StringVar(&opts.jsonl, "jsonl", "", "Pre-existing JSONL fact stream (mutually exclusive with -snapshot).")
 	flag.StringVar(&opts.snapshot, "snapshot", "", "Snapshot observations directory.")
 	flag.StringVar(&opts.controls, "controls", "controls", "Controls directory.")
-	flag.StringVar(&opts.chains, "chains", "chains", "Chain YAML directory for dedup.")
+	flag.StringVar(&opts.chains, "chains", "internal/chains", "Chain YAML directory for dedup.")
 	flag.StringVar(&opts.stave, "stave", "./stave", "Path to stave binary.")
-	flag.StringVar(&opts.souffle, "souffle", "souffle", "Path to souffle binary.")
-	flag.StringVar(&opts.out, "out", "", "Output directory (default: temp).")
+	flag.StringVar(&opts.souffleOut, "souffle-out", "", "Directory Soufflé wrote its output to (pass 2). Without it, the program writes the facts and prints the souffle command (pass 1).")
+	flag.StringVar(&opts.out, "out", "chain-discovery", "Directory for the facts and Soufflé's output (pass 1).")
 	flag.StringVar(&opts.now, "now", "2026-01-15T00:00:00Z", "--eval-time for deterministic output.")
 	flag.StringVar(&opts.query, "query", "all", "Security queries: all|escalation|exfil|external|confused-deputy.")
 	flag.BoolVar(&opts.novelOnly, "novel-only", false, "Only show paths not covered by existing chains.")
@@ -74,8 +74,15 @@ func parseFlags() *options {
 	flag.IntVar(&opts.maxHops, "max-hops", 5, "Maximum path depth (1-5).")
 	flag.Parse()
 
+	if opts.souffleOut != "" {
+		if opts.jsonl != "" || opts.snapshot != "" {
+			fmt.Fprintln(os.Stderr, "discovery: -souffle-out reads results; drop -snapshot and -jsonl, which are for pass 1")
+			os.Exit(2)
+		}
+		return opts
+	}
 	if opts.jsonl == "" && opts.snapshot == "" {
-		fmt.Fprintln(os.Stderr, "discovery: supply -snapshot <dir> or -jsonl <file>")
+		fmt.Fprintln(os.Stderr, "discovery: supply -snapshot <dir> or -jsonl <file> to write facts, or -souffle-out <dir> to read Soufflé's results")
 		os.Exit(2)
 	}
 	if opts.jsonl != "" && opts.snapshot != "" {
@@ -91,17 +98,19 @@ func parseFlags() *options {
 
 func main() {
 	opts := parseFlags()
+	if opts.souffleOut != "" {
+		analyze(opts, opts.souffleOut)
+		return
+	}
+	writeFacts(opts)
+}
 
+// writeFacts is pass 1: export and split the facts, then print the
+// souffle command. Stave never starts Soufflé; the user runs it.
+func writeFacts(opts *options) {
 	workDir := opts.out
-	if workDir == "" {
-		d, err := os.MkdirTemp("", "chain-discovery-*")
-		if err != nil {
-			fail("mktemp: %v", err)
-		}
-		defer os.RemoveAll(d)
-		workDir = d
-	} else {
-		os.MkdirAll(workDir, 0o755)
+	if err := os.MkdirAll(workDir, 0o755); err != nil {
+		fail("mkdir %s: %v", workDir, err)
 	}
 
 	_, thisFile, _, _ := runtime.Caller(0)
@@ -136,13 +145,19 @@ func main() {
 	factFiles, _ := filepath.Glob(filepath.Join(factsDir, "*.facts"))
 	fmt.Fprintf(os.Stderr, "  %d predicate files\n", len(factFiles))
 
-	// 3. Run Soufflé with discovery.dl.
-	fmt.Fprintln(os.Stderr, "── Step 3: Soufflé reachability ──")
+	// 3. Print the Soufflé command for the user to run.
 	souffleOut := filepath.Join(workDir, "souffle")
-	if err := runSouffle(opts, iamDir, discoveryDir, factsDir, souffleOut); err != nil {
-		fail("souffle: %v", err)
+	if err := os.MkdirAll(souffleOut, 0o755); err != nil {
+		fail("mkdir %s: %v", souffleOut, err)
 	}
+	fmt.Fprintln(os.Stderr, "── Step 3: run Soufflé, then pass 2 ──")
+	fmt.Printf("souffle %s -F %s -D %s -I %s\n",
+		filepath.Join(discoveryDir, "discovery.dl"), factsDir, souffleOut, iamDir)
+	fmt.Printf("go run ./internal/reasoning/souffle/discovery/*.go -souffle-out %s\n", souffleOut)
+}
 
+// analyze is pass 2: read the output directory Soufflé wrote.
+func analyze(opts *options, souffleOut string) {
 	// 4. Parse Soufflé output.
 	fmt.Fprintln(os.Stderr, "── Step 4: parse results ──")
 	results, err := parseResults(souffleOut, opts)
@@ -207,24 +222,6 @@ func runExtract(opts *options, iamDir, jsonlPath, factsDir string) error {
 	}
 	cmd := exec.Command("go", args...)
 	cmd.Stdout = io.Discard
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("%w\nstderr: %s", err, stderr.String())
-	}
-	return nil
-}
-
-func runSouffle(opts *options, iamDir, discoveryDir, factsDir, outDir string) error {
-	os.MkdirAll(outDir, 0o755)
-	dlPath := filepath.Join(discoveryDir, "discovery.dl")
-	args := []string{
-		dlPath,
-		"-F", factsDir,
-		"-D", outDir,
-		"-I", iamDir,
-	}
-	cmd := exec.Command(opts.souffle, args...)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	if err := cmd.Run(); err != nil {

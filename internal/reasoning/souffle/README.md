@@ -50,9 +50,9 @@ souffle reasoning/souffle/discovery/bucket_hijack.dl \
 | File | Purpose |
 |------|---------|
 | `iam/extract.go` | Extracts SIR-facts from Stave snapshots or JSONL into per-predicate `.facts` TSV files |
-| `iam/validate.go` | Cross-validates Datalog findings against CEL compound predicates |
+| `iam/validate.go` | Cross-validates Datalog findings against CEL compound predicates (writes facts and prints the souffle command; `-souffle-out` reads the result) |
 | `iam/emit_findings.go` | Converts Soufflé output tuples into Stave CompoundFindings |
-| `discovery/main.go` | Orchestrates discovery pipeline: extract → Soufflé → classify → report |
+| `discovery/main.go` | Discovery pipeline: extract → (you run Soufflé) → classify → report |
 | `discovery/verify.go` | Validates discovery results against known fixtures |
 | `discovery/dedup.go` | Deduplicates discovered chains against the existing YAML chain catalog |
 | `discovery/report.go` | Renders discovery results as text or JSON reports |

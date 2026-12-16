@@ -138,6 +138,8 @@ func toSMTPolicies(p *PolicyExport) *smtquery.PolicyExport {
 		ResourcePolicies:   toSMTDocs(p.ResourcePolicies),
 		TrustPolicies:      toSMTTrustDocs(p.TrustPolicies),
 		KMSKeyPolicies:     toSMTDocs(p.KMSKeyPolicies),
+		IdentityPolicies:   toSMTDocs(p.IdentityPolicies),
+		ResourceAccounts:   p.ResourceAccounts,
 		AssetRelationships: toSMTEdges(p.AssetRelationships),
 	}
 }

@@ -45,11 +45,17 @@ type ExportConfig struct {
 // the export is meant to grow by addition, not by reserving empty
 // slots in advance.
 type PolicyExport struct {
-	GeneratedAt        time.Time
-	ResourcePolicies   []PolicyDocument
-	TrustPolicies      []TrustDocument
-	KMSKeyPolicies     []PolicyDocument
+	GeneratedAt      time.Time
+	ResourcePolicies []PolicyDocument
+	TrustPolicies    []TrustDocument
+	KMSKeyPolicies   []PolicyDocument
+	// IdentityPolicies are the policies attached to IAM users and
+	// roles (identity.policies_json), keyed to the identity.
+	IdentityPolicies   []PolicyDocument
 	AssetRelationships []AssetEdge
+	// ResourceAccounts maps a resource whose ARN carries no account
+	// (an S3 bucket) to its owning account, from storage.account.
+	ResourceAccounts map[string]string
 
 	// EffectivePermissions is the post-aggregation permission set
 	// computed by the [ports.EffectivePermissionResolver] the
@@ -141,6 +147,8 @@ func ExportPolicies(ctx context.Context, cfg ExportConfig) (*PolicyExport, error
 		ResourcePolicies:     r.ResourcePolicies,
 		TrustPolicies:        r.TrustPolicies,
 		KMSKeyPolicies:       r.KMSKeyPolicies,
+		IdentityPolicies:     r.IdentityPolicies,
+		ResourceAccounts:     r.ResourceAccounts,
 		AssetRelationships:   r.AssetRelationships,
 		EffectivePermissions: r.EffectivePermissions,
 	}, nil

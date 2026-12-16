@@ -53,8 +53,13 @@ type Result struct {
 	ResourcePolicies     []PolicyDocument
 	TrustPolicies        []TrustDocument
 	KMSKeyPolicies       []PolicyDocument
+	IdentityPolicies     []PolicyDocument
 	AssetRelationships   []AssetEdge
 	EffectivePermissions []ports.EffectivePermission
+	// ResourceAccounts maps a resource ID to the account that owns it,
+	// for resources whose ARN carries no account (S3 buckets), as the
+	// snapshot records it at storage.account.
+	ResourceAccounts map[string]string
 }
 
 // PolicyDocument is a parsed AWS-style policy document keyed to
@@ -190,6 +195,8 @@ type resultBuilder struct {
 	resourcePolicies     map[string]PolicyDocument
 	trustPolicies        map[string]TrustDocument
 	kmsKeyPolicies       map[string]PolicyDocument
+	identityPolicies     map[string]PolicyDocument
+	resourceAccounts     map[string]string
 	edges                map[string]AssetEdge
 	effectivePermissions map[string]ports.EffectivePermission
 }
@@ -216,6 +223,8 @@ func newResultBuilder() *resultBuilder {
 		resourcePolicies:     map[string]PolicyDocument{},
 		trustPolicies:        map[string]TrustDocument{},
 		kmsKeyPolicies:       map[string]PolicyDocument{},
+		identityPolicies:     map[string]PolicyDocument{},
+		resourceAccounts:     map[string]string{},
 		edges:                map[string]AssetEdge{},
 		effectivePermissions: map[string]ports.EffectivePermission{},
 	}
@@ -238,6 +247,10 @@ func (r *resultBuilder) processAsset(a *asset.Asset) {
 	}
 	id := string(a.ID)
 	r.recordTrust(id, a.Properties)
+	r.recordIdentityPolicy(id, a.Properties)
+	if account := props.GetString(a.Properties, []string{"storage", "account"}); account != "" {
+		r.resourceAccounts[id] = account
+	}
 
 	for _, target := range resourcePolicyTargets {
 		raw := props.GetString(a.Properties, target.path)
@@ -283,6 +296,24 @@ func (r *resultBuilder) processIdentity(idn *asset.CloudIdentity) {
 		return
 	}
 	r.recordTrust(string(idn.ID), idn.Properties)
+	r.recordIdentityPolicy(string(idn.ID), idn.Properties)
+}
+
+// recordIdentityPolicy reads the policy attached to an IAM user or role
+// at identity.policies_json. Its statements name no principal: they
+// apply to the identity that carries them.
+func (r *resultBuilder) recordIdentityPolicy(id string, properties map[string]any) {
+	raw := props.GetString(properties, []string{"identity", "policies_json"})
+	if raw == "" {
+		return
+	}
+	if stmts, err := parseStatements(raw); err == nil {
+		r.identityPolicies[id] = PolicyDocument{
+			SourceAssetID: id,
+			PolicyType:    "identity",
+			Statements:    stmts,
+		}
+	}
 }
 
 // recordTrust reads a role trust document at identity.trust_policy_json.
@@ -316,6 +347,8 @@ func (r *resultBuilder) finalize() *Result {
 		GeneratedAt:          r.latestAt,
 		ResourcePolicies:     sortedDocs(r.resourcePolicies),
 		KMSKeyPolicies:       sortedDocs(r.kmsKeyPolicies),
+		IdentityPolicies:     sortedDocs(r.identityPolicies),
+		ResourceAccounts:     r.resourceAccounts,
 		TrustPolicies:        sortedTrustDocs(r.trustPolicies),
 		AssetRelationships:   sortedEdges(r.edges),
 		EffectivePermissions: sortedPermissions(r.effectivePermissions),

@@ -2,8 +2,8 @@
 ; Pipe into any SMT-LIB v2 solver, e.g. stave export smt ... | z3 -in
 ; Each (check-sat) is preceded by an (echo) label that says what sat and unsat mean.
 ; model coverage
-;   modeled: resource_policy, kms_key_policy
-;   not modeled: identity_policy, scp, permissions_boundary, session_policy, condition_value_context
+;   modeled: resource_policy, kms_key_policy, identity_policy(same_account_allow,cross_account_needs_resource_policy)
+;   not modeled: scp, permissions_boundary, session_policy, condition_value_context
 (set-option :produce-models true)
 (declare-sort Principal 0)
 (declare-sort Action 0)
@@ -25,19 +25,19 @@
 (declare-const eval_action Action)
 (declare-const eval_resource Resource)
 ; s0 = policy:arn:aws:s3:::vault|s3_bucket|ReaderGet|0 (Allow)
-(define-fun s0 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:role/reader|) (= a |a:s3:GetObject|) (= r |r:arn:aws:s3:::vault/*|) true))
+(define-fun s0 ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and (= p |p:arn:aws:iam::111111111111:role/reader|) (= a |a:s3:GetObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s1 = policy:arn:aws:s3:::vault|s3_bucket|AliceDelete|1 (Allow)
-(define-fun s1 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
+(define-fun s1 ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s2 = policy:arn:aws:s3:::vault|s3_bucket|NoDelete|2 (Deny)
-(define-fun s2 ((p Principal) (a Action) (r Resource)) Bool (and true (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
+(define-fun s2 ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and true (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s3 = trust:arn:aws:iam::111111111111:role/hop|Trust|0 (Allow)
-(define-fun s3 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/hop|) true))
+(define-fun s3 ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/hop|) true))
 ; s4 = trust:arn:aws:iam::111111111111:role/reader|Trust|0 (Allow)
-(define-fun s4 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:role/hop|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/reader|) true))
-(define-fun access ((p Principal) (a Action) (r Resource)) Bool (and (or (s0 p a r) (s1 p a r) (s3 p a r) (s4 p a r)) (not (s2 p a r))))
+(define-fun s4 ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and (= p |p:arn:aws:iam::111111111111:role/hop|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/reader|) true))
+(define-fun access ((p Principal) (a Action) (r Resource) (u Bool)) Bool (and (or (s0 p a r u) (s1 p a r u) (s3 p a r u) (s4 p a r u)) (not (s2 p a r u))))
 (push 1)
-(assert (or (s0 eval_principal eval_action eval_resource) (s1 eval_principal eval_action eval_resource) (s3 eval_principal eval_action eval_resource) (s4 eval_principal eval_action eval_resource)))
-(assert (s2 eval_principal eval_action eval_resource))
+(assert (or (s0 eval_principal eval_action eval_resource false) (s1 eval_principal eval_action eval_resource false) (s3 eval_principal eval_action eval_resource false) (s4 eval_principal eval_action eval_resource false)))
+(assert (s2 eval_principal eval_action eval_resource false))
 (echo "conflict | sat = some request matches both an Allow and a Deny, unsat = no request does")
 (check-sat)
 (pop 1)

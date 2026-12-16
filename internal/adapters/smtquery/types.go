@@ -13,7 +13,9 @@ type PolicyExport struct {
 	ResourcePolicies   []PolicyDocument
 	TrustPolicies      []TrustDocument
 	KMSKeyPolicies     []PolicyDocument
+	IdentityPolicies   []PolicyDocument
 	AssetRelationships []AssetEdge
+	ResourceAccounts   map[string]string
 }
 
 type PolicyDocument struct {

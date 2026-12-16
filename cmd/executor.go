@@ -196,8 +196,9 @@ func (a *App) installInterruptHandler() func() {
 }
 
 func (a *App) executeRootCommand() {
-	if err := a.Root.Execute(); err != nil {
+	if cmd, err := a.Root.ExecuteC(); err != nil {
 		err = a.suggestCommandIfUnknown(err)
+		err = requiredFlagsError(cmd, err)
 		a.handleExecutionError(err)
 	}
 }

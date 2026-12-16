@@ -34,11 +34,18 @@
 //	             CEL finding pointing at it (novel detection
 //	             headroom — what CIA queries will surface)
 //
-// Usage:
+// This program never starts Soufflé. It runs in two passes. Pass 1
+// writes the .facts files and prints the souffle command to run:
 //
-//	go run ./reasoning/souffle/iam/validate.go \
+//	go run ./internal/reasoning/souffle/iam/validate.go \
 //	    -fixture testdata/e2e/e2e-forge-iam-escalate-passrole-autoscaling-fail \
 //	    -out     /tmp/g2-validation
+//
+// Run the printed souffle command, then pass 2 reads its output:
+//
+//	go run ./internal/reasoning/souffle/iam/validate.go \
+//	    -fixture testdata/e2e/e2e-forge-iam-escalate-passrole-autoscaling-fail \
+//	    -souffle-out /tmp/g2-validation/souffle
 //
 // The -fixture flag points at a Stave e2e fixture with controls/ and
 // observations/ subdirs. The -out directory holds intermediate
@@ -63,7 +70,7 @@ type options struct {
 	controls     string
 	observations string
 	staveBinary  string
-	souffleBin   string
+	souffleOut   string
 	schemaDl     string
 	rulesDl      string
 	out          string
@@ -79,10 +86,11 @@ func parseFlags() *options {
 	flag.StringVar(&opts.observations, "observations", "",
 		"Path to observations directory (overrides -fixture).")
 	flag.StringVar(&opts.staveBinary, "stave", "./stave", "Path to stave binary.")
-	flag.StringVar(&opts.souffleBin, "souffle", "souffle", "Path to souffle binary.")
-	flag.StringVar(&opts.schemaDl, "schema", "reasoning/souffle/iam/schema.dl",
+	flag.StringVar(&opts.souffleOut, "souffle-out", "",
+		"Directory Soufflé wrote effective_access.csv to (pass 2). Without it, the program writes the facts and prints the souffle command (pass 1).")
+	flag.StringVar(&opts.schemaDl, "schema", "internal/reasoning/souffle/iam/schema.dl",
 		"Path to schema.dl.")
-	flag.StringVar(&opts.rulesDl, "rules", "reasoning/souffle/iam/rules.dl",
+	flag.StringVar(&opts.rulesDl, "rules", "internal/reasoning/souffle/iam/rules.dl",
 		"Path to rules.dl.")
 	flag.StringVar(&opts.out, "out", "/tmp/g2-validation",
 		"Output directory for intermediate files + final report.")
@@ -133,8 +141,9 @@ type classification struct {
 func main() {
 	opts := parseFlags()
 
-	if err := os.MkdirAll(opts.out, 0o755); err != nil {
-		fail("mkdir output dir: %v", err)
+	if opts.souffleOut == "" {
+		writeFacts(opts)
+		return
 	}
 
 	// 1. Run stave apply → findings JSON.
@@ -149,22 +158,9 @@ func main() {
 	iamFindings := filterCompoundIAM(findings)
 	fmt.Printf("  IAM findings (asset_type prefix aws_iam_): %d\n", len(iamFindings))
 
-	// 3. Run G0 extract → .facts files.
-	fmt.Println("──── Step 2: G0 extract ────")
-	factsDir := filepath.Join(opts.out, "facts")
-	if err := runExtract(opts, factsDir); err != nil {
-		fail("extract: %v", err)
-	}
-
-	// 4. Run G1 rules → effective_access.csv.
-	fmt.Println("──── Step 3: G1 rules ────")
-	soufflyOut := filepath.Join(opts.out, "souffle")
-	if err := runSouffle(opts, factsDir, soufflyOut); err != nil {
-		fail("souffle: %v", err)
-	}
-
-	// 5. Parse effective_access — set of principal_ids.
-	accessPrincipals, totalAccessRows, err := readEffectiveAccessPrincipals(soufflyOut)
+	// 3. Parse effective_access (written by the souffle run the user did
+	// after pass 1) — set of principal_ids.
+	accessPrincipals, totalAccessRows, err := readEffectiveAccessPrincipals(opts.souffleOut)
 	if err != nil {
 		fail("read effective_access: %v", err)
 	}
@@ -231,7 +227,7 @@ func filterCompoundIAM(findings []finding) []finding {
 
 func runExtract(opts *options, factsDir string) error {
 	args := []string{
-		"run", "./reasoning/souffle/iam/extract.go",
+		"run", "./internal/reasoning/souffle/iam/extract.go",
 		"-snapshot", opts.observations,
 		"-controls", opts.controls,
 		"-stave", opts.staveBinary,
@@ -247,23 +243,24 @@ func runExtract(opts *options, factsDir string) error {
 	return nil
 }
 
-func runSouffle(opts *options, factsDir, outDir string) error {
-	if err := os.MkdirAll(outDir, 0o755); err != nil {
-		return err
+// writeFacts is pass 1: run the G0 extract, then print the souffle
+// command. Stave never starts Soufflé; the user runs it.
+func writeFacts(opts *options) {
+	factsDir := filepath.Join(opts.out, "facts")
+	souffleOut := filepath.Join(opts.out, "souffle")
+	for _, d := range []string{factsDir, souffleOut} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			fail("mkdir %s: %v", d, err)
+		}
 	}
-	args := []string{
-		opts.rulesDl,
-		"-F", factsDir,
-		"-D", outDir,
-		"-I", filepath.Dir(opts.rulesDl),
+	fmt.Fprintln(os.Stderr, "──── G0 extract ────")
+	if err := runExtract(opts, factsDir); err != nil {
+		fail("extract: %v", err)
 	}
-	cmd := exec.Command(opts.souffleBin, args...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("souffle: %w\nstderr: %s", err, stderr.String())
-	}
-	return nil
+	fmt.Printf("souffle %s -F %s -D %s -I %s\n",
+		opts.rulesDl, factsDir, souffleOut, filepath.Dir(opts.rulesDl))
+	fmt.Printf("go run ./internal/reasoning/souffle/iam/validate.go -controls %s -observations %s -souffle-out %s\n",
+		opts.controls, opts.observations, souffleOut)
 }
 
 func readEffectiveAccessPrincipals(souffleOut string) (map[string]struct{}, int, error) {

@@ -1,10 +1,14 @@
 # Solver answers for each golden document, recorded by piping it into a solver:
 #   z3 -in < internal/adapters/smtquery/testdata/<file>
-# Recorded with Z3 5.5.0 on 2026-12-15. Format: <file> <sha256 of file> <answers in block order>
+# Recorded with Z3 5.5.0 on 2026-12-16. Format: <file> <sha256 of file> <answers in block order>
 # The sha256 pins each answer list to the exact document; rerecord after -update.
-choke-point.smt2 5d332c3fd3cecc0c8931cdae44c944f5a20fa958d6b83ed035608b6876446879 sat,sat,unsat,unsat,unsat
-compatibility-ungranted.smt2 5dbcdad015c32c1fee3c9a94d07399b5548ad6664f8ad86df6f0dc95198c5665 unsat
-compatibility.smt2 cc75d01002e4547e14b4c60991065844d6ddd192178177d04d93168f5343a87b unsat
-conflict.smt2 e34434801393ef33f728055c71b8ba6f96531c6f3c8d3820174021fc5789c145 sat
+choke-point.smt2 f893f28aa1ad2bb6292264d90542dd10f6c98e3c230d817fb0b9fd1383ccdbec sat,sat,unsat,unsat,unsat
+compatibility-identity-assume-role.smt2 318149098410d84686f292e0a9eb8b85d70b2fda956436e588c3dc9adcebcbd8 unsat
+compatibility-identity-cross-account.smt2 848df07cac8caaf9d84625bf75d8709c6ae4b4e389260d760b7a7d24fd9fcaae unsat
+compatibility-identity-same-account.smt2 35234e73d12feffab3accf006bcefef76c714551da8070969a0b47ac5ecf7735 sat
+compatibility-identity-unknown-account.smt2 5007de735aa6af9b7eb399dfe711ad16d9c8f7ccb53ab25b3e73a0b477ee8a03 unsat,sat
+compatibility-ungranted.smt2 f05a3ffa7eb19f9f44882af86481b62faeb48c8a36f65888969c77c9644499b0 unsat
+compatibility.smt2 745025d161cac6d293ca98fc99648a03b320828df8b6d1f984cb0db4a5043fdc unsat
+conflict.smt2 a6611c22b8675c65021582db1901c379cb0d8c68e82cf0abd885e03d5a3845df sat
 invariant.smt2 e0861a8b7345a73224d7b2d5e7720265b9b562e866c6dc63ad99a340b77d47d3 sat
-reachability.smt2 c0609c49b1fa50f7e69cc83c2a7280b564de0505d7f2939d40da78e0cd80228c unsat,unsat,sat
+reachability.smt2 50e424166d9e4a03e8b32b5a45a681f997285db68db01c55dba446e7609ced31 unsat,unsat,sat

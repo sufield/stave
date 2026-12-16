@@ -274,7 +274,7 @@ Golden diff categories (from `regengoldens`):
 | `make quarterly-save` | Run quarterly audit and save as baseline |
 | `make compliance-diff` | Diff framework checklist against catalog |
 | `make semantic-diff` | Z3 symbolic differential on controls |
-| `make chain-discover ARGS="..."` | Datalog reachability + Z3 chain discovery |
+| `make chain-discover ARGS="..."` | Datalog reachability chain discovery (two passes; you run Soufflé between them) |
 
 ### Sync & Release
 

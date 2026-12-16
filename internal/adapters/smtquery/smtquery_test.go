@@ -27,6 +27,39 @@ const (
 	objs   = "arn:aws:s3:::vault/*"
 )
 
+// identityExports gives alice an identity policy that allows GetObject
+// on three buckets: vault, whose account the snapshot does not record;
+// ledger, recorded in alice's account; and partner, recorded in another.
+func identityExports() *Exports {
+	return &Exports{Policies: &PolicyExport{
+		IdentityPolicies: []PolicyDocument{{SourceAssetID: alice, PolicyType: "identity", Statements: []PolicyStatement{
+			{Sid: "Read", Effect: "Allow", Actions: []string{"s3:GetObject"}, Resources: []string{objs, ledgerObjs, partnerObjs}},
+		}}},
+		ResourceAccounts: map[string]string{
+			"arn:aws:s3:::ledger":  "111111111111",
+			"arn:aws:s3:::partner": "222222222222",
+		},
+	}}
+}
+
+// assumeByIdentityExports gives alice an identity policy allowing her to
+// assume reader, whose trust policy trusts only hop.
+func assumeByIdentityExports() *Exports {
+	return &Exports{Policies: &PolicyExport{
+		IdentityPolicies: []PolicyDocument{{SourceAssetID: alice, PolicyType: "identity", Statements: []PolicyStatement{
+			{Sid: "AssumeReader", Effect: "Allow", Actions: []string{"sts:AssumeRole"}, Resources: []string{reader}},
+		}}},
+		TrustPolicies: []TrustDocument{{SourceAssetID: reader, Statements: []PolicyStatement{
+			{Sid: "Trust", Effect: "Allow", Principals: []string{"AWS:" + hop}, Actions: []string{"sts:AssumeRole"}},
+		}}},
+	}}
+}
+
+const (
+	ledgerObjs  = "arn:aws:s3:::ledger/*"
+	partnerObjs = "arn:aws:s3:::partner/*"
+)
+
 // trustDenyExports is a two-hop trust chain (alice -> hop -> reader), a
 // GetObject grant to reader, and a delete Allow for alice that a Deny
 // overrides.
@@ -56,17 +89,25 @@ func trustDenyExports() *Exports {
 }
 
 var goldenQueries = []struct {
-	file string // testdata/<file>.smt2
-	q    Query
+	file    string // testdata/<file>.smt2
+	q       Query
+	exports func() *Exports // nil: trustDenyExports
 }{
-	{"compatibility", Query{Name: "compatibility", Principal: alice, Action: "s3:DeleteObject", Resource: objs}},
+	{"compatibility", Query{Name: "compatibility", Principal: alice, Action: "s3:DeleteObject", Resource: objs}, nil},
 	// Granted only to reader: unsat needs the distinct-constant assertions,
 	// without which the solver may equate alice with reader.
-	{"compatibility-ungranted", Query{Name: "compatibility", Principal: alice, Action: "s3:GetObject", Resource: objs}},
-	{"reachability", Query{Name: "reachability", Principal: alice, Resource: objs}},
-	{"conflict", Query{Name: "conflict"}},
-	{"choke-point", Query{Name: "choke-point", Principal: alice, Resource: objs}},
-	{"invariant", Query{Name: "invariant", InvariantID: "CTL.TEST.PUBLIC.001"}},
+	{"compatibility-ungranted", Query{Name: "compatibility", Principal: alice, Action: "s3:GetObject", Resource: objs}, nil},
+	{"reachability", Query{Name: "reachability", Principal: alice, Resource: objs}, nil},
+	{"conflict", Query{Name: "conflict"}, nil},
+	{"choke-point", Query{Name: "choke-point", Principal: alice, Resource: objs}, nil},
+	{"invariant", Query{Name: "invariant", InvariantID: "CTL.TEST.PUBLIC.001"}, nil},
+	// Identity-policy grants: the bucket's account decides, and when the
+	// snapshot does not record it the document says Stave can't tell.
+	{"compatibility-identity-unknown-account", Query{Name: "compatibility", Principal: alice, Action: "s3:GetObject", Resource: objs}, identityExports},
+	{"compatibility-identity-same-account", Query{Name: "compatibility", Principal: alice, Action: "s3:GetObject", Resource: ledgerObjs}, identityExports},
+	{"compatibility-identity-cross-account", Query{Name: "compatibility", Principal: alice, Action: "s3:GetObject", Resource: partnerObjs}, identityExports},
+	// Assuming a role needs its trust policy; an identity policy alone does not do it.
+	{"compatibility-identity-assume-role", Query{Name: "compatibility", Principal: alice, Action: "sts:AssumeRole", Resource: reader}, assumeByIdentityExports},
 }
 
 func write(t *testing.T, e *Exports, q Query) (string, error) {
@@ -90,7 +131,11 @@ func TestWrite_Golden(t *testing.T) {
 	}
 	for _, g := range goldenQueries {
 		t.Run(g.file, func(t *testing.T) {
-			got, err := write(t, trustDenyExports(), g.q)
+			exports := trustDenyExports
+			if g.exports != nil {
+				exports = g.exports
+			}
+			got, err := write(t, exports(), g.q)
 			if err != nil {
 				t.Fatalf("Write: %v", err)
 			}
@@ -181,6 +226,9 @@ func TestWrite_FlattensNewlinesInSnapshotText(t *testing.T) {
 	e := trustDenyExports()
 	e.Policies.ResourcePolicies[0].Statements[0].Sid = "x\n(assert false)\n"
 	for _, g := range goldenQueries {
+		if g.exports != nil {
+			continue // these queries name resources only their own exports have
+		}
 		got, err := write(t, e, g.q)
 		if err != nil {
 			t.Fatalf("%s: %v", g.file, err)
@@ -320,7 +368,7 @@ func TestWrite_ReachabilityChecksEveryHop(t *testing.T) {
 		t.Fatal(err)
 	}
 	// The alice -> hop -> reader block must assert the hop -> reader step.
-	want := "(access |p:" + hop + "| |a:sts:AssumeRole| |r:" + reader + "|)"
+	want := "(access |p:" + hop + "| |a:sts:AssumeRole| |r:" + reader + "| false)"
 	if !strings.Contains(got, want) {
 		t.Fatalf("chain block does not check the hop %s:\n%s", want, got)
 	}

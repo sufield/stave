@@ -3,6 +3,7 @@ package forgecmd
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"time"
@@ -11,6 +12,7 @@ import (
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
@@ -20,6 +22,22 @@ import (
 type fixtureFile struct {
 	Resources []fixtureResource `json:"resources"`
 }
+
+// fixtureShapes is what Test reads: Scaffold's "resources" list, an
+// obs.v0.1 snapshot's "assets" (what ForgeGenerate writes), or a bundle's
+// "snapshots" (the latest one is used).
+type fixtureShapes struct {
+	Resources []fixtureResource `json:"resources"`
+	Assets    []asset.Asset     `json:"assets"`
+	Snapshots []struct {
+		Assets []asset.Asset `json:"assets"`
+	} `json:"snapshots"`
+}
+
+// fixtureShapeHelp names the fixture shapes Test accepts.
+const fixtureShapeHelp = `a JSON file with a top-level "resources" list (stave-forge scaffold), ` +
+	`an obs.v0.1 snapshot with an "assets" list (what stave-forge new writes), ` +
+	`or a bundle with "snapshots"`
 
 type fixtureResource struct {
 	AssetID    string         `json:"asset_id"`
@@ -83,6 +101,12 @@ func Test(controlPath, passFixture, failFixture, snapshotPath string, verbose bo
 
 	elapsed := time.Since(start)
 	total := passed + failed
+	if total == 0 {
+		return nil, contracts.NewFixableError(
+			errors.New("forge test: 0 assertions; nothing was checked"),
+			"Pass --pass and --fail fixtures (or --snapshot), each "+fixtureShapeHelp+".",
+			"a test that checks no asset cannot show the control works, so it must not pass.")
+	}
 	fmt.Fprintf(&buf, "\n%d/%d assertions passed in %dms\n", passed, total, elapsed.Milliseconds())
 
 	if failed > 0 {
@@ -161,17 +185,30 @@ func loadFixture(path string) ([]asset.Asset, error) {
 		return nil, fmt.Errorf("read fixture %s: %w", path, err)
 	}
 
-	var f fixtureFile
+	var f fixtureShapes
 	if err := json.Unmarshal(data, &f); err != nil {
-		return nil, err
+		return nil, contracts.NewFixableError(fmt.Errorf("parse fixture %s: %w", path, err),
+			"Pass "+fixtureShapeHelp+".", "forge test reads the fixture's assets from JSON.")
 	}
 
 	var assets []asset.Asset
-	for _, r := range f.Resources {
-		assets = append(assets, asset.Asset{
-			ID:         asset.ID(r.AssetID),
-			Properties: r.Properties,
-		})
+	switch {
+	case len(f.Resources) > 0:
+		for _, r := range f.Resources {
+			assets = append(assets, asset.Asset{
+				ID:         asset.ID(r.AssetID),
+				Properties: r.Properties,
+			})
+		}
+	case len(f.Assets) > 0:
+		assets = f.Assets
+	case len(f.Snapshots) > 0:
+		assets = f.Snapshots[len(f.Snapshots)-1].Assets
+	}
+	if len(assets) == 0 {
+		return nil, contracts.NewFixableError(fmt.Errorf("fixture %s has no assets", path),
+			"Pass "+fixtureShapeHelp+", with at least one asset.",
+			"forge test checks the control against each asset; with none, nothing is checked.")
 	}
 	return assets, nil
 }

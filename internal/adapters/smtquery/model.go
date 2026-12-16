@@ -27,6 +27,13 @@ type Model struct {
 	stmts      []statement
 	trustEdges []trustEdge
 	invariants map[string]InvariantDefinition
+
+	// resourceAccounts maps a resource whose ARN has no account to the
+	// account the snapshot records for it.
+	resourceAccounts map[string]string
+	// identityAllows is true when some identity policy has an Allow
+	// statement, so a resource of unknown account can change an answer.
+	identityAllows bool
 }
 
 // statement is one policy statement as a Boolean SMT-LIB term over the
@@ -53,6 +60,11 @@ const (
 	paramPrincipal = "p"
 	paramAction    = "a"
 	paramResource  = "r"
+	// paramSameAccount is true when a resource whose account the
+	// snapshot does not record is assumed to share the principal's
+	// account. Queries answer with it false, then ask whether making it
+	// true changes the answer.
+	paramSameAccount = "u"
 
 	// assumeRole is the action each hop of a role chain is checked for.
 	assumeRole = "sts:AssumeRole"
@@ -70,6 +82,9 @@ func Compile(exports *Exports) (*Model, error) {
 		actions:    map[string]string{},
 		resources:  map[string]string{},
 		invariants: map[string]InvariantDefinition{},
+	}
+	if exports.Policies != nil {
+		m.resourceAccounts = exports.Policies.ResourceAccounts
 	}
 	if err := m.collectUniverse(exports); err != nil {
 		return nil, err
@@ -141,6 +156,10 @@ func (m *Model) collectUniverse(exports *Exports) error {
 		if len(pol.TrustPolicies) > 0 || len(pol.AssetRelationships) > 0 {
 			addAction(assumeRole) // every chain hop is checked for it
 		}
+		for i := range pol.IdentityPolicies {
+			walkDoc(pol.IdentityPolicies[i].Statements, "")
+			addPrincipal(pol.IdentityPolicies[i].SourceAssetID)
+		}
 		for i := range pol.TrustPolicies {
 			walkDoc(pol.TrustPolicies[i].Statements, pol.TrustPolicies[i].SourceAssetID)
 			addPrincipal(pol.TrustPolicies[i].SourceAssetID)
@@ -174,16 +193,20 @@ func (m *Model) compilePolicies(p *PolicyExport) {
 				if doc.PolicyType == "kms_key" {
 					scope = scopeOwner
 				}
-				m.appendStatement(&doc.Statements[j], doc.SourceAssetID, name, scope)
+				m.appendStatement(&doc.Statements[j], doc.SourceAssetID, name, scope, "")
 			}
 		}
+	}
+	trusted := m.trustedRoles(p.TrustPolicies)
+	for i := range p.IdentityPolicies {
+		m.compileIdentityPolicy(&p.IdentityPolicies[i], trusted)
 	}
 	for i := range p.TrustPolicies {
 		doc := &p.TrustPolicies[i]
 		for j := range doc.Statements {
 			stmt := &doc.Statements[j]
 			name := fmt.Sprintf("trust:%s|%s|%d", doc.SourceAssetID, stmt.Sid, j)
-			m.appendStatement(stmt, doc.SourceAssetID, name, scopeTrust)
+			m.appendStatement(stmt, doc.SourceAssetID, name, scopeTrust, "")
 			for _, pr := range stmt.Principals {
 				bare := principalKey(pr)
 				if bare == "" || bare == "*" {
@@ -220,13 +243,114 @@ const (
 	scopeOwner
 )
 
-func (m *Model) appendStatement(stmt *PolicyStatement, sourceAsset, assertionName string, scope resourceScope) {
-	match := and(
+// trustedRoles is a term true when the request assumes a role that has a
+// trust policy. Assuming a role always needs its trust policy, so an
+// identity-policy Allow never grants that alone.
+func (m *Model) trustedRoles(docs []TrustDocument) string {
+	a, ok := m.actions[assumeRole]
+	if !ok {
+		return ""
+	}
+	var roles []string
+	for i := range docs {
+		if c, ok := m.resources[docs[i].SourceAssetID]; ok {
+			roles = append(roles, eq(paramResource, c))
+		}
+	}
+	if len(roles) == 0 {
+		return ""
+	}
+	return and(eq(paramAction, a), or(roles...))
+}
+
+// compileIdentityPolicy adds an identity policy's statements, each
+// applying to the identity that carries the policy. An Allow grants only
+// on resources in that identity's account (across accounts AWS also
+// requires the resource's own policy, which is modeled separately), and
+// never the assumption of a role that has a trust policy, which that
+// trust policy decides. A Deny applies whatever the account.
+func (m *Model) compileIdentityPolicy(doc *PolicyDocument, trusted string) {
+	owner := principalKey(doc.SourceAssetID)
+	for j := range doc.Statements {
+		stmt := doc.Statements[j]
+		stmt.Principals, stmt.NotPrincipals = []string{owner}, nil
+		name := fmt.Sprintf("identity:%s|%s|%d", doc.SourceAssetID, stmt.Sid, j)
+		account := ""
+		if stmt.Effect == "Allow" {
+			m.identityAllows = true
+			account = m.sameAccountTerm(arnAccount(owner))
+			if trusted != "" {
+				account = and(account, not(trusted))
+			}
+		}
+		m.appendStatement(&stmt, "", name, scopeResources, account)
+	}
+}
+
+// sameAccountTerm is true when the resource parameter is in account, or
+// its account is unknown and the same-account parameter assumes it is.
+func (m *Model) sameAccountTerm(account string) string {
+	if account == "" {
+		return "false"
+	}
+	var same, unknown []string
+	for _, lit := range sortedKeys(m.resources) {
+		switch m.resourceAccount(lit) {
+		case account:
+			same = append(same, eq(paramResource, m.resources[lit]))
+		case "":
+			unknown = append(unknown, eq(paramResource, m.resources[lit]))
+		}
+	}
+	if len(unknown) == 0 {
+		return or(same...)
+	}
+	return or(append(same, and(paramSameAccount, or(unknown...)))...)
+}
+
+// resourceAccount is the account that owns a resource: from its ARN, or
+// for an ARN without one (S3) from what the snapshot records for the
+// resource or, for an object ARN, its bucket. Empty when unknown.
+func (m *Model) resourceAccount(lit string) string {
+	if a := arnAccount(lit); a != "" {
+		return a
+	}
+	if a := m.resourceAccounts[lit]; a != "" {
+		return a
+	}
+	if bucket, _, ok := strings.Cut(lit, "/"); ok && strings.HasPrefix(lit, "arn:aws:s3:::") {
+		return m.resourceAccounts[bucket]
+	}
+	return ""
+}
+
+// accountUnknown reports whether an identity-policy Allow could grant on
+// resource only if it shares the principal's account, which the snapshot
+// does not say.
+func (m *Model) accountUnknown(resource string) bool {
+	return m.identityAllows && m.resourceAccount(resource) == ""
+}
+
+// arnAccount is the account field of an ARN, empty when it has none.
+func arnAccount(arn string) string {
+	parts := strings.SplitN(arn, ":", 6)
+	if len(parts) < 6 || parts[0] != "arn" {
+		return ""
+	}
+	return parts[4]
+}
+
+func (m *Model) appendStatement(stmt *PolicyStatement, sourceAsset, assertionName string, scope resourceScope, account string) {
+	terms := []string{
 		m.matchSet(paramPrincipal, stmt.Principals, stmt.NotPrincipals),
 		m.matchActionSet(stmt.Actions, stmt.NotActions),
 		m.matchResourceSet(stmt.Resources, stmt.NotResources, sourceAsset, scope),
 		compileConditions(stmt.Conditions),
-	)
+	}
+	if account != "" {
+		terms = append(terms, account)
+	}
+	match := and(terms...)
 	m.stmts = append(m.stmts, statement{assertionName: assertionName, effect: stmt.Effect, match: match})
 }
 

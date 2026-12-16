@@ -67,6 +67,7 @@ var declaredInputs = []string{
 	"has_tag",
 	// Role-assumption + trust graph.
 	"can_assume",
+	"has_trust_condition",
 	"cross_account_assumes",
 	"trusts_service",
 	"has_delegated_principal",

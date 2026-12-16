@@ -207,11 +207,14 @@ capture_snapshot "2026-01-11T000000Z"
 ```bash
 cd stave
 
-# Text report
-make chain-discover ARGS="-snapshot /tmp/stave-live-discovery/observations -now 2026-01-11T00:00:00Z"
+# Pass 1: write the facts; prints the souffle command to run next
+make chain-discover ARGS="-snapshot /tmp/stave-live-discovery/observations -now 2026-01-11T00:00:00Z -out /tmp/stave-live-discovery/disc"
+
+# Run the printed souffle command, then pass 2. Text report:
+make chain-discover ARGS="-souffle-out /tmp/stave-live-discovery/disc/souffle"
 
 # JSON output
-make chain-discover ARGS="-snapshot /tmp/stave-live-discovery/observations -now 2026-01-11T00:00:00Z -json"
+make chain-discover ARGS="-souffle-out /tmp/stave-live-discovery/disc/souffle -json"
 ```
 
 ### Expected Results

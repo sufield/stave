@@ -40,10 +40,23 @@ Observations + Controls
   the same value. A bare account ID in a policy is written as that
   account's root ARN first, since IAM treats them as one principal.
 - Defines each policy statement, and the combined `access`, as a
-  function of principal, action and resource
+  function of principal, action, resource and whether a resource of
+  unknown account is assumed to share the principal's account
   (`principal ∧ action ∧ resource ∧ condition` match), so reachability
   and choke-point check every hop of a role chain
   (`sts:AssumeRole` on the next role) and not only the last one.
+- Models identity policies (`identity.policies_json` on IAM users and
+  roles). Their Allow statements grant only within the identity's own
+  account, and never the assumption of a role that has a trust policy;
+  across accounts a request also needs the resource's policy. A
+  resource's account comes from its ARN or, for S3 buckets, whose ARNs
+  have none, from `storage.account` in the snapshot.
+- When the snapshot doesn't record the account of the queried resource,
+  adds one more block, labelled "Stave can't tell whether <resource> is
+  in the same account as <principal>". sat on that block means an
+  identity policy permits the request only if they share an account, so
+  the answer is indeterminate; record the account at `storage.account`
+  to decide it.
 - Precedes every `(check-sat)` with an `(echo)` label that says what sat
   and unsat mean.
 - Refuses snapshot values containing `|` or `\`, which have no SMT-LIB
