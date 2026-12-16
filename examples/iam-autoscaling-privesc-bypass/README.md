@@ -2,18 +2,22 @@
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/iam-autoscaling-privesc-bypass/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -101,16 +105,14 @@ specifically. It does not enumerate the broader landscape
 the PassRole-scoping residual. That's the Z3 prover's
 job.
 
-## Z3 prover — `z3prove/`
+## SMT prover — `smtprove/`
 
 Three queries × two configs = six verdicts plus a
-per-vector deny coverage table. Prerequisites (Ubuntu):
-`sudo apt install libz3-dev pkg-config`.
+per-vector deny coverage table. Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/iam-autoscaling-privesc-bypass/z3prove
-go mod tidy
-CGO_ENABLED=1 go run .
+cd stave
+go run ./examples/iam-autoscaling-privesc-bypass/smtprove | z3 -in
 ```
 
 Captured output (`expected/z3-output.txt`). The deny
@@ -144,7 +146,7 @@ Z3's SAT search returns the first reachable vector as
 the witness.
 
 The compute-launch registry
-(`z3prove/registry.go`) lists the 9 vectors:
+(`smtprove/registry.go`) lists the 9 vectors:
 
 - `ec2:RunInstances`
 - `lambda:CreateFunction`, `lambda:UpdateFunctionConfiguration`
@@ -228,7 +230,7 @@ examples/iam-autoscaling-privesc-bypass/
 ├── fixtures/
 │ ├── writeup-config/observations/{T1,T2}.json
 │ └── remediated-config/observations/{T1,T2}.json
-├── z3prove/
+├── smtprove/
 │ ├── go.mod
 │ ├── registry.go # 9 known compute-launch vectors
 │ └── main.go # 3 queries × 2 configs + coverage table

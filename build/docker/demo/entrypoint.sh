@@ -292,9 +292,9 @@ run_hipaa() {
 }
 
 # --z3-example: run the Z3 Go example against scenario 1's bad
-# observations. The example is a separate Go binary built with
-# cgo + libz3; the main stave binary stays cgo-free. Source:
-# stave/examples/z3-public-exposure/main.go.
+# observations. The example writes SMT-LIB text and the z3 solver
+# reads it from a pipe; neither the example nor stave starts a
+# solver. Source: stave/examples/z3-public-exposure/main.go.
 run_z3_example() {
   local dir="$SCENARIOS_DIR/01"
   IFS='|' read -r ctl sev name < "$dir/meta.txt"
@@ -310,25 +310,22 @@ run_z3_example() {
 ================================================================
 
 This example shows how a small Go program can use Stave's
-library API to load an observation snapshot, then encode a
-property in Z3 (via a Go binding to libz3) and let the solver
-verify it.
-
-The main stave binary stays pure Go (CGO_ENABLED=0); only this
-example links libz3.
+library API to load an observation snapshot, then write a
+property as SMT-LIB text that the Z3 solver checks. The program
+starts no solver: its output is piped into z3.
 
 Scenario: $name ($ctl, $sev)
 Source: examples/z3-public-exposure/main.go
 
 Running the example against the scenario's observations:
 
-  \$ z3-example /work/observations
+  \$ z3-example /work/observations | z3 -in
 
 Output:
 
 INTRO
 
-  z3-example /work/observations
+  z3-example /work/observations | z3 -in
 }
 
 show_try_your_own() {

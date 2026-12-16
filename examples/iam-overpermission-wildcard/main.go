@@ -9,7 +9,7 @@
 // (identity.policies.has_resource_wildcard_on_sensitive); the
 // boolean rolls up the policy-statement walk into one verdict.
 //
-// The companion Z3 program at z3prove/ reads the raw policy
+// The companion Z3 program at smtprove/ reads the raw policy
 // statements directly and enumerates the specific dangerous
 // actions the wildcard admits — Z3 produces the witness that
 // turns "your policy is broad" into "your policy lets this

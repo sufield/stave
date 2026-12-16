@@ -5,19 +5,18 @@
   self_reg_restricted:        false
   app_client_has_secret:      false   (public client: true)
   pre_signup_lambda_present:  false
-  verdict:                    SAT — anyone with the public client_id
-                              can call cognito-idp:SignUp; no Lambda
-                              validates the request before account creation
+  verdict: sat = anyone with the public client_id can call cognito-idp:SignUp; no Lambda validates the request before account creation, unsat = self-registration closed (admin-only or validated)
+sat
 
 --- Finding 2: sensitive attribute self-modification ---
   writable attributes:         [email custom:role name custom:is_premium]
-  sensitive (writable):        3
     email                  → account_takeover
     custom:role            → privilege_escalation
     custom:is_premium      → privilege_escalation
+  sensitive (writable):        3
   pre_token_lambda_validates:  false
-  verdict:                     SAT — at least one sensitive attribute is
-                               writable AND no Lambda validates the change
+  verdict: sat = at least one sensitive attribute is writable AND no Lambda validates the change, unsat = no sensitive writable attribute, or trigger validates
+sat
 
 --- Finding 3: identity-pool credentials reach sensitive resources ---
   Path A — unauthenticated:
@@ -27,38 +26,41 @@
   Path B — self-registered + authenticated:
     auth role:                arn:aws:iam::111122223333:role/Cognito_appAuth_Role
     has sensitive access:     true
-  verdict:                    SAT — at least one credential path reaches sensitive AWS
+  verdict: sat = at least one credential path reaches sensitive AWS, unsat = neither path reaches sensitive resources
+sat
 
 --- Finding 4: complete compound chain ---
-  stage 1 (self-register):       true
-  stage 2 (self-promote attr):   true
-  stage 3 (creds → sensitive):   true
-  verdict:                       SAT — 4 CLI commands from anonymous to AWS:
-                                 cognito-idp:SignUp →
-                                 cognito-idp:UpdateUserAttributes →
-                                 cognito-identity:GetCredentialsForIdentity →
-                                 (use auth role's permissions on AWS resources)
+  verdict: sat = 4 CLI commands from anonymous to AWS: cognito-idp:SignUp → cognito-idp:UpdateUserAttributes → cognito-identity:GetCredentialsForIdentity → (use auth role's permissions on AWS resources), unsat = chain broken
+sat
 
 --- Finding 5: choke-point analysis ---
-  question: which single configuration change flips the chain to UNSAT?
+  question: which single configuration change makes the chain unsat?
   testing 5 candidate fixes...
 
-  [CLOSED] set allow_admin_create_user_only=true
+  candidate: set allow_admin_create_user_only=true
            stage 1 closed — no self-registration
-  [CLOSED] remove sensitive attrs from app client write_attributes
-           stage 2 closed — no self-promotion
-  [CLOSED] configure pre-token-generation Lambda validator
-           stage 2 closed — attribute changes validated
-  [OPEN  ] set allow_unauthenticated_identities=false
-           path A of stage 3 closed (path B remains)
-  [OPEN  ] scope authenticated role to non-sensitive resources
-           path B of stage 3 closed
+  chain after the fix: sat = still open, unsat = closed: this single change is a fix
+unsat
 
-  3 single-change fixes break the chain:
-    • set allow_admin_create_user_only=true
-    • remove sensitive attrs from app client write_attributes
-    • configure pre-token-generation Lambda validator
-  the cheapest is the first listed (one boolean flip in user-pool config).
+  candidate: remove sensitive attrs from app client write_attributes
+           stage 2 closed — no self-promotion
+  chain after the fix: sat = still open, unsat = closed: this single change is a fix
+unsat
+
+  candidate: configure pre-token-generation Lambda validator
+           stage 2 closed — attribute changes validated
+  chain after the fix: sat = still open, unsat = closed: this single change is a fix
+unsat
+
+  candidate: set allow_unauthenticated_identities=false
+           path A of stage 3 closed (path B remains)
+  chain after the fix: sat = still open, unsat = closed: this single change is a fix
+sat
+
+  candidate: scope authenticated role to non-sensitive resources
+           path B of stage 3 closed
+  chain after the fix: sat = still open, unsat = closed: this single change is a fix
+sat
 
 ====================================================================
 == remediated-config (least-privilege)
@@ -67,13 +69,15 @@
   self_reg_restricted:        true
   app_client_has_secret:      false   (public client: true)
   pre_signup_lambda_present:  true
-  verdict:                    UNSAT — self-registration closed (admin-only or validated)
+  verdict: sat = anyone with the public client_id can call cognito-idp:SignUp; no Lambda validates the request before account creation, unsat = self-registration closed (admin-only or validated)
+unsat
 
 --- Finding 2: sensitive attribute self-modification ---
   writable attributes:         [name]
   sensitive (writable):        0
   pre_token_lambda_validates:  true
-  verdict:                     UNSAT — no sensitive writable attribute, or trigger validates
+  verdict: sat = at least one sensitive attribute is writable AND no Lambda validates the change, unsat = no sensitive writable attribute, or trigger validates
+unsat
 
 --- Finding 3: identity-pool credentials reach sensitive resources ---
   Path A — unauthenticated:
@@ -81,13 +85,12 @@
   Path B — self-registered + authenticated:
     auth role:                arn:aws:iam::111122223333:role/Cognito_appAuth_Role
     has sensitive access:     true
-  verdict:                    SAT — at least one credential path reaches sensitive AWS
+  verdict: sat = at least one credential path reaches sensitive AWS, unsat = neither path reaches sensitive resources
+sat
 
 --- Finding 4: complete compound chain ---
-  stage 1 (self-register):       true
-  stage 2 (self-promote attr):   true
-  stage 3 (creds → sensitive):   false
-  verdict:                       UNSAT — chain broken
+  verdict: sat = 4 CLI commands from anonymous to AWS: cognito-idp:SignUp → cognito-idp:UpdateUserAttributes → cognito-identity:GetCredentialsForIdentity → (use auth role's permissions on AWS resources), unsat = chain broken
+unsat
 
 --- Finding 5: choke-point analysis ---
   no chain to analyse on remediated config

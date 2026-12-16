@@ -6,4 +6,15 @@
   admitted requests: 2 / 5
   intended scope:    [s3:GetObject → app-data-production/input/file.csv s3:PutObject → app-data-production/output/result.json]
   dangerous set:     [s3:PutBucketPolicy → customer-pii-bucket s3:DeleteObject → billing-archives/jan-2026.csv s3:PutBucketAcl → audit-logs-bucket]
-  verdict: UNSAT — no dangerous action admitted outside intended scope
+  verdict: sat = a dangerous action is admitted outside the intended scope, unsat = no dangerous action admitted outside intended scope
+unsat
+  witness s3:GetObject → app-data-production/input/file.csv: sat = admitted, dangerous and unintended, unsat = not
+unsat
+  witness s3:PutObject → app-data-production/output/result.json: sat = admitted, dangerous and unintended, unsat = not
+unsat
+  witness s3:PutBucketPolicy → customer-pii-bucket: sat = admitted, dangerous and unintended, unsat = not
+unsat
+  witness s3:DeleteObject → billing-archives/jan-2026.csv: sat = admitted, dangerous and unintended, unsat = not
+unsat
+  witness s3:PutBucketAcl → audit-logs-bucket: sat = admitted, dangerous and unintended, unsat = not
+unsat

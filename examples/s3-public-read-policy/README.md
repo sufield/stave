@@ -13,18 +13,22 @@ The bug is always the same: an S3 bucket policy with
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/s3-public-read-policy/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -146,50 +150,52 @@ After:
 }
 ```
 
-## Z3 prover (companion binary)
+## SMT prover (`smtprove/`)
 
-Sibling Go module under `z3prove/` — a Z3 SAT solver that
+A Go program under `smtprove/` — it writes an SMT-LIB query that
 reads the same fixture's `storage.policy_json` and enumerates
 specific (principal, action, resource) requests the policy
 admits outside the application's intended scope. CEL detects
-the unsafe state ("public_read is true"); Z3 names the
+the unsafe state ("public_read is true"); the solver names the
 concrete witness.
 
-Prerequisites (Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/s3-public-read-policy/z3prove
-go mod tidy
-CGO_ENABLED=1 go run . before # SAT with witness
-CGO_ENABLED=1 go run . after # UNSAT
+cd stave
+go run ./examples/s3-public-read-policy/smtprove before | z3 -in # SAT with witness
+go run ./examples/s3-public-read-policy/smtprove after | z3 -in # UNSAT
 ```
 
 Captured output for `before` (`expected/z3-before-output.txt`):
 
 ```
 === before (Principal:*) ===
- policy statements: 1
- [0] Effect=Allow Principal=* Action=s3:GetObject Resource=arn:aws:s3:::acme-customer-uploads/*
- admitted requests: 4 / 4
- intended scope: [arn:aws:iam::111122223333:role/AcmeUploadsApp s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv]
- verdict: SAT — witness: Principal="*" Action=s3:GetObject Resource=arn:aws:s3:::acme-customer-uploads/customer-data.csv
+  policy statements: 1
+    [0] Effect=Allow Principal=* Action=s3:GetObject Resource=arn:aws:s3:::acme-customer-uploads/*
+  admitted requests: 4 / 4
+  intended scope:    [arn:aws:iam::111122223333:role/AcmeUploadsApp s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv]
+  verdict: sat = an anonymous read is admitted outside the intended scope, unsat = no anonymous read is admitted outside the intended scope
+sat
 ```
 
 `Principal: "*"` admits every witness in the search set; the
-solver returns `customer-data.csv` as the first
-dangerous-and-unintended one. After the policy is scoped:
+per-request queries show `customer-data.csv` is
+dangerous and unintended. After the policy is scoped:
 
 ```
-=== after (scoped Principal) ===
- ...
- admitted requests: 1 / 4
- ...
- verdict: UNSAT — no anonymous read admitted outside the intended scope
+=== after  (scoped Principal) ===
+  policy statements: 1
+    [0] Effect=Allow Principal=map[AWS:arn:aws:iam::111122223333:role/AcmeUploadsApp] Action=s3:GetObject Resource=arn:aws:s3:::acme-customer-uploads/*
+  admitted requests: 1 / 4
+  intended scope:    [arn:aws:iam::111122223333:role/AcmeUploadsApp s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv]
+  verdict: sat = an anonymous read is admitted outside the intended scope, unsat = no anonymous read is admitted outside the intended scope
+unsat
 ```
 
-The Z3 binary lives in a sibling Go module so its libz3 link
-stays out of Stave's main vendored tree (Stave's own binary
-is `CGO_ENABLED=0`).
+`smtprove/` writes SMT-LIB text and starts no solver, so it is part
+of Stave's Go module and builds with `CGO_ENABLED=0`; the solver runs
+only on the other end of the pipe.
 
 ## Where this fits
 

@@ -105,7 +105,7 @@ structural categorisation is the value of Pattern 1 as a
 concept; the SMT encoding makes the categorisation
 mechanical.
 
-The example already does this via the go-z3 binding
+The example already does this with its `smtprove/` program
 (per-pattern reachability queries with fixture comparison).
 This SMT-LIB version proves the same shape is expressible
 through file-as-language-boundary so any solver consumes it.
@@ -141,12 +141,12 @@ Requires:
  decides.
 
 - **Not an exhaustive Pattern 1 enumeration.** The action
- registry mirrors `iam-21-privesc-5-patterns/z3prove/patterns.go`'s
+ registry mirrors `iam-21-privesc-5-patterns/smtprove/patterns.go`'s
  Pattern 1 list. New actions discovered later are added to
  the disjunction by editing `query.smt2` — no Stave changes.
 
 - **Not a replacement for the existing Z3 prover.**
- That prover uses `aclements/go-z3` directly and supports
+ That prover is a Go program that writes SMT-LIB and supports
  rich control flow (per-pattern looping, witness extraction,
  registry comparison). This SMT-LIB query is for
  file-as-language-boundary consumers — Z3 today, cvc5 (when

@@ -147,8 +147,8 @@ when a consumer demonstrates need.
  credentials are compromised, which is out of scope. The
  query produces the configuration list to triage.
 
-- **Not a replacement for the bybit go-z3 prover.**
- That prover (via `aclements/go-z3`) does the full attack
+- **Not a replacement for the bybit smtprove program.**
+ That prover (`iam-overpermission-wildcard/smtprove/`) does the full attack
  reconstruction the article describes — modeling the
  CloudFront integration, the user count, the supply chain
  amplification. This SMT-LIB query is the existential

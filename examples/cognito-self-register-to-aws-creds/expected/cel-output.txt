@@ -8,7 +8,7 @@
   CTL.COGNITO.SELFREG.001: no findings
 
 note: this CEL run is one technique-level signal. The Z3
-      prover at z3prove/ runs the full four-stage chain
+      prover at smtprove/ runs the full four-stage chain
       across user pool + app client + identity pool + IAM,
       plus a choke-point analysis showing which single fix
       collapses the entire chain.

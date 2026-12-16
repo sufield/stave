@@ -2,7 +2,7 @@
 
 Demonstrates the `iam-attach-user-policy-self` pattern using
 both **CEL** (`pkg/stave`) and **Z3** (the
-`aclements/go-z3` binding), grounded in
+SMT-LIB piped into `z3`), grounded in
 **Rhino Security Labs' 2018 IAM privilege-escalation
 catalogue** (Spencer Gietzen) — technique #1, "IAM — Attach
 to user".
@@ -23,18 +23,22 @@ to production by mistake.
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/iam-attach-user-policy-self/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -49,8 +53,7 @@ examples/iam-attach-user-policy-self/
 ├── fixtures/
 │ ├── before/observations/{T1,T2}.json # iam:AttachUserPolicy on self
 │ └── after/observations/{T1,T2}.json # AttachUserPolicy removed
-├── z3prove/
-│ ├── go.mod # separate module — CGO/libz3 stays out of stave/
+├── smtprove/
 │ └── main.go # Z3: which managed policy makes the user admin?
 └── expected/
  ├── before-output.txt
@@ -59,9 +62,9 @@ examples/iam-attach-user-policy-self/
  └── z3-after-output.txt
 ```
 
-`z3prove/` is a separate Go module (mirrors this example, this example,
-this example) so its libz3 link does not infect Stave's
-vendored tree.
+`smtprove/` writes SMT-LIB text and starts no solver, so it is part
+of Stave's Go module and builds with `CGO_ENABLED=0`; the solver runs
+only on the other end of the pipe.
 
 ## CEL side
 
@@ -96,43 +99,44 @@ self-attach an admin policy or it cannot.
 
 ## Z3 side
 
-Prerequisites (Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/iam-attach-user-policy-self/z3prove
-go mod tidy
-CGO_ENABLED=1 go run . before
-CGO_ENABLED=1 go run . after
+cd stave
+go run ./examples/iam-attach-user-policy-self/smtprove before | z3 -in
+go run ./examples/iam-attach-user-policy-self/smtprove after | z3 -in
 ```
 
 Captured output for `before`:
 
 ```
 === before (self-attach allowed) ===
- user: arn:aws:iam::111122223333:user/eve
- policy statements: 2
- [0] Effect=Allow Action=[iam:GetUser iam:ListAttachedUserPolicies] Resource=arn:aws:iam::111122223333:user/eve
- [1] Effect=Allow Action=iam:AttachUserPolicy Resource=arn:aws:iam::111122223333:user/eve
- iam:AttachUserPolicy on self admitted: true
- dangerous witnesses: [arn:aws:iam::aws:policy/AdministratorAccess arn:aws:iam::aws:policy/IAMFullAccess arn:aws:iam::aws:policy/PowerUserAccess]
- verdict: SAT — witness: attach arn:aws:iam::aws:policy/AdministratorAccess → user becomes admin
+  user: arn:aws:iam::111122223333:user/eve
+  policy statements: 2
+    [0] Effect=Allow Action=[iam:GetUser iam:ListAttachedUserPolicies] Resource=arn:aws:iam::111122223333:user/eve
+    [1] Effect=Allow Action=iam:AttachUserPolicy Resource=arn:aws:iam::111122223333:user/eve
+  iam:AttachUserPolicy on self admitted: true
+  dangerous witnesses: [arn:aws:iam::aws:policy/AdministratorAccess arn:aws:iam::aws:policy/IAMFullAccess arn:aws:iam::aws:policy/PowerUserAccess]
+  verdict: sat = an admin-granting policy is attachable, unsat = no admin-granting policy is attachable
+sat
 ```
 
-Z3 returns SAT with the specific managed policy whose
-attachment makes the user admin —
+Z3 answers sat, and the per-candidate queries name the managed
+policy whose attachment makes the user admin —
 `arn:aws:iam::aws:policy/AdministratorAccess`. The article
 quotes this verbatim as the demonstrated breach.
 
 For `after`:
 
 ```
-=== after (self-attach removed) ===
- user: arn:aws:iam::111122223333:user/eve
- policy statements: 1
- [0] Effect=Allow Action=[iam:GetUser iam:ListAttachedUserPolicies iam:ChangePassword] Resource=arn:aws:iam::111122223333:user/eve
- iam:AttachUserPolicy on self admitted: false
- dangerous witnesses: [arn:aws:iam::aws:policy/AdministratorAccess arn:aws:iam::aws:policy/IAMFullAccess arn:aws:iam::aws:policy/PowerUserAccess]
- verdict: UNSAT — no admin-granting policy is attachable
+=== after  (self-attach removed) ===
+  user: arn:aws:iam::111122223333:user/eve
+  policy statements: 1
+    [0] Effect=Allow Action=[iam:GetUser iam:ListAttachedUserPolicies iam:ChangePassword] Resource=arn:aws:iam::111122223333:user/eve
+  iam:AttachUserPolicy on self admitted: false
+  dangerous witnesses: [arn:aws:iam::aws:policy/AdministratorAccess arn:aws:iam::aws:policy/IAMFullAccess arn:aws:iam::aws:policy/PowerUserAccess]
+  verdict: sat = an admin-granting policy is attachable, unsat = no admin-granting policy is attachable
+unsat
 ```
 
 UNSAT — `iam:AttachUserPolicy` is gone, so no managed
@@ -184,7 +188,7 @@ the Z3 mechanics.
 
 The `actionMatches` and `resourceMatches` functions in this
 program are byte-identical to the ones in
-`iam-overpermission-wildcard/z3prove/main.go`. Both
+`iam-overpermission-wildcard/smtprove/main.go`. Both
 implement the same minimal IAM matcher; future IAM
 examples (`iam-non-effective-privilege`,
 `iam-passrole-createfunction`) can copy them unchanged.

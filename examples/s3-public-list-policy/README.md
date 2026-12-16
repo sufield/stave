@@ -15,18 +15,22 @@ exfiltration.
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/s3-public-list-policy/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -106,19 +110,18 @@ boolean fold, not the policy text), but a Z3 model that parses
 constraint. See the `s3-broad-write-scope` example for the same
 distinction in the write direction.
 
-## Z3 prover (companion binary)
+## SMT prover (`smtprove/`)
 
-Sibling Go module under `z3prove/`. Reads the bucket's
+A Go program under `smtprove/`. Reads the bucket's
 `storage.policy_json` and enumerates concrete (principal,
 action, resource) ListBucket-family requests the policy
 admits outside the intended scope. CEL detects the unsafe
-state ("public_list is true"); Z3 names the witness.
+state ("public_list is true"); the solver names the witness.
 
 ```bash
-cd stave/examples/s3-public-list-policy/z3prove
-go mod tidy
-CGO_ENABLED=1 go run . before # SAT with witness
-CGO_ENABLED=1 go run . after # UNSAT
+cd stave
+go run ./examples/s3-public-list-policy/smtprove before | z3 -in # SAT with witness
+go run ./examples/s3-public-list-policy/smtprove after | z3 -in # UNSAT
 ```
 
 Captured output for `before`
@@ -126,11 +129,12 @@ Captured output for `before`
 
 ```
 === before (Principal:*) ===
- policy statements: 1
- [0] Effect=Allow Principal=* Action=s3:ListBucket Resource=arn:aws:s3:::acme-public-archive
- admitted requests: 2 / 4
- intended scope: [arn:aws:iam::111122223333:role/AcmeArchiveReader s3:ListBucket arn:aws:s3:::acme-public-archive]
- verdict: SAT — witness: Principal="*" Action=s3:ListBucket Resource=arn:aws:s3:::acme-public-archive
+  policy statements: 1
+    [0] Effect=Allow Principal=* Action=s3:ListBucket Resource=arn:aws:s3:::acme-public-archive
+  admitted requests: 2 / 4
+  intended scope:    [arn:aws:iam::111122223333:role/AcmeArchiveReader s3:ListBucket arn:aws:s3:::acme-public-archive]
+  verdict: sat = an anonymous list is admitted outside the intended scope, unsat = no anonymous list is admitted outside the intended scope
+sat
 ```
 
 The matcher correctly distinguishes the bucket-level Resource
@@ -143,10 +147,13 @@ resource).
 After scoping:
 
 ```
-=== after (scoped Principal) ===
- ...
- admitted requests: 1 / 4
- verdict: UNSAT — no anonymous list admitted outside the intended scope
+=== after  (scoped Principal) ===
+  policy statements: 1
+    [0] Effect=Allow Principal=map[AWS:arn:aws:iam::111122223333:role/AcmeArchiveReader] Action=s3:ListBucket Resource=arn:aws:s3:::acme-public-archive
+  admitted requests: 1 / 4
+  intended scope:    [arn:aws:iam::111122223333:role/AcmeArchiveReader s3:ListBucket arn:aws:s3:::acme-public-archive]
+  verdict: sat = an anonymous list is admitted outside the intended scope, unsat = no anonymous list is admitted outside the intended scope
+unsat
 ```
 
 ## Where this fits

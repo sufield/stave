@@ -3,4 +3,11 @@
   flags: enforce_prefix=false   allow_traversal=true
   admitted set: [tenant=A → tenants/A/photo.png tenant=A → tenants/B/photo.png tenant=A → tenants/A/../B/secret.json]
   intended set: ["tenant=A → tenants/A/photo.png"]
-  verdict: SAT — witness request: tenant=A → tenants/B/photo.png
+  verdict: sat = an admitted request falls outside the intended set, unsat = every admitted request is intended
+sat
+  witness tenant=A → tenants/A/photo.png: sat = the signer admits this request and it is outside the intended set, unsat = it does not
+unsat
+  witness tenant=A → tenants/B/photo.png: sat = the signer admits this request and it is outside the intended set, unsat = it does not
+sat
+  witness tenant=A → tenants/A/../B/secret.json: sat = the signer admits this request and it is outside the intended set, unsat = it does not
+sat

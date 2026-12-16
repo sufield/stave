@@ -90,12 +90,13 @@ a 20–30-line composition asking "does the unsafe state
 described by this scenario's controls compose into a satisfying
 model under the closed-world axioms?"
 
-Several of these example directories have a sibling `z3prove/`
-**Go program** (cgo + libz3) that runs the SMT proof through
-the library API rather than the file boundary. That is the
-older integration shape; the file-boundary path (a
-`query.smt2`) is what would unblock cvc5 / Yices verdicts and
-match the architecture described in
+Several of these example directories have a sibling `smtprove/`
+**Go program** that writes its SMT proof as text for `z3 -in`
+(no cgo, no solver library). It reads the fixtures directly
+rather than Stave's exported facts; the file-boundary path (a
+`query.smt2` over `stave export sir --format smt2`) is what would
+unblock cvc5 / Yices verdicts on Stave's own facts and match the
+architecture described in
 [files-as-the-boundary](https://www.systeminvariant.dev/docs/explanation/files-as-the-boundary).
 
 ## Spec-only InfoSec iterations (none found)

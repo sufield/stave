@@ -2,4 +2,11 @@
   policy mode: prefix   exemplar: files/*
   admitted set: [files/abc-uuid/photo.png files/admin.html files/../etc/passwd]
   intended set: ["files/abc-uuid/photo.png"]
-  verdict: SAT — witness key "files/admin.html" is admitted but unintended
+  verdict: sat = an admitted key falls outside the intended set, unsat = every admitted key is intended
+sat
+  witness files/abc-uuid/photo.png: sat = the policy admits this key and it is unintended, unsat = it does not
+unsat
+  witness files/admin.html: sat = the policy admits this key and it is unintended, unsat = it does not
+sat
+  witness files/../etc/passwd: sat = the policy admits this key and it is unintended, unsat = it does not
+sat

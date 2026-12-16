@@ -11,7 +11,7 @@
 // properties.identity.escalation.attach_user_policy_self.present
 // — a boolean rolled up by the engine.
 //
-// The companion Z3 program at z3prove/ reads the raw policy
+// The companion Z3 program at smtprove/ reads the raw policy
 // statements directly and identifies the specific managed
 // policy whose attachment turns the user into an admin.
 package main

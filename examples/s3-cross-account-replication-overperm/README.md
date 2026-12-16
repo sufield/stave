@@ -2,18 +2,22 @@
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/s3-cross-account-replication-overperm/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -84,7 +88,7 @@ Captured output (`expected/cel-output.txt`):
 
 note: this CEL run is a foil — the over-permissions live
  in shapes Stave's built-in catalogue does not catch.
- Run z3prove/ for the formal proofs.
+ Run smtprove/ for the formal proofs.
 ```
 
 Both fixtures report `COMPLIANT/0` against
@@ -94,15 +98,13 @@ writeup uses an account-root principal which is technically
 narrower than `"*"`, so the predicate doesn't fire — the
 foil this iteration is built around.
 
-## Z3 prover — `z3prove/`
+## SMT prover — `smtprove/`
 
-Three queries with verbose verdicts. Prerequisites
-(Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Three queries with verbose verdicts. Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/s3-cross-account-replication-overperm/z3prove
-go mod tidy
-CGO_ENABLED=1 go run .
+cd stave
+go run ./examples/s3-cross-account-replication-overperm/smtprove | z3 -in
 ```
 
 Captured output for both fixtures (`expected/z3-output.txt`).
@@ -111,17 +113,94 @@ Excerpt for the writeup config:
 ```
 ========== writeup-config ==========
 --- Finding 1: non-replication principal access ---
- ...
- verdict: SAT — witness: arn:aws:iam::111122223333:user/intern-developer
+  query:    is there a principal in 111122223333 that is NOT arn:aws:iam::111122223333:role/bucket-replication-role
+            but CAN perform s3:ReplicateObject on the destination?
+  admitted: 4 / 4 witnesses
+  verdict: sat = a principal other than the replication role is admitted (account-root in the policy admits ANY principal in the account), unsat = only the replication role is admitted
+sat
+  witness arn:aws:iam::111122223333:role/bucket-replication-role: sat = admitted and not the replication role, unsat = not
+unsat
+  witness arn:aws:iam::111122223333:user/intern-developer: sat = admitted and not the replication role, unsat = not
+sat
+  witness arn:aws:iam::111122223333:role/admin-role: sat = admitted and not the replication role, unsat = not
+sat
+  witness arn:aws:iam::111122223333:user/data-analyst: sat = admitted and not the replication role, unsat = not
+sat
 
 --- Finding 2: excess actions via s3:Get* wildcard ---
- ...
- verdict: SAT — witness: s3:GetObjectVersionTagging
+  query:    among 30 s3:Get* actions, is any one
+            (a) not in replication's required set, AND
+            (b) permitted by the destination bucket policy?
+  admitted: 30 / 30 excess witnesses
+  verdict: sat = the policy's Action: "s3:Get*" admits an action replication never calls, unsat = no excess s3:Get* action is admitted
+sat
+  witness s3:GetBucketAcl: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketCORS: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketEncryptionConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketLifecycleConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketLocation: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketLogging: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketNotification: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketObjectLockConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketPolicy: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketPolicyStatus: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketPublicAccessBlock: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketTagging: sat = admitted, unsat = not
+sat
+  witness s3:GetBucketWebsite: sat = admitted, unsat = not
+sat
+  witness s3:GetEncryptionConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetIntelligentTieringConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetInventoryConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetLifecycleConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetMetricsConfiguration: sat = admitted, unsat = not
+sat
+  witness s3:GetObject: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectAcl: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectLegalHold: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectRetention: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectTagging: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectTorrent: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectVersion: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectVersionAcl: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectVersionForReplication: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectVersionTagging: sat = admitted, unsat = not
+sat
+  witness s3:GetObjectVersionTorrent: sat = admitted, unsat = not
+sat
+  witness s3:GetReplicationConfiguration: sat = admitted, unsat = not
+sat
 
 --- Finding 3: KMS Resource:* scope check ---
- ...
- verdict: UNSAT — KMS Resource:* scopes to the key itself only
- (suspicion REFUTED; author got this right)
+  query:    does the destination KMS key policy admit
+            kms:Encrypt on a key OTHER than arn:aws:kms:us-west-2:444455556666:key/dest-cmk-id?
+  admitted: 1 / 3 witnesses (only the key policy's own key matches)
+  verdict: sat = another key is admitted (suspicion CONFIRMED), unsat = KMS Resource:* scopes to the key itself only (suspicion REFUTED; author got this right)
+unsat
 ```
 
 For the remediated config: all three queries return
@@ -202,8 +281,7 @@ examples/s3-cross-account-replication-overperm/
 ├── fixtures/
 │ ├── writeup-config/observations/{T1,T2}.json
 │ └── remediated-config/observations/{T1,T2}.json
-├── z3prove/
-│ ├── go.mod # separate module — CGO/libz3 stays out of stave/
+├── smtprove/
 │ ├── main.go # three queries, two configs, six verdicts
 │ └── actions.go # static S3 Get* action registry
 └── expected/

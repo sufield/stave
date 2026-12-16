@@ -2,18 +2,22 @@
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/cognito-self-register-to-aws-creds/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -90,15 +94,14 @@ writeup: false → fires. On remediated: true → silent.
 go run ./examples/cognito-self-register-to-aws-creds
 ```
 
-## Z3 prover — `z3prove/`
+## SMT prover — `smtprove/`
 
 Five queries × two configs plus the choke-point
-analysis. Prerequisites: `sudo apt install libz3-dev pkg-config`.
+analysis. Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/cognito-self-register-to-aws-creds/z3prove
-go mod tidy
-CGO_ENABLED=1 go run .
+cd stave
+go run ./examples/cognito-self-register-to-aws-creds/smtprove | z3 -in
 ```
 
 ## Sensitive-attribute registry
@@ -136,7 +139,7 @@ examples/cognito-self-register-to-aws-creds/
 ├── fixtures/
 │ ├── writeup-config/observations/{T1,T2}.json
 │ └── remediated-config/observations/{T1,T2}.json
-├── z3prove/
+├── smtprove/
 │ ├── go.mod
 │ └── main.go # 5 queries × 2 configs + choke point
 └── expected/

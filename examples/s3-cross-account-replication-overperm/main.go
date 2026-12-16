@@ -1,6 +1,6 @@
 // Command s3-cross-account-replication-overperm is the CEL
 // half of an iteration whose teaching point lives in the
-// companion Z3 prover at z3prove/. The writeup that this
+// companion Z3 prover at smtprove/. The writeup that this
 // example reverse-engineers
 // (https://medium.com/p/seamless-cross-account-cross-region-
 // replication-of-encrypted-objects-in-aws-s3) describes a
@@ -18,7 +18,7 @@
 // itself the article's premise — checklist scanners say
 // "clean."
 //
-// The Z3 prover at z3prove/ runs three queries against the
+// The Z3 prover at smtprove/ runs three queries against the
 // same fixtures and returns SAT / SAT / UNSAT, naming the
 // concrete witnesses for the two over-permissions and
 // refuting one suspicion (KMS Resource:* in a key policy is
@@ -63,7 +63,7 @@ func main() {
 	// fixture and report findings count. The expectation is that
 	// neither fixture fires anything — the writeup config and
 	// the remediated config look identical to the catalogue's
-	// existing posture controls. The Z3 prover at z3prove/ is
+	// existing posture controls. The Z3 prover at smtprove/ is
 	// where the iteration's verdicts live.
 	if phase == "writeup" || phase == "both" {
 		runScenario(ctx, scenario{
@@ -85,7 +85,7 @@ func main() {
 	fmt.Println()
 	fmt.Println("note: this CEL run is a foil — the over-permissions live")
 	fmt.Println("      in shapes Stave's built-in catalogue does not catch.")
-	fmt.Println("      Run z3prove/ for the formal proofs.")
+	fmt.Println("      Run smtprove/ for the formal proofs.")
 }
 
 type scenario struct {

@@ -2,7 +2,7 @@
 
 Demonstrates the `iam-overpermission-wildcard` pattern using
 both **CEL** (`pkg/stave`) and **Z3** (the
-`aclements/go-z3` binding), grounded
+SMT-LIB piped into `z3`), grounded
 in the Capital One breach pattern and several
 overprivileged-Lambda-role disclosures across HackerOne.
 
@@ -19,18 +19,22 @@ dependency takeover) inherits all of them.
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/iam-overpermission-wildcard/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -45,8 +49,7 @@ examples/iam-overpermission-wildcard/
 ├── fixtures/
 │ ├── before/observations/{T1,T2}.json # s3:* on *
 │ └── after/observations/{T1,T2}.json # scoped actions on scoped ARNs
-├── z3prove/
-│ ├── go.mod # separate module — CGO/libz3 stays out of stave/
+├── smtprove/
 │ └── main.go # Z3: which dangerous (action, resource) does the policy admit?
 └── expected/
  ├── before-output.txt
@@ -55,8 +58,9 @@ examples/iam-overpermission-wildcard/
  └── z3-after-output.txt
 ```
 
-`z3prove/` is a separate Go module so its libz3 link does not infect Stave's vendored
-tree.
+`smtprove/` writes SMT-LIB text and starts no solver, so it is part
+of Stave's Go module and builds with `CGO_ENABLED=0`; the solver runs
+only on the other end of the pipe.
 
 ## CEL side
 
@@ -91,29 +95,30 @@ is paired with `Resource: "*"`; `false` otherwise.
 
 ## Z3 side
 
-Prerequisites (Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/iam-overpermission-wildcard/z3prove
-go mod tidy
-CGO_ENABLED=1 go run . before
-CGO_ENABLED=1 go run . after
+cd stave
+go run ./examples/iam-overpermission-wildcard/smtprove before | z3 -in
+go run ./examples/iam-overpermission-wildcard/smtprove after | z3 -in
 ```
 
 Captured output for `before`:
 
 ```
 === before (s3:* on *) ===
- policy statements: 2
- [0] Effect=Allow Action=s3:* Resource=*
- [1] Effect=Allow Action=[logs:CreateLogGroup logs:CreateLogStream logs:PutLogEvents] Resource=arn:aws:logs:us-east-1:111122223333:*
- admitted requests: 5 / 5
- intended scope: [s3:GetObject → app-data-production/input/file.csv s3:PutObject → app-data-production/output/result.json]
- dangerous set: [s3:PutBucketPolicy → customer-pii-bucket s3:DeleteObject → billing-archives/jan-2026.csv s3:PutBucketAcl → audit-logs-bucket]
- verdict: SAT — witness: s3:PutBucketPolicy on customer-pii-bucket
+  policy statements: 2
+    [0] Effect=Allow Action=s3:* Resource=*
+    [1] Effect=Allow Action=[logs:CreateLogGroup logs:CreateLogStream logs:PutLogEvents] Resource=arn:aws:logs:us-east-1:111122223333:*
+  admitted requests: 5 / 5
+  intended scope:    [s3:GetObject → app-data-production/input/file.csv s3:PutObject → app-data-production/output/result.json]
+  dangerous set:     [s3:PutBucketPolicy → customer-pii-bucket s3:DeleteObject → billing-archives/jan-2026.csv s3:PutBucketAcl → audit-logs-bucket]
+  verdict: sat = a dangerous action is admitted outside the intended scope, unsat = no dangerous action admitted outside intended scope
+sat
 ```
 
-Z3 returns SAT with a concrete witness — the role can call
+Z3 answers sat, and the per-candidate queries name a concrete
+witness — the role can call
 `s3:PutBucketPolicy` on `customer-pii-bucket`. That is the
 specific exploitation path: an attacker who reaches the
 Lambda's execution context can make any bucket in the
@@ -122,14 +127,16 @@ account public with one API call.
 For `after`:
 
 ```
-=== after (scoped actions + ARNs) ===
- policy statements: 3
- [0] Effect=Allow Action=s3:GetObject Resource=arn:aws:s3:::app-data-production/input/*
- [1] Effect=Allow Action=s3:PutObject Resource=arn:aws:s3:::app-data-production/output/*
- ...
- admitted requests: 2 / 5
- ...
- verdict: UNSAT — no dangerous action admitted outside intended scope
+=== after  (scoped actions + ARNs) ===
+  policy statements: 3
+    [0] Effect=Allow Action=s3:GetObject Resource=arn:aws:s3:::app-data-production/input/*
+    [1] Effect=Allow Action=s3:PutObject Resource=arn:aws:s3:::app-data-production/output/*
+    [2] Effect=Allow Action=[logs:CreateLogGroup logs:CreateLogStream logs:PutLogEvents] Resource=arn:aws:logs:us-east-1:111122223333:*
+  admitted requests: 2 / 5
+  intended scope:    [s3:GetObject → app-data-production/input/file.csv s3:PutObject → app-data-production/output/result.json]
+  dangerous set:     [s3:PutBucketPolicy → customer-pii-bucket s3:DeleteObject → billing-archives/jan-2026.csv s3:PutBucketAcl → audit-logs-bucket]
+  verdict: sat = a dangerous action is admitted outside the intended scope, unsat = no dangerous action admitted outside intended scope
+unsat
 ```
 
 UNSAT — the scoped policy admits exactly the two intended

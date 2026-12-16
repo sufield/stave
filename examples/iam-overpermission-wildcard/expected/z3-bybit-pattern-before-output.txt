@@ -6,13 +6,15 @@
     - company-frontend-dev   environment=development   served_via=
 
   --- Bybit Pattern: Developer Write to Production S3 ---
-  verdict: SAT
-  witness: s3:PutObject on arn:aws:s3:::company-frontend-prod/app.js   (resource pattern matches both dev and prod)
-  rationale: environment=production, served_via=cloudfront — modifying app.js is a supply chain attack via CloudFront
+  verdict: sat = the developer can write to a production bucket (resource pattern matches both dev and prod; modifying app.js is a supply chain attack via CloudFront), unsat = no production bucket admitted by s3:PutObject
+sat
+  witness s3:PutObject on arn:aws:s3:::company-frontend-prod/app.js (environment=production, served_via=cloudfront): sat = admitted on a production bucket, unsat = not
+sat
+  witness s3:PutObject on arn:aws:s3:::company-frontend-dev/app.js (environment=development, served_via=): sat = admitted on a production bucket, unsat = not
+unsat
 
   --- Compound: Undetectable Production Write ---
-  verdict: SAT
-  witness: developer can write to production S3 from any IP, without MFA, with no CloudTrail data-event record
-  rationale: write_access=true   no_mfa=true   no_ip=true   no_logging=true
+  no_mfa=true   no_ip=true   no_logging=true
+  verdict: sat = developer can write to production S3 from any IP, without MFA, with no CloudTrail data-event record, unsat = a detective control or the missing write access blocks the compound
+sat
 
-  assertion: compound=true (expected) OK

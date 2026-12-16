@@ -3,4 +3,13 @@
     [0] Effect=Allow Principal=* Action=s3:ListBucket Resource=arn:aws:s3:::acme-public-archive
   admitted requests: 2 / 4
   intended scope:    [arn:aws:iam::111122223333:role/AcmeArchiveReader s3:ListBucket arn:aws:s3:::acme-public-archive]
-  verdict: SAT — witness: Principal="*"  Action=s3:ListBucket  Resource=arn:aws:s3:::acme-public-archive
+  verdict: sat = an anonymous list is admitted outside the intended scope, unsat = no anonymous list is admitted outside the intended scope
+sat
+  witness arn:aws:iam::111122223333:role/AcmeArchiveReader s3:ListBucket arn:aws:s3:::acme-public-archive: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat
+  witness * s3:ListBucket arn:aws:s3:::acme-public-archive: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+sat
+  witness * s3:ListBucketVersions arn:aws:s3:::acme-public-archive: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat
+  witness * s3:GetBucketLocation arn:aws:s3:::acme-public-archive: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat

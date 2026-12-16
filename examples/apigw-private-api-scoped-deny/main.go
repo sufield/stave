@@ -1,6 +1,6 @@
 // Command apigw-private-api-scoped-deny is the CEL half of
 // an iteration whose teaching point lives in the companion
-// Z3 prover at z3prove/.
+// Z3 prover at smtprove/.
 //
 // The writeup that this example reverse-engineers ("Securing
 // Private APIs in API Gateway Using VPC Endpoints", Medium
@@ -14,7 +14,7 @@
 // VPC instead of VPC endpoint), so the boolean is `true` and
 // the control is silent.
 //
-// The Z3 prover at z3prove/ runs four queries against the
+// The Z3 prover at smtprove/ runs four queries against the
 // same fixtures and finds:
 //   - Finding 1a (writeup-config):    UNSAT — Allow/Deny patterns aligned today
 //   - Finding 1b (broadened-allow):   SAT   — one developer change opens it up
@@ -92,7 +92,7 @@ func main() {
 	fmt.Println("note: this CEL run is a foil — the gaps live in shapes the")
 	fmt.Println("      catalogue's CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001")
 	fmt.Println("      does not catch (the control fires only when the API has")
-	fmt.Println("      no VPC restriction at all). Run z3prove/ for the formal")
+	fmt.Println("      no VPC restriction at all). Run smtprove/ for the formal")
 	fmt.Println("      proofs.")
 
 	if !allOK {

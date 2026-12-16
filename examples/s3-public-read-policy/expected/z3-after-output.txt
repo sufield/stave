@@ -3,4 +3,13 @@
     [0] Effect=Allow Principal=map[AWS:arn:aws:iam::111122223333:role/AcmeUploadsApp] Action=s3:GetObject Resource=arn:aws:s3:::acme-customer-uploads/*
   admitted requests: 1 / 4
   intended scope:    [arn:aws:iam::111122223333:role/AcmeUploadsApp s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv]
-  verdict: UNSAT — no anonymous read admitted outside the intended scope
+  verdict: sat = an anonymous read is admitted outside the intended scope, unsat = no anonymous read is admitted outside the intended scope
+unsat
+  witness arn:aws:iam::111122223333:role/AcmeUploadsApp s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat
+  witness * s3:GetObject arn:aws:s3:::acme-customer-uploads/customer-data.csv: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat
+  witness * s3:GetObject arn:aws:s3:::acme-customer-uploads/.env: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat
+  witness * s3:GetObject arn:aws:s3:::acme-customer-uploads/intended-input.csv: sat = the policy admits this anonymous request outside the intended scope, unsat = it does not
+unsat

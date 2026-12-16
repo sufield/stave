@@ -17,7 +17,7 @@
 // autoscaling actions; the boolean flips to `false` and the
 // control is silent.
 //
-// The Z3 prover at z3prove/ does what CEL cannot: enumerate
+// The Z3 prover at smtprove/ does what CEL cannot: enumerate
 // all 9 known compute-launch vectors against the deny coverage,
 // proving the original deny covers 4 of 9 (and the remediated
 // deny covers all 9), and surfacing the residual structural
@@ -93,7 +93,7 @@ func main() {
 	fmt.Println("note: the CEL side checks one specific technique. The Z3 prover")
 	fmt.Println("      enumerates 9 known compute-launch vectors and proves the")
 	fmt.Println("      deny coverage gap explicitly, plus a residual finding the")
-	fmt.Println("      remediated config does not close. Run z3prove/ for the full")
+	fmt.Println("      remediated config does not close. Run smtprove/ for the full")
 	fmt.Println("      verdict trail.")
 
 	if !allOK {

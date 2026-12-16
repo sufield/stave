@@ -11,7 +11,7 @@
 // false; the control fires. On the remediated config the
 // boolean is true; silent.
 //
-// The Z3 prover at z3prove/ proves the full compound chain
+// The Z3 prover at smtprove/ proves the full compound chain
 // across user pool + app client + identity pool + IAM
 // roles, plus a choke-point analysis showing which single
 // configuration change breaks the entire chain.
@@ -74,7 +74,7 @@ func main() {
 	}
 	fmt.Println()
 	fmt.Println("note: this CEL run is one technique-level signal. The Z3")
-	fmt.Println("      prover at z3prove/ runs the full four-stage chain")
+	fmt.Println("      prover at smtprove/ runs the full four-stage chain")
 	fmt.Println("      across user pool + app client + identity pool + IAM,")
 	fmt.Println("      plus a choke-point analysis showing which single fix")
 	fmt.Println("      collapses the entire chain.")

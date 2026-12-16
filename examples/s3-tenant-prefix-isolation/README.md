@@ -2,7 +2,7 @@
 
 Demonstrates the `s3-tenant-prefix-isolation` pattern using
 both **CEL** (`pkg/stave`) and **Z3** (the
-`aclements/go-z3` binding), grounded in
+SMT-LIB piped into `z3`), grounded in
 **2** of the 35 H1/disclosure fixtures in
 the HackerOne stages reference: Shopify report 94087
 (path traversal in signed S3 object keys) and Unikrn 254200
@@ -23,18 +23,22 @@ tenant reach another's data.
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/s3-tenant-prefix-isolation/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -49,8 +53,7 @@ examples/s3-tenant-prefix-isolation/
 ├── fixtures/
 │ ├── before/observations/{T1,T2}.json # enforce_prefix=false, allow_traversal=true
 │ └── after/observations/{T1,T2}.json # enforce_prefix=true, allow_traversal=false
-├── z3prove/
-│ ├── go.mod # separate module — CGO/libz3 stays out of stave/
+├── smtprove/
 │ └── main.go # Z3: which cross-tenant request does the signer admit?
 └── expected/
  ├── before-output.txt
@@ -59,8 +62,9 @@ examples/s3-tenant-prefix-isolation/
  └── z3-after-output.txt
 ```
 
-`z3prove/` is a separate Go module so its libz3 link does not
-infect Stave's vendored tree (same architecture as this example).
+`smtprove/` writes SMT-LIB text and starts no solver, so it is part
+of Stave's Go module and builds with `CGO_ENABLED=0`; the solver runs
+only on the other end of the pipe.
 
 ## CEL side
 
@@ -97,39 +101,41 @@ combination is what matters.
 
 ## Z3 side
 
-Prerequisites (Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/s3-tenant-prefix-isolation/z3prove
-go mod tidy
-CGO_ENABLED=1 go run . before
-CGO_ENABLED=1 go run . after
+cd stave
+go run ./examples/s3-tenant-prefix-isolation/smtprove before | z3 -in
+go run ./examples/s3-tenant-prefix-isolation/smtprove after | z3 -in
 ```
 
 Captured output for `before`:
 
 ```
 === before (signer permissive) ===
- signer purpose: signs_uploads;enforce_prefix=false;allow_traversal=true
- flags: enforce_prefix=false allow_traversal=true
- admitted set: [tenant=A → tenants/A/photo.png tenant=A → tenants/B/photo.png tenant=A → tenants/A/../B/secret.json]
- intended set: ["tenant=A → tenants/A/photo.png"]
- verdict: SAT — witness request: tenant=A → tenants/B/photo.png
+  signer purpose: signs_uploads;enforce_prefix=false;allow_traversal=true
+  flags: enforce_prefix=false   allow_traversal=true
+  admitted set: [tenant=A → tenants/A/photo.png tenant=A → tenants/B/photo.png tenant=A → tenants/A/../B/secret.json]
+  intended set: ["tenant=A → tenants/A/photo.png"]
+  verdict: sat = an admitted request falls outside the intended set, unsat = every admitted request is intended
+sat
 ```
 
-Z3 returns SAT with a witness — `tenant=A → tenants/B/photo.png`
+Z3 answers sat, and the per-request queries name a witness —
+`tenant=A → tenants/B/photo.png`
 — a request the signer admits but the application never
 intended.
 
 For `after`:
 
 ```
-=== after (signer enforced) ===
- signer purpose: signs_uploads;enforce_prefix=true;allow_traversal=false
- flags: enforce_prefix=true allow_traversal=false
- admitted set: [tenant=A → tenants/A/photo.png]
- intended set: ["tenant=A → tenants/A/photo.png"]
- verdict: UNSAT — every admitted request is intended
+=== after  (signer enforced) ===
+  signer purpose: signs_uploads;enforce_prefix=true;allow_traversal=false
+  flags: enforce_prefix=true   allow_traversal=false
+  admitted set: [tenant=A → tenants/A/photo.png]
+  intended set: ["tenant=A → tenants/A/photo.png"]
+  verdict: sat = an admitted request falls outside the intended set, unsat = every admitted request is intended
+unsat
 ```
 
 UNSAT. With `enforce_prefix=true` and `allow_traversal=false`,

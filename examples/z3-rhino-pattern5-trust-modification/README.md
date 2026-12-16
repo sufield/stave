@@ -36,5 +36,5 @@ bash examples/z3-rhino-pattern5-trust-modification/run.sh
 
 - `z3-rhino-pattern1-self-mutation/` — same template
 - this example prover at
- `examples/iam-21-privesc-5-patterns/z3prove/patterns.go`
+ `examples/iam-21-privesc-5-patterns/smtprove/patterns.go`
  — pattern5Methods registry

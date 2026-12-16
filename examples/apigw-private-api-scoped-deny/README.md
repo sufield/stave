@@ -2,18 +2,22 @@
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/apigw-private-api-scoped-deny/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -103,15 +107,13 @@ restriction; it does not check *which* VPC dimension is
 restricted nor whether the Deny pattern matches the
 Allow pattern.
 
-## Z3 prover — `z3prove/`
+## SMT prover — `smtprove/`
 
-Four queries with verbose verdicts. Prerequisites
-(Ubuntu): `sudo apt install libz3-dev pkg-config`.
+Four queries with verbose verdicts. Needs the `z3` command (see Prerequisites).
 
 ```bash
-cd stave/examples/apigw-private-api-scoped-deny/z3prove
-go mod tidy
-CGO_ENABLED=1 go run .
+cd stave
+go run ./examples/apigw-private-api-scoped-deny/smtprove | z3 -in
 ```
 
 The Z3 prover runs against all three fixtures
@@ -121,23 +123,44 @@ from the writeup-config block:
 ```
 ========== writeup-config (sourceVpc + identical Resource patterns) ==========
 --- Finding 1a: Allow/Deny resource pattern alignment ---
- Allow Resource: [execute-api:/prod/GET/*]
- Deny Resource: [execute-api:/prod/GET/*]
- verdict: UNSAT — every witness the Allow admits is also blocked by the Deny
- (patterns are currently aligned; becomes SAT the moment either
- pattern is changed independently — see the broadened-allow
- variant below)
+  query:    is there a witness the Allow admits but the Deny does not?
+  Allow Resource: [execute-api:/prod/GET/*]
+  Deny  Resource: [execute-api:/prod/GET/*]
+  admitted by Allow: 1 / 5   blocked by Deny: 1 / 5
+  verdict: sat = a resource the Allow admits is not blocked by the Deny, so it is reachable without any VPC restriction, unsat = every witness the Allow admits is also blocked by the Deny
+unsat
+  witness stage=prod method=GET resource=execute-api:/prod/GET/time: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=prod method=POST resource=execute-api:/prod/POST/users: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=GET resource=execute-api:/dev/GET/health: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=POST resource=execute-api:/dev/POST/users/create: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=staging method=PUT resource=execute-api:/staging/PUT/config: sat = allowed and not denied, unsat = not
+unsat
 
 --- Finding 2: aws:sourceVpc vs aws:sourceVpce ---
- endpoints not blocked by Deny: 4 / 4
- verdict: SAT — witness: vpce-0999888777666555 (in vpc-0b52ca08e7db8531f, NOT vpce-0abc123def456789)
- (Deny condition uses aws:sourceVpc which matches every
- endpoint in the VPC, not just the intended one)
+  query:    is there a non-intended VPC endpoint in vpc that the
+            policy still admits (Deny does not apply)?
+  endpoints not blocked by Deny: 4 / 4
+  verdict: sat = a non-intended endpoint in vpc-0b52ca08e7db8531f reaches the API (the Deny condition matches every endpoint in the VPC, not just vpce-0abc123def456789), unsat = only the intended endpoint reaches the API
+sat
+  witness vpce-0abc123def456789: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0deadbeef00112233: sat = reaches the API and is not intended, unsat = not
+sat
 
 --- Finding 3: no authorization + VPC-wide access (compound) ---
- authorization_type: NONE
- verdict: SAT — witness: vpce-0999888777666555 reaches the API with auth=NONE
- (no IAM/Lambda authorizer to catch the resource-policy gap)
+  query:    is there a request that reaches the API with no auth
+            check AND from a non-intended VPC endpoint?
+  authorization_type: NONE
+  verdict: sat = a non-intended endpoint reaches the API with auth=NONE (no IAM/Lambda authorizer to catch the resource-policy gap), unsat = no compound path open
+sat
 ```
 
 The broadened-allow block flips Finding 1a's UNSAT to a
@@ -146,12 +169,12 @@ SAT:
 ```
 ========== broadened-allow (developer widens Allow) ==========
 --- Finding 1b: Allow/Deny resource pattern alignment ---
- Allow Resource: [execute-api:/*]
- Deny Resource: [execute-api:/prod/GET/*]
- admitted by Allow: 5 / 5 blocked by Deny: 1 / 5
- verdict: SAT — witness: stage=prod method=POST resource=execute-api:/prod/POST/users
- (Allow widened to execute-api:/* — Deny still scoped to /prod/GET/*,
- so this resource is allowed without any VPC restriction)
+  query:    is there a witness the Allow admits but the Deny does not?
+  Allow Resource: [execute-api:/*]
+  Deny  Resource: [execute-api:/prod/GET/*]
+  admitted by Allow: 5 / 5   blocked by Deny: 1 / 5
+  verdict: sat = a resource the Allow admits is not blocked by the Deny, so it is reachable without any VPC restriction, unsat = every witness the Allow admits is also blocked by the Deny
+sat
 ```
 
 The remediated-config block returns UNSAT on all four
@@ -170,7 +193,7 @@ examples/apigw-private-api-scoped-deny/
 │ ├── writeup-config/observations/{T1,T2}.json
 │ ├── broadened-allow/observations/{T1,T2}.json
 │ └── remediated-config/observations/{T1,T2}.json
-├── z3prove/
+├── smtprove/
 │ ├── go.mod # separate module
 │ └── main.go # 4 queries × 3 fixtures = 12 verdicts
 └── expected/

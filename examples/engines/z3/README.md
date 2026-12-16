@@ -34,7 +34,7 @@ bash run.sh facts.smt2
 
 The fixture-tied examples (`examples/z3-*`) each model a specific
 compound — `z3-public-exposure/`, `z3-cognito-auth-chain/`, etc. —
-and ship Go programs that link `aclements/go-z3` via cgo. They prove
+and the `<example>/smtprove/` programs write SMT-LIB for `z3 -in`. They prove
 Stave's facts work for those specific scenarios.
 
 This directory is the engine-agnostic entry point: any SMT-LIB-format

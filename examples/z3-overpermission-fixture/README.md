@@ -117,7 +117,7 @@ contract.
  to genuine work.
 
 - **Not the only consumer pattern.** Per-example sibling Go
- modules using the `aclements/go-z3` binding are still the
+ programs (`<example>/smtprove/`) that write SMT-LIB are still the
  preferred shape for examples that need rich Z3 control
  flow.
  This example is for the file-as-language-boundary case

@@ -4,25 +4,46 @@
   Allow Resource: [execute-api:/prod/GET/*]
   Deny  Resource: [execute-api:/prod/GET/*]
   admitted by Allow: 1 / 5   blocked by Deny: 1 / 5
-  verdict:  UNSAT — every witness the Allow admits is also blocked by the Deny
-            (patterns are currently aligned; this becomes a SAT the
-             moment either pattern is changed independently — see the
-             broadened-allow variant below)
+  verdict: sat = a resource the Allow admits is not blocked by the Deny, so it is reachable without any VPC restriction, unsat = every witness the Allow admits is also blocked by the Deny
+unsat
+  witness stage=prod method=GET resource=execute-api:/prod/GET/time: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=prod method=POST resource=execute-api:/prod/POST/users: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=GET resource=execute-api:/dev/GET/health: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=POST resource=execute-api:/dev/POST/users/create: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=staging method=PUT resource=execute-api:/staging/PUT/config: sat = allowed and not denied, unsat = not
+unsat
 
 --- Finding 2: aws:sourceVpc vs aws:sourceVpce ---
   query:    is there a non-intended VPC endpoint in vpc that the
             policy still admits (Deny does not apply)?
   endpoints not blocked by Deny: 4 / 4
-  verdict:  SAT — witness: vpce-0999888777666555 (in vpc-0b52ca08e7db8531f, NOT vpce-0abc123def456789)
-            (Deny condition uses aws:sourceVpc which matches every
-             endpoint in the VPC, not just the intended one)
+  verdict: sat = a non-intended endpoint in vpc-0b52ca08e7db8531f reaches the API (the Deny condition matches every endpoint in the VPC, not just vpce-0abc123def456789), unsat = only the intended endpoint reaches the API
+sat
+  witness vpce-0abc123def456789: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0deadbeef00112233: sat = reaches the API and is not intended, unsat = not
+sat
 
 --- Finding 3: no authorization + VPC-wide access (compound) ---
   query:    is there a request that reaches the API with no auth
             check AND from a non-intended VPC endpoint?
   authorization_type: NONE
-  verdict:  SAT — witness: vpce-0999888777666555 reaches the API with auth=NONE
-            (no IAM/Lambda authorizer to catch the resource-policy gap)
+  verdict: sat = a non-intended endpoint reaches the API with auth=NONE (no IAM/Lambda authorizer to catch the resource-policy gap), unsat = no compound path open
+sat
+  witness vpce-0abc123def456789: sat = reaches the API with no auth, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API with no auth, unsat = not
+sat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API with no auth, unsat = not
+sat
 
 ========== broadened-allow (developer widens Allow) ==========
 --- Finding 1b: Allow/Deny resource pattern alignment ---
@@ -30,25 +51,46 @@
   Allow Resource: [execute-api:/*]
   Deny  Resource: [execute-api:/prod/GET/*]
   admitted by Allow: 5 / 5   blocked by Deny: 1 / 5
-  verdict:  SAT — witness: stage=prod method=POST resource=execute-api:/prod/POST/users
-            (Allow widened to execute-api:/* — Deny still scoped
-             to /prod/GET/*, so this resource is allowed without
-             any VPC restriction)
+  verdict: sat = a resource the Allow admits is not blocked by the Deny, so it is reachable without any VPC restriction, unsat = every witness the Allow admits is also blocked by the Deny
+sat
+  witness stage=prod method=GET resource=execute-api:/prod/GET/time: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=prod method=POST resource=execute-api:/prod/POST/users: sat = allowed and not denied, unsat = not
+sat
+  witness stage=dev method=GET resource=execute-api:/dev/GET/health: sat = allowed and not denied, unsat = not
+sat
+  witness stage=dev method=POST resource=execute-api:/dev/POST/users/create: sat = allowed and not denied, unsat = not
+sat
+  witness stage=staging method=PUT resource=execute-api:/staging/PUT/config: sat = allowed and not denied, unsat = not
+sat
 
 --- Finding 2: aws:sourceVpc vs aws:sourceVpce ---
   query:    is there a non-intended VPC endpoint in vpc that the
             policy still admits (Deny does not apply)?
   endpoints not blocked by Deny: 4 / 4
-  verdict:  SAT — witness: vpce-0999888777666555 (in vpc-0b52ca08e7db8531f, NOT vpce-0abc123def456789)
-            (Deny condition uses aws:sourceVpc which matches every
-             endpoint in the VPC, not just the intended one)
+  verdict: sat = a non-intended endpoint in vpc-0b52ca08e7db8531f reaches the API (the Deny condition matches every endpoint in the VPC, not just vpce-0abc123def456789), unsat = only the intended endpoint reaches the API
+sat
+  witness vpce-0abc123def456789: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API and is not intended, unsat = not
+sat
+  witness vpce-0deadbeef00112233: sat = reaches the API and is not intended, unsat = not
+sat
 
 --- Finding 3: no authorization + VPC-wide access (compound) ---
   query:    is there a request that reaches the API with no auth
             check AND from a non-intended VPC endpoint?
   authorization_type: NONE
-  verdict:  SAT — witness: vpce-0999888777666555 reaches the API with auth=NONE
-            (no IAM/Lambda authorizer to catch the resource-policy gap)
+  verdict: sat = a non-intended endpoint reaches the API with auth=NONE (no IAM/Lambda authorizer to catch the resource-policy gap), unsat = no compound path open
+sat
+  witness vpce-0abc123def456789: sat = reaches the API with no auth, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API with no auth, unsat = not
+sat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API with no auth, unsat = not
+sat
 
 ========== remediated-config (sourceVpce + aligned + IAM auth) ==========
 --- Finding 1a: Allow/Deny resource pattern alignment ---
@@ -56,19 +98,43 @@
   Allow Resource: [execute-api:/*]
   Deny  Resource: [execute-api:/*]
   admitted by Allow: 5 / 5   blocked by Deny: 5 / 5
-  verdict:  UNSAT — every witness the Allow admits is also blocked by the Deny
+  verdict: sat = a resource the Allow admits is not blocked by the Deny, so it is reachable without any VPC restriction, unsat = every witness the Allow admits is also blocked by the Deny
+unsat
+  witness stage=prod method=GET resource=execute-api:/prod/GET/time: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=prod method=POST resource=execute-api:/prod/POST/users: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=GET resource=execute-api:/dev/GET/health: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=dev method=POST resource=execute-api:/dev/POST/users/create: sat = allowed and not denied, unsat = not
+unsat
+  witness stage=staging method=PUT resource=execute-api:/staging/PUT/config: sat = allowed and not denied, unsat = not
+unsat
 
 --- Finding 2: aws:sourceVpc vs aws:sourceVpce ---
   query:    is there a non-intended VPC endpoint in vpc that the
             policy still admits (Deny does not apply)?
   endpoints not blocked by Deny: 1 / 4
-  verdict:  UNSAT — only the intended endpoint reaches the API
-            (Deny condition uses aws:sourceVpce, scoping to the
-             specific endpoint ID)
+  verdict: sat = a non-intended endpoint in vpc-0b52ca08e7db8531f reaches the API (the Deny condition matches every endpoint in the VPC, not just vpce-0abc123def456789), unsat = only the intended endpoint reaches the API
+unsat
+  witness vpce-0abc123def456789: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API and is not intended, unsat = not
+unsat
+  witness vpce-0deadbeef00112233: sat = reaches the API and is not intended, unsat = not
+unsat
 
 --- Finding 3: no authorization + VPC-wide access (compound) ---
   query:    is there a request that reaches the API with no auth
             check AND from a non-intended VPC endpoint?
   authorization_type: AWS_IAM
-  verdict:  UNSAT — authorization requires SigV4-signed callers
-            (the resource policy is no longer the sole control)
+  verdict: sat = a non-intended endpoint reaches the API with auth=NONE (no IAM/Lambda authorizer to catch the resource-policy gap), unsat = no compound path open
+unsat
+  witness vpce-0abc123def456789: sat = reaches the API with no auth, unsat = not
+unsat
+  witness vpce-0999888777666555: sat = reaches the API with no auth, unsat = not
+unsat
+  witness vpce-0abcdefabcdefabcd: sat = reaches the API with no auth, unsat = not
+unsat

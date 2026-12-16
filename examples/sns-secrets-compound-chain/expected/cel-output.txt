@@ -10,4 +10,4 @@ note: this CEL run is a foil — the existing SNS topic-policy
       control fires only when the topic itself has a broad
       Subscribe grant. The writeup config has no topic policy
       at all; the IAM identity policy admits the subscription.
-      The four-service chain is at z3prove/.
+      The four-service chain is at smtprove/.

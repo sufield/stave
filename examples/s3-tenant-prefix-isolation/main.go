@@ -6,7 +6,7 @@
 // CEL evaluation: does the unsafe state (signer with
 // enforce_prefix=false OR allow_traversal=true) hold?
 //
-// The companion Z3 program at z3prove/ enumerates the concrete
+// The companion Z3 program at smtprove/ enumerates the concrete
 // cross-tenant request the signer admits but the application
 // never intended.
 package main

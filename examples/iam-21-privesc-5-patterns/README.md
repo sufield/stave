@@ -2,18 +2,22 @@
 
 ## Prerequisites
 
-This example's `z3prove/` binary links against libz3 via CGO.
-Install the development headers before running:
+This example's `smtprove/` program writes SMT-LIB text and starts no
+solver, so it needs no cgo and no Z3 headers. Install the `z3`
+command (tested with Z3 5.5.0):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image |
 
-Then build with `CGO_ENABLED=1 go run .` from inside `z3prove/`.
-The Stave binary itself has no libz3 dependency; only the
-per-example Z3 prover does. See [`../PREREQUISITES.md`](../PREREQUISITES.md)
-for other platforms (Fedora, Arch, nix, Debian) and for the
+Then pipe the program's output into it, from the `stave/` directory:
+
+```bash
+go run ./examples/iam-21-privesc-5-patterns/smtprove | z3 -in
+```
+
+See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
 prerequisites of the SMT CLI / Soufflé / Prolog / Python-venv
 examples.
 
@@ -31,7 +35,7 @@ patterns** and runs one Z3 query per pattern. The query
 asks: "is there any method in this pattern's registry
 whose actions are all effectively allowed for this
 principal?" SAT means at least one method is reachable;
-the model returns the witness.
+one query per method names which methods are reachable.
 
 ## The headline numbers
 
@@ -102,15 +106,14 @@ Run from `stave/`:
 go run ./examples/iam-21-privesc-5-patterns
 ```
 
-## Z3 prover — `z3prove/`
+## SMT prover — `smtprove/`
 
 Five queries × three fixtures = fifteen verdicts plus
 per-fixture summary lines.
 
 ```bash
-cd stave/examples/iam-21-privesc-5-patterns/z3prove
-go mod tidy
-CGO_ENABLED=1 go run .
+cd stave
+go run ./examples/iam-21-privesc-5-patterns/smtprove | z3 -in
 ```
 
 The cross-pattern summary on the writeup config:
@@ -197,7 +200,7 @@ examples/iam-21-privesc-5-patterns/
 │ ├── rhino-vulnerable/observations/{T1,T2}.json
 │ ├── partial-deny/observations/{T1,T2}.json
 │ └── remediated/observations/{T1,T2}.json
-├── z3prove/
+├── smtprove/
 │ ├── go.mod
 │ ├── patterns.go # 5 method registries
 │ └── main.go # 5 queries × 3 configs + summary

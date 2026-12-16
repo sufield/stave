@@ -5,34 +5,25 @@ examples need. Stave itself has no native dependencies; these
 prerequisites apply only to the example provers and engine
 runners that consume Stave's exported facts.
 
-## libz3 development headers (for `z3prove/` examples)
+## The `z3` command (for `smtprove/` examples)
 
-The Go-bound Z3 provers under `<example>/z3prove/` use the
-`github.com/aclements/go-z3` package, which links against
-`libz3` via CGO. The compiler needs `z3.h` at build time;
-without it you'll see:
+The provers under `<example>/smtprove/` write SMT-LIB text and
+start no solver: they need no cgo, no Z3 headers and no Go
+binding. Pipe their output into the `z3` command, from the
+`stave/` directory:
 
+```bash
+go run ./examples/<example>/smtprove | z3 -in
+examples/lib/check-smtprove.sh     # every example against its expected/ output
 ```
-fatal error: z3.h: No such file or directory
-```
 
-Install before running `CGO_ENABLED=1 go run .` from inside
-`z3prove/`:
+The expected outputs are recorded with Z3 5.5.0. Distribution
+packages can be older (Ubuntu 24.04 ships 4.8.12):
 
 | OS | Command |
 |---|---|
-| Ubuntu 22.04 / 24.04 | `sudo apt-get install -y libz3-dev pkg-config` |
-| Debian 12+ | `sudo apt-get install -y libz3-dev pkg-config` |
-| Fedora / RHEL 9+ | `sudo dnf install -y z3-devel pkgconf-pkg-config` |
-| Arch / Manjaro | `sudo pacman -S z3 pkgconf` |
-| macOS (Homebrew) | `brew install z3 pkg-config` |
-| nix | `nix-shell -p z3 pkg-config` |
-
-The Stave binary itself does NOT depend on libz3. The
-`z3prove/` directories are separate Go modules so their CGO
-link stays out of Stave's main build. Running `make build` in
-the repo root works on a host with no libz3 installed; only
-the per-example `go run .` requires the headers.
+| macOS (Homebrew) | `brew install z3` |
+| Linux | the `z3` binary from the [Z3 5.5.0 release](https://github.com/Z3Prover/z3/releases/tag/z3-5.5.0), or the devcontainer image (`.devcontainer/Dockerfile`) |
 
 ## SMT-LIB CLI solvers (for `z3-*` examples)
 

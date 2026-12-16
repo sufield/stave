@@ -92,7 +92,7 @@ Requires:
  conjuncts is the next iteration of this query — they're
  expressible with `has_action` (already a baseline
  predicate); the existing Z3 prover already does
- this end-to-end via the go-z3 binding. The SMT-LIB version
+ this end-to-end with its `smtprove/` program. The SMT-LIB version
  shipped here proves the same composition is expressible
  through file-as-language-boundary.
 

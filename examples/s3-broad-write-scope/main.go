@@ -4,7 +4,7 @@
 // rather than binding each upload to a single exact key.
 //
 // This is the CEL half of the s3-broad-write-scope example. The companion
-// program at examples/s3-broad-write-scope/z3prove/ uses Z3 to
+// program at examples/s3-broad-write-scope/smtprove/ uses Z3 to
 // answer the deeper question — "given the prefix the policy
 // admits, is there a concrete key outside the intended pattern
 // that the policy still permits?" — which CEL alone cannot

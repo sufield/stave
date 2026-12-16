@@ -36,6 +36,6 @@ Expected output is in `expected/output.txt`.
 - `z3-rhino-pattern1-self-mutation/` — same template, policy-
  mutation actions. The shared README pattern carries.
 - this example prover at
- `examples/iam-21-privesc-5-patterns/z3prove/patterns.go`
+ `examples/iam-21-privesc-5-patterns/smtprove/patterns.go`
  enumerates the canonical method registry this disjunction
  mirrors.

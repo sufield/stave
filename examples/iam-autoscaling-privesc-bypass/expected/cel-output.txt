@@ -10,5 +10,5 @@
 note: the CEL side checks one specific technique. The Z3 prover
       enumerates 9 known compute-launch vectors and proves the
       deny coverage gap explicitly, plus a residual finding the
-      remediated config does not close. Run z3prove/ for the full
+      remediated config does not close. Run smtprove/ for the full
       verdict trail.

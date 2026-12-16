@@ -18,6 +18,6 @@
 
 note: this CEL run is a foil — it scopes to one of Stave's
       44+ per-technique IAM escalation controls. Each control
-      catches one method. The Z3 prover at z3prove/ recasts
+      catches one method. The Z3 prover at smtprove/ recasts
       Rhino's 21 manual enumerations as 5 structural queries
       and finds methods Rhino didn't enumerate.

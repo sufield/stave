@@ -146,7 +146,7 @@ an attack path exists, enumerate reachability, or quantify risk.
 
 | Example | Engine | What It Demonstrates |
 |---------|--------|---------------------|
-| [z3-public-exposure](z3-public-exposure/) | Z3 | Go program using Stave library + go-z3 for SAT check |
+| [z3-public-exposure](z3-public-exposure/) | Z3 | Go program using Stave library, piping SMT-LIB into z3 |
 | [z3-forbidden-state](z3-forbidden-state/) | Z3 | User-defined invariants in YAML — auto-generated SMT-LIB |
 | [z3-overpermission-fixture](z3-overpermission-fixture/) | Z3 | First end-to-end SMT consumer proving export round-trips |
 | [z3-compound-overperm-assumable](z3-compound-overperm-assumable/) | Z3 | First compound query: overpermission + assumable role |

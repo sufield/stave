@@ -11,7 +11,7 @@
 // The writeup config doesn't have a topic policy at all
 // (the IAM identity policy admits the subscription); the
 // per-service control is silent. The four-service compound
-// chain is what Z3 proves at z3prove/.
+// chain is what Z3 proves at smtprove/.
 package main
 
 import (
@@ -74,7 +74,7 @@ func main() {
 	fmt.Println("      control fires only when the topic itself has a broad")
 	fmt.Println("      Subscribe grant. The writeup config has no topic policy")
 	fmt.Println("      at all; the IAM identity policy admits the subscription.")
-	fmt.Println("      The four-service chain is at z3prove/.")
+	fmt.Println("      The four-service chain is at smtprove/.")
 
 	if !allOK {
 		os.Exit(1)

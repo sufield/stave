@@ -144,13 +144,13 @@ the (narrowed) auth role.
  the sign-up page, are out of scope.
 
 - **Not a replacement for the example's Z3 prover.**
- That prover (via `aclements/go-z3`) does the choke-point
+ That prover (`smtprove/`) does the choke-point
  analysis the article describes — toggling each candidate
  fix, finding which ones break the chain. This SMT-LIB
  pair makes the same composition expressible through
  file-as-language-boundary so any solver consumes it; the
  iterative choke-point flow stays in the per-example
- go-z3 prover.
+ smtprove program.
 
 - **Not a determinism issue.** The auth-chain witnesses
  differ across fixtures (`s3:* / *` vs `s3:GetObject /

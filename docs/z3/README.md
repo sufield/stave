@@ -183,14 +183,18 @@ recorded from Z3 5.5.0 (`internal/tools/semantic-diff/testdata/`), so
 
 ## Z3 Proof Examples
 
-The `examples/` directory contains 13 standalone Z3 proof scenarios in
-`*/z3prove/` subdirectories. Each is its own Go module that links libz3
-through a Go binding, so it is not part of the Stave build. Each is a
-self-contained Go program that:
+The `examples/` directory contains 13 proof scenarios in
+`*/smtprove/` subdirectories. Each is a Go program in the Stave module
+that starts no solver:
 
-1. Builds a Z3 model from hand-crafted observations.
-2. Asserts the security property under test.
-3. Checks satisfiability and prints the witness or proof.
+1. Reads the scenario's observation fixtures.
+2. Writes the security property under test as SMT-LIB, one labelled
+   `(check-sat)` per question, plus one query per witness candidate.
+3. Leaves solving to the pipe: `go run ./examples/<example>/smtprove | z3 -in`.
+
+`examples/lib/check-smtprove.sh` runs every scenario through `z3` and
+compares the answers with the outputs recorded from Z3 5.5.0 in each
+example's `expected/` folder.
 
 These validate Stave controls against real-world vulnerability patterns
 (IAM privilege escalation, S3 cross-account replication, API Gateway

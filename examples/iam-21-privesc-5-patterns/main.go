@@ -1,7 +1,7 @@
 // Command iam-21-privesc-5-patterns is the CEL half of an
 // iteration that recasts Rhino Security Labs' canonical 21
 // IAM privilege-escalation methods (Spencer Gietzen, 2018)
-// as 5 structural Z3 patterns. The Z3 prover at z3prove/
+// as 5 structural Z3 patterns. The Z3 prover at smtprove/
 // finds all 21 of Rhino's methods plus a comparable number
 // of additional methods Rhino's manual enumeration didn't
 // cover.
@@ -75,7 +75,7 @@ func main() {
 	fmt.Println()
 	fmt.Println("note: this CEL run is a foil — it scopes to one of Stave's")
 	fmt.Println("      44+ per-technique IAM escalation controls. Each control")
-	fmt.Println("      catches one method. The Z3 prover at z3prove/ recasts")
+	fmt.Println("      catches one method. The Z3 prover at smtprove/ recasts")
 	fmt.Println("      Rhino's 21 manual enumerations as 5 structural queries")
 	fmt.Println("      and finds methods Rhino didn't enumerate.")
 

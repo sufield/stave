@@ -13,5 +13,5 @@
 note: this CEL run is a foil — the gaps live in shapes the
       catalogue's CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001
       does not catch (the control fires only when the API has
-      no VPC restriction at all). Run z3prove/ for the formal
+      no VPC restriction at all). Run smtprove/ for the formal
       proofs.

@@ -51,7 +51,7 @@ verdict because the launch action exists, the target role
 exists, and the trust exists. Tightening the action↔service
 binding would need a ternary
 `launch_pair_valid(launch_action, service)` predicate; the
-existing this example Z3 prover (via the go-z3 binding) does this
+existing `smtprove/` program of the iam-21-privesc-5-patterns example does this
 binding directly. The SMT-LIB version trades precision for
 solver-portability — the same verdict any SMT solver agrees
 on.
@@ -72,5 +72,5 @@ bash examples/z3-rhino-pattern3-passrole-compute/run.sh
  trusts compute service" half of this pattern, without the
  attacker-side conjuncts
 - this example prover at
- `examples/iam-21-privesc-5-patterns/z3prove/patterns.go`
+ `examples/iam-21-privesc-5-patterns/smtprove/patterns.go`
  — pattern3Methods registry with action↔service binding

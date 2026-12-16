@@ -8,16 +8,20 @@
     - company-frontend-dev   environment=development   data_classification=   sensitive=false
 
   --- S3 Data Event Logging Gap ---
-  verdict: SAT
-  witness: arn:aws:s3:::company-frontend-prod   (sensitive=true, classification=public, environment=production, data_event_coverage=NONE)
-  rationale: 3 of 3 sensitive buckets fall outside every trail's data_resources
+  verdict: sat = a sensitive bucket falls outside every trail's data_resources, unsat = every sensitive bucket is covered by at least one trail's data_resources
+sat
+  witness arn:aws:s3:::company-frontend-prod: sat = sensitive with no data-event coverage, unsat = not
+sat
+  witness arn:aws:s3:::customer-data-prod: sat = sensitive with no data-event coverage, unsat = not
+sat
+  witness arn:aws:s3:::financial-records: sat = sensitive with no data-event coverage, unsat = not
+sat
+  witness arn:aws:s3:::company-frontend-dev: sat = sensitive with no data-event coverage, unsat = not
+unsat
 
   --- Compound: Write Access + No Audit Trail ---
-  verdict: SAT
-  witness: any principal with s3:PutObject on the gap bucket can modify objects without a CloudTrail data-event record
-  rationale: this example doesn't enumerate IAM policies; the iam-overpermission-wildcard bybit-pattern prover discharges the write_admitted side of the conjunction on a real fixture
-
-  assertion: gap=true (expected) OK
+  verdict: sat = any principal with s3:PutObject on the gap bucket can modify objects without a CloudTrail data-event record, unsat = no logging gap, so the compound cannot hold
+sat
 
 === data-events-after  (data events scoped to sensitive buckets) ===
   trails observed:  1
@@ -32,11 +36,18 @@
     - company-frontend-dev   environment=development   data_classification=   sensitive=false
 
   --- S3 Data Event Logging Gap ---
-  verdict: UNSAT
-  rationale: every sensitive bucket is covered by at least one trail's data_resources
+  verdict: sat = a sensitive bucket falls outside every trail's data_resources, unsat = every sensitive bucket is covered by at least one trail's data_resources
+unsat
+  witness arn:aws:s3:::company-frontend-prod: sat = sensitive with no data-event coverage, unsat = not
+unsat
+  witness arn:aws:s3:::customer-data-prod: sat = sensitive with no data-event coverage, unsat = not
+unsat
+  witness arn:aws:s3:::financial-records: sat = sensitive with no data-event coverage, unsat = not
+unsat
+  witness arn:aws:s3:::company-frontend-dev: sat = sensitive with no data-event coverage, unsat = not
+unsat
 
   --- Compound: Write Access + No Audit Trail ---
-  verdict: UNSAT
-  rationale: no logging gap → compound trivially UNSAT
+  verdict: sat = any principal with s3:PutObject on the gap bucket can modify objects without a CloudTrail data-event record, unsat = no logging gap, so the compound cannot hold
+unsat
 
-  assertion: gap=false (expected) OK

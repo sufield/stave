@@ -5,4 +5,13 @@
     [1] Effect=Allow Action=iam:AttachUserPolicy Resource=arn:aws:iam::111122223333:user/eve
   iam:AttachUserPolicy on self admitted: true
   dangerous witnesses: [arn:aws:iam::aws:policy/AdministratorAccess arn:aws:iam::aws:policy/IAMFullAccess arn:aws:iam::aws:policy/PowerUserAccess]
-  verdict: SAT — witness: attach arn:aws:iam::aws:policy/AdministratorAccess → user becomes admin
+  verdict: sat = an admin-granting policy is attachable, unsat = no admin-granting policy is attachable
+sat
+  witness arn:aws:iam::aws:policy/ReadOnlyAccess: sat = attaching it makes the user admin, unsat = not
+unsat
+  witness arn:aws:iam::aws:policy/AdministratorAccess: sat = attaching it makes the user admin, unsat = not
+sat
+  witness arn:aws:iam::aws:policy/IAMFullAccess: sat = attaching it makes the user admin, unsat = not
+sat
+  witness arn:aws:iam::aws:policy/PowerUserAccess: sat = attaching it makes the user admin, unsat = not
+sat

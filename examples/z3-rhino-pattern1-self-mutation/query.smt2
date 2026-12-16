@@ -18,7 +18,7 @@
 ; The compound query asks Z3 to find a principal with at least
 ; one Pattern 1 action AND a wildcard resource scope — the SMT
 ; equivalent of "did Pattern 1 fire on any principal?" The
-; the companion example already does this via the go-z3 binding;
+; the companion example already does this with its smtprove program;
 ; this query does it through file-as-language-boundary so any
 ; SMT solver consumes the same artefact.
 ;
