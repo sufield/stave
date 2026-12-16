@@ -39,8 +39,11 @@ Observations + Controls
 - Asserts the constants of each sort `distinct`, so two ARNs are never
   the same value. A bare account ID in a policy is written as that
   account's root ARN first, since IAM treats them as one principal.
-- Defines one Boolean per policy statement
-  (`principal ∧ action ∧ resource ∧ condition` match).
+- Defines each policy statement, and the combined `access`, as a
+  function of principal, action and resource
+  (`principal ∧ action ∧ resource ∧ condition` match), so reachability
+  and choke-point check every hop of a role chain
+  (`sts:AssumeRole` on the next role) and not only the last one.
 - Precedes every `(check-sat)` with an `(echo)` label that says what sat
   and unsat mean.
 - Refuses snapshot values containing `|` or `\`, which have no SMT-LIB

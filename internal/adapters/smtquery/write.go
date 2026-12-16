@@ -67,7 +67,7 @@ func (m *Model) writeCompatibility(d *doc, q Query) error {
 		[]string{"identity_policy", "scp", "permissions_boundary", "session_policy", "vpc_endpoint_policy"})
 	m.declarePolicyModel(d)
 	d.check(fmt.Sprintf("compatibility: %s %s %s | sat = permitted, unsat = not permitted", q.Principal, q.Action, q.Resource),
-		eq(evalPrincipal, p), eq(evalAction, a), eq(evalResource, r), "access")
+		call("access", p, a, r))
 	return nil
 }
 
@@ -77,14 +77,15 @@ func (m *Model) writeReachability(d *doc, q Query) error {
 		return &UnmodeledError{Reason: fmt.Sprintf("resource %q not present in the snapshot's resource universe", q.Resource)}
 	}
 	d.header("reachability",
-		[]string{"resource_policy", "kms_key_policy", "trust_policy", "assume_role_chain"},
-		[]string{"identity_policy", "intermediate_hop_policy", "scp", "permissions_boundary", "session_policy", "vpc_endpoint_policy",
+		[]string{"resource_policy", "kms_key_policy", "trust_policy", "assume_role_chain_every_hop"},
+		[]string{"identity_policy", "scp", "permissions_boundary", "session_policy", "vpc_endpoint_policy",
 			fmt.Sprintf("assume_role_chain_depth>%d", reachabilityMaxHops)})
 	m.declarePolicyModel(d)
-	d.comment("One block per role chain from the principal; the resource is reachable if any block is sat.")
+	d.comment("One block per role chain from the principal (a -> b: a assumes b; => R: the last one acts on R).")
+	d.comment("Every hop is checked against the policies; the resource is reachable if any block is sat.")
 	for _, chain := range m.enumerateChains(q.Principal) {
-		d.check(fmt.Sprintf("reachability: %s -> %s | sat = reachable through this chain", strings.Join(chain, " -> "), q.Resource),
-			m.grantTerm(chain[len(chain)-1], to, "access"))
+		d.check(fmt.Sprintf("reachability: %s => %s | sat = reachable through this chain", strings.Join(chain, " -> "), q.Resource),
+			m.chainTerm(chain, to, nil))
 	}
 	return nil
 }
@@ -101,7 +102,8 @@ func (m *Model) writeConflict(d *doc) {
 		d.check(label, "false")
 		return
 	}
-	d.check(label, or(allows...), or(denies...))
+	d.check(label, or(callAll(allows, evalPrincipal, evalAction, evalResource)...),
+		or(callAll(denies, evalPrincipal, evalAction, evalResource)...))
 }
 
 // writeChokePoint asks, for each Allow statement, whether every path from
@@ -113,19 +115,19 @@ func (m *Model) writeChokePoint(d *doc, q Query) error {
 		return &UnmodeledError{Reason: fmt.Sprintf("resource %q not present in the snapshot's resource universe", q.Resource)}
 	}
 	d.header("choke-point",
-		[]string{"resource_policy", "kms_key_policy"},
-		[]string{"identity_policy", "intermediate_hop_policy", "scp", "permissions_boundary", "session_policy", "minimal_cover_optimality"})
+		[]string{"resource_policy", "kms_key_policy", "trust_policy", "assume_role_chain_every_hop"},
+		[]string{"identity_policy", "scp", "permissions_boundary", "session_policy", "minimal_cover_optimality"})
 	m.declarePolicyModel(d)
 	chains := m.enumerateChains(q.Principal)
-	reach := func(access string) string {
+	reach := func(suppressed map[int]bool) string {
 		terms := make([]string, len(chains))
 		for i, chain := range chains {
-			terms[i] = m.grantTerm(chain[len(chain)-1], to, access)
+			terms[i] = m.chainTerm(chain, to, suppressed)
 		}
 		return or(terms...)
 	}
-	d.check(fmt.Sprintf("choke-point: path %s -> %s | sat = a path exists, unsat = no path, nothing to break", q.Principal, q.Resource),
-		reach("access"))
+	d.check(fmt.Sprintf("choke-point: path %s => %s | sat = a path exists, unsat = no path, nothing to break", q.Principal, q.Resource),
+		reach(nil))
 
 	var candidates []int
 	for i := range m.stmts {
@@ -137,10 +139,8 @@ func (m *Model) writeChokePoint(d *doc, q Query) error {
 		return cmp.Compare(m.stmts[a].assertionName, m.stmts[b].assertionName)
 	})
 	for _, idx := range candidates {
-		allows, denies := m.split(map[int]bool{idx: true})
-		access := and(or(allows...), not(or(denies...)))
 		d.check(fmt.Sprintf("choke-point: without %s | unsat = removing this statement breaks every path", m.stmts[idx].assertionName),
-			reach(access))
+			reach(map[int]bool{idx: true}))
 	}
 	return nil
 }
@@ -187,16 +187,54 @@ func (m *Model) triple(principal, action, resource string) (string, string, stri
 
 // grantTerm is true when principal may perform some known action on
 // resource under access. A principal outside the universe is never granted.
-func (m *Model) grantTerm(principal, resource, access string) string {
+func (m *Model) grantTerm(principal, resource string, suppressed map[int]bool) string {
 	p, ok := m.principals[principal]
 	if !ok {
 		return "false"
 	}
 	actions := make([]string, 0, len(m.actions))
 	for _, a := range sortedKeys(m.actions) {
-		actions = append(actions, eq(evalAction, m.actions[a]))
+		actions = append(actions, m.accessAt(suppressed, p, m.actions[a], resource))
 	}
-	return and(eq(evalPrincipal, p), eq(evalResource, resource), or(actions...), access)
+	return or(actions...)
+}
+
+// chainTerm is true when every hop of chain is allowed (each principal
+// may sts:AssumeRole on the next role) and the last principal may act on
+// resource, with the suppressed statements left out.
+func (m *Model) chainTerm(chain []string, resource string, suppressed map[int]bool) string {
+	terms := make([]string, 0, len(chain))
+	for i := 0; i+1 < len(chain); i++ {
+		p, okP := m.principals[chain[i]]
+		role, okR := m.resources[chain[i+1]]
+		a, okA := m.actions[assumeRole]
+		if !okP || !okR || !okA {
+			return "false"
+		}
+		terms = append(terms, m.accessAt(suppressed, p, a, role))
+	}
+	terms = append(terms, m.grantTerm(chain[len(chain)-1], resource, suppressed))
+	return and(terms...)
+}
+
+// accessAt is the access term for one request, with the suppressed
+// statements left out; with none suppressed it calls the access function.
+func (m *Model) accessAt(suppressed map[int]bool, p, a, r string) string {
+	if len(suppressed) == 0 {
+		return call("access", p, a, r)
+	}
+	allows, denies := m.split(suppressed)
+	return and(or(callAll(allows, p, a, r)...), not(or(callAll(denies, p, a, r)...)))
+}
+
+func call(fn, p, a, r string) string { return "(" + fn + " " + p + " " + a + " " + r + ")" }
+
+func callAll(fns []string, p, a, r string) []string {
+	out := make([]string, len(fns))
+	for i, fn := range fns {
+		out[i] = call(fn, p, a, r)
+	}
+	return out
 }
 
 // split returns the statement symbols of Allow and Deny statements,
@@ -267,12 +305,15 @@ func (m *Model) declarePolicyModel(d *doc) {
 	d.line("(declare-const " + evalPrincipal + " Principal)")
 	d.line("(declare-const " + evalAction + " Action)")
 	d.line("(declare-const " + evalResource + " Resource)")
+	params := fmt.Sprintf("((%s Principal) (%s Action) (%s Resource))", paramPrincipal, paramAction, paramResource)
 	for i, s := range m.stmts {
 		d.comment(fmt.Sprintf("%s = %s (%s)", stmtSymbol(i), s.assertionName, s.effect))
-		d.line(fmt.Sprintf("(define-fun %s () Bool %s)", stmtSymbol(i), s.match))
+		d.line(fmt.Sprintf("(define-fun %s %s Bool %s)", stmtSymbol(i), params, s.match))
 	}
 	allows, denies := m.split(nil)
-	d.line("(define-fun access () Bool " + and(or(allows...), not(or(denies...))) + ")")
+	pa := []string{paramPrincipal, paramAction, paramResource}
+	d.line("(define-fun access " + params + " Bool " +
+		and(or(callAll(allows, pa[0], pa[1], pa[2])...), not(or(callAll(denies, pa[0], pa[1], pa[2])...))) + ")")
 }
 
 // distinct asserts that every constant of universe names a different

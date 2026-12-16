@@ -30,7 +30,8 @@ type Model struct {
 }
 
 // statement is one policy statement as a Boolean SMT-LIB term over the
-// request variables eval_principal, eval_action and eval_resource.
+// parameters p, a and r (principal, action, resource) of its define-fun,
+// so the same statement can be checked for each hop of a role chain.
 type statement struct {
 	assertionName string
 	effect        string
@@ -43,9 +44,18 @@ type trustEdge struct {
 }
 
 const (
+	// Free request variables, for queries over any request (conflict).
 	evalPrincipal = "eval_principal"
 	evalAction    = "eval_action"
 	evalResource  = "eval_resource"
+
+	// Parameters of each statement's and access's define-fun.
+	paramPrincipal = "p"
+	paramAction    = "a"
+	paramResource  = "r"
+
+	// assumeRole is the action each hop of a role chain is checked for.
+	assumeRole = "sts:AssumeRole"
 )
 
 // Compile turns the exports into a Model. It fails when a snapshot value
@@ -128,6 +138,9 @@ func (m *Model) collectUniverse(exports *Exports) error {
 		for i := range pol.KMSKeyPolicies {
 			walkDoc(pol.KMSKeyPolicies[i].Statements, pol.KMSKeyPolicies[i].SourceAssetID)
 		}
+		if len(pol.TrustPolicies) > 0 || len(pol.AssetRelationships) > 0 {
+			addAction(assumeRole) // every chain hop is checked for it
+		}
 		for i := range pol.TrustPolicies {
 			walkDoc(pol.TrustPolicies[i].Statements, pol.TrustPolicies[i].SourceAssetID)
 			addPrincipal(pol.TrustPolicies[i].SourceAssetID)
@@ -209,7 +222,7 @@ const (
 
 func (m *Model) appendStatement(stmt *PolicyStatement, sourceAsset, assertionName string, scope resourceScope) {
 	match := and(
-		m.matchSet(evalPrincipal, stmt.Principals, stmt.NotPrincipals),
+		m.matchSet(paramPrincipal, stmt.Principals, stmt.NotPrincipals),
 		m.matchActionSet(stmt.Actions, stmt.NotActions),
 		m.matchResourceSet(stmt.Resources, stmt.NotResources, sourceAsset, scope),
 		compileConditions(stmt.Conditions),
@@ -244,11 +257,11 @@ func (m *Model) matchPrincipals(sym string, refs []string) string {
 }
 
 func (m *Model) matchActionSet(allow, deny []string) string {
-	allowMatch := matchPatterns(evalAction, allow, m.actions)
+	allowMatch := matchPatterns(paramAction, allow, m.actions)
 	if len(deny) == 0 {
 		return allowMatch
 	}
-	return and(allowMatch, not(matchPatterns(evalAction, deny, m.actions)))
+	return and(allowMatch, not(matchPatterns(paramAction, deny, m.actions)))
 }
 
 func (m *Model) matchResourceSet(allow, deny []string, sourceAsset string, scope resourceScope) string {
@@ -257,13 +270,13 @@ func (m *Model) matchResourceSet(allow, deny []string, sourceAsset string, scope
 		if !ok {
 			return "true"
 		}
-		return eq(evalResource, c)
+		return eq(paramResource, c)
 	}
-	allowMatch := matchPatterns(evalResource, allow, m.resources)
+	allowMatch := matchPatterns(paramResource, allow, m.resources)
 	if len(deny) == 0 {
 		return allowMatch
 	}
-	return and(allowMatch, not(matchPatterns(evalResource, deny, m.resources)))
+	return and(allowMatch, not(matchPatterns(paramResource, deny, m.resources)))
 }
 
 // matchPatterns is true when sym equals any universe member matched by

@@ -300,10 +300,28 @@ func TestCompile_KMSKeyPolicyScopedToKey(t *testing.T) {
 	if match == "" {
 		t.Fatal("KMS statement not compiled")
 	}
-	if want := "(= eval_resource " + m.resources[key] + ")"; !strings.Contains(match, want) {
+	if want := "(= " + paramResource + " " + m.resources[key] + ")"; !strings.Contains(match, want) {
 		t.Errorf("KMS statement does not name its key %s:\n%s", want, match)
 	}
 	if strings.Contains(match, m.resources[objs]) {
 		t.Errorf("KMS statement reaches the bucket objects:\n%s", match)
+	}
+}
+
+// Every hop of a chain is checked: a Deny on assuming the middle role
+// breaks the chain even though the trust edge exists.
+func TestWrite_ReachabilityChecksEveryHop(t *testing.T) {
+	e := trustDenyExports()
+	e.Policies.TrustPolicies[1].Statements = append(e.Policies.TrustPolicies[1].Statements, PolicyStatement{
+		Sid: "NoHop", Effect: "Deny", Principals: []string{"AWS:" + hop}, Actions: []string{"sts:AssumeRole"},
+	})
+	got, err := write(t, e, Query{Name: "reachability", Principal: alice, Resource: objs})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The alice -> hop -> reader block must assert the hop -> reader step.
+	want := "(access |p:" + hop + "| |a:sts:AssumeRole| |r:" + reader + "|)"
+	if !strings.Contains(got, want) {
+		t.Fatalf("chain block does not check the hop %s:\n%s", want, got)
 	}
 }

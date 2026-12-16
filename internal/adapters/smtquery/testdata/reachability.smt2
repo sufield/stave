@@ -2,8 +2,8 @@
 ; Pipe into any SMT-LIB v2 solver, e.g. stave export smt ... | z3 -in
 ; Each (check-sat) is preceded by an (echo) label that says what sat and unsat mean.
 ; model coverage
-;   modeled: resource_policy, kms_key_policy, trust_policy, assume_role_chain
-;   not modeled: identity_policy, intermediate_hop_policy, scp, permissions_boundary, session_policy, vpc_endpoint_policy, assume_role_chain_depth>5
+;   modeled: resource_policy, kms_key_policy, trust_policy, assume_role_chain_every_hop
+;   not modeled: identity_policy, scp, permissions_boundary, session_policy, vpc_endpoint_policy, assume_role_chain_depth>5
 (set-option :produce-models true)
 (declare-sort Principal 0)
 (declare-sort Action 0)
@@ -25,29 +25,30 @@
 (declare-const eval_action Action)
 (declare-const eval_resource Resource)
 ; s0 = policy:arn:aws:s3:::vault|s3_bucket|ReaderGet|0 (Allow)
-(define-fun s0 () Bool (and (= eval_principal |p:arn:aws:iam::111111111111:role/reader|) (= eval_action |a:s3:GetObject|) (= eval_resource |r:arn:aws:s3:::vault/*|) true))
+(define-fun s0 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:role/reader|) (= a |a:s3:GetObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s1 = policy:arn:aws:s3:::vault|s3_bucket|AliceDelete|1 (Allow)
-(define-fun s1 () Bool (and (= eval_principal |p:arn:aws:iam::111111111111:user/alice|) (= eval_action |a:s3:DeleteObject|) (= eval_resource |r:arn:aws:s3:::vault/*|) true))
+(define-fun s1 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s2 = policy:arn:aws:s3:::vault|s3_bucket|NoDelete|2 (Deny)
-(define-fun s2 () Bool (and true (= eval_action |a:s3:DeleteObject|) (= eval_resource |r:arn:aws:s3:::vault/*|) true))
+(define-fun s2 ((p Principal) (a Action) (r Resource)) Bool (and true (= a |a:s3:DeleteObject|) (= r |r:arn:aws:s3:::vault/*|) true))
 ; s3 = trust:arn:aws:iam::111111111111:role/hop|Trust|0 (Allow)
-(define-fun s3 () Bool (and (= eval_principal |p:arn:aws:iam::111111111111:user/alice|) (= eval_action |a:sts:AssumeRole|) (= eval_resource |r:arn:aws:iam::111111111111:role/hop|) true))
+(define-fun s3 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:user/alice|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/hop|) true))
 ; s4 = trust:arn:aws:iam::111111111111:role/reader|Trust|0 (Allow)
-(define-fun s4 () Bool (and (= eval_principal |p:arn:aws:iam::111111111111:role/hop|) (= eval_action |a:sts:AssumeRole|) (= eval_resource |r:arn:aws:iam::111111111111:role/reader|) true))
-(define-fun access () Bool (and (or s0 s1 s3 s4) (not s2)))
-; One block per role chain from the principal; the resource is reachable if any block is sat.
+(define-fun s4 ((p Principal) (a Action) (r Resource)) Bool (and (= p |p:arn:aws:iam::111111111111:role/hop|) (= a |a:sts:AssumeRole|) (= r |r:arn:aws:iam::111111111111:role/reader|) true))
+(define-fun access ((p Principal) (a Action) (r Resource)) Bool (and (or (s0 p a r) (s1 p a r) (s3 p a r) (s4 p a r)) (not (s2 p a r))))
+; One block per role chain from the principal (a -> b: a assumes b; => R: the last one acts on R).
+; Every hop is checked against the policies; the resource is reachable if any block is sat.
 (push 1)
-(assert (and (= eval_principal |p:arn:aws:iam::111111111111:user/alice|) (= eval_resource |r:arn:aws:s3:::vault/*|) (or (= eval_action |a:s3:DeleteObject|) (= eval_action |a:s3:GetObject|) (= eval_action |a:sts:AssumeRole|)) access))
-(echo "reachability: arn:aws:iam::111111111111:user/alice -> arn:aws:s3:::vault/* | sat = reachable through this chain")
+(assert (or (access |p:arn:aws:iam::111111111111:user/alice| |a:s3:DeleteObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:user/alice| |a:s3:GetObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:user/alice| |a:sts:AssumeRole| |r:arn:aws:s3:::vault/*|)))
+(echo "reachability: arn:aws:iam::111111111111:user/alice => arn:aws:s3:::vault/* | sat = reachable through this chain")
 (check-sat)
 (pop 1)
 (push 1)
-(assert (and (= eval_principal |p:arn:aws:iam::111111111111:role/hop|) (= eval_resource |r:arn:aws:s3:::vault/*|) (or (= eval_action |a:s3:DeleteObject|) (= eval_action |a:s3:GetObject|) (= eval_action |a:sts:AssumeRole|)) access))
-(echo "reachability: arn:aws:iam::111111111111:user/alice -> arn:aws:iam::111111111111:role/hop -> arn:aws:s3:::vault/* | sat = reachable through this chain")
+(assert (and (access |p:arn:aws:iam::111111111111:user/alice| |a:sts:AssumeRole| |r:arn:aws:iam::111111111111:role/hop|) (or (access |p:arn:aws:iam::111111111111:role/hop| |a:s3:DeleteObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:role/hop| |a:s3:GetObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:role/hop| |a:sts:AssumeRole| |r:arn:aws:s3:::vault/*|))))
+(echo "reachability: arn:aws:iam::111111111111:user/alice -> arn:aws:iam::111111111111:role/hop => arn:aws:s3:::vault/* | sat = reachable through this chain")
 (check-sat)
 (pop 1)
 (push 1)
-(assert (and (= eval_principal |p:arn:aws:iam::111111111111:role/reader|) (= eval_resource |r:arn:aws:s3:::vault/*|) (or (= eval_action |a:s3:DeleteObject|) (= eval_action |a:s3:GetObject|) (= eval_action |a:sts:AssumeRole|)) access))
-(echo "reachability: arn:aws:iam::111111111111:user/alice -> arn:aws:iam::111111111111:role/hop -> arn:aws:iam::111111111111:role/reader -> arn:aws:s3:::vault/* | sat = reachable through this chain")
+(assert (and (access |p:arn:aws:iam::111111111111:user/alice| |a:sts:AssumeRole| |r:arn:aws:iam::111111111111:role/hop|) (access |p:arn:aws:iam::111111111111:role/hop| |a:sts:AssumeRole| |r:arn:aws:iam::111111111111:role/reader|) (or (access |p:arn:aws:iam::111111111111:role/reader| |a:s3:DeleteObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:role/reader| |a:s3:GetObject| |r:arn:aws:s3:::vault/*|) (access |p:arn:aws:iam::111111111111:role/reader| |a:sts:AssumeRole| |r:arn:aws:s3:::vault/*|))))
+(echo "reachability: arn:aws:iam::111111111111:user/alice -> arn:aws:iam::111111111111:role/hop -> arn:aws:iam::111111111111:role/reader => arn:aws:s3:::vault/* | sat = reachable through this chain")
 (check-sat)
 (pop 1)
