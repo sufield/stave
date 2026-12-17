@@ -16,7 +16,7 @@ description: |-
       0   Template ejected
       2   Invalid input
       4   Internal error
-usage: stave template eject [template-name] [flags]
+usage: stave template eject <template-name> [flags]
 options:
     - name: help
       shorthand: h

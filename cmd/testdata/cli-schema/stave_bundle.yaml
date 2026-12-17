@@ -33,6 +33,8 @@ description: |-
           that is malformed or cannot be resolved)
       3   Bundle created with violations
       4   Internal error
+      5   Bundle created, no violations, but the assessment has data gaps
+          (indeterminate controls or assets no control evaluated)
 usage: stave bundle [flags]
 options:
     - name: asff-account

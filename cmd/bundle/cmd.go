@@ -74,7 +74,9 @@ Exit Codes:
   2   Input or configuration error (including an ASFF account/region
       that is malformed or cannot be resolved)
   3   Bundle created with violations
-  4   Internal error`,
+  4   Internal error
+  5   Bundle created, no violations, but the assessment has data gaps
+      (indeterminate controls or assets no control evaluated)`,
 		Example: `  stave bundle --controls ./controls --observations ./observations
   stave bundle -i ./controls -o ./observations --sign-key audit-private.pem
   stave bundle -i ./controls -o ./observations --include-asff --output evidence.stave-bundle
@@ -143,7 +145,7 @@ func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
 	}
 
 	fmt.Fprintf(stderr, "Running assessment...\n")
-	assessmentJSON, err := runAssessment(ctx, binary, opts)
+	assessmentJSON, applyExit, err := runAssessment(ctx, binary, opts)
 	if err != nil {
 		return fmt.Errorf("assessment: %w", err)
 	}
@@ -195,6 +197,13 @@ func run(ctx context.Context, _, stderr io.Writer, opts *options) error {
 	if res.HasViolations() {
 		return ui.ErrViolationsFound
 	}
+	if applyExit == applyExitDataGaps {
+		fmt.Fprintln(stderr, "  The assessment has data gaps: some controls could not be evaluated because "+
+			"a field was missing, or some assets were not evaluated by any control. The bundle's "+
+			"assessment lists them under indeterminate and unevaluated_assets, so a reader can see "+
+			"what the clean result does not cover.")
+		return ui.ErrIndeterminateOnly
+	}
 	return nil
 }
 
@@ -231,7 +240,26 @@ func assessmentArgs(opts *options, evalTime time.Time) []string {
 	)
 }
 
-func runAssessment(ctx context.Context, binary string, opts *options) ([]byte, error) {
+// Exit codes from `stave apply` that mean a complete assessment.
+const (
+	applyExitClean      = 0
+	applyExitViolations = 3
+	applyExitDataGaps   = 5 // no violations, but indeterminate or unevaluated results
+)
+
+// assessmentComplete reports whether an apply exit code means the
+// assessment ran to completion, so its output is safe to bundle.
+// Other codes (2 input error, 4 internal error, 6 attestation failed,
+// 130 SIGINT) mean it did not.
+func assessmentComplete(exitCode int) bool {
+	switch exitCode {
+	case applyExitClean, applyExitViolations, applyExitDataGaps:
+		return true
+	}
+	return false
+}
+
+func runAssessment(ctx context.Context, binary string, opts *options) ([]byte, int, error) {
 	args := assessmentArgs(opts, time.Now())
 
 	cmd := exec.CommandContext(ctx, binary, args...) //nolint:gosec // binary is os.Executable()
@@ -239,26 +267,21 @@ func runAssessment(ctx context.Context, binary string, opts *options) ([]byte, e
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 
-	// Exit codes from `stave apply`:
-	//   0 = success, no violations
-	//   3 = success, violations found (still a valid assessment)
-	// Any other code (2 = input error, 4 = internal error, 130 = SIGINT)
-	// means the assessment failed; partial stdout is not safe to bundle.
 	runErr := cmd.Run()
 	exitCode := 0
 	if runErr != nil {
 		if exitErr, ok := errors.AsType[*exec.ExitError](runErr); ok {
 			exitCode = exitErr.ExitCode()
 		} else {
-			return nil, fmt.Errorf("exec assessment: %w", runErr)
+			return nil, 0, fmt.Errorf("exec assessment: %w", runErr)
 		}
 	}
-	if exitCode != 0 && exitCode != 3 {
-		return nil, fmt.Errorf("assessment failed (exit %d): %s", exitCode, stderr.String())
+	if !assessmentComplete(exitCode) {
+		return nil, exitCode, fmt.Errorf("assessment failed (exit %d): %s", exitCode, stderr.String())
 	}
 
 	if stdout.Len() == 0 {
-		return nil, fmt.Errorf("no assessment output: %s", stderr.String())
+		return nil, exitCode, fmt.Errorf("no assessment output: %s", stderr.String())
 	}
-	return stdout.Bytes(), nil
+	return stdout.Bytes(), exitCode, nil
 }

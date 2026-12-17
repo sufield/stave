@@ -16,14 +16,14 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        sources_fingerprint: "070eaf54e1552e5356cd04c1092f2777585c811c"
+        sources_fingerprint: "7d37ec7a84217bac82eb45a5bda016bd338f970b"
 
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "3d7611599ddcb33c7622bd88a9e24808c0d2b4fc"
+        sources_fingerprint: "bc83558639cb0e3e963477d0f0ff810a62535f3c"
       - path: docs/how-to/use-templates.md
-        sources_fingerprint: "3d7611599ddcb33c7622bd88a9e24808c0d2b4fc"
+        sources_fingerprint: "bc83558639cb0e3e963477d0f0ff810a62535f3c"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:

@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
+	"github.com/sufield/stave/pkg/stave"
 	tmpl "github.com/sufield/stave/pkg/stave/template"
 )
 
@@ -22,7 +23,7 @@ func NewCmd() *cobra.Command {
 	opts := &options{}
 
 	cmd := &cobra.Command{
-		Use:   "init [template-name]",
+		Use:   "init <template-name>",
 		Short: "Instantiate a template with parameters",
 		Long: `Instantiate a template by resolving parameters. In non-interactive
 mode (when --param flags are provided), all required parameters must
@@ -130,7 +131,10 @@ func resolveParams(raw []string, defs []tmpl.Parameter) (map[string]any, error) 
 	for _, p := range defs {
 		if p.Required {
 			if _, ok := paramMap[p.Name]; !ok {
-				return nil, fmt.Errorf("required parameter %q not provided (use --param %s=VALUE)", p.Name, p.Name)
+				return nil, stave.NewFixableError(
+					fmt.Errorf("required parameter %q not provided", p.Name),
+					fmt.Sprintf("Add --param %s=<value>%s.", p.Name, paramHint(p)),
+					fmt.Sprintf("The template has no default for %q, so it cannot fill in the files without it.", p.Name))
 			}
 		}
 	}
@@ -166,4 +170,15 @@ func validateParamOptions(paramMap map[string]any, defs []tmpl.Parameter) error 
 		}
 	}
 	return nil
+}
+
+// paramHint describes the value a parameter takes, for the fix text.
+func paramHint(p tmpl.Parameter) string {
+	switch {
+	case len(p.Options) > 0:
+		return " (one of: " + strings.Join(p.Options, ", ") + ")"
+	case p.Description != "":
+		return " (" + p.Description + ")"
+	}
+	return ""
 }

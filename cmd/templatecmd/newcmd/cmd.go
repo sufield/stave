@@ -18,7 +18,7 @@ func NewCmd() *cobra.Command {
 	opts := &options{}
 
 	cmd := &cobra.Command{
-		Use:   "new [template-name]",
+		Use:   "new <template-name>",
 		Short: "Scaffold a new custom template",
 		Long: `Create a blank template scaffold for authoring. Generates a
 template.yaml with placeholder values and an empty fixture directory.

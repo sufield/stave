@@ -2,7 +2,10 @@ name: stave bundle verify
 synopsis: Verify the integrity of a sealed evidence bundle
 description: |-
     Verify a .stave-bundle archive's manifest digests and optional
-    Ed25519 signature.
+    Ed25519 signature. A file in the bundle that the manifest does not list
+    fails verification, because no digest or signature covers it. A bundle
+    that unpacks to more than 256 MB, or holds more than 64 files, is
+    rejected as invalid input before it is checked.
 
     Inputs:
       --bundle PATH            Path to .stave-bundle archive (required)
@@ -15,7 +18,7 @@ description: |-
 
     Exit Codes:
       0   Verification passed
-      2   Invalid input
+      2   Invalid input, including a bundle over the size or file limits
       3   Verification failed
 usage: stave bundle verify [flags]
 options:

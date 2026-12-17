@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	"github.com/sufield/stave/internal/cli/ui"
 )
 
 // testdataDir returns the path to a testdata e2e fixture directory.
@@ -181,8 +182,14 @@ func TestResolveApplyOptions(t *testing.T) {
 		if err == nil {
 			t.Fatal("expected error when controls is a file")
 		}
-		if got := err.Error(); !strings.Contains(got, "is not a directory") {
-			t.Errorf("error = %q, want to contain %q", got, "is not a directory")
+		if got := err.Error(); !strings.Contains(got, "is a file, not a directory") {
+			t.Errorf("error = %q, want to contain %q", got, "is a file, not a directory")
+		}
+		if ui.ExitCode(err) != ui.ExitInputError {
+			t.Errorf("exit code = %d, want %d", ui.ExitCode(err), ui.ExitInputError)
+		}
+		if _, _, ok := ui.FixFor(err); !ok {
+			t.Errorf("error %v carries no fix", err)
 		}
 	})
 }

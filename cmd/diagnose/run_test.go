@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"io"
 	"os"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -66,7 +68,7 @@ func TestDiagnosePathNormalization_DirErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := dircheck.CheckDir(notDir); err == nil || !strings.Contains(err.Error(), "is not a directory") {
+	if err := dircheck.CheckDir(notDir); !errors.Is(err, ui.ErrNotDirectory) {
 		t.Fatalf("expected directory error, got %v", err)
 	}
 }

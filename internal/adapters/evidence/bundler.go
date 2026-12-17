@@ -189,11 +189,22 @@ func buildSummary(input BundleInput) []byte {
 	buf.WriteString(strconv.Itoa(input.Assessment.Summary.TotalAssets))
 	buf.WriteString("\nViolations found:  ")
 	buf.WriteString(strconv.Itoa(input.Assessment.Summary.Violations))
+	if sum := input.Assessment.Summary; sum.Indeterminate > 0 || sum.Unevaluated > 0 {
+		buf.WriteString("\nIndeterminate:     ")
+		buf.WriteString(strconv.Itoa(sum.Indeterminate))
+		buf.WriteString("\nNot evaluated:     ")
+		buf.WriteString(strconv.Itoa(sum.Unevaluated))
+	}
 	buf.WriteString("\nChain findings:    ")
 	buf.WriteString(strconv.Itoa(len(input.Assessment.ChainFindings)))
 	buf.WriteString("\nSigned:            ")
 	buf.WriteString(strconv.FormatBool(len(input.PrivateKeyPEM) > 0))
 	buf.WriteByte('\n')
+	if sum := input.Assessment.Summary; sum.Indeterminate > 0 || sum.Unevaluated > 0 {
+		buf.WriteString("\nData gaps: the status covers only what was evaluated. assessment.json lists\n" +
+			"the controls that could not be evaluated (indeterminate) and the assets no\n" +
+			"control evaluated (unevaluated_assets).\n")
+	}
 	return buf.Bytes()
 }
 

@@ -17,7 +17,7 @@ func CheckDir(path string) error {
 		return fmt.Errorf("stat directory %s: %w", path, err)
 	}
 	if !fi.IsDir() {
-		return fmt.Errorf("path is not a directory: %s", path)
+		return fmt.Errorf("%s: %w", path, ui.ErrNotDirectory)
 	}
 	return nil
 }
@@ -35,7 +35,7 @@ func ValidateFlagDir(flag, path, inferKey string, hint error, log *projctx.Infer
 			}
 		}
 
-		return fmt.Errorf("validate directory flag %s: %w", flag, err)
+		return err //nolint:wrapcheck // already names the flag and path, and carries the fix (exit 2).
 	}
 	return nil
 }

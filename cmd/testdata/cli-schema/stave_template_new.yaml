@@ -15,7 +15,7 @@ description: |-
       0   Scaffold created
       2   Invalid input or directory already exists
       4   Internal error
-usage: stave template new [template-name] [flags]
+usage: stave template new <template-name> [flags]
 options:
     - name: help
       shorthand: h

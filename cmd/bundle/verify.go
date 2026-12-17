@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -21,7 +22,10 @@ func newVerifyCmd() *cobra.Command {
 		Use:   "verify",
 		Short: "Verify the integrity of a sealed evidence bundle",
 		Long: `Verify a .stave-bundle archive's manifest digests and optional
-Ed25519 signature.
+Ed25519 signature. A file in the bundle that the manifest does not list
+fails verification, because no digest or signature covers it. A bundle
+that unpacks to more than 256 MB, or holds more than 64 files, is
+rejected as invalid input before it is checked.
 
 Inputs:
   --bundle PATH            Path to .stave-bundle archive (required)
@@ -34,7 +38,7 @@ Outputs:
 
 Exit Codes:
   0   Verification passed
-  2   Invalid input
+  2   Invalid input, including a bundle over the size or file limits
   3   Verification failed`,
 		Example: `  stave bundle verify --bundle evidence.stave-bundle
   stave bundle verify --bundle evidence.stave-bundle --public-key audit.pub
@@ -80,6 +84,12 @@ func runVerify(stdout io.Writer, bundlePath, keyPath string, requireSignature bo
 	result, err := stave.VerifyEvidenceBundle(bundleData, publicKeyPEM)
 	if err != nil {
 		return &ui.UserError{Err: err}
+	}
+
+	if len(result.UnlistedFiles) > 0 {
+		fmt.Fprintf(stdout, "Bundle verification failed: files not listed in the manifest: %s. No digest or signature covers them.\n",
+			strings.Join(result.UnlistedFiles, ", "))
+		return ui.ErrViolationsFound
 	}
 
 	if !result.ManifestValid {

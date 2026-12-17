@@ -17,7 +17,7 @@ description: |-
       0   Values file written
       2   Invalid input or missing required parameter
       4   Internal error
-usage: stave template init [template-name] [flags]
+usage: stave template init <template-name> [flags]
 options:
     - name: help
       shorthand: h

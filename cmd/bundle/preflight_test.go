@@ -93,3 +93,11 @@ func TestCheckInputDirs(t *testing.T) {
 		}
 	}
 }
+
+func TestAssessmentComplete(t *testing.T) {
+	for code, want := range map[int]bool{0: true, 3: true, 5: true, 2: false, 4: false, 6: false, 130: false} {
+		if got := assessmentComplete(code); got != want {
+			t.Errorf("assessmentComplete(%d) = %v, want %v", code, got, want)
+		}
+	}
+}

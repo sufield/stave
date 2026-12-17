@@ -94,6 +94,9 @@ type BundleVerifyResult struct {
 	SignatureValid bool
 	Signed         bool
 	FileCount      int
+	// UnlistedFiles names files the manifest does not list; any such
+	// file makes ManifestValid false.
+	UnlistedFiles []string
 }
 
 // VerifyEvidenceBundle checks the integrity of a .stave-bundle archive:
@@ -110,6 +113,7 @@ func VerifyEvidenceBundle(bundleData, publicKeyPEM []byte) (BundleVerifyResult, 
 		SignatureValid: res.SignatureValid,
 		Signed:         res.Signed,
 		FileCount:      res.FileCount,
+		UnlistedFiles:  res.UnlistedFiles,
 	}, nil
 }
 

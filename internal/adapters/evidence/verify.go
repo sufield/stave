@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 
 	"github.com/sufield/stave/internal/core/kernel"
 	platformcrypto "github.com/sufield/stave/internal/platform/crypto"
@@ -22,6 +23,9 @@ type VerifyResult struct {
 	SignatureValid bool
 	Signed         bool
 	FileCount      int
+	// UnlistedFiles names files in the bundle that the manifest does not
+	// list. Any such file makes ManifestValid false.
+	UnlistedFiles []string
 }
 
 // Verify opens a .stave-bundle tar.gz and checks:
@@ -42,6 +46,10 @@ func Verify(bundleData, publicKeyPEM []byte) (VerifyResult, error) {
 	var manifest bundleManifest
 	if err := json.Unmarshal(manifestJSON, &manifest); err != nil {
 		return VerifyResult{}, fmt.Errorf("parse manifest: %w", err)
+	}
+
+	if unlisted := unlistedFiles(manifest.Files, files); len(unlisted) > 0 {
+		return VerifyResult{ManifestValid: false, FileCount: len(manifest.Files), UnlistedFiles: unlisted}, nil
 	}
 
 	valid, hashErr := verifyManifestHashes(manifest.Files, files)
@@ -100,6 +108,33 @@ func verifyManifestHashes(entries []manifestEntry, files map[string][]byte) (boo
 	return true, nil
 }
 
+// unlistedFiles returns, sorted, the files in the bundle other than the
+// manifest and its signature that the manifest does not list. Such a file
+// was added after the manifest was written, so neither the digests nor
+// the signature cover it.
+func unlistedFiles(entries []manifestEntry, files map[string][]byte) []string {
+	listed := make(map[string]bool, len(entries))
+	for _, e := range entries {
+		listed[e.File] = true
+	}
+	var out []string
+	for name := range files {
+		if name != "manifest.json" && name != "signature.json" && !listed[name] {
+			out = append(out, name)
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// Limits on what extractTarGz unpacks into memory. A bundle holds a few
+// files (manifest, signature, assessment, summary, trace, snapshots), so
+// these bound a hostile archive without rejecting a real one.
+const (
+	maxBundleEntries    = 64
+	maxBundleTotalBytes = fsutil.DefaultMaxInputFileBytes
+)
+
 func extractTarGz(data []byte) (map[string][]byte, error) {
 	gr, err := gzip.NewReader(bytes.NewReader(data))
 	if err != nil {
@@ -109,6 +144,7 @@ func extractTarGz(data []byte) (map[string][]byte, error) {
 
 	tr := tar.NewReader(gr)
 	files := make(map[string][]byte)
+	remaining := maxBundleTotalBytes
 
 	for {
 		hdr, err := tr.Next()
@@ -118,14 +154,21 @@ func extractTarGz(data []byte) (map[string][]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("read tar entry: %w", err)
 		}
-		limited := io.LimitReader(tr, fsutil.DefaultMaxInputFileBytes+1)
+		if len(files) == maxBundleEntries {
+			return nil, fmt.Errorf("bundle has more than %d files; a Stave bundle has fewer than 10", maxBundleEntries)
+		}
+		if _, dup := files[hdr.Name]; dup {
+			return nil, fmt.Errorf("bundle contains %s twice", hdr.Name)
+		}
+		limited := io.LimitReader(tr, remaining+1)
 		content, err := io.ReadAll(limited)
 		if err != nil {
 			return nil, fmt.Errorf("read %s: %w", hdr.Name, err)
 		}
-		if int64(len(content)) > fsutil.DefaultMaxInputFileBytes {
-			return nil, fmt.Errorf("tar entry %s exceeds %d MB size limit", hdr.Name, fsutil.DefaultMaxInputFileBytes>>20)
+		if int64(len(content)) > remaining {
+			return nil, fmt.Errorf("bundle contents exceed %d MB unpacked", maxBundleTotalBytes>>20)
 		}
+		remaining -= int64(len(content))
 		files[hdr.Name] = content
 	}
 

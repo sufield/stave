@@ -21,7 +21,7 @@ func NewCmd() *cobra.Command {
 	opts := &options{}
 
 	cmd := &cobra.Command{
-		Use:   "eject [template-name]",
+		Use:   "eject <template-name>",
 		Short: "Fork a template for local customization",
 		Long: `Eject a template to a local directory for full customization.
 The ejected template is your copy — it will not receive catalog
