@@ -62,7 +62,7 @@ Two integrity layers exist because they protect different things:
 
 - **Manifest** (per-file SHA-256) — answers "are these the same
   files that were collected?" File-level, transport-oriented.
-- **Inline attestation** (Ed25519 on the assets array) — answers
+- **Inline attestation** (Ed25519 over the whole snapshot) — answers
   "is this the same configuration state that was observed?"
   Content-level, evidence-oriented.
 

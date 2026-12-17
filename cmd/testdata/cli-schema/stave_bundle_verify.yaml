@@ -7,7 +7,8 @@ description: |-
     Inputs:
       --bundle PATH            Path to .stave-bundle archive (required)
       --public-key PATH        Path to Ed25519 public key PEM (optional)
-      --require-signature      Fail (exit 3) if the bundle is unsigned
+      --require-signature      Fail (exit 3) unless the bundle carries a signature
+                               that verifies against --public-key (requires --public-key)
 
     Outputs:
       stdout              Verification result
@@ -28,7 +29,8 @@ options:
       usage: Path to Ed25519 public key PEM
     - name: require-signature
       default_value: "false"
-      usage: Fail if the bundle is unsigned
+      usage: |
+        Fail unless the bundle's signature verifies against --public-key (requires --public-key)
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
@@ -83,6 +85,6 @@ inherited_options:
 example: |4-
       stave bundle verify --bundle evidence.stave-bundle
       stave bundle verify --bundle evidence.stave-bundle --public-key audit.pub
-      stave bundle verify --bundle evidence.stave-bundle --require-signature
+      stave bundle verify --bundle evidence.stave-bundle --public-key audit.pub --require-signature
 see_also:
     - stave bundle - Generate a sealed evidence bundle for air-gap GRC integration

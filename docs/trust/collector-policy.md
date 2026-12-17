@@ -9,7 +9,7 @@ action is Get, List, or Describe — no write, no modify, no delete.
 
 [View the full policy document](collector-policy/collector-policy.json)
 
-51 actions across 10 AWS services. Every action is listed. Read it.
+47 actions across 11 AWS services. Every action is listed. Read it.
 
 | Service | Actions | What It Reads |
 |---|---|---|
@@ -17,10 +17,11 @@ action is Get, List, or Describe — no write, no modify, no delete.
 | CloudWatch | DescribeAlarms | Alarm definitions |
 | Config | DescribeConfigurationRecorders | Recorder settings |
 | EC2 | DescribeInstances, DescribeVolumes, DescribeSecurityGroups, DescribeNetworkInterfaces, DescribeInstanceAttribute | Compute, storage, network configs |
-| IAM | GetAccount*, GetPolicy*, GetRolePolicy, GetUserPolicy, GetGroupPolicy, List* (13 actions) | Policies, roles, users, groups |
+| IAM | GetAccount* (3), GetPolicy, GetPolicyVersion, GetRolePolicy, GetUserPolicy, GetGroupPolicy, List* (12) — 20 actions | Policies, roles, users, groups |
 | KMS | GetKeyPolicy, GetKeyRotationStatus, ListKeys | Key configs, rotation status |
+| OpenSearch | DescribeDomain, ListDomainNames | Domain configs |
 | Organizations | DescribeOrganization, ListAccounts | Org structure |
-| S3 | GetBucket* (6 actions), GetPublicAccessBlock, ListAllMyBuckets | Bucket configs, access settings |
+| S3 | GetBucketEncryption, GetBucketLogging, GetBucketPolicy, GetBucketTagging, GetBucketVersioning, GetPublicAccessBlock, ListAllMyBuckets | Bucket configs, access settings |
 | SES | GetIdentityDkimAttributes, ListIdentities, ListIdentityPolicies | Email identity configs |
 | STS | GetCallerIdentity | Caller identity (own account ID) |
 

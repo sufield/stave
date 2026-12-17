@@ -49,9 +49,15 @@ func newSignCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "sign",
-		Short: "Sign a snapshot's assets with an Ed25519 private key",
-		Long: `Sign a snapshot's assets array with an Ed25519 private key and
+		Short: "Sign a snapshot with an Ed25519 private key",
+		Long: `Sign an observation snapshot with an Ed25519 private key and
 produce an attested snapshot with an inline attestation field.
+
+The signature covers the whole snapshot: captured_at, source, assets,
+identities and every other field, plus the attestation's own fields
+(signed_at, key fingerprint, hostname). Every field of the input is
+kept in the output. Reformatting the file does not break the
+signature; changing any value does.
 
 Inputs:
   --snapshot PATH   Path to observation snapshot JSON (required)
@@ -91,8 +97,8 @@ func newVerifyCmd() *cobra.Command {
 		Use:   "verify",
 		Short: "Verify an attested snapshot against a public key",
 		Long: `Verify an attested snapshot's inline attestation against an Ed25519
-public key. Confirms that the assets array has not been tampered with
-since signing.
+public key. Confirms that no field of the snapshot (captured_at,
+source, assets, identities or any other) has changed since signing.
 
 Inputs:
   --snapshot PATH   Path to attested snapshot JSON (required)
@@ -203,11 +209,11 @@ func runVerify(stdout io.Writer, snapshotPath, keyPath string) error {
 		return &ui.UserError{Err: err}
 	}
 	if !verified {
-		fmt.Fprintln(stdout, "Attestation failed: assets have been tampered with or key does not match")
+		fmt.Fprintln(stdout, "Attestation failed: the snapshot was changed after signing, or the key does not match")
 		return ui.ErrViolationsFound
 	}
 
-	fmt.Fprintln(stdout, "Attestation verified: assets have not been tampered with")
+	fmt.Fprintln(stdout, "Attestation verified: the snapshot has not changed since signing")
 	return nil
 }
 

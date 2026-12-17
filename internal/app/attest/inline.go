@@ -2,6 +2,7 @@
 package attest
 
 import (
+	"bytes"
 	"crypto/ed25519"
 	"crypto/sha256"
 	"encoding/base64"
@@ -10,10 +11,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
-
-	"github.com/sufield/stave/internal/core/asset"
-	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // SignatureAlgorithm names the cryptographic signature algorithm.
@@ -95,80 +92,134 @@ type InlineAttestation struct {
 	Signature            Signature          `json:"signature"`
 }
 
-// AttestedSnapshot wraps a snapshot with its attestation.
-type AttestedSnapshot struct {
-	SchemaVersion kernel.Schema        `json:"schema_version"`
-	CapturedAt    time.Time            `json:"captured_at"`
-	Source        asset.SnapshotSource `json:"source"`
-	Attestation   *InlineAttestation   `json:"attestation,omitempty"`
-	Assets        []asset.Asset        `json:"assets"`
-}
+// attestationField is the top-level key that holds the inline attestation.
+const attestationField = "attestation"
 
-// SignAssets signs the canonical JSON of the assets array and returns
-// an InlineAttestation. The signature covers only the assets, not the
-// attestation field itself.
-func SignAssets(assets []asset.Asset, privateKey ed25519.PrivateKey, hostname, version string, signedAt time.Time) (*InlineAttestation, error) {
-	canonical, err := json.Marshal(assets)
+// SignDocument signs an observation snapshot document and returns it with
+// the attestation added under "attestation". The signature covers the
+// whole document: every top-level field (captured_at, source, assets,
+// identities, and any other) plus the attestation's own metadata. Only
+// the signature value itself is left out. Every field of the input is
+// kept in the output, and numbers keep their exact text.
+//
+// The returned document is indented JSON with keys in sorted order.
+// meta supplies everything but the signature; its signature is ignored.
+func SignDocument(doc []byte, privateKey ed25519.PrivateKey, meta InlineAttestation) ([]byte, error) {
+	fields, err := decodeDocument(doc)
 	if err != nil {
-		return nil, fmt.Errorf("marshal assets: %w", err)
+		return nil, err
 	}
-
-	sig := ed25519.Sign(privateKey, canonical)
-	// crypto/ed25519's PrivateKey.Public() always returns an
-	// ed25519.PublicKey for a correctly-typed receiver, so this
-	// assertion cannot fail today. Kept as defense-in-depth: if a
-	// future stdlib change ever broadens the Public() return type,
-	// fingerprinting the wrong key would silently produce signatures
-	// no verifier could check. Failing fast here is cheaper than a
-	// "valid signature, wrong fingerprint" debugging session.
 	pubKey, ok := privateKey.Public().(ed25519.PublicKey)
 	if !ok {
 		return nil, errors.New("private key does not produce Ed25519 public key")
 	}
-	fingerprint := sha256.Sum256(pubKey)
+	meta.SignatureAlgorithm = AlgorithmEd25519
+	if meta.PublicKeyFingerprint.IsEmpty() {
+		fp := sha256.Sum256(pubKey)
+		meta.PublicKeyFingerprint = KeyFingerprint("sha256:" + hex.EncodeToString(fp[:]))
+	}
+	meta.Signature = ""
 
-	return &InlineAttestation{
-		SignedAt:             signedAt.UTC().Format(time.RFC3339),
-		CollectorHostname:    hostname,
-		CollectorVersion:     version,
-		SignatureAlgorithm:   AlgorithmEd25519,
-		PublicKeyFingerprint: KeyFingerprint("sha256:" + hex.EncodeToString(fingerprint[:])),
-		Signature:            Signature(base64.StdEncoding.EncodeToString(sig)),
-	}, nil
+	payload, err := signedPayload(fields, meta)
+	if err != nil {
+		return nil, err
+	}
+	meta.Signature = Signature(base64.StdEncoding.EncodeToString(ed25519.Sign(privateKey, payload)))
+	fields[attestationField] = meta
+
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(fields); err != nil {
+		return nil, fmt.Errorf("encode attested snapshot: %w", err)
+	}
+	return buf.Bytes(), nil
 }
 
-// VerifyAssets checks an inline attestation against the assets array.
-func VerifyAssets(assets []asset.Asset, attestation *InlineAttestation, publicKey ed25519.PublicKey) error {
+// VerifyDocument checks the inline attestation of a document produced by
+// SignDocument. Any change to any field, including captured_at, source,
+// identities or the attestation's metadata, makes it fail.
+func VerifyDocument(doc []byte, publicKey ed25519.PublicKey) error {
 	if len(publicKey) != ed25519.PublicKeySize {
 		return fmt.Errorf("invalid public key: expected %d bytes, got %d", ed25519.PublicKeySize, len(publicKey))
 	}
-	if attestation == nil {
+	fields, err := decodeDocument(doc)
+	if err != nil {
+		return err
+	}
+	raw, ok := fields[attestationField]
+	if !ok || raw == nil {
 		return errors.New("no attestation present")
 	}
-
-	if !attestation.PublicKeyFingerprint.IsEmpty() {
-		if !attestation.PublicKeyFingerprint.MatchesPublicKey(publicKey) {
-			fp := sha256.Sum256(publicKey)
-			expectedFp := "sha256:" + hex.EncodeToString(fp[:])
-			return fmt.Errorf("public key fingerprint mismatch: expected %s, got %s", expectedFp, attestation.PublicKeyFingerprint)
-		}
-	}
-
-	canonical, err := json.Marshal(assets)
+	attBytes, err := json.Marshal(raw)
 	if err != nil {
-		return fmt.Errorf("marshal assets for verification: %w", err)
+		return fmt.Errorf("read attestation: %w", err)
 	}
-
-	sigBytes, decErr := attestation.Signature.Decode()
-	if decErr != nil {
-		return decErr
+	var att InlineAttestation
+	if uerr := json.Unmarshal(attBytes, &att); uerr != nil {
+		return fmt.Errorf("read attestation: %w", uerr)
 	}
-
-	if !ed25519.Verify(publicKey, canonical, sigBytes) {
-		return errors.New("attestation signature verification failed — assets may have been tampered")
+	if !att.PublicKeyFingerprint.IsEmpty() && !att.PublicKeyFingerprint.MatchesPublicKey(publicKey) {
+		fp := sha256.Sum256(publicKey)
+		return fmt.Errorf("public key fingerprint mismatch: expected sha256:%s, got %s", hex.EncodeToString(fp[:]), att.PublicKeyFingerprint)
 	}
-
+	sigBytes, err := att.Signature.Decode()
+	if err != nil {
+		return err
+	}
+	att.Signature = ""
+	payload, err := signedPayload(fields, att)
+	if err != nil {
+		return err
+	}
+	if !ed25519.Verify(publicKey, payload, sigBytes) {
+		return errors.New("attestation signature verification failed — the snapshot may have been tampered with")
+	}
 	return nil
+}
+
+// decodeDocument reads one JSON object, keeping numbers as their text.
+func decodeDocument(doc []byte) (map[string]any, error) {
+	dec := json.NewDecoder(bytes.NewReader(doc))
+	dec.UseNumber()
+	var fields map[string]any
+	if err := dec.Decode(&fields); err != nil {
+		return nil, fmt.Errorf("parse snapshot: %w", err)
+	}
+	if fields == nil {
+		return nil, errors.New("parse snapshot: not a JSON object")
+	}
+	if dec.More() {
+		return nil, errors.New("parse snapshot: extra data after the JSON object")
+	}
+	return fields, nil
+}
+
+// signedPayload is the canonical bytes the signature covers: the document
+// with the attestation replaced by meta minus its signature. json.Marshal
+// writes map keys in sorted order, so the bytes do not depend on the
+// input's key order or spacing.
+func signedPayload(fields map[string]any, meta InlineAttestation) ([]byte, error) {
+	metaJSON, err := json.Marshal(meta)
+	if err != nil {
+		return nil, fmt.Errorf("encode attestation: %w", err)
+	}
+	var metaFields map[string]any
+	if uerr := json.Unmarshal(metaJSON, &metaFields); uerr != nil {
+		return nil, fmt.Errorf("encode attestation: %w", uerr)
+	}
+	delete(metaFields, "signature")
+
+	signed := make(map[string]any, len(fields))
+	for k, v := range fields {
+		signed[k] = v
+	}
+	signed[attestationField] = metaFields
+	payload, err := json.Marshal(signed)
+	if err != nil {
+		return nil, fmt.Errorf("encode snapshot for signing: %w", err)
+	}
+	return payload, nil
 }
 
 // GenerateKeyPair creates a new Ed25519 key pair for snapshot attestation.

@@ -862,7 +862,9 @@ func classifyDiff(goldenName string, oldBytes, newBytes []byte) (diffCategory, s
 }
 
 // stripVolatile removes fields the test harness ignores (tool_version,
-// extensions) so they don't falsely drive the diff category.
+// extensions, the SARIF driver version) so they don't falsely drive the
+// diff category. The Stave version changes with every commit, so a
+// golden that records it must not count as a behavioral change.
 func stripVolatile(v any) {
 	m, ok := v.(map[string]any)
 	if !ok {
@@ -873,6 +875,15 @@ func stripVolatile(v any) {
 		delete(run, "tool_version")
 		delete(run, "policy_fingerprint")
 		delete(run, "eval_time")
+	}
+	// SARIF: e2e_test.go ignores runs[].tool.driver.version too.
+	runs, _ := m["runs"].([]any)
+	for _, r := range runs {
+		run, _ := r.(map[string]any)
+		tool, _ := run["tool"].(map[string]any)
+		if driver, ok := tool["driver"].(map[string]any); ok {
+			delete(driver, "version")
+		}
 	}
 }
 

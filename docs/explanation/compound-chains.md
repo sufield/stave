@@ -28,24 +28,24 @@ Chains carry `preconditions` and `postconditions` from a closed capability vocab
 
 This is a double loop over active chains performing set intersection. The graph structure is data, not computation. External tools (NetworkX, Neo4j) perform path finding, centrality analysis, and visualization.
 
-The capability vocabulary is closed (19 terms) because open vocabularies produce unmaintainable, inconsistent annotations. Every capability string is validated at chain load time.
+The capability vocabulary is closed (78 terms) because open vocabularies produce unmaintainable, inconsistent annotations. Every capability string is validated at chain load time.
 
 ## Browsing Chains
 
-The catalog groups chains by family. The service prefix of the chain ID (e.g. `iam_`, `s3_`, `apigw_`). Each chain shows its compound severity and a one-line description.
+The catalog groups chains by family: the service prefix of the chain ID (e.g. `iam_`, `s3_`, `apigw_`). Each chain shows its compound severity and a one-line description.
 
 ```bash
 # All chains, grouped by family
-stave catalog --kind chain --chains internal/chains --controls internal/controls
+stave catalog --kind chain
 
 # Just one family
-stave catalog --kind chain --chains internal/chains --controls internal/controls --family iam
+stave catalog --kind chain --family iam
 
 # Full descriptions (default truncates to one phrase)
-stave catalog --kind chain --chains internal/chains --controls internal/controls --verbose
+stave catalog --kind chain --verbose
 
 # Machine-readable
-stave catalog --kind chain --chains internal/chains --controls internal/controls --format json
+stave catalog --kind chain --format json
 ```
 
 ## Rendering Chain Documentation
@@ -53,8 +53,8 @@ stave catalog --kind chain --chains internal/chains --controls internal/controls
 Chain catalog data can be rendered through templates for custom documentation:
 
 ```bash
-stave catalog --kind chain --chains internal/chains --controls internal/controls --format json \
-  | stave render --data - --template templates/chain-catalog.md.tmpl
+stave catalog --kind chain --format json \
+  | stave render --data - --template internal/templates/chain-catalog.md.tmpl
 ```
 
 This separates the data (which changes when chains are added) from the presentation (which changes when the documentation format changes).

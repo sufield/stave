@@ -81,6 +81,41 @@
       "items": {
         "$ref": "#/$defs/identity"
       }
+    },
+    "attestation": {
+      "type": "object",
+      "description": "Ed25519 signature added by `stave attest sign`. It covers every other field of the snapshot and this object's own fields except signature. Check it with `stave attest verify` or `stave apply --verify-key`.",
+      "required": [
+        "signed_at",
+        "signature_algorithm",
+        "signature"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "signed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "collector_hostname": {
+          "type": "string"
+        },
+        "collector_version": {
+          "type": "string"
+        },
+        "signature_algorithm": {
+          "type": "string",
+          "enum": [
+            "Ed25519"
+          ]
+        },
+        "public_key_fingerprint": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   },
   "$defs": {

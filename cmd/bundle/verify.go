@@ -1,6 +1,7 @@
 package bundle
 
 import (
+	"errors"
 	"fmt"
 	"io"
 
@@ -25,7 +26,8 @@ Ed25519 signature.
 Inputs:
   --bundle PATH            Path to .stave-bundle archive (required)
   --public-key PATH        Path to Ed25519 public key PEM (optional)
-  --require-signature      Fail (exit 3) if the bundle is unsigned
+  --require-signature      Fail (exit 3) unless the bundle carries a signature
+                           that verifies against --public-key (requires --public-key)
 
 Outputs:
   stdout              Verification result
@@ -36,7 +38,7 @@ Exit Codes:
   3   Verification failed`,
 		Example: `  stave bundle verify --bundle evidence.stave-bundle
   stave bundle verify --bundle evidence.stave-bundle --public-key audit.pub
-  stave bundle verify --bundle evidence.stave-bundle --require-signature`,
+  stave bundle verify --bundle evidence.stave-bundle --public-key audit.pub --require-signature`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -46,13 +48,21 @@ Exit Codes:
 
 	cmd.Flags().StringVar(&bundlePath, "bundle", "", "Path to .stave-bundle archive (required)")
 	cmd.Flags().StringVar(&keyPath, "public-key", "", "Path to Ed25519 public key PEM")
-	cmd.Flags().BoolVar(&requireSignature, "require-signature", false, "Fail if the bundle is unsigned")
+	cmd.Flags().BoolVar(&requireSignature, "require-signature", false, "Fail unless the bundle's signature verifies against --public-key (requires --public-key)")
 	cliflags.MustMarkRequired(cmd, "bundle")
 
 	return cmd
 }
 
 func runVerify(stdout io.Writer, bundlePath, keyPath string, requireSignature bool) error {
+	// A signature is only proof once it is checked against a key. Without
+	// --public-key, any bundle with a file named signature.json would
+	// pass, including one whose files and manifest were rewritten.
+	if requireSignature && keyPath == "" {
+		return &ui.UserError{Err: errors.New("--require-signature needs --public-key: " +
+			"pass the signer's public key PEM (for example --public-key audit.pub), " +
+			"because a signature proves nothing until it is checked against the key that made it")}
+	}
 	bundleData, err := fsutil.ReadFileLimited(fsutil.CleanUserPath(bundlePath))
 	if err != nil {
 		return &ui.UserError{Err: fmt.Errorf("read bundle: %w", err)}

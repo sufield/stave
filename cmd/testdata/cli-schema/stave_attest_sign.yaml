@@ -1,8 +1,14 @@
 name: stave attest sign
-synopsis: Sign a snapshot's assets with an Ed25519 private key
+synopsis: Sign a snapshot with an Ed25519 private key
 description: |-
-    Sign a snapshot's assets array with an Ed25519 private key and
+    Sign an observation snapshot with an Ed25519 private key and
     produce an attested snapshot with an inline attestation field.
+
+    The signature covers the whole snapshot: captured_at, source, assets,
+    identities and every other field, plus the attestation's own fields
+    (signed_at, key fingerprint, hostname). Every field of the input is
+    kept in the output. Reformatting the file does not break the
+    signature; changing any value does.
 
     Inputs:
       --snapshot PATH   Path to observation snapshot JSON (required)

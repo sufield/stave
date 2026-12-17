@@ -71,5 +71,5 @@ inherited_options:
 see_also:
     - stave - Configuration safety evaluator
     - stave attest keygen - Generate a new Ed25519 key pair for snapshot attestation
-    - stave attest sign - Sign a snapshot's assets with an Ed25519 private key
+    - stave attest sign - Sign a snapshot with an Ed25519 private key
     - stave attest verify - Verify an attested snapshot against a public key

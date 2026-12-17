@@ -28,21 +28,21 @@ dependencies:
   - sources: ["internal/app/eval/workflow.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: ""
+        sources_fingerprint: "324fc08e61a502a6cbb27c53bb5e9285f028df04"
       - path: docs/explanation/compound-chains.md
-        sources_fingerprint: ""
+        sources_fingerprint: "324fc08e61a502a6cbb27c53bb5e9285f028df04"
 
   - sources: ["internal/platform/providers/aws/iam/resolve.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: ""
+        sources_fingerprint: "402b1e28de22a4bf9d899dd874b331ea97c45677"
 
   - sources: ["scripts/aws-snapshot.sh", "docs/trust/collector-policy/*"]
     docs:
       - path: docs/trust/collector-policy.md
-        sources_fingerprint: ""
+        sources_fingerprint: "2729ec2369cf1c648e93d3f148b2d5a9646a056a"
 
   - sources: ["data/frameworks/*.yaml"]
     docs:
       - path: docs/reference/compliance-frameworks.md
-        sources_fingerprint: ""
+        sources_fingerprint: "c501341d6e70a1922a19c0e273c08ebf76637fd5"

@@ -2,8 +2,8 @@ name: stave attest verify
 synopsis: Verify an attested snapshot against a public key
 description: |-
     Verify an attested snapshot's inline attestation against an Ed25519
-    public key. Confirms that the assets array has not been tampered with
-    since signing.
+    public key. Confirms that no field of the snapshot (captured_at,
+    source, assets, identities or any other) has changed since signing.
 
     Inputs:
       --snapshot PATH   Path to attested snapshot JSON (required)

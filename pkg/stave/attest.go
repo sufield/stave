@@ -1,7 +1,6 @@
 package stave
 
 import (
-	"bytes"
 	"crypto/ed25519"
 	"crypto/x509"
 	"encoding/json"
@@ -15,67 +14,52 @@ import (
 	"time"
 
 	appatt "github.com/sufield/stave/internal/app/attest"
-	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
-// SignSnapshot signs the assets in an observation snapshot (JSON) with an
-// Ed25519 private key and returns the attested snapshot as indented JSON
-// bytes. keyID, when non-empty, overrides the recorded public-key
+// SignSnapshot signs an observation snapshot (JSON) with an Ed25519
+// private key and returns the attested snapshot as indented JSON bytes.
+// The signature covers the whole snapshot (captured_at, source, assets,
+// identities and every other field) and the attestation's own metadata,
+// so changing any of them breaks verification. Every field of the input
+// is kept. keyID, when non-empty, overrides the recorded public-key
 // fingerprint; signedAt and hostname are stamped into the attestation.
 // It is the library entry point behind `stave attest sign`.
 func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostname string, signedAt time.Time) ([]byte, error) {
-	var snapshot struct {
-		SchemaVersion kernel.Schema        `json:"schema_version"`
-		CapturedAt    time.Time            `json:"captured_at"`
-		Source        asset.SnapshotSource `json:"source"`
-		Assets        []asset.Asset        `json:"assets"`
+	var probe struct {
+		Assets []json.RawMessage `json:"assets"`
 	}
-	if err := json.Unmarshal(snapData, &snapshot); err != nil {
+	if err := json.Unmarshal(snapData, &probe); err != nil {
 		return nil, fmt.Errorf("parse snapshot: %w", err)
 	}
-	if len(snapshot.Assets) == 0 {
+	if len(probe.Assets) == 0 {
 		return nil, errors.New("file contains no assets array — stave attest sign operates on observation snapshots, not assessment output")
 	}
-
-	attestation, err := appatt.SignAssets(snapshot.Assets, privateKey, hostname, "stave-cli", signedAt)
+	out, err := appatt.SignDocument(snapData, privateKey, appatt.InlineAttestation{
+		SignedAt:             signedAt.UTC().Format(time.RFC3339),
+		CollectorHostname:    hostname,
+		CollectorVersion:     "stave-cli",
+		PublicKeyFingerprint: appatt.KeyFingerprint(keyID),
+	})
 	if err != nil {
-		return nil, fmt.Errorf("sign assets: %w", err)
+		return nil, fmt.Errorf("sign snapshot: %w", err)
 	}
-	if keyID != "" {
-		attestation.PublicKeyFingerprint = appatt.KeyFingerprint(keyID)
-	}
-
-	attested := appatt.AttestedSnapshot{
-		SchemaVersion: snapshot.SchemaVersion,
-		CapturedAt:    snapshot.CapturedAt,
-		Source:        snapshot.Source,
-		Attestation:   attestation,
-		Assets:        snapshot.Assets,
-	}
-
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(attested); err != nil {
-		return nil, fmt.Errorf("encode attested snapshot: %w", err)
-	}
-	return buf.Bytes(), nil
+	return out, nil
 }
 
 // VerifySnapshot verifies an attested snapshot (JSON) against an Ed25519
-// public key. It returns (true, nil) when the assets are intact,
-// (false, nil) when verification fails (the snapshot was tampered with),
-// or an error when the input cannot be parsed. It is the library entry
-// point behind `stave attest verify`.
+// public key. It returns (true, nil) when the snapshot is unchanged since
+// signing, (false, nil) when verification fails (any field was changed,
+// or the signature or key does not match), or an error when the input
+// cannot be parsed. It is the library entry point behind
+// `stave attest verify`.
 func VerifySnapshot(snapData []byte, publicKey ed25519.PublicKey) (bool, error) {
-	var attested appatt.AttestedSnapshot
-	if err := json.Unmarshal(snapData, &attested); err != nil {
+	var probe map[string]json.RawMessage
+	if err := json.Unmarshal(snapData, &probe); err != nil {
 		return false, fmt.Errorf("parse attested snapshot: %w", err)
 	}
-	if err := appatt.VerifyAssets(attested.Assets, attested.Attestation, publicKey); err != nil {
+	if err := appatt.VerifyDocument(snapData, publicKey); err != nil {
 		//nolint:nilerr // a verification failure is a valid result (tampered), signalled by the bool, not an error.
 		return false, nil
 	}
@@ -208,7 +192,7 @@ func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation
 		}
 		if !verified {
 			return &evaluation.AttestationStatus{Status: evaluation.AttestationFailed},
-				fmt.Errorf("attestation verification failed for %s — assets may have been tampered", entry.Name())
+				fmt.Errorf("attestation verification failed for %s — the snapshot may have been tampered with", entry.Name())
 		}
 
 		attestedCount++

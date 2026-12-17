@@ -90,3 +90,20 @@ func TestDiffPaths_MarshalError(t *testing.T) {
 		t.Errorf("diffPaths(NaN, Inf) = %v, want %v", got, want)
 	}
 }
+
+// The SARIF driver version is the Stave version, which changes with every
+// commit; e2e_test.go ignores it, so the classifier must too.
+func TestClassifyDiff_SARIFDriverVersionIsClean(t *testing.T) {
+	sarif := func(version string) []byte {
+		return []byte(`{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"stave","version":"` +
+			version + `"}},"results":[{"ruleId":"CTL.X.001"}]}]}`)
+	}
+	cat, detail := classifyDiff("expected.out.sarif", sarif("edge"), sarif("edge-20261217T133748Z-2b6c5d8"))
+	if cat != catClean {
+		t.Fatalf("driver version change: got %v (%s), want clean", cat, detail)
+	}
+	cat, _ = classifyDiff("expected.out.sarif", sarif("edge"), []byte(`{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"stave","version":"edge"}},"results":[{"ruleId":"CTL.Y.001"}]}]}`))
+	if cat == catClean {
+		t.Fatal("a changed result must not be classified clean")
+	}
+}

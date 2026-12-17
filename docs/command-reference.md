@@ -166,7 +166,7 @@ _154 commands across 12 groups._
 |---|---|
 | `attest` | Snapshot tamper detection via Ed25519 signatures |
 | `attest keygen` | Generate a new Ed25519 key pair for snapshot attestation |
-| `attest sign` | Sign a snapshot's assets with an Ed25519 private key |
+| `attest sign` | Sign a snapshot with an Ed25519 private key |
 | `attest verify` | Verify an attested snapshot against a public key |
 | `fingerprint` | Policy fingerprint diagnostics |
 | `fingerprint explain` | Show the policy fingerprint preimage and diagnosis |
