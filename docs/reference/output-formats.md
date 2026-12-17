@@ -114,15 +114,6 @@ stave graph coverage --controls testdata/e2e/e2e-01-violation/controls --observa
 stave graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq .
 ```
 
-## Downstream Artifacts
-
-Stave can generate enforcement artifacts from evaluation results:
-
-| Command | Output |
-|---------|--------|
-| `stave enforce --in eval.json --out ./dir --mode pab` | `dir/enforcement/aws/pab.tf` |
-| `stave enforce --in eval.json --out ./dir --mode scp` | `dir/enforcement/aws/scp.json` |
-
 ## Severity Mapping
 
 | Stave severity | SARIF level | Code Scanning display |

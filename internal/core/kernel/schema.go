@@ -22,8 +22,6 @@ const (
 
 	// SchemaBaseline is the schema version for baseline artifacts.
 	SchemaBaseline Schema = "baseline.v0.1"
-	// SchemaEnforce is the schema version for enforcement output.
-	SchemaEnforce Schema = "enforce.v0.1"
 	// SchemaGate is the schema version for gate check output.
 	SchemaGate Schema = "gate.v0.1"
 	// SchemaLint is the schema version for lint output.
@@ -59,7 +57,6 @@ var validSchemas = NewEnumSet(
 	SchemaDiagnose,
 	SchemaDiff,
 	SchemaBaseline,
-	SchemaEnforce,
 	SchemaGate,
 	SchemaLint,
 	SchemaSnapshotPlan,

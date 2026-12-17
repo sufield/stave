@@ -75,7 +75,7 @@ clean binary with only the commands they need.
 
 `make build` (or `go install`) produces a single binary with all
 production commands: `apply`, `validate`, `diagnose`, `ci`, `attest`,
-`bundle`, `catalog`, `enforce`, `discover`, `readiness`, and more.
+`bundle`, `catalog`, `discover`, `readiness`, and more.
 Run `stave --help` to see the full list.
 
 The development-only command (`generate`) is compiled in but

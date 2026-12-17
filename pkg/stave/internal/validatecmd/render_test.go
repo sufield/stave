@@ -80,8 +80,14 @@ func TestOutputAndExit_WarningsOnly(t *testing.T) {
 	if err := r.Write(result, hintContext{}); err != nil {
 		t.Fatalf("Write failed: %v", err)
 	}
-	if err := r.ExitStatus(result); !errors.Is(err, appcontracts.ErrValidationWarnings) {
-		t.Errorf("expected ErrValidationWarnings, got %v", err)
+	// Warnings alone pass: only --strict turns them into a failure.
+	if err := r.ExitStatus(result); err != nil {
+		t.Errorf("expected nil for warnings without --strict, got %v", err)
+	}
+	strict := testReporter(&bytes.Buffer{}, false, false)
+	strict.Strict = true
+	if err := strict.ExitStatus(result); !errors.Is(err, appcontracts.ErrValidationFailed) {
+		t.Errorf("expected ErrValidationFailed for warnings with --strict, got %v", err)
 	}
 }
 
@@ -130,8 +136,8 @@ func TestOutputAndExit_JSONOutput(t *testing.T) {
 	if !strings.Contains(output, `"rule_id": "SINGLE_SNAPSHOT"`) {
 		t.Errorf("expected JSON to contain warning rule_id, got %s", output)
 	}
-	if err := r.ExitStatus(result); !errors.Is(err, appcontracts.ErrValidationWarnings) {
-		t.Errorf("expected ErrValidationWarnings, got %v", err)
+	if err := r.ExitStatus(result); err != nil {
+		t.Errorf("expected nil for warnings without --strict, got %v", err)
 	}
 }
 

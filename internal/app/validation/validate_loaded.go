@@ -17,6 +17,11 @@ type Input struct {
 	EvalTimeRaw       time.Time
 	PredicateParser   policy.PredicateParser
 	PredicateEval     policy.PredicateEval
+	// BuiltinControls marks Controls as the embedded catalog. The
+	// never-matches check is skipped for it: that check helps an author
+	// spot a wrong predicate path, and against a real snapshot most
+	// built-in controls correctly match nothing.
+	BuiltinControls bool
 }
 
 // Summary provides counts over loaded models.
@@ -44,10 +49,9 @@ func (r *Report) HasWarnings() bool {
 }
 
 // ExitError returns the sentinel error a CLI handler should bubble
-// up given this report and the strict flag. Encapsulates the
-// "errors → fail; warnings + strict → fail; warnings → soft fail"
-// policy that used to live inline in handler_output.go's
-// Reporter.ExitStatus. Returns nil for a clean report.
+// up given this report and the strict flag: errors fail; warnings fail
+// only with strict, as --strict's help promises. Returns nil for a clean
+// report or one with only warnings.
 //
 // nil receiver is treated as "no report yet" → ErrValidationFailed
 // so a degenerate caller surfaces the misuse instead of silently
@@ -56,11 +60,8 @@ func (r *Report) ExitError(strict bool) error {
 	if r == nil || !r.Valid() {
 		return contracts.ErrValidationFailed
 	}
-	if r.HasWarnings() {
-		if strict {
-			return contracts.ErrValidationFailed
-		}
-		return contracts.ErrValidationWarnings
+	if r.HasWarnings() && strict {
+		return contracts.ErrValidationFailed
 	}
 	return nil
 }
@@ -104,7 +105,7 @@ func ValidateLoaded(input Input) Report {
 	issues.RecordAll(asset.Snapshots(input.Snapshots).ValidateAll(input.EvalTimeRaw, input.MaxUnsafeDuration))
 
 	// 3. Cross-model consistency checks.
-	if len(input.Controls) > 0 && len(input.Snapshots) > 0 {
+	if len(input.Controls) > 0 && len(input.Snapshots) > 0 && !input.BuiltinControls {
 		issues.RecordAll(policy.CheckEffectiveness(input.Controls, input.Snapshots, input.PredicateEval))
 	}
 

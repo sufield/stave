@@ -106,7 +106,6 @@
 //	CIDiff             — new/resolved findings vs a baseline evaluation.
 //	BaselineSave       — capture evaluation findings as a baseline file.
 //	BaselineCheck      — new/resolved findings vs a saved baseline.
-//	GenerateEnforcement — write a PAB/SCP enforcement template from findings.
 //	RunDoctor          — local environment readiness checks (text/json).
 //	ExportOCSF         — findings as OCSF 1.1 Compliance Finding NDJSON.
 //	ExportOSCAL        — findings as OSCAL assessment-results / POA&M JSON.

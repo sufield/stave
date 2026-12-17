@@ -2,7 +2,8 @@ name: stave controls explain
 synopsis: Explain a specific control
 description: |-
     Explain loads one control and prints matched fields, rule expectations,
-    and a minimal observation snippet.
+    and a minimal observation snippet. Without --controls it looks the control
+    up in the built-in catalog.
 
     Exit Codes:
       0    Success
@@ -13,7 +14,8 @@ description: |-
 usage: stave controls explain <control-id> [flags]
 options:
     - name: controls
-      usage: Path to control definitions directory
+      usage: |
+        Path to control definitions directory (default: the built-in catalog)
     - name: help
       shorthand: h
       default_value: "false"
@@ -73,6 +75,8 @@ inherited_options:
       default_value: "false"
       usage: |
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
-example: '  stave controls explain CTL.S3.PUBLIC.001 --controls controls/s3'
+example: |4-
+      stave controls explain CTL.S3.PUBLIC.001
+      stave controls explain CTL.S3.PUBLIC.001 --controls controls/s3
 see_also:
     - stave controls - Work with control definitions

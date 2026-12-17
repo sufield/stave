@@ -30,7 +30,7 @@ command (tested with Z3 5.5.0):
 Then pipe the program's output into it, from the `stave/` directory:
 
 ```bash
-go run ./examples/z3-public-exposure examples/public-bucket/observations | z3 -in
+go run ./examples/z3-public-exposure build/docker/demo/scenarios/01/bad | z3 -in
 ```
 
 See [`../PREREQUISITES.md`](../PREREQUISITES.md) for the
@@ -74,35 +74,39 @@ point it at any obs.v0.1 directory and pipe the output into
 go run ./examples/z3-public-exposure <observations-dir> | z3 -in
 ```
 
-Each bucket is one query. The solver prints the query's label,
-which says what sat and unsat mean, then its answer:
+It reads the latest snapshot in the directory. Each bucket is one
+query; the solver prints the query's label, which says what sat
+and unsat mean, then its answer. Scenario 01 of the demo image,
+`bad` then `fixed`:
 
 ```
-company-docs (policy_public=false, pab=false): sat = UNSAFE, public read is provably possible, unsat = SAFE, public read is provably impossible under this model
+company-docs (public_read=true): sat = UNSAFE or unknown, public read is possible because the snapshot lacks storage.controls.public_access_fully_blocked, unsat = SAFE, public read is provably impossible under this model
+sat
+company-docs (public_read=false): sat = UNSAFE or unknown, public read is possible because the snapshot lacks storage.controls.public_access_fully_blocked, unsat = SAFE, public read is provably impossible under this model
 unsat
 ```
 
-That is scenario 01 of the demo image. The model reads two
-properties that current snapshots don't carry (see below), so
-they read as false and the answer is SAFE; on
-`../public-bucket/observations`, whose assets are
-`storage_bucket`, it prints nothing. Updating the model to the
-current snapshot fields is a separate change.
-
 ## Inputs the example reads
 
-For each `aws_s3_bucket` asset in the snapshot, the example
-reads two boolean properties:
+For each `aws_s3_bucket` asset in the latest snapshot, the example
+reads two boolean properties, named as the catalog's S3 controls
+name them:
 
 | Property path | Meaning |
 |---------------|---------|
-| `policy_allows_public_read` | Bucket policy admits Principal `*` for `s3:GetObject` |
-| `public_access_block_enabled` | The bucket-level PublicAccessBlock blocks public access |
+| `storage.access.public_read` | The bucket grants public read |
+| `storage.controls.public_access_fully_blocked` | Block Public Access blocks all public access to the bucket |
+
+The query asks for `public_read ∧ ¬fully_blocked`. A property the
+snapshot doesn't have gets no assertion, so the solver may choose
+either value: missing data can make the answer sat ("UNSAFE or
+unknown", and the label names the missing property), but never
+provably safe.
 
 A production-shaped solver would parse the full bucket-policy
-JSON and encode condition operators rather than asking the
-collector to pre-compute these booleans. The example
-abstracts that parsing work to keep the query legible.
+JSON and encode condition operators rather than relying on the
+collector's booleans. The example uses the booleans to keep the
+query legible.
 
 ## What the example does NOT cover
 

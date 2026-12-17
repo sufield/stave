@@ -103,6 +103,11 @@
         "identity": {
           "kind": "role",
           "name": "demo-EC2Admin",
+          "escalation": {
+            "passrole_autoscaling": {
+              "present": false
+            }
+          },
           "trusted_services": ["ec2.amazonaws.com"],
           "policies": {
             "attached_policies": [

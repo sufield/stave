@@ -75,7 +75,7 @@ type compiledControl struct {
 }
 
 func binaryControlIDs(binary string) (map[string]bool, error) {
-	cmd := exec.Command(binary, "controls", "list", "--built-in", "--format", "json")
+	cmd := exec.Command(binary, "controls", "list", "--format", "json")
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("stave controls list: %w", err)

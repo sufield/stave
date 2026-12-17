@@ -138,7 +138,7 @@ All output is written with restricted permissions (`0700` dirs, `0600` files). S
 | `apply` | `cmd/apply/` | `app/eval/` | `internal/core/evaluation/` |
 | `validate` | `cmd/apply/validate/` | `app/validation/` | `contracts/` |
 | `diagnose` | `cmd/diagnose/` | `app/diagnose/` | `internal/core/diag/` |
-| `verify` | `cmd/apply/verify/` | — | Before/after comparison |
+| `check` | `cmd/apply/verify/` | — | Before/after comparison |
 | `inspect *` | `cmd/inspect/` | — | `internal/core/s3/`, `evaluation/exposure/`, `evaluation/risk/` |
 | `ci fix-loop` | `cmd/enforce/fix/` | — | Apply before/after + verification |
 | `capabilities` | `cmd/commands_dev.go` | `app/capabilities/` | — |

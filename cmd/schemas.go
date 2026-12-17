@@ -77,7 +77,6 @@ func writeSchemas(w io.Writer, format appcontracts.OutputFormat) error {
 		CommandOutput: []schemaEntry{
 			{"baseline", kernel.SchemaBaseline.String()},
 			{"ci_diff", kernel.SchemaCIDiff.String()},
-			{"enforce", kernel.SchemaEnforce.String()},
 			{"fix_loop", kernel.SchemaFixLoop.String()},
 			{"gate", kernel.SchemaGate.String()},
 			{"snapshot_archive", kernel.SchemaSnapshotArchive.String()},

@@ -5,7 +5,7 @@ import "testing"
 func TestOutputKind_IsValid(t *testing.T) {
 	valid := []OutputKind{
 		KindBaseline, KindBaselineCheck, KindCIDiff,
-		KindEnforcement, KindGateCheck, KindObservationDelta,
+		KindGateCheck, KindObservationDelta,
 		KindRemediationReport, KindSnapshotArchive, KindSnapshotPlan,
 		KindSnapshotQuality,
 	}

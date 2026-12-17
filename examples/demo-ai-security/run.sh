@@ -192,7 +192,10 @@ divider
 rm -f /tmp/demo-ai-facts.jsonl
 
 printf '%sDemo complete.%s\n\n' "$BOLD" "$NC"
-CATALOG_JSON=$("$STAVE" controls list --format json)
+CATALOG_JSON=$("$STAVE" controls list --format json) || {
+  printf 'stave controls list failed; see the error above\n' >&2
+  exit 1
+}
 CATALOG_COUNT=$(jq 'length' <<<"$CATALOG_JSON")
 SERVICE_COUNT=$(jq '[.[].domain] | unique | length' <<<"$CATALOG_JSON")
 printf '  AI findings: %s on writeup  →  %s on remediated\n' "$AI_TOTAL" "$REM_AI"

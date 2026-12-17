@@ -10,7 +10,6 @@ import (
 	applylint "github.com/sufield/stave/cmd/apply/lint"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/cmd/diagnose"
-	"github.com/sufield/stave/cmd/enforce"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -123,14 +122,6 @@ func TestNoWorldReadableDirs(t *testing.T) {
 		if contains(content, "0o755") || contains(content, "0755") {
 			t.Errorf("%s/%s still uses 0o755 for MkdirAll — should use 0o700", c.dir, c.file)
 		}
-	}
-}
-
-// TestEnforceFlagRegistered verifies --dry-run flag exists on enforce.
-func TestEnforceFlagRegistered(t *testing.T) {
-	f := enforce.NewGenerateCmd().Flags().Lookup("dry-run")
-	if f == nil {
-		t.Error("enforce missing --dry-run flag")
 	}
 }
 

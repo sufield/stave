@@ -14,7 +14,7 @@ type ControlID string
 
 // controlIDPattern validates the strict canonical format.
 // Examples: CTL.STORAGE.PUBLIC.001, CTL.NETWORK.FIREWALL.INGRESS.005
-var controlIDPattern = regexp.MustCompile(`^CTL\.[A-Z][A-Z0-9]*(\.[A-Z][A-Z0-9]*){1,}\.\d{3}$`)
+var controlIDPattern = regexp.MustCompile(`^CTL\.[A-Z][A-Z0-9]*(\.[A-Z0-9]+){1,}\.\d{3}$`)
 
 // controlIDBasicPattern validates structural soundness at parse time without
 // enforcing the full canonical format. Requires dot-separated uppercase/digit

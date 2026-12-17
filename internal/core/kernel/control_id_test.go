@@ -109,3 +109,18 @@ func TestControlIDMarshalJSON(t *testing.T) {
 		t.Fatalf("got %s, want %q", b, "CTL.S3.PUBLIC.001")
 	}
 }
+
+// Catalog IDs such as CTL.APIGATEWAY.ALARM.4XX.001 have a segment that
+// starts with a digit; the canonical format accepts them.
+func TestValidateControlIDFormat_DigitLeadingSegment(t *testing.T) {
+	for _, id := range []string{"CTL.APIGATEWAY.ALARM.4XX.001", "CTL.EVENTBRIDGE.ALARM.APIDEST.5XX.001", "CTL.S3.PUBLIC.001"} {
+		if err := ValidateControlIDFormat(id); err != nil {
+			t.Errorf("ValidateControlIDFormat(%q) = %v, want nil", id, err)
+		}
+	}
+	for _, id := range []string{"CTL.4XX.ALARM.001", "CTL.S3.001", "CTL.S3.public.001", "S3.PUBLIC.001"} {
+		if err := ValidateControlIDFormat(id); err == nil {
+			t.Errorf("ValidateControlIDFormat(%q) = nil, want an error", id)
+		}
+	}
+}

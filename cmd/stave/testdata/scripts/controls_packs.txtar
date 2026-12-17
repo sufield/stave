@@ -1,7 +1,7 @@
 # Verify controls and packs commands
 
-# Controls list built-in
-exec stave controls list --built-in
+# Controls list (built-in catalog by default)
+exec stave controls list
 stdout 'CTL.S3'
 
 # Controls aliases

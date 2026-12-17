@@ -10,7 +10,7 @@ import (
 func TestSchemaIsValid(t *testing.T) {
 	valid := []Schema{
 		SchemaObservation, SchemaControl, SchemaOutput, SchemaDiagnose,
-		SchemaDiff, SchemaBaseline, SchemaEnforce, SchemaGate,
+		SchemaDiff, SchemaBaseline, SchemaGate,
 		SchemaLint, SchemaSnapshotPlan,
 		SchemaSnapshotQuality, SchemaSnapshotArchive, SchemaCIDiff,
 		SchemaFixLoop, SchemaCrosswalkResolution, SchemaSecurityAudit,
@@ -91,7 +91,6 @@ func TestSchemaConstants_AllSupported(t *testing.T) {
 		"SchemaDiagnose":                 SchemaDiagnose,
 		"SchemaDiff":                     SchemaDiff,
 		"SchemaBaseline":                 SchemaBaseline,
-		"SchemaEnforce":                  SchemaEnforce,
 		"SchemaGate":                     SchemaGate,
 		"SchemaLint":                     SchemaLint,
 		"SchemaSnapshotPlan":             SchemaSnapshotPlan,

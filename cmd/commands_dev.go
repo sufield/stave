@@ -245,28 +245,22 @@ Examples:
 func newCapabilitiesCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "capabilities",
-		Short: "Print supported input types and version constraints (default) or a user-facing catalog (subcommand)",
-		Long: `Capabilities exposes two views.
+		Short: "Print supported input types and version constraints",
+		Long: `Capabilities emits a JSON document describing the protocol metadata:
+observation schemas, control DSL versions, input source types, and
+command capability metadata this version of Stave supports. This is the
+stable contract consumers parse.
 
-Default (no subcommand) emits a JSON document describing the protocol
-metadata: observation schemas, control DSL versions, input source
-types, and command capability metadata this version of Stave supports.
-This is the stable contract consumers parse.
-
-` + "`stave capabilities catalog`" + ` emits the user-facing capability
-catalog: grouped detections + compound chains + operational features.
-Pair with ` + "`stave search`" + ` to look up by intent.
+For the user-facing catalog of detections, compound chains and
+operational features, use ` + "`stave catalog`" + `.
 
 Exit Codes:
   0   - Success
   4   - Internal error
 
 Examples:
-  # Protocol metadata (default)
+  # Protocol metadata
   stave capabilities
-
-  # User-facing catalog
-  stave capabilities catalog
 
   # Supported observation schema versions
   stave capabilities | jq '.observation_support.schemas'
@@ -279,15 +273,11 @@ Examples:
 
   # Supported compliance / security frameworks
   stave capabilities | jq '.compliance_support.security_frameworks'` + OfflineHelpSuffix,
-		Example: `  stave capabilities | jq '.version'`,
-		// Allow subcommands; explicit args check keeps the default
-		// RunE strict.
+		Example:       `  stave capabilities | jq '.version'`,
+		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) > 0 {
-				return fmt.Errorf("unknown subcommand %q", args[0])
-			}
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			caps := capabilities.Summarize(Version())
 			return jsonutil.WriteIndented(cmd.OutOrStdout(), caps)
 		},

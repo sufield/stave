@@ -76,10 +76,12 @@ func runValidateProject(ctx context.Context, in Input) error {
 	}
 
 	if res.ExitErr == nil && !in.Quiet {
-		ui.WriteHint(in.Stderr, fmt.Sprintf(
-			"stave apply --controls %s --observations %s",
-			in.Opts.Controls, in.Opts.Observations,
-		))
+		hint := "stave apply --observations " + in.Opts.Observations
+		if in.Opts.Controls != "" {
+			hint = fmt.Sprintf("stave apply --controls %s --observations %s",
+				in.Opts.Controls, in.Opts.Observations)
+		}
+		ui.WriteHint(in.Stderr, hint)
 	}
 	return res.ExitErr
 }

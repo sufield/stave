@@ -15,8 +15,6 @@ const (
 	KindBaseline OutputKind = "baseline"
 	// KindBaselineCheck identifies a baseline check result document.
 	KindBaselineCheck OutputKind = "baseline_check"
-	// KindEnforcement identifies an enforcement result document.
-	KindEnforcement OutputKind = "enforcement"
 	// KindGateCheck identifies a gate check result document.
 	KindGateCheck OutputKind = "gate_check"
 
@@ -38,7 +36,6 @@ var validOutputKinds = NewEnumSet(
 	KindBaseline,
 	KindBaselineCheck,
 	KindCIDiff,
-	KindEnforcement,
 	KindGateCheck,
 	KindObservationDelta,
 	KindRemediationReport,

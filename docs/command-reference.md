@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_165 commands across 13 groups._
+_156 commands across 13 groups._
 
 ## Getting Started
 
@@ -29,7 +29,6 @@ _165 commands across 13 groups._
 | `diagnose trace` | Trace predicate evaluation for a single control against a single asset |
 | `expand` | Show every control sharing a structural defect archetype |
 | `explain` | Explain how a control evaluates and which fields it needs |
-| `lint` | Lint inputs without evaluation |
 
 ## Workflow & CI
 
@@ -131,21 +130,14 @@ _165 commands across 13 groups._
 | `controls list` | List control IDs and names |
 | `controls quality` | Analyze control catalog metadata completeness and coverage gaps |
 | `controls search` | Search the built-in control catalog |
+| `lint` | Lint inputs without evaluation |
 | `test` | Run embedded control test cases |
 
 ## Catalog & Coverage
 
 | Command | Description |
 |---|---|
-| `capabilities` | Print supported input types and version constraints (default) or a user-facing catalog (subcommand) |
-| `capabilities catalog` | Print the user-facing capability catalog |
-| `capabilities catalog coverage` | Show per-service control coverage |
-| `capabilities catalog gaps` | Compare catalog against an external checklist |
-| `capabilities catalog inspect` | Show full metadata for a single control |
-| `capabilities catalog lint` | Lint the entire control and chain catalog |
-| `capabilities catalog matrix` | Show taxonomy × service cross-product with gap cells |
-| `capabilities catalog stats` | Print aggregate catalog statistics |
-| `capabilities catalog taxonomy` | List taxonomy categories with control counts |
+| `capabilities` | Print supported input types and version constraints |
 | `catalog` | Print the user-facing capability catalog |
 | `catalog coverage` | Show per-service control coverage |
 | `catalog gaps` | Compare catalog against an external checklist |
@@ -194,7 +186,6 @@ _165 commands across 13 groups._
 |---|---|
 | `cel` | CEL expression tools |
 | `cel eval` | Evaluate a CEL expression against observation assets |
-| `enforce` | Generate deterministic enforcement templates from evaluation output |
 | `export controls` | Export the control catalog for external solver consumption |
 | `export sir` | Export the Stave Intermediate Representation as JSON |
 | `graph` | Visualize control and asset relationships |

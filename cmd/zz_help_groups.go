@@ -36,7 +36,7 @@ func wireHelpGroups(root *cobra.Command) {
 			"exempt", "trend", "compare", "map",
 		},
 		groupArtifacts: {
-			"report", "export", "enforce", "bundle",
+			"report", "export", "bundle",
 			"attest", "telemetry", "metrics", "render",
 		},
 		groupAnalysis: {

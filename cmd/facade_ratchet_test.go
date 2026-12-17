@@ -59,7 +59,6 @@ var facadeCleanBaseline = map[string]struct{}{
 	"enforce/diff":          {},
 	"enforce/fix":           {},
 	"enforce/gate":          {},
-	"enforce/generate":      {},
 	"enforce/graph":         {},
 	"enforce/status":        {},
 	"exportsir":             {},

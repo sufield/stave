@@ -8,7 +8,7 @@ description: |-
     and detecting MITRE ATT&CK stage coverage gaps.
 
     Inputs:
-      --controls           Path to control definitions directory
+      --controls           Path to control definitions directory (default: the built-in catalog)
       --snapshot           Path to observation snapshot for blind spot detection
       --format             Output format: table or json (default: table)
       --min-completeness   Minimum overall completeness percentage (exit 1 if below)
@@ -24,7 +24,8 @@ usage: stave controls quality [flags]
 options:
     - name: controls
       shorthand: i
-      usage: Path to control definitions directory
+      usage: |
+        Path to control definitions directory (default: the built-in catalog)
     - name: format
       shorthand: f
       default_value: table
@@ -94,6 +95,7 @@ inherited_options:
       usage: |
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
+      stave controls quality
       stave controls quality --controls controls/s3
       stave controls quality --controls controls/ --snapshot observations/latest.json
       stave controls quality --controls controls/ --min-completeness 80 --format json

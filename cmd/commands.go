@@ -161,13 +161,10 @@ func WireCommands(app *App) error {
 	root.AddCommand(staveexport.NewCmd())
 
 	// Data & Artifacts
-	root.AddCommand(enforce.NewGenerateCmd())
 	root.AddCommand(newControlsCmd(f.NewCtlRepo))
 
 	// Introspection
 	root.AddCommand(inspect.NewInspectCmd())
-
-	// Z3 SMT formal verification
 
 	// Network reachability analysis
 	root.AddCommand(stavenetwork.NewCmd())
@@ -240,9 +237,7 @@ func WireCommands(app *App) error {
 	root.AddCommand(stavevet.NewCmd())
 
 	// User-facing catalog: grouped detections + chains + operational
-	// features. Also registered under `capabilities catalog` below
-	// for backward compatibility (each registration is a separate
-	// Command instance — Cobra cannot share).
+	// features.
 	root.AddCommand(catalog.NewCmd())
 
 	// Service registry — tracks the AWS service universe and
@@ -298,11 +293,7 @@ func WireCommands(app *App) error {
 	graphCmd.AddCommand(pathCmd)
 	root.AddCommand(graphCmd)
 	root.AddCommand(initalias.NewCmd(root))
-	{
-		capabilitiesCmd := newCapabilitiesCmd()
-		capabilitiesCmd.AddCommand(catalog.NewCmd())
-		root.AddCommand(capabilitiesCmd)
-	}
+	root.AddCommand(newCapabilitiesCmd())
 	root.AddCommand(newCompletionCmd())
 	root.AddCommand(newVersionCmd(app.Edition))
 

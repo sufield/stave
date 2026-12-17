@@ -31,7 +31,7 @@ identifying blind spots where observed asset types lack controls,
 and detecting MITRE ATT&CK stage coverage gaps.
 
 Inputs:
-  --controls           Path to control definitions directory
+  --controls           Path to control definitions directory (default: the built-in catalog)
   --snapshot           Path to observation snapshot for blind spot detection
   --format             Output format: table or json (default: table)
   --min-completeness   Minimum overall completeness percentage (exit 1 if below)
@@ -41,7 +41,8 @@ Exit Codes:
   1   Completeness below --min-completeness threshold
   2   Input error
   4   Internal error` + metadata.OfflineHelpSuffix,
-		Example: `  stave controls quality --controls controls/s3
+		Example: `  stave controls quality
+  stave controls quality --controls controls/s3
   stave controls quality --controls controls/ --snapshot observations/latest.json
   stave controls quality --controls controls/ --min-completeness 80 --format json`,
 		Args:          cobra.NoArgs,
@@ -89,7 +90,7 @@ Exit Codes:
 		},
 	}
 
-	cmd.Flags().StringVarP(&controlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	cmd.Flags().StringVarP(&controlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory (default: the built-in catalog)")
 	cmd.Flags().StringVar(&snapshotPath, "snapshot", "", "Path to observation snapshot for blind spot detection")
 	cmd.Flags().StringVarP(&format, "format", "f", "table", "Output format: table or json")
 	cmd.Flags().Float64Var(&minCompleteness, "min-completeness", 0, "Minimum overall completeness percentage (exit 1 if below)")

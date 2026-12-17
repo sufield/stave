@@ -48,8 +48,8 @@ func (a *App) execute() {
 	// to Cobra's internal slot but does NOT mutate os.Args; the
 	// earlier `args := os.Args[1:]` after expandAliasIfMatch left
 	// the caller's view at the pre-expansion alias name, so
-	// session persistence keyed off "enf" instead of "enforce"
-	// when the user invoked `stave enf ...`. Returning the
+	// session persistence keyed off "ap" instead of "apply"
+	// when the user invoked `stave ap ...`. Returning the
 	// resolved argv keeps the two views in lockstep.
 	expandedArgs := a.expandAliasIfMatch()
 	// Guard the [1:] slice. expandAliasIfMatch normally returns os.Args

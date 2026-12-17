@@ -9,16 +9,12 @@ import (
 	"github.com/sufield/stave/cmd/enforce/diff"
 	"github.com/sufield/stave/cmd/enforce/fix"
 	"github.com/sufield/stave/cmd/enforce/gate"
-	"github.com/sufield/stave/cmd/enforce/generate"
 	"github.com/sufield/stave/cmd/enforce/graph"
 	"github.com/sufield/stave/cmd/enforce/status"
 	appstatus "github.com/sufield/stave/pkg/stave/status"
 )
 
 // Factory functions for individual enforcement commands.
-
-// NewGenerateCmd constructs the generatecmd component.
-func NewGenerateCmd() *cobra.Command { return generate.NewCmd() }
 
 // NewDiffCmd constructs the diffcmd component.
 func NewDiffCmd() *cobra.Command {

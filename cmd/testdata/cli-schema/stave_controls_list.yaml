@@ -1,7 +1,8 @@
 name: stave controls list
 synopsis: List control IDs and names
 description: |-
-    List loads controls from a directory and prints concise metadata.
+    List loads controls and prints concise metadata. Without --controls it
+    lists the built-in catalog.
 
     Exit Codes:
       0    Success
@@ -11,16 +12,14 @@ description: |-
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 usage: stave controls list [flags]
 options:
-    - name: built-in
-      default_value: "false"
-      usage: List built-in embedded controls instead of filesystem
     - name: columns
       shorthand: c
       default_value: id,name,type
       usage: 'Comma-separated columns: id,name,type,risk,domain'
     - name: controls
       shorthand: i
-      usage: Path to control definitions directory
+      usage: |
+        Path to control definitions directory (default: the built-in catalog)
     - name: filter
       default_value: '[]'
       usage: Filter controls by selector (e.g. aws/s3/severity:high+)
@@ -98,7 +97,8 @@ inherited_options:
       usage: |
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
+      stave controls list --format json
       stave controls list --controls controls/s3 --format json
-      stave controls list --built-in --filter aws/s3/severity:high+
+      stave controls list --filter aws/s3/severity:high+
 see_also:
     - stave controls - Work with control definitions

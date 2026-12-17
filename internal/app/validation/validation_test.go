@@ -6,6 +6,7 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/diag"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
 )
@@ -97,5 +98,60 @@ func TestValidateLoaded_NoControlsWarning(t *testing.T) {
 	})
 	if !result.HasWarnings() {
 		t.Error("expected warnings for no controls")
+	}
+}
+
+// A control that matches nothing gets CONTROL_NEVER_MATCHES when it is the
+// user's own, but not when it comes from the built-in catalog: there, most
+// controls correctly match nothing in a real account.
+func TestValidateLoaded_NeverMatchesSkippedForBuiltinCatalog(t *testing.T) {
+	ctl := policy.ControlDefinition{ID: "CTL.TEST.NEVER.001", Name: "never"}
+	snap := asset.Snapshot{
+		CapturedAt: time.Date(2026, 1, 14, 0, 0, 0, 0, time.UTC),
+		Assets:     []asset.Asset{{ID: "res-1", Type: kernel.AssetType("test")}},
+	}
+	never := func(_ *policy.ControlDefinition, _ asset.Asset, _ []asset.CloudIdentity) (bool, error) {
+		return false, nil
+	}
+	count := func(builtin bool) int {
+		r := ValidateLoaded(Input{
+			Controls:          []policy.ControlDefinition{ctl},
+			Snapshots:         []asset.Snapshot{snap},
+			EvalTimeRaw:       time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
+			MaxUnsafeDuration: 24 * time.Hour,
+			PredicateEval:     never,
+			BuiltinControls:   builtin,
+		})
+		n := 0
+		for _, f := range r.Diagnostics.Warnings() {
+			if f.RuleID == diag.RuleControlNeverMatches {
+				n++
+			}
+		}
+		return n
+	}
+	if got := count(false); got != 1 {
+		t.Errorf("user controls: CONTROL_NEVER_MATCHES count = %d, want 1", got)
+	}
+	if got := count(true); got != 0 {
+		t.Errorf("built-in catalog: CONTROL_NEVER_MATCHES count = %d, want 0", got)
+	}
+}
+
+// Warnings fail only with --strict.
+func TestReportExitError_WarningsNeedStrict(t *testing.T) {
+	r := ValidateLoaded(Input{
+		Snapshots:         []asset.Snapshot{{CapturedAt: time.Date(2026, 1, 14, 0, 0, 0, 0, time.UTC)}},
+		EvalTimeRaw:       time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
+		MaxUnsafeDuration: 24 * time.Hour,
+	})
+	if !r.HasWarnings() || !r.Valid() {
+		t.Fatal("setup: want a valid report with warnings")
+	}
+	if err := r.ExitError(false); err != nil {
+		t.Errorf("ExitError(false) = %v, want nil", err)
+	}
+	if err := r.ExitError(true); err == nil {
+		t.Error("ExitError(true) = nil, want a failure")
 	}
 }

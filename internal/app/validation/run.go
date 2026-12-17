@@ -79,6 +79,7 @@ func (v *Run) Execute(ctx context.Context, cfg Config) (*Report, error) {
 		EvalTimeRaw:       cfg.EvalTimeRaw,
 		PredicateParser:   cfg.PredicateParser,
 		PredicateEval:     cfg.PredicateEval,
+		BuiltinControls:   cfg.ControlsDir == "",
 	})
 	return &serviceResult, nil
 }

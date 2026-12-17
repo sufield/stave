@@ -48,7 +48,6 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		// Artifacts
 		"report":    groupArtifacts,
 		"export":    groupArtifacts,
-		"enforce":   groupArtifacts,
 		"bundle":    groupArtifacts,
 		"attest":    groupArtifacts,
 		"telemetry": groupArtifacts,

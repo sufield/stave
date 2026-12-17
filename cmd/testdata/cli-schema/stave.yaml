@@ -143,7 +143,7 @@ see_also:
     - stave attest - Snapshot tamper detection via Ed25519 signatures
     - stave bisect - Find when a control was first violated
     - stave bundle - Generate a sealed evidence bundle for air-gap GRC integration
-    - stave capabilities - Print supported input types and version constraints (default) or a user-facing catalog (subcommand)
+    - stave capabilities - Print supported input types and version constraints
     - stave catalog - Print the user-facing capability catalog
     - stave cel - CEL expression tools
     - stave check - Compare before/after evaluations to check remediation
@@ -158,7 +158,6 @@ see_also:
     - stave diagnose - Diagnose evaluation inputs and results
     - stave discover - Resolve AWS services to the data Stave needs (the collection manifest)
     - stave doctor - Check local environment readiness for Stave workflows
-    - stave enforce - Generate deterministic enforcement templates from evaluation output
     - stave exempt - Manage risk acceptances (acknowledgments, exceptions, exemptions)
     - stave expand - Show every control sharing a structural defect archetype
     - stave explain - Explain how a control evaluates and which fields it needs
