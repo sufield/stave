@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,13 +14,14 @@
       },
       "overall": "bcceafad4bee500ee7e84f0c94f7b39c3e6a7b138aa0bcf5250cfbe404f7e705"
     },
-    "policy_fingerprint": "003271a93e88094db429257e2c5773d9c1e994be11bc240eb0814b5b5e395d04",
+    "policy_fingerprint": "a236e8559f57460c27ee5d2661a7c1cb9893433c2350c276b74f44d274c6aa7a",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 2,
     "exposed_resources": 1,
-    "violations": 1
+    "violations": 1,
+    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -143,6 +144,12 @@
         "3336e288424f",
         "ca08b29c68dc"
       ]
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "k8s:ClusterRoleBinding/sparse-binding",
+      "asset_type": "k8s.clusterrolebinding"
     }
   ],
   "issues": [

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,13 +14,14 @@
       },
       "overall": "07a9b049335b142d5fe4755fc6960a1447d668db55dc16dce526f88551ee50cc"
     },
-    "policy_fingerprint": "083fb492b53c51455af59955ad349c417ab81e98265bbcc5b352be783284dd37",
+    "policy_fingerprint": "7855c9276722561fba9181bbe8066ed3c1a59547c71f02aa706295a334919479",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 2,
     "exposed_resources": 1,
-    "violations": 1
+    "violations": 1,
+    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -220,6 +221,12 @@
         "749aa3e74446",
         "9ff721ebdb2c"
       ]
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "shopify-delivery-app-storage",
+      "asset_type": "aws_s3_bucket"
     }
   ],
   "issues": [

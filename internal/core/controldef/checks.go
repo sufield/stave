@@ -100,3 +100,34 @@ func (r PredicateRule) Walk(visit func(PredicateRule)) {
 		child.Walk(visit)
 	}
 }
+
+// ReadsAnyFieldOf reports whether the control's predicate reads at least
+// one field the asset has. A control that applies to an asset but reads
+// none of its fields can only pass vacuously: every comparison sees an
+// absent field. Such a pass is not evidence about the asset. A control
+// with no field rules (a strategy that does not use the predicate)
+// counts as reading the asset. Rules on id, type or vendor alone do not.
+func (ctl *ControlDefinition) ReadsAnyFieldOf(a asset.Asset) bool {
+	if ctl == nil {
+		return false
+	}
+	props := a.Map()
+	hasRules, reads := false, false
+	ctl.UnsafePredicate.Walk(func(r PredicateRule) {
+		if reads || r.Field.IsZero() {
+			return
+		}
+		hasRules = true
+		parts := r.Field.Parts()
+		if len(parts) == 1 && identityKeys[parts[0]] {
+			return // id, type and vendor identify the asset; they are not configuration
+		}
+		if _, found := resolvePropertyValue(props, parts); found {
+			reads = true
+		}
+	})
+	return reads || !hasRules
+}
+
+// identityKeys are the top-level keys Asset.Map adds beside the properties.
+var identityKeys = map[string]bool{"id": true, "type": true, "vendor": true}

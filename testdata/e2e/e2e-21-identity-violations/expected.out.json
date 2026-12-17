@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,13 +14,14 @@
       },
       "overall": "65df48f44ddf8d470bb5c4316dff7c1f4e3170426531780dbfb8d8b19a46426e"
     },
-    "policy_fingerprint": "0210b74aedaba6d27786933835d0a18e0bac7b7393a4a5d43b46feb3bd8aeead",
+    "policy_fingerprint": "a4ba755391000dc582a4e6e3136e5b01db0b069e7c28d2c062b280e6101d4f16",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 3,
     "exposed_resources": 2,
-    "violations": 2
+    "violations": 2,
+    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -269,6 +270,12 @@
         "1547cb078728",
         "a7e38dafd2b4"
       ]
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "k8s:ClusterRole/cluster-admin",
+      "asset_type": "k8s.clusterrole"
     }
   ],
   "issues": [

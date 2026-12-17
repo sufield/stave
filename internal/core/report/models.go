@@ -35,6 +35,7 @@ type AssessmentRequest struct {
 	RiskSignals           findings.ThresholdItems
 	Findings              []remediation.Finding
 	IndeterminateFindings []remediation.Finding
+	UnevaluatedAssets     []evaluation.UnevaluatedAsset
 	MarkerFindings        []remediation.Finding
 	ChainFindings         []findings.CompoundFinding
 	NearMissChains        []findings.NearMissChain
@@ -250,6 +251,7 @@ type Assessment struct {
 	RiskSignals           findings.ThresholdItems       `json:"risk_signals,omitempty"`
 	Findings              []remediation.Finding         `json:"findings"`
 	IndeterminateFindings []remediation.Finding         `json:"indeterminate_findings,omitempty"`
+	UnevaluatedAssets     []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
 	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
@@ -276,6 +278,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		RiskSignals:           req.RiskSignals,
 		Findings:              emptyIfNil(req.Findings),
 		IndeterminateFindings: req.IndeterminateFindings,
+		UnevaluatedAssets:     req.UnevaluatedAssets,
 		MarkerFindings:        req.MarkerFindings,
 		ChainFindings:         req.ChainFindings,
 		NearMissChains:        req.NearMissChains,

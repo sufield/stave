@@ -673,6 +673,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		}
 	}
 	posture := evaluation.DeriveSecurityState(activeCount, riskSignals)
+	unevaluated := s.unevaluatedAssets(snap.Checks)
 
 	report := evaluation.ComplianceReport{
 		Run: evaluation.RunInfo{
@@ -690,11 +691,13 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 			ExposedResources: len(exposedAssets),
 			Violations:       activeCount,
 			Indeterminate:    len(indeterminateFindings),
+			Unevaluated:      len(unevaluated),
 		},
 		SecurityState:         posture,
 		RiskSignals:           riskSignals,
 		Findings:              confirmedFindings,
 		IndeterminateFindings: indeterminateFindings,
+		UnevaluatedAssets:     unevaluated,
 		MarkerFindings:        markerFindings,
 		SkippedControls:       snap.SkippedControls,
 		ExemptedAssets:        snap.ExemptedAssets,
@@ -1070,4 +1073,49 @@ func evaluatedState(snapshots []asset.Snapshot) string {
 		}
 	}
 	return string(state)
+}
+
+// unevaluatedAssets lists the assets of the latest snapshot that no
+// control evaluated. An asset counts as evaluated when it has a check
+// from a control that reads at least one field the asset has, or a
+// skipped check (an exemption the user chose). A check from a control
+// that reads none of its fields passed vacuously and does not count.
+func (s *assessmentSession) unevaluatedAssets(checks []evaluation.ResourceCheck) []evaluation.UnevaluatedAsset {
+	if len(s.snapshots) == 0 {
+		return nil
+	}
+	latest := slices.MaxFunc(s.snapshots, func(a, b asset.Snapshot) int {
+		return a.CapturedAt.Compare(b.CapturedAt)
+	})
+	byID := make(map[asset.ID]asset.Asset, len(latest.Assets))
+	for _, a := range latest.Assets {
+		byID[a.ID] = a
+	}
+	controls := s.assessor.Controls()
+	ctlByID := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
+	for i := range controls {
+		ctlByID[controls[i].ID] = &controls[i]
+	}
+
+	evaluated := make(map[asset.ID]bool, len(byID))
+	for i := range checks {
+		c := &checks[i]
+		a, ok := byID[c.AssetID]
+		if !ok || evaluated[c.AssetID] {
+			continue
+		}
+		ctl := ctlByID[c.ControlID]
+		if c.Verdict == evaluation.VerdictSkipped || ctl == nil || ctl.ReadsAnyFieldOf(a) {
+			evaluated[c.AssetID] = true
+		}
+	}
+
+	var out []evaluation.UnevaluatedAsset
+	for _, a := range latest.Assets {
+		if !evaluated[a.ID] {
+			out = append(out, evaluation.UnevaluatedAsset{AssetID: a.ID, AssetType: a.Type})
+		}
+	}
+	slices.SortFunc(out, func(a, b evaluation.UnevaluatedAsset) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	return out
 }

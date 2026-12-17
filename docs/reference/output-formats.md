@@ -16,6 +16,12 @@ Structured output following the `out.v0.1` schema. Machine-readable, suitable fo
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.indeterminate // [] | length'
 ```
 
+Assets in the latest snapshot that no control evaluated are listed in `unevaluated_assets` (each with `asset_id` and `asset_type`) and counted in `summary.unevaluated`. An asset is unevaluated when no control applies to its type, or when every control that applies reads none of its fields, so it could only pass vacuously:
+
+```bash
+stave apply --controls testdata/e2e/e2e-s3-acl-recon/controls --observations testdata/e2e/e2e-s3-acl-recon/observations --format json | jq '.unevaluated_assets'
+```
+
 ```bash
 # Count violations
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.summary.violations'
@@ -68,7 +74,7 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 Suppresses all output. Use the exit code to determine the result:
 - `0` = no violations and no data gaps
 - `3` = violations found
-- `5` = no violations, but some controls are indeterminate (data missing)
+- `5` = no violations, but some controls are indeterminate (data missing) or some assets were not evaluated
 - `2` / `4` = input or internal error
 
 Treat anything other than `0` as not passing in a gate.
@@ -133,7 +139,7 @@ stave graph coverage --controls testdata/e2e/e2e-01-violation/controls --observa
 | 2 | Invalid input (bad flags, malformed files) |
 | 3 | Violations found |
 | 4 | Internal error |
-| 5 | Indeterminate (no violations but data gaps exist) |
+| 5 | Indeterminate (no violations, but data gaps exist or some assets were not evaluated) |
 | 6 | Attestation failed (tampered or unsigned when required) |
 | 130 | Interrupted (SIGINT) |
 

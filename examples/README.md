@@ -200,7 +200,6 @@ an AWS account.
 | [counterfactual-simulate](counterfactual-simulate/) | "What if I fixed these controls?" posture-score simulator |
 | [forecast](forecast/) | Posture-score trend forecaster via linear extrapolation |
 | [external-forecast](external-forecast/) | External Python reproduction of the forecast math |
-| [mutation-testing](mutation-testing/) | Detection coverage verification via single-mutation testing |
 | [perturbation-analysis](perturbation-analysis/) | Before/after snapshot diff with impact analysis |
 | [compatibility-check](compatibility-check/) | Contradiction detection in requirements via SMT |
 | [reasoning-trace](reasoning-trace/) | Unified linker connecting CEL findings to SIR facts with provenance |

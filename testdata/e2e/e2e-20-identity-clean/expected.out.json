@@ -2,9 +2,9 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
-    "eval_time": "0001-01-01T00:00:00Z",
+    "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
     "input_hashes": {
@@ -14,16 +14,23 @@
       },
       "overall": "94938e3942adc01cd5e586963db2903241af7df7a4077fb418239dff0b5fe247"
     },
-    "policy_fingerprint": "003271a93e88094db429257e2c5773d9c1e994be11bc240eb0814b5b5e395d04",
+    "policy_fingerprint": "a236e8559f57460c27ee5d2661a7c1cb9893433c2350c276b74f44d274c6aa7a",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 2,
     "exposed_resources": 0,
-    "violations": 0
+    "violations": 0,
+    "unevaluated": 1
   },
   "status": "COMPLIANT",
   "findings": [],
+  "unevaluated_assets": [
+    {
+      "asset_id": "k8s:ClusterRole/developer-role",
+      "asset_type": "k8s.clusterrole"
+    }
+  ],
   "coverage_posture": {
     "prowler": {
       "iam": {

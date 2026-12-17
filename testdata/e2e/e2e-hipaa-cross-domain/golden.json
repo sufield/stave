@@ -2,19 +2,20 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "d002bf530c54013edf6e6783ec5403980ca95c3f6d1fb07e656ba58506106f3f",
+    "policy_fingerprint": "29f841c37a55513f6a6be9fafb681a1343713c5015e4dd4c9453a6525a72eb28",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 20,
     "exposed_resources": 12,
     "violations": 21,
-    "indeterminate": 69
+    "indeterminate": 69,
+    "unevaluated": 7
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -5167,6 +5168,36 @@
         "network.vpc.has_mixed_environments"
       ],
       "gap_cause": "derived_gap"
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "alb-phi-api",
+      "asset_type": "aws_load_balancer"
+    },
+    {
+      "asset_id": "backup-phi-database",
+      "asset_type": "aws_backup_resource"
+    },
+    {
+      "asset_id": "eks-prod-cluster",
+      "asset_type": "k8s_cluster"
+    },
+    {
+      "asset_id": "i-0abc123def",
+      "asset_type": "aws_instance"
+    },
+    {
+      "asset_id": "ns-phi-workloads",
+      "asset_type": "k8s_namespace"
+    },
+    {
+      "asset_id": "phi-api",
+      "asset_type": "aws_apigateway_stage"
+    },
+    {
+      "asset_id": "sg-default-vpc",
+      "asset_type": "aws_security_group"
     }
   ],
   "chain_findings": [

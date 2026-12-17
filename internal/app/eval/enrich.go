@@ -105,6 +105,14 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		}
 		r.Issues = issues
 	}
+	if len(r.UnevaluatedAssets) > 0 {
+		unevaluated := make([]evaluation.UnevaluatedAsset, len(r.UnevaluatedAssets))
+		for i, u := range r.UnevaluatedAssets {
+			u.AssetID = asset.ID(s.ID(string(u.AssetID)))
+			unevaluated[i] = u
+		}
+		r.UnevaluatedAssets = unevaluated
+	}
 	if r.Metadata.ResolvedPaths.Controls != "" {
 		r.Metadata.ResolvedPaths.Controls = s.Path(r.Metadata.ResolvedPaths.Controls)
 	}

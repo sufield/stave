@@ -67,7 +67,14 @@ func (r *Reporter) ReportApply(res stave.StandardResult) error {
 	// `stave diagnose` and the other follow-ups are documented in --help.
 	switch res.Gate {
 	case gateAllow, gateAdvisory:
-		if res.IndeterminateCount > 0 {
+		if res.UnevaluatedCount > 0 {
+			r.Emit(r.Stderr, fmt.Sprintf("%d asset(s) were not evaluated: no control in the catalog reads their configuration, "+
+				"so a clean result says nothing about them. They are listed under unevaluated_assets in the JSON output. "+
+				"Check that each asset's type and property paths match what a control expects "+
+				"(stave controls explain <control-id> shows the control's asset type and the fields it reads), "+
+				"or add controls for those types.", res.UnevaluatedCount))
+		}
+		if res.IndeterminateCount > 0 || res.UnevaluatedCount > 0 {
 			return ui.ErrIndeterminateOnly
 		}
 		return nil

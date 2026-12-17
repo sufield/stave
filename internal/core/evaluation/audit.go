@@ -149,6 +149,7 @@ type ComplianceSummary struct {
 	ExposedResources            int                  `json:"exposed_resources"`
 	Violations                  int                  `json:"violations"`
 	Indeterminate               int                  `json:"indeterminate,omitempty"`
+	Unevaluated                 int                  `json:"unevaluated,omitempty"`
 	FrameworkReadiness          []FrameworkReadiness `json:"framework_readiness,omitempty"`
 	FrameworkCitationsSatisfied int                  `json:"framework_citations_satisfied,omitempty"`
 	SuperFix                    *SuperFix            `json:"super_fix,omitempty"`
@@ -158,6 +159,21 @@ type ComplianceSummary struct {
 // HasIndeterminate reports whether the evaluation encountered indeterminate findings.
 func (s ComplianceSummary) HasIndeterminate() bool {
 	return s.Indeterminate > 0
+}
+
+// HasUnevaluated reports whether some asset was not evaluated by any
+// control that reads its configuration.
+func (s ComplianceSummary) HasUnevaluated() bool {
+	return s.Unevaluated > 0
+}
+
+// UnevaluatedAsset is an asset in the latest snapshot that no control
+// evaluated: no control applies to its type, or every control that
+// applies reads only fields the asset does not have, so it could only
+// pass vacuously. A run with such assets proves nothing about them.
+type UnevaluatedAsset struct {
+	AssetID   asset.ID         `json:"asset_id"`
+	AssetType kernel.AssetType `json:"asset_type"`
 }
 
 // HasFrameworkReadiness reports whether any framework readiness assessments are available.
@@ -398,6 +414,7 @@ type ComplianceReport struct {
 	RiskSignals           findings.ThresholdItems       `json:"risk_signals,omitempty"`
 	Findings              []Finding                     `json:"findings"`
 	IndeterminateFindings []Finding                     `json:"indeterminate_findings,omitempty"`
+	UnevaluatedAssets     []UnevaluatedAsset            `json:"unevaluated_assets,omitempty"`
 	MarkerFindings        []Finding                     `json:"marker_findings,omitempty"`
 	Issues                []Issue                       `json:"issues,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`

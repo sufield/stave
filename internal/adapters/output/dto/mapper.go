@@ -25,6 +25,7 @@ func FromEvaluation(e *report.Assessment) (ResultDTO, error) {
 		RiskSignals:       fromAtRiskItems(e.RiskSignals),
 		Findings:          fromFindings(e.Findings),
 		Indeterminate:     fromIndeterminateFindings(e.IndeterminateFindings),
+		UnevaluatedAssets: fromUnevaluatedAssets(e.UnevaluatedAssets),
 		MarkerFindings:    fromFindings(e.MarkerFindings),
 		ChainFindings:     fromCompoundFindings(e.ChainFindings, e.Findings),
 		NearMissChains:    fromNearMissChains(e.NearMissChains),
@@ -111,6 +112,17 @@ func mapSlice[T, U any](s []T, f func(T) U) []U {
 	out := make([]U, len(s))
 	for i, v := range s {
 		out[i] = f(v)
+	}
+	return out
+}
+
+func fromUnevaluatedAssets(in []evaluation.UnevaluatedAsset) []UnevaluatedAssetDTO {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]UnevaluatedAssetDTO, len(in))
+	for i, u := range in {
+		out[i] = UnevaluatedAssetDTO{AssetID: string(u.AssetID), AssetType: string(u.AssetType)}
 	}
 	return out
 }

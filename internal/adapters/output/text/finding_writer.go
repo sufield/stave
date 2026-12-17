@@ -224,6 +224,9 @@ func (w *FindingWriter) writeHeader(d *drawer, result *evaluation.ComplianceRepo
 	if result.Summary.HasIndeterminate() {
 		d.f("  Indeterminate:       %d\n", result.Summary.Indeterminate)
 	}
+	if result.Summary.HasUnevaluated() {
+		d.f("  Not evaluated:       %d\n", result.Summary.Unevaluated)
+	}
 	if result.HasIssues() {
 		d.f("  Issues (consolidated): %d\n", len(result.Issues))
 	}

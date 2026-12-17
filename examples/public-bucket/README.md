@@ -40,4 +40,4 @@ cd stave
 
 - **Exit code:** 3 (violations found)
 - **Finding:** `CTL.S3.PUBLIC.001` on `res:aws:s3:bucket:example-public-bucket`
-- **Reason:** `properties.storage.visibility.public_read` is `true`
+- **Reason:** `properties.storage.access.public_read` is `true`

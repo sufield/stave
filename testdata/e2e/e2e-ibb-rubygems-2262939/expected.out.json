@@ -2,9 +2,9 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
-    "eval_time": "0001-01-01T00:00:00Z",
+    "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
     "input_hashes": {
@@ -14,16 +14,23 @@
       },
       "overall": "a8e2d5913c5b5ba17b6cab4a9e411789dd911daad5a2601ea24f99ecb0b031a8"
     },
-    "policy_fingerprint": "00a209017490c78b7ef884a965e4d16411bbaba023fb5c41504cd1d4918a6587",
+    "policy_fingerprint": "bec39fc5a8e51891792a9cf3eedb826725043df551d31266ee153ae111555ade",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 2,
     "exposed_resources": 0,
-    "violations": 0
+    "violations": 0,
+    "unevaluated": 1
   },
   "status": "COMPLIANT",
   "findings": [],
+  "unevaluated_assets": [
+    {
+      "asset_id": "index.rubygems.org",
+      "asset_type": "aws_s3_bucket"
+    }
+  ],
   "coverage_posture": {
     "prowler": {
       "iam": {

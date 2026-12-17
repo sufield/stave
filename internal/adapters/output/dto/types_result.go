@@ -31,6 +31,7 @@ type SummaryDTO struct {
 	ExposedResources int `json:"exposed_resources"`
 	Violations       int `json:"violations"`
 	Indeterminate    int `json:"indeterminate,omitempty"`
+	Unevaluated      int `json:"unevaluated,omitempty"`
 }
 
 // ExtensionsDTO mirrors evaluation.Extensions.
@@ -93,6 +94,7 @@ type ResultDTO struct {
 	RiskSignals       []AtRiskItemDTO          `json:"risk_signals,omitempty"`
 	Findings          []FindingDTO             `json:"findings"`
 	Indeterminate     []IndeterminateDTO       `json:"indeterminate,omitempty"`
+	UnevaluatedAssets []UnevaluatedAssetDTO    `json:"unevaluated_assets,omitempty"`
 	MarkerFindings    []FindingDTO             `json:"marker_findings,omitempty"`
 	ChainFindings     []ChainFindingDTO        `json:"chain_findings,omitempty"`
 	NearMissChains    []NearMissChainDTO       `json:"near_miss_chains,omitempty"`
@@ -104,4 +106,11 @@ type ResultDTO struct {
 	CoveragePosture   CoveragePostureDTO       `json:"coverage_posture,omitempty"`
 	TrendSummary      *TrendSummaryDTO         `json:"trend_summary,omitempty"`
 	Extensions        *ExtensionsDTO           `json:"extensions,omitempty"`
+}
+
+// UnevaluatedAssetDTO is an asset that no control evaluated: no control
+// applies to its type, or the ones that do read none of its fields.
+type UnevaluatedAssetDTO struct {
+	AssetID   string `json:"asset_id"`
+	AssetType string `json:"asset_type"`
 }

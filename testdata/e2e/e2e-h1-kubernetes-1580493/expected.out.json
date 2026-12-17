@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,16 +14,23 @@
       },
       "overall": "762df2a89b766795b5b1d3833c3a0a5c5b9eda52af1bc463194e956fc8ca3954"
     },
-    "policy_fingerprint": "77b40b0c8d5134ca241cdec9cdc353a114df17a5bef8bba5a8d31d4240f49f8a",
+    "policy_fingerprint": "190f55956d29aac272a81f431f908791fd47743e341a7e6a937a639fd641fcc5",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 0,
     "exposed_resources": 0,
-    "violations": 0
+    "violations": 0,
+    "unevaluated": 1
   },
   "status": "COMPLIANT",
   "findings": [],
+  "unevaluated_assets": [
+    {
+      "asset_id": "arn:aws:eks:us-east-1:111122223333:cluster/gaf-cluster#aws-auth-mapUsers[0]",
+      "asset_type": "aws_eks_aws_auth_mapping"
+    }
+  ],
   "coverage_posture": {
     "prowler": {
       "iam": {

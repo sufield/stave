@@ -130,6 +130,7 @@ type StandardResult struct {
 	CompoundOnlyMode           bool // true when atomic findings suppressed
 	UnchainedHighSeverityCount int  // critical/high findings not in any chain
 	IndeterminateCount         int  // controls that could not be evaluated (data gaps)
+	UnevaluatedCount           int  // assets no control evaluated (no control reads their fields)
 }
 
 // EvaluateStandard runs the default `apply` pipeline: load exemption/
@@ -287,6 +288,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		CompoundOnlyMode:           compoundOnly,
 		UnchainedHighSeverityCount: unchainedCount,
 		IndeterminateCount:         report.Summary.Indeterminate,
+		UnevaluatedCount:           report.Summary.Unevaluated,
 	}, nil
 }
 

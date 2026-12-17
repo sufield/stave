@@ -51,6 +51,7 @@ func NewSummaryDTO(s evaluation.ComplianceSummary) SummaryDTO {
 		ExposedResources: s.ExposedResources,
 		Violations:       s.Violations,
 		Indeterminate:    s.Indeterminate,
+		Unevaluated:      s.Unevaluated,
 	}
 }
 

@@ -135,6 +135,12 @@
               "minimum": 0,
               "title": "Violation Count",
               "description": "Number of findings that exceeded the max-unsafe threshold."
+            },
+            "unevaluated": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Unevaluated Asset Count",
+              "description": "Assets in the latest snapshot that no control evaluated: no control applies to their type, or every control that applies reads none of their fields. A run with unevaluated assets and no violations exits 5."
             }
           },
           "additionalProperties": true
@@ -488,6 +494,27 @@
           "description": "Ranked summary of the highest-exposure findings/assets for prioritisation surfaces.",
           "items": {
             "type": "object"
+          }
+        },
+        "unevaluated_assets": {
+          "type": "array",
+          "title": "Unevaluated Assets",
+          "description": "Assets that no control evaluated, so the result says nothing about them.",
+          "items": {
+            "type": "object",
+            "required": [
+              "asset_id",
+              "asset_type"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "asset_type": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         }
       },

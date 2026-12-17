@@ -490,7 +490,7 @@ run: build
 
 ## run-now: Run with fixed time for deterministic output
 run-now: build
-	./$(BINARY) apply --controls examples/public-bucket/controls --observations examples/public-bucket/observations --max-unsafe 168h --now 2026-01-11T00:00:00Z
+	./$(BINARY) apply --controls examples/public-bucket/controls --observations examples/public-bucket/observations --max-unsafe 12h --eval-time 2026-01-02T00:00:00Z
 
 ## stale-terminology-check: Fail if active source/doc files reference
 ## architectural terms that have been renamed. Cheap drift gate.

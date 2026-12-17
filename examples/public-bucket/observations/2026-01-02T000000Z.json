@@ -4,13 +4,13 @@
   "assets": [
     {
       "id": "res:aws:s3:bucket:example-public-bucket",
-      "type": "storage_bucket",
+      "type": "aws_s3_bucket",
       "vendor": "aws",
       "properties": {
         "storage": {
           "kind": "bucket",
           "name": "example-public-bucket",
-          "visibility": {
+          "access": {
             "public_read": true,
             "public_list": false,
             "public_write": false

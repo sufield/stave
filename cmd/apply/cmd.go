@@ -206,7 +206,7 @@ Exit Codes:
   2   - Invalid input or configuration error
   3   - Violations found
   4   - Internal error
-  5   - No violations but indeterminate results exist (data gaps)
+  5   - No violations, but data gaps exist: indeterminate controls, or assets no control evaluated
   6   - Attestation verification failed (tampered or unsigned when required)
   130 - Interrupted (SIGINT)
 

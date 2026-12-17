@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,13 +14,14 @@
       },
       "overall": "f9a160fc4d95e9e942ba5431f354db22b8612553cd34fa74fe3874f1473198f4"
     },
-    "policy_fingerprint": "083fb492b53c51455af59955ad349c417ab81e98265bbcc5b352be783284dd37",
+    "policy_fingerprint": "7855c9276722561fba9181bbe8066ed3c1a59547c71f02aa706295a334919479",
     "evaluated_state": "deployed"
   },
   "summary": {
     "total_assets": 2,
     "exposed_resources": 1,
-    "violations": 1
+    "violations": 1,
+    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -222,6 +223,12 @@
         "2b83d0e93f03",
         "7fbcda55acb3"
       ]
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "bcm-hk",
+      "asset_type": "aws_s3_bucket"
     }
   ],
   "issues": [

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -21,7 +21,8 @@
     "total_assets": 2,
     "exposed_resources": 1,
     "violations": 1,
-    "indeterminate": 1
+    "indeterminate": 1,
+    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -187,6 +188,12 @@
         "storage.access.acl_public_read"
       ],
       "gap_cause": "derived_gap"
+    }
+  ],
+  "unevaluated_assets": [
+    {
+      "asset_id": "safe-bucket",
+      "asset_type": "aws_s3_bucket"
     }
   ],
   "issues": [
