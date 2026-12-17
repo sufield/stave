@@ -11,9 +11,8 @@ Getting Started:
     bash examples/demo-s3-public-read/run.sh   - Public S3 bucket
     bash examples/demo-ai-security/run.sh      - Bedrock + Lambda + S3 PHI
 
-  Or start a project layout with built-in S3 controls:
-    stave generate                             - Scaffold starter artifacts
-    stave lint                             - Check inputs are well-formed
+  Or evaluate your own snapshots with the built-in catalog:
+    stave lint                                 - Check inputs are well-formed
     stave apply                                - Evaluate and produce findings
 
 Operational Workflow:

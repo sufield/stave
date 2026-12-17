@@ -43,7 +43,6 @@ type Context struct {
 	ProjectRoot   string   `yaml:"project_root"`
 	ProjectConfig string   `yaml:"project_config,omitempty"`
 	Defaults      Defaults `yaml:"defaults,omitempty"`
-	Production    bool     `yaml:"production,omitempty"`
 }
 
 // Validate checks the context shape. Returns an error when a
@@ -147,11 +146,6 @@ func hasNoUnsafeSegments(path string) bool {
 	isPathEscapingBoundaries := normalized == ".." || strings.HasPrefix(normalized, "../") || strings.HasSuffix(normalized, "/..") || strings.Contains(normalized, "/../")
 	return !isPathEscapingBoundaries
 }
-
-// IsProduction reports whether the context is marked as a production
-// environment. Wraps the boolean field so audit-logging can be
-// added at the read site if needed.
-func (c Context) IsProduction() bool { return c.Production }
 
 // CanonicalProjectRoot returns ProjectRoot with surrounding
 // whitespace trimmed. Wraps the strings.TrimSpace pattern that

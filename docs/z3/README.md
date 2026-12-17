@@ -164,23 +164,6 @@ is a sound negative proof. There is no open-world mode and no flag.
 The SMT2 export is a **facts-only file**. Append your query before invoking
 the solver: `cat sir.smt2 my-query.smt2 | z3 -in`.
 
-## Development Check: CEL vs Reference Equivalence
-
-`internal/tools/semantic-diff` compares the CEL evaluator with an
-independent reference evaluator on generated test vectors. With
-`-emit-smt` it writes one query per control asking whether the two can
-disagree on any input:
-
-```bash
-# doctest:skip — requires a solver
-go run ./internal/tools/semantic-diff -emit-smt | z3 -in
-```
-
-Each block prints `<control>: sat = DIVERGE ..., unsat = EQUIV ...`
-followed by the answer. Its tests pin the emitted queries and the answers
-recorded from Z3 5.5.0 (`internal/tools/semantic-diff/testdata/`), so
-`go test` runs no solver.
-
 ## Z3 Proof Examples
 
 The `examples/` directory contains 13 proof scenarios in

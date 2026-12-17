@@ -1,0 +1,57 @@
+package stave
+
+import (
+	"fmt"
+	"io/fs"
+
+	"github.com/sufield/stave/internal/collectorcontract"
+	"github.com/sufield/stave/internal/controldata"
+	policy "github.com/sufield/stave/internal/core/controldef"
+)
+
+// ControlDefinition is one control from a catalog: its ID, metadata and
+// unsafe predicate.
+type ControlDefinition = policy.ControlDefinition
+
+// UnsafePredicate is a control's predicate: rules combined with any/all.
+type UnsafePredicate = policy.UnsafePredicate
+
+// PredicateRule is one rule of an unsafe predicate: a field check, or a
+// nested any/all group.
+type PredicateRule = policy.PredicateRule
+
+// BuiltinControls returns every control in the catalog embedded in the
+// binary, with predicate aliases resolved.
+//
+// Callers: outside this repository.
+func BuiltinControls() ([]ControlDefinition, error) {
+	return builtinControls()
+}
+
+// BuiltinControlsFS returns the control YAML files embedded in the
+// binary. Paths start with "embedded/", then the service folder, for
+// example embedded/s3/encrypt/CTL.S3.ENCRYPT.001.yaml.
+//
+// Callers: outside this repository.
+func BuiltinControlsFS() fs.FS {
+	return controldata.FS
+}
+
+// CollectorContract is the collector contract: every observation field
+// a control may read, with its type and postcondition.
+type CollectorContract = collectorcontract.Contract
+
+// CollectorContractEntry is one field of the collector contract.
+type CollectorContractEntry = collectorcontract.Entry
+
+// LoadCollectorContract parses the collector contract embedded in the
+// binary.
+//
+// Callers: outside this repository.
+func LoadCollectorContract() (*CollectorContract, error) {
+	c, err := collectorcontract.Load()
+	if err != nil {
+		return nil, fmt.Errorf("load collector contract: %w", err)
+	}
+	return c, nil
+}

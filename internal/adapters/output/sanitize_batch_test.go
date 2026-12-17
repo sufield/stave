@@ -15,7 +15,6 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
-	"github.com/sufield/stave/internal/platform/crypto"
 	"github.com/sufield/stave/internal/sanitize"
 )
 
@@ -49,7 +48,7 @@ func TestSanitizeFindings_Redaction(t *testing.T) {
 	if s.AssetID == "my-phi-bucket" {
 		t.Error("AssetID not sanitized")
 	}
-	if string(s.AssetID) != "SANITIZED_"+crypto.ShortToken("my-phi-bucket") {
+	if string(s.AssetID) != r.Value("my-phi-bucket") {
 		t.Errorf("AssetID = %q", s.AssetID)
 	}
 	if s.Source.File != "public.yaml" {
@@ -65,7 +64,7 @@ func TestSanitizeFindings_Redaction(t *testing.T) {
 	if s.Evidence.Misconfigurations[0].Property.String() != "properties.storage.access.public_read" {
 		t.Errorf("Misconfigurations[0].Property changed")
 	}
-	wantStmt := func(orig string) string { return "SANITIZED_" + crypto.ShortToken(orig) }
+	wantStmt := r.Value
 	for i, v := range s.Evidence.SourceEvidence.IdentityStatements {
 		want := kernel.StatementID(wantStmt(string(stmts[i])))
 		if v != want {

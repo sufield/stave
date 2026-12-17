@@ -31,7 +31,6 @@ import (
 	stavefeatures "github.com/sufield/stave/cmd/features"
 	stavefingerprint "github.com/sufield/stave/cmd/fingerprint"
 	stavegaps "github.com/sufield/stave/cmd/gaps"
-	"github.com/sufield/stave/cmd/initcmd"
 	initalias "github.com/sufield/stave/cmd/initcmd/alias"
 	initconfig "github.com/sufield/stave/cmd/initcmd/config"
 	"github.com/sufield/stave/cmd/inspect"
@@ -94,7 +93,6 @@ func WireCommands(app *App) error {
 	f := compose.DefaultFactories()
 
 	// Getting started
-	root.AddCommand(initcmd.NewGenerateCmd())
 
 	// Control Engine
 	root.AddCommand(applylint.NewCmd(ui.DefaultRuntime()))

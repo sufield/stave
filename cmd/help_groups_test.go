@@ -67,7 +67,6 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		"capabilities": groupSetup,
 		"features":     groupSetup,
 		"alias":        groupSetup,
-		"generate":     groupSetup,
 		"completion":   groupSetup,
 	}
 

@@ -114,10 +114,6 @@ build-dev: sync-schemas sync-controls sync-chains sync-alternatives
 
 ## tools: Build development tools (separate from production binary)
 tools: sync-schemas sync-controls sync-alternatives
-	$(GOBUILD) -o bin/csl-validate ./internal/tools/csl
-	$(GOBUILD) -o bin/semantic-diff ./internal/tools/semantic-diff
-	$(GOBUILD) -o bin/triage ./internal/tools/triage
-	$(GOBUILD) -o bin/quarterly ./internal/tools/quarterly
 	$(GOBUILD) -o bin/regengoldens ./internal/tools/regengoldens
 	$(GOBUILD) -o bin/gencontroldocs ./internal/tools/gencontroldocs
 
@@ -441,18 +437,18 @@ lint-debt:
 ##
 ## Report-only and advisory — gates nothing. Detectors: .golangci.audit.yml
 ## (interfacebloat / gochecknoglobals / gochecknoinits / forbidigo) +
-## internal/tools/goroutinescan; aggregated by internal/tools/auditreport.
+## goroutinescan; aggregated by auditreport (both internal development tools).
 # Design: docs/superpowers/specs/2026-06-13-go-best-practices-audit-design.md.
 .PHONY: audit audit-check
 audit: AUDIT_CHECK :=
 audit-check: AUDIT_CHECK := -check
-audit audit-check:
+audit audit-check: stave-utils-present
 	@set -e; tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
 	$(GOLINT) config verify -c .golangci.audit.yml; \
 	$(GOLINT) run -c .golangci.audit.yml --output.json.path stdout --show-stats=false --issues-exit-code 0 ./... > "$$tmp/lint.json"; \
-	$(GOCMD) run ./internal/tools/goroutinescan -root . > "$$tmp/goroutines.json"; \
+	$(GOCMD) run $(STAVE_UTILS)/goroutinescan/main.go -root . > "$$tmp/goroutines.json"; \
 	git log --format= --name-only --relative -- '*.go' | grep -v _test.go | sort | uniq -c | sort -rn > "$$tmp/churn.txt"; \
-	$(GOCMD) run ./internal/tools/auditreport \
+	$(GOCMD) run $(STAVE_UTILS)/auditreport/main.go \
 		-lint "$$tmp/lint.json" -goroutines "$$tmp/goroutines.json" -churn "$$tmp/churn.txt" \
 		-out docs/audits/go-best-practices-baseline.md \
 		-json docs/audits/go-best-practices-baseline.json \
@@ -472,8 +468,8 @@ tidy:
 
 ## export-for-lean: Export bridge JSONL for the Lean verification kernel
 LEAN_BRIDGE_DIR ?= ../iam-explainer/fixtures
-export-for-lean: build
-	$(GO) run ./internal/tools/lean-celtype-bridge > $(LEAN_BRIDGE_DIR)/celtype.jsonl
+export-for-lean: build stave-utils-present
+	$(GO) run $(STAVE_UTILS)/lean-celtype-bridge/main.go > $(LEAN_BRIDGE_DIR)/celtype.jsonl
 	@echo "Exported celtype JSONL to $(LEAN_BRIDGE_DIR)/celtype.jsonl"
 
 ## clean: Remove build artifacts
@@ -614,9 +610,9 @@ check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check a
 
 ## semantic-diff: Run CEL vs reference differential on S3 controls + iam_condition_bypass chain
 ## Use ARGS for additional flags: make semantic-diff ARGS="-v"
-## Symbolic check: go run ./internal/tools/semantic-diff -emit-smt | z3 -in
-semantic-diff: sync-controls
-	$(GOCMD) run ./internal/tools/semantic-diff $(ARGS)
+## Symbolic check: make -s semantic-diff ARGS="-emit-smt" | z3 -in
+semantic-diff: stave-utils-present sync-controls
+	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/semantic-diff $(ARGS)
 
 ## ci: CI pipeline (tidy, check, build)
 ci: tidy check build ctf-coverage
@@ -922,42 +918,43 @@ endif
 	$(GOCMD) run ./internal/tools/gencontrol --id "$(ID)" --name "$(NAME)" --field "$(FIELD)" --remediation "$(REMEDIATION)" $(if $(DOMAIN),--domain "$(DOMAIN)") $(if $(SEVERITY),--severity "$(SEVERITY)") $(if $(SCOPE_TAGS),--scope-tags "$(SCOPE_TAGS)") $(if $(ASSET_TYPE),--asset-type "$(ASSET_TYPE)") $(if $(OP),--op "$(OP)") $(if $(VALUE),--value "$(VALUE)") $(if $(COMPLIANCE),--compliance "$(COMPLIANCE)") $(if $(OUT),--out "$(OUT)")
 
 ## sync-iamauth: Fetch IAM authorization reference data from the AWS service reference API
-sync-iamauth:
-	@$(GOCMD) run ./internal/tools/geniamdata -out data/iamauth
+sync-iamauth: stave-utils-present
+	@$(GOCMD) run $(STAVE_UTILS)/geniamdata/main.go -out data/iamauth
 
 ## sync-iamauth-diff: Show services modified since last fetch
-sync-iamauth-diff:
-	@$(GOCMD) run ./internal/tools/geniamdata -out data/iamauth -diff
+sync-iamauth-diff: stave-utils-present
+	@$(GOCMD) run $(STAVE_UTILS)/geniamdata/main.go -out data/iamauth -diff
 
 ## triage: Triage a new AWS feature for control coverage gaps (usage: make triage ARGS="--service acm")
-triage:
+triage: stave-utils-present
 	@$(MAKE) sync-controls >&2
-	@IAMAUTH_DATA=data/iamauth $(GOCMD) run ./internal/tools/triage $(ARGS)
+	@IAMAUTH_DATA=data/iamauth $(STAVE_UTILS_GO) run zepho.local/stave-utils/triage $(ARGS)
 
 ## quarterly-audit: Run all gap discovery engines and produce a consolidated report
-quarterly-audit:
+quarterly-audit: stave-utils-present
 	@$(MAKE) sync-controls >&2
-	@$(GOCMD) run ./internal/tools/quarterly $(ARGS)
+	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/quarterly $(ARGS)
 
 ## quarterly-save: Run quarterly audit and save results as this quarter's baseline
-quarterly-save:
+quarterly-save: stave-utils-present
 	@$(MAKE) sync-controls >&2
-	@$(GOCMD) run ./internal/tools/quarterly --save $(ARGS)
+	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/quarterly --save $(ARGS)
 
 ## compliance-diff: Diff a compliance framework checklist against the control catalog
-compliance-diff:
+COMPLIANCE_DIFF_SRC = $(filter-out %_test.go,$(wildcard $(STAVE_UTILS)/compliance-diff/*.go))
+compliance-diff: stave-utils-present
 	@$(MAKE) sync-controls >&2
-	@$(GOCMD) run ./internal/tools/compliance-diff $(ARGS)
+	@$(GOCMD) run $(COMPLIANCE_DIFF_SRC) $(ARGS)
 
 ## ttc-validate: Validate kill-chain (time-to-compromise) coverage across AWS services
-ttc-validate:
+ttc-validate: stave-utils-present
 	@$(MAKE) sync-controls >&2
-	@$(GOCMD) run ./internal/tools/compliance-diff --framework data/frameworks/ttc-aws.yaml $(ARGS)
+	@$(GOCMD) run $(COMPLIANCE_DIFF_SRC) --framework data/frameworks/ttc-aws.yaml $(ARGS)
 
 ## validate-universals: Run the universal statement validation harness (27 universals × 2 fixtures)
-validate-universals:
+validate-universals: stave-utils-present
 	@$(MAKE) build >&2
-	@$(GOCMD) run ./internal/tools/validate-universals
+	@$(GOCMD) run $(STAVE_UTILS)/validate-universals/main.go
 
 ## prove-universals: Direction 1 — export the universal checks as SMT-LIB and pipe them into z3 (usage: make prove-universals OBS=<snapshot-dir>)
 prove-universals: build
@@ -967,8 +964,8 @@ endif
 	@./stave export smt --query universal -o "$(OBS)" | z3 -in
 
 ## validate-bidirectional: Run Direction 2 of Adam's architecture — controls validate formulas
-validate-bidirectional:
-	@$(GOCMD) run ./internal/tools/bidirectional-validate $(ARGS)
+validate-bidirectional: stave-utils-present
+	@$(GOCMD) run $(STAVE_UTILS)/bidirectional-validate/main.go $(ARGS)
 
 ## validate-checklists: Verify structural and partition invariants on data/frameworks/*.yaml
 validate-checklists:
@@ -980,8 +977,8 @@ validate-embed:
 	@$(GOCMD) run ./internal/tools/validate-embed
 
 ## validate-reachability: Check that every fixture observation is evaluated by at least one typed control
-validate-reachability:
-	@$(GOCMD) run ./internal/tools/observation-reachability $(ARGS)
+validate-reachability: stave-utils-present
+	@$(GOCMD) run $(STAVE_UTILS)/observation-reachability/main.go $(ARGS)
 
 ## gen-steampipe-mappings: Generate contracts/steampipe/*.yaml from the cached column catalog
 ##                          Skips existing files; new files carry _auto_generated: true and
@@ -1008,6 +1005,10 @@ validate-contract: stave-utils-present
 
 ## STAVE_UTILS: internal development scripts, kept outside this repo.
 STAVE_UTILS ?= ../stave-utils
+## STAVE_UTILS_GO: go command for stave-utils packages. stave-utils is its own
+## module; its go.work lets those packages import pkg/stave from this checkout
+## while the working directory stays here.
+STAVE_UTILS_GO = GOWORK=$(abspath $(STAVE_UTILS))/go.work $(GOCMD)
 stave-utils-present:
 	@test -d $(STAVE_UTILS) || { echo "$(STAVE_UTILS) not found. Fix: check out stave-utils next to stave/, or pass STAVE_UTILS=<path>. Why: this target runs internal development scripts that are not part of the Stave repo."; exit 2; }
 
@@ -1359,7 +1360,7 @@ regenerate-goldens-strict: regenerate-goldens verify-encoding-e2e
 	@echo "Goldens regenerated AND encoding verified."
 
 ## metrics: Generate docs/metrics.yaml from live codebase counts
-metrics:
+metrics: stave-utils-present
 	@echo "# Stave Metrics — GENERATED, do not edit" > docs/metrics.yaml
 	@echo "# Run: make metrics" >> docs/metrics.yaml
 	@echo "" >> docs/metrics.yaml
@@ -1373,7 +1374,7 @@ metrics:
 	@echo "frameworks:" >> docs/metrics.yaml
 	@echo "  count: $$(find data/frameworks/ -name '*.yaml' 2>/dev/null | wc -l | tr -d ' ')" >> docs/metrics.yaml
 	@echo "" >> docs/metrics.yaml
-	@$(GOCMD) run ./internal/tools/proofclass >> docs/metrics.yaml
+	@$(GOCMD) run $(STAVE_UTILS)/proofclass/main.go >> docs/metrics.yaml
 	@echo "" >> docs/metrics.yaml
 	@echo "updated: $$(date +%Y-%m-%d)" >> docs/metrics.yaml
 	@echo "Generated docs/metrics.yaml"

@@ -324,7 +324,6 @@ var categoryPrefixes = []struct {
 	{"version", "Environment & Config"},
 	{"contract", "Environment & Config"},
 	{"features", "Environment & Config"},
-	{"generate", "Getting Started"},
 	{"apply", "Control Engine"},
 	{"diagnose", "Control Engine"},
 	{"expand", "Control Engine"},

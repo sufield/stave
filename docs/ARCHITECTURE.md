@@ -96,7 +96,7 @@ Stave uses four reasoning engines:
 The first three are runtime engines. Lean 4 is the verification
 layer that proves properties about them (CEL type safety, IAM
 reachability soundness, network invariants, cross-account trust,
-composition, KMS). Bridge tool: `internal/tools/lean-celtype-bridge/`.
+composition, KMS). The catalog is exported for it by `make export-for-lean`.
 Formalization domains: `docs-internal/lean4-*/`.
 
 Each engine serves a distinct functional requirement that the

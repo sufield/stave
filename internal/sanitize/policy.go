@@ -36,6 +36,16 @@ func WithIDSanitization(enabled bool) Option {
 	}
 }
 
+// WithTokenKey sets the secret key that tokens are made with. Snapshots
+// sanitized with the same key get the same token for the same name, so a
+// series sanitized one file at a time still lines up. Without it, a
+// random key made once per process is used.
+func WithTokenKey(key []byte) Option {
+	return func(s *Sanitizer) {
+		s.tokenKey = key
+	}
+}
+
 // Policy bundles output sanitization settings.
 // Constructed once from CLI flags and threaded through commands.
 type Policy struct {

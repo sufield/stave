@@ -16,8 +16,9 @@
 //     model-extraction step.
 //   - Zero native dependencies — no CGo, no subprocess, single binary.
 //
-// Z3 is used elsewhere (semantic-diff) for genuinely symbolic work:
-// checking CEL predicate equivalence, where enumeration is impossible.
+// Questions enumeration cannot answer, such as whether two CEL
+// predicates are equivalent on every input, go to an SMT solver the
+// user runs on Stave's text output.
 package network
 
 import (

@@ -18,8 +18,7 @@
 // Settings: config, alias, completion
 //
 // The dev edition binary (stave-dev) has identical commands but sets a
-// different edition label, which activates the production guard when
-// STAVE_ENV=production is detected.
+// different edition label.
 //
 // # Exit Codes
 //

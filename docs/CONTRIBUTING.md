@@ -78,34 +78,25 @@ production commands: `apply`, `validate`, `diagnose`, `ci`, `attest`,
 `bundle`, `catalog`, `discover`, `readiness`, and more.
 Run `stave --help` to see the full list.
 
-The development-only command (`generate`) is compiled in but
-hidden from the default help listing and blocked in production
-environments via the production guard (`STAVE_ENV=production`).
-
 Z3/CGO is not required. The production binary builds with
 `CGO_ENABLED=0`. The `prove` command is included but errors
 gracefully at runtime if libz3 is absent.
 
 ### What contributors get
 
-Development tools live in `internal/tools/` as standalone binaries.
-They are **not** part of the `stave` binary and are invoked via
-`go run` or the `make tools` target:
+The development tools the repo's own checks run live in
+`internal/tools/` as standalone binaries. They are **not** part of the
+`stave` binary and are invoked via `go run` or the `make tools` target:
 
 ```bash
 make tools                # build dev tool binaries into bin/
-go run ./internal/tools/csl validate --spec spec.yaml
-go run ./internal/tools/semantic-diff --symbolic
 go run ./internal/tools/regengoldens
 ```
 
 | Surface | Location | Compiled into stave? |
 |---------|----------|---------------------|
 | Production commands | `cmd/apply/`, `cmd/diagnose/`, etc. | Yes |
-| Dev-only commands | `cmd/forge/`, `cmd/initcmd/` (generate) | Yes, but hidden + guarded |
-| Development tools | `internal/tools/` (18 tools) | No |
-
-To see dev-only commands: `stave --show-dev --help`.
+| Development tools | `internal/tools/` | No |
 
 ## Running Tests
 

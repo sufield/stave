@@ -4,12 +4,14 @@
 package sanitize
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -72,6 +74,18 @@ var preservedPrefixes = []string{
 type Sanitizer struct {
 	sanitizeIDs bool
 	pathMode    PathMode
+	// tokenKey keys every token (HMAC), so a token cannot be
+	// recomputed from a guessed name. Nil means the per-process key.
+	tokenKey []byte
+}
+
+// token returns the replacement for v: "SANITIZED_" and a keyed token.
+func (s *Sanitizer) token(v string) string {
+	key := crypto.ProcessTokenKey()
+	if s != nil && s.tokenKey != nil {
+		key = s.tokenKey
+	}
+	return "SANITIZED_" + crypto.KeyedToken(key, v)
 }
 
 // New returns a Sanitizer configured via functional options.
@@ -119,7 +133,7 @@ func (s *Sanitizer) Value(v string) string {
 	if s == nil || !s.sanitizeIDs || v == "" {
 		return v
 	}
-	return "SANITIZED_" + crypto.ShortToken(v)
+	return s.token(v)
 }
 
 // Path sanitizes a file path according to the configured PathMode.
@@ -253,7 +267,7 @@ func (s *Sanitizer) sanitizeRaw(raw string) string {
 	for _, prefix := range preservedPrefixes {
 		if rest, ok := strings.CutPrefix(raw, prefix); ok {
 			bucket, path, _ := strings.Cut(rest, "/")
-			scrubbed := prefix + "SANITIZED_" + crypto.ShortToken(bucket)
+			scrubbed := prefix + s.token(bucket)
 			if path != "" {
 				// Tokenise each path segment independently so empty
 				// segments (the "//" pattern in object keys) round-
@@ -263,14 +277,14 @@ func (s *Sanitizer) sanitizeRaw(raw string) string {
 					if p == "" {
 						continue
 					}
-					parts[i] = "SANITIZED_" + crypto.ShortToken(p)
+					parts[i] = s.token(p)
 				}
 				scrubbed += "/" + strings.Join(parts, "/")
 			}
 			return scrubbed
 		}
 	}
-	return "SANITIZED_" + crypto.ShortToken(raw)
+	return s.token(raw)
 }
 
 // --- Snapshot-level scrubbing ---
@@ -305,7 +319,105 @@ func (s *Sanitizer) Snapshot(snap asset.Snapshot) asset.Snapshot {
 			out.Identities[i] = s.scrubIdentity(id)
 		}
 	}
+	if s.sanitizeIDs {
+		r := s.newNameRedactor(snap)
+		for i := range out.Assets {
+			out.Assets[i].Properties = r.redactMap(out.Assets[i].Properties)
+		}
+		for i := range out.Identities {
+			out.Identities[i].Properties = r.redactMap(out.Identities[i].Properties)
+		}
+	}
 	return out
+}
+
+// minSubstringNameLen is the shortest name replaced inside longer
+// strings. Shorter names are replaced only where a value equals them,
+// so a two-letter name cannot rewrite unrelated text.
+const minSubstringNameLen = 4
+
+// nameRedactor replaces the names of the snapshot's own assets and
+// identities wherever they appear in property keys or string values.
+// The key profile only covers known key names, so a name under any
+// other key (storage.name, a log target, user_name) would otherwise
+// survive. Each name becomes the token the ID scrub gives it, so
+// references between assets still match after sanitizing.
+type nameRedactor struct {
+	exact    map[string]string
+	replacer *strings.Replacer
+}
+
+func (s *Sanitizer) newNameRedactor(snap asset.Snapshot) nameRedactor {
+	exact := map[string]string{}
+	add := func(id asset.ID) {
+		if name := idName(string(id)); name != "" {
+			exact[name] = s.token(name)
+		}
+	}
+	for _, a := range snap.Assets {
+		add(a.ID)
+	}
+	for _, id := range snap.Identities {
+		add(id.ID)
+	}
+	long := make([]string, 0, len(exact))
+	for name := range exact {
+		if len(name) >= minSubstringNameLen {
+			long = append(long, name)
+		}
+	}
+	// Longest first, so a name that contains another is replaced whole.
+	slices.SortFunc(long, func(a, b string) int { return cmp.Or(len(b)-len(a), strings.Compare(a, b)) })
+	pairs := make([]string, 0, 2*len(long))
+	for _, name := range long {
+		pairs = append(pairs, name, exact[name])
+	}
+	return nameRedactor{exact: exact, replacer: strings.NewReplacer(pairs...)}
+}
+
+// idName returns the resource name in an identifier: the part after the
+// last ':' or '/', e.g. "acme" for arn:aws:s3:::acme and "jane" for
+// arn:aws:iam::111122223333:user/jane.
+func idName(id string) string {
+	if i := strings.LastIndexAny(strings.TrimRight(id, "/"), ":/"); i >= 0 {
+		return strings.TrimRight(id, "/")[i+1:]
+	}
+	return id
+}
+
+func (r nameRedactor) redactString(v string) string {
+	if tok, ok := r.exact[v]; ok {
+		return tok
+	}
+	return r.replacer.Replace(v)
+}
+
+func (r nameRedactor) redactMap(props map[string]any) map[string]any {
+	if props == nil {
+		return nil
+	}
+	out := make(map[string]any, len(props))
+	for k, v := range props {
+		out[r.redactString(k)] = r.redactValue(v)
+	}
+	return out
+}
+
+func (r nameRedactor) redactValue(v any) any {
+	switch t := v.(type) {
+	case string:
+		return r.redactString(t)
+	case map[string]any:
+		return r.redactMap(t)
+	case []any:
+		out := make([]any, len(t))
+		for i, item := range t {
+			out[i] = r.redactValue(item)
+		}
+		return out
+	default:
+		return v
+	}
 }
 
 // ScrubMap returns a deep copy of a properties map with keys removed or
@@ -398,7 +510,7 @@ func (s *Sanitizer) scrubList(list []any, profile Profile, inSanitizedScope bool
 			out[i] = s.scrubList(v, profile, inSanitizedScope)
 		case string:
 			if inSanitizedScope && v != "" {
-				out[i] = "SANITIZED_" + crypto.ShortToken(v)
+				out[i] = s.token(v)
 			} else {
 				out[i] = item
 			}
@@ -473,7 +585,7 @@ func (s *Sanitizer) scrubValueWithProfile(v any, profile Profile) any {
 		if val == "" {
 			return val
 		}
-		return "SANITIZED_" + crypto.ShortToken(val)
+		return s.token(val)
 	case bool:
 		// Booleans are returned UNCHANGED. Booleans are never
 		// sensitive on their own — `enabled: true` does not leak a

@@ -4,8 +4,6 @@
 package sanitize
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"regexp"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -41,6 +39,11 @@ func (r Rules) Len() int {
 // Config holds the sanitization rules.
 type Config struct {
 	Rules Rules `yaml:"redact" json:"redact"`
+	// Token turns a value into its hash token. The caller supplies a
+	// keyed function (HMAC with a secret key), so a token cannot be
+	// recomputed from a guessed value. Required; never read from a
+	// rules file.
+	Token func(string) string `yaml:"-" json:"-"`
 }
 
 var accountIDRegexp = regexp.MustCompile(`\b\d{12}\b`)
@@ -70,61 +73,65 @@ type Result struct {
 // to log the Result so a no-op run (rules misspelled, empty input)
 // surfaces explicitly rather than passing silently.
 func Sanitize(snapshots []asset.Snapshot, cfg Config) Result {
-	var r Result
+	var res Result
+	if cfg.Token == nil {
+		panic("sanitize: Config.Token is required (a keyed token function)")
+	}
+	r := redactor{token: cfg.Token}
 	for i := range snapshots {
 		snap := &snapshots[i]
 		for j := range snap.Assets {
 			a := &snap.Assets[j]
-			r.AssetsTouched++
+			res.AssetsTouched++
 			for _, rule := range cfg.Rules {
-				applyRule(a, rule)
-				r.RulesApplied++
+				r.applyRule(a, rule)
+				res.RulesApplied++
 			}
-			r.AccountIDHashes += sanitizeAccountIDs(a.Properties)
+			res.AccountIDHashes += r.sanitizeAccountIDs(a.Properties)
 		}
 		for j := range snap.Identities {
 			id := &snap.Identities[j]
-			r.AssetsTouched++
+			res.AssetsTouched++
 			for _, rule := range cfg.Rules {
-				applyIdentityRule(id, rule)
-				r.RulesApplied++
+				r.applyIdentityRule(id, rule)
+				res.RulesApplied++
 			}
-			r.AccountIDHashes += sanitizeAccountIDs(id.Properties)
+			res.AccountIDHashes += r.sanitizeAccountIDs(id.Properties)
 		}
 	}
-	return r
+	return res
 }
 
-func applyIdentityRule(id *asset.CloudIdentity, rule Rule) {
+func (r redactor) applyIdentityRule(id *asset.CloudIdentity, rule Rule) {
 	switch rule.Field {
 	case "asset_id":
 		switch rule.Method {
 		case MethodHash:
-			id.ID = asset.ID(hashToken(string(id.ID)))
+			id.ID = asset.ID(r.hashToken(string(id.ID)))
 		case MethodPlaceholder:
 			id.ID = asset.ID(rule.Placeholder)
 		}
 	default:
-		applyPropertyRule(id.Properties, rule.Field, rule)
+		r.applyPropertyRule(id.Properties, rule.Field, rule)
 	}
 }
 
-func applyRule(a *asset.Asset, rule Rule) {
+func (r redactor) applyRule(a *asset.Asset, rule Rule) {
 	switch rule.Field {
 	case "asset_id":
 		switch rule.Method {
 		case MethodHash:
-			a.ID = asset.ID(hashToken(string(a.ID)))
+			a.ID = asset.ID(r.hashToken(string(a.ID)))
 		case MethodPlaceholder:
 			a.ID = asset.ID(rule.Placeholder)
 		}
 	default:
 		// Property field: walk into properties map.
-		applyPropertyRule(a.Properties, rule.Field, rule)
+		r.applyPropertyRule(a.Properties, rule.Field, rule)
 	}
 }
 
-func applyPropertyRule(props map[string]any, path string, rule Rule) {
+func (r redactor) applyPropertyRule(props map[string]any, path string, rule Rule) {
 	if props == nil {
 		return
 	}
@@ -154,7 +161,7 @@ func applyPropertyRule(props map[string]any, path string, rule Rule) {
 	switch rule.Method {
 	case MethodHash:
 		if s, ok := val.(string); ok {
-			current[leaf] = hashToken(s)
+			current[leaf] = r.hashToken(s)
 		}
 	case MethodPlaceholder:
 		current[leaf] = rule.Placeholder
@@ -182,10 +189,13 @@ func splitPath(path string) []string {
 	return parts
 }
 
-// hashToken produces a deterministic 12-char hex token from input.
-func hashToken(value string) string {
-	h := sha256.Sum256([]byte("stave-sanitize:" + value))
-	return hex.EncodeToString(h[:])[:12]
+// redactor applies rules with one token function.
+type redactor struct {
+	token func(string) string
+}
+
+func (r redactor) hashToken(value string) string {
+	return r.token(value)
 }
 
 // sanitizeAccountIDs replaces 12-digit AWS account IDs in string values.
@@ -195,10 +205,10 @@ func hashToken(value string) string {
 // `principals: ["arn:aws:iam::111122223333:role/x"]` slipped through
 // because the list element was neither a string at the top level nor
 // a map.
-func sanitizeAccountIDs(props map[string]any) int {
+func (r redactor) sanitizeAccountIDs(props map[string]any) int {
 	n := 0
 	for key, val := range props {
-		newVal, count := sanitizeAccountIDValue(val)
+		newVal, count := r.sanitizeAccountIDValue(val)
 		props[key] = newVal
 		n += count
 	}
@@ -211,22 +221,22 @@ func sanitizeAccountIDs(props map[string]any) int {
 // composable with array iteration: arrays are mutated in place, but
 // string elements need a return path because slices can't take a
 // pointer to an element typed as `any` directly.
-func sanitizeAccountIDValue(val any) (any, int) {
+func (r redactor) sanitizeAccountIDValue(val any) (any, int) {
 	switch v := val.(type) {
 	case string:
 		count := 0
 		res := accountIDRegexp.ReplaceAllStringFunc(v, func(s string) string {
 			count++
-			return hashToken(s)
+			return r.hashToken(s)
 		})
 		return res, count
 	case map[string]any:
-		count := sanitizeAccountIDs(v)
+		count := r.sanitizeAccountIDs(v)
 		return v, count
 	case []any:
 		totalCount := 0
 		for i := range v {
-			newVal, count := sanitizeAccountIDValue(v[i])
+			newVal, count := r.sanitizeAccountIDValue(v[i])
 			v[i] = newVal
 			totalCount += count
 		}

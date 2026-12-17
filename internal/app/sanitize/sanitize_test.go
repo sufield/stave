@@ -21,7 +21,7 @@ func TestSanitize_HashDeterministic(t *testing.T) {
 		},
 	}}
 
-	cfg := DefaultConfig()
+	cfg := testConfig()
 	Sanitize(s1, cfg)
 	Sanitize(s2, cfg)
 
@@ -48,7 +48,7 @@ func TestSanitize_StillEvaluable(t *testing.T) {
 		},
 	}}
 
-	Sanitize(snaps, DefaultConfig())
+	Sanitize(snaps, testConfig())
 
 	// Properties should still be present (evaluable).
 	a := snaps[0].Assets[0]
@@ -75,6 +75,7 @@ func TestSanitize_PlaceholderMethod(t *testing.T) {
 	}}
 
 	cfg := Config{
+		Token: testToken,
 		Rules: []Rule{
 			{Field: "tags.Name", Method: MethodPlaceholder, Placeholder: "[REDACTED]"},
 		},
@@ -103,6 +104,7 @@ func TestSanitize_RemoveMethod(t *testing.T) {
 	}}
 
 	cfg := Config{
+		Token: testToken,
 		Rules: []Rule{
 			{Field: "tags.CostCenter", Method: MethodRemove},
 		},
@@ -130,7 +132,7 @@ func TestSanitize_AccountIDsHashed(t *testing.T) {
 		},
 	}}
 
-	Sanitize(snaps, DefaultConfig())
+	Sanitize(snaps, testConfig())
 
 	arn := snaps[0].Assets[0].Properties["arn"].(string)
 	if arn == "arn:aws:s3:::bucket-123456789012" {
@@ -149,7 +151,7 @@ func TestSanitizeAccountIDs_Array(t *testing.T) {
 			"not-an-arn",
 		},
 	}
-	sanitizeAccountIDs(props)
+	testRedactor.sanitizeAccountIDs(props)
 	got := props["principals"].([]any)
 	if got[0] == "arn:aws:iam::111122223333:role/admin" {
 		t.Errorf("array element 0 was not sanitized: %v", got[0])
@@ -174,7 +176,7 @@ func TestSanitizeAccountIDs_NestedArrayInMap(t *testing.T) {
 			},
 		},
 	}
-	sanitizeAccountIDs(props)
+	testRedactor.sanitizeAccountIDs(props)
 	stmts := props["policy"].(map[string]any)["statements"].([]any)
 	principals := stmts[0].(map[string]any)["Principal"].([]any)
 	if principals[0] == "arn:aws:iam::111122223333:root" {
@@ -197,11 +199,22 @@ func TestSanitize_AccountIDHashesCount(t *testing.T) {
 		},
 	}}
 
-	r := Sanitize(snaps, DefaultConfig())
+	r := Sanitize(snaps, testConfig())
 
 	// Under buggy code, AccountIDHashes counts every top-level property (4).
 	// Under correct code, it should only count the actual account ID replacements (2).
 	if r.AccountIDHashes != 2 {
 		t.Errorf("expected 2 account ID hashes, got %d", r.AccountIDHashes)
 	}
+}
+
+// testToken stands in for the keyed token function the caller supplies.
+func testToken(v string) string { return "tok(" + v + ")" }
+
+var testRedactor = redactor{token: testToken}
+
+func testConfig() Config {
+	cfg := DefaultConfig()
+	cfg.Token = testToken
+	return cfg
 }

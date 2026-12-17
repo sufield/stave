@@ -44,7 +44,8 @@ func TestWireCommands_CommandCount(t *testing.T) {
 	// 58 after moving `forge` to projects/stave-forge.
 	// 57 after removing `prove` (its queries moved to `export smt`).
 	// 56 after removing `enforce` (PAB Terraform / SCP JSON generation).
-	const want = 56
+	// 55 after removing `generate` (dev-only observation scaffolding).
+	const want = 55
 	if got != want {
 		t.Errorf("root command count = %d, want %d; update this constant if a command was added/removed", got, want)
 	}

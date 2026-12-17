@@ -7,7 +7,6 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/platform/crypto"
 )
 
 // --- Profile tests ---
@@ -388,8 +387,7 @@ func TestSanitizer_Snapshot_ARNBucketName(t *testing.T) {
 	if !strings.HasPrefix(string(a.ID), "arn:aws:s3:::SANITIZED_") {
 		t.Errorf("ARN sanitization malformed: %q", a.ID)
 	}
-	tok := crypto.ShortToken("my-phi-bucket")
-	if string(a.ID) != "arn:aws:s3:::SANITIZED_"+tok {
+	if string(a.ID) != "arn:aws:s3:::"+s.token("my-phi-bucket") {
 		t.Errorf("unexpected sanitized ARN: %q", a.ID)
 	}
 }

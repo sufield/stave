@@ -13,6 +13,14 @@ description: |-
     Inputs:
       --snapshot PATH   Observation snapshot JSON file (required)
       --rules PATH      Custom sanitization rules YAML (optional)
+      --key-file PATH   Secret key for the tokens (optional, at least 32 bytes)
+
+    Tokens are keyed with a secret, so nobody can confirm a guessed bucket
+    name or account ID by hashing it. Without --key-file each run uses a new
+    random key. To sanitize several snapshots of the same environment, for
+    example the files of one time series, pass the same --key-file to every
+    run so the same asset gets the same token in each. Keep the key file
+    private, and do not share it with the sanitized output.
 
     Exit Codes:
       0   Sanitized snapshot written to stdout
@@ -23,6 +31,9 @@ options:
       shorthand: h
       default_value: "false"
       usage: help for sanitize
+    - name: key-file
+      usage: |
+        path to a secret token key (at least 32 bytes); reuse it so a series of snapshots gets matching tokens
     - name: rules
       usage: path to custom sanitization rules YAML
     - name: snapshot
@@ -65,10 +76,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
-    - name: show-dev
-      default_value: "false"
-      usage: |
-        In --help, list only development-only commands (default: hide them from the listing)
     - name: strict
       default_value: "false"
       usage: |
@@ -85,5 +92,8 @@ inherited_options:
 example: |4-
       stave sanitize --snapshot snapshot.json > sanitized.json
       stave sanitize --snapshot snapshot.json --rules rules.yaml > sanitized.json
+      head -c 32 /dev/urandom > sanitize.key
+      stave sanitize --snapshot 2026-01-01.json --key-file sanitize.key > out/2026-01-01.json
+      stave sanitize --snapshot 2026-01-02.json --key-file sanitize.key > out/2026-01-02.json
 see_also:
     - stave - Configuration safety evaluator

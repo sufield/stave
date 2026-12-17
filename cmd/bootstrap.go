@@ -92,12 +92,9 @@ func (a *App) phaseConfig(cmd *cobra.Command) error {
 	return nil
 }
 
-// phaseValidate checks the dev/prod guard, config health,
-// and rejects --sanitize on commands that don't implement it.
+// phaseValidate checks config health and rejects --sanitize on commands
+// that don't implement it.
 func (a *App) phaseValidate(cmd *cobra.Command) error {
-	if err := a.checkDevProductionGuard(cmd); err != nil {
-		return err
-	}
 	if err := a.checkSanitizeSupported(cmd); err != nil {
 		return err
 	}

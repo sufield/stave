@@ -60,7 +60,6 @@ internal/
     acknowledgment/     Acknowledgment config loader (YAML)
     artifacts/          Build artifact persistence
     aws/                AWS SDK adapters
-    awsmeta/            Botocore service model metadata reader
     baseline/           Baseline comparison
     cel/                CEL predicate compiler + evaluator
     compliance/         Compliance framework YAML parser
@@ -84,22 +83,16 @@ internal/
     schema/             JSON schema validators (embedded)
     validator/          Report validators
     security/           Security contracts
-  tools/                Development-time tooling (16 packages)
+  tools/                Tools the public repo's checks run (not in the binary)
+    check-compare/      Compare-baseline check
+    gencommanddocs/     CLI command reference generator
     gencontrol/         Control YAML scaffolder
     gencontroldocs/     Control reference generator
-    gencommanddocs/     CLI command reference generator
     genmethodologycoverage/ Methodology coverage docs
     regengoldens/       Golden file regenerator
-    semantic-diff/      Z3 differential harness
-    triage/             AWS feature triage
-    quarterly/          Quarterly audit orchestrator
-    compliance-diff/    Framework differ
-    auditreport/        Go best-practices audit report
-    goroutinescan/      Goroutine analysis
-    genassetschemas/    Asset schema generator
-    ccmbackfill/        CCM backfill tool
-    scope-classifier/   Scope classification
-    taxonomytagger/     Taxonomy auto-tagger
+    validate-checklists/ Framework checklist validator
+    validate-embed/     Embedded catalog validator
+    walens/             Well-Architected lens coverage
 pkg/stave/              Public API facade
 reasoning/
   souffle/iam/          Datalog rules + schema (IAM effective access)
@@ -265,11 +258,6 @@ Golden diff categories (from `regengoldens`):
 | Target | What It Does |
 |--------|-------------|
 | `make gencontrol ID=... NAME=... FIELD=... REMEDIATION=...` | Scaffold a new control YAML + fixtures |
-| `make triage ARGS="--service acm"` | Triage AWS feature for control coverage gaps |
-| `make quarterly-audit` | Run all gap discovery engines |
-| `make quarterly-save` | Run quarterly audit and save as baseline |
-| `make compliance-diff` | Diff framework checklist against catalog |
-| `make semantic-diff` | Z3 symbolic differential on controls |
 
 ### Sync & Release
 
@@ -479,26 +467,11 @@ make gencontrol \
 
 ## Recurring Tasks
 
-Gap discovery engines run on a quarterly cadence. Each engine
-has a make target and discovers controls the catalog is missing.
-
-| Engine | Make Target | What It Discovers |
-|--------|-------------|-------------------|
-| AWS feature triage | `make triage ARGS="--service X"` | Controls needed for a new/changed AWS service |
-| Compliance diff | `make compliance-diff` | Framework requirements not mapped to controls |
-| Quarterly audit | `make quarterly-audit` | Consolidated gap report across all engines |
-| Semantic diff | `make semantic-diff` | Predicate equivalence regressions |
-
-```bash
-# Run all engines and save as this quarter's baseline
-make quarterly-save
-
-# Triage a single service
-make triage ARGS="--service lambda"
-
-# Diff a framework
-make compliance-diff ARGS="--framework cis-aws-v3"
-```
+Gap discovery (AWS feature triage, compliance diffs, the quarterly
+audit) and the CEL-versus-reference differential check use internal
+maintainer tools that are not part of this repository. Their make
+targets stop with a message saying so when the tools are not checked
+out.
 
 ---
 
@@ -527,8 +500,8 @@ subdirectory.
 |--------|------|----------|
 | CEL | Per-resource predicate evaluation | `internal/core/evaluation/engine/` |
 | Soufflé/Datalog | Path discovery (transitive closure), run by the user on `stave export sir` output | `examples/engines/souffle/` |
-| Z3 | Semantic verification (condition satisfiability) | `internal/tools/semantic-diff/` |
-| Lean 4 | Formal proofs over engine logic | `docs-internal/lean4-*/`, `internal/tools/lean-celtype-bridge/` |
+| Z3 | Queries over `stave export sir --format smt2` output, run by the user | `docs/z3/README.md` |
+| Lean 4 | Formal proofs over engine logic | `docs-internal/lean4-*/`, `make export-for-lean` |
 
 ### SIR export
 
@@ -545,10 +518,8 @@ Stave never starts Soufflé; you pipe its output in.
 
 ### Z3 proofs
 
-```bash
-make semantic-diff                         # all controls
-make semantic-diff ARGS="-symbolic -v"     # verbose proof mode
-```
+See `docs/z3/README.md`. Stave writes SMT-LIB text; you pipe it into
+the solver.
 
 ### Lean 4
 

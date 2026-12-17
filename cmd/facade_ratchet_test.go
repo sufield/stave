@@ -77,7 +77,6 @@ var facadeCleanBaseline = map[string]struct{}{
 	"features":              {},
 	"fingerprint":           {},
 	"gaps":                  {},
-	"initcmd":               {},
 	"initcmd/alias":         {},
 	"initcmd/env":           {},
 	"inspect":               {},

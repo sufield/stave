@@ -45,7 +45,7 @@ func wireHelpGroups(root *cobra.Command) {
 		groupSetup: {
 			"status", "doctor", "version", "config",
 			"capabilities", "features", "ci", "alias",
-			"generate", "services",
+			"services",
 		},
 	}
 	for groupID, names := range groupMap {

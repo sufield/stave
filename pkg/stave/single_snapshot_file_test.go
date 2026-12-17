@@ -14,7 +14,7 @@ const (
 )
 
 func TestSingleSnapshotFile_Sanitize(t *testing.T) {
-	if _, _, err := SanitizeSnapshot(singleSnapAfter, ""); err != nil {
+	if _, _, err := SanitizeSnapshot(singleSnapAfter, "", ""); err != nil {
 		t.Fatalf("SanitizeSnapshot on a single snapshot: %v", err)
 	}
 }

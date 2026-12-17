@@ -8,14 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_156 commands across 13 groups._
-
-## Getting Started
-
-| Command | Description |
-|---|---|
-| `generate` | Generate starter artifacts |
-| `generate observation` | Generate an observation template |
+_154 commands across 12 groups._
 
 ## Control Engine
 

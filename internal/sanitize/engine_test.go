@@ -30,7 +30,7 @@ func TestToken_DifferentInputs(t *testing.T) {
 func TestResourceID_Plain(t *testing.T) {
 	r := New(WithIDSanitization(true))
 	got := r.Asset("my-bucket")
-	want := asset.ID("SANITIZED_" + crypto.ShortToken("my-bucket"))
+	want := asset.ID(r.token("my-bucket"))
 	if got != want {
 		t.Errorf("AssetID(%q) = %q, want %q", "my-bucket", got, want)
 	}
@@ -39,7 +39,7 @@ func TestResourceID_Plain(t *testing.T) {
 func TestResourceID_ARN(t *testing.T) {
 	r := New(WithIDSanitization(true))
 	got := r.Asset("arn:aws:s3:::my-bucket")
-	want := asset.ID("arn:aws:s3:::SANITIZED_" + crypto.ShortToken("my-bucket"))
+	want := asset.ID("arn:aws:s3:::" + r.token("my-bucket"))
 	if got != want {
 		t.Errorf("AssetID(ARN) = %q, want %q", got, want)
 	}
@@ -52,9 +52,9 @@ func TestResourceID_ARN_WithPath(t *testing.T) {
 	// (segment count) without leaking content. The previous shape
 	// kept "/some/key" verbatim, leaking customer / object-name
 	// fragments through the sanitizer.
-	want := asset.ID("arn:aws:s3:::SANITIZED_" + crypto.ShortToken("my-bucket") +
-		"/SANITIZED_" + crypto.ShortToken("some") +
-		"/SANITIZED_" + crypto.ShortToken("key"))
+	want := asset.ID("arn:aws:s3:::" + r.token("my-bucket") +
+		"/" + r.token("some") +
+		"/" + r.token("key"))
 	if got != want {
 		t.Errorf("AssetID(ARN with path) = %q, want %q", got, want)
 	}
@@ -63,7 +63,7 @@ func TestResourceID_ARN_WithPath(t *testing.T) {
 func TestValue(t *testing.T) {
 	r := New(WithIDSanitization(true))
 	got := r.Value("sensitive-data")
-	want := "SANITIZED_" + crypto.ShortToken("sensitive-data")
+	want := r.token("sensitive-data")
 	if got != want {
 		t.Errorf("Value() = %q, want %q", got, want)
 	}
