@@ -122,7 +122,7 @@
               "type": "integer",
               "minimum": 0,
               "title": "Assets Evaluated Count",
-              "description": "Total number of assets evaluated across all controls."
+              "description": "Number of assets at least one control evaluated. Assets listed in unevaluated_assets are not counted."
             },
             "exposed_resources": {
               "type": "integer",

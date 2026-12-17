@@ -13,7 +13,7 @@
   CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001: no findings
 
 === real-world-pattern3 (PassRole + RunInstances + compound network constraints) ===
-  status: AT_RISK   total_assets=5   violations=0
+  status: AT_RISK   total_assets=2   violations=0   unevaluated=3
   CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001: no findings
 
 note: this CEL run is a foil — it scopes to one of Stave's

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261217T141626Z-e74dfe5-dirty",
+    "tool_version": "edge-20261217T183544Z-ff3e0e1-dirty",
     "offline": true,
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
@@ -11,7 +11,7 @@
     "evaluated_state": "deployed"
   },
   "summary": {
-    "total_assets": 20,
+    "total_assets": 13,
     "exposed_resources": 12,
     "violations": 21,
     "indeterminate": 69,

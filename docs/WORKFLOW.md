@@ -64,7 +64,7 @@ stave apply --observations observations/
 ## Step 5 — Apply: evaluate per service group, get findings fast
 
 ```bash
-stave apply -o testdata/e2e/e2e-01-violation/observations
+stave apply -o examples/public-bucket/observations
 ```
 
 `-o` / `--observations` reads the `obs.v0.1` observations. `--services` scopes evaluation to
@@ -96,7 +96,7 @@ stave discover --services iam,s3,ec2,lambda,cloudtrail
 stave plan     --services iam,s3,ec2,lambda,cloudtrail
 # 3. collect raw snapshots with your tools (commands printed by discover)
 # 4. convert snapshots -> obs.v0.1 observations with your extractor (NOT Stave)
-stave apply -o testdata/e2e/e2e-01-violation/observations
+stave apply -o examples/public-bucket/observations
 # 6. fix, re-collect, re-convert -> ./observations-fixed
 stave check --before testdata/e2e/e2e-01-violation/observations --after testdata/e2e/e2e-01-violation/observations --controls internal/controls
 ```

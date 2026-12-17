@@ -116,8 +116,12 @@ func runScenario(ctx context.Context, s scenario) bool {
 	}
 
 	fmt.Printf("=== %s ===\n", s.label)
-	fmt.Printf("  status: %s   total_assets=%d   violations=%d\n",
+	fmt.Printf("  status: %s   total_assets=%d   violations=%d",
 		a.Status, a.Summary.TotalAssets, a.Summary.Violations)
+	if a.Summary.Unevaluated > 0 {
+		fmt.Printf("   unevaluated=%d", a.Summary.Unevaluated)
+	}
+	fmt.Println()
 
 	matched := a.FindingsForControl(invariantID)
 	if len(matched) == 0 {

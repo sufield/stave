@@ -235,6 +235,15 @@ func (c *AssessmentCollector) RecordSeenAsset(id asset.ID) bool {
 	return s.seenAssets.register(id)
 }
 
+// HasSeenAsset reports whether id was registered by RecordSeenAsset.
+func (c *AssessmentCollector) HasSeenAsset(id asset.ID) bool {
+	s := c.stripeFor(id)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, ok := s.seenAssets[id]
+	return ok
+}
+
 // RecordNonCompliantAsset registers id in the non-compliant set under
 // the collector mutex. Returns true if the asset is new in this run.
 func (c *AssessmentCollector) RecordNonCompliantAsset(id asset.ID) bool {

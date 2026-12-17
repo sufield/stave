@@ -81,21 +81,24 @@ Captured output:
 
 ```
 === before (prefix-mode) ===
- status: NON_COMPLIANT total_assets=2 violations=1
+ status: NON_COMPLIANT total_assets=1 violations=1 unevaluated=1
  CTL.S3.WRITE.SCOPE.001 fired on 1 asset(s):
  - acme-uploads-signed-policy severity=high exposure_score=100.00
  assertion: fires=true (expected) ✓
 
 === after (exact-mode) ===
- status: COMPLIANT total_assets=2 violations=0
+ status: COMPLIANT total_assets=1 violations=0 unevaluated=1
  CTL.S3.WRITE.SCOPE.001: no findings
  assertion: fires=false (expected) ✓
 ```
 
-`total_assets=2` because the fixture carries both the bucket
-asset and the upload-policy asset (`s3_upload_policy` is
-modelled as a separate asset because the vulnerability lives
-in the policy contract, not in the bucket).
+The fixture carries two assets: the bucket and the upload policy
+(`s3_upload_policy` is modelled as a separate asset because the
+vulnerability lives in the policy contract, not in the bucket).
+This run loads only `CTL.S3.WRITE.SCOPE.001`, which checks the
+upload policy, so `total_assets=1` counts the policy and
+`unevaluated=1` is the bucket: no control in this run checked it,
+so the result says nothing about the bucket.
 
 ## Z3 side — `smtprove/`
 

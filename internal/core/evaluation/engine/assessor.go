@@ -687,7 +687,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 			EvaluatedState:    evaluatedState(s.snapshots),
 		},
 		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      s.collector.SeenAssetCount(),
+			TotalAssets:      s.evaluatedAssetCount(unevaluated),
 			ExposedResources: len(exposedAssets),
 			Violations:       activeCount,
 			Indeterminate:    len(indeterminateFindings),
@@ -1118,4 +1118,17 @@ func (s *assessmentSession) unevaluatedAssets(checks []evaluation.ResourceCheck)
 	}
 	slices.SortFunc(out, func(a, b evaluation.UnevaluatedAsset) int { return cmp.Compare(a.AssetID, b.AssetID) })
 	return out
+}
+
+// evaluatedAssetCount is the number of assets some control evaluated:
+// every asset a control was run on, minus those listed as unevaluated
+// because each control run on them read none of their fields.
+func (s *assessmentSession) evaluatedAssetCount(unevaluated []evaluation.UnevaluatedAsset) int {
+	n := s.collector.SeenAssetCount()
+	for _, u := range unevaluated {
+		if s.collector.HasSeenAsset(u.AssetID) {
+			n--
+		}
+	}
+	return n
 }

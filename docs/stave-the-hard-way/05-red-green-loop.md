@@ -17,7 +17,7 @@ stave apply \
   "total_assets": 1,
   "exposed_resources": 1,
   "violations": 1,
-  "indeterminate": 11
+  "indeterminate": 57
 }
 ```
 

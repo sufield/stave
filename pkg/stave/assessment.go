@@ -3,6 +3,7 @@ package stave
 import (
 	"time"
 
+	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
 )
 
@@ -23,6 +24,12 @@ type Assessment struct {
 
 	// Summary is the aggregate counts view.
 	Summary Summary
+
+	// UnevaluatedAssets are assets of the latest snapshot that no
+	// control evaluated: no control applies to their type, or every
+	// control that applies reads none of their fields. A clean result
+	// says nothing about them.
+	UnevaluatedAssets []UnevaluatedAsset
 
 	// Findings is every per-(control, asset) violation, ordered
 	// by ExposureScore descending with deterministic tiebreakers.
@@ -102,8 +109,13 @@ type RunInfo struct {
 
 // Summary is the aggregate counts view over an evaluation run.
 type Summary struct {
-	// TotalAssets is the count of distinct assets evaluated.
+	// TotalAssets is the count of distinct assets at least one
+	// control evaluated. Assets in Assessment.UnevaluatedAssets are
+	// not counted.
 	TotalAssets int
+
+	// Unevaluated is len(Assessment.UnevaluatedAssets).
+	Unevaluated int
 
 	// ExposedResources is the count of assets with at least one
 	// finding.
@@ -138,3 +150,20 @@ type CoveragePosture = coverage.CoverageIndex
 // DomainCoverage is the per-(tool, domain) coverage summary.
 // Aliased for the same reason as [CoveragePosture].
 type DomainCoverage = coverage.DomainCoverage
+
+// UnevaluatedAsset identifies an asset no control evaluated.
+type UnevaluatedAsset struct {
+	AssetID   string
+	AssetType string
+}
+
+func convertUnevaluatedAssets(in []evaluation.UnevaluatedAsset) []UnevaluatedAsset {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]UnevaluatedAsset, len(in))
+	for i, u := range in {
+		out[i] = UnevaluatedAsset{AssetID: string(u.AssetID), AssetType: string(u.AssetType)}
+	}
+	return out
+}
