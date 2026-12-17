@@ -88,7 +88,6 @@ internal/
     gencontrol/         Control YAML scaffolder
     gencontroldocs/     Control reference generator
     gencommanddocs/     CLI command reference generator
-    gendatalogdocs/     Datalog relations reference generator
     genmethodologycoverage/ Methodology coverage docs
     regengoldens/       Golden file regenerator
     semantic-diff/      Z3 differential harness
@@ -104,7 +103,6 @@ internal/
 pkg/stave/              Public API facade
 reasoning/
   souffle/iam/          Datalog rules + schema (IAM effective access)
-  souffle/discovery/    Datalog chain discovery engine
 ```
 
 ### Dependency Rules (depguard enforced)
@@ -234,8 +232,6 @@ Golden diff categories (from `regengoldens`):
 | `make docs-commands-check` | Verify command reference matches binary |
 | `make docs-commands-catalog` | Curated root `commands-catalog.md` |
 | `make docs-commands-catalog-check` | Verify catalog matches annotations |
-| `make docs-datalog` | Datalog relations reference from `.dl` source |
-| `make docs-datalog-check` | Verify Datalog reference is up to date |
 | `make docs-site` | Docusaurus CLI reference pages |
 | `make docs-site-check` | Verify site CLI reference |
 | `make docs-coverage` | Methodology coverage docs |
@@ -274,7 +270,6 @@ Golden diff categories (from `regengoldens`):
 | `make quarterly-save` | Run quarterly audit and save as baseline |
 | `make compliance-diff` | Diff framework checklist against catalog |
 | `make semantic-diff` | Z3 symbolic differential on controls |
-| `make chain-discover ARGS="..."` | Datalog reachability chain discovery (two passes; you run Soufflé between them) |
 
 ### Sync & Release
 
@@ -493,7 +488,6 @@ has a make target and discovers controls the catalog is missing.
 | Compliance diff | `make compliance-diff` | Framework requirements not mapped to controls |
 | Quarterly audit | `make quarterly-audit` | Consolidated gap report across all engines |
 | Semantic diff | `make semantic-diff` | Predicate equivalence regressions |
-| Chain discovery | `make chain-discover` | Attack chains not covered by existing chain YAMLs |
 
 ```bash
 # Run all engines and save as this quarter's baseline
@@ -532,7 +526,7 @@ subdirectory.
 | Engine | Role | Location |
 |--------|------|----------|
 | CEL | Per-resource predicate evaluation | `internal/core/evaluation/engine/` |
-| Soufflé/Datalog | Path discovery (transitive closure) | `reasoning/souffle/` |
+| Soufflé/Datalog | Path discovery (transitive closure), run by the user on `stave export sir` output | `examples/engines/souffle/` |
 | Z3 | Semantic verification (condition satisfiability) | `internal/tools/semantic-diff/` |
 | Lean 4 | Formal proofs over engine logic | `docs-internal/lean4-*/`, `internal/tools/lean-celtype-bridge/` |
 
@@ -545,12 +539,9 @@ stave export sir --format jsonl --out facts.jsonl
 
 ### Datalog
 
-```
-reasoning/souffle/iam/schema.dl      Input relations
-reasoning/souffle/iam/rules.dl       Effective access derivation
-reasoning/souffle/iam/action_classes.dl  Action classifications
-reasoning/souffle/discovery/discovery.dl  Chain discovery + classification
-```
+`examples/engines/souffle/` holds the Datalog programs and the `convert.sh`
+step that turns `stave export sir --format jsonl` into Soufflé `.facts` files.
+Stave never starts Soufflé; you pipe its output in.
 
 ### Z3 proofs
 

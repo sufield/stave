@@ -15,11 +15,8 @@ This is the worked counterpart to the `pkg/stave.ExportGraph` API — the
 
 ```bash
 cd stave
-go run -tags graphexample ./examples/lib/graph-export
+go run ./examples/lib/graph-export
 ```
-
-The `graphexample` build tag keeps the program out of the normal module
-build (`go build ./...` skips it). You only pay for it when you ask for it.
 
 ## What `ExportGraph` does
 

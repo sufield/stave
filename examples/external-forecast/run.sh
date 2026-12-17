@@ -8,8 +8,8 @@ cd "$(dirname "$0")"
 # 1. Python computes the forecast.
 python3 forecast.py input.json external.json
 
-# 2. Go core computes the same forecast (via the
-#    build-ignored verify_against_core.go helper).
+# 2. Stave computes the same forecast (via
+#    verify_against_core.go and stave.ComputePostureForecast).
 go run verify_against_core.go input.json core.json
 
 # 3. Semantic JSON equality via Python — handles the

@@ -77,10 +77,6 @@ components:
   templates:
     in: internal/templates
 
-  # ── Reasoning engines (Datalog/Z3) ──────────────────────────
-  reasoning:
-    in: internal/reasoning/**
-
   # ── Dev / test ──────────────────────────────────────────────
   architecture:
     in: internal/architecture
@@ -213,10 +209,6 @@ deps:
     anyVendorDeps: true
 
   pkg-facade:
-    anyProjectDeps: true
-    anyVendorDeps: true
-
-  reasoning:
     anyProjectDeps: true
     anyVendorDeps: true
 

@@ -195,8 +195,7 @@ func setToSlice(m map[ActionRiskCategory]bool) []ActionRiskCategory {
 }
 
 // EdgeType classifies a reachability edge by the risk category
-// of the action that enables it. Defined here for future Datalog
-// integration; consumed by reasoning/souffle/iam rules.
+// of the action that enables it.
 type EdgeType int
 
 const (

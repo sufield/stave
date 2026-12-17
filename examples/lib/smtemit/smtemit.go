@@ -91,9 +91,6 @@ func Eq(a, b string) string { return "(= " + a + " " + b + ")" }
 // Not is (not a).
 func Not(a string) string { return "(not " + a + ")" }
 
-// Implies is (=> a b).
-func Implies(a, b string) string { return "(=> " + a + " " + b + ")" }
-
 // And is the conjunction; true when empty.
 func And(xs ...string) string { return nary("and", "true", xs) }
 

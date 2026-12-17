@@ -1,10 +1,9 @@
 # external-forecast
 
-Reproduces `internal/app/forecast`'s linear-extrapolation
-posture forecast outside the core binary. Proves the
-forecasting math doesn't need to live in Go core — it's pure
-least-squares regression that any numerics environment can
-compute.
+Reproduces the linear-extrapolation posture forecast behind
+`stave trend forecast` in Python, and checks it against Stave's
+own result. The math is plain least-squares regression, so any
+numerics environment can compute it from Stave's output.
 
 The example closes a may8.md cleanup item: *"app/forecast/
 needs an external example program before its core code can
@@ -30,7 +29,7 @@ input.json (score + MTTR history)
 
 1. Reads a JSON file of score + MTTR history
 2. Runs the same sum-x / sum-y / sum-xy / sum-x² least-squares
-   formulation as `internal/app/forecast.linearFit` (no numpy
+   formulation as Stave's forecast (no numpy
    dependency keeps the example runnable with just `python3`)
 3. Projects forward by `horizon_days`
 4. Applies the same clamps as core (score ∈ [0,100], MTTR
@@ -38,12 +37,12 @@ input.json (score + MTTR history)
 5. Classifies each SLA series as ON_TRACK / AT_RISK /
    BREACHING using the same thresholds (`> deadline` →
    BREACHING; `> deadline * 0.8` → AT_RISK)
-6. Emits JSON in the same shape `forecast.Result` produces
+6. Emits JSON in the same shape as `stave.PostureForecast`
 
-`verify_against_core.go` is a build-ignored Go program that
-loads the same `input.json` and calls
-`internal/app/forecast.Compute()`. The two outputs should
-agree to within a small floating-point tolerance.
+`verify_against_core.go` loads the same `input.json` and calls
+`stave.ComputePostureForecast` from the public Go library
+(`pkg/stave`). The two outputs should agree to within a small
+floating-point tolerance.
 
 ## Run
 
@@ -79,32 +78,9 @@ arm64, so the last bits of a result (e.g. `83.6` vs
 
 ## Why this matters
 
-`internal/app/forecast/` is one of the "bloat" items from
-the May 8 core-audit. The package is 5,136 bytes (one .go
-file + one test). The math it implements is universally
-known (linear regression). The fact that it lives inside
-Stave's core binary means:
-
-- Every `stave` build pays the compile cost of the package
-  even if `stave trend forecast` is never invoked
-- The package adds API surface (`Input`, `Result`,
-  `SLAProjection`, `StatusOnTrack/AtRisk/Breaching`,
-  `Compute`) that has to be maintained
-- New forecast variants (e.g. exponential, ARIMA) would
-  expand the in-core surface further
-
-This example demonstrates the math is portable. The follow-up
-deprecation step is to either:
-
-1. Make `cmd/trend/forecast.go` shell out to `forecast.py`
-   (clean separation, requires Python at runtime)
-2. Or inline the 50-line linear-fit + classification logic
-   directly into `cmd/trend/forecast.go` (no runtime
-   dependency, no package boundary)
-
-Either way, `internal/app/forecast/` becomes deletable.
-That is out-of-scope for this commit — the example proves
-viability, not full migration.
+You can run the forecast wherever your posture scores already
+live (a notebook, a dashboard job) without running Stave there,
+and get the numbers `stave trend forecast` would give.
 
 ## Fixture description
 

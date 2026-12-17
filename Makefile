@@ -1,4 +1,4 @@
-.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-schemas sync-controls sync-alternatives sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics docs-datalog docs-datalog-check golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
+.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-schemas sync-controls sync-alternatives sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
 # Binary name
 BINARY=stave
 
@@ -618,14 +618,6 @@ check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check a
 semantic-diff: sync-controls
 	$(GOCMD) run ./internal/tools/semantic-diff $(ARGS)
 
-## chain-discover: Datalog reachability chain discovery
-## Discovers attack chains not covered by existing chain YAMLs. Two passes;
-## Stave never starts Soufflé:
-##   make chain-discover ARGS="-snapshot observations/ -out /tmp/disc"   (writes facts, prints the souffle command)
-##   make chain-discover ARGS="-souffle-out /tmp/disc/souffle -query escalation"   (reads Soufflé's output)
-chain-discover: build
-	$(GOCMD) run ./internal/reasoning/souffle/discovery/main.go ./internal/reasoning/souffle/discovery/dedup.go ./internal/reasoning/souffle/discovery/report.go ./internal/reasoning/souffle/discovery/verify.go $(ARGS)
-
 ## ci: CI pipeline (tidy, check, build)
 ci: tidy check build ctf-coverage
 
@@ -1020,7 +1012,7 @@ stave-utils-present:
 	@test -d $(STAVE_UTILS) || { echo "$(STAVE_UTILS) not found. Fix: check out stave-utils next to stave/, or pass STAVE_UTILS=<path>. Why: this target runs internal development scripts that are not part of the Stave repo."; exit 2; }
 
 ## docs-regen: Regenerate all derived docs (control reference, command
-## reference, Datalog reference, methodology coverage). Used by CI
+## reference, methodology coverage). Used by CI
 ## auto-regen — same generators as consistency-check but without the
 ## drift assertion.
 .PHONY: docs-regen
@@ -1028,7 +1020,6 @@ docs-regen: sync-schemas sync-controls sync-alternatives
 	@$(GOCMD) run ./internal/tools/gencontroldocs
 	@$(GOCMD) run ./internal/tools/genmethodologycoverage
 	@$(GOCMD) run ./internal/tools/gencommanddocs
-	@$(GOCMD) run ./internal/tools/gendatalogdocs
 
 ## docs-controls: Generate control reference from built-in catalog
 docs-controls: sync-controls
@@ -1045,14 +1036,6 @@ docs-commands:
 ## docs-commands-check: Verify the command reference matches the binary
 docs-commands-check:
 	$(GOCMD) run ./internal/tools/gencommanddocs -check
-
-## docs-datalog: Generate Datalog relations reference from .dl source files
-docs-datalog:
-	$(GOCMD) run ./internal/tools/gendatalogdocs
-
-## docs-datalog-check: Verify Datalog reference is up to date
-docs-datalog-check:
-	$(GOCMD) run ./internal/tools/gendatalogdocs -check
 
 SITE_CLI_REF ?= ../projects/stave-guide/reference/cli-reference
 
@@ -1415,7 +1398,6 @@ consistency-check: sync-schemas sync-controls sync-chains sync-alternatives
 	@$(GOCMD) run ./internal/tools/gencontroldocs
 	@$(GOCMD) run ./internal/tools/genmethodologycoverage
 	@$(GOCMD) run ./internal/tools/gencommanddocs
-	@$(GOCMD) run ./internal/tools/gendatalogdocs
 	@# Verify the curated root catalog matches its annotations + the binary
 	@# (phantom / missing-leaf / stale prose). Skips cleanly if the root
 	@# doc isn't in this checkout. Runs before the git-clean drift check.
@@ -1433,7 +1415,6 @@ consistency-check: sync-schemas sync-controls sync-chains sync-alternatives
 		internal/adapters/coverage/embedded \
 		docs/controls/reference.md \
 		docs/command-reference.md \
-		docs/reference/datalog-relations.md \
 		'docs/methodology-coverage-*.md' \
 	); \
 	if [ -n "$$drift" ]; then \

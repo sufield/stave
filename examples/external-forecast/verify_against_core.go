@@ -1,13 +1,10 @@
-//go:build ignore
-
 // Command verify_against_core reads the same input.json the
-// Python script consumes, runs the same internal/app/forecast.Compute
-// the Stave binary uses, and writes core.json. The example's run.sh
-// then diffs external.json vs core.json to prove the Python port
-// matches core (within float-rounding tolerance; Go may fuse
-// multiply-adds on arm64).
+// Python script consumes, runs stave.ComputePostureForecast (the
+// calculation behind `stave trend forecast`), and writes core.json.
+// The example's run.sh then compares external.json with core.json to
+// show the Python port matches Stave (within float-rounding tolerance;
+// Go may fuse multiply-adds on arm64).
 //
-// Build-ignored so this file never participates in normal `go build`.
 // Run with `go run verify_against_core.go input.json output.json`.
 package main
 
@@ -16,15 +13,14 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/sufield/stave/internal/app/forecast"
-	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 type inputShape struct {
-	ScoreHistory      []float64            `json:"score_history"`
-	HorizonDays       int                  `json:"horizon_days"`
-	SLADeadlinesHours map[string]float64   `json:"sla_deadlines_hours"`
-	MTTRHistoryHours  map[string][]float64 `json:"mttr_history_hours"`
+	ScoreHistory      []float64                    `json:"score_history"`
+	HorizonDays       int                          `json:"horizon_days"`
+	SLADeadlinesHours map[stave.Severity]float64   `json:"sla_deadlines_hours"`
+	MTTRHistoryHours  map[stave.Severity][]float64 `json:"mttr_history_hours"`
 }
 
 func main() {
@@ -43,38 +39,22 @@ func main() {
 		os.Exit(1)
 	}
 
-	slaDeadlines := map[policy.Severity]float64{}
-	for k, v := range in.SLADeadlinesHours {
-		sev, _ := policy.ParseSeverity(k)
-		slaDeadlines[sev] = v
-	}
-	mttrHistory := map[policy.Severity][]float64{}
-	for k, v := range in.MTTRHistoryHours {
-		sev, _ := policy.ParseSeverity(k)
-		mttrHistory[sev] = v
-	}
-
-	history := make(forecast.ScoreHistory, len(in.ScoreHistory))
-	for i, v := range in.ScoreHistory {
-		history[i] = forecast.PostureScore(v)
-	}
-
-	result, err := forecast.Compute(forecast.Input{
-		ScoreHistory: history,
-		HorizonDays:  forecast.HorizonDays(in.HorizonDays),
-		SLADeadlines: slaDeadlines,
-		MTTRHistory:  mttrHistory,
+	result, err := stave.ComputePostureForecast(stave.PostureForecastInput{
+		ScoreHistory:      in.ScoreHistory,
+		HorizonDays:       in.HorizonDays,
+		SLADeadlinesHours: in.SLADeadlinesHours,
+		MTTRHistoryHours:  in.MTTRHistoryHours,
 	})
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "forecast.Compute: %v\n", err)
-		os.Exit(1)
+		fmt.Fprintf(os.Stderr, "forecast: %v\n", err)
+		os.Exit(2)
 	}
 	outBytes, err := json.MarshalIndent(result, "", "  ")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "marshal: %v\n", err)
 		os.Exit(1)
 	}
-	if err := os.WriteFile(os.Args[2], append(outBytes, '\n'), 0o644); err != nil {
+	if err := os.WriteFile(os.Args[2], append(outBytes, '\n'), 0o600); err != nil {
 		fmt.Fprintf(os.Stderr, "write output: %v\n", err)
 		os.Exit(1)
 	}

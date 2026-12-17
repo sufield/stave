@@ -53,11 +53,6 @@ For zero-setup options, click **Open in GitHub Codespaces** above, or see [`stav
 # Evaluate a snapshot against the built-in catalog
 stave apply --observations ./my-snapshot/
 
-# Discover attack chains across IAM, data, and audit surfaces:
-# pass 1 writes the facts and prints a souffle command; run it, then pass 2
-make chain-discover ARGS="-snapshot observations/ -out /tmp/disc"
-make chain-discover ARGS="-souffle-out /tmp/disc/souffle"
-
 # Try a demo (AWS access is not required)
 bash examples/demo-ai-security/run.sh
 ```

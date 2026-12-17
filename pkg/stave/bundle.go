@@ -37,22 +37,6 @@ func (r EvidenceBundleResult) HasViolations() bool {
 	return r.Violations > 0
 }
 
-// BuildEvidenceBundle is [BuildEvidenceBundleWithASFF] with the ASFF
-// identity read from the AWS_ACCOUNT_ID and AWS_REGION environment
-// variables when includeASFF is set. Kept for library callers; the CLI
-// resolves the identity from flags first and calls
-// BuildEvidenceBundleWithASFF directly.
-func BuildEvidenceBundle(ctx context.Context, assessmentJSON []byte, observationsDir string, privateKeyPEM []byte, includeASFF bool) (EvidenceBundleResult, error) {
-	var id *ASFFIdentity
-	if includeASFF {
-		id = &ASFFIdentity{
-			AccountID: os.Getenv("AWS_ACCOUNT_ID"),
-			Region:    os.Getenv("AWS_REGION"),
-		}
-	}
-	return BuildEvidenceBundleWithASFF(ctx, assessmentJSON, observationsDir, privateKeyPEM, id)
-}
-
 // BuildEvidenceBundleWithASFF assembles a sealed evidence bundle from a
 // `stave apply` assessment (JSON) and the observation snapshots that
 // produced it: it parses the assessment, loads + prunes the snapshots,

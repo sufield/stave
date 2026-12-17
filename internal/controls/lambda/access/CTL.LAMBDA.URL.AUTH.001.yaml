@@ -63,6 +63,7 @@ remediation:
       "compute": {
         "kind": "function",
         "function_url": {
+          "configured": true,
           "auth_type_none": false
         }
       }
@@ -72,6 +73,9 @@ unsafe_predicate:
     - field: properties.compute.kind
       op: eq
       value: function
+    - field: properties.compute.function_url.configured
+      op: eq
+      value: true
     - field: properties.compute.function_url.auth_type_none
       op: eq
       value: true

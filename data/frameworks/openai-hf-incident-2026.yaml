@@ -48,7 +48,7 @@ checks:
 
   - id: P8
     service: IAM
-    description: "K8s admin → cloud secrets via IRSA / Pod Identity / node role — Datalog IAM reachability (reasoning/souffle/iam/), CTL.IAM.TRUST.OIDC.UNSCOPED.001"
+    description: "K8s admin → cloud secrets via IRSA / Pod Identity / node role — CTL.IAM.TRUST.OIDC.UNSCOPED.001"
     verdict: COVERED
 
   - id: P9

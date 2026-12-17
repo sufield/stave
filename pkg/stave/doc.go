@@ -141,7 +141,7 @@
 //	ValidateAcceptances — validate the acceptance file (returns errors list).
 //	ExportRiskRegister — acceptances + open findings as OSCAL POA&M JSON.
 //	SuggestExemptions  — chronic/oscillating finding exemption candidates.
-//	RunGate            — CI gate verdict (policy + optional team scope; text/json).
+//	RunGateResult      — CI gate verdict (policy + optional team scope; text/json).
 //	EnforcementGatePolicies — the supported CI failure policy names.
 //	FixFinding         — remediation guidance JSON for a single finding.
 //	RunFixLoop         — apply/apply/verify remediation lifecycle + artifacts.

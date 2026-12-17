@@ -16,7 +16,7 @@ import (
 // helpers. _test.go files are exempt.
 //
 // The policy parse, flag/clock/format resolution, the per-team gate filter,
-// and the text/json render moved into stave.RunGate (pkg/stave/gate_run.go,
+// and the text/json render moved into stave.RunGateResult (pkg/stave/gate_run.go,
 // over the existing stave.Gate); the command keeps only flag wiring, project
 // config defaults, the stderr warnings, the output write, and the exit-3
 // gate-fail signal. See docs/architecture/pkg-stave-facade.md.

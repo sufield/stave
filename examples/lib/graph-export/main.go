@@ -1,14 +1,12 @@
-//go:build graphexample
-
 // Command graph-export demonstrates pkg/stave.ExportGraph — projecting a
 // Stave Assessment into the cross-service relationship view (assets, the
 // findings and chains that hang off them, and the edges between), both in
 // its basic form and enriched with a SIR document via WithSIRDocument.
 //
-// The build tag keeps this out of the normal module build. Run it with:
+// Run it with:
 //
 //	cd stave
-//	go run -tags graphexample ./examples/lib/graph-export
+//	go run ./examples/lib/graph-export
 //
 // See README.md in this directory for what each field means and how
 // downstream tools (Neo4j visualisers, Z3 reachability queries) consume it.

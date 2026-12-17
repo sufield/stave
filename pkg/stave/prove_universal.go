@@ -56,6 +56,8 @@ func ExportUniversalSMT(_ context.Context, w io.Writer, cfg ProveUniversalConfig
 
 // ProveUniversal evaluates every universal statement with cfg.Solver, which
 // the caller provides; Stave itself never runs a solver.
+//
+// Callers: outside this repository.
 func ProveUniversal(_ context.Context, cfg ProveUniversalConfig) (*UniversalSummary, error) {
 	if cfg.Solver == nil {
 		return nil, errors.New("prove universal: no Solver given; Stave does not start solvers — pass your own, or use ExportUniversalSMT and pipe its output to a solver")

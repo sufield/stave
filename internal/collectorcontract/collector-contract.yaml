@@ -5926,6 +5926,7 @@ contracts:
   - field: compute.function_url.configured
     type: boolean
     consumers:
+      - CTL.LAMBDA.URL.AUTH.001
       - CTL.LAMBDA.URL.CORS.001
 
   - field: compute.function_url.cors.allows_wildcard_origin

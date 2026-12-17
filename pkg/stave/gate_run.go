@@ -17,7 +17,7 @@ import (
 	"github.com/sufield/stave/internal/util/strutil"
 )
 
-// GateRunConfig parameterizes [RunGate]. It mirrors the `stave ci gate`
+// GateRunConfig parameterizes [RunGateResult]. It mirrors the `stave ci gate`
 // flags. Policy / MaxUnsafe defaults are resolved from project config by the
 // caller before this is built.
 type GateRunConfig struct {
@@ -38,27 +38,17 @@ type GateRunConfig struct {
 // shell completion).
 func EnforcementGatePolicies() []string { return appconfig.AllEnforcementGates() }
 
-// RunGate applies a CI failure policy (optionally scoped to one team) to an
-// evaluation artifact and renders the gate verdict (text | json). It returns
-// the rendered bytes, any operator warnings (to be shown on stderr), and
-// whether the gate passed (the caller maps a fail to exit 3). Invalid policy
-// / flags / team inputs wrap [ErrInvalidInput] (exit 2); the underlying gate
-// failure stays plain (exit 4). It is the library entry point behind
-// `stave ci gate`.
+// RunGateResult applies a CI failure policy (optionally scoped to one team)
+// to an evaluation artifact and renders the gate verdict (text | json). It
+// returns the rendered bytes, any operator warnings (to be shown on stderr),
+// and the full [GateResult], so a caller can tell a definite failure (exit 3)
+// from an indeterminate one ([GateResult.IsIndeterminate], exit 5). Invalid
+// policy / flags / team inputs wrap [ErrInvalidInput] (exit 2); the
+// underlying gate failure stays plain (exit 4). It is the library entry
+// point behind `stave ci gate`.
 //
 // --eval-time sets the reference time for the verdict (checked_at and the
 // overdue policy's deadline math). --sanitize does not affect the verdict.
-func RunGate(ctx context.Context, cfg GateRunConfig) (output []byte, warnings []string, passed bool, err error) {
-	output, warnings, result, err := RunGateResult(ctx, cfg)
-	if err != nil {
-		return nil, nil, false, err
-	}
-	return output, warnings, result.Passed, nil
-}
-
-// RunGateResult is [RunGate] returning the full [GateResult], so a caller
-// can tell a definite failure (exit 3) from an indeterminate one
-// ([GateResult.IsIndeterminate], exit 5).
 func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warnings []string, result *GateResult, err error) {
 	policy, err := appconfig.ParseEnforcementGate(cfg.Policy)
 	if err != nil {

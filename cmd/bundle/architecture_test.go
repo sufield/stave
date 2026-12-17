@@ -16,7 +16,7 @@ import (
 // the four exempt CLI helpers. _test.go files are exempt.
 //
 // The bundle assembly (parse assessment, load + prune snapshots, build the
-// signed tar.gz, optional ASFF) moved into stave.BuildEvidenceBundle, and
+// signed tar.gz, optional ASFF) moved into stave.BuildEvidenceBundleWithASFF, and
 // the audit-period gathering + package assembly moved into
 // stave.AssembleAuditBundle (pkg/stave/bundle.go). The command keeps only
 // flag wiring, the self-assessment subprocess, the file writes, and the

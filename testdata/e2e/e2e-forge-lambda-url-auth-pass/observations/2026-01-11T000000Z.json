@@ -15,6 +15,7 @@
         "compute": {
           "kind": "function",
           "function_url": {
+            "configured": true,
             "auth_type_none": false
           }
         }
