@@ -36,75 +36,36 @@ jobs:
       - name: Check behavioral doc drift
         run: |
           python3 << 'PYEOF'
-          import yaml, fnmatch, subprocess, sys
+          import yaml, subprocess
 
           with open("docs/deps.yaml") as f:
               deps = yaml.safe_load(f)
 
-          changed = subprocess.check_output(
-              ["git", "diff", "--name-only", "HEAD~1..HEAD"]
-          ).decode().strip().split("\n")
+          def fingerprint(sources):
+              listing = subprocess.check_output(["git", "ls-files", "-s", "--"] + sources)
+              return subprocess.check_output(["git", "hash-object", "--stdin"], input=listing).decode().strip()
 
           stale = []
-
           for dep in deps["dependencies"]:
-              if dep.get("auto_regen", False):
-                  continue
-
-              sources = dep["sources"]
-              source_hit = any(
-                  fnmatch.fnmatch(cf, pat)
-                  for cf in changed
-                  for pat in sources
-              )
-              if not source_hit:
-                  continue
-
-              for doc_entry in dep["docs"]:
-                  if isinstance(doc_entry, str):
-                      continue
-                  doc_path = doc_entry["path"]
-                  last_hash = doc_entry.get("last_audited", "")
-
-                  # Calculate drift since last audit
-                  if last_hash:
-                      try:
-                          diff_stat = subprocess.check_output(
-                              ["git", "diff", "--stat", f"{last_hash}..HEAD", "--"] + sources,
-                              stderr=subprocess.DEVNULL
-                          ).decode().strip()
-                          if diff_stat:
-                              lines = diff_stat.split("\n")
-                              summary = lines[-1] if lines else "unknown changes"
-                              stale.append({
-                                  "doc": doc_path,
-                                  "sources": sources,
-                                  "last_audited": last_hash,
-                                  "drift": summary
-                              })
-                      except subprocess.CalledProcessError:
-                          stale.append({
-                              "doc": doc_path,
-                              "sources": sources,
-                              "last_audited": last_hash or "never",
-                              "drift": "hash not found — doc may never have been audited"
-                          })
-                  else:
+              current = fingerprint(dep["sources"])
+              for doc in dep["docs"]:
+                  recorded = doc.get("sources_fingerprint", "")
+                  if recorded != current:
                       stale.append({
-                          "doc": doc_path,
-                          "sources": sources,
-                          "last_audited": "never",
-                          "drift": "no audit recorded"
+                          "doc": doc["path"],
+                          "sources": dep["sources"],
+                          "recorded": recorded or "never reviewed",
+                          "current": current,
                       })
 
           if stale:
               body = "Code changed that may affect these docs:\n\n"
               for s in stale:
                   body += f"### `{s['doc']}`\n"
-                  body += f"- **Triggered by:** `{', '.join(s['sources'])}`\n"
-                  body += f"- **Last audited:** `{s['last_audited']}`\n"
-                  body += f"- **Drift:** {s['drift']}\n\n"
-              body += "After reviewing, update `last_audited` in `docs/deps.yaml` to the current commit hash.\n"
+                  body += f"- **Sources:** `{', '.join(s['sources'])}`\n"
+                  body += f"- **Recorded fingerprint:** `{s['recorded']}`\n"
+                  body += f"- **Current fingerprint:** `{s['current']}`\n\n"
+              body += "After reviewing each doc against the code, set its `sources_fingerprint` in `docs/deps.yaml` to the current fingerprint shown above.\n"
 
               with open("/tmp/stale-docs.md", "w") as f:
                   f.write(body)

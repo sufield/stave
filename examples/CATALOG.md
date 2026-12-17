@@ -199,6 +199,5 @@ fixture is a remediated counterpart or because the
 engine's rule program does not have rules for the
 fixture's predicate shape.
 
-Regenerate this catalog with `python3 scripts/h1-matrix/run.py`
-followed by `python3 scripts/h1-matrix/render.py` (see
-[`scripts/h1-matrix/README.md`](../scripts/h1-matrix/README.md)).
+This catalog is generated from [`engine-matrix.json`](engine-matrix.json)
+by Stave's internal fixture-by-engine harness.

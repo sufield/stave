@@ -8,7 +8,7 @@ are already covered and identifies the residual gap.
 
 **All 20 InfoSec writeup iterations have on-disk fixtures, and
 all 49 fixture pairs are already in the H1 matrix at
-[`scripts/h1-matrix/matrix.json`](../scripts/h1-matrix/matrix.json).**
+[`engine-matrix.json`](engine-matrix.json).**
 There is no separate "InfoSec" set to validate — the H1 matrix
 runs the same 20 example directories.
 

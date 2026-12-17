@@ -70,7 +70,7 @@ COMPOUND_RULES: list[dict[str, object]] = [
     # conjunct must fire on the same fixture's facts; the SAT
     # encoding is unchanged from the existing rules above.
     #
-    # Matrix-coverage caveat: scripts/h1-matrix/run.py loads
+    # Matrix-coverage caveat: the engine-matrix harness loads
     # each fixture with its example's local controls/ directory
     # rather than the full catalog. Most in-tree examples ship
     # a single control, so multi-control compounds only fire

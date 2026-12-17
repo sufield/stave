@@ -1,77 +1,48 @@
+# Hand-written docs that describe the behaviour of specific source files.
+#
+# sources_fingerprint records the state of the sources when the doc was last
+# reviewed against them. It hashes the files' content hashes, so it is the same
+# in the monorepo and the public repo. The Documentation Currency workflow
+# (.github/workflows/docs-deps.yml) reports every doc whose sources no longer
+# match. After reviewing a doc against committed code, set its fingerprint to:
+#
+#   git ls-files -s -- <sources...> | git hash-object --stdin
+#
+# An empty fingerprint means the doc has never been reviewed.
+# Generated docs are not listed: make docs-regen and make consistency-check
+# keep those in sync.
 dependencies:
-
-  # --- Auto-regen: CI fixes these automatically ---
-
-  - sources: ["controls/**/*.yaml"]
-    docs: ["docs/reference/control-catalog.md", "README.md"]
-    auto_regen: true
-
-  - sources: ["packs/*.yaml"]
-    docs: ["docs/how-to/use-packs.md"]
-    auto_regen: true
-
-  - sources: ["data/frameworks/*.yaml"]
-    docs: ["docs/reference/compliance-frameworks.md"]
-    auto_regen: true
-
-  - sources: ["cmd/**/*.go"]
-    docs: ["docs/reference/cli-commands.md"]
-    auto_regen: true
-
-  - sources: ["internal/appeval/graph_findings.go"]
-    docs: ["docs/reference/chain-catalog.md"]
-    auto_regen: true
-
-  # --- Manual review: CI opens an issue when drift exceeds threshold ---
-
-  - sources: ["internal/platform/providers/aws/iam/resolve.go"]
-    docs:
-      - path: docs/explanation/architecture.md
-        last_audited: "2a91cacc49"
-      - path: docs/explanation/exploitability.md
-        last_audited: "2a91cacc49"
-    auto_regen: false
-
-  - sources: ["internal/appeval/workflow.go"]
-    docs:
-      - path: docs/explanation/exploitability.md
-        last_audited: "0ef15519c"
-      - path: docs/explanation/compound-chains.md
-        last_audited: "0ef15519c"
-    auto_regen: false
 
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        last_audited: "2830969360"
-    auto_regen: false
-
-  - sources: ["internal/platform/providers/aws/organizations/scp.go",
-               "internal/platform/providers/aws/iam/policy.go"]
-    docs:
-      - path: docs/explanation/architecture.md
-        last_audited: "9ef41593b"
-    auto_regen: false
-
-  - sources: ["internal/platform/providers/aws/collector/**/*.go",
-               "scripts/aws-snapshot.sh"]
-    docs:
-      - path: docs/reference/collector-policy.md
-        last_audited: ""
-    auto_regen: false
+        sources_fingerprint: "070eaf54e1552e5356cd04c1092f2777585c811c"
 
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        last_audited: "0a061ca811"
+        sources_fingerprint: "3d7611599ddcb33c7622bd88a9e24808c0d2b4fc"
       - path: docs/how-to/use-templates.md
-        last_audited: "0a061ca811"
-    auto_regen: false
+        sources_fingerprint: "3d7611599ddcb33c7622bd88a9e24808c0d2b4fc"
 
-  # --- Auto-test: make test-docs catches CLI flag drift in docs ---
+  - sources: ["internal/app/eval/workflow.go"]
+    docs:
+      - path: docs/explanation/exploitability.md
+        sources_fingerprint: ""
+      - path: docs/explanation/compound-chains.md
+        sources_fingerprint: ""
 
-  - sources: ["cmd/**/*.go"]
-    docs: ["docs/**/*.md"]
-    auto_regen: false
-    mode: auto-test
-    note: CLI flag changes break doc examples; make test-docs catches this
+  - sources: ["internal/platform/providers/aws/iam/resolve.go"]
+    docs:
+      - path: docs/explanation/exploitability.md
+        sources_fingerprint: ""
+
+  - sources: ["scripts/aws-snapshot.sh", "docs/trust/collector-policy/*"]
+    docs:
+      - path: docs/trust/collector-policy.md
+        sources_fingerprint: ""
+
+  - sources: ["data/frameworks/*.yaml"]
+    docs:
+      - path: docs/reference/compliance-frameworks.md
+        sources_fingerprint: ""

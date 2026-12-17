@@ -15,19 +15,22 @@ bash examples/demo-ai-security/run.sh
 ## Step-by-step
 
 ```bash
-# 1. Evaluate a public-bucket scenario
+# 1. Evaluate a bucket whose policy grants public read (exit 3: findings)
 ./stave apply \
-  --observations examples/public-bucket/observations/ \
-  --eval-time 2025-01-01T00:00:00Z
+  --observations examples/s3-public-read-policy/fixtures/before/observations/ \
+  --eval-time 2026-01-08T00:00:00Z
 
-# 2. See what controls matched
+# 2. Browse the S3 controls in the built-in catalog
 ./stave catalog --service s3
 
-# 3. Try a compound chain scenario
+# 3. Try a compound chain scenario: SSRF to the instance metadata service
 ./stave apply \
-  --observations examples/imds-ssrf-chain/observations/ \
-  --eval-time 2025-01-01T00:00:00Z
+  --observations examples/imds-ssrf-chain/fixtures/writeup-config/observations/ \
+  --eval-time 2026-05-10T12:00:00Z
 ```
+
+`--eval-time` must be at or after the newest snapshot in the folder; the
+snapshot file names give their capture times.
 
 ## What's next
 

@@ -1,7 +1,7 @@
 # Collector Contract
 #
 # GENERATED — do not edit by hand.
-# Source: scripts/gen-contract.py scans all control unsafe_predicate fields.
+# Source: generated from every control unsafe_predicate field.
 # To update: `make gen-contract` then commit the result.
 # To validate: `make validate-contract` (re-generates and diffs).
 #

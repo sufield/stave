@@ -1,4 +1,4 @@
-.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-schemas sync-controls sync-alternatives sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check sync-guide sync-guide-check docs-coverage docs-coverage-check metrics docs-datalog docs-datalog-check golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
+.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-schemas sync-controls sync-alternatives sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics docs-datalog docs-datalog-check golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
 # Binary name
 BINARY=stave
 
@@ -610,7 +610,7 @@ rules-status:
 	grep -c 'REDUNDANT' docs-internal/extracted-rules.md 2>/dev/null || echo "0"
 
 ## check: Run all checks (fmt, vet, lint, terminology, deadcode, control content, test)
-check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor test
+check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor docs-catalog-check test
 
 ## semantic-diff: Run CEL vs reference differential on S3 controls + iam_condition_bypass chain
 ## Use ARGS for additional flags: make semantic-diff ARGS="-v"
@@ -994,27 +994,30 @@ validate-reachability:
 ## gen-steampipe-mappings: Generate contracts/steampipe/*.yaml from the cached column catalog
 ##                          Skips existing files; new files carry _auto_generated: true and
 ##                          _review_required: N markers for human review.
-gen-steampipe-mappings:
+gen-steampipe-mappings: stave-utils-present
 	@echo "Generating Steampipe -> Stave mapping YAMLs..."
-	@python3 scripts/gen-steampipe-mappings.py \
-		--columns scripts/steampipe-columns.json \
+	@python3 $(STAVE_UTILS)/gen-steampipe-mappings.py \
 		--output contracts/steampipe/ \
 		--skip-existing
 	@echo "Total mappings: $$(ls contracts/steampipe/*.yaml 2>/dev/null | wc -l)"
 
 ## gen-steampipe-mappings-validate: Measure auto-generator accuracy against hand-authored ground truth.
-gen-steampipe-mappings-validate:
-	@python3 scripts/gen-steampipe-mappings.py \
-		--columns scripts/steampipe-columns.json \
+gen-steampipe-mappings-validate: stave-utils-present
+	@python3 $(STAVE_UTILS)/gen-steampipe-mappings.py \
 		--validate-against contracts/steampipe/
 
 ## gen-contract: Regenerate collector-contract.yaml from control predicate fields
-gen-contract:
-	@python3 scripts/gen-contract.py
+gen-contract: stave-utils-present
+	@python3 $(STAVE_UTILS)/gen-contract.py
 
 ## validate-contract: Verify committed contract matches what gen-contract would produce
-validate-contract:
-	@python3 scripts/gen-contract.py --check
+validate-contract: stave-utils-present
+	@python3 $(STAVE_UTILS)/gen-contract.py --check
+
+## STAVE_UTILS: internal development scripts, kept outside this repo.
+STAVE_UTILS ?= ../stave-utils
+stave-utils-present:
+	@test -d $(STAVE_UTILS) || { echo "$(STAVE_UTILS) not found. Fix: check out stave-utils next to stave/, or pass STAVE_UTILS=<path>. Why: this target runs internal development scripts that are not part of the Stave repo."; exit 2; }
 
 ## docs-regen: Regenerate all derived docs (control reference, command
 ## reference, Datalog reference, methodology coverage). Used by CI
@@ -1063,6 +1066,16 @@ docs-site-check:
 	  $(GOCMD) run ./internal/tools/gencommanddocs -site-check $(SITE_CLI_REF); \
 	else \
 	  echo "skip: $(SITE_CLI_REF) not present in this checkout"; \
+	fi
+
+## docs-catalog-check: Fail if the stave-guide control catalog is stale against
+## docs/controls/reference (regenerate with python3 ../scripts/split-catalog.py).
+## Skips when the guide is not checked out alongside stave.
+docs-catalog-check:
+	@if [ -d $(GUIDE_ROOT) ]; then \
+	  python3 ../scripts/split-catalog.py --check; \
+	else \
+	  echo "skip: $(GUIDE_ROOT) not present in this checkout"; \
 	fi
 
 ## sync-guide: Refresh projects/stave-guide/ real-file copies of generated + sub-repo docs.
@@ -1482,8 +1495,6 @@ SYNC_EXCLUDES = \
 	--exclude='catalog/' \
 	--exclude='formal/' \
 	--exclude='internal/app/oscal/export_test.go' \
-	--exclude='scripts/gen-contract.py' \
-	--exclude='scripts/format_commit.sh' \
 	--exclude='visuals/' \
 	--exclude='docs/reasoning-engines/'
 

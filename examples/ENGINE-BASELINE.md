@@ -32,7 +32,7 @@ The "Clingo 3/49 / Prolog 4/49 / PySAT 0/49" counts use **49 example
 fixtures across 20 scenarios** as the denominator — *not* 49 control
 categories. The control catalog is far larger (hundreds of
 controls); the 49 are the vulnerable+remediated fixtures wired into
-the H1 fixture × engine matrix (`scripts/h1-matrix/`). Coverage
+the H1 fixture × engine matrix ([`engine-matrix.json`](engine-matrix.json)). Coverage
 numbers in this document are **fixtures that produce a non-empty
 verdict**, and the parenthetical is **scenarios with at least one
 firing fixture (of 20)**.
@@ -59,7 +59,7 @@ firing fixture (of 20)**.
 
 ## 4. The stale-matrix finding — RESOLVED 2026-05-28
 
-`scripts/h1-matrix/matrix.json` — the file `CATALOG.md`'s engine
+`engine-matrix.json` — the file `CATALOG.md`'s engine
 summary renders from — had been stale since **2026-05-08**, predating
 the rule expansion (2026-05-12 … 05-28) and badly undercounting
 coverage. It has now been **regenerated and committed** (the numbers
@@ -108,8 +108,8 @@ SMT (Z3/cvc5) is tracked per-scenario rather than in the engine
 summary: **20/20 scenarios** have a paired `query.smt2`.
 
 **Regeneration is done.** `matrix.json` and `CATALOG.md` were
-regenerated and committed 2026-05-28 (`python3
-scripts/h1-matrix/run.py && python3 scripts/h1-matrix/render.py`).
+regenerated and committed 2026-05-28 with Stave's internal
+fixture-by-engine harness.
 Contrary to an earlier note in this doc, the regen ran fine on this
 workstation: the matrix invokes `clingo` and `pysat` as **Python
 modules from `.tools-venv`**, not as system binaries (`command -v
@@ -206,7 +206,7 @@ The other 48 fixtures are single-issue (one control each), so no
 further compound can light up against the current fixture set.
 
 **Where the multi-control fixtures actually are (the big lever).**
-`scripts/h1-matrix/run.py:find_fixtures()` *skips any example that has
+The harness's fixture discovery *skips any example that has
 no local `controls/` dir*. That silently drops **38 catalog-only
 examples** — including every chain-based compound scenario
 (`demo-ai-security`, `shadow-admin-detection`,

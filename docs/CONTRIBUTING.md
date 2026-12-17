@@ -99,14 +99,11 @@ go run ./internal/tools/semantic-diff --symbolic
 go run ./internal/tools/regengoldens
 ```
 
-CI gate scripts live in `scripts/ci/` as bash — also not compiled.
-
 | Surface | Location | Compiled into stave? |
 |---------|----------|---------------------|
 | Production commands | `cmd/apply/`, `cmd/diagnose/`, etc. | Yes |
 | Dev-only commands | `cmd/forge/`, `cmd/initcmd/` (generate) | Yes, but hidden + guarded |
 | Development tools | `internal/tools/` (18 tools) | No |
-| CI gate scripts | `scripts/ci/` | No (bash) |
 
 To see dev-only commands: `stave --show-dev --help`.
 
