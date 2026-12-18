@@ -36,4 +36,4 @@ snapshot file names give their capture times.
 
 - [Import your own snapshots](import-snapshots.md) — bring real data
 - [CI integration](ci-integration.md) — gate merges on findings
-- Browse [114 examples](../../examples/README.md) for scenarios close to your environment
+- Browse the [examples](../../examples/README.md) for scenarios close to your environment

@@ -12,7 +12,7 @@ import (
 )
 
 // coreCommands is the core persona: the evaluate → understand → gate path
-// of the cloud-security engineer. docs-internal/cli-persona-map.md gives
+// of the cloud-security engineer. cmd/testdata/persona-map.md gives
 // the reason for each row and the persona of every other command.
 var coreCommands = []string{
 	"apply", "plan", "lint", "pack", "pack list",
@@ -24,7 +24,7 @@ var coreCommands = []string{
 	"version", "capabilities",
 }
 
-const personaMapPath = "../docs-internal/cli-persona-map.md"
+const personaMapPath = "testdata/persona-map.md"
 
 var personaRow = regexp.MustCompile("^\\| `([^`]+)` \\|.*\\| ([a-z]+) \\| [^|]* \\|$")
 

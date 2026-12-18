@@ -21,9 +21,9 @@ dependencies:
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "bc83558639cb0e3e963477d0f0ff810a62535f3c"
+        sources_fingerprint: "ad33643cab402632a51a3c321510f9c785467f99"
       - path: docs/how-to/use-templates.md
-        sources_fingerprint: "bc83558639cb0e3e963477d0f0ff810a62535f3c"
+        sources_fingerprint: "ad33643cab402632a51a3c321510f9c785467f99"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:
