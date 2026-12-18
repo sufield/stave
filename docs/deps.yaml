@@ -40,7 +40,7 @@ dependencies:
   - sources: ["scripts/aws-snapshot.sh", "docs/trust/collector-policy/*"]
     docs:
       - path: docs/trust/collector-policy.md
-        sources_fingerprint: "2729ec2369cf1c648e93d3f148b2d5a9646a056a"
+        sources_fingerprint: "4090a293d526b70a4785ac02048d22962befb3c2"
 
   - sources: ["data/frameworks/*.yaml"]
     docs:
