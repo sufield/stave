@@ -13,42 +13,48 @@ This page is the reference for **manual or selective** capture: the exact AWS CL
 call per resource type, the **output filename**, and the **join key** the
 extractor needs. All calls are read-only (SecurityAudit suffices).
 
-Placeholders: `<id>` = AWS account ID, `<bucket>` / `<role>` / `<user>` /
-`<group>` / `<keyid>` = the resource name, `<arn>` = that resource's ARN.
+Placeholders: `<bucket>` / `<role>` / `<user>` / `<group>` / `<keyid>` /
+`<name>` = the resource name.
 
 ## Conventions
 
-- **Base list calls** — the filename doesn't matter; the transform detects the
-  filter from the JSON's top-level key. Use the suggested name for clarity.
-- **Filename-keyed enrichments** — the per-resource call returns no resource
-  name, so the **filename supplies it**. Name the file exactly as shown
-  (`s3-pab-<bucket>.json`, `user-inline-<user>.json`, …).
-- **Annotated enrichments** — the call returns no usable id even in the name, so
-  stamp the join key into the JSON with `jq`. Shown inline below.
-- `--account <id>` is needed for filters whose raw input carries no ARN
-  (password policy, user/group inline). Get it with
+- **List calls** — use the exact file name shown. The transform recognizes
+  these files by name (`iam_roles.json`, `s3_buckets.json`, …); a file with
+  any other name is skipped.
+- **Per-resource calls** — the response does not name its resource, so the
+  file name carries it: `s3-public-access-<bucket>.json`,
+  `role-attached-<role>.json`, `kms-key-<keyid>.json`. Name the file exactly
+  as shown.
+- **Self-describing responses** — `get-role`, `get-user`, `get-role-policy`,
+  `get-user-policy`, `get-group-policy` and `opensearch describe-domain`
+  name their resource inside the JSON. Any file name works.
+- Pass `--account-id <id>` and `--region <region>` to the transform. It
+  builds the ARNs of roles, users, KMS keys and EBS volumes from them, since
+  many responses carry no ARN. Get the account ID with
   `aws sts get-caller-identity --query Account --output text`.
 
 ## IAM
 
 | Asset | Command | Output file | Key |
 |---|---|---|---|
-| roles (base) | `aws iam list-roles --output json` | `iam-roles.json` | top-level |
-| role attached policies | `aws iam list-attached-role-policies --role-name <role> \| jq '. + {RoleArn:"<arn>"}'` | `iam-attached-<role>.json` | annotate `RoleArn` |
-| role tags | `aws iam list-role-tags --role-name <role> \| jq '. + {RoleArn:"<arn>"}'` | `iam-tags-<role>.json` | annotate `RoleArn` |
-| users (base) | `aws iam list-users --output json` | `iam-users.json` | top-level |
+| roles (list) | `aws iam list-roles --output json` | `iam_roles.json` | name |
+| role attached policies | `aws iam list-attached-role-policies --role-name <role> --output json` | `role-attached-<role>.json` | filename |
+| users (list) | `aws iam list-users --output json` | `iam_users.json` | name |
 | user inline policies | `aws iam list-user-policies --user-name <user> --output json` | `user-inline-<user>.json` | filename |
-| groups (base) | `aws iam list-groups --output json` | `iam-groups.json` | top-level |
+| groups (list) | `aws iam list-groups --output json` | `iam_groups.json` | name |
 | group inline policies | `aws iam list-group-policies --group-name <group> --output json` | `group-inline-<group>.json` | filename |
 | inline policy doc | `aws iam get-user-policy --user-name <user> --policy-name <pol> --output json` (or `get-group-policy` / `get-role-policy`) | any name | self-describing |
-| password policy | `aws iam get-account-password-policy --output json` | `iam-password-policy.json` | needs `--account` |
+| password policy | `aws iam get-account-password-policy --output json` | `iam_password_policy.json` | name |
+
+`aws-snapshot.sh` also saves role tags (`iam-tags-<role>.json`), but the
+provided transform does not read them yet.
 
 ## S3
 
 | Asset | Command | Output file | Key |
 |---|---|---|---|
-| buckets (base) | `aws s3api list-buckets --output json` | `s3-buckets.json` | top-level |
-| public access block | `aws s3api get-public-access-block --bucket <bucket>` | `s3-pab-<bucket>.json` | filename |
+| buckets (list) | `aws s3api list-buckets --output json` | `s3_buckets.json` | name |
+| public access block | `aws s3api get-public-access-block --bucket <bucket>` | `s3-public-access-<bucket>.json` | filename |
 | encryption | `aws s3api get-bucket-encryption --bucket <bucket>` | `s3-encryption-<bucket>.json` | filename |
 | tags | `aws s3api get-bucket-tagging --bucket <bucket>` | `s3-tags-<bucket>.json` | filename |
 
@@ -56,21 +62,21 @@ Placeholders: `<id>` = AWS account ID, `<bucket>` / `<role>` / `<user>` /
 
 | Asset | Command | Output file | Key |
 |---|---|---|---|
-| EBS volumes | `aws ec2 describe-volumes --output json` | `ec2_volumes.json` | top-level |
-| security groups | `aws ec2 describe-security-groups --output json` | `ec2_security_groups.json` | top-level |
-| instances | `aws ec2 describe-instances --output json` | `ec2_instances.json` | top-level |
+| EBS volumes | `aws ec2 describe-volumes --output json` | `ebs_volumes.json` | name |
+| security groups | `aws ec2 describe-security-groups --output json` | `ec2_security_groups.json` | name |
+| instances | `aws ec2 describe-instances --output json` | `ec2_instances.json` | name |
 
 ## Other services
 
 | Asset | Command | Output file | Key |
 |---|---|---|---|
-| CloudTrail trails | `aws cloudtrail describe-trails --output json` | `cloudtrail_trails.json` | top-level |
-| Config recorders | `aws configservice describe-configuration-recorders --output json` | `config_recorders.json` | top-level |
+| CloudTrail trails | `aws cloudtrail describe-trails --output json` | `cloudtrail_trails.json` | name |
+| Config recorders | `aws configservice describe-configuration-recorders --output json` | `config_recorders.json` | name |
 | OpenSearch domain | `aws opensearch describe-domain --domain-name <name> --output json` | `es_domain_<name>.json` | self-describing |
-| CloudWatch alarms | `aws cloudwatch describe-alarms --output json` | `cloudwatch_alarms.json` | top-level |
-| KMS keys (base) | `aws kms list-keys --output json` | `kms_keys.json` | top-level |
-| KMS rotation | `aws kms get-key-rotation-status --key-id <keyid> --output json` | `kms-rotation-<keyid>.json` | self-describing |
-| KMS key policy | `aws kms get-key-policy --key-id <keyid> --policy-name default \| jq '. + {KeyArn:"<arn>"}'` | `kms-policy-<keyid>.json` | annotate `KeyArn` |
+| CloudWatch alarms | `aws cloudwatch describe-alarms --output json` | `cloudwatch_alarms.json` | name |
+| KMS keys (list) | `aws kms list-keys --output json` | `kms_keys.json` | name |
+| KMS rotation | `aws kms get-key-rotation-status --key-id <keyid> --output json` | `kms-rotation-<keyid>.json` | filename |
+| KMS key policy | `aws kms get-key-policy --key-id <keyid> --policy-name default --output json` | `kms-key-<keyid>.json` | filename |
 
 ## Additional calls collected by aws-snapshot.sh
 

@@ -1,1 +1,3 @@
-{"control_id":"CTL.IAM.POLICY.WILDCARD.001","resource_id":"res:aws:iam:role:LakeAdmin"}
+{"control_id":"CTL.IAM.POLICY.ADMIN.001","resource_id":"res:aws:iam:user:LakeAdmin"}
+{"control_id":"CTL.S3.GOVERNANCE.001","resource_id":"res:aws:s3:bucket:data-lake"}
+{"control_id":"CTL.S3.OWNERSHIP.001","resource_id":"res:aws:s3:bucket:data-lake"}

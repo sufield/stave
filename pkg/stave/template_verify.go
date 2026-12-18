@@ -63,6 +63,11 @@ func VerifyTemplate(ctx context.Context, t template.Template, fsys fs.FS) (templ
 func selects(sel template.Selection, controlID string) bool {
 	match := func(patterns []string) bool {
 		for _, p := range patterns {
+			// "auto" selects every control: controls only apply to asset
+			// types the snapshot has, so this is the snapshot's services.
+			if p == "auto" {
+				return true
+			}
 			if ok, _ := path.Match(p, controlID); ok {
 				return true
 			}

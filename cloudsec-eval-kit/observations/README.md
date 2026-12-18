@@ -18,8 +18,8 @@ After deploying SadCloud, capture observations using the AWS CLI:
 
 ```bash
 # Example: capture IAM roles
-aws iam list-roles > raw/iam-roles.json
-aws iam get-role --role-name <name> >> raw/iam-role-detail.json
+aws iam list-roles > raw/iam_roles.json
+aws iam get-role --role-name <name> > raw/role-<name>.json
 
 # Transform to obs.v0.1 using Lean 4 extractors
 # See iam-explainer/Stave/Extract/ for the conversion modules

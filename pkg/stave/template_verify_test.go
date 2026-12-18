@@ -57,3 +57,36 @@ func TestSelects(t *testing.T) {
 		t.Error("no includes must select everything")
 	}
 }
+
+// Every built-in template must pass its own fixture, so a renamed control
+// or a changed asset shape cannot leave a shipped template broken.
+func TestVerifyTemplate_BuiltinTemplatesPass(t *testing.T) {
+	all, err := template.LoadFromFS(template.BuiltinFS(), ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(all) == 0 {
+		t.Fatal("no built-in templates loaded")
+	}
+	for _, tm := range all {
+		res, err := VerifyTemplate(context.Background(), tm, template.BuiltinFS())
+		if err != nil {
+			t.Errorf("%s: %v", tm.Metadata.Name, err)
+			continue
+		}
+		if !res.Pass() {
+			t.Errorf("%s fails its fixture: missing=%v unexpected=%v (update internal/templates/%s/fixtures)",
+				tm.Metadata.Name, res.Missing, res.Unexpected, tm.Metadata.Name)
+		}
+	}
+}
+
+// "auto" selects every control; it is not a glob.
+func TestSelects_Auto(t *testing.T) {
+	if !selects(template.Selection{Include: []string{"auto"}}, "CTL.S3.PUBLIC.001") {
+		t.Fatal(`include "auto" must select every control`)
+	}
+	if selects(template.Selection{Include: []string{"auto"}, Exclude: []string{"CTL.S3.*"}}, "CTL.S3.PUBLIC.001") {
+		t.Fatal("exclude must still apply with auto")
+	}
+}

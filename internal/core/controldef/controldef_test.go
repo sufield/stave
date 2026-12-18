@@ -982,6 +982,26 @@ func TestMisconfigurationConfirmsDisjunction(t *testing.T) {
 		t.Fatal("absent field with OpMissing in disjunction should confirm disjunction")
 	}
 
+	// In disjunction, field present but its condition does not hold
+	// (is_logging=true against "eq false") -> does not confirm, so a
+	// missing sibling field stays indeterminate.
+	safeSibling := Misconfiguration{DisjunctionID: 1, Operator: predicate.OpEq, ActualValue: true, UnsafeValue: false}
+	if safeSibling.ConfirmsDisjunction() {
+		t.Fatal("present field whose condition does not hold must not confirm disjunction")
+	}
+	unsafeSibling := Misconfiguration{DisjunctionID: 1, Operator: predicate.OpEq, ActualValue: false, UnsafeValue: false}
+	if !unsafeSibling.ConfirmsDisjunction() {
+		t.Fatal("present field whose condition holds must confirm disjunction")
+	}
+	numeric := Misconfiguration{DisjunctionID: 1, Operator: predicate.OpGt, ActualValue: float64(90), UnsafeValue: 30}
+	if !numeric.ConfirmsDisjunction() {
+		t.Fatal("JSON float 90 > YAML int 30 must confirm disjunction")
+	}
+	enum := Misconfiguration{DisjunctionID: 1, Operator: predicate.OpEq, ActualValue: "public_only", UnsafeValue: "PUBLIC_ONLY"}
+	if !enum.ConfirmsDisjunction() {
+		t.Fatal("enum constants compare case-insensitively")
+	}
+
 	// In disjunction, field absent with non-missing operator -> does not confirm
 	absentOtherOp := Misconfiguration{DisjunctionID: 1, FieldAbsent: true, Operator: predicate.OpEq}
 	if absentOtherOp.ConfirmsDisjunction() {

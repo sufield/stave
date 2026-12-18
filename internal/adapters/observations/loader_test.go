@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"os"
 	"path/filepath"
 	"strings"
@@ -45,6 +46,11 @@ func TestObservationLoader_RejectsMissingSchemaVersion(t *testing.T) {
 	}
 	if !errors.Is(err, contractvalidator.ErrSchemaValidationFailed) {
 		t.Errorf("error should be ErrSchemaValidationFailed, got: %s", errStr)
+	}
+	// A malformed snapshot is the user's input to fix (exit 2), not an
+	// internal failure (exit 4).
+	if !errors.Is(err, appcontracts.ErrInvalidInput) {
+		t.Errorf("schema failure must be an input error, got: %s", errStr)
 	}
 }
 

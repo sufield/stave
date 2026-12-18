@@ -18,7 +18,7 @@
 #
 # Prerequisites:
 #   - AWS CLI v2 with read-only credentials (SecurityAudit is sufficient).
-#   - jq on PATH (lists resource names and stamps role join keys).
+#   - jq on PATH (lists resource names).
 #
 # Coverage: S3, IAM (roles/users/groups/password policy/inline policies), EBS,
 # EC2 (instances, security groups), CloudTrail, AWS Config, OpenSearch,
@@ -64,43 +64,45 @@ echo "==> Collecting raw AWS snapshots into $RAW_DIR (read-only)"
 # ----- IAM -----------------------------------------------------------------
 echo "  IAM"
 aws iam get-account-authorization-details 2>/dev/null | cap iam-authorization-details.json '-'
-aws iam get-account-password-policy 2>/dev/null | cap iam-password-policy.json '-'
+aws iam get-account-password-policy 2>/dev/null | cap iam_password_policy.json '-'
 
-aws iam list-roles 2>/dev/null | cap iam-roles.json '{"Roles":[]}'
+aws iam list-roles 2>/dev/null | cap iam_roles.json '{"Roles":[]}'
 while IFS=$'\t' read -r role arn; do
 	[ -z "$role" ] && continue
 	case "$role" in AWSServiceRole*) continue ;; esac
-	aws iam list-attached-role-policies --role-name "$role" 2>/dev/null \
-		| jq --arg arn "$arn" '. + {RoleArn: $arn}' | cap "iam-attached-$role.json" "{\"RoleArn\":\"$arn\",\"AttachedPolicies\":[]}"
+	# role-attached-<role>.json is filename-keyed; the transform builds the
+	# role ARN from the name and --account-id.
+	aws iam list-attached-role-policies --role-name "$role" 2>/dev/null | cap "role-attached-$role.json" '{"AttachedPolicies":[]}'
+	# Role tags: the provided transform does not read this file yet.
 	aws iam list-role-tags --role-name "$role" 2>/dev/null \
 		| jq --arg arn "$arn" '. + {RoleArn: $arn}' | cap "iam-tags-$role.json" "{\"RoleArn\":\"$arn\",\"Tags\":[]}"
-done < <(jq -r '.Roles[] | "\(.RoleName)\t\(.Arn)"' "$RAW_DIR/iam-roles.json" 2>/dev/null)
+done < <(jq -r '.Roles[] | "\(.RoleName)\t\(.Arn)"' "$RAW_DIR/iam_roles.json" 2>/dev/null)
 
-aws iam list-users 2>/dev/null | cap iam-users.json '{"Users":[]}'
+aws iam list-users 2>/dev/null | cap iam_users.json '{"Users":[]}'
 while read -r user; do
 	[ -z "$user" ] && continue
 	# user-inline-<user>.json is filename-keyed (raw {"PolicyNames":[...]}).
 	aws iam list-user-policies --user-name "$user" 2>/dev/null | cap "user-inline-$user.json" '-'
-done < <(jq -r '.Users[].UserName' "$RAW_DIR/iam-users.json" 2>/dev/null)
+done < <(jq -r '.Users[].UserName' "$RAW_DIR/iam_users.json" 2>/dev/null)
 
-aws iam list-groups 2>/dev/null | cap iam-groups.json '{"Groups":[]}'
+aws iam list-groups 2>/dev/null | cap iam_groups.json '{"Groups":[]}'
 while read -r group; do
 	[ -z "$group" ] && continue
 	aws iam list-group-policies --group-name "$group" 2>/dev/null | cap "group-inline-$group.json" '-'
-done < <(jq -r '.Groups[].GroupName' "$RAW_DIR/iam-groups.json" 2>/dev/null)
+done < <(jq -r '.Groups[].GroupName' "$RAW_DIR/iam_groups.json" 2>/dev/null)
 
 # ----- S3 ------------------------------------------------------------------
 echo "  S3 buckets"
-aws s3api list-buckets 2>/dev/null | cap s3-buckets.json '{"Buckets":[]}'
-for bucket in $(jq -r '.Buckets[].Name' "$RAW_DIR/s3-buckets.json" 2>/dev/null); do
-	aws s3api get-public-access-block --bucket "$bucket" 2>/dev/null | cap "s3-pab-$bucket.json" '{"PublicAccessBlockConfiguration":{}}'
+aws s3api list-buckets 2>/dev/null | cap s3_buckets.json '{"Buckets":[]}'
+for bucket in $(jq -r '.Buckets[].Name' "$RAW_DIR/s3_buckets.json" 2>/dev/null); do
+	aws s3api get-public-access-block --bucket "$bucket" 2>/dev/null | cap "s3-public-access-$bucket.json" '{"PublicAccessBlockConfiguration":{}}'
 	aws s3api get-bucket-encryption --bucket "$bucket" 2>/dev/null | cap "s3-encryption-$bucket.json" '{"ServerSideEncryptionConfiguration":{}}'
 	aws s3api get-bucket-tagging --bucket "$bucket" 2>/dev/null | cap "s3-tags-$bucket.json" '{"TagSet":[]}'
 done
 
 # ----- EC2 -----------------------------------------------------------------
 echo "  EC2"
-aws ec2 describe-volumes 2>/dev/null | cap ec2_volumes.json '{"Volumes":[]}'
+aws ec2 describe-volumes 2>/dev/null | cap ebs_volumes.json '{"Volumes":[]}'
 aws ec2 describe-security-groups 2>/dev/null | cap ec2_security_groups.json '{"SecurityGroups":[]}'
 # For SG is_unused (filter in development): which ENIs reference which SG.
 aws ec2 describe-network-interfaces 2>/dev/null | cap ec2_network_interfaces.json '-'
@@ -108,7 +110,7 @@ aws ec2 describe-instances 2>/dev/null | cap ec2_instances.json '{"Reservations"
 while read -r instance; do
 	[ -z "$instance" ] && continue
 	# user-data for has_secrets (filter in development).
-	aws ec2 describe-instance-attribute --instance-id "$instance" --attribute userData 2>/dev/null | cap "ec2-userdata-$instance.json" '-'
+	aws ec2 describe-instance-attribute --instance-id "$instance" --attribute userData 2>/dev/null | cap "ec2-user-data-$instance.json" '-'
 done < <(jq -r '.Reservations[].Instances[].InstanceId' "$RAW_DIR/ec2_instances.json" 2>/dev/null)
 
 # ----- CloudTrail ----------------------------------------------------------
@@ -137,15 +139,14 @@ echo "  CloudWatch alarms"
 aws cloudwatch describe-alarms 2>/dev/null | cap cloudwatch_alarms.json '{"MetricAlarms":[]}'
 
 # ----- KMS -----------------------------------------------------------------
-# get-key-rotation-status is self-describing (returns KeyId as the full ARN);
-# get-key-policy carries no key identity, so stamp it with the KeyArn.
+# kms-rotation-<keyid>.json and kms-key-<keyid>.json are filename-keyed; the
+# transform builds the key ARN from the key ID, --region and --account-id.
 echo "  KMS"
 aws kms list-keys 2>/dev/null | cap kms_keys.json '{"Keys":[]}'
-while IFS=$'\t' read -r keyid keyarn; do
+while IFS=$'\t' read -r keyid _; do
 	[ -z "$keyid" ] && continue
 	aws kms get-key-rotation-status --key-id "$keyid" 2>/dev/null | cap "kms-rotation-$keyid.json" '-'
-	aws kms get-key-policy --key-id "$keyid" --policy-name default 2>/dev/null \
-		| jq --arg arn "$keyarn" '. + {KeyArn: $arn}' | cap "kms-policy-$keyid.json" '-'
+	aws kms get-key-policy --key-id "$keyid" --policy-name default 2>/dev/null | cap "kms-key-$keyid.json" '-'
 done < <(jq -r '.Keys[] | "\(.KeyId)\t\(.KeyArn)"' "$RAW_DIR/kms_keys.json" 2>/dev/null)
 
 # ----- SES (filters in development) ---------------------------------------

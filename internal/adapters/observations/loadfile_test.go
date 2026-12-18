@@ -2,8 +2,10 @@ package observations
 
 import (
 	"errors"
+	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -32,7 +34,10 @@ func TestLoadFile_SnapshotShapeKeepsSchemaError(t *testing.T) {
 	if err == nil {
 		t.Fatal("want a schema error")
 	}
-	if _, ok := errors.AsType[*appcontracts.FixableError](err); ok {
+	if !errors.Is(err, contractvalidator.ErrSchemaValidationFailed) {
 		t.Fatalf("a snapshot-shaped file must keep its schema error, got %v", err)
+	}
+	if fe, ok := errors.AsType[*appcontracts.FixableError](err); ok && strings.Contains(fe.Fix, "top-level") {
+		t.Fatalf("a snapshot-shaped file must not get the shape fix, got %q", fe.Fix)
 	}
 }

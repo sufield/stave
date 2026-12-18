@@ -77,8 +77,8 @@ method is your choice based on your risk posture:
 
 ```bash
 mkdir -p my-snapshot
-aws s3api list-buckets > my-snapshot/s3-buckets.json
-aws iam list-roles    > my-snapshot/iam-roles.json
+aws s3api list-buckets > my-snapshot/s3_buckets.json
+aws iam list-roles    > my-snapshot/iam_roles.json
 # ... any read-only AWS CLI call
 ```
 

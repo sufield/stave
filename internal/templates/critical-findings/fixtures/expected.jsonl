@@ -1,2 +1,8 @@
-{"control_id":"CTL.S3.BUCKET.PUBLIC.READ.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
-{"control_id":"CTL.IAM.POLICY.WILDCARD.001","resource_id":"res:aws:iam:role:overprivileged-admin"}
+{"control_id":"CTL.IAM.POLICY.ADMIN.001","resource_id":"res:aws:iam:user:overprivileged-admin"}
+{"control_id":"CTL.S3.CONTROLS.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.GOVERNANCE.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.OWNERSHIP.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.PAB.BLOCKPUBLICPOLICY.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.PAB.RESTRICTPUBLICBUCKETS.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.PUBLIC.001","resource_id":"res:aws:s3:bucket:public-data-dump"}
+{"control_id":"CTL.S3.PUBLIC.004","resource_id":"res:aws:s3:bucket:public-data-dump"}

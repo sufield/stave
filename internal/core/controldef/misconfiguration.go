@@ -91,8 +91,95 @@ func (m Misconfiguration) IsInDisjunction() bool {
 
 // ConfirmsDisjunction reports whether this misconfiguration belongs to an `any` (OR)
 // disjunction block and has confirmed evidence (present field or op=missing check).
+//
+// Evidence is recorded for every branch, matched or not, so a present
+// field confirms only when its observed value meets the branch's
+// condition: a safe sibling must not turn a missing field into a
+// confirmed finding.
 func (m Misconfiguration) ConfirmsDisjunction() bool {
-	return m.IsInDisjunction() && (!m.FieldAbsent || m.Operator == predicate.OpMissing)
+	if !m.IsInDisjunction() {
+		return false
+	}
+	if m.Operator == predicate.OpMissing {
+		return true
+	}
+	return !m.FieldAbsent && m.presentBranchHolds()
+}
+
+// presentBranchHolds reports whether the observed value meets the
+// branch's condition. Operators it cannot judge here count as holding.
+func (m Misconfiguration) presentBranchHolds() bool {
+	switch m.Operator {
+	case predicate.OpEq:
+		return scalarEqual(m.ActualValue, m.UnsafeValue)
+	case predicate.OpNe:
+		return !scalarEqual(m.ActualValue, m.UnsafeValue)
+	case predicate.OpGt, predicate.OpLt, predicate.OpGte, predicate.OpLte:
+		a, aok := toFloat(m.ActualValue)
+		b, bok := toFloat(m.UnsafeValue)
+		if !aok || !bok {
+			return false
+		}
+		switch m.Operator {
+		case predicate.OpGt:
+			return a > b
+		case predicate.OpLt:
+			return a < b
+		case predicate.OpGte:
+			return a >= b
+		default:
+			return a <= b
+		}
+	case predicate.OpIn:
+		list, ok := m.UnsafeValue.([]any)
+		if !ok {
+			return true
+		}
+		for _, v := range list {
+			if scalarEqual(m.ActualValue, v) {
+				return true
+			}
+		}
+		return false
+	}
+	return true
+}
+
+// scalarEqual compares JSON and YAML scalars: numbers by value, and an
+// upper-case expected string (an enum constant) case-insensitively, as
+// the compiled predicate does.
+func scalarEqual(actual, expected any) bool {
+	if a, ok := toFloat(actual); ok {
+		b, ok := toFloat(expected)
+		return ok && a == b
+	}
+	if a, ok := actual.(string); ok {
+		b, ok := expected.(string)
+		if !ok {
+			return false
+		}
+		if b != "" && b == strings.ToUpper(b) {
+			return strings.EqualFold(a, b)
+		}
+		return a == b
+	}
+	return fmt.Sprint(actual) == fmt.Sprint(expected)
+}
+
+func toFloat(v any) (float64, bool) {
+	switch n := v.(type) {
+	case float64:
+		return n, true
+	case float32:
+		return float64(n), true
+	case int:
+		return float64(n), true
+	case int64:
+		return float64(n), true
+	case uint64:
+		return float64(n), true
+	}
+	return 0, false
 }
 
 // IsDisjunctionConfirmed reports whether this misconfiguration belongs to an `any` (OR)

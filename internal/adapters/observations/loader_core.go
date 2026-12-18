@@ -158,7 +158,10 @@ func (l *ObservationLoader) process(data []byte, source string) ([]asset.Snapsho
 		return nil, "", fmt.Errorf("schema validation error: %w", err)
 	}
 	if issues.Failed() {
-		return nil, "", fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues)
+		return nil, "", appcontracts.NewFixableError(
+			fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
+			"Add or correct the fields listed above in "+source+", then rerun.",
+			"Stave evaluates only snapshots that match the obs.v0.1 schema, so a malformed snapshot could hide findings.")
 	}
 	// Schema warnings are advisory: log them so the authoring
 	// problem is visible without dropping the whole snapshot.

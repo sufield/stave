@@ -1019,6 +1019,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   consistent with observation and control loaders
 - Enabled `goimports` formatter in golangci-lint configuration
 
+### Fixed
+
+- **`scripts/aws-snapshot.sh` writes the file names the provided
+  transform reads.** It wrote `iam-roles.json`, `iam-users.json`,
+  `iam-groups.json`, `iam-password-policy.json`, `s3-buckets.json`,
+  `s3-pab-<bucket>.json`, `ec2_volumes.json`, `iam-attached-<role>.json`,
+  `kms-policy-<keyid>.json` and `ec2-userdata-<instance>.json`, which the
+  transform skipped without a warning, so IAM roles, users and groups, S3
+  buckets, EBS volumes and KMS key policies were missing from the
+  observations. The files are now `iam_roles.json`, `iam_users.json`,
+  `iam_groups.json`, `iam_password_policy.json`, `s3_buckets.json`,
+  `s3-public-access-<bucket>.json`, `ebs_volumes.json`,
+  `role-attached-<role>.json`, `kms-key-<keyid>.json` and
+  `ec2-user-data-<instance>.json`. Pass `--account-id` and `--region` to
+  the transform: it builds role and key ARNs from them, so the collector
+  no longer stamps ARNs into the files. `docs/transform/capture.md` lists
+  the same names.
+
 ## [0.0.1] - 2026-02-17
 
 ### Added

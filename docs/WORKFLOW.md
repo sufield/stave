@@ -44,8 +44,8 @@ Run the manifest's API calls with whatever produces JSON. AWS CLI, Steampipe, yo
 
 ```bash
 mkdir -p snapshots
-aws iam list-roles  --output json > snapshots/iam-roles.json
-aws s3api list-buckets --output json > snapshots/s3-buckets.json
+aws iam list-roles  --output json > snapshots/iam_roles.json
+aws s3api list-buckets --output json > snapshots/s3_buckets.json
 # … the rest of the calls from `stave discover` …
 ```
 
