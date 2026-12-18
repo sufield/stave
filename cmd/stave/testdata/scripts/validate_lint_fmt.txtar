@@ -1,12 +1,9 @@
-# Exercise lint and controls lint/fmt against real controls
+# Exercise lint and controls fmt against real controls
 
 # Lint passes: a short span is a warning, not an error, so it exits 0
 exec stave lint --controls controls --observations observations
 stdout 'Validation passed'
 stdout 'SPAN_LESS_THAN_MAX_UNSAFE'
-
-# Controls lint runs (may exit non-zero for warnings)
-! exec stave controls lint --controls controls
 
 # Controls fmt check runs
 ! exec stave controls fmt --controls controls --check

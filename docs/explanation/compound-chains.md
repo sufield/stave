@@ -50,11 +50,7 @@ stave catalog --kind chain --format json
 
 ## Rendering Chain Documentation
 
-Chain catalog data can be rendered through templates for custom documentation:
-
-```bash
-stave catalog --kind chain --format json \
-  | stave render --data - --template internal/templates/chain-catalog.md.tmpl
-```
-
-This separates the data (which changes when chains are added) from the presentation (which changes when the documentation format changes).
+To publish the chain catalog in your own format, render the JSON above with
+any template tool you already use, such as `jq` or a static-site generator.
+Keeping the data in Stave's output and the presentation in your tool means a
+new chain needs no documentation change.

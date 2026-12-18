@@ -14,7 +14,7 @@ func TestShouldShowWorkflowHandoff(t *testing.T) {
 	}{
 		{args: []string{"apply"}, want: true},
 		{args: []string{"init", "--dir", "./x"}, want: true},
-		{args: []string{"status"}, want: false},
+		{args: []string{"completion"}, want: false},
 		{args: []string{"help"}, want: false},
 		{args: []string{"--help"}, want: false},
 		{args: []string{"--version"}, want: false},

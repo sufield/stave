@@ -13,7 +13,7 @@ collect → transform → apply → triage → fix → check → repeat
 3. **Apply**: `stave apply --observations obs/ --format json` → findings
 4. **Triage**: read findings, prioritize by severity and chain membership
 5. **Fix**: follow `remediation.action`, apply the change
-6. **Check**: `stave check --before obs/ --after obs-fixed/` → verify
+6. **Check**: `stave diff obs/ obs-fixed/` → verify
 7. **Repeat**: new snapshot, `stave ci gate --baseline baseline.json`
 
 ## In CI/CD
@@ -66,7 +66,7 @@ guarantee.
 ## Verify
 
 Run the full loop yourself: apply against the bad fixture, read the finding,
-apply against the clean fixture, verify with `stave check`. The proof is in
+apply against the clean fixture, verify with `stave diff`. The proof is in
 the output.
 
 https://youtu.be/Pb8OU4YaVXw

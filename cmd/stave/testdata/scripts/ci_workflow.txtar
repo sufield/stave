@@ -13,8 +13,8 @@ exec stave ci baseline check --in evaluation.json --baseline baseline.json --fai
 # CI gate with violations
 ! exec stave ci gate --policy fail_on_any_violation --in evaluation.json
 
-# CI diff (same file = no new findings)
-exec stave ci diff --current evaluation.json --baseline evaluation.json --fail-on-new=false
+# Diff of two evaluations (same file = no new findings)
+exec stave diff evaluation.json evaluation.json --fail-on-new=false
 
 # CI fix help
 exec stave ci fix --help

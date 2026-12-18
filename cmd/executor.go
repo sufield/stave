@@ -43,25 +43,9 @@ func ExecuteDev() {
 }
 
 func (a *App) execute() {
-	// Capture args from the alias-expansion return so downstream
-	// consumers see the resolved command name. Root.SetArgs writes
-	// to Cobra's internal slot but does NOT mutate os.Args; the
-	// earlier `args := os.Args[1:]` after expandAliasIfMatch left
-	// the caller's view at the pre-expansion alias name, so
-	// session persistence keyed off "ap" instead of "apply"
-	// when the user invoked `stave ap ...`. Returning the
-	// resolved argv keeps the two views in lockstep.
-	expandedArgs := a.expandAliasIfMatch()
-	// Guard the [1:] slice. expandAliasIfMatch normally returns os.Args
-	// (length ≥ 1: the binary name) or `slices.Concat(tokens, os.Args[2:])`
-	// from an alias expansion. The latter can be empty when the alias
-	// resolves to nothing AND the user passed no extra args (e.g.
-	// `stave myalias` where `myalias = ""`). Slicing [1:] on a
-	// zero-length slice panics; treat the degenerate case as "no args"
-	// rather than crashing the executor.
 	var args []string
-	if len(expandedArgs) > 0 {
-		args = expandedArgs[1:]
+	if len(os.Args) > 1 {
+		args = os.Args[1:]
 	}
 
 	cleanup := a.installInterruptHandler()

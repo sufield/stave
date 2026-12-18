@@ -76,13 +76,13 @@ ssh root@<droplet-ip>
 
 bash ~/examples/demo-ai-security/run.sh
 stave-mcp --demo-dashboard --observations ~/examples/demo-ai-security/obs
-stave features
+stave catalog stats
 ```
 
 The full sanity-check set the Packer cleanup runs is in
 [`cleanup.sh`](./cleanup.sh) — `stave version`, `stave-mcp --help`,
-`steampipe --version`, `stave features`. If any of those fail at
-runtime, the snapshot is broken and the marketplace submission
+`steampipe --version`, and a `stave apply` on a fixture that must
+exit 3 with one finding. If any of those fail at runtime, the snapshot is broken and the marketplace submission
 should not be made.
 
 ## Validate before submission

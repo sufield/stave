@@ -176,7 +176,6 @@ type OperatorSettings struct {
 	MaxUnsafe       string            `yaml:"max_unsafe"`
 	CIFailurePolicy string            `yaml:"ci_failure_policy"`
 	CLIDefaults     OperatorCLIConfig `yaml:"cli_defaults"`
-	Aliases         map[string]string `yaml:"aliases,omitempty"`
 }
 
 // OperatorCLIConfig holds CLI-specific operator defaults.

@@ -18,7 +18,7 @@ func wireHelpGroups(root *cobra.Command) {
 
 	groupMap := map[string][]string{
 		groupEvaluate: {
-			"plan", "apply", "lint", "check",
+			"plan", "apply", "lint", "diff",
 			"diagnose", "explain", "expand", "bisect",
 		},
 		groupData: {
@@ -37,15 +37,13 @@ func wireHelpGroups(root *cobra.Command) {
 		},
 		groupArtifacts: {
 			"report", "export", "bundle",
-			"attest", "telemetry", "metrics", "render",
+			"attest", "telemetry", "metrics",
 		},
 		groupAnalysis: {
 			"inspect", "graph", "permissions", "fingerprint", "network", "iam",
 		},
 		groupSetup: {
-			"status", "doctor", "version", "config",
-			"capabilities", "features", "ci", "alias",
-			"services",
+			"version", "capabilities", "ci", "services",
 		},
 	}
 	for groupID, names := range groupMap {

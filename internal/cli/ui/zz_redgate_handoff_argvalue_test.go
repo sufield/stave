@@ -26,13 +26,13 @@ func Test_RedGate_HandoffArgValue(t *testing.T) {
 		}
 	}()
 
-	// `stave apply --observations status ./controls`: a real evaluation
-	// run where "status" is the VALUE of --observations, not a subcommand.
-	args := []string{"apply", "--observations", "status", "./obs"}
+	// `stave apply --observations version ./controls`: a real evaluation
+	// run where "version" is the VALUE of --observations, not a subcommand.
+	args := []string{"apply", "--observations", "version", "./obs"}
 
 	if !ShouldShowWorkflowHandoff(args) {
 		t.Fatalf("ShouldShowWorkflowHandoff(%v) = false, want true: a real `apply` run whose "+
-			"flag VALUE equals an ignored token (\"status\") must still show the workflow "+
+			"flag VALUE equals an ignored token (\"version\") must still show the workflow "+
 			"handoff hint; the ignore set should match the invoked command, not arg values",
 			args)
 	}
@@ -40,7 +40,7 @@ func Test_RedGate_HandoffArgValue(t *testing.T) {
 	// Sanity anchor: the genuine command-page invocations the ignore set
 	// is FOR must still be suppressed, so the fix is a value/command
 	// distinction rather than removing the ignore set entirely.
-	for _, blocked := range [][]string{{"status"}, {"help"}, {"--version"}} {
+	for _, blocked := range [][]string{{"version"}, {"help"}, {"--version"}} {
 		if ShouldShowWorkflowHandoff(blocked) {
 			t.Fatalf("ShouldShowWorkflowHandoff(%v) = true, want false (anchor: command-page invocations stay suppressed)", blocked)
 		}

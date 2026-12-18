@@ -1,9 +1,0 @@
-# Verify doctor command
-
-# Doctor text output
-exec stave doctor
-stdout 'PASS'
-
-# Doctor JSON output
-exec stave doctor --format json
-stdout '"checks"'

@@ -75,9 +75,9 @@ unsafe_predicate:
 	buf := new(bytes.Buffer)
 	root.SetOut(buf)
 	root.SetErr(buf)
-	root.SetArgs([]string{"controls", "explain", "CTL.S3.PUBLIC.001", "--controls", ctlDir})
+	root.SetArgs([]string{"explain", "CTL.S3.PUBLIC.001", "--controls", ctlDir})
 	if err := root.Execute(); err != nil {
-		t.Fatalf("controls explain failed: %v", err)
+		t.Fatalf("explain failed: %v", err)
 	}
 	out := buf.String()
 	if !strings.Contains(out, "Matched fields:") {
@@ -138,7 +138,7 @@ func TestControlsCommandsDefaultToBuiltinCatalog(t *testing.T) {
 	t.Chdir(t.TempDir())
 	for _, args := range [][]string{
 		{"controls", "list", "--format", "json"},
-		{"controls", "explain", "CTL.S3.PUBLIC.001"},
+		{"explain", "CTL.S3.PUBLIC.001"},
 		{"controls", "quality"},
 	} {
 		root := getTestRootCmd()
@@ -149,7 +149,7 @@ func TestControlsCommandsDefaultToBuiltinCatalog(t *testing.T) {
 		if err := root.Execute(); err != nil {
 			t.Fatalf("%v: %v", args, err)
 		}
-		if !strings.Contains(buf.String(), "CTL.S3.PUBLIC.001") && args[1] != "quality" {
+		if !strings.Contains(buf.String(), "CTL.S3.PUBLIC.001") && args[len(args)-1] != "quality" {
 			t.Fatalf("%v: built-in control missing from output", args)
 		}
 		if buf.Len() == 0 {
@@ -164,7 +164,7 @@ func TestControlsCommandsMissingDirIsFixable(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "nope")
 	for _, args := range [][]string{
 		{"controls", "list", "--controls", missing},
-		{"controls", "explain", "CTL.S3.PUBLIC.001", "--controls", missing},
+		{"explain", "CTL.S3.PUBLIC.001", "--controls", missing},
 		{"controls", "quality", "--controls", missing},
 	} {
 		root := getTestRootCmd()

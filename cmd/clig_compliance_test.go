@@ -172,7 +172,6 @@ func isDataCommand(cmd *cobra.Command) bool {
 		"stave diagnose":          {},
 		"stave lint":              {},
 		"stave report":            {},
-		"stave doctor":            {},
 		"stave security-audit":    {},
 		"stave ci gate":           {},
 		"stave snapshot diff":     {},

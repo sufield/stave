@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`stave diff <before> <after>` replaces `stave check` and
+  `stave ci diff`.** Both reported resolved and new findings between a
+  before and an after. Two observation directories run the old `check`
+  comparison (`--controls`, `--max-unsafe`, `--eval-time`); two
+  evaluation JSON files run the old `ci diff` comparison (`--format`,
+  `--fail-on-new`). Output and exit codes are unchanged. The
+  `--before`/`--after` and `--baseline`/`--current` flags are now the
+  two arguments. A directory paired with a file, or a flag that only
+  the other comparison uses, is an input error (exit 2) that names
+  the fix.
+- **`stave explain <control-id>` reads the built-in catalog when
+  `--controls` is not given**, as `stave controls explain` did.
+
+### Removed
+
+- **`stave controls explain`**: it ran the same code as
+  `stave explain`.
+- **`stave controls lint`**: design-rule linting is for authors of new
+  controls, not for evaluating a snapshot, so it moved to internal
+  development tooling. `stave lint` (schema validation) is unchanged.
+
+- **Six commands outside the evaluate, understand and gate path.**
+  `stave alias`, `stave config` (and its subcommands `show`, `get`,
+  `set`, `delete`, `explain`, `env`, `context`), `stave render`,
+  `stave status`, `stave features` and `stave doctor` are gone.
+  Startup alias expansion and the `aliases:` key in the user config
+  went with `stave alias`; use shell aliases instead. `stave doctor`
+  checked the developer's machine, not a snapshot, so it moved to
+  internal development tooling. The "Next workflow start" hint
+  now falls back to `stave apply`, and error hints no longer suggest
+  commands that do not exist (`stave generate control`,
+  `stave status`, `stave config show`); a test checks every
+  suggested command against the registered command tree.
+
 ### Architecture & Library
 
 - **Chain-engine untangle: data types relocated to

@@ -38,7 +38,7 @@ Stave is designed with a minimal attack surface:
 - **No persistent state** — No databases, caches, or config files are created.
 - **Read-only inputs** — Observation and control files are never modified.
 - **Air-gapped operation** — Stave is 100% air-gapped and architecturally incapable of networking. Stave is safe to run in air-gapped, network-isolated, and offline-only environments. Build and release processes (CI, signing, SBOM generation) require network access; see [Offline & Air-Gapped Operation](https://www.systeminvariant.dev/docs/explanation/offline-airgapped) for the full inventory.
-- **Air-gapped by default** — Every command is air-gapped with no flag required. Proxy environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`) are ignored; `stave doctor` warns if they are set.
+- **Air-gapped by default** — Every command is air-gapped with no flag required. Proxy environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`) are ignored.
 - **Runtime offline confirmation** — All JSON output includes `"offline": true` in the `run` metadata, and `stave capabilities` includes `"offline": true` at the top level. These confirm the evaluation engine's architectural guarantee.
 
 ### Transitive `net` package usage

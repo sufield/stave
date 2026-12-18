@@ -11,7 +11,6 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/cmd/diagnose"
 	"github.com/sufield/stave/internal/adapters/controls/builtin"
 	packs "github.com/sufield/stave/internal/adapters/controls/pack"
 	predicates "github.com/sufield/stave/internal/adapters/predicate"
@@ -34,13 +33,12 @@ func NewControlsCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
 		Long: `Controls groups commands for discovering and understanding control
 definitions used by Stave.` + metadata.OfflineHelpSuffix,
 		Example: `  stave controls list --controls ./controls
-  stave controls explain CTL.S3.PUBLIC.001 --controls ./controls`,
+  stave explain CTL.S3.PUBLIC.001 --controls ./controls`,
 		Args: cobra.NoArgs,
 	}
 
-	newCtlRepo = builtinWhenNoDir(newCtlRepo)
+	newCtlRepo = BuiltinWhenNoDir(newCtlRepo)
 	cmd.AddCommand(newControlsListCmd(newCtlRepo))
-	cmd.AddCommand(newControlsExplainCmd(newCtlRepo))
 	cmd.AddCommand(newControlsAliasesCmd())
 	cmd.AddCommand(newControlsAliasExplainCmd())
 	cmd.AddCommand(newControlsSearchCmd())
@@ -115,52 +113,6 @@ func runListPacks(w io.Writer, cfg catalog.DiscoveryRequest) error {
 		return fmt.Errorf("render packs output: %w", err)
 	}
 	return nil
-}
-
-func newControlsExplainCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
-	var controlsDir string
-
-	cmd := &cobra.Command{
-		Use:   "explain <control-id>",
-		Short: "Explain a specific control",
-		Long: `Explain loads one control and prints matched fields, rule expectations,
-and a minimal observation snippet. Without --controls it looks the control
-up in the built-in catalog.
-
-Exit Codes:
-  0    Success
-  2    Input error
-  4    Internal error` + metadata.OfflineHelpSuffix,
-		Example: `  stave controls explain CTL.S3.PUBLIC.001
-  stave controls explain CTL.S3.PUBLIC.001 --controls controls/s3`,
-		Args: cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			repo, err := newCtlRepo()
-			if err != nil {
-				return fmt.Errorf("create control loader: %w", err)
-			}
-			ctlID, err := kernel.NewControlID(args[0])
-			if err != nil {
-				return fmt.Errorf("invalid control ID %q: %w", args[0], err)
-			}
-
-			explainer := diagnose.NewExplainerWithFinder(repo)
-			result, err := explainer.Run(cmd.Context(), diagnose.ExplainRequest{
-				ControlID:   ctlID,
-				ControlsDir: controlsDir,
-			})
-			if err != nil {
-				return fmt.Errorf("explain control: %w", err)
-			}
-			return diagnose.WriteExplainResult(cmd.OutOrStdout(), result, appcontracts.FormatText)
-		},
-		SilenceUsage:  true,
-		SilenceErrors: true,
-	}
-
-	cmd.Flags().StringVar(&controlsDir, "controls", cliflags.DefaultControlsDir, "Path to control definitions directory (default: the built-in catalog)")
-
-	return cmd
 }
 
 func newControlsAliasesCmd() *cobra.Command {
@@ -342,7 +294,9 @@ func buildPolicySource(cfg catalog.DiscoveryRequest, filters []string, newCtlRep
 // builtinWhenNoDir wraps a control repository factory so that an empty
 // --controls directory loads the embedded built-in catalog instead of
 // failing on the current directory.
-func builtinWhenNoDir(newCtlRepo compose.CtlRepoFactory) compose.CtlRepoFactory {
+// BuiltinWhenNoDir wraps a control-repository factory so that an empty
+// --controls loads the built-in catalog instead of the working directory.
+func BuiltinWhenNoDir(newCtlRepo compose.CtlRepoFactory) compose.CtlRepoFactory {
 	return func() (appcontracts.ControlRepository, error) {
 		repo, err := newCtlRepo()
 		if err != nil {

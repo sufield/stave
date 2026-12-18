@@ -131,6 +131,6 @@ WORKDIR /home/coder
 # Healthcheck: a fast, pure-catalog command (no observations) that
 # proves stave is on the PATH and the embedded catalog is intact.
 HEALTHCHECK --interval=60s --timeout=5s --start-period=15s --retries=3 \
-    CMD stave features >/dev/null 2>&1 || exit 1
+    CMD stave catalog stats >/dev/null 2>&1 || exit 1
 
 CMD ["bash", "-l"]

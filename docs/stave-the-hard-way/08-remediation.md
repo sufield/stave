@@ -1,6 +1,6 @@
 # Lab 08 — Remediation
 
-The control tells you what to change. `stave check` proves you changed it.
+The control tells you what to change. `stave diff` proves you changed it.
 
 ## The Remediation Block
 
@@ -42,9 +42,9 @@ One field changed. `false` to `true`. In AWS terms: you added
 ## Verify the Fix
 
 ```bash
-stave check \
-  --before internal/fixtures/labs/mfa-authage/bad/ \
-  --after internal/fixtures/labs/mfa-authage/clean/ \
+stave diff \
+  internal/fixtures/labs/mfa-authage/bad/ \
+  internal/fixtures/labs/mfa-authage/clean/ \
   --controls internal/controls \
   --eval-time 2026-08-19T14:00:00Z \
   2>/dev/null | jq '.summary'
@@ -68,11 +68,11 @@ introducing new violations. This is proof, not hope.
 1. `stave apply` — find the violation
 2. Read `remediation.action` — know what to change
 3. Make the change
-4. `stave check --before bad/ --after fixed/` — prove it worked
+4. `stave diff bad/ fixed/` — prove it worked
 
 ## Verify
 
-Run `stave check` yourself with the before/after paths above. Confirm
+Run `stave diff` yourself with the before/after paths above. Confirm
 `regressions: 0`.
 
 Next: [Lab 09 — Drift Detection](09-drift-detection.md)

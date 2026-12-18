@@ -69,8 +69,8 @@ var hintRegistry = []hintRule{
 		patterns: []string{"no controls in", "no controls in"},
 		hint: RemediationHint{
 			Reason:      "No controls found.",
-			NextCommand: "stave generate control --id CTL.S3.PUBLIC.901 --out ./controls/CTL.S3.PUBLIC.901.yaml",
-			SearchQuery: "create canonical control",
+			NextCommand: "stave apply --observations ./observations",
+			SearchQuery: "built-in control catalog",
 		},
 	},
 	{
@@ -95,7 +95,6 @@ var hintRegistry = []hintRule{
 		patterns: []string{"cannot combine explicit --controls with enabled_control_packs"},
 		hint: RemediationHint{
 			Reason:      "Two control sources were selected at once (CLI directory and project packs).",
-			NextCommand: "stave status",
 			SearchQuery: "enabled_control_packs explicit controls conflict",
 		},
 	},
@@ -104,7 +103,6 @@ var hintRegistry = []hintRule{
 		patterns: []string{"resolve project context"},
 		hint: RemediationHint{
 			Reason:      "Could not resolve the project root or working directory.",
-			NextCommand: "stave config context create",
 			SearchQuery: "config project context",
 		},
 	},
@@ -113,7 +111,6 @@ var hintRegistry = []hintRule{
 		patterns: []string{"load project config", "parse project config"},
 		hint: RemediationHint{
 			Reason:      "Project configuration (stave.yaml) is missing or invalid.",
-			NextCommand: "stave config show",
 			SearchQuery: "config project stave.yaml",
 		},
 	},

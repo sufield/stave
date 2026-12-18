@@ -15,8 +15,10 @@ import (
 // and the running binary at binaryPath, and renders the report as "json"
 // or "text"/"". It returns the rendered bytes and whether every required
 // check passed (the caller maps a failure to exit 3 — the report is still
-// rendered). All failures stay plain (exit 4). It is the library entry
-// point behind `stave doctor`.
+// rendered). All failures stay plain (exit 4). The stave-utils doctor
+// tool runs it.
+//
+// Callers: outside this repository.
 func RunDoctor(ctx context.Context, cwd, binaryPath, format string) ([]byte, bool, error) {
 	resp, err := setup.Doctor(ctx, setup.DoctorRequest{
 		Cwd:        cwd,

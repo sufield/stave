@@ -63,7 +63,6 @@ inherited_options:
 see_also:
     - stave - Configuration safety evaluator
     - stave ci baseline - Manage baseline findings for fail-on-new CI workflows
-    - stave ci diff - Compare two evaluations and report new findings
     - stave ci fix - Show machine-readable fix plan for a finding
     - stave ci fix-loop - Run apply-before/apply-after/verify in one command
     - stave ci gate - Enforce CI failure policy modes from config or flags

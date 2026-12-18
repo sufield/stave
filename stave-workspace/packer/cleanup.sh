@@ -14,10 +14,11 @@ echo "── Sanity-check the binaries before clearing logs ──────�
 stave version
 stave-mcp --help 2>&1 | head -1 || true
 steampipe --version
-# `stave features` exercises the embedded catalog + predicate engine.
-# If it errors, the image is broken — fail loudly so the build aborts
-# before snapshot.
-stave features >/dev/null
+# Evaluate a fixture with a known result: one finding, exit 3. Any other
+# exit means the embedded catalog or the evaluation engine is broken, so
+# abort before the snapshot is taken.
+rc=0; stave apply --controls /opt/stave/testdata/e2e/e2e-01-violation/controls --observations /opt/stave/testdata/e2e/e2e-01-violation/observations --eval-time 2026-01-11T00:00:00Z >/dev/null || rc=$?
+[ "$rc" -eq 3 ] || { echo "smoke test: expected exit 3, got $rc"; exit 1; }
 
 echo "── Clear logs ──────────────────────────────────────────────"
 find /var/log -type f \( -name '*.log' -o -name '*.gz' -o -name 'lastlog' -o -name 'wtmp' -o -name 'btmp' \) -exec truncate -s 0 {} \;

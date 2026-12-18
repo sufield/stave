@@ -23,7 +23,7 @@ import (
 )
 
 // VerifyConfig parameterizes [VerifyRemediation]. It mirrors the
-// `stave check` flags plus the global --sanitize / --path-mode settings.
+// `stave diff` flags (for two observation directories) plus the global --sanitize / --path-mode settings.
 type VerifyConfig struct {
 	BeforeDir   string
 	AfterDir    string
@@ -44,7 +44,7 @@ type VerifyConfig struct {
 // rendered bytes and whether any remaining-or-introduced violations exist
 // (the caller maps that to exit 3; the report is rendered regardless).
 // Load/parse/evaluation failures stay plain (exit 4). It is the library
-// entry point behind `stave check`.
+// entry point behind `stave diff` on two observation directories.
 func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, hasViolations bool, err error) {
 	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
 	if err != nil {

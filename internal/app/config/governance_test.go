@@ -220,45 +220,6 @@ func TestBuildSettingCompletions(t *testing.T) {
 	}
 }
 
-func TestBuildEffectiveConfig(t *testing.T) {
-	e := newTestEvaluator(
-		&WorkspacePolicy{
-			MaxUnsafe:       "72h",
-			CIFailurePolicy: "fail_on_any_violation",
-		},
-		&OperatorSettings{
-			CLIDefaults: OperatorCLIConfig{Output: "json"},
-		},
-	)
-
-	eff := e.BuildEffectiveConfig()
-
-	if eff.MaxUnsafeDuration.Value != "72h" {
-		t.Errorf("MaxUnsafe = %q, want 72h", eff.MaxUnsafeDuration.Value)
-	}
-	if eff.CIFailurePolicy.Value != "fail_on_any_violation" {
-		t.Errorf("CIFailurePolicy = %q", eff.CIFailurePolicy.Value)
-	}
-	if eff.CLIOutput.Value != "json" {
-		t.Errorf("CLIOutput = %q, want json", eff.CLIOutput.Value)
-	}
-	if eff.ConfigFile != "/proj/stave.yaml" {
-		t.Errorf("ConfigFile = %q, want /proj/stave.yaml", eff.ConfigFile)
-	}
-	if eff.UserConfigFile != "/home/.config/stave/config.yaml" {
-		t.Errorf("UserConfigFile = %q", eff.UserConfigFile)
-	}
-}
-
-func TestBuildEffectiveConfig_NoProject(t *testing.T) {
-	e := &GovernanceResolver{Getenv: noEnv}
-	eff := e.BuildEffectiveConfig()
-
-	if eff.ConfigFile != "" {
-		t.Errorf("ConfigFile = %q, want empty", eff.ConfigFile)
-	}
-}
-
 func TestGovernanceSettings_ContainsExpected(t *testing.T) {
 	expected := []string{"max_unsafe", "ci_failure_policy", "capture_cadence"}
 	for _, k := range expected {

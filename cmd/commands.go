@@ -9,7 +9,6 @@ import (
 
 	"github.com/sufield/stave/cmd/apply"
 	applylint "github.com/sufield/stave/cmd/apply/lint"
-	applyverify "github.com/sufield/stave/cmd/apply/verify"
 	staveattest "github.com/sufield/stave/cmd/attest"
 	stavebisect "github.com/sufield/stave/cmd/bisect"
 	stavebundle "github.com/sufield/stave/cmd/bundle"
@@ -21,18 +20,16 @@ import (
 	contract "github.com/sufield/stave/cmd/contract"
 	stavecoverage "github.com/sufield/stave/cmd/coverage"
 	"github.com/sufield/stave/cmd/diagnose"
+	"github.com/sufield/stave/cmd/diagnose/artifacts"
 	diagreport "github.com/sufield/stave/cmd/diagnose/report"
+	stavediff "github.com/sufield/stave/cmd/diff"
 	stavediscover "github.com/sufield/stave/cmd/discover"
-	"github.com/sufield/stave/cmd/doctor"
 	"github.com/sufield/stave/cmd/enforce"
 	staveexempt "github.com/sufield/stave/cmd/exempt"
 	"github.com/sufield/stave/cmd/expand"
 	staveexport "github.com/sufield/stave/cmd/export"
-	stavefeatures "github.com/sufield/stave/cmd/features"
 	stavefingerprint "github.com/sufield/stave/cmd/fingerprint"
 	stavegaps "github.com/sufield/stave/cmd/gaps"
-	initalias "github.com/sufield/stave/cmd/initcmd/alias"
-	initconfig "github.com/sufield/stave/cmd/initcmd/config"
 	"github.com/sufield/stave/cmd/inspect"
 	stavemap "github.com/sufield/stave/cmd/map"
 	stavemetrics "github.com/sufield/stave/cmd/metrics"
@@ -44,7 +41,6 @@ import (
 	staveprofile "github.com/sufield/stave/cmd/profile"
 	stavereadiness "github.com/sufield/stave/cmd/readiness"
 	staverecommend "github.com/sufield/stave/cmd/recommend"
-	staverender "github.com/sufield/stave/cmd/render"
 	stavereport "github.com/sufield/stave/cmd/report"
 	stavesanitize "github.com/sufield/stave/cmd/sanitize"
 	stavescore "github.com/sufield/stave/cmd/score"
@@ -97,7 +93,7 @@ func WireCommands(app *App) error {
 	// Control Engine
 	root.AddCommand(applylint.NewCmd(ui.DefaultRuntime()))
 	root.AddCommand(apply.NewApplyCmd())
-	root.AddCommand(applyverify.NewCmd(ui.DefaultRuntime()))
+	root.AddCommand(stavediff.NewCmd(ui.DefaultRuntime()))
 	diagnoseCmd := diagnose.NewDiagnoseCmd(f.NewObsRepo, f.NewCtlRepo)
 	diagnoseCmd.AddCommand(diagnose.NewTraceCmd(f.NewCtlRepo, f.NewSnapshotRepo))
 	diagnoseCmd.AddCommand(diagnose.NewExplainNarrativeCmd())
@@ -121,11 +117,10 @@ func WireCommands(app *App) error {
 		UseCaseDeps: reporting.ReportDeps{Loader: reportLoader},
 	}))
 	root.AddCommand(diagnoseCmd)
-	root.AddCommand(diagnose.NewExplainCmd(f.NewCtlRepo))
+	root.AddCommand(diagnose.NewExplainCmd(artifacts.BuiltinWhenNoDir(f.NewCtlRepo)))
 	root.AddCommand(expand.NewCmd())
 
 	// Workflow & CI
-	root.AddCommand(enforce.NewStatusCmd())
 
 	snapshotCmd := &cobra.Command{
 		Use:   "snapshot",
@@ -146,7 +141,6 @@ func WireCommands(app *App) error {
 	wireCISubtree(ciCmd)
 
 	// Capability scope
-	root.AddCommand(stavefeatures.NewCmd())
 
 	// Policy fingerprint diagnostics
 	root.AddCommand(stavefingerprint.NewCmd())
@@ -254,7 +248,6 @@ func WireCommands(app *App) error {
 	root.AddCommand(stavesanitize.NewCmd())
 
 	// Template rendering (JSON data + Go template = output)
-	root.AddCommand(staverender.NewCmd())
 
 	// Prometheus metrics export
 	root.AddCommand(stavemetrics.NewCmd())
@@ -283,20 +276,15 @@ func WireCommands(app *App) error {
 	// Telemetry bridge
 	root.AddCommand(stavetelemetry.NewCmd())
 
-	// Supportability
-	root.AddCommand(doctor.NewCmd())
 	graphCmd := enforce.NewGraphCmd()
 	pathCmd := stavepath.NewCmd()
 	pathCmd.Use = "path"
 	graphCmd.AddCommand(pathCmd)
 	root.AddCommand(graphCmd)
-	root.AddCommand(initalias.NewCmd(root))
 	root.AddCommand(newCapabilitiesCmd())
 	root.AddCommand(newCompletionCmd())
 	root.AddCommand(newVersionCmd(app.Edition))
 
-	// Settings
-	root.AddCommand(initconfig.NewConfigCmd(ui.DefaultRuntime()))
 	return nil
 }
 
@@ -328,7 +316,6 @@ func wireCISubtree(ciCmd *cobra.Command) {
 	// longer accept dependency injection at this boundary.
 	ciCmd.AddCommand(enforce.NewGateCmd())
 	ciCmd.AddCommand(enforce.NewFixLoopCmd())
-	ciCmd.AddCommand(enforce.NewCiDiffCmd())
 	ciCmd.AddCommand(enforce.NewFixCmd())
 }
 

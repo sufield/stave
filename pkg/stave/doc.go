@@ -72,7 +72,8 @@
 //	LoadProfile        — load and validate a compliance-profile YAML file.
 //	SanitizeSnapshot   — tokenize a snapshot bundle for safe sharing.
 //	ObservationSchemaVersion — the obs.v0.1 schema_version string (const).
-//	ListEnvVars        — the supported STAVE_* environment variables.
+//	ControlSchemaVersion — the ctrl.v1 dsl_version string (const).
+//	ReadFileLimited    — read a file within Stave's input size limit.
 //	ListPredicateAliases — semantic predicate alias metadata.
 //	SupportedOperators — the predicate operators Stave supports.
 //	InspectACL         — assess a JSON array of S3 ACL grants.

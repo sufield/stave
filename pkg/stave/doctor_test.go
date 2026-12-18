@@ -33,6 +33,18 @@ func TestRenderDoctor(t *testing.T) {
 	}
 }
 
+// TestRunDoctor runs the real checks against a temporary directory: the
+// JSON report must list them, and a writable directory must pass.
+func TestRunDoctor(t *testing.T) {
+	out, _, err := RunDoctor(t.Context(), t.TempDir(), "stave", "json")
+	if err != nil {
+		t.Fatalf("RunDoctor: %v", err)
+	}
+	if !bytes.Contains(out, []byte(`"workspace-writable"`)) {
+		t.Errorf("report lacks the workspace-writable check:\n%s", out)
+	}
+}
+
 func mustRenderDoctor(t *testing.T, resp setup.DoctorResponse, format string) []byte {
 	t.Helper()
 	out, err := renderDoctor(resp, format)

@@ -144,8 +144,7 @@ jobs:
           check_pattern 'stave-dev extractor'        'extractor command was removed'
           check_pattern 'stave invariants\b'         '`stave invariants` retired — there is no such command'
           # The 11 out-of-scope commands removed in the scope-narrowing
-          # pass. See features/scope.yaml; re-adding any is blocked by the
-          # scope-drift lint (cmd/features_scope_lint_test.go). `stave check`
+          # pass. `stave diff`
           # (before/after evaluation comparison) is NOT in this list — it is
           # a live, in-scope command.
           check_pattern 'stave monitor\b'            '`stave monitor` removed — continuous monitoring is out of scope'
@@ -153,7 +152,7 @@ jobs:
           # NOTE: `stave plan` is NOT gated — the name was reused this cycle for a
           # live coverage-preview command (which controls evaluate, by service ×
           # severity). The removed remediation-planning surface that stays gated is
-          # rank/simulate/deadline/budget below. Mirrors features/scope.yaml.
+          # rank/simulate/deadline/budget below.
           check_pattern 'stave rank\b'               '`stave rank` removed — remediation planning is out of scope'
           check_pattern 'stave simulate\b'           '`stave simulate` removed — remediation planning is out of scope'
           check_pattern 'stave forensics\b'          '`stave forensics` removed — incident response is out of scope'

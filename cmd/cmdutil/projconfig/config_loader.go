@@ -132,24 +132,6 @@ func (r *Resolver) LoadUserConfig() (*appconfig.OperatorSettings, string, error)
 	return &cfg, path, nil
 }
 
-// WriteUserConfig persists the user configuration to disk.
-func (r *Resolver) WriteUserConfig(cfg *appconfig.OperatorSettings, path string) error {
-	outBytes, err := yaml.Marshal(cfg)
-	if err != nil {
-		return fmt.Errorf("marshal user config: %w", err)
-	}
-
-	dir := filepath.Dir(path)
-	if err := fsutil.SafeMkdirAll(dir, fsutil.WriteOptions{Perm: 0o700}); err != nil {
-		return fmt.Errorf("create config directory %q: %w", dir, err)
-	}
-
-	if err := fsutil.SafeWriteFile(path, outBytes, fsutil.ConfigWriteOpts()); err != nil {
-		return fmt.Errorf("write user config %q: %w", path, err)
-	}
-	return nil
-}
-
 // --- Package-level convenience functions ---
 
 // defaultResolver returns a resolver with system defaults.
@@ -203,23 +185,4 @@ func FindUserConfigWithPath() (*appconfig.OperatorSettings, string, bool, error)
 		return nil, "", false, err
 	}
 	return cfg, path, true, nil
-}
-
-// LoadUserAliases returns the alias map from user config.
-//
-// The two-value return distinguishes "no aliases present" (nil map,
-// nil error) from "load failed" (nil map, non-nil error). The
-// earlier shape collapsed both cases into a nil-map-with-warning,
-// which let alias-expansion silently treat config corruption as
-// "no aliases match" — exactly the case where the operator most
-// needs to see the underlying load failure.
-func LoadUserAliases() (map[string]string, error) {
-	cfg, _, ok, err := FindUserConfigWithPath()
-	if err != nil {
-		return nil, err
-	}
-	if !ok || cfg == nil || cfg.Aliases == nil {
-		return nil, nil
-	}
-	return cfg.Aliases, nil
 }

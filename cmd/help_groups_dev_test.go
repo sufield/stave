@@ -11,9 +11,7 @@ func TestPromotedCommandsRegistered(t *testing.T) {
 	root := app.Root
 
 	promoted := []string{
-		"doctor",
 		"graph",
-		"alias",
 		"capabilities",
 		"version",
 		"lint",

@@ -1,0 +1,125 @@
+name: stave diff
+synopsis: |
+    Compare a before and an after: resolved, remaining and new findings
+description: |-
+    Diff compares a before and an after and reports which findings were
+    resolved, which remain, and which are new. What you pass picks the comparison:
+
+      Two observation directories   Evaluates both with the same controls and
+                                    writes a verification report (JSON). Use it
+                                    after a fix to confirm it worked without
+                                    introducing new findings.
+      Two evaluation JSON files     Compares the findings of two
+                                    `stave apply --format json` outputs, for
+                                    example main against a pull request.
+
+    Inputs:
+      <before>, <after>   Two observation directories, or two evaluation JSON files
+
+      Observation directories only:
+      --controls, -i      Path to control definitions directory (default: controls)
+      --max-unsafe        Maximum allowed unsafe duration
+      --eval-time         Evaluation reference timestamp (RFC3339) for deterministic output
+
+      Evaluation files only:
+      --format, -f        Output format: json or text (default: json)
+      --fail-on-new       Return exit code 3 when new findings are detected (default: true)
+
+    Outputs:
+      stdout              The comparison report
+      stderr              Error messages (if any)
+
+    Exit Codes:
+      0   - Directories: all findings resolved. Files: no new findings
+      2   - Input error
+      3   - Directories: findings remain or were introduced. Files: new findings (with --fail-on-new)
+      4   - Internal error
+      130 - Interrupted (SIGINT)
+
+    Offline-only: reads local files; makes zero network connections; no cloud credentials.
+usage: stave diff <before> <after> [flags]
+options:
+    - name: controls
+      shorthand: i
+      default_value: controls
+      usage: |
+        Path to control definitions directory (observation directories only)
+    - name: eval-time
+      usage: |
+        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)
+    - name: fail-on-new
+      default_value: "true"
+      usage: |
+        Return exit code 3 when new findings are detected (evaluation files only)
+    - name: format
+      shorthand: f
+      default_value: json
+      usage: 'Output format: json or text (evaluation files only)'
+    - name: help
+      shorthand: h
+      default_value: "false"
+      usage: help for diff
+    - name: max-unsafe
+      usage: |
+        Maximum allowed unsafe duration (observation directories only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+inherited_options:
+    - name: allow-symlink-output
+      default_value: "false"
+      usage: 'Allow writing output through symlinks (default: refuse)'
+    - name: cpu-profile
+      usage: Write CPU profile to file
+    - name: force
+      default_value: "false"
+      usage: Allow overwriting existing output files
+    - name: log-file
+      usage: 'Write logs to file (default: stderr)'
+    - name: log-format
+      default_value: text
+      usage: 'Log format: text|json'
+    - name: log-level
+      usage: 'Log level: debug|info|warn|error (overrides -v)'
+    - name: log-timestamps
+      default_value: "false"
+      usage: Include timestamps in logs (breaks determinism)
+    - name: log-timings
+      default_value: "false"
+      usage: Include timing information (breaks determinism)
+    - name: mem-profile
+      usage: Write heap profile to file
+    - name: no-color
+      default_value: "false"
+      usage: Disable ANSI colors in output
+    - name: path-mode
+      usage: |
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: quiet
+      default_value: "false"
+      usage: |
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: sanitize
+      default_value: "false"
+      usage: |
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+    - name: strict
+      default_value: "false"
+      usage: |
+        Enable strict integrity checks for embedded registries and references
+    - name: verbose
+      shorthand: v
+      default_value: "0"
+      usage: Increase verbosity (-v=INFO, -vv=DEBUG)
+    - name: "yes"
+      shorthand: "y"
+      default_value: "false"
+      usage: |
+        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
+example: |4-
+      # Did the fix work? Compare observations before and after remediation
+      stave diff ./obs-before ./obs-after --controls ./controls \
+        --eval-time 2026-01-15T00:00:00Z
+
+      # Fail a pull request only on new findings
+      stave diff main-evaluation.json pr-evaluation.json
+      stave diff main-evaluation.json pr-evaluation.json --format text
+see_also:
+    - stave - Configuration safety evaluator

@@ -90,7 +90,7 @@ read-only `/opt/stave/` tree), edit the agent `startup_script` in
 
 The Dockerfile's commands, flags, and paths are all verified against
 the live Stave CLI (build path, every `--render-*` / `--demo-*`
-flag, the `stave features` control-count line used by the sidebar
+flag, the `stave catalog stats` control count used by the sidebar
 metadata, the example `obs/` symlink that makes the START-HERE
 commands short). The Coder template itself follows Coder's
 documented Docker-provider pattern, but the first `coder templates

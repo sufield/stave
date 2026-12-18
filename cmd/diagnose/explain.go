@@ -94,11 +94,14 @@ func NewExplainCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
   - operator/value expectations
   - a minimal obs.v0.1 snippet you can start from
 
+Without --controls it looks the control up in the built-in catalog.
+
 Exit Codes:
   0    Success
   2    Input error
   4    Internal error` + metadata.OfflineHelpSuffix,
-		Example:       `  stave explain --controls controls/s3 --format json`,
+		Example: `  stave explain CTL.S3.PUBLIC.001
+  stave explain CTL.S3.PUBLIC.001 --controls controls/s3 --format json`,
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -130,7 +133,7 @@ Exit Codes:
 		},
 	}
 
-	cmd.Flags().StringVar(&controlsDir, "controls", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	cmd.Flags().StringVar(&controlsDir, "controls", cliflags.DefaultControlsDir, "Path to control definitions directory (default: the built-in catalog)")
 	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
 
 	return cmd

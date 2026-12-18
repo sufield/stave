@@ -159,10 +159,9 @@ func ShouldShowWorkflowHandoff(args []string) bool {
 		"--version":  {},
 		"version":    {},
 		"completion": {},
-		"status":     {},
 	}
 	// The ignore set matches the INVOKED COMMAND (help/version/
-	// completion/status pages have no follow-up workflow), which is the
+	// completion pages have no follow-up workflow), which is the
 	// first token. Matching every element would suppress the hint when a
 	// flag VALUE or positional argument merely equals an ignored token
 	// (e.g. an observations directory literally named "status").
@@ -187,7 +186,7 @@ func (r *Runtime) PrintWorkflowHandoff(req WorkflowHandoffRequest) {
 		return
 	}
 
-	next := "stave status"
+	next := "stave apply"
 	if req.NextCommand != nil {
 		suggested, err := req.NextCommand(req.ProjectRoot)
 		if err == nil && strings.TrimSpace(suggested) != "" {
@@ -196,9 +195,4 @@ func (r *Runtime) PrintWorkflowHandoff(req WorkflowHandoffRequest) {
 	}
 
 	_, _ = fmt.Fprintf(r.stderr(), "Next workflow start: %s\n", next)
-}
-
-// IsStderrTTY constructs the isstderrtty component.
-func IsStderrTTY() bool {
-	return IsTerminal(os.Stderr)
 }

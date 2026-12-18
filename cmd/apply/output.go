@@ -71,7 +71,7 @@ func (r *Reporter) ReportApply(res stave.StandardResult) error {
 			r.Emit(r.Stderr, fmt.Sprintf("%d asset(s) were not evaluated: no control in the catalog reads their configuration, "+
 				"so a clean result says nothing about them. They are listed under unevaluated_assets in the JSON output. "+
 				"Check that each asset's type and property paths match what a control expects "+
-				"(stave controls explain <control-id> shows the control's asset type and the fields it reads), "+
+				"(stave explain <control-id> shows the control's asset type and the fields it reads), "+
 				"or add controls for those types.", res.UnevaluatedCount))
 		}
 		if res.IndeterminateCount > 0 || res.UnevaluatedCount > 0 {

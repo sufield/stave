@@ -33,9 +33,9 @@ Exit 0 — no new findings relative to the baseline.
 Now run the gate against a drifted state (the bad fixture):
 
 ```bash
-stave ci diff \
-  --before internal/fixtures/labs/mfa-authage/clean/ \
-  --after internal/fixtures/labs/mfa-authage/bad/ \
+stave diff \
+  internal/fixtures/labs/mfa-authage/clean/ \
+  internal/fixtures/labs/mfa-authage/bad/ \
   --controls internal/controls \
   --eval-time 2026-08-19T14:00:00Z 2>/dev/null \
   | jq '.summary'
@@ -67,14 +67,14 @@ In a pipeline:
 1. `stave ci baseline` — capture known state after remediation
 2. On every deploy: `stave ci gate --baseline baseline.json`
 3. Exit 0 = no drift. Non-zero = new findings since baseline.
-4. On failure: `stave ci diff` to see exactly what changed.
+4. On failure: `stave diff baseline.json evaluation.json` to see exactly what changed.
 
 Security is a continuous property, not a one-time check. The pipeline
 catches day one. Stave catches day two through day N.
 
 ## Verify
 
-Run the `stave ci diff` command above. Confirm it reports the AUTHAGE.001
+Run the `stave diff` command above. Confirm it reports the AUTHAGE.001
 finding as newly introduced.
 
 Next: [Lab 10 — Continuous Verification](10-continuous-verification.md)

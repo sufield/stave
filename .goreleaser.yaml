@@ -96,9 +96,6 @@ homebrew_casks:
     homepage: "https://github.com/sufield/stave"
     description: "Configuration safety evaluation CLI"
     caveats: |
-      First, check your environment:
-        stave doctor        Checks for jq, aws-cli, git, graphviz
-
       Get started:
         stave demo          Run a demo with bundled sample data
         stave quickstart    Auto-detect snapshots and evaluate

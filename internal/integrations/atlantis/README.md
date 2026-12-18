@@ -28,7 +28,7 @@ sudo cp /tmp/stave/contrib/atlantis/stave-post-plan.sh /usr/local/bin/stave-post
 sudo cp my-plan-extractor /usr/local/bin/    # $1 = plan file, $2 = observations dir
 ```
 
-Add the stave check to your `atlantis.yaml`:
+Add the Stave step to your `atlantis.yaml`:
 
 ```yaml
 version: 3

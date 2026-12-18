@@ -78,7 +78,7 @@ Remediate the criticals first (each finding carries a `remediation` hint and a p
 ## Step 7 — Check: did the fixes work?
 
 ```bash
-stave check --before testdata/e2e/e2e-01-violation/observations --after testdata/e2e/e2e-01-violation/observations --controls internal/controls
+stave diff testdata/e2e/e2e-01-violation/observations testdata/e2e/e2e-01-violation/observations --controls internal/controls
 ```
 
 Reports **RESOLVED / STILL-FAILING / NEW**. Each `--after` can become the next `--before`.
@@ -98,7 +98,7 @@ stave plan     --services iam,s3,ec2,lambda,cloudtrail
 # 4. convert snapshots -> obs.v0.1 observations with your extractor (NOT Stave)
 stave apply -o examples/public-bucket/observations
 # 6. fix, re-collect, re-convert -> ./observations-fixed
-stave check --before testdata/e2e/e2e-01-violation/observations --after testdata/e2e/e2e-01-violation/observations --controls internal/controls
+stave diff testdata/e2e/e2e-01-violation/observations testdata/e2e/e2e-01-violation/observations --controls internal/controls
 ```
 
 `scripts/quickstart.sh` runs steps 1–2 (and 5 if you pass a converted observations directory).
@@ -109,4 +109,4 @@ stave check --before testdata/e2e/e2e-01-violation/observations --after testdata
 |---------------|---------|
 | "Which snapshots do I need?" | `stave discover --services …` lists the exact read-only API calls |
 | "Which controls should I run?" | `stave plan` shows them by service and severity |
-| "I fixed things — now what?" | `stave check --before --after` |
+| "I fixed things — now what?" | `stave diff <before> <after>` |

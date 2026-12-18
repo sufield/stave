@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_154 commands across 12 groups._
+_129 commands across 11 groups._
 
 ## Control Engine
 
@@ -28,19 +28,17 @@ _154 commands across 12 groups._
 | Command | Description |
 |---|---|
 | `bisect` | Find when a control was first violated |
-| `check` | Compare before/after evaluations to check remediation |
 | `ci` | CI/CD policy and baseline commands |
 | `ci baseline` | Manage baseline findings for fail-on-new CI workflows |
 | `ci baseline check` | Compare evaluation findings against baseline and detect new findings |
 | `ci baseline save` | Save evaluation findings as baseline |
-| `ci diff` | Compare two evaluations and report new findings |
 | `ci fix` | Show machine-readable fix plan for a finding |
 | `ci fix-loop` | Run apply-before/apply-after/verify in one command |
 | `ci gate` | Enforce CI failure policy modes from config or flags |
+| `diff` | Compare a before and an after: resolved, remaining and new findings |
 | `snapshot` | Snapshot inspection commands |
 | `snapshot compare` | Compare two explicit snapshot files |
 | `snapshot diff` | Compare the latest two observation snapshots |
-| `status` | Show project context and the next recommended command |
 
 ## Security Analysis
 
@@ -117,9 +115,7 @@ _154 commands across 12 groups._
 | `controls alias-explain` | Show expanded predicate for an alias |
 | `controls aliases` | List built-in semantic predicate aliases |
 | `controls diff` | Compare two control catalog versions |
-| `controls explain` | Explain a specific control |
 | `controls fmt` | Format control and observation files deterministically |
-| `controls lint` | Lint control files for design quality |
 | `controls list` | List control IDs and names |
 | `controls quality` | Analyze control catalog metadata completeness and coverage gaps |
 | `controls search` | Search the built-in control catalog |
@@ -186,7 +182,6 @@ _154 commands across 12 groups._
 | `graph export` | Export assessment as JSON, STIX 2.1, JSON-LD, or GraphML |
 | `graph silos` | Find services with controls but zero compound chains |
 | `metrics` | Write Prometheus scrape file for node_exporter |
-| `render` | Render JSON data through a Go text/template |
 | `telemetry` | Emit structured NDJSON telemetry from assessment output |
 
 ## Environment & Config
@@ -194,32 +189,7 @@ _154 commands across 12 groups._
 | Command | Description |
 |---|---|
 | `completion` | Generate shell completion scripts |
-| `config` | Configuration commands |
-| `config context` | Named project context commands |
-| `config context create` | Create or update a named context |
-| `config context delete` | Delete a context |
-| `config context list` | List available contexts |
-| `config context show` | Show selected context |
-| `config context use` | Set active context |
-| `config delete` | Remove a project config key (reverts to default) |
-| `config env` | Manage environment variables |
-| `config env list` | List supported STAVE_* environment variables |
-| `config explain` | Explain resolved config values and sources |
-| `config get` | Get a config value |
-| `config set` | Set a project config value in stave.yaml |
-| `config show` | Show effective project configuration and value sources |
 | `contract` | Inspect Stave's per-asset-type input contracts |
 | `contract schemas` | List all contract schemas |
 | `contract show` | Show the agent-facing contract for an asset type |
-| `doctor` | Check local environment readiness for Stave workflows |
-| `features` | Show what Stave does and deliberately does not do |
 | `version` | Print version and environment state |
-
-## Project Management
-
-| Command | Description |
-|---|---|
-| `alias` | Manage command aliases |
-| `alias delete` | Delete an alias |
-| `alias list` | List all aliases |
-| `alias set` | Create or update an alias |

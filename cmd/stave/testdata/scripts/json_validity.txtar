@@ -14,10 +14,6 @@ stdout '"findings"'
 stdout '"control_id"'
 stdout '"evidence"'
 
-# doctor --format json
-exec stave doctor --format json
-stdout '"checks"'
-
 # capabilities produces valid JSON
 exec stave capabilities
 stdout '"version"'

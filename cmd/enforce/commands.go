@@ -5,12 +5,10 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/enforce/baseline"
-	"github.com/sufield/stave/cmd/enforce/cidiff"
 	"github.com/sufield/stave/cmd/enforce/diff"
 	"github.com/sufield/stave/cmd/enforce/fix"
 	"github.com/sufield/stave/cmd/enforce/gate"
 	"github.com/sufield/stave/cmd/enforce/graph"
-	"github.com/sufield/stave/cmd/enforce/status"
 	appstatus "github.com/sufield/stave/pkg/stave/status"
 )
 
@@ -36,14 +34,8 @@ func NewGateCmd() *cobra.Command {
 	return gate.NewCmd()
 }
 
-// NewCiDiffCmd constructs the cidiffcmd component.
-func NewCiDiffCmd() *cobra.Command { return cidiff.NewCmd() }
-
 // NewBaselineCmd constructs the baselinecmd component.
 func NewBaselineCmd() *cobra.Command { return baseline.NewCmd() }
-
-// NewStatusCmd constructs the statuscmd component.
-func NewStatusCmd() *cobra.Command { return status.NewCmd() }
 
 // NewGraphCmd constructs the graphcmd component.
 func NewGraphCmd() *cobra.Command {

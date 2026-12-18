@@ -23,22 +23,14 @@ Expected output:
 stave version edge (production)
 ```
 
-Run the environment check:
+Check the other tools the labs use:
 
 ```bash
-stave doctor
+git --version
+jq --version
 ```
 
-Expected output (all PASS):
-
-```
-[PASS] version-info: stave_version= go_version=go<version from go.mod> ...
-[PASS] os-version: ...
-[PASS] shell: ...
-[PASS] workspace-writable: directory is writable: ...
-```
-
-You need: `stave`, `git`, `jq`. AWS CLI is optional — all exercises use
+Each prints a version. You need: `stave`, `git`, `jq`. AWS CLI is optional — all exercises use
 pre-built fixtures. No AWS credentials required.
 
 ## Clone the Repository
@@ -55,11 +47,12 @@ throughout the tutorial.
 
 ## Verify
 
-Run both commands. Both succeed:
+Run these commands. All succeed:
 
 ```bash
 stave --version
-stave doctor
+git --version
+jq --version
 ```
 
 Next: [Lab 02 — Observations](02-observations.md)

@@ -7,3 +7,9 @@ import "github.com/sufield/stave/internal/core/kernel"
 // that writes snapshots can reference the canonical value without
 // importing internal/.
 const ObservationSchemaVersion = string(kernel.SchemaObservation)
+
+// ControlSchemaVersion is the dsl_version string that control YAML files
+// declare ("ctrl.v1").
+//
+// Callers: outside this repository.
+const ControlSchemaVersion = string(kernel.SchemaControl)

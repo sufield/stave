@@ -87,9 +87,9 @@ resource "coder_agent" "main" {
   metadata {
     display_name = "Controls"
     key          = "control_count"
-    # `stave features` prints "2658 controls across 53 packs" —
-    # extract just the number for the sidebar tile.
-    script       = "stave features 2>/dev/null | grep -oE '[0-9]+ controls' | head -1"
+    # `stave catalog stats --format json` reports the embedded
+    # catalog's control count; the tile shows it as "N controls".
+    script       = "stave catalog stats --format json 2>/dev/null | jq -r '\"\\(.controls) controls\"'"
     interval     = 86400
     timeout      = 5
   }

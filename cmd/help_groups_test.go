@@ -13,7 +13,7 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		"apply":    groupEvaluate,
 		"plan":     groupEvaluate,
 		"lint":     groupEvaluate,
-		"check":    groupEvaluate,
+		"diff":     groupEvaluate,
 		"diagnose": groupEvaluate,
 		"explain":  groupEvaluate,
 		"expand":   groupEvaluate,
@@ -52,21 +52,15 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 		"attest":    groupArtifacts,
 		"telemetry": groupArtifacts,
 		"metrics":   groupArtifacts,
-		"render":    groupArtifacts,
 		// Analysis
 		"inspect":     groupAnalysis,
 		"graph":       groupAnalysis,
 		"permissions": groupAnalysis,
 		"fingerprint": groupAnalysis,
 		// Setup
-		"status":       groupSetup,
-		"doctor":       groupSetup,
 		"version":      groupSetup,
-		"config":       groupSetup,
 		"ci":           groupSetup,
 		"capabilities": groupSetup,
-		"features":     groupSetup,
-		"alias":        groupSetup,
 		"completion":   groupSetup,
 	}
 

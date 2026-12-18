@@ -27,7 +27,7 @@ func TestOfflineHelpSuffix_ProdCommands(t *testing.T) {
 		{"explain"},
 		{"lint"},
 		{"diagnose"},
-		{"check"},
+		{"diff"},
 	}
 
 	for _, path := range required {

@@ -1,12 +1,9 @@
 package artifacts
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
-
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	"github.com/sufield/stave/cmd/diagnose"
 )
 
 // getTestRootCmd builds a minimal root command with artifact subcommands attached.
@@ -26,18 +23,8 @@ func getTestRootCmd() *cobra.Command {
 
 	f := compose.DefaultFactories()
 	root.AddCommand(NewControlsCmd(f.NewCtlRepo))
-	root.AddCommand(NewLintCmd())
+	root.AddCommand(diagnose.NewExplainCmd(BuiltinWhenNoDir(f.NewCtlRepo)))
 	root.AddCommand(NewFmtCmd())
 
 	return root
-}
-
-func writeTestFile(t *testing.T, path, content string) {
-	t.Helper()
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		t.Fatalf("mkdir failed: %v", err)
-	}
-	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
-		t.Fatalf("write file failed: %v", err)
-	}
 }

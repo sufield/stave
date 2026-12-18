@@ -18,6 +18,7 @@ import (
 	predicates "github.com/sufield/stave/internal/adapters/predicate"
 	appconfig "github.com/sufield/stave/internal/app/config"
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
 	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/fsutil"
@@ -196,11 +197,11 @@ func (a *App) checkConfigHealth(cmd *cobra.Command, cfgErr error) error {
 	if cmd.Name() == "help" {
 		return nil
 	}
-	return &ui.UserError{Err: fmt.Errorf(
-		"project configuration is invalid: %w\n"+
-			"Fix: check stave.yaml syntax or run 'stave config show' to inspect",
-		cfgErr,
-	)}
+	return contracts.NewFixableError(
+		fmt.Errorf("project configuration is invalid: %w", cfgErr),
+		"Correct the stave.yaml syntax at the location named above.",
+		"Stave reads its project settings from stave.yaml before it runs any command.",
+	)
 }
 
 // hasAnnotation returns true if the command or any ancestor has the given

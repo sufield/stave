@@ -90,8 +90,6 @@ components:
     in: e2e
   examples:
     in: examples/**
-  features:
-    in: features
 
 deps:
   # ── Hexagonal center: core depends on nothing outside core ──
@@ -234,9 +232,5 @@ deps:
     anyVendorDeps: true
 
   examples:
-    anyProjectDeps: true
-    anyVendorDeps: true
-
-  features:
     anyProjectDeps: true
     anyVendorDeps: true

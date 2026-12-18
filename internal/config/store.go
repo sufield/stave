@@ -437,14 +437,6 @@ func (s *Store) Save() error {
 	return nil
 }
 
-// NormalizeName trims whitespace from a context name. The result is not
-// guaranteed to be a valid context name — callers that persist the value
-// should also call ValidateName to reject empty, overlong, or
-// path-unsafe inputs.
-func NormalizeName(name string) string {
-	return strings.TrimSpace(name)
-}
-
 // maxContextNameLen caps the persisted name length. Long enough for
 // "team-environment-purpose" labels; short enough that filesystem paths
 // derived from the name stay well under typical limits.

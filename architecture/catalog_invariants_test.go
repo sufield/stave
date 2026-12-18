@@ -343,3 +343,20 @@ func TestNoOrphanControls(t *testing.T) {
 		bySev[policy.SeverityHigh], bySev[policy.SeverityMedium],
 		bySev[policy.SeverityLow], bySev[policy.SeverityInfo])
 }
+
+// Every control a chain names must exist in the catalog, or the chain can
+// never fire. The other chain tests skip unknown IDs, so they miss this.
+func TestChainMembersExist(t *testing.T) {
+	controls, chains := loadCatalog(t)
+	ids := make(map[string]bool, len(controls))
+	for i := range controls {
+		ids[string(controls[i].ID)] = true
+	}
+	for _, ch := range chains {
+		for _, cid := range ch.ControlIDs {
+			if !ids[string(cid)] {
+				t.Errorf("chain %s names unknown control %s: fix the ID in internal/chains or add the control", ch.ID, cid)
+			}
+		}
+	}
+}

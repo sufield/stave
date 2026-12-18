@@ -55,5 +55,5 @@ echo "== Full evaluation (all collected services + compound controls) =="
 "$STAVE" apply -o "$OBSERVATIONS" || rc=$?
 echo
 echo "Exit 3 = violations found (a successful evaluation, not an error)."
-echo "After fixing, re-collecting and re-converting: stave check --before $OBSERVATIONS --after ./observations-fixed"
+echo "After fixing, re-collecting and re-converting: stave diff $OBSERVATIONS ./observations-fixed"
 exit 0

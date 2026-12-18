@@ -39,8 +39,8 @@ func TestEvaluateErrorWithHint_NoControls(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !strings.Contains(err.Error(), "Next: stave generate control --id CTL.S3.PUBLIC.901 --out ./controls/CTL.S3.PUBLIC.901.yaml") {
-		t.Fatalf("expected generate hint, got: %v", err)
+	if !strings.Contains(err.Error(), "Next: stave apply --observations ./observations") {
+		t.Fatalf("expected apply hint, got: %v", err)
 	}
 }
 
@@ -49,8 +49,10 @@ func TestEvaluateErrorWithHint_ControlSourceConflict(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error")
 	}
-	if !strings.Contains(err.Error(), "Next: stave status") {
-		t.Fatalf("expected status hint, got: %v", err)
+	// No command shows the selected control source, so the error is
+	// returned without a Next: suggestion.
+	if strings.Contains(err.Error(), "Next:") {
+		t.Fatalf("expected no Next: hint, got: %v", err)
 	}
 }
 

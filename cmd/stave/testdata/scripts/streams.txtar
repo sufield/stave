@@ -9,10 +9,6 @@ stdout '"status"'
 ! exec stave apply --controls /nonexistent --observations /nonexistent
 ! stdout 'error'
 
-# Doctor data goes to stdout
-exec stave doctor --format json
-stdout '"checks"'
-
 # Capabilities data goes to stdout
 exec stave capabilities
 stdout '"version"'
