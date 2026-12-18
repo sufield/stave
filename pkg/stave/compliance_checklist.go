@@ -15,7 +15,7 @@ type ComplianceCheck = compliance.Check
 
 // ParseComplianceChecklist reads and validates a checklist YAML file.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in compliance-diff.
 func ParseComplianceChecklist(path string) (*ComplianceChecklist, error) {
 	fw, err := compliance.ParseFramework(path)
 	if err != nil {

@@ -106,9 +106,9 @@ sat means the universal is violated; unsat means it holds. A block with
 `grounded=0` is marked vacuous: no asset was in scope, so unsat proves
 nothing.
 
-**Entry point:** `pkg/stave/prove_universal.go` → `ExportUniversalSMT(ctx, w, cfg)`.
-Library users who want verdicts in Go can call `ProveUniversal` with their
-own `Solver` function; Stave never supplies one.
+**Entry point:** `pkg/stave/universal_smt.go` → `ExportUniversalSMT(ctx, w, cfg)`.
+Stave only writes the SMT-LIB document; the verdicts come from the solver
+you pipe it into.
 
 **Universals** (U26–U33): cross-cutting security properties that must
 hold across all assets of a given type.
@@ -189,7 +189,7 @@ scoped deny, CloudTrail stop-logging, Cognito self-registration, etc.).
 cmd/export/smt.go    CLI entry point (stave export smt)
 pkg/stave/
   export_smt.go      Facade — IAM queries as SMT-LIB text
-  prove_universal.go Facade — universal checks as SMT-LIB text
+  universal_smt.go   Facade — universal checks as SMT-LIB text
 internal/
   adapters/smtquery/ Policy exports → SMT-LIB IAM queries
   app/universals/    Universal formulas + grounding → SMT-LIB

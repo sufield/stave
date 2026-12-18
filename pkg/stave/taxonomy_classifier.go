@@ -15,7 +15,7 @@ type TaxonomyClassifier = taxonomy.Classifier
 // NewTaxonomyClassifier returns a classifier over the built-in
 // vocabulary.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in quarterly, triage.
 func NewTaxonomyClassifier() *TaxonomyClassifier {
 	return taxonomy.NewClassifier()
 }

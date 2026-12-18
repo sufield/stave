@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_129 commands across 11 groups._
+_124 commands across 11 groups._
 
 ## Control Engine
 
@@ -32,8 +32,6 @@ _129 commands across 11 groups._
 | `ci baseline` | Manage baseline findings for fail-on-new CI workflows |
 | `ci baseline check` | Compare evaluation findings against baseline and detect new findings |
 | `ci baseline save` | Save evaluation findings as baseline |
-| `ci fix` | Show machine-readable fix plan for a finding |
-| `ci fix-loop` | Run apply-before/apply-after/verify in one command |
 | `ci gate` | Enforce CI failure policy modes from config or flags |
 | `diff` | Compare a before and an after: resolved, remaining and new findings |
 | `snapshot` | Snapshot inspection commands |
@@ -75,12 +73,10 @@ _129 commands across 11 groups._
 | `compliance` | Evaluate a snapshot against a compliance framework and report coverage |
 | `export` | Export controls and compliance evidence |
 | `export asff` | Export findings as AWS Security Finding Format (ASFF) for Security Hub |
-| `export changes` | Export remediation property changes from assessment findings |
 | `export compliance` | Export compliance evidence package |
 | `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |
 | `export oscal` | Export findings as OSCAL 1.1.2 Assessment Results JSON |
 | `export smt` | Export an SMT-LIB query to pipe into a solver |
-| `export tickets` | Export findings as canonical ticket records |
 | `profile` | Manage compliance profiles |
 | `profile create` | Generate a starter profile YAML |
 | `profile lint` | Lint a profile file |
@@ -152,7 +148,6 @@ _129 commands across 11 groups._
 | `recommend` | Recommend templates for a snapshot |
 | `template` | Manage assessment templates |
 | `template eject` | Fork a template for local customization |
-| `template init` | Instantiate a template with parameters |
 | `template new` | Scaffold a new custom template |
 | `template verify` | Verify a template's fixture produces expected findings |
 

@@ -16,10 +16,6 @@ exec stave ci baseline check --in evaluation.json --baseline baseline.json --fai
 # Diff of two evaluations (same file = no new findings)
 exec stave diff evaluation.json evaluation.json --fail-on-new=false
 
-# CI fix help
-exec stave ci fix --help
-stdout 'Exit Codes'
-
 -- controls/CTL.S3.PUBLIC.001.yaml --
 dsl_version: ctrl.v1
 id: CTL.S3.PUBLIC.001

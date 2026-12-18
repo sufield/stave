@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/pkg/stave"
 	tmpl "github.com/sufield/stave/pkg/stave/template"
 )
 
@@ -77,6 +78,12 @@ func runEject(w io.Writer, name string, opts *options) error {
 	if outDir == "" {
 		outDir = filepath.Join(".", "stave-templates", name)
 	}
+	if _, statErr := os.Lstat(outDir); statErr == nil {
+		return stave.NewFixableError(
+			fmt.Errorf("%s already exists", outDir),
+			"Delete or rename it, or pass --output with a new directory.",
+			"Ejecting would overwrite files there, including any edits you made to an earlier copy.")
+	}
 
 	// Copy the template directory from embedded FS
 	err = fs.WalkDir(tmpl.BuiltinFS(), name, func(path string, d fs.DirEntry, err error) error {
@@ -95,7 +102,17 @@ func runEject(w io.Writer, name string, opts *options) error {
 		if err != nil {
 			return fmt.Errorf("read %s: %w", path, err)
 		}
-		if err := os.WriteFile(dest, data, 0o600); err != nil {
+		// O_EXCL: never replace a file, even if one appears after the check above.
+		// #nosec G304 -- dest is the user's --output directory joined with a path from the embedded template FS.
+		f, err := os.OpenFile(dest, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err != nil {
+			return fmt.Errorf("write %s: %w", dest, err)
+		}
+		if _, err := f.Write(data); err != nil {
+			_ = f.Close()
+			return fmt.Errorf("write %s: %w", dest, err)
+		}
+		if err := f.Close(); err != nil {
 			return fmt.Errorf("write %s: %w", dest, err)
 		}
 		return nil
@@ -106,7 +123,7 @@ func runEject(w io.Writer, name string, opts *options) error {
 
 	fmt.Fprintf(w, "Ejected template to %s/\n", outDir)
 	fmt.Fprintln(w, "WARNING: This template is now your copy. It will not receive catalog updates.")
-	fmt.Fprintln(w, "To return to managed mode, delete the local copy and re-init.")
+	fmt.Fprintln(w, "To return to managed mode, delete the local copy.")
 
 	return nil
 }

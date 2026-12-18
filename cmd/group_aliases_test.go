@@ -18,8 +18,6 @@ func TestGroupedCommandAliasesExist(t *testing.T) {
 		{"ci", "baseline", "save"},
 		{"ci", "baseline", "check"},
 		{"ci", "gate"},
-		{"ci", "fix-loop"},
-		{"ci", "fix"},
 	}
 
 	for _, path := range paths {

@@ -11,5 +11,5 @@ const ObservationSchemaVersion = string(kernel.SchemaObservation)
 // ControlSchemaVersion is the dsl_version string that control YAML files
 // declare ("ctrl.v1").
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in controls-lint.
 const ControlSchemaVersion = string(kernel.SchemaControl)

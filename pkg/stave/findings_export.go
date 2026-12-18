@@ -85,8 +85,9 @@ func ExportOSCAL(assessmentData []byte, docType, systemUUID string, now time.Tim
 
 // ExportChanges extracts remediation property changes from assessment
 // findings into a structured document (indented JSON, HTML-escape off),
-// filtered to MinConfidence. now stamps the document. It is the library
-// entry point behind `stave export changes`.
+// filtered to MinConfidence. now stamps the document.
+//
+// Callers: outside this repository, in remediation.
 func ExportChanges(assessmentData []byte, minConfidence float64, now time.Time) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {
@@ -107,8 +108,9 @@ func ExportChanges(assessmentData []byte, minConfidence float64, now time.Time) 
 // ExportTickets generates canonical ticket records from assessment
 // findings (stable IDs, severity→priority mapping, optional team-manifest
 // enrichment and team filter) and renders them as "json"/"" or "csv".
-// Parse and unknown-format failures wrap [ErrInvalidInput] (exit 2). It is
-// the library entry point behind `stave export tickets`.
+// Parse and unknown-format failures wrap [ErrInvalidInput] (exit 2).
+//
+// Callers: outside this repository, in remediation.
 func ExportTickets(assessmentData []byte, teamManifest, team, format string) ([]byte, error) {
 	switch format {
 	case "json", "", "csv":

@@ -18,7 +18,7 @@ import (
 // rendered). All failures stay plain (exit 4). The stave-utils doctor
 // tool runs it.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in doctor.
 func RunDoctor(ctx context.Context, cwd, binaryPath, format string) ([]byte, bool, error) {
 	resp, err := setup.Doctor(ctx, setup.DoctorRequest{
 		Cwd:        cwd,

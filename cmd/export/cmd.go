@@ -23,8 +23,6 @@ Subcommands:
   ocsf         Export findings as OCSF 1.1 events
   oscal        Export findings as OSCAL 1.1.2 documents
   asff         Export findings as AWS Security Finding Format for Security Hub
-  tickets      Export findings as canonical ticket records
-  changes      Export remediation property changes for external tooling
   smt          Export an SMT-LIB query to pipe into a solver`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -34,8 +32,6 @@ Subcommands:
 	cmd.AddCommand(newOCSFCmd())
 	cmd.AddCommand(newOSCALCmd())
 	cmd.AddCommand(newASFFCmd())
-	cmd.AddCommand(newChangesCmd())
-	cmd.AddCommand(newTicketsCmd())
 	cmd.AddCommand(newSMTCmd())
 
 	cmd.AddCommand(exportsir.NewCmd())

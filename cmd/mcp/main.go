@@ -44,6 +44,8 @@
 package main
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -239,24 +241,28 @@ func main() {
 // Extracted from main() so tests can drive the protocol with
 // in-memory pipes.
 func run(ctx context.Context, in io.Reader, out io.Writer, hosted bool) error {
-	dec := json.NewDecoder(in)
-	dec.UseNumber()
+	// MCP over stdio sends one JSON message per line. Reading line by
+	// line keeps a malformed message from poisoning the rest: a
+	// json.Decoder repeats its syntax error forever.
+	sc := bufio.NewScanner(in)
+	sc.Buffer(make([]byte, 0, 64*1024), maxMessageBytes)
 	enc := json.NewEncoder(out)
-	for {
+	for sc.Scan() {
+		line := bytes.TrimSpace(sc.Bytes())
+		if len(line) == 0 {
+			continue
+		}
 		var req rpcRequest
+		dec := json.NewDecoder(bytes.NewReader(line))
+		dec.UseNumber()
 		if err := dec.Decode(&req); err != nil {
-			if errors.Is(err, io.EOF) {
-				return nil
-			}
-			// Parse errors keep the loop alive — a malformed
-			// message must not crash the server.
-			_ = enc.Encode(rpcResponse{
+			// A malformed message gets one error and the loop moves on.
+			if encErr := enc.Encode(rpcResponse{
 				JSONRPC: jsonrpcVersion,
-				Error: &rpcError{
-					Code:    errParseError,
-					Message: err.Error(),
-				},
-			})
+				Error:   &rpcError{Code: errParseError, Message: err.Error()},
+			}); encErr != nil {
+				return fmt.Errorf("encode response: %w", encErr)
+			}
 			continue
 		}
 		resp := dispatch(ctx, &req, hosted)
@@ -264,7 +270,15 @@ func run(ctx context.Context, in io.Reader, out io.Writer, hosted bool) error {
 			return fmt.Errorf("encode response: %w", err)
 		}
 	}
+	if err := sc.Err(); err != nil {
+		return fmt.Errorf("read request: %w (one message is limited to %d bytes)", err, maxMessageBytes)
+	}
+	return nil
 }
+
+// maxMessageBytes caps one request line, so a runaway client cannot
+// make the server buffer unbounded input.
+const maxMessageBytes = 16 << 20
 
 // dispatch routes one request to the matching handler. The MCP
 // surface is small enough that a switch is cleaner than a

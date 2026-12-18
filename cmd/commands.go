@@ -51,7 +51,6 @@ import (
 	stavetelemetry "github.com/sufield/stave/cmd/telemetry"
 	"github.com/sufield/stave/cmd/templatecmd"
 	templateeject "github.com/sufield/stave/cmd/templatecmd/ejectcmd"
-	templateinit "github.com/sufield/stave/cmd/templatecmd/initcmd"
 	templatenew "github.com/sufield/stave/cmd/templatecmd/newcmd"
 	templateverify "github.com/sufield/stave/cmd/templatecmd/verifycmd"
 	stavetest "github.com/sufield/stave/cmd/test"
@@ -134,7 +133,7 @@ func WireCommands(app *App) error {
 	ciCmd := &cobra.Command{
 		Use:   "ci",
 		Short: "CI/CD policy and baseline commands",
-		Long:  "Grouped CI/CD commands: baseline, gate, fix-loop, diff, fix." + OfflineHelpSuffix,
+		Long:  "Grouped CI/CD commands: baseline, gate." + OfflineHelpSuffix,
 		Args:  cobra.NoArgs,
 	}
 	root.AddCommand(ciCmd)
@@ -267,7 +266,6 @@ func WireCommands(app *App) error {
 	// Assessment templates
 	root.AddCommand(staverecommend.NewCmd())
 	templateCmd := templatecmd.NewCmd()
-	templateCmd.AddCommand(templateinit.NewCmd())
 	templateCmd.AddCommand(templatenew.NewCmd())
 	templateCmd.AddCommand(templateverify.NewCmd())
 	templateCmd.AddCommand(templateeject.NewCmd())
@@ -311,12 +309,8 @@ func wireSnapshotSubtree(snapshotCmd *cobra.Command) {
 func wireCISubtree(ciCmd *cobra.Command) {
 	ciCmd.AddCommand(enforce.NewBaselineCmd())
 	// Gate adapters (FindingsCounter, BaselineComparer, OverdueCounter)
-	// are now wired internally by pkg/stave.Gate; fix / fix-loop wire
-	// their own adapters through pkg/stave too — the CI subcommands no
-	// longer accept dependency injection at this boundary.
+	// are wired internally by pkg/stave.Gate.
 	ciCmd.AddCommand(enforce.NewGateCmd())
-	ciCmd.AddCommand(enforce.NewFixLoopCmd())
-	ciCmd.AddCommand(enforce.NewFixCmd())
 }
 
 // assignCommandGroup stamps the named subcommand with the given help

@@ -2,10 +2,14 @@ package observations
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
+	"reflect"
+	"time"
 
 	"github.com/sufield/stave/internal/adapters/observations/schema"
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )
 
 // Sentinel errors for observation normalization.
@@ -40,8 +44,23 @@ func normalizeSnapshotTypes(snapshot *asset.Snapshot) error {
 		slog.Warn("observation missing collected_by — collector principal is unknown",
 			"captured_at", snapshot.CapturedAt)
 	}
+	first := make(map[asset.ID]int, len(snapshot.Assets))
 	for i := range snapshot.Assets {
 		snapshot.Assets[i].NormalizeProperties(normalizeProperties)
+		// Two different entries for one ID make evaluation see one and
+		// skip the other, so an unsafe asset can pass as safe. An exact
+		// copy is harmless and stays accepted.
+		id := snapshot.Assets[i].ID
+		if j, ok := first[id]; ok {
+			if !reflect.DeepEqual(snapshot.Assets[j], snapshot.Assets[i]) {
+				return appcontracts.NewFixableError(
+					fmt.Errorf("snapshot captured at %s lists asset %q twice with different contents", snapshot.CapturedAt.Format(time.RFC3339), id),
+					"List each asset once per snapshot: remove or merge the conflicting entry in the collector output.",
+					"With two different entries for one asset, Stave would evaluate only one of them and could miss findings on the other.")
+			}
+			continue
+		}
+		first[id] = i
 		if res, ok := schema.ValidateAsset(snapshot.Assets[i]); ok {
 			// Only log when something is missing — quiet on the
 			// happy path. Asset types without a registered schema

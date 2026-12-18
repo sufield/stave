@@ -60,7 +60,7 @@ under `-short`. This is used for:
 - Tests that build and exec the stave binary (`./e2e`,
   `./cmd/stave/testdata/scripts/*.txtar`,
   `cmd/apply/profile_e2e_test.go`,
-  `cmd/apply/verify/determinism_test.go`).
+  `cmd/diff/determinism_test.go`).
 - Tests that walk every command in the tree
   (`cmd/clig_compliance_test.go`).
 - Tests that load and evaluate every fixture in

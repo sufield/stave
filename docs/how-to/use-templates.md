@@ -22,26 +22,20 @@ The table below lists the built-in templates.
 | `breach-reconstruction` | Timeline reconstruction after a security incident |
 | `bucket-hijacking-assessment` | Router-to-S3 destination binding evaluation |
 
-## Run a template
+## Use a template
 
-`stave template init <template>` writes the template's parameters to
-`./stave-values.yaml`. `critical-findings` needs no parameters
-(`severity_threshold` defaults to `high`); the other four require
-`target_accounts`:
+No command runs an assessment from a template yet: `stave apply` has no
+template flag. `stave recommend` suggests a template for a snapshot, and
+`stave template eject <template>` copies one to `./stave-templates/<name>`
+so you can read or change it:
 
 ```bash
-# doctest:skip — creates stave-values.yaml in working tree
-stave template init critical-findings
-
-# Override a parameter
-stave template init critical-findings --param severity_threshold=critical
-
-# Templates with a required parameter
-stave template init independent-audit --param target_accounts=123456789012
+# doctest:skip — creates files in working tree
+stave template eject critical-findings
 ```
 
-No command runs an assessment from `stave-values.yaml` yet: `stave apply`
-has no `--values` flag, although `template init` prints one.
+`eject` refuses to write into a directory that already exists, so it
+never overwrites an earlier copy you edited.
 
 ## Custom templates
 

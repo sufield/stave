@@ -60,17 +60,17 @@ const (
 
 // NewFieldPath parses a dotted field path.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff (tests).
 func NewFieldPath(s string) FieldPath { return predicate.NewFieldPath(s) }
 
 // BoolOperand returns a boolean predicate operand.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff (tests).
 func BoolOperand(v bool) Operand { return policy.Bool(v) }
 
 // StringOperand returns a string predicate operand.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff (tests).
 func StringOperand(v string) Operand { return policy.Str(v) }
 
 // CELCompiler compiles unsafe predicates to CEL programs.
@@ -81,7 +81,7 @@ type CompiledPredicate = cel.CompiledPredicate
 
 // NewCELCompiler returns the compiler the evaluation engine uses.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff.
 func NewCELCompiler() (*CELCompiler, error) {
 	c, err := cel.NewCompiler()
 	if err != nil {
@@ -93,7 +93,7 @@ func NewCELCompiler() (*CELCompiler, error) {
 // EvaluateCEL runs a compiled predicate against one asset, as the
 // evaluation engine does. It reports whether the asset is unsafe.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff.
 func EvaluateCEL(cp CompiledPredicate, a Asset, identities []CloudIdentity, params map[string]any) (bool, error) {
 	unsafe, err := cel.Evaluate(cp, a, identities, params)
 	if err != nil {
@@ -105,7 +105,7 @@ func EvaluateCEL(cp CompiledPredicate, a Asset, identities []CloudIdentity, para
 // LoadControlsFromDirs loads the control YAML files directly inside each
 // directory, with predicate aliases resolved.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff.
 func LoadControlsFromDirs(ctx context.Context, dirs []string) ([]ControlDefinition, error) {
 	loader := ctlloader.NewControlLoader(ctlloader.WithAliasResolver(builtinpredicate.ResolverFunc()))
 	var all []ControlDefinition
@@ -121,11 +121,11 @@ func LoadControlsFromDirs(ctx context.Context, dirs []string) ([]ControlDefiniti
 
 // SMTQuote returns s as an SMT-LIB string literal.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff.
 func SMTQuote(s string) string { return smtlib.Quote(s) }
 
 // SMTSymbol returns name as a valid SMT-LIB symbol, quoting it when
 // needed.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in semantic-diff.
 func SMTSymbol(name string) string { return smtlib.Symbol(name) }

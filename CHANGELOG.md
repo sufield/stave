@@ -29,6 +29,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`stave controls lint`**: design-rule linting is for authors of new
   controls, not for evaluating a snapshot, so it moved to internal
   development tooling. `stave lint` (schema validation) is unchanged.
+- **`stave ci fix`, `stave ci fix-loop`, `stave export changes` and
+  `stave export tickets`**: remediation automation is out of scope for
+  the MVP, so they moved to internal development tooling. To confirm a
+  remediation, use `stave diff <before-dir> <after-dir>`.
+- **`stave.ProveUniversal`** (and `UniversalSolver`, `UniversalSummary`,
+  `UniversalResult`): nothing called it. To check the universal
+  statements, pipe `stave export smt --query universal` into a solver.
+  `ProveUniversalConfig` is now `UniversalSMTConfig`, without the
+  `Solver` field.
 
 - **Six commands outside the evaluate, understand and gate path.**
   `stave alias`, `stave config` (and its subcommands `show`, `get`,

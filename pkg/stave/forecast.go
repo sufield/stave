@@ -31,7 +31,8 @@ type PostureForecastInput struct {
 // evaluation files. Bad input (fewer than 7 days, a negative horizon, an
 // unknown severity) wraps [ErrInvalidInput].
 //
-// Callers: outside this repository.
+// Callers: examples/external-forecast/verify_against_core.go, which run.sh
+// starts with go run, outside the module build.
 func ComputePostureForecast(in PostureForecastInput) (*PostureForecast, error) {
 	sla, err := forecastSeverityMap("SLADeadlinesHours", in.SLADeadlinesHours)
 	if err != nil {

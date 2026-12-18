@@ -13,8 +13,10 @@ func NewCmd() *cobra.Command {
 needed to run a specific security assessment job: control selection,
 chain configuration, parameters, and fixture-based verification.
 
+No command runs an assessment from a template yet.
+
 Subcommands:
-  init     Instantiate a template with parameters
+  new      Scaffold a custom template
   verify   Run fixture-based semantic verification
   eject    Fork a template for local customization`,
 		SilenceUsage:  true,

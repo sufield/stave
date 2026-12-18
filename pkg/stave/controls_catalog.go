@@ -23,7 +23,7 @@ type PredicateRule = policy.PredicateRule
 // BuiltinControls returns every control in the catalog embedded in the
 // binary, with predicate aliases resolved.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in compliance-diff, genassetschemas, proofclass, quarterly, triage.
 func BuiltinControls() ([]ControlDefinition, error) {
 	return builtinControls()
 }
@@ -32,7 +32,7 @@ func BuiltinControls() ([]ControlDefinition, error) {
 // binary. Paths start with "embedded/", then the service folder, for
 // example embedded/s3/encrypt/CTL.S3.ENCRYPT.001.yaml.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in csl, quarterly.
 func BuiltinControlsFS() fs.FS {
 	return controldata.FS
 }
@@ -47,7 +47,7 @@ type CollectorContractEntry = collectorcontract.Entry
 // LoadCollectorContract parses the collector contract embedded in the
 // binary.
 //
-// Callers: outside this repository.
+// Callers: outside this repository, in csl.
 func LoadCollectorContract() (*CollectorContract, error) {
 	c, err := collectorcontract.Load()
 	if err != nil {

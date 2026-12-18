@@ -16,7 +16,6 @@ func TestOfflineHelpSuffix_ProdCommands(t *testing.T) {
 		{"ci"},
 		{"ci", "baseline"},
 		{"ci", "gate"},
-		{"ci", "fix-loop"},
 		{"snapshot"},
 		{"snapshot", "diff"},
 		{"snapshot", "upcoming"},

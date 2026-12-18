@@ -132,30 +132,16 @@ Six executable skills guide you from install to real-environment evaluation. Eac
 
 ## Assessment Templates
 
-Templates are JTBD bundles with everything needed to run a specific
-security assessment job. Instead of assembling controls, chains,
-and parameters manually, pick a template and go.
+Templates are JTBD bundles that package the controls, chains,
+parameters and fixtures for a specific security assessment job. No
+command runs an assessment from a template yet.
 
 ```bash
-# Zero arguments — sensible defaults (critical-findings template,
-# severity_threshold=high, writes stave-values.yaml)
-stave template init
-
-# Run the assessment
-stave apply --values ./stave-values.yaml --snapshot ./observations/
-```
-
-Arguments are overrides:
-
-```bash
-# Override the template type
-stave template init independent-audit
-
-# Override a parameter
-stave template init --param severity_threshold=critical
-
 # See which template fits your snapshot
 stave recommend --snapshot ./observations/
+
+# Copy a built-in template to ./stave-templates/<name> to read or change it
+stave template eject critical-findings
 ```
 
 ### Built-in templates
@@ -168,33 +154,9 @@ stave recommend --snapshot ./observations/
 | `breach-reconstruction` | Timeline reconstruction after a security incident | 60 |
 | `bucket-hijacking-assessment` | Evaluate router-to-S3 destination bindings for namespace hijacking | 70 |
 
-`critical-findings` is the default. Zero arguments selects it.
-It dynamically selects controls based on which services appear in
-your snapshot. No configuration needed; if the catalog has IAM
-controls and your snapshot has IAM resources, those controls run.
-Adding a new service to the catalog automatically expands coverage.
-
-### Filtered output
-
-When a severity threshold hides findings, eval reports what was
-hidden:
-
-```
-23 findings at high/critical severity
-41 additional findings at medium/low/info severity (hidden)
-
-To include all: set severity_threshold to info in stave-values.yaml
-```
-
-### Parameter validation
-
-`stave template init` validates parameter values against allowed
-options at init time. Invalid values are rejected immediately:
-
-```
-Error: invalid value "super-critical" for parameter severity_threshold
-  Allowed values: critical, high, medium, low, info
-```
+`critical-findings` selects controls based on which services appear
+in your snapshot: if the catalog has IAM controls and your snapshot
+has IAM resources, those controls are included.
 
 ### Custom templates
 

@@ -3,14 +3,12 @@ package universals
 import (
 	"cmp"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
-	"time"
 
 	"gopkg.in/yaml.v3"
 )
@@ -27,17 +25,6 @@ var universalNames = map[UniversalID]string{
 }
 
 var idPattern = regexp.MustCompile(`^u(\d+)-`)
-
-// Solver runs an SMT-LIB formula and returns "sat", "unsat", "unknown", or "error".
-type Solver func(formula string) (verdict string, output string)
-
-// EvaluateConfig holds parameters for a universal evaluation run.
-type EvaluateConfig struct {
-	FormulaDir    string // directory containing *.smt2 files
-	GroundingPath string // path to grounding-map.yaml (empty = co-located with formulas)
-	Assets        []asset
-	Solver        Solver // injected Z3 runner
-}
 
 // LoadGroundingMap reads and parses the grounding-map.yaml.
 func LoadGroundingMap(path string) (*GroundingMap, error) {
@@ -89,44 +76,7 @@ func LoadAssetsFromDir(dir string) ([]asset, error) {
 	return all, nil
 }
 
-// EvaluateAll runs all universal formulas against the provided assets
-// using the injected solver and returns a summary.
-func EvaluateAll(cfg EvaluateConfig) (*Summary, error) {
-	if cfg.Solver == nil {
-		return nil, errors.New("no solver provided")
-	}
-
-	groundingPath := cfg.GroundingPath
-	if groundingPath == "" {
-		groundingPath = filepath.Join(cfg.FormulaDir, "grounding-map.yaml")
-	}
-
-	gm, err := LoadGroundingMap(groundingPath)
-	if err != nil {
-		return nil, err
-	}
-
-	formulas, err := loadFormulas(cfg.FormulaDir)
-	if err != nil {
-		return nil, err
-	}
-
-	summary := &Summary{Total: len(formulas)}
-	for _, f := range formulas {
-		r := evaluateOne(f, cfg.Assets, gm, cfg.Solver)
-		summary.Results = append(summary.Results, r)
-		switch {
-		case r.Error != "":
-			summary.Errored++
-		case r.Holds:
-			summary.Hold++
-		default:
-			summary.Violated++
-		}
-	}
-	return summary, nil
-}
-
+// formula is one universal statement read from a .smt2 file.
 type formula struct {
 	id      UniversalID
 	name    string
@@ -166,61 +116,6 @@ func extractID(filename string) UniversalID {
 		return UniversalID(filename)
 	}
 	return UniversalID("U" + m[1])
-}
-
-func evaluateOne(f formula, assets []asset, gm *GroundingMap, solve Solver) Result {
-	r := Result{ID: f.id, Name: f.name}
-
-	ug, ok := gm.Universals[f.id]
-	if !ok {
-		r.Verdict = "skip"
-		r.Error = "no grounding map entry for " + string(f.id)
-		return r
-	}
-
-	gs := GroundAssets(assets, ug)
-	r.Grounded = len(gs)
-	r.Vacuous = len(gs) == 0
-
-	grounding := GenerateGrounding(ug.Sort, ug.Predicates, gs)
-	combined := insertGrounding(f.content, grounding)
-
-	start := time.Now()
-	verdict, _ := solve(combined)
-	r.SolveTimeMs = time.Since(start).Milliseconds()
-	r.Verdict = Verdict(verdict)
-
-	switch r.Verdict {
-	case VerdictHolds:
-		r.Holds = true
-	case VerdictViolated:
-		r.Holds = false
-		r.Violations = extractViolations(gs, ug)
-	default:
-		r.Error = "z3 returned " + verdict
-	}
-
-	return r
-}
-
-func extractViolations(gs []grounded, ug UniversalGrounding) []Violation {
-	var out []Violation
-	for _, g := range gs {
-		for _, pred := range ug.Predicates {
-			val, ok := g.preds[pred]
-			if !ok {
-				continue
-			}
-			if !val {
-				out = append(out, Violation{
-					Constant:  g.name,
-					Predicate: pred,
-					Value:     val,
-				})
-			}
-		}
-	}
-	return out
 }
 
 func insertGrounding(formulaContent, grounding string) string {

@@ -90,7 +90,7 @@ Exit Codes:
 			var buf bytes.Buffer
 			var err error
 			if opts.query == "universal" {
-				err = stave.ExportUniversalSMT(cmd.Context(), &buf, stave.ProveUniversalConfig{
+				err = stave.ExportUniversalSMT(cmd.Context(), &buf, stave.UniversalSMTConfig{
 					SnapshotsDir:  fsutil.CleanUserPath(opts.observations),
 					FormulaDir:    fsutil.CleanUserPath(opts.formulaDir),
 					GroundingPath: fsutil.CleanUserPath(opts.groundingPath),

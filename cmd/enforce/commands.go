@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/enforce/baseline"
 	"github.com/sufield/stave/cmd/enforce/diff"
-	"github.com/sufield/stave/cmd/enforce/fix"
 	"github.com/sufield/stave/cmd/enforce/gate"
 	"github.com/sufield/stave/cmd/enforce/graph"
 	appstatus "github.com/sufield/stave/pkg/stave/status"
@@ -17,16 +16,6 @@ import (
 // NewDiffCmd constructs the diffcmd component.
 func NewDiffCmd() *cobra.Command {
 	return diff.NewCmd()
-}
-
-// NewFixCmd constructs the fixcmd component.
-func NewFixCmd() *cobra.Command {
-	return fix.NewFixCmd()
-}
-
-// NewFixLoopCmd constructs the fixloopcmd component.
-func NewFixLoopCmd() *cobra.Command {
-	return fix.NewFixLoopCmd()
 }
 
 // NewGateCmd constructs the gatecmd component.

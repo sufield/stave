@@ -98,7 +98,7 @@ func runRecommend(ctx context.Context, w io.Writer, opts *options) error {
 				fmt.Fprintf(w, "       ✓ %s\n", fact)
 			}
 		}
-		fmt.Fprintf(w, "     Run: stave template init %s\n", rec.Template.Metadata.Name)
+		fmt.Fprintf(w, "     Copy to customize: stave template eject %s\n", rec.Template.Metadata.Name)
 		fmt.Fprintln(w)
 	}
 

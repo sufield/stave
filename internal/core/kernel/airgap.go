@@ -130,9 +130,6 @@ func DefaultPolicy() AirgapPolicy {
 			"internal/cli/ui/pager.go": {
 				`"os/exec"`: {},
 			},
-			"pkg/stave/prove_universal.go": {
-				`"os/exec"`: {},
-			},
 			// tplutil uses text/template with a restricted function map
 			// and AST validation: only allowlisted functions execute,
 			// {{template}} is rejected, and no arbitrary method calls

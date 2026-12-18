@@ -85,7 +85,7 @@ Reports **RESOLVED / STILL-FAILING / NEW**. Each `--after` can become the next `
 
 ## Step 8 — Repeat
 
-Fix more, re-collect, re-convert, `check` again. Each observation set is a timestamped artifact; the diff between two is the proof of remediation.
+Fix more, re-collect, re-convert, `diff` again. Each observation set is a timestamped artifact; the diff between two is the proof of remediation.
 
 ---
 

@@ -26,8 +26,9 @@ import (
 // remediation guidance JSON for a single finding (selected by
 // <control_id>@<asset_id>). It never modifies user files. Load/selection
 // failures stay plain (exit 4); the command validates the input file +
-// selector up front (exit 2). It is the library entry point behind
-// `stave ci fix`.
+// selector up front (exit 2).
+//
+// Callers: outside this repository, in remediation.
 func FixFinding(ctx context.Context, inputPath, findingRef string) ([]byte, error) {
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
@@ -75,9 +76,10 @@ type FixLoopConfig struct {
 // the remediation report to stdout plus the evaluation.before / .after /
 // verification / remediation-report artifacts to OutDir. It returns whether
 // remaining-or-introduced violations exist (the caller maps that to exit 3).
-// Setup / evaluation failures stay plain (exit 4). It is the library entry
-// point behind `stave ci fix-loop` (the command owns directory creation +
-// flag resolution defaults).
+// Setup / evaluation failures stay plain (exit 4). The caller creates OutDir
+// and resolves the MaxUnsafe default.
+//
+// Callers: outside this repository, in remediation.
 func RunFixLoop(ctx context.Context, cfg FixLoopConfig, stdout, stderr io.Writer) (hasViolations bool, err error) {
 	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
 	if err != nil {
