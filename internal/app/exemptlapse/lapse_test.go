@@ -113,3 +113,27 @@ func TestDetect_ActiveExemptionStillSuppresses(t *testing.T) {
 		t.Errorf("lapsed = %d, want 0 (active exemption)", len(result))
 	}
 }
+
+// The engine leaves a finding ACTIVE when its acknowledgment lapses
+// (only a valid acknowledgment suppresses), so the lapse must still be
+// detected from the invalid suppression note.
+func TestDetect_LapsedAcknowledgmentOnActiveFinding(t *testing.T) {
+	findings := []evaluation.Finding{
+		{
+			ControlID: kernel.ControlID("CTL.S3.PUBLIC.001"),
+			AssetID:   asset.ID("arn:aws:s3:::prod-bucket"),
+			Status:    evaluation.FindingActive,
+			Suppression: &evaluation.Suppression{
+				Kind:             "acknowledgment",
+				ExpiryDate:       "2026-01-01",
+				AcknowledgedDate: "2025-10-01",
+				Valid:            false,
+				InvalidReason:    "expired",
+			},
+		},
+	}
+
+	if got := Detect(Input{Findings: findings, EvalTime: now}); len(got) != 1 {
+		t.Fatalf("lapsed = %d, want 1", len(got))
+	}
+}

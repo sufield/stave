@@ -91,21 +91,26 @@ func TestApplyAcknowledgments_AckInvalidatedByOwnAssetFailure(t *testing.T) {
 
 	result := applyAcknowledgments(findings, nil, acks, now, coverage)
 
-	var suppressed []evaluation.Finding
+	// The invalid ack keeps its note but does not suppress: the
+	// finding stays active so it still counts as a violation.
+	var acked []evaluation.Finding
 	for _, f := range result {
-		if f.Status == evaluation.FindingSuppressed {
-			suppressed = append(suppressed, f)
+		if f.Suppression != nil {
+			acked = append(acked, f)
 		}
 	}
 
-	if len(suppressed) != 1 {
-		t.Fatalf("expected 1 suppressed record, got %d", len(suppressed))
+	if len(acked) != 1 {
+		t.Fatalf("expected 1 acknowledged record, got %d", len(acked))
 	}
-	if suppressed[0].Suppression == nil || suppressed[0].Suppression.Valid {
+	if acked[0].Status != evaluation.FindingActive {
+		t.Errorf("status = %s, want %s", acked[0].Status, evaluation.FindingActive)
+	}
+	if acked[0].Suppression.Valid {
 		t.Error("ack must be invalid when own-asset compensating control fails")
 	}
-	if suppressed[0].Suppression.InvalidReason != "compensating_controls_failing" {
+	if acked[0].Suppression.InvalidReason != "compensating_controls_failing" {
 		t.Errorf("InvalidReason = %q, want compensating_controls_failing",
-			suppressed[0].Suppression.InvalidReason)
+			acked[0].Suppression.InvalidReason)
 	}
 }

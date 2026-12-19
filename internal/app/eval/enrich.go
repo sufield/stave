@@ -101,6 +101,15 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		for i := range r.Issues {
 			issue := r.Issues[i]
 			issue.AssetID = asset.ID(s.ID(string(issue.AssetID)))
+			issue.IssueID = kernel.IssueID(sanitizeOptionalID(s, string(issue.IssueID)))
+			issue.HeadlineFindingID = sanitizeFindingID(s, issue.HeadlineFindingID)
+			if len(issue.MemberFindingIDs) > 0 {
+				members := make([]kernel.FindingID, len(issue.MemberFindingIDs))
+				for j, id := range issue.MemberFindingIDs {
+					members[j] = sanitizeFindingID(s, id)
+				}
+				issue.MemberFindingIDs = members
+			}
 			issues[i] = issue
 		}
 		r.Issues = issues
@@ -126,6 +135,7 @@ func sanitizeChainFindings(s kernel.Sanitizer, in []findings.CompoundFinding) []
 	for i := range in {
 		cf := in[i]
 		cf.AssetID = asset.ID(s.ID(string(cf.AssetID)))
+		cf.FindingID = sanitizeFindingID(s, cf.FindingID)
 		if cf.HasContributingAssets() {
 			contrib := make([]asset.ID, len(cf.ContributingAssets))
 			for j, a := range cf.ContributingAssets {
@@ -136,6 +146,21 @@ func sanitizeChainFindings(s kernel.Sanitizer, in []findings.CompoundFinding) []
 		out[i] = cf
 	}
 	return out
+}
+
+// Finding, issue and chain IDs are unkeyed hashes of the raw asset ID,
+// so a sanitized report that kept them would let a reader confirm a
+// guessed asset name offline. Masking them with the same keyed
+// sanitizer keeps cross-references (issue -> member findings) intact.
+func sanitizeFindingID(s kernel.Sanitizer, id kernel.FindingID) kernel.FindingID {
+	return kernel.FindingID(sanitizeOptionalID(s, string(id)))
+}
+
+func sanitizeOptionalID(s kernel.Sanitizer, id string) string {
+	if id == "" {
+		return ""
+	}
+	return s.ID(id)
 }
 
 // PrepareFindings enriches findings from the result and optionally sanitizes them.
@@ -166,6 +191,7 @@ func SanitizeFindings(s kernel.Sanitizer, findings []remediation.Finding) []reme
 func sanitizeFinding(f *remediation.Finding, s kernel.Sanitizer) remediation.Finding {
 	out := *f
 	out.AssetID = asset.ID(s.ID(string(f.AssetID)))
+	out.FindingID = sanitizeFindingID(s, f.FindingID)
 
 	if f.HasSource() {
 		src := *f.Source

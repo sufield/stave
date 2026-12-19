@@ -66,9 +66,12 @@ func (r *AcknowledgmentRule) IsExpired(now time.Time) bool {
 	if r.ExpiryDate == "" {
 		return false // no expiry = permanent
 	}
-	expiry, err := time.Parse("2006-01-02", r.ExpiryDate)
+	expiry, err := time.Parse(dateLayout, r.ExpiryDate)
 	if err != nil {
-		return false // unparseable = permanent
+		// Fail closed: a typo must not turn a temporary
+		// acknowledgment into a permanent one. The loader rejects
+		// bad dates up front; this guards rules built elsewhere.
+		return true
 	}
 	nowDate := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
 	expiryBoundary := expiry.AddDate(0, 0, 1)

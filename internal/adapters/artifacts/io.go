@@ -24,6 +24,14 @@ func NewLoader() *Loader {
 	return &Loader{adapter: &evaljson.Loader{}}
 }
 
+// NewStrictLoader is NewLoader with JSON-schema validation of
+// evaluation files. Use it at trust boundaries (CI gating) so a forged
+// or truncated `{"kind":"ASSESSMENT","findings":[]}` is rejected
+// instead of read as a clean evaluation.
+func NewStrictLoader() *Loader {
+	return &Loader{adapter: evaljson.NewLoader().WithStrictSchema()}
+}
+
 // Evaluation loads and validates a JSON safety envelope containing evaluation results.
 func (l *Loader) Evaluation(ctx context.Context, path string) (*report.Assessment, error) {
 	if path == "" {

@@ -152,11 +152,16 @@ func LoadPublicKeyPEM(path string) (ed25519.PublicKey, error) {
 	return pub, nil
 }
 
-// VerifyObservationsDir verifies Ed25519 attestation on all observation
-// files in a directory. Returns the overall attestation status. If any
-// file's verification fails, status is FAILED with an error describing
-// which file was tampered. If all files are attested and verified,
-// status is VERIFIED. If no files have attestation, status is UNSIGNED.
+// VerifyObservationsDir verifies Ed25519 attestation on every
+// observation file in a directory (the same top-level *.json files the
+// loader evaluates). Status is:
+//   - UNSIGNED when no file carries an attestation;
+//   - VERIFIED only when every file carries one and all verify;
+//   - FAILED, with an error naming the file, when any signature fails,
+//     an attestation is malformed (not an object, empty signature,
+//     unparseable JSON), or some files are signed and others are not.
+//
+// One signed file must never vouch for an added or stripped one.
 func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation.AttestationStatus, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -168,9 +173,13 @@ func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation
 	if len(entries) == 0 {
 		return &evaluation.AttestationStatus{Status: evaluation.AttestationUnsigned}, nil
 	}
+	failed := func(format string, a ...any) (*evaluation.AttestationStatus, error) {
+		return &evaluation.AttestationStatus{Status: evaluation.AttestationFailed}, fmt.Errorf(format, a...)
+	}
 
 	var lastSignedAt string
 	var lastFingerprint string
+	var unsigned []string
 	attestedCount := 0
 
 	for _, entry := range entries {
@@ -180,19 +189,21 @@ func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation
 			return nil, fmt.Errorf("read %s: %w", path, readErr)
 		}
 
-		att, hasAtt := probeAttestation(data)
-		if !hasAtt {
+		att, probeErr := probeAttestation(data)
+		if probeErr != nil {
+			return failed("attestation in %s is malformed: %w", entry.Name(), probeErr)
+		}
+		if att == nil {
+			unsigned = append(unsigned, entry.Name())
 			continue
 		}
 
 		verified, verErr := VerifySnapshot(data, publicKey)
 		if verErr != nil {
-			return &evaluation.AttestationStatus{Status: evaluation.AttestationFailed},
-				fmt.Errorf("attestation parse error in %s: %w", entry.Name(), verErr)
+			return failed("attestation parse error in %s: %w", entry.Name(), verErr)
 		}
 		if !verified {
-			return &evaluation.AttestationStatus{Status: evaluation.AttestationFailed},
-				fmt.Errorf("attestation verification failed for %s — the snapshot may have been tampered with", entry.Name())
+			return failed("attestation verification failed for %s — the snapshot may have been tampered with", entry.Name())
 		}
 
 		attestedCount++
@@ -203,6 +214,10 @@ func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation
 	if attestedCount == 0 {
 		return &evaluation.AttestationStatus{Status: evaluation.AttestationUnsigned}, nil
 	}
+	if len(unsigned) > 0 {
+		return failed("%d of %d observation files are not signed (%s) — every file evaluated with --verify-key must be signed",
+			len(unsigned), len(entries), strings.Join(unsigned, ", "))
+	}
 
 	return &evaluation.AttestationStatus{
 		Status:         evaluation.AttestationVerified,
@@ -211,16 +226,27 @@ func VerifyObservationsDir(dir string, publicKey ed25519.PublicKey) (*evaluation
 	}, nil
 }
 
-// probeAttestation checks whether raw JSON contains an inline attestation field.
-func probeAttestation(data []byte) (*appatt.InlineAttestation, bool) {
+// probeAttestation returns the file's inline attestation, nil when the
+// file has none, or an error when an attestation field is present but
+// unusable (not an object, empty signature) or the JSON does not parse.
+// Treating those as "unsigned" would let a tampered file pass by
+// breaking its own attestation.
+func probeAttestation(data []byte) (*appatt.InlineAttestation, error) {
 	var probe struct {
-		Attestation *appatt.InlineAttestation `json:"attestation"`
+		Attestation json.RawMessage `json:"attestation"`
 	}
 	if err := json.Unmarshal(data, &probe); err != nil {
-		return nil, false
+		return nil, fmt.Errorf("parse snapshot: %w", err)
 	}
-	if probe.Attestation == nil || probe.Attestation.Signature == "" {
-		return nil, false
+	if len(probe.Attestation) == 0 || string(probe.Attestation) == "null" {
+		return nil, nil //nolint:nilnil // no attestation is a valid state, not an error.
 	}
-	return probe.Attestation, true
+	var att appatt.InlineAttestation
+	if err := json.Unmarshal(probe.Attestation, &att); err != nil {
+		return nil, fmt.Errorf("attestation is not an object: %w", err)
+	}
+	if att.Signature == "" {
+		return nil, errors.New("attestation has an empty signature")
+	}
+	return &att, nil
 }

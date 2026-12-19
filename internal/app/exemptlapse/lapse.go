@@ -92,9 +92,8 @@ func Detect(in Input) LapsedFindings {
 }
 
 func classifyLapsed(f *evaluation.Finding, evalTime time.Time) (LapsedFinding, bool) {
-	if !f.IsSuppressed() {
-		return LapsedFinding{}, false
-	}
+	// Lapsed acknowledgments leave the finding active (only a valid
+	// one suppresses it), so key on the invalid suppression note.
 	if f.Suppression == nil || f.Suppression.Valid {
 		return LapsedFinding{}, false
 	}

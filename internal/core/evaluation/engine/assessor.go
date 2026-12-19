@@ -690,7 +690,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 			TotalAssets:      s.evaluatedAssetCount(unevaluated),
 			ExposedResources: len(exposedAssets),
 			Violations:       activeCount,
-			Indeterminate:    len(indeterminateFindings),
+			Indeterminate:    len(indeterminateFindings) + countUnevaluableChecks(snap.Checks),
 			Unevaluated:      len(unevaluated),
 		},
 		SecurityState:         posture,
@@ -741,6 +741,19 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 // because their policy resolution (exception/acknowledgment) takes
 // precedence; routing them to indeterminate would present an
 // already-excepted finding as "needs more data."
+// countUnevaluableChecks counts checks whose predicate errored on every
+// observation. They proved nothing, so they count as indeterminate: with
+// no violations the run exits 5, not 0.
+func countUnevaluableChecks(checks []evaluation.ResourceCheck) int {
+	n := 0
+	for i := range checks {
+		if checks[i].IsInconclusive() && checks[i].Reason == asset.ReasonInconclusiveEvaluationError {
+			n++
+		}
+	}
+	return n
+}
+
 func partitionIndeterminateFindings(findings []evaluation.Finding) (confirmed, indeterminate []evaluation.Finding) {
 	for i := range findings {
 		if findings[i].IsIndeterminate() {
@@ -941,9 +954,12 @@ func applyOneAcknowledgment(
 		return *f
 	}
 
+	// An invalid acknowledgment (expired, compensating controls not
+	// passing) keeps the finding active: the note is attached for
+	// display, but the violation still counts toward the exit code.
 	out := *f
 	if rule.IsExpired(now) {
-		out.Status = evaluation.FindingSuppressed
+		out.Status = evaluation.FindingActive
 		out.Suppression = &evaluation.Suppression{
 			Kind:             "acknowledgment",
 			Rationale:        rule.Rationale,
@@ -966,7 +982,6 @@ func applyOneAcknowledgment(
 		}
 	}
 
-	out.Status = evaluation.FindingSuppressed
 	out.Suppression = &evaluation.Suppression{
 		Kind:             "acknowledgment",
 		Rationale:        rule.Rationale,
@@ -975,7 +990,10 @@ func applyOneAcknowledgment(
 		ExpiryDate:       rule.ExpiryDate,
 		Valid:            allCompPassing,
 	}
-	if !allCompPassing {
+	if allCompPassing {
+		out.Status = evaluation.FindingSuppressed
+	} else {
+		out.Status = evaluation.FindingActive
 		out.Suppression.InvalidReason = evaluation.SuppressionInvalidCompensatingFailing
 	}
 	return out

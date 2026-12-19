@@ -13,6 +13,7 @@ import (
 
 	"github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/contracts/validator"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -126,7 +127,9 @@ func (l *Loader) validateIfStrict(data []byte, source string) error {
 			b.WriteString(": ")
 			b.WriteString(d.Message)
 		}
-		return fmt.Errorf("%s: %w", b.String(), validator.ErrSchemaValidationFailed)
+		// ErrInvalidInput: a malformed evaluation file is a user input
+		// problem (exit 2), not an internal error (exit 4).
+		return fmt.Errorf("%s: %w: %w", b.String(), validator.ErrSchemaValidationFailed, appcontracts.ErrInvalidInput)
 	}
 	return nil
 }

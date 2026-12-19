@@ -374,6 +374,13 @@ func (s *unsafeDurationStrategy) Evaluate(t *asset.ExposureLifecycle, now time.T
 		return emitViolationFinding(s.deps, s.ctl, t, maxUnsafe, now, ids, observation)
 	}
 
+	// A predicate that errored on every observation never proved the
+	// asset safe; do not let the coverage check turn that into PASS.
+	if t.NeverEvaluated() {
+		observation.MarkInconclusive(asset.ReasonInconclusiveEvaluationError)
+		return observation, nil
+	}
+
 	// 2. Coverage Check (Is the data sufficient to say it's a PASS?)
 	if reason, ok := validateCoverage(s.deps, t, maxUnsafe); !ok {
 		span.RecordStep("coverage_check", map[string]any{
@@ -468,6 +475,13 @@ func (s *unsafeRecurrenceStrategy) Evaluate(t *asset.ExposureLifecycle, now time
 		confidence := s.deps.confidenceCalculator().Derive(t.Stats().MaxGap(), p.WindowDuration())
 		observation.ConfidenceBasis = evaluation.BasisCoverage
 		return finalizeRow(observation, evaluation.VerdictViolation, confidence), recurrenceViolations
+	}
+
+	// A predicate that errored on every observation never proved the
+	// asset safe; do not let the coverage check turn that into PASS.
+	if t.NeverEvaluated() {
+		observation.MarkInconclusive(asset.ReasonInconclusiveEvaluationError)
+		return observation, nil
 	}
 
 	// 2. Coverage Check

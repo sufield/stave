@@ -345,6 +345,7 @@ const minSubstringNameLen = 4
 type nameRedactor struct {
 	exact    map[string]string
 	replacer *strings.Replacer
+	token    func(string) string
 }
 
 func (s *Sanitizer) newNameRedactor(snap asset.Snapshot) nameRedactor {
@@ -372,7 +373,7 @@ func (s *Sanitizer) newNameRedactor(snap asset.Snapshot) nameRedactor {
 	for _, name := range long {
 		pairs = append(pairs, name, exact[name])
 	}
-	return nameRedactor{exact: exact, replacer: strings.NewReplacer(pairs...)}
+	return nameRedactor{exact: exact, replacer: strings.NewReplacer(pairs...), token: s.token}
 }
 
 // idName returns the resource name in an identifier: the part after the
@@ -389,7 +390,7 @@ func (r nameRedactor) redactString(v string) string {
 	if tok, ok := r.exact[v]; ok {
 		return tok
 	}
-	return r.replacer.Replace(v)
+	return r.redactPatterns(r.replacer.Replace(v))
 }
 
 func (r nameRedactor) redactMap(props map[string]any) map[string]any {
@@ -398,6 +399,12 @@ func (r nameRedactor) redactMap(props map[string]any) map[string]any {
 	}
 	out := make(map[string]any, len(props))
 	for k, v := range props {
+		if str, ok := v.(string); ok && str != "" && !strings.HasPrefix(str, tokenPrefix) {
+			if _, ref := referenceKeys[k]; ref {
+				out[r.redactString(k)] = r.token(str)
+				continue
+			}
+		}
 		out[r.redactString(k)] = r.redactValue(v)
 	}
 	return out

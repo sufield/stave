@@ -169,7 +169,9 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		return nil, errors.New("stave.Gate: GateConfig.Policy is required")
 	}
 
-	loader := artifact.NewLoader()
+	// Strict schema: the gate must not read a forged or truncated
+	// evaluation file as "no findings" and pass.
+	loader := artifact.NewStrictLoader()
 
 	findingsCounter, err := infragate.NewFindingsCounter(loader.Evaluation)
 	if err != nil {

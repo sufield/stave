@@ -12,11 +12,11 @@ import (
 // stamped (and the overdue policy measured) with the wall clock.
 func TestRunGateResult_AppliesEvalTime(t *testing.T) {
 	ctx := context.Background()
-	// A minimal evaluation with no findings is enough for fail_on_any_violation.
-	in := filepath.Join(t.TempDir(), "eval.json")
-	body := `{"schema_version":"out.v0.1","kind":"ASSESSMENT","run":{},"summary":{"total_assets":0,"exposed_resources":0,"violations":0},"findings":[]}`
-	if err := os.WriteFile(in, []byte(body), 0o600); err != nil {
-		t.Fatal(err)
+	// The gate validates the evaluation against the out.v0.1 schema,
+	// so use a real `stave apply` output rather than a hand-written stub.
+	in := filepath.Join("..", "..", "testdata", "e2e", "e2e-s3-golden-path", "expected.out.json")
+	if _, err := os.Stat(in); err != nil {
+		t.Fatalf("fixture missing: %v", err)
 	}
 	_, _, res, err := RunGateResult(ctx, GateRunConfig{
 		Policy:    "fail_on_any_violation",

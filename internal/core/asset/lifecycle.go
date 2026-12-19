@@ -27,6 +27,13 @@ type ExposureLifecycle struct {
 	// set so the engine can flag the verdict inconclusive even after
 	// further well-ordered observations replace the active window.
 	hasClampedWindow bool
+
+	// evaluated is true once any observation produced a real answer
+	// (RecordCheck). evalFailed is true once any observation errored
+	// (RecordInconclusive). A lifecycle with evalFailed && !evaluated
+	// never proved the asset safe, so its verdict is Inconclusive.
+	evaluated  bool
+	evalFailed bool
 }
 
 // HasClampedWindow reports whether any window in this lifecycle was
@@ -123,6 +130,7 @@ func (l *ExposureLifecycle) RecordCheck(t time.Time, isExposed bool) error {
 	if err := l.stats.RecordObservation(t); err != nil {
 		return err
 	}
+	l.evaluated = true
 	if isExposed {
 		l.handleExposed(t)
 	} else {
@@ -143,6 +151,7 @@ func (l *ExposureLifecycle) RecordInconclusive(t time.Time) error {
 	if err := l.stats.RecordObservation(t); err != nil {
 		return err
 	}
+	l.evalFailed = true
 	if t.After(l.lastObservedAt) || l.lastObservedAt.IsZero() {
 		l.lastObservedAt = t
 	}
@@ -320,13 +329,21 @@ const (
 	ReasonInconclusiveMissingTimestamps = "missing timestamps"
 	ReasonInconclusiveClampedWindow     = "clamped exposure window — duration math unreliable"
 	ReasonInconclusiveThresholdError    = "threshold check error"
+	ReasonInconclusiveEvaluationError   = "predicate could not be evaluated on any observation"
 )
+
+// NeverEvaluated reports whether every observation of this asset
+// errored, so no snapshot ever answered the predicate.
+func (l *ExposureLifecycle) NeverEvaluated() bool {
+	return l.evalFailed && !l.evaluated
+}
 
 // Verdict returns the asset's exposure verdict at `now` against
 // `threshold`. The evaluation order is:
 //
 //  1. A clamped window in the lifecycle history makes duration math
-//     unreliable — Inconclusive.
+//     unreliable, and a predicate that errored on every observation
+//     never proved the asset safe — both Inconclusive.
 //  2. A non-exposed asset is Secure.
 //  3. Exposed assets without timestamps are Inconclusive (the strategy
 //     cannot say how long the asset has been unsafe).
@@ -351,6 +368,9 @@ func (l *ExposureLifecycle) Verdict(now time.Time, threshold time.Duration) Verd
 func (l *ExposureLifecycle) VerdictWithReason(now time.Time, threshold time.Duration) (Verdict, string) {
 	if l.HasClampedWindow() {
 		return VerdictInconclusive, ReasonInconclusiveClampedWindow
+	}
+	if l.NeverEvaluated() {
+		return VerdictInconclusive, ReasonInconclusiveEvaluationError
 	}
 	if !l.IsExposed() {
 		return VerdictSecure, ReasonSecurePredicateNotMatched

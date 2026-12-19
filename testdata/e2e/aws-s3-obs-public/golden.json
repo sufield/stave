@@ -14,7 +14,7 @@
     "total_assets": 1,
     "exposed_resources": 1,
     "violations": 10,
-    "indeterminate": 70
+    "indeterminate": 71
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
