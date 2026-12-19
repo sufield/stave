@@ -369,7 +369,7 @@ arch-lint:
 arch-graph:
 	go-arch-lint graph --project-path . --out docs-internal/architecture-graph.svg
 
-## lint: Run golangci-lint (v2.8.0)
+## lint: Run golangci-lint (version pinned in mise.toml)
 lint:
 	$(GOLINT) run ./...
 
@@ -402,28 +402,40 @@ lint-fix:
 ## lint-debt: Burn-down metric for grandfathered wrapcheck violations.
 ##
 ## Background: wrapcheck is enforced only in internal/core/evaluation/engine/
-## today (see .golangci.yml + docs/audits/lint-wrapcheck-rollout.md). The rest
+## today (see the wrapcheck exclusion in .golangci.yml). The rest
 ## of the codebase carries grandfathered violations. This target MEASURES that
 ## debt and ratchets it: the count may only go down, never up.
 ##
 ## It derives the measurement config from the canonical .golangci.yml at
 ## runtime (dropping the wrapcheck path-except rule) so there is no committed
-## duplicate config to drift. The committed baseline is docs/audits/lint-debt-baseline.
+## duplicate config to drift. The committed baseline is .lint-debt-baseline.
 ##
 ## CI fails if debt grew (new boundary error left unwrapped). When debt drops,
 ## it prints the command to lower the baseline so the ratchet tightens.
-LINT_DEBT_BASELINE := docs/audits/lint-debt-baseline
+## A missing/non-numeric baseline or a golangci-lint run error also fails,
+## so the ratchet can never pass vacuously.
+LINT_DEBT_BASELINE := .lint-debt-baseline
 lint-debt:
-	@cfg=$$(mktemp --suffix=.yml); \
-	awk '/- linters: \[wrapcheck\]/{skip=2} skip>0{skip--;next} {print}' .golangci.yml > "$$cfg"; \
-	count=$$($(GOLINT) run -c "$$cfg" --enable-only=wrapcheck ./... 2>/dev/null | grep -c '(wrapcheck)'); \
-	rm -f "$$cfg"; \
-	baseline=$$(cat $(LINT_DEBT_BASELINE)); \
+	@baseline=$$(tr -d '[:space:]' < $(LINT_DEBT_BASELINE) 2>/dev/null); \
+	case "$$baseline" in ''|*[!0-9]*) \
+		echo "ERROR: $(LINT_DEBT_BASELINE) is missing or not a number (got '$$baseline')."; exit 1;; esac; \
+	tmp=$$(mktemp -d); trap 'rm -rf "$$tmp"' EXIT; \
+	awk '/- linters: \[wrapcheck\]/{skip=2} skip>0{skip--;next} {print} /^run:/{print "  relative-path-mode: gomod"}' \
+		.golangci.yml > "$$tmp/golangci.yml"; \
+	$(GOLINT) run -c "$$tmp/golangci.yml" --enable-only=wrapcheck ./... > "$$tmp/out.txt" 2>&1; rc=$$?; \
+	if [ "$$rc" -gt 1 ]; then \
+		echo "ERROR: golangci-lint failed (exit $$rc):"; tail -20 "$$tmp/out.txt"; exit 1; \
+	fi; \
+	count=$$(grep -c '(wrapcheck)' "$$tmp/out.txt"); \
+	if [ "$$rc" -eq 1 ] && [ "$$count" -eq 0 ]; then \
+		echo "ERROR: golangci-lint exited 1 but reported no wrapcheck issues:"; tail -20 "$$tmp/out.txt"; exit 1; \
+	fi; \
 	echo "wrapcheck debt: $$count  (baseline ceiling: $$baseline)"; \
 	if [ "$$count" -gt "$$baseline" ]; then \
 		echo "ERROR: wrapcheck debt grew ($$baseline -> $$count)."; \
 		echo "  Wrap the new boundary error(s) with fmt.Errorf(\"...: %w\", err),"; \
 		echo "  or if you fixed a package, widen the .golangci.yml path-except allow-list."; \
+		grep '(wrapcheck)' "$$tmp/out.txt"; \
 		exit 1; \
 	elif [ "$$count" -lt "$$baseline" ]; then \
 		echo "Debt decreased — ratchet it down by committing the new floor:"; \

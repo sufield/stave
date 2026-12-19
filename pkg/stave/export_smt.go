@@ -46,9 +46,11 @@ func ExportSMT(ctx context.Context, w io.Writer, cfg ExportSMTConfig) error {
 	}
 	model, err := smtquery.Compile(exports)
 	if err != nil {
-		return contracts.NewFixableError(fmt.Errorf("export smt: %w", err),
-			"Correct the named value in the snapshot: ARNs, action names and asset IDs never contain '|' or '\\'.",
-			"SMT-LIB has no way to write those characters in a symbol, and writing them anyway would let snapshot text change the solver input.")
+		return &contracts.FixableError{
+			Err:    fmt.Errorf("export smt: %w", err),
+			Fix:    "Correct the named value in the snapshot: ARNs, action names and asset IDs never contain '|' or '\\'.",
+			Reason: "SMT-LIB has no way to write those characters in a symbol, and writing them anyway would let snapshot text change the solver input.",
+		}
 	}
 	err = smtquery.Write(w, model, smtquery.Query{
 		Name:        cfg.Query,
@@ -59,9 +61,11 @@ func ExportSMT(ctx context.Context, w io.Writer, cfg ExportSMTConfig) error {
 	})
 	var unmodeled *smtquery.UnmodeledError
 	if errors.As(err, &unmodeled) {
-		return contracts.NewFixableError(fmt.Errorf("export smt: %w", err),
-			"Use a principal, action and resource that appear in the snapshot's policies (for --invariant, a control ID from the catalog).",
-			"A value the snapshot never mentions has nothing to reason about, so no SMT-LIB is written for it.")
+		return &contracts.FixableError{
+			Err:    fmt.Errorf("export smt: %w", err),
+			Fix:    "Use a principal, action and resource that appear in the snapshot's policies (for --invariant, a control ID from the catalog).",
+			Reason: "A value the snapshot never mentions has nothing to reason about, so no SMT-LIB is written for it.",
+		}
 	}
 	if err != nil {
 		return fmt.Errorf("export smt: %w", err)
@@ -72,18 +76,25 @@ func ExportSMT(ctx context.Context, w io.Writer, cfg ExportSMTConfig) error {
 // checkSMTConfig rejects a missing query parameter before any loading.
 func checkSMTConfig(cfg ExportSMTConfig) error {
 	need := func(flags ...string) error {
-		return contracts.NewFixableError(fmt.Errorf("export smt: --query %s needs %s", cfg.Query, strings.Join(flags, ", ")),
-			"Pass "+strings.Join(flags, " and ")+".",
-			"The query is about a specific request; without these values there is nothing to ask the solver.")
+		return &contracts.FixableError{
+			Err:    fmt.Errorf("export smt: --query %s needs %s", cfg.Query, strings.Join(flags, ", ")),
+			Fix:    "Pass " + strings.Join(flags, " and ") + ".",
+			Reason: "The query is about a specific request; without these values there is nothing to ask the solver.",
+		}
 	}
 	switch {
 	case cfg.SnapshotsDir == "":
-		return contracts.NewFixableError(errors.New("export smt: --observations is required"),
-			"Pass -o <snapshot-dir>.", "The query is built from the policies in those snapshots.")
+		return &contracts.FixableError{
+			Err:    errors.New("export smt: --observations is required"),
+			Fix:    "Pass -o <snapshot-dir>.",
+			Reason: "The query is built from the policies in those snapshots.",
+		}
 	case !slices.Contains(smtquery.Queries, cfg.Query):
-		return contracts.NewFixableError(fmt.Errorf("export smt: unknown --query %q", cfg.Query),
-			"Use one of: universal, "+strings.Join(smtquery.Queries, ", ")+".",
-			"Only these queries have an SMT-LIB form.")
+		return &contracts.FixableError{
+			Err:    fmt.Errorf("export smt: unknown --query %q", cfg.Query),
+			Fix:    "Use one of: universal, " + strings.Join(smtquery.Queries, ", ") + ".",
+			Reason: "Only these queries have an SMT-LIB form.",
+		}
 	case cfg.Query == "compatibility" && (cfg.Principal == "" || cfg.Action == "" || cfg.Resource == ""):
 		return need("--principal", "--action", "--resource")
 	case (cfg.Query == "reachability" || cfg.Query == "choke-point") && (cfg.Principal == "" || cfg.Resource == ""):

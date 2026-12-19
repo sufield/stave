@@ -102,10 +102,11 @@ func Test(controlPath, passFixture, failFixture, snapshotPath string, verbose bo
 	elapsed := time.Since(start)
 	total := passed + failed
 	if total == 0 {
-		return nil, contracts.NewFixableError(
-			errors.New("forge test: 0 assertions; nothing was checked"),
-			"Pass --pass and --fail fixtures (or --snapshot), each "+fixtureShapeHelp+".",
-			"a test that checks no asset cannot show the control works, so it must not pass.")
+		return nil, &contracts.FixableError{
+			Err:    errors.New("forge test: 0 assertions; nothing was checked"),
+			Fix:    "Pass --pass and --fail fixtures (or --snapshot), each " + fixtureShapeHelp + ".",
+			Reason: "a test that checks no asset cannot show the control works, so it must not pass.",
+		}
 	}
 	fmt.Fprintf(&buf, "\n%d/%d assertions passed in %dms\n", passed, total, elapsed.Milliseconds())
 
@@ -187,8 +188,11 @@ func loadFixture(path string) ([]asset.Asset, error) {
 
 	var f fixtureShapes
 	if err := json.Unmarshal(data, &f); err != nil {
-		return nil, contracts.NewFixableError(fmt.Errorf("parse fixture %s: %w", path, err),
-			"Pass "+fixtureShapeHelp+".", "forge test reads the fixture's assets from JSON.")
+		return nil, &contracts.FixableError{
+			Err:    fmt.Errorf("parse fixture %s: %w", path, err),
+			Fix:    "Pass " + fixtureShapeHelp + ".",
+			Reason: "forge test reads the fixture's assets from JSON.",
+		}
 	}
 
 	var assets []asset.Asset
@@ -206,9 +210,11 @@ func loadFixture(path string) ([]asset.Asset, error) {
 		assets = f.Snapshots[len(f.Snapshots)-1].Assets
 	}
 	if len(assets) == 0 {
-		return nil, contracts.NewFixableError(fmt.Errorf("fixture %s has no assets", path),
-			"Pass "+fixtureShapeHelp+", with at least one asset.",
-			"forge test checks the control against each asset; with none, nothing is checked.")
+		return nil, &contracts.FixableError{
+			Err:    fmt.Errorf("fixture %s has no assets", path),
+			Fix:    "Pass " + fixtureShapeHelp + ", with at least one asset.",
+			Reason: "forge test checks the control against each asset; with none, nothing is checked.",
+		}
 	}
 	return assets, nil
 }

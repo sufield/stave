@@ -12,7 +12,7 @@
 #   1. Installs mise (if not already installed)
 #   2. Activates mise in the current shell
 #   3. Clones Stave (mise.toml is in the repo)
-#   4. Runs `mise install` to get Go 1.27.3 and golangci-lint 2.14.0
+#   4. Runs `mise install` to get Go 1.27.5 and golangci-lint 2.16.0
 #   5. Runs `mise run build` to build the stave binary
 #
 # After it finishes:
@@ -63,7 +63,7 @@ fi
 cd "$STAVE_DIR"
 
 # ── 4. Install tools ─────────────────────────────────────────────────
-echo "==> Installing Go 1.27.3 and golangci-lint 2.14.0 via mise..."
+echo "==> Installing Go 1.27.5 and golangci-lint 2.16.0 via mise..."
 mise install
 
 # ── 5. Build stave ───────────────────────────────────────────────────

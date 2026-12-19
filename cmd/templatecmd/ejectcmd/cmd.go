@@ -79,10 +79,11 @@ func runEject(w io.Writer, name string, opts *options) error {
 		outDir = filepath.Join(".", "stave-templates", name)
 	}
 	if _, statErr := os.Lstat(outDir); statErr == nil {
-		return stave.NewFixableError(
-			fmt.Errorf("%s already exists", outDir),
-			"Delete or rename it, or pass --output with a new directory.",
-			"Ejecting would overwrite files there, including any edits you made to an earlier copy.")
+		return &stave.FixableError{
+			Err:    fmt.Errorf("%s already exists", outDir),
+			Fix:    "Delete or rename it, or pass --output with a new directory.",
+			Reason: "Ejecting would overwrite files there, including any edits you made to an earlier copy.",
+		}
 	}
 
 	// Copy the template directory from embedded FS

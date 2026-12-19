@@ -280,14 +280,14 @@ func (c *ChainDefinition) ValidateCapabilities(registry CapabilityRegistry) erro
 	if registry == nil {
 		return nil
 	}
-	for _, cap := range c.Preconditions {
-		if !registry.IsValid(cap) {
-			return fmt.Errorf("chain %s: unknown precondition capability %q", c.ID, cap)
+	for _, capID := range c.Preconditions {
+		if !registry.IsValid(capID) {
+			return fmt.Errorf("chain %s: unknown precondition capability %q", c.ID, capID)
 		}
 	}
-	for _, cap := range c.Postconditions {
-		if !registry.IsValid(cap) {
-			return fmt.Errorf("chain %s: unknown postcondition capability %q", c.ID, cap)
+	for _, capID := range c.Postconditions {
+		if !registry.IsValid(capID) {
+			return fmt.Errorf("chain %s: unknown postcondition capability %q", c.ID, capID)
 		}
 	}
 	return nil

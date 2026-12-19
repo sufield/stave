@@ -173,7 +173,7 @@ Boundary tests (import-graph assertions at test time):
 
 | Target | What It Does |
 |--------|-------------|
-| `make lint` | golangci-lint v2.11.3 |
+| `make lint` | golangci-lint v2.16.0 (pinned in mise.toml) |
 | `make lint-fix` | Auto-format (gofmt only) |
 | `make lint-debt` | Ratcheted wrapcheck debt metric |
 | `make fmt` | Format code |
@@ -643,7 +643,7 @@ Exit 3 is success — it means the tool ran correctly and found violations.
 | `.golangci.yml` | Lint config + depguard architecture rules |
 | `.golangci.audit.yml` | Advisory audit lint config |
 | `docs/metrics.yaml` | Generated codebase counts |
-| `docs/audits/lint-debt-baseline` | Wrapcheck debt ratchet floor |
+| `.lint-debt-baseline` | Wrapcheck debt ratchet floor (`make lint-debt`) |
 | `docs/audits/refactor-scan-baseline` | Modernization ratchet floor |
 | `CONTRIBUTING.md` | Contributor setup + workflow |
 | `CLAUDE.md` | AI agent instructions (CLI rules, data formats, conventions) |

@@ -181,10 +181,11 @@ func LoadFile(path string) ([]asset.Snapshot, error) {
 		return nil, fmt.Errorf("read observations file: %w", err)
 	}
 	if !hasSnapshotShape(data) {
-		return nil, appcontracts.NewFixableError(
-			fmt.Errorf("%s is not an observation file: no top-level \"assets\" or \"snapshots\"", path),
-			`Pass an obs.v0.1 snapshot (top-level "assets") or a bundle (top-level "snapshots").`,
-			"Stave reads assets from a snapshot, or from the latest snapshot in a bundle; this file has neither.")
+		return nil, &appcontracts.FixableError{
+			Err:    fmt.Errorf("%s is not an observation file: no top-level \"assets\" or \"snapshots\"", path),
+			Fix:    `Pass an obs.v0.1 snapshot (top-level "assets") or a bundle (top-level "snapshots").`,
+			Reason: "Stave reads assets from a snapshot, or from the latest snapshot in a bundle; this file has neither.",
+		}
 	}
 	snaps, _, err := NewObservationLoader().process(data, path)
 	if err != nil {

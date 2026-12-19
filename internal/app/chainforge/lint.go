@@ -73,16 +73,16 @@ func lintChainCatalogRefs(chain *policy.ChainDefinition, controlIDs map[kernel.C
 		}
 	}
 	if registry != nil {
-		for _, cap := range chain.Preconditions {
-			if !registry.IsValid(cap) {
+		for _, capID := range chain.Preconditions {
+			if !registry.IsValid(capID) {
 				result.Errors = append(result.Errors, fmt.Sprintf(
-					"precondition %q is not a valid capability", cap))
+					"precondition %q is not a valid capability", capID))
 			}
 		}
-		for _, cap := range chain.Postconditions {
-			if !registry.IsValid(cap) {
+		for _, capID := range chain.Postconditions {
+			if !registry.IsValid(capID) {
 				result.Errors = append(result.Errors, fmt.Sprintf(
-					"postcondition %q is not a valid capability", cap))
+					"postcondition %q is not a valid capability", capID))
 			}
 		}
 	}

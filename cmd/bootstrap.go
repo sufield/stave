@@ -197,11 +197,11 @@ func (a *App) checkConfigHealth(cmd *cobra.Command, cfgErr error) error {
 	if cmd.Name() == "help" {
 		return nil
 	}
-	return contracts.NewFixableError(
-		fmt.Errorf("project configuration is invalid: %w", cfgErr),
-		"Correct the stave.yaml syntax at the location named above.",
-		"Stave reads its project settings from stave.yaml before it runs any command.",
-	)
+	return &contracts.FixableError{
+		Err:    fmt.Errorf("project configuration is invalid: %w", cfgErr),
+		Fix:    "Correct the stave.yaml syntax at the location named above.",
+		Reason: "Stave reads its project settings from stave.yaml before it runs any command.",
+	}
 }
 
 // hasAnnotation returns true if the command or any ancestor has the given

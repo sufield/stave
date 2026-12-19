@@ -278,7 +278,7 @@ func vacuousErr(fix, reason, format string, a ...any) error {
 	if len(a) > 0 {
 		format = fmt.Sprintf(format, a...)
 	}
-	return contracts.NewFixableError(fmt.Errorf("%w: %s", ErrVacuousProof, format), fix, reason)
+	return &contracts.FixableError{Err: fmt.Errorf("%w: %s", ErrVacuousProof, format), Fix: fix, Reason: reason}
 }
 
 // vacuousTagErr reports a proof whose scope is defined by a tag no asset carries.

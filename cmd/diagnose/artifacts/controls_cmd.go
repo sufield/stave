@@ -264,10 +264,11 @@ type builtinOrDir struct {
 func (r builtinOrDir) LoadControls(ctx context.Context, dir string) ([]stave.ControlDefinition, error) {
 	if dir != "" {
 		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-			return nil, stave.NewFixableError(
-				fmt.Errorf("--controls %s is not a directory", dir),
-				"Pass an existing control directory to --controls, or leave --controls out to use the built-in catalog.",
-				"Stave reads control YAML files from that directory, and there is no directory at that path.")
+			return nil, &stave.FixableError{
+				Err:    fmt.Errorf("--controls %s is not a directory", dir),
+				Fix:    "Pass an existing control directory to --controls, or leave --controls out to use the built-in catalog.",
+				Reason: "Stave reads control YAML files from that directory, and there is no directory at that path.",
+			}
 		}
 		controls, err := r.dir.LoadControls(ctx, dir)
 		if err != nil {

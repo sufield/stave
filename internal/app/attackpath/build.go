@@ -199,11 +199,11 @@ func Build(input BuildInput) *Graph {
 
 	// Build capability list from referenced capabilities.
 	var caps []Capability
-	for cap := range capSet {
+	for capID := range capSet {
 		caps = append(caps, Capability{
-			ID:          cap,
-			Label:       capLabel(cap),
-			Description: capDescription(cap),
+			ID:          capID,
+			Label:       capLabel(capID),
+			Description: capDescription(capID),
 		})
 	}
 	slices.SortFunc(caps, func(a, b Capability) int { return cmp.Compare(a.ID, b.ID) })
@@ -457,9 +457,9 @@ func matchToolsForChain(ch *policy.ChainDefinition, tools ToolLookup) []ToolAnno
 		caps[CapabilityID(c)] = struct{}{}
 	}
 	toolMatches := make(map[string][]CapabilityID)
-	for cap := range caps {
-		for _, t := range tools.ToolsForCapability(string(cap)) {
-			toolMatches[t.Name] = append(toolMatches[t.Name], cap)
+	for capID := range caps {
+		for _, t := range tools.ToolsForCapability(string(capID)) {
+			toolMatches[t.Name] = append(toolMatches[t.Name], capID)
 		}
 	}
 	if len(toolMatches) == 0 {

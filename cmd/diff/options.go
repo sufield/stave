@@ -91,20 +91,22 @@ func (o *options) resolveMode(cmd *cobra.Command) error {
 		o.mode = modeEvaluations
 		return rejectFlags(cmd, "two evaluation files", "controls", "max-unsafe", "eval-time")
 	}
-	return stave.NewFixableError(
-		fmt.Errorf("%s and %s: one is a directory and the other a file", o.Before, o.After),
-		"Pass two observation directories (to evaluate and compare them) or two evaluation JSON files from `stave apply --format json` (to compare their findings).",
-		"`stave diff` compares like with like, so it cannot tell which comparison you want.")
+	return &stave.FixableError{
+		Err:    fmt.Errorf("%s and %s: one is a directory and the other a file", o.Before, o.After),
+		Fix:    "Pass two observation directories (to evaluate and compare them) or two evaluation JSON files from `stave apply --format json` (to compare their findings).",
+		Reason: "`stave diff` compares like with like, so it cannot tell which comparison you want.",
+	}
 }
 
 func isDir(path string) (bool, error) {
 	info, err := os.Stat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return false, stave.NewFixableError(
-				fmt.Errorf("%s: %w", path, err),
-				fmt.Sprintf("Pass an existing observation directory or evaluation JSON file instead of %q.", path),
-				"`stave diff` reads both of its arguments, and there is nothing at that path.")
+			return false, &stave.FixableError{
+				Err:    fmt.Errorf("%s: %w", path, err),
+				Fix:    fmt.Sprintf("Pass an existing observation directory or evaluation JSON file instead of %q.", path),
+				Reason: "`stave diff` reads both of its arguments, and there is nothing at that path.",
+			}
 		}
 		return false, fmt.Errorf("stat %s: %w", path, err)
 	}
@@ -121,10 +123,11 @@ func rejectFlags(cmd *cobra.Command, what string, names ...string) error {
 	if len(set) == 0 {
 		return nil
 	}
-	return stave.NewFixableError(
-		fmt.Errorf("%s does not apply when comparing %s", strings.Join(set, ", "), what),
-		"Remove "+strings.Join(set, ", ")+".",
-		"`stave diff` uses those flags only for the other kind of input, so they would have no effect.")
+	return &stave.FixableError{
+		Err:    fmt.Errorf("%s does not apply when comparing %s", strings.Join(set, ", "), what),
+		Fix:    "Remove " + strings.Join(set, ", ") + ".",
+		Reason: "`stave diff` uses those flags only for the other kind of input, so they would have no effect.",
+	}
 }
 
 // validate ensures all required paths exist and are accessible.

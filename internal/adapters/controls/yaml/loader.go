@@ -159,10 +159,11 @@ func (l *ControlLoader) loadOne(path string) (policy.ControlDefinition, error) {
 		return policy.ControlDefinition{}, fmt.Errorf("schema validation error: %w", err)
 	}
 	if issues.Failed() {
-		return policy.ControlDefinition{}, appcontracts.NewFixableError(
-			fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
-			"Add or correct the fields listed above in "+path+", then rerun.",
-			"Stave loads only controls that match the ctrl.v1 schema, so a malformed control would be evaluated wrongly or not at all.")
+		return policy.ControlDefinition{}, &appcontracts.FixableError{
+			Err:    fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
+			Fix:    "Add or correct the fields listed above in " + path + ", then rerun.",
+			Reason: "Stave loads only controls that match the ctrl.v1 schema, so a malformed control would be evaluated wrongly or not at all.",
+		}
 	}
 	// Schema warnings are advisory: surface them via slog so the
 	// authoring problem is visible without losing the control. Mirrors

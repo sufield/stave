@@ -53,10 +53,11 @@ func normalizeSnapshotTypes(snapshot *asset.Snapshot) error {
 		id := snapshot.Assets[i].ID
 		if j, ok := first[id]; ok {
 			if !reflect.DeepEqual(snapshot.Assets[j], snapshot.Assets[i]) {
-				return appcontracts.NewFixableError(
-					fmt.Errorf("snapshot captured at %s lists asset %q twice with different contents", snapshot.CapturedAt.Format(time.RFC3339), id),
-					"List each asset once per snapshot: remove or merge the conflicting entry in the collector output.",
-					"With two different entries for one asset, Stave would evaluate only one of them and could miss findings on the other.")
+				return &appcontracts.FixableError{
+					Err:    fmt.Errorf("snapshot captured at %s lists asset %q twice with different contents", snapshot.CapturedAt.Format(time.RFC3339), id),
+					Fix:    "List each asset once per snapshot: remove or merge the conflicting entry in the collector output.",
+					Reason: "With two different entries for one asset, Stave would evaluate only one of them and could miss findings on the other.",
+				}
 			}
 			continue
 		}

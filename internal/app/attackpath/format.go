@@ -17,10 +17,10 @@ func WriteDOT(w io.Writer, g *Graph) error {
 	fmt.Fprintln(w)
 
 	// Emit capability nodes.
-	for _, cap := range g.Capabilities {
-		color := capColor(string(cap.ID))
+	for _, capNode := range g.Capabilities {
+		color := capColor(string(capNode.ID))
 		fmt.Fprintf(w, "  %s [label=%q, fillcolor=%q, fontcolor=%q];\n",
-			dotID(string(cap.ID)), cap.Label, color, fontColorFor(color))
+			dotID(string(capNode.ID)), capNode.Label, color, fontColorFor(color))
 	}
 	fmt.Fprintln(w)
 

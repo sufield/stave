@@ -32,7 +32,7 @@ func requiredFlagsError(cmd *cobra.Command, err error) error {
 	fix := "Pass " + strings.Join(fixes, "; and ") + "."
 	reason := fmt.Sprintf("`%s` has no default for %s, so it cannot run without %s.",
 		cmd.CommandPath(), strings.Join(names, " or "), plural(len(names), "it", "them"))
-	return contracts.NewFixableError(err, fix, reason)
+	return &contracts.FixableError{Err: err, Fix: fix, Reason: reason}
 }
 
 // flagFix describes one flag to pass: "--name <value> (usage)".

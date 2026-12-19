@@ -336,7 +336,7 @@ func ContractViolationCount(ctx context.Context, obsDir string) (int, error) {
 
 // builtinCatalog loads the embedded builtin control catalog with the standard
 // alias resolver — the "--controls absent" fallback. Equivalent to
-// cmd/cmdutil/compose.BuiltinControlCatalog and pkg/stave.builtinControls.
+// pkg/stave.builtinControls.
 func builtinCatalog() ([]policy.ControlDefinition, error) {
 	store := ctlbuiltin.NewControlStore(
 		ctlbuiltin.EmbeddedFS(), "embedded",
