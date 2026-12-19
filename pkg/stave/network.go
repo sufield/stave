@@ -25,6 +25,48 @@ type NetworkProveConfig struct {
 // DefaultSSHPort is the default port for SSH reachability and safety properties.
 const DefaultSSHPort = network.DefaultSSHPort
 
+// Network proof and enumeration result types.
+type (
+	// NetworkEnumerateResult is the result of SSH path enumeration.
+	NetworkEnumerateResult = network.EnumerateResult
+	// NetworkSSHPath is one enumerated SSH path to a production host.
+	NetworkSSHPath = network.SSHPath
+	// NetworkProofResult is the result of a network safety property proof.
+	NetworkProofResult = network.ProofResult
+	// NetworkCounterexample is the witness for a violated property.
+	NetworkCounterexample = network.Counterexample
+	// NetworkUnprotectedRoutePath is a route that bypasses a required firewall.
+	NetworkUnprotectedRoutePath = network.UnprotectedRoutePath
+	// NetworkSecurityGroupIngressExposure is an SG rule exposing a host.
+	NetworkSecurityGroupIngressExposure = network.SecurityGroupIngressExposure
+)
+
+// Network safety properties accepted by NetworkProve.
+const (
+	NetworkPropertyBastionSSH        = network.PropertyBastionSSH
+	NetworkPropertyProdDevIsolation  = network.PropertyProdDevIsolation
+	NetworkPropertyDatabaseIsolation = network.PropertyDatabaseIsolation
+	NetworkPropertyFirewallMandatory = network.PropertyFirewallMandatory
+	NetworkPropertyTransitiveSSH     = network.PropertyTransitiveSSH
+	NetworkPropertyTransitiveEgress  = network.PropertyTransitiveEgress
+)
+
+// Network proof verdicts (NetworkProofResult.Result).
+const (
+	NetworkVerdictUNSAT         = network.VerdictUNSAT
+	NetworkVerdictSAT           = network.VerdictSAT
+	NetworkVerdictEvidenceGated = network.VerdictEvidenceGated
+)
+
+// NetworkSupportedProperties lists every property NetworkProve accepts.
+var NetworkSupportedProperties = network.SupportedProperties
+
+// IsSupportedNetworkProperty reports whether prop is a known safety property.
+func IsSupportedNetworkProperty(prop string) bool { return network.IsSupportedProperty(prop) }
+
+// FormatNetworkPort renders a port number for display.
+func FormatNetworkPort(port int) string { return network.FormatPort(port) }
+
 func normalizePort(port int) int {
 	if port <= 0 {
 		return DefaultSSHPort
@@ -60,7 +102,7 @@ func (cfg NetworkProveConfig) NormalizedPort() int {
 
 // NetworkEnumerate loads observations and enumerates all SSH paths to
 // production hosts.
-func NetworkEnumerate(ctx context.Context, cfg NetworkEnumerateConfig) (*network.EnumerateResult, error) {
+func NetworkEnumerate(ctx context.Context, cfg NetworkEnumerateConfig) (*NetworkEnumerateResult, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
@@ -76,7 +118,7 @@ func NetworkEnumerate(ctx context.Context, cfg NetworkEnumerateConfig) (*network
 }
 
 // NetworkProve loads observations and runs a network safety property proof.
-func NetworkProve(ctx context.Context, cfg NetworkProveConfig) (*network.ProofResult, error) {
+func NetworkProve(ctx context.Context, cfg NetworkProveConfig) (*NetworkProofResult, error) {
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}

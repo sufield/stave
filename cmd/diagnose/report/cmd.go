@@ -7,10 +7,9 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
-	staveversion "github.com/sufield/stave/internal/version"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 //go:embed templates/report_default.tmpl
@@ -20,7 +19,7 @@ var defaultReportTemplate string
 
 // Deps groups the infrastructure implementations for the report command.
 type Deps struct {
-	UseCaseDeps reporting.ReportDeps
+	UseCaseDeps stave.EvaluationReportDeps
 }
 
 // NewReportCmd constructs the report command.
@@ -78,13 +77,13 @@ Examples:
 			}
 
 			// Use case: load evaluation
-			ucReq := reporting.ReportRequest{
+			ucReq := stave.EvaluationReportRequest{
 				InputFile:    opts.InputFile,
 				TemplateFile: opts.TemplateFile,
 				Format:       string(fmtValue),
 				Quiet:        flags.Quiet,
 			}
-			ucResp, ucErr := reporting.Report(cmd.Context(), ucReq, reportDeps)
+			ucResp, ucErr := stave.LoadEvaluationReport(cmd.Context(), ucReq, reportDeps)
 			if ucErr != nil {
 				return fmt.Errorf("generate report: %w", ucErr)
 			}
@@ -92,7 +91,7 @@ Examples:
 			// Adapter: render in requested format
 			return renderer.Render(cmd.OutOrStdout(), reportPayload{
 				Eval:            *ucResp.EvaluationData,
-				StaveVersion:    staveversion.String,
+				StaveVersion:    stave.Version(),
 				DefaultTemplate: defaultReportTemplate,
 				TemplatePath:    fsutil.CleanUserPath(opts.TemplateFile),
 				Quiet:           flags.Quiet,

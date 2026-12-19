@@ -6,18 +6,10 @@ import (
 	"io"
 	"time"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/internal/adapters/cel"
-	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
-	evaljson "github.com/sufield/stave/internal/adapters/evaluation"
-	appdiagnose "github.com/sufield/stave/internal/app/diagnose"
-	apptrace "github.com/sufield/stave/internal/app/trace"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/asset"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/core/ports"
-	"github.com/sufield/stave/internal/platform/crypto"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // Config holds the inputs for the diagnostic engine.
@@ -27,7 +19,7 @@ type Config struct {
 	ObservationsDir    string
 	PreviousOutput     string
 	MaxUnsafeDuration  time.Duration
-	Format             appcontracts.OutputFormat
+	Format             cmdutil.OutputFormat
 	Quiet              bool
 	Cases              []string
 	SignalContains     string
@@ -43,19 +35,19 @@ type Config struct {
 	Stdin  io.Reader
 
 	// Dependencies resolved by the CLI layer.
-	Clock     ports.Clock
-	Sanitizer kernel.Sanitizer
+	Clock     stave.Clock
+	Sanitizer stave.Sanitizer
 }
 
 // Runner orchestrates the diagnostic analysis.
 type Runner struct {
-	ObsRepo appcontracts.ObservationRepository
-	CtlRepo appcontracts.ControlRepository
-	Clock   ports.Clock
+	ObsRepo stave.ObservationRepository
+	CtlRepo stave.ControlRepository
+	Clock   stave.Clock
 }
 
 // NewRunner initializes a runner with pre-built dependencies.
-func NewRunner(obsRepo appcontracts.ObservationRepository, ctlRepo appcontracts.ControlRepository, clock ports.Clock) *Runner {
+func NewRunner(obsRepo stave.ObservationRepository, ctlRepo stave.ControlRepository, clock stave.Clock) *Runner {
 	return &Runner{
 		ObsRepo: obsRepo,
 		CtlRepo: ctlRepo,
@@ -81,12 +73,9 @@ func (r *Runner) Run(ctx context.Context, cfg Config) error {
 	}
 
 	if cfg.Sanitizer != nil && report != nil {
-		report = appdiagnose.SanitizeDiagnosisReport(cfg.Sanitizer, report)
+		report = stave.SanitizeDiagnosisReport(cfg.Sanitizer, report)
 	}
-	report = appdiagnose.Filter{
-		Cases:          appdiagnose.ToScenarios(cfg.Cases),
-		SignalContains: cfg.SignalContains,
-	}.Apply(report)
+	report = stave.FilterDiagnosisReport(report, cfg.Cases, cfg.SignalContains)
 	// Guard before passing to the presenter: Filter.Apply may
 	// return nil when every issue is filtered out (or the input
 	// was nil to begin with), and RenderReport / report.Issues
@@ -116,18 +105,12 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	if err != nil {
 		return err
 	}
-	targetCtlID, err := kernel.NewControlID(cfg.ControlID)
+	targetCtlID, err := stave.ParseControlID(cfg.ControlID)
 	if err != nil {
 		return fmt.Errorf("invalid control ID %q: %w", cfg.ControlID, err)
 	}
 
-	detail, err := diagnoseRun.InspectViolation(ctx, appdiagnose.InspectionRequest{
-		AuditReq:     baseCfg,
-		TargetPolicy: targetCtlID,
-		TargetAsset:  asset.ID(cfg.AssetID),
-		TraceBuilder: &apptrace.Builder{Tracer: cel.Tracer{}},
-		IDGen:        crypto.NewHasher(),
-	})
+	detail, err := diagnoseRun.InspectViolation(ctx, stave.NewFindingInspectionRequest(baseCfg, targetCtlID, cfg.AssetID))
 
 	if err != nil {
 		return fmt.Errorf("inspect violation: %w", err)
@@ -142,46 +125,23 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	return detailGatingError(cfg.Format)
 }
 
-func (r *Runner) newDiagnosticEngine() (*appdiagnose.DiagnosticEngine, error) {
-	engine, err := appdiagnose.NewEngine(r.ObsRepo, r.CtlRepo)
+func (r *Runner) newDiagnosticEngine() (*stave.DiagnosticEngine, error) {
+	// The facade wires the built-in catalog loader so an absent
+	// --controls falls back to the embedded catalog.
+	engine, err := stave.NewDiagnosticEngine(r.ObsRepo, r.CtlRepo)
 	if err != nil {
 		return nil, fmt.Errorf("create diagnostic engine: %w", err)
 	}
-	// Composition root wires the built-in catalog loader so the app
-	// layer can fall back to the embedded catalog when --controls is
-	// absent without importing adapters/* itself.
-	engine.BuiltinCatalog = compose.BuiltinControlCatalog
 	return engine, nil
 }
 
-func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (appdiagnose.AuditRequest, error) {
-	celEval, err := cel.NewPredicateEval()
+func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (stave.DiagnoseAuditRequest, error) {
+	req, err := stave.NewDiagnoseAuditRequest(cfg.ControlsDir, cfg.ObservationsDir, maxDuration, r.Clock)
 	if err != nil {
-		return appdiagnose.AuditRequest{}, fmt.Errorf("create CEL evaluator: %w", err)
+		return stave.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
 	}
-	req := appdiagnose.AuditRequest{
-		PolicySource:      cfg.ControlsDir,
-		ObservationSource: cfg.ObservationsDir,
-		SLAThreshold:      maxDuration,
-		Clock:             r.Clock,
-		PredicateParser:   ctlyaml.ParsePredicate,
-		PredicateEval:     celEval,
-	}
-
-	loader := &evaljson.Loader{}
-	switch {
-	case cfg.PreviousOutput == "-":
-		result, err := loader.LoadFromReader(cfg.Stdin, "stdin")
-		if err != nil {
-			return appdiagnose.AuditRequest{}, fmt.Errorf("load evaluation from stdin: %w", err)
-		}
-		req.BaselineReport = result
-	case cfg.PreviousOutput != "":
-		result, err := loader.LoadFromFile(cfg.PreviousOutput)
-		if err != nil {
-			return appdiagnose.AuditRequest{}, fmt.Errorf("load evaluation from %q: %w", cfg.PreviousOutput, err)
-		}
-		req.BaselineReport = result
+	if err := stave.LoadDiagnoseBaseline(&req, cfg.PreviousOutput, cfg.Stdin); err != nil {
+		return stave.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
 	}
 	return req, nil
 }

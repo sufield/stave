@@ -6,9 +6,9 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	appartifacts "github.com/sufield/stave/internal/app/artifacts"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // NewFmtCmd constructs the fmt command with closure-scoped flags.
@@ -35,7 +35,7 @@ Exit Codes:
 		RunE: func(cmd *cobra.Command, args []string) error {
 			allowSymlinks := cliflags.GetGlobalFlags(cmd).AllowSymlinkOut
 
-			cfg := appartifacts.NormalizationConfig{
+			cfg := stave.ArtifactNormalizationConfig{
 				SourcePath: fsutil.CleanUserPath(args[0]),
 				VerifyOnly: checkOnly,
 				Reader:     fsutil.ReadFileLimited,
@@ -45,8 +45,7 @@ Exit Codes:
 					return fsutil.SafeWriteFile(path, data, opts)
 				},
 			}
-			canonicalizer := &appartifacts.Canonicalizer{}
-			res, err := canonicalizer.Normalize(cmd.Context(), cfg)
+			res, err := stave.NormalizeArtifacts(cmd.Context(), cfg)
 			if err != nil {
 				return fmt.Errorf("normalize artifacts: %w", err)
 			}

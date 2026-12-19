@@ -11,11 +11,9 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/internal/adapters/observations"
-	"github.com/sufield/stave/internal/app/catalogquality"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 func newControlsQualityCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
@@ -54,16 +52,16 @@ Exit Codes:
 				return fmt.Errorf("load controls: %w", err)
 			}
 
-			input := catalogquality.Input{
+			input := stave.CatalogQualityInput{
 				Controls: controls,
 			}
 
 			if snapshotPath != "" {
-				snapshots, snapErr := observations.LoadFile(snapshotPath)
+				snapshots, snapErr := stave.LoadSnapshotFile(snapshotPath)
 				if snapErr != nil {
 					return fmt.Errorf("load snapshot: %w", snapErr)
 				}
-				assetTypes := make(map[kernel.AssetType]int)
+				assetTypes := make(map[stave.AssetType]int)
 				for i := range snapshots {
 					for j := range snapshots[i].Assets {
 						assetTypes[snapshots[i].Assets[j].Type]++
@@ -72,7 +70,7 @@ Exit Codes:
 				input.AssetTypes = assetTypes
 			}
 
-			report := catalogquality.Analyze(input)
+			report := stave.AnalyzeCatalogQuality(input)
 
 			renderer, err := NewQualityRenderer(format)
 			if err != nil {
@@ -98,13 +96,13 @@ Exit Codes:
 	return cmd
 }
 
-func writeQualityJSON(w io.Writer, r catalogquality.Report) error {
+func writeQualityJSON(w io.Writer, r stave.CatalogQualityReport) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(r)
 }
 
-func writeQualityTable(w io.Writer, r catalogquality.Report) {
+func writeQualityTable(w io.Writer, r stave.CatalogQualityReport) {
 	fmt.Fprintf(w, "CATALOG QUALITY REPORT\n")
 	fmt.Fprintf(w, "Total controls: %d\n", r.TotalControls)
 	fmt.Fprintf(w, "Overall completeness: %.1f%%\n", r.OverallPct)
@@ -115,7 +113,7 @@ func writeQualityTable(w io.Writer, r catalogquality.Report) {
 	fmt.Fprintf(w, "  %-25s %8s %8s\n", strings.Repeat("-", 25), strings.Repeat("-", 8), strings.Repeat("-", 8))
 
 	// Sort fields for deterministic output.
-	fields := make([]catalogquality.MetadataField, 0, len(r.Completeness))
+	fields := make([]stave.CatalogQualityField, 0, len(r.Completeness))
 	for f := range r.Completeness {
 		fields = append(fields, f)
 	}

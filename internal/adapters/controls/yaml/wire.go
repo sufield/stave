@@ -1,6 +1,7 @@
 package yaml
 
 import (
+	"errors"
 	"fmt"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -19,7 +20,12 @@ func ParsePredicate(v any) (*policy.UnsafePredicate, error) {
 		return nil, nil
 	}
 
-	data, err := yaml.Marshal(v)
+	m, ok := v.(map[string]any)
+	if !ok {
+		return nil, errors.New("input must be a map[string]any")
+	}
+
+	data, err := yaml.Marshal(m)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal generic predicate: %w", err)
 	}

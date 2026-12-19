@@ -11,7 +11,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/sufield/stave/internal/app/toolmap"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -92,7 +91,7 @@ func run(w io.Writer, opts *options) error {
 		return &ui.UserError{Err: fmt.Errorf("unknown format %q (valid: text, json)", opts.Format)}
 	}
 
-	registry := toolmap.NewRegistry()
+	registry := stave.NewToolRegistry()
 
 	if opts.Tool != "" {
 		return showTool(w, registry, opts)
@@ -101,13 +100,13 @@ func run(w io.Writer, opts *options) error {
 		return showCapability(w, registry, opts)
 	}
 
-	result, err := toolmap.Analyze(context.Background(), registry, opts.ChainsDir, stave.LoadControlsFromDisk, opts.ControlsDir)
+	result, err := stave.AnalyzeToolCoverage(context.Background(), registry, opts.ChainsDir, opts.ControlsDir)
 	if err != nil {
 		return fmt.Errorf("analyze: %w", err)
 	}
 
 	if opts.Generate != "" {
-		n, genErr := toolmap.GenerateAll(result.Gaps, opts.Generate)
+		n, genErr := stave.GenerateToolChainSkeletons(result.Gaps, opts.Generate)
 		if genErr != nil {
 			return fmt.Errorf("generate: %w", genErr)
 		}
@@ -120,7 +119,7 @@ func run(w io.Writer, opts *options) error {
 	return writeText(w, result)
 }
 
-func showTool(w io.Writer, registry *toolmap.Registry, opts *options) error {
+func showTool(w io.Writer, registry *stave.ToolRegistry, opts *options) error {
 	tool, ok := registry.Tool(opts.Tool)
 	if !ok {
 		return &ui.UserError{Err: fmt.Errorf("unknown tool %q", opts.Tool)}
@@ -140,7 +139,7 @@ func showTool(w io.Writer, registry *toolmap.Registry, opts *options) error {
 	return nil
 }
 
-func showCapability(w io.Writer, registry *toolmap.Registry, opts *options) error {
+func showCapability(w io.Writer, registry *stave.ToolRegistry, opts *options) error {
 	tools := registry.ToolsForCapability(opts.Capability)
 	if len(tools) == 0 {
 		fmt.Fprintf(w, "No tools require capability %q\n", opts.Capability)
@@ -158,7 +157,7 @@ func showCapability(w io.Writer, registry *toolmap.Registry, opts *options) erro
 	return nil
 }
 
-func writeText(w io.Writer, result *toolmap.CoverageResult) error {
+func writeText(w io.Writer, result *stave.ToolCoverageResult) error {
 	fmt.Fprintf(w, "Coverage: %d covered, %d gaps\n\n", len(result.Covered), len(result.Gaps))
 
 	if result.HasGaps() {

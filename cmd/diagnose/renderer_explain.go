@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/sufield/stave/internal/adapters/output/text"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/internal/util/jsonutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // ExplainResultRenderer is the polymorphic format-dispatch interface
@@ -15,14 +15,14 @@ import (
 //
 // Two formats: json and text (default).
 type ExplainResultRenderer interface {
-	Render(w io.Writer, result appcontracts.ExplainResult) error
+	Render(w io.Writer, result stave.ExplainResult) error
 }
 
 // ExplainResultJSONRenderer emits the explain result as indented JSON.
 type ExplainResultJSONRenderer struct{}
 
 // Render implements ExplainResultRenderer.
-func (ExplainResultJSONRenderer) Render(w io.Writer, result appcontracts.ExplainResult) error {
+func (ExplainResultJSONRenderer) Render(w io.Writer, result stave.ExplainResult) error {
 	if err := jsonutil.WriteIndented(w, result); err != nil {
 		return fmt.Errorf("write explain JSON: %w", err)
 	}
@@ -34,8 +34,8 @@ func (ExplainResultJSONRenderer) Render(w io.Writer, result appcontracts.Explain
 type ExplainResultTextRenderer struct{}
 
 // Render implements ExplainResultRenderer.
-func (ExplainResultTextRenderer) Render(w io.Writer, result appcontracts.ExplainResult) error {
-	if err := text.WriteExplainText(w, result); err != nil {
+func (ExplainResultTextRenderer) Render(w io.Writer, result stave.ExplainResult) error {
+	if err := stave.WriteExplainText(w, result); err != nil {
 		return fmt.Errorf("write explain text: %w", err)
 	}
 	return nil
@@ -45,11 +45,11 @@ func (ExplainResultTextRenderer) Render(w io.Writer, result appcontracts.Explain
 // renderer. The enum is validated upstream at flag-parse time, so an
 // unknown format here is defensive: it surfaces an explicit error
 // rather than silently falling through to a default.
-func NewExplainResultRenderer(format appcontracts.OutputFormat) (ExplainResultRenderer, error) {
+func NewExplainResultRenderer(format cmdutil.OutputFormat) (ExplainResultRenderer, error) {
 	switch format {
-	case appcontracts.FormatJSON:
+	case cmdutil.FormatJSON:
 		return ExplainResultJSONRenderer{}, nil
-	case appcontracts.FormatText:
+	case cmdutil.FormatText:
 		return ExplainResultTextRenderer{}, nil
 	}
 	return nil, fmt.Errorf("unsupported format %q (expected: text | json)", format)

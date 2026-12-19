@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sufield/stave/internal/core/network"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // ValidFormats contains the supported output format names.
@@ -21,7 +21,7 @@ func IsValidFormat(format string) bool {
 
 // Renderer is the format-dispatch interface for `stave network prove`.
 type Renderer interface {
-	Render(w io.Writer, r *network.ProofResult) error
+	Render(w io.Writer, r *stave.NetworkProofResult) error
 }
 
 // NewRenderer maps a format string to its Renderer.
@@ -37,7 +37,7 @@ func NewRenderer(format string) (Renderer, error) {
 
 type jsonRenderer struct{}
 
-func (jsonRenderer) Render(w io.Writer, r *network.ProofResult) error {
+func (jsonRenderer) Render(w io.Writer, r *stave.NetworkProofResult) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(r)
@@ -46,12 +46,12 @@ func (jsonRenderer) Render(w io.Writer, r *network.ProofResult) error {
 type textRenderer struct{}
 
 var propertyTitles = map[string]string{
-	network.PropertyBastionSSH:        "Bastion SSH Routing Proof",
-	network.PropertyProdDevIsolation:  "Production-Development Isolation Proof",
-	network.PropertyDatabaseIsolation: "Database Tier Isolation Proof",
-	network.PropertyFirewallMandatory: "Firewall Mandatory Routing Proof",
-	network.PropertyTransitiveSSH:     "Transitive SSH Routing Proof",
-	network.PropertyTransitiveEgress:  "Transitive Internet Egress Proof",
+	stave.NetworkPropertyBastionSSH:        "Bastion SSH Routing Proof",
+	stave.NetworkPropertyProdDevIsolation:  "Production-Development Isolation Proof",
+	stave.NetworkPropertyDatabaseIsolation: "Database Tier Isolation Proof",
+	stave.NetworkPropertyFirewallMandatory: "Firewall Mandatory Routing Proof",
+	stave.NetworkPropertyTransitiveSSH:     "Transitive SSH Routing Proof",
+	stave.NetworkPropertyTransitiveEgress:  "Transitive Internet Egress Proof",
 }
 
 // PropertyTitle returns the human-readable display title for property.
@@ -70,9 +70,9 @@ func FormatTitle(property, result string) string {
 		return ""
 	}
 	switch result {
-	case network.VerdictSAT:
+	case stave.NetworkVerdictSAT:
 		title += " — VIOLATION FOUND"
-	case network.VerdictEvidenceGated:
+	case stave.NetworkVerdictEvidenceGated:
 		title += " — EVIDENCE GATED"
 	}
 	return title
@@ -98,7 +98,7 @@ func renderGenericScope(w io.Writer, scope map[string]int) {
 	}
 }
 
-func renderBastionScope(w io.Writer, r *network.ProofResult) {
+func renderBastionScope(w io.Writer, r *stave.NetworkProofResult) {
 	if r == nil {
 		return
 	}
@@ -113,7 +113,7 @@ func renderBastionScope(w io.Writer, r *network.ProofResult) {
 	}
 }
 
-func renderScope(w io.Writer, r *network.ProofResult) {
+func renderScope(w io.Writer, r *stave.NetworkProofResult) {
 	if r == nil {
 		return
 	}
@@ -136,7 +136,7 @@ func FormatUnsatProofBanner(interpretation string) string {
 	return "PROOF: " + interpretation
 }
 
-func renderUnsat(w io.Writer, r *network.ProofResult) {
+func renderUnsat(w io.Writer, r *stave.NetworkProofResult) {
 	if r == nil {
 		return
 	}
@@ -146,7 +146,7 @@ func renderUnsat(w io.Writer, r *network.ProofResult) {
 	fmt.Fprintln(w, "  No violation exists.")
 }
 
-func renderProofSummary(w io.Writer, r *network.ProofResult) {
+func renderProofSummary(w io.Writer, r *stave.NetworkProofResult) {
 	if r == nil {
 		return
 	}
@@ -157,7 +157,7 @@ func renderProofSummary(w io.Writer, r *network.ProofResult) {
 // verdictCounterexampleHeader returns the section header string based on whether
 // the proof result indicates evidence gating or a concrete counterexample.
 // Returns empty string if r is nil.
-func verdictCounterexampleHeader(r *network.ProofResult) string {
+func verdictCounterexampleHeader(r *stave.NetworkProofResult) string {
 	if r == nil {
 		return ""
 	}
@@ -167,7 +167,7 @@ func verdictCounterexampleHeader(r *network.ProofResult) string {
 	return "COUNTEREXAMPLE:"
 }
 
-func renderVerdict(w io.Writer, r *network.ProofResult) {
+func renderVerdict(w io.Writer, r *stave.NetworkProofResult) {
 	if r == nil {
 		return
 	}
@@ -178,7 +178,7 @@ func renderVerdict(w io.Writer, r *network.ProofResult) {
 	renderCounterexample(w, verdictCounterexampleHeader(r), r.Counterexample)
 }
 
-func (textRenderer) Render(w io.Writer, r *network.ProofResult) error {
+func (textRenderer) Render(w io.Writer, r *stave.NetworkProofResult) error {
 	if r == nil {
 		return nil
 	}
@@ -187,7 +187,7 @@ func (textRenderer) Render(w io.Writer, r *network.ProofResult) error {
 	return nil
 }
 
-func renderCounterexample(w io.Writer, header string, ce *network.Counterexample) {
+func renderCounterexample(w io.Writer, header string, ce *stave.NetworkCounterexample) {
 	if ce == nil {
 		return
 	}
@@ -196,7 +196,7 @@ func renderCounterexample(w io.Writer, header string, ce *network.Counterexample
 	renderRemediation(w, ce)
 }
 
-func renderCounterexamplePath(w io.Writer, ce *network.Counterexample) {
+func renderCounterexamplePath(w io.Writer, ce *stave.NetworkCounterexample) {
 	if ce == nil {
 		return
 	}
@@ -208,7 +208,7 @@ func renderCounterexamplePath(w io.Writer, ce *network.Counterexample) {
 	fmt.Fprintln(w)
 }
 
-func renderRemediation(w io.Writer, ce *network.Counterexample) {
+func renderRemediation(w io.Writer, ce *stave.NetworkCounterexample) {
 	if ce == nil {
 		return
 	}
@@ -218,7 +218,7 @@ func renderRemediation(w io.Writer, ce *network.Counterexample) {
 	fmt.Fprintf(w, "    %s\n", ce.Remediation)
 }
 
-func renderRouteViolation(w io.Writer, p *network.UnprotectedRoutePath) {
+func renderRouteViolation(w io.Writer, p *stave.NetworkUnprotectedRoutePath) {
 	if p == nil {
 		return
 	}
@@ -226,7 +226,7 @@ func renderRouteViolation(w io.Writer, p *network.UnprotectedRoutePath) {
 	fmt.Fprintf(w, "    Destination: %s\n", p.Destination)
 }
 
-func renderSGExposure(w io.Writer, ce *network.Counterexample) {
+func renderSGExposure(w io.Writer, ce *stave.NetworkCounterexample) {
 	if ce == nil {
 		return
 	}
@@ -242,7 +242,7 @@ func renderSGExposure(w io.Writer, ce *network.Counterexample) {
 	}
 }
 
-func renderViolation(w io.Writer, ce *network.Counterexample) {
+func renderViolation(w io.Writer, ce *stave.NetworkCounterexample) {
 	if ce == nil {
 		return
 	}
@@ -253,9 +253,9 @@ func renderViolation(w io.Writer, ce *network.Counterexample) {
 	renderSGExposure(w, ce)
 }
 
-func renderPort(w io.Writer, ce *network.Counterexample) {
+func renderPort(w io.Writer, ce *stave.NetworkCounterexample) {
 	if ce == nil || ce.IsDirectIGW() {
 		return
 	}
-	fmt.Fprintf(w, "    Port:        %s\n", network.FormatPort(ce.Port))
+	fmt.Fprintf(w, "    Port:        %s\n", stave.FormatNetworkPort(ce.Port))
 }

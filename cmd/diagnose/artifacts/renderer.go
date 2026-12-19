@@ -4,10 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	packs "github.com/sufield/stave/internal/adapters/controls/pack"
-	"github.com/sufield/stave/internal/app/catalogquality"
-	"github.com/sufield/stave/internal/app/catalogsearch"
 	"github.com/sufield/stave/internal/util/jsonutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // This package has two independent format-dispatch sites with
@@ -26,14 +24,14 @@ import (
 // ControlsRenderer renders catalog-search results in the requested
 // format.
 type ControlsRenderer interface {
-	Render(w io.Writer, results []catalogsearch.SearchResult) error
+	Render(w io.Writer, results []stave.ControlSearchResult) error
 }
 
 // ControlsJSONRenderer encodes the search results as indented JSON.
 type ControlsJSONRenderer struct{}
 
 // Render implements ControlsRenderer.
-func (ControlsJSONRenderer) Render(w io.Writer, results []catalogsearch.SearchResult) error {
+func (ControlsJSONRenderer) Render(w io.Writer, results []stave.ControlSearchResult) error {
 	if err := jsonutil.WriteIndented(w, results); err != nil {
 		return fmt.Errorf("write search JSON: %w", err)
 	}
@@ -44,7 +42,7 @@ func (ControlsJSONRenderer) Render(w io.Writer, results []catalogsearch.SearchRe
 type ControlsTableRenderer struct{}
 
 // Render implements ControlsRenderer.
-func (ControlsTableRenderer) Render(w io.Writer, results []catalogsearch.SearchResult) error {
+func (ControlsTableRenderer) Render(w io.Writer, results []stave.ControlSearchResult) error {
 	return writeSearchTable(w, results)
 }
 
@@ -66,14 +64,14 @@ func NewControlsRenderer(format string) (ControlsRenderer, error) {
 // QualityRenderer renders the catalog quality report in the requested
 // format.
 type QualityRenderer interface {
-	Render(w io.Writer, report catalogquality.Report) error
+	Render(w io.Writer, report stave.CatalogQualityReport) error
 }
 
 // QualityJSONRenderer encodes the report as indented JSON.
 type QualityJSONRenderer struct{}
 
 // Render implements QualityRenderer.
-func (QualityJSONRenderer) Render(w io.Writer, report catalogquality.Report) error {
+func (QualityJSONRenderer) Render(w io.Writer, report stave.CatalogQualityReport) error {
 	return writeQualityJSON(w, report)
 }
 
@@ -81,7 +79,7 @@ func (QualityJSONRenderer) Render(w io.Writer, report catalogquality.Report) err
 type QualityTableRenderer struct{}
 
 // Render implements QualityRenderer.
-func (QualityTableRenderer) Render(w io.Writer, report catalogquality.Report) error {
+func (QualityTableRenderer) Render(w io.Writer, report stave.CatalogQualityReport) error {
 	writeQualityTable(w, report)
 	return nil
 }
@@ -103,14 +101,14 @@ func NewQualityRenderer(format string) (QualityRenderer, error) {
 
 // PacksRenderer renders the control-packs list in the requested format.
 type PacksRenderer interface {
-	Render(w io.Writer, items []packs.Pack) error
+	Render(w io.Writer, items []stave.ControlPack) error
 }
 
 // PacksJSONRenderer encodes the packs list as indented JSON.
 type PacksJSONRenderer struct{}
 
 // Render implements PacksRenderer.
-func (PacksJSONRenderer) Render(w io.Writer, items []packs.Pack) error {
+func (PacksJSONRenderer) Render(w io.Writer, items []stave.ControlPack) error {
 	if err := jsonutil.WriteIndented(w, items); err != nil {
 		return fmt.Errorf("write packs JSON: %w", err)
 	}
@@ -121,7 +119,7 @@ func (PacksJSONRenderer) Render(w io.Writer, items []packs.Pack) error {
 type PacksTextRenderer struct{}
 
 // Render implements PacksRenderer.
-func (PacksTextRenderer) Render(w io.Writer, items []packs.Pack) error {
+func (PacksTextRenderer) Render(w io.Writer, items []stave.ControlPack) error {
 	if len(items) == 0 {
 		_, err := fmt.Fprintln(w, "No packs found.")
 		return err

@@ -5,9 +5,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
@@ -36,7 +36,7 @@ func (o *options) Prepare(_ *cobra.Command) error {
 }
 
 // resolveFormat resolves the output format from the options.
-func (o *options) resolveFormat() (appcontracts.OutputFormat, error) {
+func (o *options) resolveFormat() (cmdutil.OutputFormat, error) {
 	f, err := compose.ResolveFormatValue(o.Format)
 	if err != nil {
 		return "", fmt.Errorf("resolve format: %w", err)

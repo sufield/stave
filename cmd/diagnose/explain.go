@@ -8,52 +8,46 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	appexplain "github.com/sufield/stave/internal/app/explain"
 	"github.com/sufield/stave/internal/cli/ui"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // ExplainRequest holds the inputs for the explain workflow.
 type ExplainRequest struct {
-	ControlID   kernel.ControlID
+	ControlID   stave.ControlID
 	ControlsDir string
 }
 
 // Explainer analyzes a control and explains its predicate structure.
 type Explainer struct {
-	Finder appexplain.ControlFinder
+	Finder stave.ControlFinder
 }
 
 // Run executes the explain workflow and returns the result.
 // Presentation is handled by the caller.
-func (e *Explainer) Run(ctx context.Context, req ExplainRequest) (appcontracts.ExplainResult, error) {
+func (e *Explainer) Run(ctx context.Context, req ExplainRequest) (stave.ExplainResult, error) {
 	if req.ControlID == "" {
-		return appcontracts.ExplainResult{}, &ui.UserError{Err: errors.New("control id cannot be empty")}
+		return stave.ExplainResult{}, &ui.UserError{Err: errors.New("control id cannot be empty")}
 	}
 
-	runner := &appexplain.Explainer{Finder: e.Finder}
-	result, err := runner.Run(ctx, appexplain.Input{
-		ControlID:   req.ControlID,
-		ControlsDir: req.ControlsDir,
-	})
+	result, err := stave.ExplainControlWith(ctx, e.Finder, req.ControlID, req.ControlsDir)
 	if err != nil {
-		return appcontracts.ExplainResult{}, fmt.Errorf("explain control %s: %w", req.ControlID, err)
+		return stave.ExplainResult{}, fmt.Errorf("explain control %s: %w", req.ControlID, err)
 	}
 	return result, nil
 }
 
 // NewExplainerWithFinder creates an Explainer from an initialized repository.
-func NewExplainerWithFinder(repo appcontracts.ControlRepository) *Explainer {
+func NewExplainerWithFinder(repo stave.ControlRepository) *Explainer {
 	return &Explainer{Finder: &repoFinder{repo: repo}}
 }
 
 // WriteExplainResult renders an ExplainResult to the writer in the given format.
-func WriteExplainResult(w io.Writer, result appcontracts.ExplainResult, format appcontracts.OutputFormat) error {
+func WriteExplainResult(w io.Writer, result stave.ExplainResult, format cmdutil.OutputFormat) error {
 	renderer, err := NewExplainResultRenderer(format)
 	if err != nil {
 		return err
@@ -64,16 +58,16 @@ func WriteExplainResult(w io.Writer, result appcontracts.ExplainResult, format a
 	return nil
 }
 
-// repoFinder implements appexplain.ControlFinder using an initialized repo.
+// repoFinder implements stave.ControlFinder using an initialized repo.
 // The repo is created once in the CLI layer and reused for all lookups.
 type repoFinder struct {
-	repo appcontracts.ControlRepository
+	repo stave.ControlRepository
 }
 
-func (f *repoFinder) FindByID(ctx context.Context, dir string, id kernel.ControlID) (policy.ControlDefinition, error) {
+func (f *repoFinder) FindByID(ctx context.Context, dir string, id stave.ControlID) (stave.ControlDefinition, error) {
 	ctl, err := compose.FindControlByID(ctx, f.repo, dir, id)
 	if err != nil {
-		return policy.ControlDefinition{}, ui.WithNextCommand(err,
+		return stave.ControlDefinition{}, ui.WithNextCommand(err,
 			"stave lint --controls "+dir)
 	}
 	return ctl, nil
@@ -116,7 +110,7 @@ Exit Codes:
 				return fmt.Errorf("create control loader: %w", err)
 			}
 
-			ctlID, err := kernel.NewControlID(args[0])
+			ctlID, err := stave.ParseControlID(args[0])
 			if err != nil {
 				return fmt.Errorf("invalid control ID %q: %w", args[0], err)
 			}

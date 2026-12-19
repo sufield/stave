@@ -11,18 +11,10 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/internal/adapters/controls/builtin"
-	packs "github.com/sufield/stave/internal/adapters/controls/pack"
-	predicates "github.com/sufield/stave/internal/adapters/predicate"
-	appartifacts "github.com/sufield/stave/internal/app/artifacts"
-	"github.com/sufield/stave/internal/app/catalog"
-	"github.com/sufield/stave/internal/app/catalogsearch"
 	"github.com/sufield/stave/internal/cli/ui"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/internal/util/jsonutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // NewControlsCmd constructs the controls command tree with closure-scoped flags.
@@ -48,7 +40,7 @@ definitions used by Stave.` + metadata.OfflineHelpSuffix,
 }
 
 func newControlsListCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
-	cfg := catalog.DiscoveryRequest{}
+	cfg := stave.ControlListRequest{}
 	var filterPatterns []string
 
 	cmd := &cobra.Command{
@@ -73,16 +65,15 @@ Exit Codes:
 			if cfg.PolicySource == "" {
 				cfg.IncludeBuiltIn = true
 			}
-			provider, err := buildPolicySource(cfg, filterPatterns, newCtlRepo)
-			if err != nil {
-				return err
+			var repo stave.ControlRepository
+			if !cfg.IncludeBuiltIn {
+				r, err := newCtlRepo()
+				if err != nil {
+					return fmt.Errorf("create control loader: %w", err)
+				}
+				repo = r
 			}
-			runner := &catalog.CatalogBrowser{Provider: provider}
-			rows, err := runner.Browse(cmd.Context(), cfg)
-			if err != nil {
-				return fmt.Errorf("browse controls: %w", err)
-			}
-			return appartifacts.FormatControlOutput(stdout, cfg, rows)
+			return stave.ListControls(cmd.Context(), stdout, cfg, filterPatterns, repo)
 		},
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -99,14 +90,10 @@ Exit Codes:
 	return cmd
 }
 
-func runListPacks(w io.Writer, cfg catalog.DiscoveryRequest) error {
-	reg, err := packs.NewEmbeddedRegistry()
+func runListPacks(w io.Writer, cfg stave.ControlListRequest) error {
+	items, err := stave.ListControlPacks()
 	if err != nil {
-		return fmt.Errorf("create pack registry: %w", err)
-	}
-	items, err := reg.ListPacks()
-	if err != nil {
-		return fmt.Errorf("list packs: %w", err)
+		return err //nolint:wrapcheck // facade already wraps with context
 	}
 
 	if err := NewPacksRenderer(cfg.OutputFormat).Render(w, items); err != nil {
@@ -133,7 +120,7 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return renderAliasNames(cmd.OutOrStdout(), predicates.ListAliases(category))
+			return renderAliasNames(cmd.OutOrStdout(), stave.PredicateAliasNames(category))
 		},
 	}
 	cmd.Flags().StringVar(&category, "category", "", "Filter by category (e.g. Encryption, Logging)")
@@ -168,7 +155,7 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			expanded, err := predicates.Resolve(strings.TrimSpace(args[0]))
+			expanded, err := stave.ResolvePredicateAlias(strings.TrimSpace(args[0]))
 			if err != nil {
 				return fmt.Errorf("resolve alias %q: %w", args[0], err)
 			}
@@ -201,29 +188,25 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			store := builtin.NewControlStore(
-				builtin.EmbeddedFS(), "embedded",
-				builtin.WithAliasResolver(predicates.ResolverFunc()),
-			)
-			controls, err := store.All()
+			controls, err := stave.BuiltinControls()
 			if err != nil {
-				return fmt.Errorf("load built-in controls: %w", err)
+				return err //nolint:wrapcheck // facade already wraps with context
 			}
 
-			var sevFilter policy.Severity
+			var sevFilter stave.ControlSeverity
 			if severity != "" {
 				var err2 error
-				sevFilter, err2 = policy.ParseSeverity(severity)
+				sevFilter, err2 = stave.ParseControlSeverity(severity)
 				if err2 != nil {
 					return &ui.UserError{Err: fmt.Errorf("invalid severity %q: %w", severity, err2)}
 				}
 			}
 
-			results := catalogsearch.Search(controls, catalogsearch.Filter{
-				Query:       catalogsearch.SearchQuery(query),
-				Domain:      kernel.AssetType(domain),
+			results := stave.SearchControls(controls, stave.ControlSearchFilter{
+				Query:       stave.ControlSearchQuery(query),
+				Domain:      stave.AssetType(domain),
 				Severity:    sevFilter,
-				AttackStage: kernel.AttackStage(attackStage),
+				AttackStage: stave.AttackStage(attackStage),
 			})
 
 			renderer, err := NewControlsRenderer(format)
@@ -246,7 +229,7 @@ Exit Codes:
 // writeSearchTable writes catalog-search results as the default
 // human-readable table. Takes an io.Writer so the caller owns the
 // cobra boundary; this function stays off the cobra import graph.
-func writeSearchTable(w io.Writer, results []catalogsearch.SearchResult) error {
+func writeSearchTable(w io.Writer, results []stave.ControlSearchResult) error {
 	if len(results) == 0 {
 		_, err := fmt.Fprintln(w, "No matching controls found.")
 		return err
@@ -259,45 +242,13 @@ func writeSearchTable(w io.Writer, results []catalogsearch.SearchResult) error {
 	return nil
 }
 
-// buildPolicySource constructs the right ControlProvider based on config.
-// Built-in mode constructs the embedded registry with filter support.
-// Filesystem mode delegates to the injected repo factory.
-func buildPolicySource(cfg catalog.DiscoveryRequest, filters []string, newCtlRepo compose.CtlRepoFactory) (catalog.PolicySource, error) {
-	if cfg.IncludeBuiltIn {
-		registry := builtin.NewControlStore(
-			builtin.EmbeddedFS(), "embedded",
-			builtin.WithAliasResolver(predicates.ResolverFunc()),
-		)
-		if len(filters) > 0 {
-			selectors := make([]builtin.Selector, 0, len(filters))
-			for _, pat := range filters {
-				sel, err := builtin.ParseSelector(pat)
-				if err != nil {
-					return nil, fmt.Errorf("invalid filter %q: %w", pat, err)
-				}
-				selectors = append(selectors, sel)
-			}
-			return catalog.NewLibrarySource(func() ([]policy.ControlDefinition, error) {
-				return registry.Filtered(selectors)
-			}), nil
-		}
-		return catalog.NewLibrarySource(registry.All), nil
-	}
-
-	repo, err := newCtlRepo()
-	if err != nil {
-		return nil, fmt.Errorf("create control loader: %w", err)
-	}
-	return catalog.NewWorkspaceSource(repo, cfg.PolicySource), nil
-}
-
 // builtinWhenNoDir wraps a control repository factory so that an empty
 // --controls directory loads the embedded built-in catalog instead of
 // failing on the current directory.
 // BuiltinWhenNoDir wraps a control-repository factory so that an empty
 // --controls loads the built-in catalog instead of the working directory.
 func BuiltinWhenNoDir(newCtlRepo compose.CtlRepoFactory) compose.CtlRepoFactory {
-	return func() (appcontracts.ControlRepository, error) {
+	return func() (stave.ControlRepository, error) {
 		repo, err := newCtlRepo()
 		if err != nil {
 			return nil, err
@@ -307,13 +258,13 @@ func BuiltinWhenNoDir(newCtlRepo compose.CtlRepoFactory) compose.CtlRepoFactory 
 }
 
 type builtinOrDir struct {
-	dir appcontracts.ControlRepository
+	dir stave.ControlRepository
 }
 
-func (r builtinOrDir) LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
+func (r builtinOrDir) LoadControls(ctx context.Context, dir string) ([]stave.ControlDefinition, error) {
 	if dir != "" {
 		if info, err := os.Stat(dir); err != nil || !info.IsDir() {
-			return nil, appcontracts.NewFixableError(
+			return nil, stave.NewFixableError(
 				fmt.Errorf("--controls %s is not a directory", dir),
 				"Pass an existing control directory to --controls, or leave --controls out to use the built-in catalog.",
 				"Stave reads control YAML files from that directory, and there is no directory at that path.")
@@ -324,12 +275,9 @@ func (r builtinOrDir) LoadControls(ctx context.Context, dir string) ([]policy.Co
 		}
 		return controls, nil
 	}
-	controls, err := builtin.NewControlStore(
-		builtin.EmbeddedFS(), "embedded",
-		builtin.WithAliasResolver(predicates.ResolverFunc()),
-	).All()
+	controls, err := stave.BuiltinControls()
 	if err != nil {
-		return nil, fmt.Errorf("load built-in controls: %w", err)
+		return nil, err //nolint:wrapcheck // facade already wraps with context
 	}
 	return controls, nil
 }

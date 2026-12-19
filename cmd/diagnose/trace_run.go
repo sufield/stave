@@ -11,14 +11,10 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/internal/adapters/cel"
-	apptrace "github.com/sufield/stave/internal/app/diagnose/trace"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/asset"
-	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // NewTraceCmd constructs the trace command.
@@ -67,7 +63,7 @@ Exit Codes:
 			ctx := cmd.Context()
 			cleanCtlDir := fsutil.CleanUserPath(strings.TrimSpace(controlsDir))
 			cleanObsPath := fsutil.CleanUserPath(strings.TrimSpace(observation))
-			ctlID, err := kernel.NewControlID(strings.TrimSpace(controlID))
+			ctlID, err := stave.ParseControlID(strings.TrimSpace(controlID))
 			if err != nil {
 				return fmt.Errorf("invalid control ID %q: %w", controlID, err)
 			}
@@ -84,13 +80,7 @@ Exit Codes:
 				return err
 			}
 
-			tracer := &apptrace.PolicyTracer{Tracer: cel.Tracer{}}
-			result, err := tracer.Trace(&apptrace.TraceRequest{
-				Control:    control,
-				Snapshot:   snapshot,
-				TargetID:   asset.ID(strings.TrimSpace(assetID)),
-				SourcePath: cleanObsPath,
-			})
+			result, err := stave.TracePredicate(&control, snapshot, strings.TrimSpace(assetID), cleanObsPath)
 			if err != nil {
 				return fmt.Errorf("trace predicate: %w", err)
 			}
@@ -120,21 +110,21 @@ Exit Codes:
 }
 
 // loadTraceControl loads a specific control by ID via factory.
-func loadTraceControl(ctx context.Context, newCtlRepo compose.CtlRepoFactory, dir string, id kernel.ControlID) (policy.ControlDefinition, error) {
+func loadTraceControl(ctx context.Context, newCtlRepo compose.CtlRepoFactory, dir string, id stave.ControlID) (stave.ControlDefinition, error) {
 	repo, err := newCtlRepo()
 	if err != nil {
-		return policy.ControlDefinition{}, err
+		return stave.ControlDefinition{}, err
 	}
 	ctl, err := compose.FindControlByID(ctx, repo, dir, id)
 	if err != nil {
-		return policy.ControlDefinition{}, ui.WithNextCommand(err,
+		return stave.ControlDefinition{}, ui.WithNextCommand(err,
 			fmt.Sprintf("stave explain --controls %s <control-id>", dir))
 	}
 	return ctl, nil
 }
 
 // loadTraceSnapshot loads a single snapshot file via factory.
-func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepoFactory, path string) (*asset.Snapshot, error) {
+func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepoFactory, path string) (*stave.ObservationSnapshot, error) {
 	obsLoader, err := newSnapshotRepo()
 	if err != nil {
 		return nil, fmt.Errorf("create observation loader: %w", err)

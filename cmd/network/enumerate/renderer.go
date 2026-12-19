@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sufield/stave/internal/core/network"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // ValidFormats contains the supported output format names.
@@ -20,7 +20,7 @@ func IsValidFormat(format string) bool {
 
 // Renderer is the format-dispatch interface for `stave network enumerate`.
 type Renderer interface {
-	Render(w io.Writer, r *network.EnumerateResult) error
+	Render(w io.Writer, r *stave.NetworkEnumerateResult) error
 }
 
 // NewRenderer maps a format string to its Renderer.
@@ -36,7 +36,7 @@ func NewRenderer(format string) (Renderer, error) {
 
 type jsonRenderer struct{}
 
-func (jsonRenderer) Render(w io.Writer, r *network.EnumerateResult) error {
+func (jsonRenderer) Render(w io.Writer, r *stave.NetworkEnumerateResult) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(r)
@@ -44,7 +44,7 @@ func (jsonRenderer) Render(w io.Writer, r *network.EnumerateResult) error {
 
 type textRenderer struct{}
 
-func (textRenderer) Render(w io.Writer, r *network.EnumerateResult) error {
+func (textRenderer) Render(w io.Writer, r *stave.NetworkEnumerateResult) error {
 	fmt.Fprintf(w, "SSH Entry Points to Production (port %d)\n", r.Port)
 	fmt.Fprintf(w, "Production hosts: %d\n", r.ProductionHosts)
 	fmt.Fprintf(w, "Paths found: %d\n\n", r.PathCount())

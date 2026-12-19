@@ -4,12 +4,9 @@ import (
 	"fmt"
 	"io"
 
-	outjson "github.com/sufield/stave/internal/adapters/output/json"
-	outtext "github.com/sufield/stave/internal/adapters/output/text"
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/internal/cli/ui"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/diagnosis"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // `stave diagnose` renders two distinct payloads through the Presenter:
@@ -23,21 +20,21 @@ import (
 
 // ReportRenderer is the polymorphic format-dispatch interface for the
 // standard diagnostic report. Concrete implementations delegate to
-// outjson.WriteDiagnosis (JSON) or outtext.WriteDiagnosisReport (text).
+// stave.WriteDiagnosisJSON (JSON) or stave.WriteDiagnosisText (text).
 //
 // The text renderer carries the writer it will render to because the
 // severity-label colorizer closure depends on the destination writer's
 // TTY state.
 type ReportRenderer interface {
-	Render(w io.Writer, report *diagnosis.Report) error
+	Render(w io.Writer, report *stave.DiagnosisReport) error
 }
 
 // ReportJSONRenderer emits the diagnostic report as JSON.
 type ReportJSONRenderer struct{}
 
 // Render implements ReportRenderer.
-func (ReportJSONRenderer) Render(w io.Writer, report *diagnosis.Report) error {
-	if err := outjson.WriteDiagnosis(w, report); err != nil {
+func (ReportJSONRenderer) Render(w io.Writer, report *stave.DiagnosisReport) error {
+	if err := stave.WriteDiagnosisJSON(w, report); err != nil {
 		return fmt.Errorf("write diagnosis JSON: %w", err)
 	}
 	return nil
@@ -47,8 +44,8 @@ func (ReportJSONRenderer) Render(w io.Writer, report *diagnosis.Report) error {
 type ReportTextRenderer struct{}
 
 // Render implements ReportRenderer.
-func (ReportTextRenderer) Render(w io.Writer, report *diagnosis.Report) error {
-	if err := outtext.WriteDiagnosisReport(w, report, func(level, msg string) string {
+func (ReportTextRenderer) Render(w io.Writer, report *stave.DiagnosisReport) error {
+	if err := stave.WriteDiagnosisText(w, report, func(level, msg string) string {
 		return ui.SeverityLabel(level, msg, w)
 	}); err != nil {
 		return fmt.Errorf("write diagnosis text: %w", err)
@@ -60,11 +57,11 @@ func (ReportTextRenderer) Render(w io.Writer, report *diagnosis.Report) error {
 // The enum is validated upstream at flag-parse time, so an unknown
 // format here is defensive: it surfaces an explicit error rather than
 // silently falling through to a default.
-func NewReportRenderer(format appcontracts.OutputFormat) (ReportRenderer, error) {
+func NewReportRenderer(format cmdutil.OutputFormat) (ReportRenderer, error) {
 	switch format {
-	case appcontracts.FormatJSON:
+	case cmdutil.FormatJSON:
 		return ReportJSONRenderer{}, nil
-	case appcontracts.FormatText:
+	case cmdutil.FormatText:
 		return ReportTextRenderer{}, nil
 	}
 	return nil, fmt.Errorf("unsupported format %q (expected: text | json)", format)
@@ -74,16 +71,16 @@ func NewReportRenderer(format appcontracts.OutputFormat) (ReportRenderer, error)
 
 // DetailRenderer is the polymorphic format-dispatch interface for the
 // single-finding deep-dive result. Concrete implementations delegate to
-// writeFindingDetailJSON (JSON) or outtext.WriteFindingDetail (text).
+// writeFindingDetailJSON (JSON) or stave.WriteFindingDetailText (text).
 type DetailRenderer interface {
-	Render(w io.Writer, detail *evaluation.FindingDetail) error
+	Render(w io.Writer, detail *stave.FindingDetail) error
 }
 
 // DetailJSONRenderer emits the finding detail as JSON.
 type DetailJSONRenderer struct{}
 
 // Render implements DetailRenderer.
-func (DetailJSONRenderer) Render(w io.Writer, detail *evaluation.FindingDetail) error {
+func (DetailJSONRenderer) Render(w io.Writer, detail *stave.FindingDetail) error {
 	if err := writeFindingDetailJSON(w, detail); err != nil {
 		return fmt.Errorf("write finding detail JSON: %w", err)
 	}
@@ -94,8 +91,8 @@ func (DetailJSONRenderer) Render(w io.Writer, detail *evaluation.FindingDetail) 
 type DetailTextRenderer struct{}
 
 // Render implements DetailRenderer.
-func (DetailTextRenderer) Render(w io.Writer, detail *evaluation.FindingDetail) error {
-	if err := outtext.WriteFindingDetail(w, detail); err != nil {
+func (DetailTextRenderer) Render(w io.Writer, detail *stave.FindingDetail) error {
+	if err := stave.WriteFindingDetailText(w, detail); err != nil {
 		return fmt.Errorf("write finding detail text: %w", err)
 	}
 	return nil
@@ -105,11 +102,11 @@ func (DetailTextRenderer) Render(w io.Writer, detail *evaluation.FindingDetail) 
 // The enum is validated upstream at flag-parse time, so an unknown
 // format here is defensive: it surfaces an explicit error rather than
 // silently falling through to a default.
-func NewDetailRenderer(format appcontracts.OutputFormat) (DetailRenderer, error) {
+func NewDetailRenderer(format cmdutil.OutputFormat) (DetailRenderer, error) {
 	switch format {
-	case appcontracts.FormatJSON:
+	case cmdutil.FormatJSON:
 		return DetailJSONRenderer{}, nil
-	case appcontracts.FormatText:
+	case cmdutil.FormatText:
 		return DetailTextRenderer{}, nil
 	}
 	return nil, fmt.Errorf("unsupported format %q (expected: text | json)", format)
@@ -122,7 +119,7 @@ func NewDetailRenderer(format appcontracts.OutputFormat) (DetailRenderer, error)
 // asked for JSON, where the document itself carries the violation
 // signal. The json/text decision lives here in a typed switch rather
 // than in an inline bool branch at the call site.
-func detailGatingError(format appcontracts.OutputFormat) error {
+func detailGatingError(format cmdutil.OutputFormat) error {
 	if format.IsJSON() {
 		return nil
 	}

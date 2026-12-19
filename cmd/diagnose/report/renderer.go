@@ -4,17 +4,16 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	reportrender "github.com/sufield/stave/internal/adapters/output/report"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	corereport "github.com/sufield/stave/internal/core/report"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // reportPayload carries everything the renderers need to emit a report.
 // It bundles the loaded evaluation with the rendering knobs so the
 // Renderer interface can stay format-agnostic.
 type reportPayload struct {
-	Eval            corereport.Assessment
+	Eval            stave.EvaluationDocument
 	StaveVersion    string
 	DefaultTemplate string
 	TemplatePath    string
@@ -23,7 +22,7 @@ type reportPayload struct {
 
 // Renderer is the polymorphic format-dispatch interface for
 // `stave report`. Concrete implementations delegate to
-// reportrender.RenderJSON / reportrender.RenderText.
+// stave.RenderEvaluationJSON / stave.RenderEvaluationText.
 //
 // Two formats: text (default), json.
 type Renderer interface {
@@ -37,8 +36,8 @@ type JSONRenderer struct{}
 // compose.ResolveStdout so quiet mode discards machine output the
 // same way the previous inline dispatch did.
 func (JSONRenderer) Render(w io.Writer, p reportPayload) error {
-	out := compose.ResolveStdout(w, p.Quiet, appcontracts.FormatJSON)
-	if err := reportrender.RenderJSON(p.Eval, p.StaveVersion, out); err != nil {
+	out := compose.ResolveStdout(w, p.Quiet, cmdutil.FormatJSON)
+	if err := stave.RenderEvaluationJSON(p.Eval, p.StaveVersion, out); err != nil {
 		return fmt.Errorf("render output: %w", err)
 	}
 	return nil
@@ -49,7 +48,7 @@ type TextRenderer struct{}
 
 // Render implements Renderer.
 func (TextRenderer) Render(w io.Writer, p reportPayload) error {
-	if err := reportrender.RenderText(p.Eval, reportrender.RenderTextOptions{
+	if err := stave.RenderEvaluationText(p.Eval, stave.EvaluationTextOptions{
 		StaveVersion:    p.StaveVersion,
 		DefaultTemplate: p.DefaultTemplate,
 		TemplatePath:    p.TemplatePath,
@@ -65,11 +64,11 @@ func (TextRenderer) Render(w io.Writer, p reportPayload) error {
 // The format enum is validated upstream at the flag boundary, so an
 // unknown format here is defensive: it surfaces an explicit error
 // rather than silently falling back to a default.
-func NewRenderer(format appcontracts.OutputFormat) (Renderer, error) {
+func NewRenderer(format cmdutil.OutputFormat) (Renderer, error) {
 	switch format {
-	case appcontracts.FormatJSON:
+	case cmdutil.FormatJSON:
 		return JSONRenderer{}, nil
-	case appcontracts.FormatText:
+	case cmdutil.FormatText:
 		return TextRenderer{}, nil
 	}
 	return nil, fmt.Errorf("unsupported format %q (expected: text | json)", format)

@@ -9,8 +9,8 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/internal/core/evaluation/diagnosis"
 	"github.com/sufield/stave/internal/platform/fsutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // diagnoseOptions holds the raw CLI flag values before validation.
@@ -49,9 +49,9 @@ func (o *diagnoseOptions) BindFlags(cmd *cobra.Command) {
 	f.StringVar(&o.Template, "template", "", "Template string for custom output formatting (supports {{.Field}}, {{range}}, {{json}})")
 	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSON...))
 	_ = cmd.RegisterFlagCompletionFunc("case", cliflags.CompleteFixed(
-		string(diagnosis.ScenarioExpectedNone),
-		string(diagnosis.ScenarioViolationEvidence),
-		string(diagnosis.ScenarioEmptyFindings),
+		string(stave.DiagnosisScenarioExpectedNone),
+		string(stave.DiagnosisScenarioViolationEvidence),
+		string(stave.DiagnosisScenarioEmptyFindings),
 	))
 }
 

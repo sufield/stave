@@ -5,21 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
 	"strings"
 
 	"github.com/spf13/cobra"
 
-	builtinctl "github.com/sufield/stave/internal/adapters/controls/builtin"
-	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
-	"github.com/sufield/stave/internal/app/narrative"
-	"github.com/sufield/stave/internal/controldata"
-	"github.com/sufield/stave/internal/core/capabilities"
-	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
-	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/platform/fsutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 type explainNarrativeOpts struct {
@@ -89,18 +80,18 @@ func runExplainNarrative(stdout io.Writer, opts *explainNarrativeOpts) error {
 	if err != nil {
 		return fmt.Errorf("read assessment: %w", err)
 	}
-	var assessment report.Assessment
+	var assessment stave.EvaluationDocument
 	if jsonErr := json.Unmarshal(data, &assessment); jsonErr != nil {
 		return fmt.Errorf("parse assessment: %w", jsonErr)
 	}
 
-	controlMap := loadControlMap()
+	controlMap := stave.NarrativeControlIndex()
 
 	// Load chains.
-	var chains []policy.ChainDefinition
+	var chains []stave.ChainDefinition
 	if opts.ChainsDir != "" {
 		var chainsErr error
-		chains, chainsErr = ctlyaml.LoadChains(opts.ChainsDir, capabilities.Builtin())
+		chains, chainsErr = stave.LoadChainsFromDir(opts.ChainsDir)
 		if chainsErr != nil {
 			return fmt.Errorf("loading chains: %w", chainsErr)
 		}
@@ -112,16 +103,11 @@ func runExplainNarrative(stdout io.Writer, opts *explainNarrativeOpts) error {
 	}
 
 	// Build playbooks.
-	playbooks := make([]narrative.Playbook, len(selected))
+	playbooks := make([]stave.NarrativePlaybook, len(selected))
 	for i, idx := range selected {
-		f := assessment.Findings[idx]
+		f := &assessment.Findings[idx]
 		ctl := controlMap[f.ControlID]
-		playbooks[i] = narrative.BuildPlaybook(&narrative.Input{
-			Finding:     f,
-			Control:     ctl,
-			ChainDefs:   chains,
-			AllFindings: assessment.Findings,
-		})
+		playbooks[i] = stave.BuildNarrativePlaybook(f, ctl, chains, assessment.Findings)
 	}
 
 	renderer, rendErr := NewExplainNarrativeRenderer(opts.Format, opts.Depth)
@@ -134,20 +120,7 @@ func runExplainNarrative(stdout io.Writer, opts *explainNarrativeOpts) error {
 	return nil
 }
 
-func loadControlMap() map[kernel.ControlID]*policy.ControlDefinition {
-	store := builtinctl.NewControlStore(controldata.FS, ".")
-	controls, err := store.All()
-	if err != nil {
-		slog.Warn("control metadata unavailable for narrative", "error", err)
-	}
-	m := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
-	for i := range controls {
-		m[controls[i].ID] = &controls[i]
-	}
-	return m
-}
-
-func selectFindings(findings []remediation.Finding, opts *explainNarrativeOpts) []int {
+func selectFindings(findings []stave.RemediationFinding, opts *explainNarrativeOpts) []int {
 	var selected []int
 	for i := range findings {
 		f := &findings[i]
@@ -163,7 +136,7 @@ func selectFindings(findings []remediation.Finding, opts *explainNarrativeOpts) 
 	return selected
 }
 
-func writeNarrativePlaybooks(w io.Writer, playbooks []narrative.Playbook, depth string) {
+func writeNarrativePlaybooks(w io.Writer, playbooks []stave.NarrativePlaybook, depth string) {
 	if len(playbooks) > 1 {
 		fmt.Fprintf(w, "ASSET REMEDIATION PLAYBOOK\nFailing controls: %d\n\n", len(playbooks))
 	}
@@ -198,7 +171,7 @@ func writeNarrativePlaybooks(w io.Writer, playbooks []narrative.Playbook, depth 
 	}
 }
 
-func writeWhyThisMatters(w io.Writer, ns *narrative.NarrativeSections) {
+func writeWhyThisMatters(w io.Writer, ns *stave.NarrativeSections) {
 	if !ns.HasWhyThisMatters() {
 		return
 	}
@@ -207,7 +180,7 @@ func writeWhyThisMatters(w io.Writer, ns *narrative.NarrativeSections) {
 	fmt.Fprintln(w, ns.WhyThisMatters)
 }
 
-func writeCurrentState(w io.Writer, ns *narrative.NarrativeSections) {
+func writeCurrentState(w io.Writer, ns *stave.NarrativeSections) {
 	if !ns.HasCurrentState() {
 		return
 	}
@@ -222,7 +195,7 @@ func writeCurrentState(w io.Writer, ns *narrative.NarrativeSections) {
 	}
 }
 
-func writeChainContext(w io.Writer, cc *narrative.ChainContext) {
+func writeChainContext(w io.Writer, cc *stave.NarrativeChainContext) {
 	fmt.Fprintln(w, "\nCOMPOUND CHAIN CONTEXT")
 	fmt.Fprintln(w, strings.Repeat("─", 64))
 	fmt.Fprintf(w, "Chain: %s (ACTIVE)\n", cc.ChainID)
@@ -241,7 +214,7 @@ func writeChainContext(w io.Writer, cc *narrative.ChainContext) {
 	}
 }
 
-func writeNarrativeSteps(w io.Writer, steps narrative.Steps) {
+func writeNarrativeSteps(w io.Writer, steps stave.NarrativeSteps) {
 	if !steps.HasSteps() {
 		return
 	}
@@ -265,13 +238,13 @@ func writeNarrativeSteps(w io.Writer, steps narrative.Steps) {
 	}
 }
 
-func writeMarkdownPlaybooks(w io.Writer, playbooks []narrative.Playbook, depth string) {
+func writeMarkdownPlaybooks(w io.Writer, playbooks []stave.NarrativePlaybook, depth string) {
 	for pi := range playbooks {
 		writeMarkdownPlaybook(w, &playbooks[pi], depth)
 	}
 }
 
-func writeMarkdownPlaybook(w io.Writer, pb *narrative.Playbook, depth string) {
+func writeMarkdownPlaybook(w io.Writer, pb *stave.NarrativePlaybook, depth string) {
 	fmt.Fprintf(w, "# %s — %s\n\n", pb.ControlID, pb.ControlName)
 	fmt.Fprintf(w, "**Asset:** %s  \n", pb.AssetID)
 	fmt.Fprintf(w, "**Severity:** %s  \n", pb.Severity)

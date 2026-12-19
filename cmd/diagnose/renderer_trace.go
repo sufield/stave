@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/cmd/cmdutil"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // TraceRenderer is the polymorphic format-dispatch interface for
@@ -14,14 +14,14 @@ import (
 //
 // Two formats: json and text (default).
 type TraceRenderer interface {
-	Render(w io.Writer, result evaluation.TraceRenderer) error
+	Render(w io.Writer, result stave.PredicateTraceResult) error
 }
 
 // TraceJSONRenderer emits the trace result as JSON.
 type TraceJSONRenderer struct{}
 
 // Render implements TraceRenderer.
-func (TraceJSONRenderer) Render(w io.Writer, result evaluation.TraceRenderer) error {
+func (TraceJSONRenderer) Render(w io.Writer, result stave.PredicateTraceResult) error {
 	if err := result.RenderJSON(w); err != nil {
 		return fmt.Errorf("render output: %w", err)
 	}
@@ -32,7 +32,7 @@ func (TraceJSONRenderer) Render(w io.Writer, result evaluation.TraceRenderer) er
 type TraceTextRenderer struct{}
 
 // Render implements TraceRenderer.
-func (TraceTextRenderer) Render(w io.Writer, result evaluation.TraceRenderer) error {
+func (TraceTextRenderer) Render(w io.Writer, result stave.PredicateTraceResult) error {
 	if err := result.RenderText(w); err != nil {
 		return fmt.Errorf("render output: %w", err)
 	}
@@ -43,11 +43,11 @@ func (TraceTextRenderer) Render(w io.Writer, result evaluation.TraceRenderer) er
 // The enum is validated upstream at flag-parse time, so an unknown
 // format here is defensive: it surfaces an explicit error rather than
 // silently falling through to a default.
-func NewTraceRenderer(format appcontracts.OutputFormat) (TraceRenderer, error) {
+func NewTraceRenderer(format cmdutil.OutputFormat) (TraceRenderer, error) {
 	switch format {
-	case appcontracts.FormatJSON:
+	case cmdutil.FormatJSON:
 		return TraceJSONRenderer{}, nil
-	case appcontracts.FormatText:
+	case cmdutil.FormatText:
 		return TraceTextRenderer{}, nil
 	}
 	return nil, fmt.Errorf("unsupported format %q (expected: text | json)", format)

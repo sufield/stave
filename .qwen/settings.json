@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go *)",
+      "Bash(cd *)",
+      "Bash(head *)",
+      "Bash(grep *)"
+    ]
+  },
+  "$version": 4
+}

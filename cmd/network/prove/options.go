@@ -7,19 +7,18 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/network"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/pkg/stave"
 )
 
 // ValidProperties contains the safety properties supported by the network prover.
-var ValidProperties = network.SupportedProperties
+var ValidProperties = stave.NetworkSupportedProperties
 
 const (
 	// DefaultProperty is the default safety property verified when none is specified.
-	DefaultProperty = network.PropertyBastionSSH
+	DefaultProperty = stave.NetworkPropertyBastionSSH
 	// DefaultPort is the default port verified for network safety properties.
-	DefaultPort = network.DefaultSSHPort
+	DefaultPort = stave.DefaultSSHPort
 	// DefaultFormat is the default output format for the network prover.
 	DefaultFormat = "text"
 )
@@ -42,7 +41,7 @@ func addFlags(cmd *cobra.Command, o *options) {
 
 // IsValidProperty reports whether prop is one of the supported safety properties.
 func IsValidProperty(prop string) bool {
-	return network.IsSupportedProperty(prop)
+	return stave.IsSupportedNetworkProperty(prop)
 }
 
 func (o *options) Validate() error {

@@ -4,8 +4,10 @@
 //
 // The doc's Phase 4 is "scan all of cmd/ and drop the per-command opt-in
 // list" — but that can only be the END state, once every command is
-// migrated. Today ~64 leaf command packages still import internal/
-// directly, so a blanket deny-all would fail on all of them at once.
+// migrated. As of this change every leaf command package is facade-clean
+// (the last six were diagnose, diagnose/artifacts, diagnose/report,
+// network/enumerate, network/prove and toolmap), so the leaky set is
+// empty and the flip below is now possible.
 //
 // This test is the incremental form: it walks every leaf command package
 // under cmd/ and maintains facadeCleanBaseline — the set that is ALREADY
@@ -64,6 +66,9 @@ var facadeCleanBaseline = map[string]struct{}{
 	"compare":               {},
 	"contract":              {},
 	"coverage":              {},
+	"diagnose":              {},
+	"diagnose/artifacts":    {},
+	"diagnose/report":       {},
 	"enforce/baseline":      {},
 	"exempt":                {},
 	"expand":                {},
@@ -84,6 +89,8 @@ var facadeCleanBaseline = map[string]struct{}{
 	"metrics":               {},
 	"nep":                   {},
 	"network":               {},
+	"network/enumerate":     {},
+	"network/prove":         {},
 	"pack":                  {},
 	"path":                  {},
 	"plan":                  {},
@@ -105,6 +112,7 @@ var facadeCleanBaseline = map[string]struct{}{
 	"templatecmd/newcmd":    {},
 	"templatecmd/verifycmd": {},
 	"test":                  {},
+	"toolmap":               {},
 	"trend":                 {},
 	"vet":                   {},
 }
