@@ -178,8 +178,9 @@ func nullHint(entry *Entry) string {
 // asset type. Conservative: only flags missing fields when the asset type
 // clearly should have them.
 //
-// ponytail: table-driven matching. Replace with contract-declared
-// resource_types when the contract YAML grows that field.
+// shortcut: table-driven matching, kept in step with the contract by hand.
+// Upgrade: contract-declared resource_types when the contract YAML grows
+// that field.
 func fieldAppliesTo(field, assetType string) bool {
 	at := strings.ToLower(assetType)
 	for _, rule := range fieldRules {

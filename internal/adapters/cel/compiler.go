@@ -445,7 +445,10 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 		// INDETERMINATE (FieldAbsent evidence) instead of passing
 		// silently.
 		if isEnumConstant(val) {
-			// ponytail: case-insensitive for enum constants (PUBLIC_ONLY, CONNECT_SSH, etc.)
+			// shortcut: op eq on an ENUM_LIKE constant compares case-insensitively
+			// (PUBLIC_ONLY matches public_only), every other value exactly.
+			// Upgrade: an explicit case-insensitive operator if a control ever
+			// needs a case-sensitive match on an upper-case constant.
 			return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op eq", "(%s && string(%s).upperAscii() == %s)", val, hf, fa, resolveValueExpr))
 		}
 		return withUnknownOnAbsent(unknown)(resolveAndFormatBinary("op eq", "(%s && %s == %s)", val, hf, fa, resolveValueExpr))

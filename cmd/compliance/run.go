@@ -82,8 +82,11 @@ func run(cmd *cobra.Command, opts *options) error {
 		UseBuiltin:      !opts.controlsSet, // default: verify against the built-in catalog
 		Format:          "json",
 		EvalTime:        opts.evalTime,
-		// ponytail: the engine requires a duration; SLA breaches are risk_signals,
-		// not control findings, so they don't affect compliance buckets.
+		// shortcut: fixed 168h instead of the resolved --max-unsafe /
+		// STAVE_MAX_UNSAFE / stave.yaml value. Safe while every mapped control
+		// that is unsafe_duration declares its own max_unsafe_duration, so the
+		// global value never reaches a compliance bucket. Upgrade: resolve it
+		// like `stave apply` when a mapped control relies on the global default.
 		MaxUnsafe: "168h",
 	}
 	if opts.snapshot == "-" {

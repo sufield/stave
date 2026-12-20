@@ -152,7 +152,11 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runKeygen(cmd.OutOrStdout(), outPrefix)
+			flags := cliflags.GetGlobalFlags(cmd)
+			return runKeygen(cmd.OutOrStdout(), outPrefix, stave.AttestKeyWriteOptions{
+				Overwrite:    flags.Force,
+				AllowSymlink: flags.AllowSymlinkOut,
+			})
 		},
 	}
 
@@ -217,13 +221,13 @@ func runVerify(stdout io.Writer, snapshotPath, keyPath string) error {
 	return nil
 }
 
-func runKeygen(stdout io.Writer, outPrefix string) error {
+func runKeygen(stdout io.Writer, outPrefix string, opts stave.AttestKeyWriteOptions) error {
 	pub, priv, err := stave.GenerateAttestKeyPair()
 	if err != nil {
 		return err //nolint:wrapcheck // stave.GenerateAttestKeyPair already wraps ("generate key pair")
 	}
 
-	privPath, pubPath, err := stave.SaveAttestKeyPair(outPrefix, pub, priv)
+	privPath, pubPath, err := stave.SaveAttestKeyPairWith(outPrefix, pub, priv, opts)
 	if err != nil {
 		return fmt.Errorf("failed to save attest key pair: %w", err)
 	}

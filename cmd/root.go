@@ -36,8 +36,10 @@ func (g *globalFlagsType) LoggingConfig() logging.Config {
 		cfg.Level = logging.ParseLevel(string(g.LogLevel))
 	} else {
 		cfg.Level = logging.LevelFromVerbosity(g.Verbosity)
-		// ponytail: suppress warnings by default when user didn't ask
-		// for verbosity; accumulate count and show summary at exit.
+		// shortcut: warnings are hidden unless -v is set; only a count is
+		// shown at exit, so a user who never passes -v never reads them.
+		// Upgrade: print warnings that change the result (data gaps, skipped
+		// files) by default once they can be told apart from noise.
 		cfg.SuppressWarnings = g.Verbosity == 0
 	}
 	cfg.Format = logging.ParseFormat(string(g.LogFormat))

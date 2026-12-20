@@ -70,15 +70,19 @@ func (f *Finding) IsOverdue() bool {
 	return f.slaBreached && f.slaOverdueHours != nil
 }
 
-// HasSLA reports whether an SLA deadline applies to this finding.
-// The loosest predicate in the SLA vocabulary: says only that the
-// evaluator attached a deadline, not that the deadline has been
+// HasSLA reports whether the finding is under SLA tracking: a
+// deadline applies, or a breach is recorded. The loosest predicate in
+// the SLA vocabulary: it does not say whether the deadline has been
 // met or breached. Use for "is this finding under SLA tracking?"
 // gating; use IsAnyBreach / IsOverdue for breach-state checks.
 //
 // See IsCriticalSLABreach for the full SLA state ladder.
 func (f *Finding) HasSLA() bool {
-	return f != nil && f.slaDeadlineHours != nil
+	// A recorded breach implies SLA tracking even without a deadline
+	// (degraded mode, older writers): keeping the ladder
+	// HasSLA ⊇ IsAnyBreach here, instead of clearing the breach on
+	// load, means the breach is counted rather than silently dropped.
+	return f != nil && (f.slaDeadlineHours != nil || f.slaBreached)
 }
 
 // SLADeadlineValue returns the SLA deadline in hours together with
@@ -130,12 +134,6 @@ type SLAState struct {
 func (f *Finding) RehydrateSLA(s SLAState) {
 	if f == nil {
 		return
-	}
-	// ponytail: enforce SLA ladder (HasSLA ⊇ IsAnyBreach). A breach
-	// without a deadline violates the invariant and causes
-	// SLAContribution() to silently drop the breach from rollups.
-	if s.Breached && s.Deadline == nil {
-		s.Breached = false
 	}
 	f.slaDeadlineHours = s.Deadline
 	f.slaBreached = s.Breached

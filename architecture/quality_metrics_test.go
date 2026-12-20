@@ -20,7 +20,8 @@ import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 )
 
-// ponytail: global map + mutex; per-test map if concurrency matters
+// shortcut: one global map behind a mutex, so writes serialize.
+// Upgrade: a per-test map if these tests ever need to run in parallel.
 var (
 	qmMu      sync.Mutex
 	qmMetrics = map[string]any{}

@@ -1,6 +1,11 @@
 package compliancemapping
 
-import "embed"
+import (
+	"embed"
+	"maps"
+	"slices"
+	"strings"
+)
 
 //go:embed data/*.json
 var dataFS embed.FS
@@ -12,7 +17,7 @@ var frameworkFiles = map[string]string{
 }
 
 // SupportedFrameworks returns the framework names this build can evaluate.
+// Derived from frameworkFiles so the two cannot drift.
 func SupportedFrameworks() string {
-	// ponytail: one framework today; join-on-demand when a second lands.
-	return "aicm-v1.1"
+	return strings.Join(slices.Sorted(maps.Keys(frameworkFiles)), ", ")
 }

@@ -323,7 +323,7 @@ func readMessage(br *bufio.Reader, limit int) (raw []byte, tooLong bool, err err
 		if errors.Is(rerr, bufio.ErrBufferFull) {
 			continue
 		}
-		return raw, tooLong, rerr
+		return raw, tooLong, rerr //nolint:wrapcheck // caller tests errors.Is(io.EOF) and wraps the rest ("read request").
 	}
 }
 
