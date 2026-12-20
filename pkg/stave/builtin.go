@@ -3,8 +3,6 @@ package stave
 import (
 	"context"
 	"fmt"
-	"os"
-	"path/filepath"
 
 	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
 	ctlloader "github.com/sufield/stave/internal/adapters/controls/yaml"
@@ -50,37 +48,17 @@ func LoadSnapshots(ctx context.Context, dir string) ([]asset.Snapshot, error) {
 	return loadSnapshots(ctx, dir)
 }
 
-// LoadControlsFromDisk loads all control definitions from a root
-// directory by walking its subdirectories. The alias resolver is wired
-// automatically.
+// LoadControlsFromDisk loads every control definition under rootDir
+// (the loader walks subdirectories itself and skips "_"-prefixed ones).
+// The alias resolver is wired automatically. A file that does not parse
+// is an error.
 func LoadControlsFromDisk(ctx context.Context, rootDir string) ([]policy.ControlDefinition, error) {
 	loader := ctlloader.NewControlLoader(ctlloader.WithAliasResolver(builtinpredicate.ResolverFunc()))
-	var dirs []string
-	err := filepath.Walk(rootDir, func(path string, info os.FileInfo, err error) error {
-		if err != nil {
-			return err
-		}
-		if info.IsDir() && path != rootDir {
-			dirs = append(dirs, path)
-		}
-		return nil
-	})
+	controls, err := loader.LoadControls(ctx, rootDir)
 	if err != nil {
-		return nil, fmt.Errorf("walk %s: %w", rootDir, err)
+		return nil, fmt.Errorf("load controls from %s: %w", rootDir, err)
 	}
-	if len(dirs) == 0 {
-		dirs = []string{rootDir}
-	}
-
-	var all []policy.ControlDefinition
-	for _, d := range dirs {
-		controls, loadErr := loader.LoadControls(ctx, d)
-		if loadErr != nil {
-			continue
-		}
-		all = append(all, controls...)
-	}
-	return all, nil
+	return controls, nil
 }
 
 // NewControlRepository returns the control loader the stave binary uses
