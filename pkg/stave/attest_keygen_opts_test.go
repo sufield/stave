@@ -12,7 +12,7 @@ import (
 
 // `stave attest keygen` must honour the global --allow-symlink-output
 // and --force flags; it hard-coded both off.
-func TestSaveAttestKeyPairWith_HonoursWriteOptions(t *testing.T) {
+func TestSaveAttestKeyPair_HonoursWriteOptions(t *testing.T) {
 	pub, priv, err := stave.GenerateAttestKeyPair()
 	if err != nil {
 		t.Fatal(err)
@@ -28,10 +28,10 @@ func TestSaveAttestKeyPairWith_HonoursWriteOptions(t *testing.T) {
 	}
 	prefix := filepath.Join(link, "k")
 
-	if _, _, err := stave.SaveAttestKeyPairWith(prefix, pub, priv, stave.AttestKeyWriteOptions{}); err == nil {
+	if _, _, err := stave.SaveAttestKeyPair(prefix, pub, priv, stave.AttestKeyWriteOptions{}); err == nil {
 		t.Fatal("default options wrote through a symlinked directory")
 	}
-	if _, _, err := stave.SaveAttestKeyPairWith(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true}); err != nil {
+	if _, _, err := stave.SaveAttestKeyPair(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true}); err != nil {
 		t.Fatalf("AllowSymlink: %v", err)
 	}
 	if _, err := os.Stat(filepath.Join(real, "k.pem")); err != nil {
@@ -39,10 +39,10 @@ func TestSaveAttestKeyPairWith_HonoursWriteOptions(t *testing.T) {
 	}
 
 	// Existing keys: refused without Overwrite, replaced with it.
-	if _, _, err := stave.SaveAttestKeyPairWith(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true}); err == nil {
+	if _, _, err := stave.SaveAttestKeyPair(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true}); err == nil {
 		t.Fatal("overwrote existing keys without Overwrite")
 	}
-	if _, _, err := stave.SaveAttestKeyPairWith(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true, Overwrite: true}); err != nil {
+	if _, _, err := stave.SaveAttestKeyPair(prefix, pub, priv, stave.AttestKeyWriteOptions{AllowSymlink: true, Overwrite: true}); err != nil {
 		t.Fatalf("Overwrite: %v", err)
 	}
 }

@@ -98,24 +98,18 @@ func LoadPrivateKeyPEM(path string) (ed25519.PrivateKey, error) {
 	return privateKey, nil
 }
 
-// SaveAttestKeyPair writes private and public keys to PEM files using
-// outPrefix, refusing to overwrite existing files or write through a
-// symlink. Returns the private key path, public key path, and error.
-func SaveAttestKeyPair(outPrefix string, pub ed25519.PublicKey, priv ed25519.PrivateKey) (string, string, error) {
-	return SaveAttestKeyPairWith(outPrefix, pub, priv, AttestKeyWriteOptions{})
-}
-
-// AttestKeyWriteOptions controls how SaveAttestKeyPairWith writes the
-// key files. The zero value refuses to overwrite and to follow symlinks.
+// AttestKeyWriteOptions controls how SaveAttestKeyPair writes the key
+// files. The zero value refuses to overwrite and to follow symlinks.
 type AttestKeyWriteOptions struct {
 	Overwrite    bool // --force: replace existing key files
 	AllowSymlink bool // --allow-symlink-output: write through symlinks
 }
 
-// SaveAttestKeyPairWith is SaveAttestKeyPair with explicit write
-// options; `stave attest keygen` passes the global --force and
-// --allow-symlink-output flags here.
-func SaveAttestKeyPairWith(outPrefix string, pub ed25519.PublicKey, priv ed25519.PrivateKey, opts AttestKeyWriteOptions) (string, string, error) {
+// SaveAttestKeyPair writes private and public keys to PEM files using
+// outPrefix and returns the private and public key paths. `stave attest
+// keygen` passes the global --force and --allow-symlink-output flags as
+// opts.
+func SaveAttestKeyPair(outPrefix string, pub ed25519.PublicKey, priv ed25519.PrivateKey, opts AttestKeyWriteOptions) (string, string, error) {
 	privBytes, err := x509.MarshalPKCS8PrivateKey(priv)
 	if err != nil {
 		return "", "", fmt.Errorf("marshal private key: %w", err)

@@ -227,7 +227,7 @@ func runKeygen(stdout io.Writer, outPrefix string, opts stave.AttestKeyWriteOpti
 		return err //nolint:wrapcheck // stave.GenerateAttestKeyPair already wraps ("generate key pair")
 	}
 
-	privPath, pubPath, err := stave.SaveAttestKeyPairWith(outPrefix, pub, priv, opts)
+	privPath, pubPath, err := stave.SaveAttestKeyPair(outPrefix, pub, priv, opts)
 	if err != nil {
 		return fmt.Errorf("failed to save attest key pair: %w", err)
 	}
