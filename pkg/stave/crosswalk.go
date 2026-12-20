@@ -23,7 +23,7 @@ import (
 func ResolveCrosswalk(raw []byte, frameworks, checkIDs []string, now time.Time) ([]byte, error) {
 	for _, f := range frameworks {
 		if _, err := comp.ParseFramework(f); err != nil {
-			return nil, fmt.Errorf("invalid framework: %w", err)
+			return nil, fmt.Errorf("invalid framework: %w: %w", err, ErrInvalidInput)
 		}
 	}
 	typedIDs := make([]kernel.ControlID, len(checkIDs))

@@ -16,6 +16,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sufield/stave/pkg/stave/internal/cmderr"
+
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	appscore "github.com/sufield/stave/internal/app/score"
@@ -47,7 +49,7 @@ type TrendConfig struct {
 // (exit 4). It is the library entry point behind `stave-grc trend`.
 func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings []string, err error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
-		return nil, nil, errors.New("either --history or --files is required")
+		return nil, nil, &cmderr.InputError{Err: errors.New("either --history or --files is required")}
 	}
 
 	assessments, warnings, err := loadAssessments(ctx, cfg.HistoryDir, cfg.Files)
@@ -60,7 +62,7 @@ func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings 
 		if reqRuns <= 0 {
 			reqRuns = 1
 		}
-		return nil, warnings, fmt.Errorf("trend requires at least %d assessment files (found %d)", reqRuns, len(assessments))
+		return nil, warnings, &cmderr.InputError{Err: fmt.Errorf("trend requires at least %d assessment files (found %d)", reqRuns, len(assessments))}
 	}
 
 	slices.SortFunc(assessments, func(a, b *report.Assessment) int {

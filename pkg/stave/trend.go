@@ -28,12 +28,12 @@ type TrendOscillationConfig = trendcmd.OscillationConfig
 // TrendReport computes the compliance posture-trend report across a sequence
 // of assessment files and renders it (table | json | openmetrics |
 // executive-summary), returning the rendered bytes plus per-file load
-// warnings (for stderr). All failures stay plain (exit 4) — matching the
-// pre-facade `stave-grc trend`, which never wrapped its errors. It is the library
-// entry point behind `stave-grc trend`.
+// warnings (for stderr). Missing input or too few assessment files wrap
+// [ErrInvalidInput] (exit 2); other failures stay plain (exit 4). It is the
+// library entry point behind `stave-grc trend`.
 // Used by: stave-grc.
 func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings []string, err error) {
-	return trendcmd.TrendReport(ctx, cfg) //nolint:wrapcheck // engine already wrapped; preserve exit 4 for every error.
+	return mapTrendInputErr(trendcmd.TrendReport(ctx, cfg))
 }
 
 // PredictReadiness estimates the compliance-readiness achievement date and

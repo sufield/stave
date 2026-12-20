@@ -10,6 +10,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sufield/stave/pkg/stave/internal/cmderr"
+
 	"github.com/sufield/stave/internal/adapters/sla"
 	"github.com/sufield/stave/internal/app/forecast"
 	appscore "github.com/sufield/stave/internal/app/score"
@@ -33,14 +35,14 @@ type ForecastConfig struct {
 // behind `stave-grc trend forecast`.
 func ForecastPosture(ctx context.Context, cfg ForecastConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
-		return nil, nil, errors.New("either --history or --files is required")
+		return nil, nil, &cmderr.InputError{Err: errors.New("either --history or --files is required")}
 	}
 	assessments, warnings, err := loadAssessments(ctx, cfg.HistoryDir, cfg.Files)
 	if err != nil {
 		return nil, warnings, err
 	}
 	if len(assessments) < 7 {
-		return nil, warnings, fmt.Errorf("forecast requires at least 7 assessment files (found %d)", len(assessments))
+		return nil, warnings, &cmderr.InputError{Err: fmt.Errorf("forecast requires at least 7 assessment files (found %d)", len(assessments))}
 	}
 
 	slices.SortFunc(assessments, func(a, b *report.Assessment) int {

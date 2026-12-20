@@ -37,7 +37,7 @@ func PredictReadiness(ctx context.Context, cfg PredictConfig) ([]byte, []string,
 		return nil, warnings, err
 	}
 	if len(assessments) < 2 {
-		return nil, warnings, fmt.Errorf("prediction requires at least 2 assessment files (found %d)", len(assessments))
+		return nil, warnings, &cmderr.InputError{Err: fmt.Errorf("prediction requires at least 2 assessment files (found %d)", len(assessments))}
 	}
 
 	// Measure from the newest assessment, not the wall clock (as forecast

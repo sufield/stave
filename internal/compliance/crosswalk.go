@@ -11,6 +11,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -138,7 +139,7 @@ func ResolveControlCrosswalk(
 	decoder := yaml.NewDecoder(bytes.NewReader(raw))
 	decoder.KnownFields(true)
 	if err := decoder.Decode(&parsed); err != nil {
-		return CrosswalkResolution{}, fmt.Errorf("failed to parse crosswalk yaml: %w", err)
+		return CrosswalkResolution{}, fmt.Errorf("failed to parse crosswalk yaml: %w: %w", err, appcontracts.ErrInvalidInput)
 	}
 
 	if strings.TrimSpace(parsed.Version) == "" {
@@ -147,7 +148,7 @@ func ResolveControlCrosswalk(
 
 	selected, err := resolveFrameworks(frameworkFilter)
 	if err != nil {
-		return CrosswalkResolution{}, err
+		return CrosswalkResolution{}, fmt.Errorf("%w: %w", err, appcontracts.ErrInvalidInput)
 	}
 
 	allowedSet := make(map[Framework]struct{}, len(selected))
@@ -163,7 +164,7 @@ func ResolveControlCrosswalk(
 		rawRefs := parsed.Checks[string(cid)]
 		refs, filterErr := filterAndNormalizeRefs(string(cid), rawRefs, allowedSet)
 		if filterErr != nil {
-			return CrosswalkResolution{}, filterErr
+			return CrosswalkResolution{}, fmt.Errorf("%w: %w", filterErr, appcontracts.ErrInvalidInput)
 		}
 
 		if len(refs) == 0 {

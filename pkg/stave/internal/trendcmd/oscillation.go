@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/sufield/stave/pkg/stave/internal/cmderr"
+
 	"github.com/sufield/stave/internal/app/oscillation"
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -32,14 +34,14 @@ type OscillationConfig struct {
 // `stave-grc trend oscillation`.
 func ClassifyOscillation(ctx context.Context, cfg OscillationConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
-		return nil, nil, errors.New("either --history or --files is required")
+		return nil, nil, &cmderr.InputError{Err: errors.New("either --history or --files is required")}
 	}
 	assessments, warnings, err := loadAssessments(ctx, cfg.HistoryDir, cfg.Files)
 	if err != nil {
 		return nil, warnings, err
 	}
 	if len(assessments) < 2 {
-		return nil, warnings, fmt.Errorf("oscillation analysis requires at least 2 assessment files (found %d)", len(assessments))
+		return nil, warnings, &cmderr.InputError{Err: fmt.Errorf("oscillation analysis requires at least 2 assessment files (found %d)", len(assessments))}
 	}
 
 	slices.SortFunc(assessments, func(a, b *report.Assessment) int {
