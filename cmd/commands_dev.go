@@ -252,7 +252,7 @@ command capability metadata this version of Stave supports. This is the
 stable contract consumers parse.
 
 For the user-facing catalog of detections, compound chains and
-operational features, use ` + "`stave catalog`" + `.
+operational features, use ` + "`stave-author catalog`" + `.
 
 Exit Codes:
   0   - Success

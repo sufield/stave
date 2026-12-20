@@ -2,7 +2,7 @@ package cmd
 
 import "github.com/spf13/cobra"
 
-// wireHelpGroups assigns every registered subcommand to one of seven
+// wireHelpGroups assigns every registered subcommand to one of five
 // intent-based help groups. assignCommandGroup soft-skips subcommands
 // not present in this build (edition-stripped case).
 func wireHelpGroups(root *cobra.Command) {
@@ -10,8 +10,6 @@ func wireHelpGroups(root *cobra.Command) {
 		&cobra.Group{ID: groupEvaluate, Title: "Evaluate"},
 		&cobra.Group{ID: groupData, Title: "Data"},
 		&cobra.Group{ID: groupControls, Title: "Controls"},
-		&cobra.Group{ID: groupCompliance, Title: "Compliance"},
-		&cobra.Group{ID: groupArtifacts, Title: "Artifacts"},
 		&cobra.Group{ID: groupAnalysis, Title: "Analysis"},
 		&cobra.Group{ID: groupSetup, Title: "Setup & Config"},
 	)
@@ -19,28 +17,16 @@ func wireHelpGroups(root *cobra.Command) {
 	groupMap := map[string][]string{
 		groupEvaluate: {
 			"plan", "apply", "lint", "diff",
-			"diagnose", "explain", "expand", "bisect",
+			"diagnose", "explain", "bisect", "exempt",
 		},
 		groupData: {
-			"discover", "snapshot", "readiness",
-			"gaps", "coverage", "sanitize", "contract",
-			"vet",
+			"snapshot", "readiness",
 		},
 		groupControls: {
-			"controls", "test", "cel",
-			"template", "pack", "catalog", "search",
-			"recommend",
-		},
-		groupCompliance: {
-			"compliance", "score", "scorecard", "profile",
-			"exempt", "trend", "compare", "map",
-		},
-		groupArtifacts: {
-			"report", "export", "bundle",
-			"attest", "telemetry", "metrics",
+			"pack", "search",
 		},
 		groupAnalysis: {
-			"inspect", "graph", "permissions", "fingerprint", "network", "iam",
+			"fingerprint", "iam",
 		},
 		groupSetup: {
 			"version", "capabilities", "ci", "services",

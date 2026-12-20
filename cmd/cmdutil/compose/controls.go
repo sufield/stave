@@ -13,21 +13,6 @@ import (
 // ErrControlNotFound is returned when a control ID is not found in the loaded set.
 var ErrControlNotFound = errors.New("control not found")
 
-// ControlLoader wraps the logic for retrieving policy definitions.
-// Using a struct allows for easier testing and potential caching.
-type ControlLoader struct {
-	repo appcontracts.ControlRepository
-}
-
-// LoadControls retrieves all control definitions from the specified directory.
-func (l *ControlLoader) LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
-	controls, err := l.repo.LoadControls(ctx, dir)
-	if err != nil {
-		return nil, fmt.Errorf("loading controls from %s: %w", dir, err)
-	}
-	return controls, nil
-}
-
 // FindControlByID loads controls from a directory and returns the one matching the given ID.
 func FindControlByID(ctx context.Context, repo appcontracts.ControlRepository, dir string, id kernel.ControlID) (policy.ControlDefinition, error) {
 	controls, err := repo.LoadControls(ctx, dir)
@@ -41,16 +26,4 @@ func FindControlByID(ctx context.Context, repo appcontracts.ControlRepository, d
 		}
 	}
 	return policy.ControlDefinition{}, fmt.Errorf("%w: %q in %s", ErrControlNotFound, id, dir)
-}
-
-// --- Package Level Helpers (Functional API) ---
-
-// LoadControlsFrom loads controls using an explicit factory function.
-func LoadControlsFrom(ctx context.Context, newCtlRepo CtlRepoFactory, dir string) ([]policy.ControlDefinition, error) {
-	repo, err := newCtlRepo()
-	if err != nil {
-		return nil, fmt.Errorf("initializing control repository: %w", err)
-	}
-	l := &ControlLoader{repo: repo}
-	return l.LoadControls(ctx, dir)
 }

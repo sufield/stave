@@ -70,7 +70,7 @@ func (s CatalogValidateSection) HasIssues() bool {
 
 // CatalogValidate runs combined control lint, chain lint, and
 // cross-reference validation on the catalog. It is the library entry
-// point behind `stave catalog validate`.
+// point behind `stave-author catalog validate`.
 func CatalogValidate(ctx context.Context, opts CatalogValidateOptions) (*CatalogValidateResult, error) {
 	result := &CatalogValidateResult{}
 

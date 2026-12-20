@@ -5,7 +5,6 @@ package exempt
 import (
 	"errors"
 	"fmt"
-	"time"
 
 	"github.com/spf13/cobra"
 
@@ -28,9 +27,9 @@ Subcommands:
   exempt        Add a scope exclusion
   list          List all active entries
   remove        Mark an acknowledgment as revoked
-  upcoming      Show entries approaching expiry
   lint          Lint the acceptance file
-  suggest       Suggest exemptions for chronic/oscillating findings`,
+
+The audit commands (history, upcoming, export, suggest) are in stave-grc.`,
 		Args: cobra.NoArgs,
 	}
 
@@ -39,11 +38,7 @@ Subcommands:
 	cmd.AddCommand(newExemptSubCmd())
 	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newRemoveCmd())
-	cmd.AddCommand(newUpcomingCmd())
 	cmd.AddCommand(newValidateCmd())
-	cmd.AddCommand(newHistoryCmd())
-	cmd.AddCommand(newExportCmd())
-	cmd.AddCommand(newSuggestCmd())
 
 	return cmd
 }
@@ -284,83 +279,6 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
 
 	cliflags.MustMarkRequired(cmd, "id")
-
-	return cmd
-}
-
-// --- upcoming ---
-
-type upcomingOptions struct {
-	File string
-	Days int
-}
-
-func newUpcomingCmd() *cobra.Command {
-	opts := upcomingOptions{File: defaultFile, Days: 30}
-
-	cmd := &cobra.Command{
-		Use:   "upcoming",
-		Short: "Show acceptances approaching expiry",
-		Long: `Show acknowledgments with expiry dates within the specified look-ahead window.
-
-Exit Codes:
-  0   Report produced
-  2   Invalid input
-  4   Internal error`,
-		Example:       "  stave exempt upcoming --days 30",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, err := stave.UpcomingAcceptances(opts.File, opts.Days, time.Now().UTC())
-			if err != nil {
-				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
-			}
-			_, werr := cmd.OutOrStdout().Write(out)
-			return werr
-		},
-	}
-
-	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
-	cmd.Flags().IntVar(&opts.Days, "days", opts.Days, "look-ahead window in days")
-
-	return cmd
-}
-
-// --- history ---
-
-type historyOptions struct {
-	File   string
-	Format string
-}
-
-func newHistoryCmd() *cobra.Command {
-	opts := historyOptions{File: defaultFile, Format: "table"}
-
-	cmd := &cobra.Command{
-		Use:   "history",
-		Short: "Show full audit trail including expired entries",
-		Long: `Show the complete audit trail for all acknowledgments, including
-expired and revoked entries. Each entry shows its full lifecycle.
-
-Exit Codes:
-  0   History produced
-  2   Invalid input
-  4   Internal error`,
-		Example:       "  stave exempt history\n  stave exempt history --format json",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, err := stave.AcceptanceHistory(opts.File, opts.Format)
-			if err != nil {
-				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
-			}
-			_, werr := cmd.OutOrStdout().Write(out)
-			return werr
-		},
-	}
-
-	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
-	cmd.Flags().StringVarP(&opts.Format, "format", "f", opts.Format, "output format: table | json")
 
 	return cmd
 }

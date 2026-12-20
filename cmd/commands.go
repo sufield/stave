@@ -9,54 +9,20 @@ import (
 
 	"github.com/sufield/stave/cmd/apply"
 	applylint "github.com/sufield/stave/cmd/apply/lint"
-	staveattest "github.com/sufield/stave/cmd/attest"
 	stavebisect "github.com/sufield/stave/cmd/bisect"
-	stavebundle "github.com/sufield/stave/cmd/bundle"
-	catalog "github.com/sufield/stave/cmd/catalog"
-	stavecelcmd "github.com/sufield/stave/cmd/cel"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	stavecompare "github.com/sufield/stave/cmd/compare"
-	stavecompliance "github.com/sufield/stave/cmd/compliance"
-	contract "github.com/sufield/stave/cmd/contract"
-	stavecoverage "github.com/sufield/stave/cmd/coverage"
 	"github.com/sufield/stave/cmd/diagnose"
-	"github.com/sufield/stave/cmd/diagnose/artifacts"
 	diagreport "github.com/sufield/stave/cmd/diagnose/report"
 	stavediff "github.com/sufield/stave/cmd/diff"
-	stavediscover "github.com/sufield/stave/cmd/discover"
 	"github.com/sufield/stave/cmd/enforce"
 	staveexempt "github.com/sufield/stave/cmd/exempt"
-	"github.com/sufield/stave/cmd/expand"
-	staveexport "github.com/sufield/stave/cmd/export"
 	stavefingerprint "github.com/sufield/stave/cmd/fingerprint"
-	stavegaps "github.com/sufield/stave/cmd/gaps"
-	"github.com/sufield/stave/cmd/inspect"
-	stavemap "github.com/sufield/stave/cmd/map"
-	stavemetrics "github.com/sufield/stave/cmd/metrics"
-	stavenep "github.com/sufield/stave/cmd/nep"
-	stavenetwork "github.com/sufield/stave/cmd/network"
 	stavepack "github.com/sufield/stave/cmd/pack"
-	stavepath "github.com/sufield/stave/cmd/path"
 	staveplan "github.com/sufield/stave/cmd/plan"
-	staveprofile "github.com/sufield/stave/cmd/profile"
 	stavereadiness "github.com/sufield/stave/cmd/readiness"
-	staverecommend "github.com/sufield/stave/cmd/recommend"
-	stavereport "github.com/sufield/stave/cmd/report"
-	stavesanitize "github.com/sufield/stave/cmd/sanitize"
-	stavescore "github.com/sufield/stave/cmd/score"
-	stavescorecard "github.com/sufield/stave/cmd/scorecard"
 	search "github.com/sufield/stave/cmd/search"
 	staveservices "github.com/sufield/stave/cmd/services"
 	stavesnapshotdiff "github.com/sufield/stave/cmd/snapshotdiff"
-	stavetelemetry "github.com/sufield/stave/cmd/telemetry"
-	"github.com/sufield/stave/cmd/templatecmd"
-	templateeject "github.com/sufield/stave/cmd/templatecmd/ejectcmd"
-	templatenew "github.com/sufield/stave/cmd/templatecmd/newcmd"
-	templateverify "github.com/sufield/stave/cmd/templatecmd/verifycmd"
-	stavetest "github.com/sufield/stave/cmd/test"
-	stavetoolmap "github.com/sufield/stave/cmd/toolmap"
-	stavetrend "github.com/sufield/stave/cmd/trend"
-	stavevet "github.com/sufield/stave/cmd/vet"
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	infrareport "github.com/sufield/stave/internal/adapters/report"
 	"github.com/sufield/stave/internal/cli/ui"
@@ -66,13 +32,11 @@ import (
 )
 
 const (
-	groupEvaluate   = "evaluate"
-	groupData       = "data"
-	groupControls   = "controls"
-	groupCompliance = "compliance"
-	groupArtifacts  = "artifacts"
-	groupAnalysis   = "analysis"
-	groupSetup      = "setup"
+	groupEvaluate = "evaluate"
+	groupData     = "data"
+	groupControls = "controls"
+	groupAnalysis = "analysis"
+	groupSetup    = "setup"
 )
 
 // WireCommands attaches the full command tree to the root command and
@@ -100,12 +64,11 @@ func WireCommands(app *App) error {
 	// document as text/JSON. It lives under `diagnose` because that
 	// is where its source package lives and because two different
 	// commands previously declared Use:"report" at the root —
-	// stavereport.NewCmd (executive posture report, wired below) and
+	// the executive posture report (now `stave-grc report`) and
 	// this one. Cobra last-write-wins resolved the collision in favour
 	// of the executive command, leaving the diagnostic renderer
 	// unreachable. Wiring it as a subcommand of `diagnose` matches the
-	// package path and resolves the collision; the executive
-	// `stave report` keeps the root namespace.
+	// package path and resolves the collision.
 	reportLoader, rlErr := infrareport.NewEvaluationLoader(func(ctx context.Context, path string) (*report.Assessment, error) {
 		return artifact.NewLoader().Evaluation(ctx, fsutil.CleanUserPath(path))
 	})
@@ -116,8 +79,7 @@ func WireCommands(app *App) error {
 		UseCaseDeps: reporting.ReportDeps{Loader: reportLoader},
 	}))
 	root.AddCommand(diagnoseCmd)
-	root.AddCommand(diagnose.NewExplainCmd(artifacts.BuiltinWhenNoDir(f.NewCtlRepo)))
-	root.AddCommand(expand.NewCmd())
+	root.AddCommand(diagnose.NewExplainCmd(diagnose.BuiltinWhenNoDir(f.NewCtlRepo)))
 
 	// Workflow & CI
 
@@ -139,64 +101,18 @@ func WireCommands(app *App) error {
 	root.AddCommand(ciCmd)
 	wireCISubtree(ciCmd)
 
-	// Capability scope
-
 	// Policy fingerprint diagnostics
 	root.AddCommand(stavefingerprint.NewCmd())
 
-	// Export & Interop
-	root.AddCommand(stavecompliance.NewCmd())
+	// Packs and plan
 	root.AddCommand(stavepack.NewCmd())
-	root.AddCommand(stavediscover.NewCmd())
 	root.AddCommand(staveplan.NewCmd())
-	root.AddCommand(staveexport.NewCmd())
-
-	// Data & Artifacts
-	root.AddCommand(newControlsCmd(f.NewCtlRepo))
-
-	// Introspection
-	root.AddCommand(inspect.NewInspectCmd())
-
-	// Network reachability analysis
-	root.AddCommand(stavenetwork.NewCmd())
-
-	// Net Effective Permissions (CIEM)
-	root.AddCommand(stavenep.NewCmd())
-
-	// IAM policy analysis (iam preflight: check a draft policy locally)
-
-	// CEL expression tools
-	root.AddCommand(stavecelcmd.NewCmd())
 
 	// Security chronology
 	root.AddCommand(stavebisect.NewCmd())
 
-	// Evidence bundling
-	root.AddCommand(stavebundle.NewCmd())
-
-	// Snapshot attestation
-	root.AddCommand(staveattest.NewCmd())
-
-	// Control authoring
-
-	// Posture trending
-	root.AddCommand(stavetrend.NewCmd())
-
 	// Risk acceptance management
 	root.AddCommand(staveexempt.NewCmd())
-
-	// ATT&CK coverage map, with offensive tool prerequisite mapping
-	// (stave map attack) as a subcommand.
-	root.AddCommand(newMapCmd())
-
-	// Field coverage analysis
-	root.AddCommand(stavecoverage.NewCmd())
-
-	// Control test runner. cmd/test migrated to the pkg/stave
-	// facade (commit X); construction (control loader + CEL
-	// evaluator) moved inside stave.RunControlTests so deps
-	// injection is no longer needed at registration time.
-	root.AddCommand(stavetest.NewCmd())
 
 	// Pre-evaluation readiness assessment (catalog coverage
 	// vs observation surface — distinct from `apply --dry-run`,
@@ -204,32 +120,6 @@ func WireCommands(app *App) error {
 	// facade in Step 2; takes no Deps (loading is the library's
 	// responsibility — see docs/architecture/pkg-stave-facade.md).
 	root.AddCommand(stavereadiness.NewCmd())
-
-	// Field-level gap analysis — drills past asset-type
-	// coverage (stave readiness) into per-property absence
-	// and the controls/chains each absence blocks. Migrated to
-	// the pkg/stave facade; takes no Deps (loading is the
-	// library's responsibility — see docs/architecture/pkg-stave-facade.md).
-	root.AddCommand(stavegaps.NewCmd())
-
-	// Per-asset-type contract introspection — joins the per-asset
-	// JSON Schema, the predicate-path index, and the Steampipe
-	// mapping directory into one agent-facing view. `schemas` (the
-	// wire-format contract listing) is wired as a subcommand since
-	// it shares the same "input contract" vocabulary.
-	contractCmd := contract.NewCmd()
-	contractCmd.AddCommand(newSchemasCmd())
-	root.AddCommand(contractCmd)
-
-	// Steampipe→Stave mapping validation. Lets an agent confirm a
-	// generated contracts/steampipe/*.yaml is well-formed, references
-	// only declared schema paths, and covers the catalog's read
-	// surface for that asset type before it ships an observation.
-	root.AddCommand(stavevet.NewCmd())
-
-	// User-facing catalog: grouped detections + chains + operational
-	// features.
-	root.AddCommand(catalog.NewCmd())
 
 	// Service registry — tracks the AWS service universe and
 	// Stave's coverage. Hidden; internal development tooling.
@@ -240,61 +130,11 @@ func WireCommands(app *App) error {
 	// without forcing the user to know the taxonomy first.
 	root.AddCommand(search.NewCmd())
 
-	// Multi-framework scorecard
-	root.AddCommand(stavescorecard.NewCmd())
-
-	// Standalone sanitization
-	root.AddCommand(stavesanitize.NewCmd())
-
-	// Template rendering (JSON data + Go template = output)
-
-	// Prometheus metrics export
-	root.AddCommand(stavemetrics.NewCmd())
-
-	// Profile management
-	root.AddCommand(staveprofile.NewCmd())
-
-	// Compliance gap analysis
-	root.AddCommand(stavecompare.NewCmd())
-
-	// Executive report
-	root.AddCommand(stavereport.NewCmd())
-
-	// Posture score
-	root.AddCommand(stavescore.NewCmd())
-
-	// Assessment templates
-	root.AddCommand(staverecommend.NewCmd())
-	templateCmd := templatecmd.NewCmd()
-	templateCmd.AddCommand(templatenew.NewCmd())
-	templateCmd.AddCommand(templateverify.NewCmd())
-	templateCmd.AddCommand(templateeject.NewCmd())
-	root.AddCommand(templateCmd)
-
-	// Telemetry bridge
-	root.AddCommand(stavetelemetry.NewCmd())
-
-	graphCmd := enforce.NewGraphCmd()
-	pathCmd := stavepath.NewCmd()
-	pathCmd.Use = "path"
-	graphCmd.AddCommand(pathCmd)
-	root.AddCommand(graphCmd)
 	root.AddCommand(newCapabilitiesCmd())
 	root.AddCommand(newCompletionCmd())
 	root.AddCommand(newVersionCmd(app.Edition))
 
 	return nil
-}
-
-// newMapCmd builds the ATT&CK coverage map command, with offensive tool
-// prerequisite mapping (stave map attack) wired as a subcommand.
-func newMapCmd() *cobra.Command {
-	mapCmd := stavemap.NewCmd()
-	toolmapCmd := stavetoolmap.NewCmd()
-	toolmapCmd.Use = "attack"
-	toolmapCmd.Short = "Map offensive tools to configuration prerequisites and find coverage gaps"
-	mapCmd.AddCommand(toolmapCmd)
-	return mapCmd
 }
 
 func wireSnapshotSubtree(snapshotCmd *cobra.Command) {

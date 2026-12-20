@@ -70,7 +70,7 @@ const (
 // drill-down mode, and renders the result as JSON, the human table, or its
 // wide variant. Invalid --kind/--severity values wrap [ErrInvalidInput]
 // (exit 2); loader failures stay plain (exit 4). It is the library entry
-// point behind `stave catalog`.
+// point behind `stave-author catalog`.
 func RenderCatalog(ctx context.Context, opts CatalogOptions) ([]byte, error) {
 	if opts.Family != "" && opts.KindFilter == "" {
 		opts.KindFilter = "chain"
@@ -209,7 +209,7 @@ func renderCatalogSummaryView(w io.Writer, r catalogReport) error {
 	if err := tw.Flush(); err != nil {
 		return fmt.Errorf("flush catalog table: %w", err)
 	}
-	fmt.Fprintln(w, "\nDrill in:  stave catalog <SERVICE>")
+	fmt.Fprintln(w, "\nDrill in:  stave-author catalog <SERVICE>")
 	fmt.Fprintln(w, `Search:    stave search "<intent>"`)
 	return nil
 }

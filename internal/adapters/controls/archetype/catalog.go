@@ -29,7 +29,7 @@ func init() {
 }
 
 // Catalog enumerates the 12 archetypes recognized by Stave. Order is the
-// canonical display order used by `stave expand --list`.
+// canonical display order used by `stave-author expand --list`.
 var Catalog = []Archetype{
 	{
 		ID:   "ghost-reference",

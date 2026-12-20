@@ -34,7 +34,7 @@ stave attest verify --snapshot ./snapshot.json --key stave-attest.pub
 ```bash
 # doctest:skip — requires single snapshot file, writes to stdout
 # Remove infrastructure identifiers
-stave sanitize --snapshot ./snapshot.json > sanitized.json
+stave-collect sanitize --snapshot ./snapshot.json > sanitized.json
 ```
 
 See also: `stave bundle --help` for all bundling options.

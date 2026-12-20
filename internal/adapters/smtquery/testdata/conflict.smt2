@@ -1,5 +1,5 @@
 ; Stave SMT-LIB query: conflict
-; Pipe into any SMT-LIB v2 solver, e.g. stave export smt ... | z3 -in
+; Pipe into any SMT-LIB v2 solver, e.g. stave-reason export smt ... | z3 -in
 ; Each (check-sat) is preceded by an (echo) label that says what sat and unsat mean.
 ; model coverage
 ;   modeled: resource_policy, kms_key_policy, identity_policy(same_account_allow,cross_account_needs_resource_policy)

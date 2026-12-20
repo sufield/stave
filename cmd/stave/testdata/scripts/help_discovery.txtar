@@ -28,10 +28,6 @@ stdout 'gate'
 exec stave snapshot --help
 stdout 'diff'
 
-exec stave controls --help
-stdout 'list'
-stdout 'explain'
-
 exec stave inspect --help
 stdout 'policy'
 stdout 'acl'

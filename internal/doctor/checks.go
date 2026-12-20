@@ -125,8 +125,8 @@ func checkGraphviz(ctx *SystemEnvironment) Diagnostic {
 	return checkBinary(ctx, BinaryRequest{
 		Binary:      "dot",
 		Name:        CheckGraphviz,
-		WarnMessage: "dot (graphviz) not found; stave graph coverage DOT output requires graphviz for rendering",
-		Remediation: "install graphviz (https://graphviz.org/download/) or use stave graph export --format json",
+		WarnMessage: "dot (graphviz) not found; stave-author graph coverage DOT output requires graphviz for rendering",
+		Remediation: "install graphviz (https://graphviz.org/download/) or use stave-reason graph export --format json",
 	})
 }
 

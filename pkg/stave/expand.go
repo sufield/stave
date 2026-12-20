@@ -20,7 +20,7 @@ import (
 // archetype catalog summary (control counts per archetype) in the
 // requested format ("json" or "text"/""). A control-loader failure stays
 // plain (exit 4). It is the library entry point behind
-// `stave expand --list`.
+// `stave-author expand --list`.
 func ExpandList(ctx context.Context, controlsDir, format string) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, controlsDir)
 	if err != nil {
@@ -35,7 +35,7 @@ func ExpandList(ctx context.Context, controlsDir, format string) ([]byte, error)
 // coverage from snapshotsDir. Output is rendered in the requested format
 // ("json" or "text"/""). A control-loader failure stays plain (exit 4);
 // unresolvable findings/archetypes wrap [ErrInvalidInput] (exit 2). It is
-// the library entry point behind `stave expand`.
+// the library entry point behind `stave-author expand`.
 func ExpandArchetype(ctx context.Context, controlsDir, archetypeID, findingID, snapshotsDir, format string) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, controlsDir)
 	if err != nil {
@@ -274,7 +274,7 @@ func renderExpandListText(w io.Writer, controls []policy.ControlDefinition) {
 		fmt.Fprintf(w, "  %-23s %s — %s (%d controls)\n", a.ID, a.Name, short, counts[a.ID.String()])
 	}
 	fmt.Fprintln(w)
-	fmt.Fprintln(w, "Use: stave expand --archetype <id>")
+	fmt.Fprintln(w, "Use: stave-author expand --archetype <id>")
 }
 
 // archetypeCounts tallies controls per archetype ID, skipping controls

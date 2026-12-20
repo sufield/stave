@@ -17,7 +17,7 @@ import (
 // from an assessment (out.v0.1 JSON, nil to skip), and renders it in the
 // requested format ("table"/"", "json", "navigator", or "markdown").
 // minControls is the thin-coverage threshold. Loader and parse failures
-// stay plain (exit 4). It is the library entry point behind `stave map`.
+// stay plain (exit 4). It is the library entry point behind `stave-author map`.
 func MapAttackCoverage(ctx context.Context, controlsDir string, minControls int, assessmentData []byte, format string) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, controlsDir)
 	if err != nil {

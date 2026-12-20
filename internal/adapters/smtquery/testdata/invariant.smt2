@@ -1,5 +1,5 @@
 ; Stave SMT-LIB query: invariant
-; Pipe into any SMT-LIB v2 solver, e.g. stave export smt ... | z3 -in
+; Pipe into any SMT-LIB v2 solver, e.g. stave-reason export smt ... | z3 -in
 ; Each (check-sat) is preceded by an (echo) label that says what sat and unsat mean.
 ; model coverage
 ;   modeled: predicate_tree, eq_ne_in_present_absent_operators

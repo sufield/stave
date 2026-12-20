@@ -11,7 +11,7 @@ import (
 )
 
 // CoverageGraphConfig parameterizes [CoverageGraph]. It mirrors the
-// `stave graph coverage` flags plus the global --sanitize / --path-mode
+// `stave-author graph coverage` flags plus the global --sanitize / --path-mode
 // settings.
 type CoverageGraphConfig = graphcmd.CoverageConfig
 
@@ -20,7 +20,7 @@ type CoverageGraphConfig = graphcmd.CoverageConfig
 // identifiers, and renders it as DOT or JSON — returning the rendered bytes.
 // An unknown format wraps [ErrInvalidInput] (exit 2); load/render failures
 // stay plain (exit 4). It is the library entry point behind
-// `stave graph coverage` (the command owns directory validation and the
+// `stave-author graph coverage` (the command owns directory validation and the
 // output write).
 func CoverageGraph(ctx context.Context, cfg CoverageGraphConfig) ([]byte, error) {
 	out, err := graphcmd.RunCoverage(ctx, cfg)
@@ -34,7 +34,7 @@ func CoverageGraph(ctx context.Context, cfg CoverageGraphConfig) ([]byte, error)
 // renders a standards-based graph document (json/stix/jsonld/graphml),
 // returning the rendered bytes. Bad assessment JSON wraps [ErrInvalidInput]
 // (exit 2); an unknown format and render failures stay plain (exit 4). It is
-// the library entry point behind `stave graph export` (the command owns the
+// the library entry point behind `stave-reason graph export` (the command owns the
 // file read and the --out write).
 func ExportAssessmentGraph(assessmentData []byte, format, sourcePath string, now time.Time) ([]byte, error) {
 	out, err := graphcmd.ExportGraph(assessmentData, format, sourcePath, now)

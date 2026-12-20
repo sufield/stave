@@ -54,35 +54,3 @@ func runList(cmd *cobra.Command, o *options) error {
 	}
 	return nil
 }
-
-// showPayload is the resolved view of one pack for `pack show`.
-type showPayload struct {
-	Pack    *pack.Pack `json:"pack"`
-	Count   int        `json:"control_count"`
-	Missing []string   `json:"missing_ids,omitempty"`
-}
-
-// HasMissing reports whether any pack-declared control IDs are missing from the catalog.
-func (s showPayload) HasMissing() bool {
-	return len(s.Missing) > 0
-}
-
-func runShow(cmd *cobra.Command, o *options, name string) error {
-	p, err := pack.Load(name)
-	if err != nil {
-		return &ui.UserError{Err: err} // unknown pack → exit 2
-	}
-	metas, err := catalogMeta(cmd.Context(), o)
-	if err != nil {
-		return err
-	}
-	payload := showPayload{Pack: p, Count: len(p.Resolve(metas)), Missing: p.Missing(metas)}
-	r, err := NewRenderer(o.format)
-	if err != nil {
-		return &ui.UserError{Err: err}
-	}
-	if err := r.Render(cmd.OutOrStdout(), payload); err != nil {
-		return fmt.Errorf("render pack: %w", err)
-	}
-	return nil
-}

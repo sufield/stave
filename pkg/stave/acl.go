@@ -27,7 +27,7 @@ type aclGrantDetail struct {
 // security posture (public/authenticated/full-control), and returns the
 // analysis as indented JSON with a trailing newline (matching
 // json.Encoder). It is the library entry point behind
-// `stave inspect acl`.
+// `stave-reason inspect acl`.
 func InspectACL(data []byte) ([]byte, error) {
 	var grants []s3acl.Grant
 	if err := json.Unmarshal(data, &grants); err != nil {

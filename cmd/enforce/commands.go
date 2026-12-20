@@ -7,7 +7,6 @@ import (
 	"github.com/sufield/stave/cmd/enforce/baseline"
 	"github.com/sufield/stave/cmd/enforce/diff"
 	"github.com/sufield/stave/cmd/enforce/gate"
-	"github.com/sufield/stave/cmd/enforce/graph"
 	appstatus "github.com/sufield/stave/pkg/stave/status"
 )
 
@@ -25,11 +24,6 @@ func NewGateCmd() *cobra.Command {
 
 // NewBaselineCmd constructs the baselinecmd component.
 func NewBaselineCmd() *cobra.Command { return baseline.NewCmd() }
-
-// NewGraphCmd constructs the graphcmd component.
-func NewGraphCmd() *cobra.Command {
-	return graph.NewCmd()
-}
 
 // NextCommandForProject provides a high-level recommendation for the next
 // action to take in a project. It delegates to the app-layer inspector.

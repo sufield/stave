@@ -81,3 +81,9 @@ func LoadControlsFromDisk(ctx context.Context, rootDir string) ([]policy.Control
 	}
 	return all, nil
 }
+
+// NewControlRepository returns the control loader the stave binary uses
+// for --controls directories (YAML with predicate aliases resolved).
+func NewControlRepository() ControlRepository {
+	return ctlloader.NewControlLoader(ctlloader.WithAliasResolver(builtinpredicate.ResolverFunc()))
+}

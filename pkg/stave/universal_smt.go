@@ -21,7 +21,7 @@ type UniversalSMTConfig struct {
 // ExportUniversalSMT writes one SMT-LIB document that checks every universal
 // statement against the snapshots, for piping into any SMT-LIB solver:
 //
-//	stave export smt --query universal -o ./obs | z3 -in
+//	stave-reason export smt --query universal -o ./obs | z3 -in
 //
 // See universals.WriteSMT for the block format. Stave starts no process.
 func ExportUniversalSMT(_ context.Context, w io.Writer, cfg UniversalSMTConfig) error {

@@ -263,7 +263,7 @@ func validateArchetype(ctl *policy.ControlDefinition) error {
 		return nil
 	}
 	if _, ok := archetype.Lookup(ctl.Archetype.String()); !ok {
-		return fmt.Errorf("control %s: unknown archetype %q (run `stave expand --list` to see valid IDs)", ctl.ID, ctl.Archetype)
+		return fmt.Errorf("control %s: unknown archetype %q (run `stave-author expand --list` to see valid IDs)", ctl.ID, ctl.Archetype)
 	}
 	return nil
 }

@@ -83,7 +83,7 @@ func (tc *TacticCoverage) IsCovered() bool {
 }
 
 // DisplayStatus returns the tactic's status in uppercase for the
-// `stave map` report column. Centralised so cmd-side renderers
+// `stave-author map` report column. Centralised so cmd-side renderers
 // stop calling strings.ToUpper inline at every site.
 func (tc *TacticCoverage) DisplayStatus() string {
 	if tc == nil {

@@ -131,7 +131,7 @@ func writeNotes(w io.Writer, _ stave.ReadinessReport) error {
 	return writeLines(w, []string{
 		"\nNotes:",
 		"  - For field-level gaps (which observation properties are absent",
-		"    and what chains they unlock), run: stave gaps --observations <dir>",
+		"    and what chains they unlock), run: stave-collect gaps --observations <dir>",
 		"  - 'Indeterminate' controls/chains lack applicable_asset_types",
 		"    declarations and cannot be statically classified.",
 	})

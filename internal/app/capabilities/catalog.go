@@ -202,7 +202,7 @@ func operationalCaps() []Capability {
 			Title:       "Find missing observation properties",
 			Description: "Field-level gap report. For each absent property, list controls and chains it would unlock if populated.",
 			UseWhen:     "You want to know what to add to your observations for stronger detection.",
-			ExampleCmd:  "stave gaps --observations ./snapshots/",
+			ExampleCmd:  "stave-collect gaps --observations ./snapshots/",
 			Keywords:    []string{"gaps", "missing", "properties", "tags", "coverage", "unlock", "fields"},
 		},
 		{
@@ -256,7 +256,7 @@ func operationalCaps() []Capability {
 			Title:       "Inspect the agent-facing contract for one asset type",
 			Description: "Single-source view of the per-asset JSON Schema, the property paths the catalog reads, control + chain counts per path, and any Steampipe ingest mapping.",
 			UseWhen:     "An agent or extractor needs to know how to populate observations for a given asset type.",
-			ExampleCmd:  "stave contract show --asset-type aws_s3_bucket",
+			ExampleCmd:  "stave-collect contract show --asset-type aws_s3_bucket",
 			Keywords:    []string{"contract", "schema", "agent", "ingest", "extractor", "steampipe", "asset-type"},
 		},
 		{
@@ -265,7 +265,7 @@ func operationalCaps() []Capability {
 			Title:       "Export facts for mathematical safety proofs",
 			Description: "Emit the snapshot's evaluation as JSONL triples or SMT-LIB v2 assertions for external reasoning engines (Z3, cvc5, Yices, Soufflé, Clingo, PySAT).",
 			UseWhen:     "You want a solver to prove a dangerous state is unreachable, or enumerate every reachable violation atom.",
-			ExampleCmd:  "stave export sir --format smt2 --observations ./snapshots/ > facts.smt2",
+			ExampleCmd:  "stave-reason export sir --format smt2 --observations ./snapshots/ > facts.smt2",
 			Keywords:    []string{"proof", "z3", "cvc5", "yices", "smt", "soufflé", "clingo", "pysat", "formal", "verification", "engine", "export"},
 		},
 		{

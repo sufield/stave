@@ -59,7 +59,7 @@ func (textRenderer) Render(w io.Writer, p preview) error {
 		}
 	}
 	fmt.Fprintf(w, "\nThis is a preview — no data collected, nothing evaluated.\n")
-	fmt.Fprintf(w, "Next: `stave discover --services %s` for the collection manifest.\n",
+	fmt.Fprintf(w, "Next: `stave-collect discover --services %s` for the collection manifest.\n",
 		strings.Join(p.Services, ","))
 	return nil
 }

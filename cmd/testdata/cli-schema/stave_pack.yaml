@@ -12,7 +12,9 @@ description: |-
 
     Subcommands:
       list           list available packs and their control counts
-      show <name>    show a pack's requirements manifest (the data you must collect)
+
+    A pack's data-requirements manifest (AWS calls, signals, collector
+    permissions) is "stave-collect pack show <name>".
 
     Exit codes: 0 = success, 2 = input error (unknown pack/format), 4 = internal.
 options:
@@ -74,4 +76,3 @@ inherited_options:
 see_also:
     - stave - Configuration safety evaluator
     - stave pack list - List available concern packs and their control counts
-    - stave pack show - Show a pack's requirements manifest (AWS calls, signals, collector permissions)

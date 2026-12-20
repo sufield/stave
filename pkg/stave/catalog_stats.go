@@ -38,7 +38,7 @@ type catalogServiceStats struct {
 }
 
 // RenderCatalogStats computes and renders aggregate catalog statistics.
-// It is the library entry point behind `stave catalog stats`.
+// It is the library entry point behind `stave-author catalog stats`.
 func RenderCatalogStats(ctx context.Context, opts CatalogStatsOptions) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, opts.ControlsDir)
 	if err != nil {

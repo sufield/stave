@@ -30,7 +30,7 @@ type ExportSMTConfig struct {
 // ExportSMT writes one IAM query as a self-contained SMT-LIB v2 document,
 // for piping into any solver:
 //
-//	stave export smt --query compatibility -o ./obs \
+//	stave-reason export smt --query compatibility -o ./obs \
 //	  --principal <arn> --action s3:GetObject --resource <arn> | z3 -in
 //
 // Every (check-sat) is preceded by an (echo) label saying what sat and

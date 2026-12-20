@@ -81,7 +81,7 @@ graph data science library.
 ## Example SPARQL Queries
 
 The same questions, expressed against the JSON-LD export
-(`stave graph export --format jsonld`). Load the file into any
+(`stave-reason graph export --format jsonld`). Load the file into any
 SPARQL endpoint or RDF library; queries below assume the
 `stave:` prefix bound to the ontology IRI in `ontology.ttl`.
 
@@ -124,10 +124,10 @@ SELECT ?control ?severity WHERE {
 ```bash
 # doctest:skip — requires assessment JSON from stave apply
 # JSON-LD export — universal RDF format
-stave graph export --output assessment.json --format jsonld --out graph.jsonld
+stave-reason graph export --output assessment.json --format jsonld --out graph.jsonld
 
 # GraphML export — for igraph, NetworkX, Gephi, Cytoscape
-stave graph export --output assessment.json --format graphml --out graph.graphml
+stave-reason graph export --output assessment.json --format graphml --out graph.graphml
 ```
 
 See `docs/integrations/graph-libraries.md` for library-specific

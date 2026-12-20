@@ -68,7 +68,7 @@ type ControlDefinition struct {
 
 	// Archetype is the structural defect classification (e.g.
 	// "ghost-reference"). Optional; controls without an archetype are
-	// excluded from `stave expand` results. See internal/archetype.
+	// excluded from `stave-author expand` results. See internal/archetype.
 	Archetype kernel.ArchetypeID
 
 	// Scope names the cardinality of the predicate's reasoning:

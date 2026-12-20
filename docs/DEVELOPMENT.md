@@ -499,21 +499,21 @@ subdirectory.
 | Engine | Role | Location |
 |--------|------|----------|
 | CEL | Per-resource predicate evaluation | `internal/core/evaluation/engine/` |
-| Soufflé/Datalog | Path discovery (transitive closure), run by the user on `stave export sir` output | `examples/engines/souffle/` |
-| Z3 | Queries over `stave export sir --format smt2` output, run by the user | `docs/z3/README.md` |
+| Soufflé/Datalog | Path discovery (transitive closure), run by the user on `stave-reason export sir` output | `examples/engines/souffle/` |
+| Z3 | Queries over `stave-reason export sir --format smt2` output, run by the user | `docs/z3/README.md` |
 | Lean 4 | Formal proofs over engine logic | `docs-internal/lean4-*/`, `make export-for-lean` |
 
 ### SIR export
 
 ```bash
 # doctest:skip — requires observation directory
-stave export sir --format jsonl --out facts.jsonl
+stave-reason export sir --format jsonl --out facts.jsonl
 ```
 
 ### Datalog
 
 `examples/engines/souffle/` holds the Datalog programs and the `convert.sh`
-step that turns `stave export sir --format jsonl` into Soufflé `.facts` files.
+step that turns `stave-reason export sir --format jsonl` into Soufflé `.facts` files.
 Stave never starts Soufflé; you pipe its output in.
 
 ### Z3 proofs

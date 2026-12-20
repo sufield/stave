@@ -60,7 +60,7 @@ match null. Missing data is an unknown, not a safe state.
 
 ## CLI Commands
 
-- `stave contract` — inspect per-asset-type input contracts
-- `stave gaps` — report which fields are missing and what they unlock
+- `stave-collect contract` — inspect per-asset-type input contracts
+- `stave-collect gaps` — report which fields are missing and what they unlock
 - `stave readiness` — what Stave can and cannot evaluate given your observations
-- `stave coverage` — field coverage analysis against control predicates
+- `stave-collect coverage` — field coverage analysis against control predicates

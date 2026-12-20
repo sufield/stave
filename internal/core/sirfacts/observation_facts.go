@@ -87,7 +87,7 @@ func scalarString(val any) string {
 // # Layering
 //
 // ObservationFacts is NOT part of ExtractFacts. ExtractFacts feeds both
-// `stave export sir` and applycore's per-finding ContributingFactIDs
+// `stave-reason export sir` and applycore's per-finding ContributingFactIDs
 // trace; folding raw observation facts in there would silently expand
 // every finding's fact-id list and churn the apply goldens. Instead the
 // export sir command appends ObservationFacts unconditionally (both

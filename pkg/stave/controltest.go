@@ -18,7 +18,7 @@ import (
 
 // TestResult is the outcome of running all embedded test cases on
 // one control. Aliased from internal/app/controltest so cmd/test and
-// any library caller see the same JSON shape (`stave test --format json`
+// any library caller see the same JSON shape (`stave-author test --format json`
 // output is a public artifact).
 type TestResult = controltest.Result
 

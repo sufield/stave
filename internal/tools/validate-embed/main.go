@@ -78,7 +78,7 @@ func binaryControlIDs(binary string) (map[string]bool, error) {
 	cmd := exec.Command(binary, "controls", "list", "--format", "json")
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("stave controls list: %w", err)
+		return nil, fmt.Errorf("stave-author controls list: %w", err)
 	}
 	var controls []compiledControl
 	if err := json.Unmarshal(out, &controls); err != nil {

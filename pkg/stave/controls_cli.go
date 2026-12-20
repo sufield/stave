@@ -20,7 +20,7 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
-// Types behind the `stave controls` and `stave fmt` commands.
+// Types behind the `stave-author controls` and `stave-author controls fmt` commands.
 type (
 	// ControlRepository loads control definitions from a directory.
 	ControlRepository = appcontracts.ControlRepository

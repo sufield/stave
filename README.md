@@ -102,10 +102,10 @@ Convert raw AWS CLI JSON to obs.v0.1 using the Lean 4 extractors.
 
 **3. Read your findings.**
 
-> **What services are supported?** `stave discover --services all`
+> **What services are supported?** `stave-collect discover --services all`
 > lists the AWS services with controls in the catalog.
 >
-> **What fields does a service need?** `stave contract show --asset-type aws_iam_role`
+> **What fields does a service need?** `stave-collect contract show --asset-type aws_iam_role`
 > shows every property path the catalog reads.
 >
 > **Why snapshots?** Evaluation never calls AWS APIs. Your security

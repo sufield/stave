@@ -38,8 +38,8 @@ the classification to detect dangerous permission combinations. For example,
 ## CLI
 
 ```bash
-stave permissions --help
+stave-reason permissions --help
 ```
 
-The `stave permissions` command queries net effective permissions from a
+The `stave-reason permissions` command queries net effective permissions from a
 snapshot, using the sensitive action registry to highlight dangerous grants.

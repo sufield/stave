@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_124 commands across 11 groups._
+_68 commands across 11 groups._
 
 ## Control Engine
 
@@ -20,7 +20,6 @@ _124 commands across 11 groups._
 | `diagnose finding` | Deep-dive analysis of a single finding |
 | `diagnose report` | Generate a plain-text report from evaluation output |
 | `diagnose trace` | Trace predicate evaluation for a single control against a single asset |
-| `expand` | Show every control sharing a structural defect archetype |
 | `explain` | Explain how a control evaluates and which fields it needs |
 
 ## Workflow & CI
@@ -42,22 +41,8 @@ _124 commands across 11 groups._
 
 | Command | Description |
 |---|---|
-| `graph path` | Export attack path graph data from active chain findings |
 | `inspect` | Low-level security analysis primitives |
-| `inspect acl` | Analyze S3 ACL grants |
-| `inspect aliases` | List predicate aliases with metadata |
 | `inspect compliance` | Resolve compliance framework crosswalk |
-| `inspect exposure` | Classify resource exposure vectors |
-| `inspect policy` | Analyze an S3 bucket policy document |
-| `inspect risk` | Score risk from policy statement context |
-| `map attack` | Map offensive tools to configuration prerequisites and find coverage gaps |
-| `network` | Network reachability analysis and safety proofs |
-| `network enumerate` | Enumerate SSH entry points to production hosts |
-| `network prove` | Verify a network safety property |
-| `permissions` | Query net effective permissions from a snapshot |
-| `permissions principal` | Resolve permissions for a specific principal ARN |
-| `permissions resource` | Show who has effective access to a resource |
-| `permissions summary` | Aggregate NEP metrics across all principals |
 | `score` | Compute security posture score (0-100) |
 | `scorecard` | Multi-framework compliance scorecard |
 | `search` | Find catalog entries matching a free-form intent |
@@ -76,7 +61,6 @@ _124 commands across 11 groups._
 | `export compliance` | Export compliance evidence package |
 | `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |
 | `export oscal` | Export findings as OSCAL 1.1.2 Assessment Results JSON |
-| `export smt` | Export an SMT-LIB query to pipe into a solver |
 | `profile` | Manage compliance profiles |
 | `profile create` | Generate a starter profile YAML |
 | `profile lint` | Lint a profile file |
@@ -107,34 +91,13 @@ _124 commands across 11 groups._
 
 | Command | Description |
 |---|---|
-| `controls` | Work with control definitions |
-| `controls alias-explain` | Show expanded predicate for an alias |
-| `controls aliases` | List built-in semantic predicate aliases |
-| `controls diff` | Compare two control catalog versions |
-| `controls fmt` | Format control and observation files deterministically |
-| `controls list` | List control IDs and names |
-| `controls quality` | Analyze control catalog metadata completeness and coverage gaps |
-| `controls search` | Search the built-in control catalog |
 | `lint` | Lint inputs without evaluation |
-| `test` | Run embedded control test cases |
 
 ## Catalog & Coverage
 
 | Command | Description |
 |---|---|
 | `capabilities` | Print supported input types and version constraints |
-| `catalog` | Print the user-facing capability catalog |
-| `catalog coverage` | Show per-service control coverage |
-| `catalog gaps` | Compare catalog against an external checklist |
-| `catalog inspect` | Show full metadata for a single control |
-| `catalog lint` | Lint the entire control and chain catalog |
-| `catalog matrix` | Show taxonomy × service cross-product with gap cells |
-| `catalog stats` | Print aggregate catalog statistics |
-| `catalog taxonomy` | List taxonomy categories with control counts |
-| `coverage` | Analyze observation field coverage against control predicates |
-| `discover` | Resolve AWS services to the data Stave needs (the collection manifest) |
-| `gaps` | Report which observation properties are absent + what they unlock |
-| `map` | ATT&CK tactic coverage and gap analysis |
 | `plan` | Preview which controls will evaluate, by service and severity |
 | `readiness` | Report what Stave can/can't evaluate given the supplied observations |
 
@@ -144,12 +107,6 @@ _124 commands across 11 groups._
 |---|---|
 | `pack` | Concern packs — named control groupings and their data requirements |
 | `pack list` | List available concern packs and their control counts |
-| `pack show` | Show a pack's requirements manifest (AWS calls, signals, collector permissions) |
-| `recommend` | Recommend templates for a snapshot |
-| `template` | Manage assessment templates |
-| `template eject` | Fork a template for local customization |
-| `template new` | Scaffold a new custom template |
-| `template verify` | Verify a template's fixture produces expected findings |
 
 ## Snapshot & Transform
 
@@ -161,21 +118,11 @@ _124 commands across 11 groups._
 | `attest verify` | Verify an attested snapshot against a public key |
 | `fingerprint` | Policy fingerprint diagnostics |
 | `fingerprint explain` | Show the policy fingerprint preimage and diagnosis |
-| `sanitize` | Sanitize a snapshot for cross-boundary sharing |
-| `vet` | Vet a Steampipe→Stave mapping file before use |
 
 ## Interop & Export
 
 | Command | Description |
 |---|---|
-| `cel` | CEL expression tools |
-| `cel eval` | Evaluate a CEL expression against observation assets |
-| `export controls` | Export the control catalog for external solver consumption |
-| `export sir` | Export the Stave Intermediate Representation as JSON |
-| `graph` | Visualize control and asset relationships |
-| `graph coverage` | Show which controls cover which assets |
-| `graph export` | Export assessment as JSON, STIX 2.1, JSON-LD, or GraphML |
-| `graph silos` | Find services with controls but zero compound chains |
 | `metrics` | Write Prometheus scrape file for node_exporter |
 | `telemetry` | Emit structured NDJSON telemetry from assessment output |
 
@@ -184,7 +131,4 @@ _124 commands across 11 groups._
 | Command | Description |
 |---|---|
 | `completion` | Generate shell completion scripts |
-| `contract` | Inspect Stave's per-asset-type input contracts |
-| `contract schemas` | List all contract schemas |
-| `contract show` | Show the agent-facing contract for an asset type |
 | `version` | Print version and environment state |

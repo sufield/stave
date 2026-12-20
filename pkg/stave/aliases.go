@@ -7,7 +7,7 @@ import (
 
 // AliasInfo describes one semantic predicate alias — the flattened form
 // [ListPredicateAliases] returns. The JSON tags match the wire shape the
-// `stave inspect aliases` command emits.
+// `stave-author inspect aliases` command emits.
 type AliasInfo struct {
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -17,7 +17,7 @@ type AliasInfo struct {
 
 // ListPredicateAliases returns metadata for every semantic predicate
 // alias matching the category filter (pass "" for all). It is the
-// library entry point behind `stave inspect aliases`.
+// library entry point behind `stave-author inspect aliases`.
 func ListPredicateAliases(category string) []AliasInfo {
 	infos := predicates.DefaultAliasRegistry().ListAliasInfo(category)
 	out := make([]AliasInfo, len(infos))

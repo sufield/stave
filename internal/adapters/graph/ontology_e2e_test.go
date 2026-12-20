@@ -2,46 +2,44 @@ package graph_test
 
 import (
 	"encoding/json"
-	"errors"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
-// buildStaveBinary builds the stave CLI and returns its path.
-func buildStaveBinary(t *testing.T) (bin, repoRoot string) {
+// repoRoot returns the stave repository root.
+func repoRoot(t *testing.T) string {
 	t.Helper()
 	_, thisFile, _, _ := runtime.Caller(0)
 	// thisFile is internal/adapters/graph/ontology_e2e_test.go;
 	// three levels up reaches the repo root.
-	repoRoot = filepath.Join(filepath.Dir(thisFile), "..", "..", "..")
-
-	bin = filepath.Join(t.TempDir(), "stave-ontology-test")
-	build := exec.Command("go", "build", "-o", bin, "./cmd/stave")
-	build.Dir = repoRoot
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-	return bin, repoRoot
+	return filepath.Join(filepath.Dir(thisFile), "..", "..", "..")
 }
 
-// runGraphExport runs stave graph export on an assessment file and
-// returns the parsed JSON graph.
-func runGraphExport(t *testing.T, bin, repoRoot, assessmentPath string) map[string]any {
+// exportGraph renders an assessment file through the library entry point
+// behind `stave-reason graph export`.
+func exportGraph(t *testing.T, assessmentPath, format string) []byte {
 	t.Helper()
-	cmd := exec.Command(bin, "graph", "export", "--output", assessmentPath, "--format", "json")
-	cmd.Dir = repoRoot
-	stdout, err := cmd.Output()
+	data, err := os.ReadFile(assessmentPath)
 	if err != nil {
-		if ee, ok := errors.AsType[*exec.ExitError](err); ok {
-			t.Fatalf("graph export failed (exit %d):\n%s", ee.ExitCode(), ee.Stderr)
-		}
-		t.Fatalf("graph export failed: %v", err)
+		t.Fatal(err)
 	}
+	out, err := stave.ExportAssessmentGraph(data, format, assessmentPath, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatalf("graph export (%s): %v", format, err)
+	}
+	return out
+}
+
+// runGraphExport exports an assessment as JSON and returns the parsed graph.
+func runGraphExport(t *testing.T, assessmentPath string) map[string]any {
+	t.Helper()
+	stdout := exportGraph(t, assessmentPath, "json")
 	var g map[string]any
 	if err := json.Unmarshal(stdout, &g); err != nil {
 		t.Fatalf("invalid graph JSON: %v\nraw: %s", err, stdout[:min(len(stdout), 500)])
@@ -127,17 +125,17 @@ func metaInt(m map[string]any, key string) int {
 func TestExperiment01_MinimalFinding(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
+		t.Skip("skipping: e2e graph export")
 	}
 
-	bin, repoRoot := buildStaveBinary(t)
+	repoRoot := repoRoot(t)
 	assessment := filepath.Join(repoRoot, "testdata", "e2e",
 		"graph-ontology", "experiment-01-minimal", "assessment.json")
 	if _, err := os.Stat(assessment); err != nil {
 		t.Skipf("fixture not found: %s", assessment)
 	}
 
-	g := runGraphExport(t, bin, repoRoot, assessment)
+	g := runGraphExport(t, assessment)
 
 	// Schema fields.
 	if g["schema_version"] != "1" {
@@ -225,17 +223,17 @@ func TestExperiment01_MinimalFinding(t *testing.T) {
 func TestExperiment02_ActiveChain(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
+		t.Skip("skipping: e2e graph export")
 	}
 
-	bin, repoRoot := buildStaveBinary(t)
+	repoRoot := repoRoot(t)
 	assessment := filepath.Join(repoRoot, "testdata", "e2e",
 		"graph-ontology", "experiment-02-active-chain", "assessment.json")
 	if _, err := os.Stat(assessment); err != nil {
 		t.Skipf("fixture not found: %s", assessment)
 	}
 
-	g := runGraphExport(t, bin, repoRoot, assessment)
+	g := runGraphExport(t, assessment)
 
 	nodes := getNodes(g)
 	edges := getEdges(g)
@@ -340,17 +338,17 @@ func TestExperiment02_ActiveChain(t *testing.T) {
 func TestExperiment04_NoChain(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
+		t.Skip("skipping: e2e graph export")
 	}
 
-	bin, repoRoot := buildStaveBinary(t)
+	repoRoot := repoRoot(t)
 	assessment := filepath.Join(repoRoot, "testdata", "e2e",
 		"graph-ontology", "experiment-04-no-chain", "assessment.json")
 	if _, err := os.Stat(assessment); err != nil {
 		t.Skipf("fixture not found: %s", assessment)
 	}
 
-	g := runGraphExport(t, bin, repoRoot, assessment)
+	g := runGraphExport(t, assessment)
 
 	nodes := getNodes(g)
 	edges := getEdges(g)
@@ -424,41 +422,6 @@ func TestExperiment04_NoChain(t *testing.T) {
 // Experiment 9: Chains removal verification
 // ---------------------------------------------------------------------------
 
-func TestExperiment09_ChainsRemoval(t *testing.T) {
-	t.Parallel()
-	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
-	}
-
-	bin, repoRoot := buildStaveBinary(t)
-
-	// stave graph --help should NOT list "chains" as a subcommand.
-	cmd := exec.Command(bin, "graph", "--help")
-	cmd.Dir = repoRoot
-	out, _ := cmd.CombinedOutput()
-	helpText := string(out)
-	if containsSubcommand(helpText, "chains") {
-		t.Errorf("stave graph --help should not list 'chains':\n%s", helpText)
-	}
-
-	// stave graph export should still be listed.
-	if !contains(helpText, "export") {
-		t.Error("stave graph --help should list 'export'")
-	}
-
-	// stave graph coverage should still be listed.
-	if !contains(helpText, "coverage") {
-		t.Error("stave graph --help should list 'coverage'")
-	}
-
-	// stave graph export --help should succeed.
-	helpCmd := exec.Command(bin, "graph", "export", "--help")
-	helpCmd.Dir = repoRoot
-	if helpOut, helpErr := helpCmd.CombinedOutput(); helpErr != nil {
-		t.Errorf("stave graph export --help failed: %v\n%s", helpErr, helpOut)
-	}
-}
-
 // ---------------------------------------------------------------------------
 // Experiment 3: STIX 2.1 export format
 // ---------------------------------------------------------------------------
@@ -466,27 +429,17 @@ func TestExperiment09_ChainsRemoval(t *testing.T) {
 func TestExperiment03_STIXExport(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
+		t.Skip("skipping: e2e graph export")
 	}
 
-	bin, repoRoot := buildStaveBinary(t)
+	repoRoot := repoRoot(t)
 	assessment := filepath.Join(repoRoot, "testdata", "e2e",
 		"graph-ontology", "experiment-02-active-chain", "assessment.json")
 	if _, err := os.Stat(assessment); err != nil {
 		t.Skipf("fixture not found: %s", assessment)
 	}
 
-	// Run stave graph export --format stix.
-	cmd := exec.Command(bin, "graph", "export",
-		"--output", assessment, "--format", "stix")
-	cmd.Dir = repoRoot
-	stdout, err := cmd.Output()
-	if err != nil {
-		if ee, ok := errors.AsType[*exec.ExitError](err); ok {
-			t.Fatalf("stix export failed (exit %d):\n%s", ee.ExitCode(), ee.Stderr)
-		}
-		t.Fatalf("stix export failed: %v", err)
-	}
+	stdout := exportGraph(t, assessment, "stix")
 
 	var bundle map[string]any
 	if err := json.Unmarshal(stdout, &bundle); err != nil {

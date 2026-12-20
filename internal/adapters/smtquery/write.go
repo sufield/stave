@@ -381,7 +381,7 @@ func (d *doc) comment(s string) { d.line("; " + oneLine(s)) }
 
 func (d *doc) header(query string, modeled, notModeled []string) {
 	d.comment("Stave SMT-LIB query: " + query)
-	d.comment("Pipe into any SMT-LIB v2 solver, e.g. stave export smt ... | z3 -in")
+	d.comment("Pipe into any SMT-LIB v2 solver, e.g. stave-reason export smt ... | z3 -in")
 	d.comment("Each (check-sat) is preceded by an (echo) label that says what sat and unsat mean.")
 	d.comment("model coverage")
 	d.comment("  modeled: " + strings.Join(modeled, ", "))

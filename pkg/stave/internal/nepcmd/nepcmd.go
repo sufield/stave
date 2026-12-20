@@ -1,4 +1,4 @@
-// Package nepcmd is the engine behind `stave permissions` (net effective
+// Package nepcmd is the engine behind `stave-reason permissions` (net effective
 // permissions / CIEM): it resolves the six AWS IAM policy layers from a
 // snapshot and renders the principal / resource / summary views. It is the
 // engine behind pkg/stave.ResolvePrincipal / ResolveResourceAccess /

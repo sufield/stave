@@ -117,7 +117,7 @@ type CELResult struct {
 // observation snapshot or bundle (JSON) and renders the result in the
 // requested format ("json", or "text"/"" for the human summary). A parse
 // failure wraps [ErrInvalidInput]. It is the library entry point behind
-// `stave cel`.
+// `stave-author cel`.
 func EvalCEL(data []byte, expression, assetType, format string) (CELResult, error) {
 	assets, snapshotCount, err := parseAssets(data)
 	if err != nil {

@@ -13,10 +13,6 @@ stdout '"status"'
 exec stave capabilities
 stdout '"version"'
 
-# Schemas data goes to stdout
-exec stave contract schemas
-stdout 'obs.v0.1'
-
 -- controls/CTL.TEST.001.yaml --
 dsl_version: ctrl.v1
 id: CTL.TEST.001

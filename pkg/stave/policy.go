@@ -6,6 +6,7 @@ import (
 
 	s3resolver "github.com/sufield/stave/internal/adapters/aws/s3"
 	"github.com/sufield/stave/internal/core/evaluation/risk"
+	"github.com/sufield/stave/internal/platform/providers/aws"
 	s3policy "github.com/sufield/stave/internal/platform/providers/aws/s3/policy"
 	"github.com/sufield/stave/internal/util/jsonutil"
 )
@@ -23,8 +24,12 @@ type policyReport struct {
 // bytes (no HTML escaping, one trailing newline, matching the prior
 // jsonutil output). It builds the default S3 permission resolver
 // internally, so it is the library entry point behind
-// `stave inspect policy`.
+// `stave-reason inspect policy`.
 func InspectPolicy(input []byte) ([]byte, error) {
+	// Library callers skip the CLI startup that registers the AWS
+	// provider; the required IAM actions come from its registry.
+	// Register runs once per process.
+	aws.Register()
 	doc, err := s3policy.Parse(string(input))
 	if err != nil {
 		return nil, fmt.Errorf("parse policy: %w", err)

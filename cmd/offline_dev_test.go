@@ -11,7 +11,6 @@ func TestOfflineHelpSuffix_DevCommands(t *testing.T) {
 	root := getDevRootCmd()
 
 	required := [][]string{
-		{"controls"},
 		{"capabilities"},
 	}
 

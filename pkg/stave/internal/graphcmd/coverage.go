@@ -1,5 +1,5 @@
-// Package graphcmd is the engine behind `stave graph coverage` and
-// `stave graph export` (and pkg/stave.CoverageGraph / ExportAssessmentGraph).
+// Package graphcmd is the engine behind `stave-author graph coverage` and
+// `stave-reason graph export` (and pkg/stave.CoverageGraph / ExportAssessmentGraph).
 // The commands keep only flag wiring, directory validation, file reads, and
 // the output write; the load → build → render logic lives here.
 package graphcmd

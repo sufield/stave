@@ -5,7 +5,7 @@ description: |-
     the active catalog.
 
     A concern pack is a named, cross-cutting grouping of controls (e.g. "entropy",
-    "quick"). Use a pack name with "stave pack show <name>" to see its data
+    "quick"). Use a pack name with "stave-collect pack show <name>" to see its data
     requirements, or with "stave apply --pack <name>" to scope an evaluation.
 
     Inputs:  --format, -f (text|json); --controls, -i (catalog to resolve against).

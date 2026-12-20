@@ -21,7 +21,7 @@ discover ─▶ plan    ─▶ collect   ─▶ convert   ─▶ apply        �
 ## Step 1 — Discover: what to collect, and what the observations must contain
 
 ```bash
-stave discover --services iam,s3,ec2,lambda,cloudtrail
+stave-collect discover --services iam,s3,ec2,lambda,cloudtrail
 ```
 
 Resolves the packs covering those services and merges their requirements: the read-only **API calls** to collect (your snapshots), the **observation signals** the converted `obs.v0.1` must carry (e.g. `identity.permission_drift.unused_service_ratio`), and the **minimum collector IAM permissions**. Hand it to compliance. Every call is read-only. `--format json` for tooling.
@@ -46,7 +46,7 @@ Run the manifest's API calls with whatever produces JSON. AWS CLI, Steampipe, yo
 mkdir -p snapshots
 aws iam list-roles  --output json > snapshots/iam_roles.json
 aws s3api list-buckets --output json > snapshots/s3_buckets.json
-# … the rest of the calls from `stave discover` …
+# … the rest of the calls from `stave-collect discover` …
 ```
 
 ## Step 4 — Convert : snapshots → observations
@@ -92,7 +92,7 @@ Fix more, re-collect, re-convert, `diff` again. Each observation set is a timest
 ## The whole loop, copy-paste
 
 ```bash
-stave discover --services iam,s3,ec2,lambda,cloudtrail
+stave-collect discover --services iam,s3,ec2,lambda,cloudtrail
 stave plan     --services iam,s3,ec2,lambda,cloudtrail
 # 3. collect raw snapshots with your tools (commands printed by discover)
 # 4. convert snapshots -> obs.v0.1 observations with your extractor (NOT Stave)
@@ -107,6 +107,6 @@ stave diff testdata/e2e/e2e-01-violation/observations testdata/e2e/e2e-01-violat
 
 | Your question | Command |
 |---------------|---------|
-| "Which snapshots do I need?" | `stave discover --services …` lists the exact read-only API calls |
+| "Which snapshots do I need?" | `stave-collect discover --services …` lists the exact read-only API calls |
 | "Which controls should I run?" | `stave plan` shows them by service and severity |
 | "I fixed things — now what?" | `stave diff <before> <after>` |

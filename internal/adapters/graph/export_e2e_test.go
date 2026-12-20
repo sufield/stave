@@ -1,38 +1,29 @@
 package graph_test
 
 import (
-	"bytes"
 	"encoding/json"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"testing"
+	"time"
 
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // TestGraphExportE2E builds the stave binary and runs
-// `stave graph export --output <assessment> --format json` against
+// `stave-reason graph export --output <assessment> --format json` against
 // an existing H1 fixture, then validates the JSON graph output
 // structure.
 func TestGraphExportE2E(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
+		t.Skip("skipping: e2e graph export")
 	}
 
 	_, thisFile, _, _ := runtime.Caller(0)
 	repoRoot := filepath.Join(filepath.Dir(thisFile), "..", "..", "..")
-
-	// Build binary.
-	bin := filepath.Join(t.TempDir(), "stave-graph-test")
-	build := exec.Command("go", "build", "-o", bin, "./cmd/stave")
-	build.Dir = repoRoot
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
 
 	// Use a dedicated, test-owned assessment fixture. Earlier this
 	// test consumed testdata/e2e/.../expected.out.json directly, which
@@ -47,17 +38,13 @@ func TestGraphExportE2E(t *testing.T) {
 		t.Fatalf("graph assessment fixture not found: %s", assessment)
 	}
 
-	// Run graph export. Capture stderr separately so stdout stays
-	// pure JSON for json.Unmarshal while diagnostic output remains
-	// available when the binary exits non-zero (e.g., chain
-	// validation failure during global init).
-	cmd := exec.Command(bin, "graph", "export", "--output", assessment, "--format", "json")
-	cmd.Dir = repoRoot
-	var stderrBuf bytes.Buffer
-	cmd.Stderr = &stderrBuf
-	stdout, err := cmd.Output()
+	data, err := os.ReadFile(assessment)
 	if err != nil {
-		t.Fatalf("graph export failed: %v\nstderr:\n%s", err, stderrBuf.String())
+		t.Fatal(err)
+	}
+	stdout, err := stave.ExportAssessmentGraph(data, "json", assessment, time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC))
+	if err != nil {
+		t.Fatalf("graph export: %v", err)
 	}
 
 	// Parse output.
@@ -135,60 +122,4 @@ func TestGraphExportE2E(t *testing.T) {
 			t.Errorf("edge missing field: %s", field)
 		}
 	}
-}
-
-// TestGraphExportChainsRemoved verifies stave graph chains is gone.
-func TestGraphExportChainsRemoved(t *testing.T) {
-	t.Parallel()
-	if testing.Short() {
-		t.Skip("skipping: builds CLI binary")
-	}
-
-	_, thisFile, _, _ := runtime.Caller(0)
-	repoRoot := filepath.Join(filepath.Dir(thisFile), "..", "..", "..")
-
-	bin := filepath.Join(t.TempDir(), "stave-graph-test")
-	build := exec.Command("go", "build", "-o", bin, "./cmd/stave")
-	build.Dir = repoRoot
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("build: %v\n%s", err, out)
-	}
-
-	// stave graph chains should not be listed as a subcommand.
-	cmd := exec.Command(bin, "graph", "--help")
-	out, _ := cmd.CombinedOutput()
-	helpText := string(out)
-	if containsSubcommand(helpText, "chains") {
-		t.Errorf("stave graph --help should not list 'chains' subcommand:\n%s", helpText)
-	}
-	// export should still be listed.
-	if !contains(helpText, "export") {
-		t.Error("stave graph --help should list 'export' subcommand")
-	}
-	// coverage should still be listed.
-	if !contains(helpText, "coverage") {
-		t.Error("stave graph --help should list 'coverage' subcommand")
-	}
-}
-
-func contains(s, sub string) bool {
-	for i := 0; i+len(sub) <= len(s); i++ {
-		if s[i:i+len(sub)] == sub {
-			return true
-		}
-	}
-	return false
-}
-
-// containsSubcommand checks whether name appears as a Cobra subcommand name
-// in help output (indented command name at the start of a line in the
-// "Available Commands" block), not just anywhere as a substring.
-func containsSubcommand(helpText, name string) bool {
-	for line := range strings.SplitSeq(helpText, "\n") {
-		trimmed := strings.TrimLeft(line, " ")
-		if strings.HasPrefix(trimmed, name+" ") || trimmed == name {
-			return true
-		}
-	}
-	return false
 }

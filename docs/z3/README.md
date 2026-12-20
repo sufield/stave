@@ -76,7 +76,7 @@ Observations + Controls
 
 ### 2. Universal Property Evaluation (Pipe)
 
-No CGO, and Stave starts no solver. `stave export smt --query universal`
+No CGO, and Stave starts no solver. `stave-reason export smt --query universal`
 writes one SMT-LIB document to stdout; you pipe it into z3, cvc5 or yices.
 
 **Pipeline:**
@@ -134,7 +134,7 @@ observation assets into Z3 constants with predicate truth values, plus a
 
 ## SIR as Z3 Input Format
 
-`stave export sir --format smt2` serializes the Stave Intermediate
+`stave-reason export sir --format smt2` serializes the Stave Intermediate
 Representation as SMT-LIB v2.
 
 **Location:** `internal/core/sirfacts/facts.go` → `SerializeSMT2()`.
@@ -186,7 +186,7 @@ scoped deny, CloudTrail stop-logging, Cognito self-registration, etc.).
 ## Architecture
 
 ```
-cmd/export/smt.go    CLI entry point (stave export smt)
+cmd/export/smt.go    CLI entry point (stave-reason export smt)
 pkg/stave/
   export_smt.go      Facade — IAM queries as SMT-LIB text
   universal_smt.go   Facade — universal checks as SMT-LIB text
@@ -203,26 +203,26 @@ internal/
 ```bash
 # doctest:skip — requires observation fixtures and a solver
 # IAM queries: export, then pipe into any SMT-LIB solver
-stave export smt -o observations --query compatibility \
+stave-reason export smt -o observations --query compatibility \
   --principal arn:aws:iam::123:role/X --action s3:GetObject \
   --resource arn:aws:s3:::bucket | z3 -in
 
-stave export smt -o observations --query reachability \
+stave-reason export smt -o observations --query reachability \
   --principal arn:aws:iam::123:user/attacker \
   --resource arn:aws:s3:::sensitive | z3 -in
 
-stave export smt -o observations --query conflict | z3 -in
-stave export smt -o observations --query choke-point \
+stave-reason export smt -o observations --query conflict | z3 -in
+stave-reason export smt -o observations --query choke-point \
   --principal ... --resource ... | z3 -in
-stave export smt -o observations --query invariant --invariant CTL.S3.PUBLIC.001 | z3 -in
+stave-reason export smt -o observations --query invariant --invariant CTL.S3.PUBLIC.001 | z3 -in
 
 # Universal properties: export, then pipe into any SMT-LIB solver
-stave export smt --query universal -o observations \
+stave-reason export smt --query universal -o observations \
   --formulas formulas/ --grounding-map grounding-map.yaml | z3 -in
 ```
 
 ```bash
 # doctest:skip — requires observation fixtures
 # SIR as SMT-LIB (facts for external solver)
-stave export sir -o observations --format smt2
+stave-reason export sir -o observations --format smt2
 ```
