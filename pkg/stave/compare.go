@@ -19,7 +19,7 @@ import (
 // and renders the result in the requested format ("json", "markdown", or
 // "table"/""). generatedAt stamps the report. Parse failures and
 // unsupported formats wrap [ErrInvalidInput]. It is the library entry
-// point behind `stave compare`.
+// point behind `stave-grc compare`.
 func CompareFrameworks(generatedAt time.Time, from, to string, assessmentData []byte, format string) ([]byte, error) {
 	var assessment struct {
 		Findings []remediation.Finding `json:"findings"`
@@ -58,7 +58,7 @@ func CompareFrameworks(generatedAt time.Time, from, to string, assessmentData []
 // CompareRemediationImpact loads a before and an after assessment
 // artifact and renders the remediation-impact analysis as indented JSON.
 // Load and analysis failures wrap [ErrInvalidInput]. It is the library
-// entry point behind `stave compare --mode remediation`.
+// entry point behind `stave-grc compare --mode remediation`.
 func CompareRemediationImpact(ctx context.Context, beforePath, afterPath string) ([]byte, error) {
 	loader := artifact.NewLoader()
 

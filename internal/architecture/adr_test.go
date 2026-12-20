@@ -149,18 +149,9 @@ func TestADR006_SignSnapshotRejectsNonAssets(t *testing.T) {
 	}
 }
 
-func TestADR007_AttestVerifyPrintsFailure(t *testing.T) {
-	root := repoRoot(t)
-	data, err := os.ReadFile(filepath.Join(root, "cmd/attest/cmd.go"))
-	if err != nil {
-		t.Fatalf("read cmd/attest/cmd.go: %v", err)
-	}
-	if !strings.Contains(string(data), "Attestation failed") {
-		t.Fatalf("ADR-007 violation: attest verify does not print failure reason.\n"+
-			"  Verification failure produces no diagnostic output.\n"+
-			"  See %s/ADR-007-attest-verify-prints-failure.md", adrDir)
-	}
-}
+// ADR-007 (attest verify prints why it failed) is enforced by
+// TestVerifyPrintsFailure in projects/stave-grc/internal/attest, where the
+// attest command now lives.
 
 func TestADR008_FixturesAreCommittedArtifacts(t *testing.T) {
 	root := repoRoot(t)

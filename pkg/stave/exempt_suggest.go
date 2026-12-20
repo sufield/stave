@@ -30,7 +30,7 @@ type SuggestConfig struct {
 // oscillating findings that warrant a formal governance decision, excluding
 // already-exempted findings from the acceptance file, and renders the
 // candidates (table | json). A missing/empty history renders an explanatory
-// message. It is the library entry point behind `stave exempt suggest`.
+// message. It is the library entry point behind `stave-grc exempt suggest`.
 func SuggestExemptions(ctx context.Context, cfg SuggestConfig) ([]byte, error) {
 	window, err := exemptParseSuggestDuration(cfg.Window)
 	if err != nil {

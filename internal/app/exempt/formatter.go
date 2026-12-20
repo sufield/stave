@@ -68,7 +68,7 @@ func writeExemptions(w io.Writer, exemptions []ExemptionEntry) {
 }
 
 // WriteHistory renders the full acknowledgment audit trail in
-// human-readable form. Used by `stave exempt history` for ops
+// human-readable form. Used by `stave-grc exempt history` for ops
 // review of past risk-acceptance decisions.
 func WriteHistory(w io.Writer, entries []AcknowledgmentEntry) {
 	fmt.Fprintln(w, "ACKNOWLEDGMENT AUDIT TRAIL")

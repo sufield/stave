@@ -27,7 +27,7 @@ type PredictConfig struct {
 // achieved (from historical MTTR + framework gaps) and renders it (text |
 // json). Returns the rendered bytes + load warnings. An unknown format wraps
 // [InputError] (exit 2); other failures stay plain (exit 4). It is the
-// library entry point behind `stave trend predict`.
+// library entry point behind `stave-grc trend predict`.
 func PredictReadiness(ctx context.Context, cfg PredictConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
 		return nil, nil, &cmderr.InputError{Err: errors.New("either --history or --files is required")}

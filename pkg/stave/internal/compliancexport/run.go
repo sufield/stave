@@ -2,7 +2,7 @@
 // framework profiles and renders the resulting evidence package in the
 // requested format (json / table / markdown / oscal, single or composite).
 // It is the engine behind pkg/stave.ExportCompliance and the
-// `stave export compliance` command; the command keeps only flag wiring,
+// `stave-grc export compliance` command; the command keeps only flag wiring,
 // the output-file write, and the exit-code signal.
 package compliancexport
 
@@ -44,7 +44,7 @@ const (
 	OutcomeNotEvaluated
 )
 
-// Config parameterizes [Run]. It mirrors the `stave export compliance`
+// Config parameterizes [Run]. It mirrors the `stave-grc export compliance`
 // flags 1:1.
 type Config struct {
 	SnapshotPath   string

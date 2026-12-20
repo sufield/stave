@@ -28,7 +28,7 @@ type ASFFIdentity struct {
 // ExportASFF converts a `stave apply` assessment (JSON) — atomic and
 // chain findings — to an AWS Security Finding Format (2018-10-08) JSON
 // array for Security Hub BatchImportFindings. It is the library entry
-// point behind `stave export asff`.
+// point behind `stave-grc export asff`.
 //
 // A parse failure, or an account/region that neither id nor the finding
 // ARNs supply, wraps [ErrInvalidInput] (exit 2).

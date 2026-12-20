@@ -28,10 +28,6 @@ stdout 'gate'
 exec stave snapshot --help
 stdout 'diff'
 
-exec stave inspect --help
-stdout 'policy'
-stdout 'acl'
-
 # No-args shows help, not error
 exec stave
 stdout 'Stave is a deterministic, traceable risk reasoning'

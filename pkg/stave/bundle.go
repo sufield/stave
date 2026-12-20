@@ -45,7 +45,7 @@ func (r EvidenceBundleResult) HasViolations() bool {
 // account/region (empty fields fall back to finding ARNs). An ASFF
 // account/region that cannot be resolved wraps [ErrInvalidInput] (exit 2);
 // all other failures stay plain (exit 4). It is the library entry point
-// behind `stave bundle` (the command owns the self-assessment subprocess +
+// behind `stave-grc bundle` (the command owns the self-assessment subprocess +
 // the file writes).
 func BuildEvidenceBundleWithASFF(ctx context.Context, assessmentJSON []byte, observationsDir string, privateKeyPEM []byte, asffID *ASFFIdentity) (EvidenceBundleResult, error) {
 	var assessment report.Assessment
@@ -102,7 +102,7 @@ type BundleVerifyResult struct {
 // VerifyEvidenceBundle checks the integrity of a .stave-bundle archive:
 // manifest SHA-256 digests and, when publicKeyPEM is provided, the Ed25519
 // signature over the manifest. It is the library entry point behind
-// `stave bundle verify`.
+// `stave-grc bundle verify`.
 func VerifyEvidenceBundle(bundleData, publicKeyPEM []byte) (BundleVerifyResult, error) {
 	res, err := evidence.Verify(bundleData, publicKeyPEM)
 	if err != nil {
@@ -141,7 +141,7 @@ type AuditBundleResult struct {
 // package (report JSON + markdown, optional exemptions, SHA-256 manifest)
 // under OutDir. It returns the assessment count and (for a real run) the
 // component count. All failures stay plain (exit 4). It is the library
-// entry point behind `stave bundle audit`.
+// entry point behind `stave-grc bundle audit`.
 func AssembleAuditBundle(ctx context.Context, in AuditBundleInput) (AuditBundleResult, error) {
 	assessments, err := loadPeriodAssessments(ctx, in.HistoryDir, in.Start, in.End)
 	if err != nil {

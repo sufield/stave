@@ -13,7 +13,7 @@ import (
 
 // CatalogControlIDs returns the sorted set of control IDs in the active
 // catalog: the embedded builtin catalog when useBuiltin is true, otherwise the
-// controls under controlsDir. Used by `stave compliance` to verify a framework
+// controls under controlsDir. Used by `stave-grc compliance` to verify a framework
 // mapping references only real controls.
 func CatalogControlIDs(ctx context.Context, controlsDir string, useBuiltin bool) ([]string, error) {
 	var ids []string

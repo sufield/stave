@@ -26,7 +26,7 @@ import (
 // is kept. keyID, when non-empty, is recorded as attestation.key_id (a
 // label; the public-key fingerprint is always derived from the key so
 // verification still matches); signedAt and hostname are stamped too.
-// It is the library entry point behind `stave attest sign`.
+// It is the library entry point behind `stave-grc attest sign`.
 func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostname string, signedAt time.Time) ([]byte, error) {
 	var probe struct {
 		Assets []json.RawMessage `json:"assets"`
@@ -35,7 +35,7 @@ func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostnam
 		return nil, fmt.Errorf("parse snapshot: %w", err)
 	}
 	if len(probe.Assets) == 0 {
-		return nil, errors.New("file contains no assets array — stave attest sign operates on observation snapshots, not assessment output")
+		return nil, errors.New("file contains no assets array — stave-grc attest sign operates on observation snapshots, not assessment output")
 	}
 	out, err := appatt.SignDocument(snapData, privateKey, appatt.InlineAttestation{
 		SignedAt:          signedAt.UTC().Format(time.RFC3339),
@@ -54,7 +54,7 @@ func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostnam
 // signing, (false, nil) when verification fails (any field was changed,
 // or the signature or key does not match), or an error when the input
 // cannot be parsed. It is the library entry point behind
-// `stave attest verify`.
+// `stave-grc attest verify`.
 func VerifySnapshot(snapData []byte, publicKey ed25519.PublicKey) (bool, error) {
 	var probe map[string]json.RawMessage
 	if err := json.Unmarshal(snapData, &probe); err != nil {
@@ -68,7 +68,7 @@ func VerifySnapshot(snapData []byte, publicKey ed25519.PublicKey) (bool, error) 
 }
 
 // GenerateAttestKeyPair generates an Ed25519 key pair for snapshot
-// attestation. It is the library entry point behind `stave attest keygen`.
+// attestation. It is the library entry point behind `stave-grc attest keygen`.
 func GenerateAttestKeyPair() (ed25519.PublicKey, ed25519.PrivateKey, error) {
 	pub, priv, err := appatt.GenerateKeyPair()
 	if err != nil {
@@ -106,7 +106,7 @@ type AttestKeyWriteOptions struct {
 }
 
 // SaveAttestKeyPair writes private and public keys to PEM files using
-// outPrefix and returns the private and public key paths. `stave attest
+// outPrefix and returns the private and public key paths. `stave-grc attest
 // keygen` passes the global --force and --allow-symlink-output flags as
 // opts.
 func SaveAttestKeyPair(outPrefix string, pub ed25519.PublicKey, priv ed25519.PrivateKey, opts AttestKeyWriteOptions) (string, string, error) {

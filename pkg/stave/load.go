@@ -16,7 +16,7 @@ import (
 
 // LoadAssessment reads an `out.v0.1.json` evaluation output file and
 // returns the public [Assessment] view. Useful for tools (and the
-// `stave score` CLI) that consume previously-persisted Apply output
+// `stave-grc score` CLI) that consume previously-persisted Apply output
 // rather than re-running evaluation in-process.
 //
 // The internal *report.Assessment is converted via
@@ -39,7 +39,7 @@ func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 // output and returns them as a slice. Files that fail to load are
 // logged to stderr and skipped — the function returns nil error
 // unless the directory itself can't be read, matching the existing
-// `stave score --history` semantics that prefer partial results
+// `stave-grc score --history` semantics that prefer partial results
 // over total failure.
 //
 // Returned slice order is filesystem-walk order. Use

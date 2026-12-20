@@ -6,7 +6,7 @@
 // # When to use
 //
 // Use this package when a Go program needs the output of `stave apply`,
-// `stave score`, or `stave ci gate` without shelling out and parsing
+// `stave-grc score`, or `stave ci gate` without shelling out and parsing
 // JSON. Consumers get typed [Finding], [Issue], [Assessment],
 // [ControlID], [AssetID], [Classification], [Severity], [ScoreResult],
 // and [GateResult] values; they do not marshal or unmarshal anything.

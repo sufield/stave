@@ -88,7 +88,7 @@ type ScoreConfig struct {
 
 // Score computes the posture score for an assessment. Pure
 // arithmetic — no I/O, no adapters, no goroutines. Equivalent to
-// `stave score --output assessment.json` minus output formatting.
+// `stave-grc score --output assessment.json` minus output formatting.
 //
 // Replicates the derivation cmd/score used to perform inline:
 // SLA tally from per-finding flags, coverage averaged across

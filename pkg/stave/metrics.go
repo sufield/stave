@@ -17,7 +17,7 @@ import (
 // RenderMetrics loads the latest assessment from a history directory and
 // renders the Prometheus text-format scrape body — posture score,
 // findings by severity, SLA burn rates, chain activations, and per-team
-// metrics. It is the library entry point behind `stave metrics`.
+// metrics. It is the library entry point behind `stave-grc metrics`.
 func RenderMetrics(ctx context.Context, historyDir string) ([]byte, error) {
 	latest, err := loadLatestAssessment(ctx, historyDir)
 	if err != nil {

@@ -25,7 +25,7 @@ type Profile struct {
 
 // ListEmbeddedProfiles returns the built-in compliance profiles
 // (id + name) shipped with Stave. It is the library entry point behind
-// `stave profile list`.
+// `stave-grc profile list`.
 func ListEmbeddedProfiles() ([]ProfileSummary, error) {
 	profiles, err := evidenceadapter.LoadEmbeddedProfiles()
 	if err != nil {
@@ -40,7 +40,7 @@ func ListEmbeddedProfiles() ([]ProfileSummary, error) {
 
 // LoadProfile loads and validates a compliance-profile YAML file,
 // returning its summary. It is the library entry point behind
-// `stave profile validate`; a malformed profile is an error.
+// `stave-grc profile validate`; a malformed profile is an error.
 func LoadProfile(path string) (Profile, error) {
 	p, err := evidenceadapter.LoadProfileFromFile(path)
 	if err != nil {

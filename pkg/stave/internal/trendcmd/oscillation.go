@@ -29,7 +29,7 @@ type OscillationConfig struct {
 // renders the results (table | json). Returns the rendered bytes + load
 // warnings. An unknown format wraps [InputError] (exit 2); other failures
 // stay plain (exit 4). It is the library entry point behind
-// `stave trend oscillation`.
+// `stave-grc trend oscillation`.
 func ClassifyOscillation(ctx context.Context, cfg OscillationConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
 		return nil, nil, errors.New("either --history or --files is required")

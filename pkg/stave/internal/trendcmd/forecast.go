@@ -30,7 +30,7 @@ type ForecastConfig struct {
 // optional per-severity SLA status) and renders it (table | json). Returns
 // the rendered bytes + load warnings. An unknown format wraps [InputError]
 // (exit 2); other failures stay plain (exit 4). It is the library entry point
-// behind `stave trend forecast`.
+// behind `stave-grc trend forecast`.
 func ForecastPosture(ctx context.Context, cfg ForecastConfig) ([]byte, []string, error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
 		return nil, nil, errors.New("either --history or --files is required")

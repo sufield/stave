@@ -32,7 +32,7 @@ func parseExportFindings(data []byte) ([]remediation.Finding, error) {
 
 // ExportOCSF converts assessment findings to OCSF 1.1 Compliance Finding
 // events (class_uid 2003) rendered as NDJSON — one event per line. It is
-// the library entry point behind `stave export ocsf`.
+// the library entry point behind `stave-grc export ocsf`.
 func ExportOCSF(assessmentData []byte) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {
@@ -53,7 +53,7 @@ func ExportOCSF(assessmentData []byte) ([]byte, error) {
 // Assessment Results (default), POA&M (docType "poam"), or a not-yet-
 // implemented SSP stub — rendered as indented JSON. now stamps the
 // document. The SSP stub wraps [ErrInvalidInput] (exit 2). It is the
-// library entry point behind `stave export oscal`.
+// library entry point behind `stave-grc export oscal`.
 func ExportOSCAL(assessmentData []byte, docType, systemUUID string, now time.Time) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {

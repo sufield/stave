@@ -9,7 +9,7 @@ import (
 
 // PostureForecast is a linear projection of the posture score and of
 // mean time to remediate (MTTR) against each severity's deadline. It is
-// the result `stave trend forecast --format json` prints.
+// the result `stave-grc trend forecast --format json` prints.
 type PostureForecast = forecast.Result
 
 // PostureForecastInput is the series ComputePostureForecast projects.
@@ -27,7 +27,7 @@ type PostureForecastInput struct {
 
 // ComputePostureForecast fits a line to the score and MTTR histories and
 // projects them HorizonDays ahead. It is the calculation behind
-// `stave trend forecast`, taking the series directly instead of reading
+// `stave-grc trend forecast`, taking the series directly instead of reading
 // evaluation files. Bad input (fewer than 7 days, a negative horizon, an
 // unknown severity) wraps [ErrInvalidInput].
 //

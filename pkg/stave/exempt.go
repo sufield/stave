@@ -165,7 +165,7 @@ func ListAcceptances(file, format, listType string, showExpired bool) ([]byte, e
 }
 
 // UpcomingAcceptances renders the acknowledgments expiring within `days` of
-// `now`. It is the library entry point behind `stave exempt upcoming`.
+// `now`. It is the library entry point behind `stave-grc exempt upcoming`.
 func UpcomingAcceptances(file string, days int, now time.Time) ([]byte, error) {
 	f, err := appexempt.Load(file)
 	if err != nil {
@@ -180,7 +180,7 @@ func UpcomingAcceptances(file string, days int, now time.Time) ([]byte, error) {
 
 // AcceptanceHistory renders the full acknowledgment audit trail (including
 // expired/revoked entries) in the requested format. It is the library entry
-// point behind `stave exempt history`.
+// point behind `stave-grc exempt history`.
 func AcceptanceHistory(file, format string) ([]byte, error) {
 	f, err := appexempt.Load(file)
 	if err != nil {

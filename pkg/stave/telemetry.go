@@ -18,7 +18,7 @@ import (
 // structured telemetry event per finding as NDJSON (one compact JSON
 // object per line), optionally filtered by a comma-separated severity
 // list and/or a resource ARN. It is the library entry point behind
-// `stave telemetry`.
+// `stave-grc telemetry`.
 func MapTelemetry(data []byte, severity, resourceARN string) ([]byte, error) {
 	var assessment report.Assessment
 	if err := json.Unmarshal(data, &assessment); err != nil {

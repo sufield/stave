@@ -68,7 +68,7 @@ func verifyAttestationPreEval(req *StandardRequest) error {
 	}
 
 	if req.RequireSigned && status.Status == evaluation.AttestationUnsigned {
-		return fmt.Errorf("--require-signed: observations are not attested; sign with `stave attest sign`: %w", ErrAttestationFailed)
+		return fmt.Errorf("--require-signed: observations are not attested; sign with `stave-grc attest sign`: %w", ErrAttestationFailed)
 	}
 
 	req.AttestationStatus = status

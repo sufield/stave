@@ -21,7 +21,7 @@ type reportPayload struct {
 }
 
 // Renderer is the polymorphic format-dispatch interface for
-// `stave report`. Concrete implementations delegate to
+// `stave diagnose report`. Concrete implementations delegate to
 // stave.RenderEvaluationJSON / stave.RenderEvaluationText.
 //
 // Two formats: text (default), json.

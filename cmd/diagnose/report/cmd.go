@@ -52,14 +52,14 @@ Exit Codes:
 
 Examples:
   # Render text report from evaluation output
-  stave report --in output/evaluation.json
+  stave diagnose report --in output/evaluation.json
 
   # JSON report for scripting
-  stave report --in output/evaluation.json --format json | jq .summary
+  stave diagnose report --in output/evaluation.json --format json | jq .summary
 
   # Use a custom template
-  stave report --in output/evaluation.json --template-file ./my-template.tmpl` + metadata.OfflineHelpSuffix,
-		Example: `  stave report --in evaluation.json --format text`,
+  stave diagnose report --in output/evaluation.json --template-file ./my-template.tmpl` + metadata.OfflineHelpSuffix,
+		Example: `  stave diagnose report --in evaluation.json --format text`,
 		Args:    cobra.NoArgs,
 		PreRunE: func(cmd *cobra.Command, _ []string) error {
 			return opts.Prepare(cmd)

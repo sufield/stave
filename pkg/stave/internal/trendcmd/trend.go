@@ -1,4 +1,4 @@
-// Package trendcmd is the engine behind `stave trend` (compliance posture
+// Package trendcmd is the engine behind `stave-grc trend` (compliance posture
 // trending across a sequence of assessment files) and its predict / forecast
 // / oscillation subcommands. It is the engine behind pkg/stave.TrendReport /
 // PredictReadiness / ForecastPosture / ClassifyOscillation; the commands keep
@@ -24,7 +24,7 @@ import (
 	"github.com/sufield/stave/internal/core/report"
 )
 
-// TrendConfig parameterizes [TrendReport]. It mirrors the `stave trend` flags
+// TrendConfig parameterizes [TrendReport]. It mirrors the `stave-grc trend` flags
 // (minus the command-side pager / --out).
 type TrendConfig struct {
 	HistoryDir     string
@@ -44,7 +44,7 @@ type TrendConfig struct {
 // trends, posture score, optional per-team trends + rollup) and renders it
 // (table | json | openmetrics | executive-summary). It returns the rendered
 // bytes plus any per-file load warnings (for stderr). All failures stay plain
-// (exit 4). It is the library entry point behind `stave trend`.
+// (exit 4). It is the library entry point behind `stave-grc trend`.
 func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings []string, err error) {
 	if cfg.HistoryDir == "" && cfg.Files == "" {
 		return nil, nil, errors.New("either --history or --files is required")

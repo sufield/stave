@@ -14,7 +14,7 @@ import (
 // stamps the resolution so output is deterministic when the caller pins
 // it.
 //
-// It is the library entry point behind `stave inspect compliance`:
+// It is the library entry point behind `stave-grc inspect compliance`:
 // the command reads the crosswalk file and calls this, so cmd/ depends
 // only on pkg/stave rather than internal/compliance. An empty
 // frameworks slice means "all frameworks"; an empty checkIDs slice

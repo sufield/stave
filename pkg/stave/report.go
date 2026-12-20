@@ -39,7 +39,7 @@ type ReportInput struct {
 // into one report document and renders it as JSON or Markdown. now stamps
 // the report. A build failure wraps [ErrInvalidInput] (exit 2); an
 // unsupported format stays plain (exit 4). It is the library entry point
-// behind `stave report`.
+// behind `stave-grc report`.
 func BuildReport(ctx context.Context, in ReportInput, now time.Time) ([]byte, error) {
 	builder := &er.Builder{
 		Deps: er.BuilderDeps{

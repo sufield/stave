@@ -21,13 +21,13 @@ description: |-
 
     Examples:
       # Render text report from evaluation output
-      stave report --in output/evaluation.json
+      stave diagnose report --in output/evaluation.json
 
       # JSON report for scripting
-      stave report --in output/evaluation.json --format json | jq .summary
+      stave diagnose report --in output/evaluation.json --format json | jq .summary
 
       # Use a custom template
-      stave report --in output/evaluation.json --template-file ./my-template.tmpl
+      stave diagnose report --in output/evaluation.json --template-file ./my-template.tmpl
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 usage: stave diagnose report [flags]
@@ -96,6 +96,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
-example: '  stave report --in evaluation.json --format text'
+example: '  stave diagnose report --in evaluation.json --format text'
 see_also:
     - stave diagnose - Diagnose evaluation inputs and results

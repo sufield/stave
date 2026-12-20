@@ -10,7 +10,7 @@ import (
 )
 
 // ComplianceExportConfig parameterizes [ExportCompliance]. It mirrors the
-// `stave export compliance` flags 1:1.
+// `stave-grc export compliance` flags 1:1.
 type ComplianceExportConfig = compliancexport.Config
 
 // ComplianceOutcome is the compliance result the caller maps to an exit code.
@@ -36,7 +36,7 @@ const (
 // document is rendered regardless). Bad profiles, a missing/empty snapshot,
 // and unknown formats wrap [ErrInvalidInput] (exit 2); evaluation/render
 // failures stay plain (exit 4). It is the library entry point behind
-// `stave export compliance` (the command owns the --out file write).
+// `stave-grc export compliance` (the command owns the --out file write).
 func ExportCompliance(ctx context.Context, cfg ComplianceExportConfig) (output []byte, outcome ComplianceOutcome, err error) {
 	res, err := compliancexport.Run(ctx, &cfg)
 	if err != nil {

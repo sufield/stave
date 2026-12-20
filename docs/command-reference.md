@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_68 commands across 11 groups._
+_35 commands across 9 groups._
 
 ## Control Engine
 
@@ -41,35 +41,7 @@ _68 commands across 11 groups._
 
 | Command | Description |
 |---|---|
-| `inspect` | Low-level security analysis primitives |
-| `inspect compliance` | Resolve compliance framework crosswalk |
-| `score` | Compute security posture score (0-100) |
-| `scorecard` | Multi-framework compliance scorecard |
 | `search` | Find catalog entries matching a free-form intent |
-
-## Compliance & Evidence
-
-| Command | Description |
-|---|---|
-| `bundle` | Generate a sealed evidence bundle for air-gap GRC integration |
-| `bundle audit` | Assemble a compliance-period evidence package |
-| `bundle verify` | Verify the integrity of a sealed evidence bundle |
-| `compare` | Compare compliance posture between two frameworks |
-| `compliance` | Evaluate a snapshot against a compliance framework and report coverage |
-| `export` | Export controls and compliance evidence |
-| `export asff` | Export findings as AWS Security Finding Format (ASFF) for Security Hub |
-| `export compliance` | Export compliance evidence package |
-| `export ocsf` | Export findings as OCSF 1.1 Compliance Finding events |
-| `export oscal` | Export findings as OSCAL 1.1.2 Assessment Results JSON |
-| `profile` | Manage compliance profiles |
-| `profile create` | Generate a starter profile YAML |
-| `profile lint` | Lint a profile file |
-| `profile list` | List available compliance profiles |
-| `report` | Generate executive security posture report |
-| `trend` | Analyze compliance posture trends across assessment runs |
-| `trend forecast` | Project posture score trajectory with SLA breach warnings |
-| `trend oscillation` | Classify violation oscillation patterns across assessment history |
-| `trend predict` | Project compliance readiness achievement date |
 
 ## Risk Acceptance
 
@@ -79,13 +51,9 @@ _68 commands across 11 groups._
 | `exempt acknowledge` | Add a formal risk acceptance |
 | `exempt asset` | Add a scope exclusion (exemption) |
 | `exempt except` | Add an operational suppression |
-| `exempt export` | Export risk register as OSCAL POA&M |
-| `exempt history` | Show full audit trail including expired entries |
 | `exempt lint` | Lint the acceptance file |
 | `exempt list` | List all active risk acceptances |
 | `exempt remove` | Mark an acknowledgment as revoked |
-| `exempt suggest` | Suggest exemptions for chronic/oscillating findings |
-| `exempt upcoming` | Show acceptances approaching expiry |
 
 ## Control Authoring
 
@@ -112,19 +80,8 @@ _68 commands across 11 groups._
 
 | Command | Description |
 |---|---|
-| `attest` | Snapshot tamper detection via Ed25519 signatures |
-| `attest keygen` | Generate a new Ed25519 key pair for snapshot attestation |
-| `attest sign` | Sign a snapshot with an Ed25519 private key |
-| `attest verify` | Verify an attested snapshot against a public key |
 | `fingerprint` | Policy fingerprint diagnostics |
 | `fingerprint explain` | Show the policy fingerprint preimage and diagnosis |
-
-## Interop & Export
-
-| Command | Description |
-|---|---|
-| `metrics` | Write Prometheus scrape file for node_exporter |
-| `telemetry` | Emit structured NDJSON telemetry from assessment output |
 
 ## Environment & Config
 

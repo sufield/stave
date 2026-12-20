@@ -49,7 +49,7 @@ func TestWireCommands_CommandCount(t *testing.T) {
 	// 43 after moving contract, coverage, discover, gaps, sanitize and vet
 	//    to projects/stave-collect.
 	// 41 after moving network and permissions to projects/stave-reason.
-	const want = 32
+	const want = 19
 	if got != want {
 		t.Errorf("root command count = %d, want %d; update this constant if a command was added/removed", got, want)
 	}
