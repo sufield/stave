@@ -43,7 +43,13 @@ const (
 	// dropped the output extensions block (Metadata feeds
 	// ToExtensions()). Bumping the version invalidates v1 entries,
 	// which the decoder treats as a clean miss.
-	cacheFormatVersion = 2
+	//
+	// Version 3 adds a trailing segment with each misconfiguration's
+	// DisjunctionID and Category (both json:"-"). Without them a cache
+	// hit lost the `any`-block grouping, so a finding whose absent field
+	// sat in a satisfied OR block was reported as indeterminate with that
+	// field missing, and a second run disagreed with the first.
+	cacheFormatVersion = 3
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 
@@ -417,6 +423,7 @@ func (c *Cache) path(k Key) string {
 //   [4-byte key-hex-length (LE uint32)][key-hex bytes]
 //   [4-byte report-json-length (LE uint32)][report-json bytes]
 //   [4-byte metadata-json-length (LE uint32)][metadata-json bytes]
+//   [4-byte misconfig-json-length (LE uint32)][misconfig-json bytes]
 //
 // The key-hex prefix lets the loader fail FAST on a stale or
 // tampered cache file before trying to decode the report body.
@@ -436,7 +443,11 @@ func encode(keyHex string, report *evaluation.ComplianceReport) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	if !fitsUint32(len(keyHex)) || !fitsUint32(len(body)) || !fitsUint32(len(meta)) {
+	misc, err := json.Marshal(misconfigExtras(report))
+	if err != nil {
+		return nil, err
+	}
+	if !fitsUint32(len(keyHex)) || !fitsUint32(len(body)) || !fitsUint32(len(meta)) || !fitsUint32(len(misc)) {
 		return nil, errors.New("cache entry exceeds uint32 length prefix")
 	}
 	var buf []byte
@@ -448,6 +459,8 @@ func encode(keyHex string, report *evaluation.ComplianceReport) ([]byte, error) 
 	buf = append(buf, body...)
 	buf = appendUint32(buf, uint32(len(meta))) //nolint:gosec // guarded by fitsUint32
 	buf = append(buf, meta...)
+	buf = appendUint32(buf, uint32(len(misc))) //nolint:gosec // guarded by fitsUint32
+	buf = append(buf, misc...)
 	return buf, nil
 }
 
@@ -506,7 +519,75 @@ func decode(data []byte, report *evaluation.ComplianceReport) (string, bool) {
 	if err := json.Unmarshal(data[pos:pos+int(metaLen)], &report.Metadata); err != nil {
 		return "", false
 	}
+	pos += int(metaLen)
+	if pos+4 > len(data) {
+		return "", false
+	}
+	miscLen := binary.LittleEndian.Uint32(data[pos:])
+	pos += 4
+	if uint64(pos)+uint64(miscLen) > uint64(len(data)) { //nolint:gosec // pos and len(data) are non-negative byte offsets; uint64 widening only
+		return "", false
+	}
+	var extras [][]misconfigExtra
+	if err := json.Unmarshal(data[pos:pos+int(miscLen)], &extras); err != nil {
+		return "", false
+	}
+	if !applyMisconfigExtras(report, extras) {
+		return "", false
+	}
 	return keyHex, true
+}
+
+// misconfigExtra carries the json:"-" fields of one misconfiguration.
+type misconfigExtra struct {
+	Group    int             `json:"g,omitempty"`
+	Category policy.Category `json:"c,omitempty"`
+}
+
+// reportFindings lists every finding slice whose evidence carries
+// misconfigurations, in a fixed order shared by encode and decode.
+func reportFindings(r *evaluation.ComplianceReport) [][]evaluation.Finding {
+	return [][]evaluation.Finding{r.Findings, r.IndeterminateFindings, r.MarkerFindings}
+}
+
+// misconfigExtras returns, per finding, the DisjunctionID and Category
+// of each misconfiguration.
+func misconfigExtras(r *evaluation.ComplianceReport) [][]misconfigExtra {
+	var out [][]misconfigExtra
+	for _, list := range reportFindings(r) {
+		for i := range list {
+			ms := list[i].Evidence.Misconfigurations
+			row := make([]misconfigExtra, len(ms))
+			for j := range ms {
+				row[j] = misconfigExtra{Group: ms[j].DisjunctionID, Category: ms[j].Category}
+			}
+			out = append(out, row)
+		}
+	}
+	return out
+}
+
+// applyMisconfigExtras writes the extras back onto the decoded report.
+// It returns false when the shape does not match (treat as a miss).
+func applyMisconfigExtras(r *evaluation.ComplianceReport, extras [][]misconfigExtra) bool {
+	n := 0
+	for _, list := range reportFindings(r) {
+		for i := range list {
+			if n >= len(extras) {
+				return false
+			}
+			ms := list[i].Evidence.Misconfigurations
+			if len(extras[n]) != len(ms) {
+				return false
+			}
+			for j := range ms {
+				ms[j].DisjunctionID = extras[n][j].Group
+				ms[j].Category = extras[n][j].Category
+			}
+			n++
+		}
+	}
+	return n == len(extras)
 }
 
 // Suppress unused warnings — the type is part of the public package
