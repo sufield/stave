@@ -45,6 +45,7 @@ func loadSnapshots(ctx context.Context, dir string) ([]asset.Snapshot, error) {
 
 // LoadSnapshots loads every observation snapshot from dir. Returns
 // an error if the directory holds no snapshots or cannot be read.
+// Used by: stave-author.
 func LoadSnapshots(ctx context.Context, dir string) ([]asset.Snapshot, error) {
 	return loadSnapshots(ctx, dir)
 }
@@ -84,6 +85,7 @@ func LoadControlsFromDisk(ctx context.Context, rootDir string) ([]policy.Control
 
 // NewControlRepository returns the control loader the stave binary uses
 // for --controls directories (YAML with predicate aliases resolved).
+// Used by: stave-author.
 func NewControlRepository() ControlRepository {
 	return ctlloader.NewControlLoader(ctlloader.WithAliasResolver(builtinpredicate.ResolverFunc()))
 }

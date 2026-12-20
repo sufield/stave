@@ -28,6 +28,7 @@ type aclGrantDetail struct {
 // analysis as indented JSON with a trailing newline (matching
 // json.Encoder). It is the library entry point behind
 // `stave-reason inspect acl`.
+// Used by: stave-reason.
 func InspectACL(data []byte) ([]byte, error) {
 	var grants []s3acl.Grant
 	if err := json.Unmarshal(data, &grants); err != nil {

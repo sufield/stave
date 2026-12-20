@@ -194,4 +194,13 @@
 //
 // Every use case follows the same `Verb(ctx, cfg) (*Result, error)`
 // shape — consumer code that knows one knows them all.
+//
+// # Consumers outside this module
+//
+// Declarations that other modules in the monorepo call (stave-author,
+// stave-collect, stave-forge, stave-grc, stave-preflight, stave-reason,
+// stave-utils, ...) end their doc comment with "Used by: <modules>." Code
+// with that marker is library API for those tools, not dead code, even
+// when nothing in this module calls it. Keep the list current when a
+// tool starts or stops using a declaration.
 package stave

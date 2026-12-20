@@ -13,7 +13,6 @@ python/solver/tests/__pycache__/
 # so correctness is unaffected.
 .build-cache/
 .sync-schemas-hash
-.sync-controls-hash
 .sync-alternatives-hash
 stave-mcp
 .work/

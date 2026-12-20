@@ -25,6 +25,7 @@ var defaultScorecardFrameworks = []policy.ComplianceFramework{
 // profiles is empty the built-in framework set is used. Parse failures,
 // raw-snapshot misuse, and unsupported formats wrap [ErrInvalidInput]. It
 // is the library entry point behind `stave-grc scorecard`.
+// Used by: stave-grc.
 func RenderScorecard(data []byte, profiles []string, format string) ([]byte, error) {
 	// Try loading as assessment JSON first (has findings).
 	var assessment struct {

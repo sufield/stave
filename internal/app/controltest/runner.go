@@ -50,6 +50,7 @@ const (
 // Centralised so cmd/test renderers stop reading the raw Passed
 // field — a future schema change (e.g. moving to a tri-state
 // outcome enum) lands one place.
+// Used by: stave-author.
 func (c *CaseResult) IsPassing() bool {
 	return c != nil && c.Passed
 }
@@ -69,6 +70,7 @@ func (s Summary) HasTests() bool {
 }
 
 // IsEmpty reports whether no test cases were evaluated.
+// Used by: stave-author.
 func (s Summary) IsEmpty() bool {
 	return s.TotalCases == 0
 }
@@ -79,6 +81,7 @@ func (s Summary) HasFailures() bool {
 }
 
 // AllPassed reports whether all test cases passed and at least one test ran.
+// Used by: stave-author.
 func (s Summary) AllPassed() bool {
 	return s.HasTests() && !s.HasFailures()
 }

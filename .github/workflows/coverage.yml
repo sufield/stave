@@ -23,7 +23,7 @@ jobs:
           cache: true
 
       - name: Regenerate goldens and sync
-        run: make regenerate-goldens golden-update-all sync-schemas sync-controls sync-alternatives
+        run: make regenerate-goldens golden-update-all sync-schemas sync-alternatives
 
       - name: Audit behavioral changes
         run: |
@@ -40,7 +40,7 @@ jobs:
 
       - name: Commit updated goldens
         run: |
-          git add testdata/ internal/contracts/schema/embedded internal/controldata/embedded internal/adapters/coverage/embedded
+          git add testdata/ internal/contracts/schema/embedded internal/adapters/coverage/embedded
           git diff --cached --quiet || git commit -m "auto-update goldens [behavioral: $(git diff --cached --name-only testdata/ | wc -l) files]"
 
       - name: Push updated goldens

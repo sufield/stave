@@ -9,14 +9,17 @@ import (
 // ControlID identifies a control definition. Aliased from the
 // internal kernel package — library consumers get the same type the
 // evaluation engine uses, with zero conversion cost.
+// Used by: stave-author, stave-utils.
 type ControlID = kernel.ControlID
 
 // AssetID identifies an asset (e.g. an S3 bucket, an IAM policy).
 // Aliased from the internal asset package.
+// Used by: bucket-intent, stave-hackerone-tests.
 type AssetID = asset.ID
 
 // AssetType categorizes an asset (e.g. "storage_bucket",
 // "iam_policy"). Aliased from the internal kernel package.
+// Used by: stave-author, stave-utils.
 type AssetType = kernel.AssetType
 
 // Vendor identifies the provider of an asset (e.g. "aws", "gcp").
@@ -25,6 +28,7 @@ type Vendor = kernel.Vendor
 
 // ScopeTag labels a control or finding with domain scope (e.g.
 // "aws", "s3"). Aliased from the internal kernel package.
+// Used by: stave-utils.
 type ScopeTag = kernel.ScopeTag
 
 // FindingID is the stable per-(control, asset) fingerprint the
@@ -50,7 +54,7 @@ type Classification = policy.Classification
 // consumers can compare library findings against these names
 // without importing internal packages.
 const (
-	StateAssertion     Classification = policy.ClassificationStateAssertion
+	StateAssertion     Classification = policy.ClassificationStateAssertion // Used by: bucket-intent.
 	ParameterizedCheck Classification = policy.ClassificationParameterizedCheck
 	AbsenceCheck       Classification = policy.ClassificationAbsenceCheck
 	AggregateCheck     Classification = policy.ClassificationAggregateCheck

@@ -23,6 +23,7 @@ type ControlSummary struct {
 // CatalogControlSummaries returns the (id, severity) of every control in the
 // active catalog — the embedded builtin catalog when useBuiltin is true,
 // otherwise the controls under controlsDir. Sorted by ID.
+// Used by: stave-collect.
 func CatalogControlSummaries(ctx context.Context, controlsDir string, useBuiltin bool) ([]ControlSummary, error) {
 	var out []ControlSummary
 	if useBuiltin {

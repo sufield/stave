@@ -16,6 +16,7 @@ import (
 )
 
 // CatalogGapsOptions parameterizes [RenderCatalogGaps].
+// Used by: stave-author.
 type CatalogGapsOptions struct {
 	ChecklistPath string
 	ControlsDir   string
@@ -66,6 +67,7 @@ type gapControlEntry struct {
 // RenderCatalogGaps loads an external checklist and compares it against
 // the catalog, reporting which items have matching controls and which
 // are uncovered.
+// Used by: stave-author.
 func RenderCatalogGaps(ctx context.Context, opts CatalogGapsOptions) ([]byte, error) {
 	if opts.ChecklistPath == "" {
 		return nil, fmt.Errorf("checklist file is required: %w", ErrInvalidInput)

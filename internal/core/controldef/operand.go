@@ -17,6 +17,7 @@ func Str(v string) Operand { return Operand{raw: v} }
 func NewOperand(v any) Operand { return Operand{raw: v} }
 
 // Raw returns the underlying value for operator evaluation.
+// Used by: stave-utils.
 func (o Operand) Raw() any { return o.raw }
 
 // MarshalJSON encodes the raw value.

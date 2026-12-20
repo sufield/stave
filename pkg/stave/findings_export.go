@@ -33,6 +33,7 @@ func parseExportFindings(data []byte) ([]remediation.Finding, error) {
 // ExportOCSF converts assessment findings to OCSF 1.1 Compliance Finding
 // events (class_uid 2003) rendered as NDJSON — one event per line. It is
 // the library entry point behind `stave-grc export ocsf`.
+// Used by: stave-grc.
 func ExportOCSF(assessmentData []byte) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {
@@ -54,6 +55,7 @@ func ExportOCSF(assessmentData []byte) ([]byte, error) {
 // implemented SSP stub — rendered as indented JSON. now stamps the
 // document. The SSP stub wraps [ErrInvalidInput] (exit 2). It is the
 // library entry point behind `stave-grc export oscal`.
+// Used by: stave-grc.
 func ExportOSCAL(assessmentData []byte, docType, systemUUID string, now time.Time) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {
@@ -88,6 +90,7 @@ func ExportOSCAL(assessmentData []byte, docType, systemUUID string, now time.Tim
 // filtered to MinConfidence. now stamps the document.
 //
 // Callers: outside this repository, in remediation.
+// Used by: stave-utils.
 func ExportChanges(assessmentData []byte, minConfidence float64, now time.Time) ([]byte, error) {
 	findings, err := parseExportFindings(assessmentData)
 	if err != nil {
@@ -111,6 +114,7 @@ func ExportChanges(assessmentData []byte, minConfidence float64, now time.Time) 
 // Parse and unknown-format failures wrap [ErrInvalidInput] (exit 2).
 //
 // Callers: outside this repository, in remediation.
+// Used by: stave-utils.
 func ExportTickets(assessmentData []byte, teamManifest, team, format string) ([]byte, error) {
 	switch format {
 	case "json", "", "csv":

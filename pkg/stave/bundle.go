@@ -21,6 +21,7 @@ import (
 )
 
 // ComplianceFramework identifies a compliance standard (e.g., "hipaa", "nist_800_53").
+// Used by: stave-grc.
 type ComplianceFramework = policy.ComplianceFramework
 
 // EvidenceBundleResult carries the assembled evidence bundle bytes (and
@@ -33,6 +34,7 @@ type EvidenceBundleResult struct {
 }
 
 // HasViolations reports whether any violations were detected in the bundle assessment.
+// Used by: stave-grc.
 func (r EvidenceBundleResult) HasViolations() bool {
 	return r.Violations > 0
 }
@@ -47,6 +49,7 @@ func (r EvidenceBundleResult) HasViolations() bool {
 // all other failures stay plain (exit 4). It is the library entry point
 // behind `stave-grc bundle` (the command owns the self-assessment subprocess +
 // the file writes).
+// Used by: stave-grc.
 func BuildEvidenceBundleWithASFF(ctx context.Context, assessmentJSON []byte, observationsDir string, privateKeyPEM []byte, asffID *ASFFIdentity) (EvidenceBundleResult, error) {
 	var assessment report.Assessment
 	if err := json.Unmarshal(assessmentJSON, &assessment); err != nil {
@@ -103,6 +106,7 @@ type BundleVerifyResult struct {
 // manifest SHA-256 digests and, when publicKeyPEM is provided, the Ed25519
 // signature over the manifest. It is the library entry point behind
 // `stave-grc bundle verify`.
+// Used by: stave-grc.
 func VerifyEvidenceBundle(bundleData, publicKeyPEM []byte) (BundleVerifyResult, error) {
 	res, err := evidence.Verify(bundleData, publicKeyPEM)
 	if err != nil {
@@ -118,6 +122,7 @@ func VerifyEvidenceBundle(bundleData, publicKeyPEM []byte) (BundleVerifyResult, 
 }
 
 // AuditBundleInput parameterizes [AssembleAuditBundle].
+// Used by: stave-grc.
 type AuditBundleInput struct {
 	Framework  policy.ComplianceFramework
 	Period     string
@@ -142,6 +147,7 @@ type AuditBundleResult struct {
 // under OutDir. It returns the assessment count and (for a real run) the
 // component count. All failures stay plain (exit 4). It is the library
 // entry point behind `stave-grc bundle audit`.
+// Used by: stave-grc.
 func AssembleAuditBundle(ctx context.Context, in AuditBundleInput) (AuditBundleResult, error) {
 	assessments, err := loadPeriodAssessments(ctx, in.HistoryDir, in.Start, in.End)
 	if err != nil {

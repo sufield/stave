@@ -23,6 +23,7 @@ type UnsafePredicate struct {
 // Value receiver matches the rest of UnsafePredicate's method set
 // (Walk, MissingParamReferences). Callers with a *UnsafePredicate
 // should nil-check before invoking.
+// Used by: stave-utils.
 func (p UnsafePredicate) IsEmpty() bool {
 	return len(p.Any) == 0 && len(p.All) == 0
 }

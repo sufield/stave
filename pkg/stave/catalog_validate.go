@@ -12,6 +12,7 @@ import (
 )
 
 // CatalogValidateOptions parameterizes [CatalogValidate].
+// Used by: stave-author.
 type CatalogValidateOptions struct {
 	ControlsDir string
 	ChainsDir   string
@@ -20,6 +21,7 @@ type CatalogValidateOptions struct {
 }
 
 // CatalogValidateResult holds the combined validation output.
+// Used by: stave-author.
 type CatalogValidateResult struct {
 	ControlLint    CatalogValidateSection `json:"control_lint"`
 	ChainLint      CatalogValidateSection `json:"chain_lint"`
@@ -29,11 +31,13 @@ type CatalogValidateResult struct {
 }
 
 // HasErrors reports whether any catalog validation errors were found.
+// Used by: stave-author.
 func (r *CatalogValidateResult) HasErrors() bool {
 	return r != nil && r.TotalErrors > 0
 }
 
 // HasWarnings reports whether any catalog validation warnings were found.
+// Used by: stave-author.
 func (r *CatalogValidateResult) HasWarnings() bool {
 	return r != nil && r.TotalWarnings > 0
 }
@@ -53,12 +57,14 @@ func (r *CatalogValidateResult) IsValid(strict bool) bool {
 }
 
 // CatalogValidateSection holds results from one validation phase.
+// Used by: stave-author.
 type CatalogValidateSection struct {
 	Errors   []string `json:"errors,omitempty"`
 	Warnings []string `json:"warnings,omitempty"`
 }
 
 // IsEmpty reports whether the section has no errors and no warnings.
+// Used by: stave-author.
 func (s CatalogValidateSection) IsEmpty() bool {
 	return len(s.Errors) == 0 && len(s.Warnings) == 0
 }
@@ -71,6 +77,7 @@ func (s CatalogValidateSection) HasIssues() bool {
 // CatalogValidate runs combined control lint, chain lint, and
 // cross-reference validation on the catalog. It is the library entry
 // point behind `stave-author catalog validate`.
+// Used by: stave-author.
 func CatalogValidate(ctx context.Context, opts CatalogValidateOptions) (*CatalogValidateResult, error) {
 	result := &CatalogValidateResult{}
 

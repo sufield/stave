@@ -13,6 +13,7 @@ import (
 )
 
 // CatalogInspectOptions parameterizes [RenderCatalogInspect].
+// Used by: stave-author.
 type CatalogInspectOptions struct {
 	ControlID   ControlID
 	ControlsDir string
@@ -83,6 +84,7 @@ func (r *remediationView) HasAction() bool {
 // RenderCatalogInspect loads the catalog, finds the control matching
 // opts.ControlID, and renders its full metadata. Returns
 // [ErrInvalidInput] when the ID is not found.
+// Used by: stave-author.
 func RenderCatalogInspect(ctx context.Context, opts CatalogInspectOptions) ([]byte, error) {
 	if opts.ControlID == "" {
 		return nil, fmt.Errorf("control ID is required: %w", ErrInvalidInput)

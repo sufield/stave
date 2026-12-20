@@ -264,7 +264,6 @@ Golden diff categories (from `regengoldens`):
 | Target | What It Does |
 |--------|-------------|
 | `make sync-schemas` | Copy `schemas/` → `internal/contracts/schema/embedded` (hash-gated) |
-| `make sync-controls` | Copy `controls/` → `internal/controldata/embedded` (hash-gated) |
 | `make sync-alternatives` | Copy `data/alternatives/` → embedded (hash-gated) |
 | `make sync` | Sync to public repo (`~/work/stave/`) |
 | `make sync-skills` | Sync Superpowers skills to public repo |
@@ -312,8 +311,7 @@ make gencontrol ID=CTL.S3.NEW.001 NAME="Control Name" \
 
 # 2. Edit the YAML, create fail.json/pass.json fixtures
 
-# 3. Sync + test
-make sync-controls
+# 3. Test (controls are embedded in place; no sync step)
 make test-pkg PKG=./internal/...  # or make test-fast
 
 # 4. Regenerate goldens

@@ -57,6 +57,7 @@ func (as AttackStages) Contains(stage kernel.AttackStage) bool {
 type QualityPercentage float64
 
 // Value returns the raw float64 percentage value.
+// Used by: stave-author.
 func (qp QualityPercentage) Value() float64 {
 	return float64(qp)
 }
@@ -76,17 +77,20 @@ type Report struct {
 }
 
 // HasBlindSpots reports whether any unmonitored asset types were detected.
+// Used by: stave-author.
 func (r Report) HasBlindSpots() bool {
 	return len(r.BlindSpots) > 0
 }
 
 // HasMITREGaps reports whether any MITRE ATT&CK stages have no coverage.
+// Used by: stave-author.
 func (r Report) HasMITREGaps() bool {
 	return len(r.MITREGaps) > 0
 }
 
 // MeetsCompletenessThreshold reports whether the overall completeness meets the minimum threshold.
 // When minThreshold is <= 0, any completeness meets the requirement.
+// Used by: stave-author.
 func (r Report) MeetsCompletenessThreshold(minThreshold float64) bool {
 	return minThreshold <= 0 || r.OverallPct.Meets(minThreshold)
 }

@@ -13,9 +13,10 @@ that covers the change you made; reach higher only when needed.
 | `make test` | Everything, with `-race`, `-parallel 16`, `-tags stavedev` | 10–30 minutes | Final pre-merge check on a fast machine |
 | `make test-ci` | `regenerate-goldens` + `golden-update-all` + `make test` | 30+ minutes | Reproduce CI locally |
 
-The targets call `sync-schemas`, `sync-controls`, and
-`sync-alternatives` first so the embedded data matches the
-source-of-truth `controls/`, `schemas/`, and `data/` directories.
+The targets call `sync-schemas` and `sync-alternatives` first so the
+embedded schemas and inventories match their `internal/schemas/` and
+`data/alternatives/` sources. Controls (`internal/controls/`) and chains
+(`internal/chains/`) are embedded in place and need no sync.
 
 ### Fast-loop sync (local-only)
 

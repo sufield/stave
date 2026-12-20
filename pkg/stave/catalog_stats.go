@@ -14,6 +14,7 @@ import (
 )
 
 // CatalogStatsOptions parameterizes [RenderCatalogStats].
+// Used by: stave-author.
 type CatalogStatsOptions struct {
 	ControlsDir string
 	ChainsDir   string
@@ -39,6 +40,7 @@ type catalogServiceStats struct {
 
 // RenderCatalogStats computes and renders aggregate catalog statistics.
 // It is the library entry point behind `stave-author catalog stats`.
+// Used by: stave-author.
 func RenderCatalogStats(ctx context.Context, opts CatalogStatsOptions) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, opts.ControlsDir)
 	if err != nil {

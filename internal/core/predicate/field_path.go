@@ -45,9 +45,11 @@ func NewFieldPath(s string) FieldPath {
 }
 
 // String returns the canonical dot-separated path. Implements fmt.Stringer.
+// Used by: stave-utils.
 func (f FieldPath) String() string { return f.raw }
 
 // IsZero reports whether the path is empty. Supports yaml/json omitempty.
+// Used by: stave-utils.
 func (f FieldPath) IsZero() bool { return len(f.parts) == 0 }
 
 // Parts returns a copy of the pre-split path segments.

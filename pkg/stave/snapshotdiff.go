@@ -19,6 +19,7 @@ import (
 // format ("json" or "table"/""). Loading either directory wraps
 // [ErrInvalidInput]. It is the library entry point behind
 // `stave diff --catalogs`.
+// Used by: stave-author.
 func DiffCatalogs(ctx context.Context, beforeDir, afterDir, format string) ([]byte, error) {
 	before, err := loadControlsFromDir(ctx, beforeDir)
 	if err != nil {

@@ -19,6 +19,7 @@ import (
 // object per line), optionally filtered by a comma-separated severity
 // list and/or a resource ARN. It is the library entry point behind
 // `stave-grc telemetry`.
+// Used by: stave-grc.
 func MapTelemetry(data []byte, severity, resourceARN string) ([]byte, error) {
 	var assessment report.Assessment
 	if err := json.Unmarshal(data, &assessment); err != nil {
@@ -42,6 +43,7 @@ func MapTelemetry(data []byte, severity, resourceARN string) ([]byte, error) {
 // MapTelemetryHistory reads all assessment JSON files from dir,
 // processes them chronologically with window tracking, and emits
 // NDJSON with window_id for time-series consumption.
+// Used by: stave-grc.
 func MapTelemetryHistory(dir, severity, resourceARN string) ([]byte, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {

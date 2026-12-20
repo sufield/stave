@@ -193,6 +193,7 @@ func (b RubricBand) String() string {
 }
 
 // Display returns the uppercase display representation of the rubric band (e.g. "STRONG", "NEEDS_ATTENTION").
+// Used by: stave-grc.
 func (b RubricBand) Display() string {
 	return strings.ToUpper(string(b))
 }
@@ -201,6 +202,7 @@ func (b RubricBand) Display() string {
 type PostureScore float64
 
 // Value returns the raw float64 posture score.
+// Used by: stave-grc.
 func (s PostureScore) Value() float64 { return float64(s) }
 
 // ScoreInt returns the rounded integer score value.
@@ -237,11 +239,13 @@ type Result struct {
 }
 
 // HasTrend reports whether historical trend points are present in the score result.
+// Used by: stave-grc.
 func (r Result) HasTrend() bool {
 	return len(r.Trend) > 0
 }
 
 // HasMovers reports whether any score movers are present.
+// Used by: stave-grc.
 func (r Result) HasMovers() bool {
 	return len(r.Movers()) > 0
 }
@@ -287,6 +291,7 @@ type ScoreMover struct {
 // method returns only the leading "<count> <message>" portion so
 // the caller can append the (-N.N pts) tail in its preferred
 // width-aligned form.
+// Used by: stave-grc.
 func (m ScoreMover) Label() string {
 	switch m.Component {
 	case MoverSeverity:
@@ -307,6 +312,7 @@ func (m ScoreMover) Label() string {
 // coverage) order. Each entry carries the structured numbers the
 // renderer needs so display layers can format them without
 // reaching into Severity.Detail / SLA.Detail / etc. directly.
+// Used by: stave-grc.
 func (r Result) Movers() []ScoreMover {
 	movers := make([]ScoreMover, 0, 4)
 	if r.Severity.Detail.FailingFindings > 0 {
@@ -350,6 +356,7 @@ func (r Result) Movers() []ScoreMover {
 // the IMPROVING/DECLINING/STABLE branch against the trend slice.
 // Returns "STABLE" with a zero net-change when no trend is recorded
 // so callers can render unconditionally.
+// Used by: stave-grc.
 func (r Result) TrendDirection() (direction string, netChange float64) {
 	if len(r.Trend) < 2 {
 		return "STABLE", 0
@@ -369,6 +376,7 @@ func (r Result) TrendDirection() (direction string, netChange float64) {
 // gauge representation used by the OpenMetrics exporter:
 // strong=4, adequate=3, needs_attention=2, at_risk=1, critical=0.
 // Centralised so consumers stop switching on the raw string.
+// Used by: stave-grc.
 func (r Result) RubricBandNumeric() int {
 	switch r.RubricBand {
 	case BandStrong:

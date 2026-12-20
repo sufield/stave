@@ -21,6 +21,7 @@ type SanitizeStats struct {
 }
 
 // IsNoOp reports whether no assets were touched during sanitization.
+// Used by: stave-collect.
 func (s SanitizeStats) IsNoOp() bool {
 	return s.AssetsTouched == 0
 }
@@ -38,6 +39,7 @@ func (s SanitizeStats) IsNoOp() bool {
 // token for the same name, which a series of snapshots needs so assets
 // still match across them. An empty keyPath uses a random key for this
 // call only.
+// Used by: stave-collect.
 func SanitizeSnapshot(snapshotPath, rulesPath, keyPath string) ([]byte, SanitizeStats, error) {
 	key, err := loadSanitizeKey(keyPath)
 	if err != nil {

@@ -19,6 +19,7 @@ type Recommendation struct {
 
 // Recommend evaluates all templates against the snapshot summary and
 // returns matching templates sorted by priority (highest first).
+// Used by: stave-author.
 func Recommend(templates []Template, summary snapshot.Summary) ([]Recommendation, error) {
 	env, err := newRecommendEnv()
 	if err != nil {

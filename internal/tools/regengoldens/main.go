@@ -191,7 +191,7 @@ func main() {
 //
 // Heuristic mapping (after stripping the cwd's repo-relative prefix):
 //   - controls/<domain>/...                              → affects domain
-//   - internal/controldata/embedded/<dom>/...            → affects domain (synced copies)
+//   - internal/controls/<dom>/...                        → affects domain
 //   - internal/builtin/pack/embedded/packs/<pack>.yaml   → affects pack
 //   - chains/<word>_*.yaml                               → affects word
 //
@@ -316,10 +316,10 @@ func classifyChangedPaths(combined, prefix string) (domains map[string]struct{},
 			if len(parts) >= 2 {
 				domains[strings.ToLower(parts[1])] = struct{}{}
 			}
-		case strings.HasPrefix(line, "internal/controldata/embedded/"):
-			parts := strings.SplitN(line, "/", 5)
+		case strings.HasPrefix(line, "internal/controls/"):
+			parts := strings.SplitN(line, "/", 4)
 			if len(parts) >= 4 {
-				domains[strings.ToLower(parts[3])] = struct{}{}
+				domains[strings.ToLower(parts[2])] = struct{}{}
 			}
 		case strings.HasPrefix(line, "internal/builtin/pack/embedded/packs/"):
 			pack := strings.TrimSuffix(filepath.Base(line), ".yaml")

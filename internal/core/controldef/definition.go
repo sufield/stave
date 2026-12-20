@@ -427,6 +427,7 @@ type ControlParams struct{ m map[string]any }
 func NewParams(m map[string]any) ControlParams { return ControlParams{m: m} }
 
 // Raw returns the underlying map. Returns nil for zero-value ControlParams.
+// Used by: stave-utils.
 func (p ControlParams) Raw() map[string]any {
 	if p.m == nil {
 		return nil

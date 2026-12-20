@@ -17,6 +17,7 @@ import (
 // MaxWeight is the severity-weighted sum across them, used as the
 // denominator for "what fraction of the chain-risk catalog fired
 // on this evaluation."
+// Used by: stave-grc.
 type ChainBudget struct {
 	ChainDefs int
 	MaxWeight float64
@@ -34,6 +35,7 @@ type ChainBudget struct {
 // directory returns (zero budget, nil error) — same fail-soft
 // behaviour the underlying LoadChains has, since "no chains
 // authored" is a valid project state.
+// Used by: stave-grc.
 func BuiltinChainBudget() (ChainBudget, error) {
 	chains, err := yaml.LoadChains("chains", capabilities.Builtin())
 	if err != nil {

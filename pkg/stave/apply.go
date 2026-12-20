@@ -25,6 +25,7 @@ import (
 // rendering SARIF / JSON / text output) should use
 // pkg/stave/cliapi.Apply instead — that path returns both the
 // trimmed public Assessment and the raw internal report.
+// Used by: bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, stave-utils.
 func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
 		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")

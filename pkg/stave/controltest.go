@@ -20,14 +20,17 @@ import (
 // one control. Aliased from internal/app/controltest so cmd/test and
 // any library caller see the same JSON shape (`stave-author test --format json`
 // output is a public artifact).
+// Used by: stave-author.
 type TestResult = controltest.Result
 
 // TestCaseResult is the outcome of a single test case inside a
 // control. Aliased so renderers don't reach into the internal
 // scorer package.
+// Used by: stave-author.
 type TestCaseResult = controltest.CaseResult
 
 // TestSummary holds the aggregate counts across all tested controls.
+// Used by: stave-author.
 type TestSummary = controltest.Summary
 
 // TestConfig parameterizes a [RunControlTests] call. ControlsDir
@@ -36,6 +39,7 @@ type TestSummary = controltest.Summary
 // ControlsDir and Filter is derived from the file's control ID).
 // Filter is a plain substring match on control IDs. FailFast aborts
 // the run on the first case failure.
+// Used by: stave-author.
 type TestConfig struct {
 	ControlsDir string
 	ControlPath string
@@ -57,6 +61,7 @@ type TestConfig struct {
 // > 0 so the CLI's exit-code shim maps to ExitViolations (3) for
 // CI-friendly failure semantics without the caller poking at the
 // summary numerics.
+// Used by: stave-author.
 func RunControlTests(ctx context.Context, cfg TestConfig) ([]TestResult, TestSummary, error) {
 	dir := cfg.ControlsDir
 	filter := cfg.Filter

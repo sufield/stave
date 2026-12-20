@@ -182,6 +182,7 @@ func (c *Compiler) PersistCache() error {
 
 // Compile translates an UnsafePredicate into a compiled CEL program.
 // Results are cached by the generated expression string.
+// Used by: stave-utils.
 func (c *Compiler) Compile(pred policy.UnsafePredicate) (CompiledPredicate, error) {
 	expr, err := predicateToExpr(pred, scopeVarTopLevel, 0)
 	if err != nil {

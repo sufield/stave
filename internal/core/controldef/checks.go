@@ -77,6 +77,7 @@ func isTriggered(ctl *ControlDefinition, snapshots []asset.Snapshot, eval Predic
 // --- Recursive Traversal Methods ---
 
 // Walk performs a depth-first traversal of all rules within the predicate.
+// Used by: stave-utils.
 func (p UnsafePredicate) Walk(visit func(PredicateRule)) {
 	for i := range p.Any {
 		r := &p.Any[i]

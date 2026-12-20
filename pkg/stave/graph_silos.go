@@ -31,6 +31,7 @@ type UnevaluatedAssetType struct {
 }
 
 // SiloReport is the output of structural silence detection.
+// Used by: stave-author.
 type SiloReport struct {
 	Silos                   []ServiceConnectivity  `json:"silos"`
 	MostConnected           []ServiceConnectivity  `json:"most_connected"`
@@ -46,21 +47,25 @@ type SiloReport struct {
 }
 
 // HasSilos reports whether any siloed services were detected.
+// Used by: stave-author.
 func (r *SiloReport) HasSilos() bool {
 	return r != nil && len(r.Silos) > 0
 }
 
 // HasMostConnected reports whether any connected services were identified.
+// Used by: stave-author.
 func (r *SiloReport) HasMostConnected() bool {
 	return r != nil && len(r.MostConnected) > 0
 }
 
 // HasUnevaluatedAssetTypes reports whether schema asset types exist with zero controls.
+// Used by: stave-author.
 func (r *SiloReport) HasUnevaluatedAssetTypes() bool {
 	return r != nil && len(r.UnevaluatedAssetTypes) > 0
 }
 
 // SiloConfig parameterizes [GraphSilos].
+// Used by: stave-author.
 type SiloConfig struct {
 	ChainsDir   string
 	MinControls int
@@ -68,6 +73,7 @@ type SiloConfig struct {
 
 // GraphSilos analyzes the control/chain graph to find services with
 // controls but zero compound chains connecting them to other services.
+// Used by: stave-author.
 func GraphSilos(cfg SiloConfig) (*SiloReport, error) {
 	controls, err := builtinControls()
 	if err != nil {
@@ -87,6 +93,7 @@ func GraphSilos(cfg SiloConfig) (*SiloReport, error) {
 }
 
 // GraphSilosJSON returns the silo report as indented JSON.
+// Used by: stave-author.
 func GraphSilosJSON(cfg SiloConfig) ([]byte, error) {
 	report, err := GraphSilos(cfg)
 	if err != nil {

@@ -4,7 +4,7 @@ version: 2
 
 before:
   hooks:
-    - make sync-schemas sync-controls
+    - make sync-schemas
 
 builds:
   - id: stave

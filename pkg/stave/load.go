@@ -23,6 +23,7 @@ import (
 // [FromReportAssessment] so callers in `cmd/` and external library
 // users see the same public shape they would from a fresh [Apply]
 // call.
+// Used by: stave-grc.
 func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
@@ -44,6 +45,7 @@ func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 //
 // Returned slice order is filesystem-walk order. Use
 // [SortAssessmentsByTime] if you need chronological ordering.
+// Used by: stave-grc.
 func LoadAssessments(ctx context.Context, dir string) ([]*Assessment, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
@@ -72,6 +74,7 @@ func LoadAssessments(ctx context.Context, dir string) ([]*Assessment, error) {
 // identical timestamp. The stable sort matters for sequential
 // assessments produced inside the same wall-clock second: an
 // unstable sort produces non-deterministic trend output run-to-run.
+// Used by: stave-grc.
 func SortAssessmentsByTime(assessments []*Assessment) {
 	slices.SortStableFunc(assessments, func(a, b *Assessment) int {
 		switch {
@@ -89,6 +92,7 @@ func SortAssessmentsByTime(assessments []*Assessment) {
 // (cmd/score's trend builder) attach to per-assessment rows:
 // "snap-YYYYMMDD" derived from Run.EvalTime, or "" when the assessment
 // carries no timestamp.
+// Used by: stave-grc.
 func (a *Assessment) SnapshotID() string {
 	if a == nil || a.Run.EvalTime.IsZero() {
 		return ""
@@ -99,6 +103,7 @@ func (a *Assessment) SnapshotID() string {
 // HasFindings reports whether the assessment carries at least one
 // finding. Mirrors [report.Assessment.HasFindings] for the public
 // type so callers don't have to len-check the slice themselves.
+// Used by: stave-grc.
 func (a *Assessment) HasFindings() bool {
 	return a != nil && len(a.Findings) > 0
 }

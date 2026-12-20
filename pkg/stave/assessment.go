@@ -11,6 +11,7 @@ import (
 // view of the internal evaluation report; fields not listed here
 // are omitted by design. Add fields when a consumer demonstrates a
 // concrete need.
+// Used by: bucket-intent, stave-explorer, stave-grc, stave-hackerone-tests, stave-preflight.
 type Assessment struct {
 	// SchemaVersion identifies the evaluation output schema
 	// version (e.g. "out.v0.1").

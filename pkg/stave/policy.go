@@ -25,6 +25,7 @@ type policyReport struct {
 // jsonutil output). It builds the default S3 permission resolver
 // internally, so it is the library entry point behind
 // `stave-reason inspect policy`.
+// Used by: stave-reason.
 func InspectPolicy(input []byte) ([]byte, error) {
 	// Library callers skip the CLI startup that registers the AWS
 	// provider; the required IAM actions come from its registry.

@@ -12,9 +12,11 @@ const ObservationSchemaVersion = string(kernel.SchemaObservation)
 // declare ("ctrl.v1").
 //
 // Callers: outside this repository, in controls-lint.
+// Used by: stave-utils.
 const ControlSchemaVersion = string(kernel.SchemaControl)
 
 // ContractSchemaEntry names one wire-format schema and its version.
+// Used by: stave-collect.
 type ContractSchemaEntry struct {
 	Name   string `json:"name"`
 	Schema string `json:"schema"`
@@ -28,6 +30,7 @@ type ContractSchemaGroup struct {
 
 // ContractSchemas lists every wire-format contract schema this version
 // of Stave reads or writes, grouped by category.
+// Used by: stave-collect.
 func ContractSchemas() []ContractSchemaGroup {
 	e := func(name string, v kernel.Schema) ContractSchemaEntry {
 		return ContractSchemaEntry{Name: name, Schema: v.String()}

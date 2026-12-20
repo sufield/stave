@@ -261,7 +261,6 @@ observations, also update `wantViol` count in the test.
 ### Full regeneration sequence after adding controls
 
 ```bash
-make sync-controls        # controls/ → internal/controldata/embedded/
 make regenerate-goldens               # regenerate e2e fixture golden files
 # Regenerate profile goldens (hipaa, s3, etc.) manually per above
 make docs-controls        # regenerate docs/controls/reference.md
@@ -364,14 +363,13 @@ Stave's multi-domain capability is a **schema specification**, not code. The obs
 - Use `make gencontrol` to scaffold new controls with E2E test fixtures.
 - Accompany every new control with at least two observation snapshots: one that triggers the finding and one that confirms evaluation works.
 - Place controls in domain-specific subdirectories: `controls/s3/`, `controls/iam/`, `controls/gcs/`, `controls/dns/`.
-- Run `make sync-controls` after adding controls to update the embedded pack.
+- Controls in `internal/controls/` are embedded in place; a new service directory must also be added to the `go:embed` list in `internal/controls/embed.go` (`make validate-embed` reports a missing one).
 
 ### Don't
 
 - Hardcode security detection logic in Go. Controls are declarative YAML, not imperative Go.
 - Create controls without a `remediation.action` field. Every control must have a remediation path.
 - Create controls without test fixtures. Untested controls are invisible regressions.
-- Place controls directly in `internal/controldata/embedded/`. That directory is build-generated from `controls/`.
 
 ### After adding controls, also update
 

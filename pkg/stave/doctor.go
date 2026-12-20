@@ -19,6 +19,7 @@ import (
 // tool runs it.
 //
 // Callers: outside this repository, in doctor.
+// Used by: stave-utils.
 func RunDoctor(ctx context.Context, cwd, binaryPath, format string) ([]byte, bool, error) {
 	resp, err := setup.Doctor(ctx, setup.DoctorRequest{
 		Cwd:        cwd,

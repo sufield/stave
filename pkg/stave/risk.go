@@ -37,6 +37,7 @@ type riskPermissionCheck struct {
 // risk score plus permission analysis, returning the report as indented
 // JSON bytes. It builds the default permission resolver internally, so it
 // is the library entry point behind `stave-reason inspect risk`.
+// Used by: stave-reason.
 func InspectRisk(input []byte) ([]byte, error) {
 	var in riskInput
 	if err := json.Unmarshal(input, &in); err != nil {

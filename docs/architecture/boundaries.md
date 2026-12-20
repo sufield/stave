@@ -71,7 +71,7 @@ The interface is standardized so that the Stave core is independent of any cloud
    multiple related properties and surface contradictions as their
    own predicate. These exist for high-value pairs (encryption
    flag + KMS key id, public-access flags + ownership controls).
-   Audit `internal/controldata/embedded/` for `mismatch` /
+   Audit `internal/controls/` for `mismatch` /
    `inconsistent` controls; add more for property pairs that
    matter when adding a new control family.
 2. **Collector unit tests.** Each collector should test that its

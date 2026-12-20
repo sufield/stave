@@ -10,6 +10,7 @@ import (
 // LoadAll resolves templates from all layers in priority order.
 // First match wins for name collisions: explicit dir > project-local >
 // user dir > embedded.
+// Used by: stave-author.
 func LoadAll(explicitDir string, embeddedFS fs.FS) ([]Template, error) {
 	seen := make(map[string]bool)
 	var all []Template

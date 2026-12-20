@@ -60,6 +60,7 @@ type Gap struct {
 }
 
 // Reason returns a human-readable explanation of what is missing for this gap.
+// Used by: stave-author.
 func (g Gap) Reason() string {
 	if g.HasChain && !g.HasControl {
 		return "no control"
@@ -111,16 +112,19 @@ func (cr *CoverageResult) Total() int {
 }
 
 // HasGaps reports whether there are any uncovered prerequisites.
+// Used by: stave-author.
 func (cr *CoverageResult) HasGaps() bool {
 	return cr != nil && cr.Gaps.HasGaps()
 }
 
 // HasCovered reports whether there are any covered prerequisites.
+// Used by: stave-author.
 func (cr *CoverageResult) HasCovered() bool {
 	return cr != nil && len(cr.Covered) > 0
 }
 
 // IsFullyCovered reports whether all prerequisites are covered (zero gaps).
+// Used by: stave-author.
 func (cr *CoverageResult) IsFullyCovered() bool {
 	return cr != nil && !cr.HasGaps()
 }

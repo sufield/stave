@@ -88,6 +88,7 @@ type mappingUnpopulated struct {
 // that to exit 3 — the report is still rendered). A YAML parse failure
 // wraps [ErrInvalidInput] (exit 2); loader failures stay plain
 // (exit 4). It is the library entry point behind `stave vet`.
+// Used by: stave-collect.
 func VetMapping(ctx context.Context, file string, raw []byte, controlsDir, chainsDir, format string, strict bool) ([]byte, bool, error) {
 	var m mappingDoc
 	if parseErr := yaml.Unmarshal(raw, &m); parseErr != nil {

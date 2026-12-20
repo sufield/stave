@@ -16,6 +16,7 @@ import (
 // ControlsDir mirrors [Config.ControlsDir]: empty means "use the
 // embedded built-in catalog"; a non-empty path loads controls from
 // disk via the same YAML loader the evaluation pipeline uses.
+// Used by: stave-reason.
 type InvariantExportConfig struct {
 	ControlsDir string
 }
@@ -30,6 +31,7 @@ type InvariantExportConfig struct {
 // Composes with [PolicyExport] (the facts) and [GraphExport] (the
 // relationships): together they form Stave's complete projection
 // of "what is", "what reaches what", and "what should not be".
+// Used by: stave-reason.
 type InvariantExport struct {
 	Invariants []InvariantDefinition `json:"invariants"`
 }
@@ -149,6 +151,7 @@ func (p PredicateExport) IsLeaf() bool {
 // snapshot reads, no clock — so external solvers receive a pure
 // description of "the rules Stave checks" without inheriting any
 // of Stave's evaluation semantics.
+// Used by: stave-reason.
 func ExportInvariants(ctx context.Context, cfg InvariantExportConfig) (*InvariantExport, error) {
 	if ctx == nil {
 		return nil, errors.New("stave.ExportInvariants: ctx is required")

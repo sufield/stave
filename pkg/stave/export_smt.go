@@ -14,9 +14,11 @@ import (
 
 // SMTQueries lists the IAM queries ExportSMT writes. ("universal" is
 // written by ExportUniversalSMT.)
+// Used by: stave-reason.
 var SMTQueries = smtquery.Queries
 
 // ExportSMTConfig configures one IAM query for ExportSMT.
+// Used by: stave-reason.
 type ExportSMTConfig struct {
 	SnapshotsDir string
 	ControlsDir  string // empty = built-in catalog
@@ -36,6 +38,7 @@ type ExportSMTConfig struct {
 // Every (check-sat) is preceded by an (echo) label saying what sat and
 // unsat mean. Stave starts no solver. A parameter that is not in the
 // snapshot returns a *contracts.FixableError and writes nothing.
+// Used by: stave-reason.
 func ExportSMT(ctx context.Context, w io.Writer, cfg ExportSMTConfig) error {
 	if err := checkSMTConfig(cfg); err != nil {
 		return err

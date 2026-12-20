@@ -98,6 +98,7 @@ func toExposureCaps(c exposureCapInput) domainexposure.Capabilities {
 // visibility resolution — and returns the result as indented JSON bytes
 // (HTML-escaped, one trailing newline, matching the prior json.Encoder
 // output). It is the library entry point behind `stave-reason inspect exposure`.
+// Used by: stave-reason.
 func InspectExposure(data []byte) ([]byte, error) {
 	var payload exposurePayload
 	if err := json.Unmarshal(data, &payload); err != nil {

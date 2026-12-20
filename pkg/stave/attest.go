@@ -27,6 +27,7 @@ import (
 // label; the public-key fingerprint is always derived from the key so
 // verification still matches); signedAt and hostname are stamped too.
 // It is the library entry point behind `stave-grc attest sign`.
+// Used by: stave-grc.
 func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostname string, signedAt time.Time) ([]byte, error) {
 	var probe struct {
 		Assets []json.RawMessage `json:"assets"`
@@ -55,6 +56,7 @@ func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostnam
 // or the signature or key does not match), or an error when the input
 // cannot be parsed. It is the library entry point behind
 // `stave-grc attest verify`.
+// Used by: stave-grc.
 func VerifySnapshot(snapData []byte, publicKey ed25519.PublicKey) (bool, error) {
 	var probe map[string]json.RawMessage
 	if err := json.Unmarshal(snapData, &probe); err != nil {
@@ -69,6 +71,7 @@ func VerifySnapshot(snapData []byte, publicKey ed25519.PublicKey) (bool, error) 
 
 // GenerateAttestKeyPair generates an Ed25519 key pair for snapshot
 // attestation. It is the library entry point behind `stave-grc attest keygen`.
+// Used by: stave-grc.
 func GenerateAttestKeyPair() (ed25519.PublicKey, ed25519.PrivateKey, error) {
 	pub, priv, err := appatt.GenerateKeyPair()
 	if err != nil {
@@ -78,6 +81,7 @@ func GenerateAttestKeyPair() (ed25519.PublicKey, ed25519.PrivateKey, error) {
 }
 
 // LoadPrivateKeyPEM reads an Ed25519 private key from a PEM file.
+// Used by: stave-grc.
 func LoadPrivateKeyPEM(path string) (ed25519.PrivateKey, error) {
 	keyData, err := fsutil.ReadFileLimited(path)
 	if err != nil {
@@ -100,6 +104,7 @@ func LoadPrivateKeyPEM(path string) (ed25519.PrivateKey, error) {
 
 // AttestKeyWriteOptions controls how SaveAttestKeyPair writes the key
 // files. The zero value refuses to overwrite and to follow symlinks.
+// Used by: stave-grc.
 type AttestKeyWriteOptions struct {
 	Overwrite    bool // --force: replace existing key files
 	AllowSymlink bool // --allow-symlink-output: write through symlinks
@@ -109,6 +114,7 @@ type AttestKeyWriteOptions struct {
 // outPrefix and returns the private and public key paths. `stave-grc attest
 // keygen` passes the global --force and --allow-symlink-output flags as
 // opts.
+// Used by: stave-grc.
 func SaveAttestKeyPair(outPrefix string, pub ed25519.PublicKey, priv ed25519.PrivateKey, opts AttestKeyWriteOptions) (string, string, error) {
 	privBytes, err := x509.MarshalPKCS8PrivateKey(priv)
 	if err != nil {
@@ -142,6 +148,7 @@ func SaveAttestKeyPair(outPrefix string, pub ed25519.PublicKey, priv ed25519.Pri
 }
 
 // LoadPublicKeyPEM reads an Ed25519 public key from a PEM file.
+// Used by: stave-grc.
 func LoadPublicKeyPEM(path string) (ed25519.PublicKey, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {

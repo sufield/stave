@@ -19,6 +19,7 @@ import (
 // select the embedded control and chain catalogs. Format is "json", "wide", or
 // "text"/"auto"/"" (the human view). Service/Category/KindFilter/Severity/
 // Leaf select the drill-down view.
+// Used by: stave-author.
 type CatalogOptions struct {
 	Service     string
 	Category    string
@@ -71,6 +72,7 @@ const (
 // wide variant. Invalid --kind/--severity values wrap [ErrInvalidInput]
 // (exit 2); loader failures stay plain (exit 4). It is the library entry
 // point behind `stave-author catalog`.
+// Used by: stave-author.
 func RenderCatalog(ctx context.Context, opts CatalogOptions) ([]byte, error) {
 	if opts.Family != "" && opts.KindFilter == "" {
 		opts.KindFilter = "chain"

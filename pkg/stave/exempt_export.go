@@ -19,6 +19,7 @@ import (
 // assessmentPath is non-empty) the open findings of an out.v0.1 assessment,
 // returning the rendered JSON. It is the library entry point behind
 // `stave-grc exempt export` (the command owns the --out file write).
+// Used by: stave-grc.
 func ExportRiskRegister(file, assessmentPath, systemUUID, assessor string, now time.Time) ([]byte, error) {
 	af, err := appexempt.Load(file)
 	if err != nil {

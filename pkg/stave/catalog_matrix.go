@@ -16,6 +16,7 @@ import (
 )
 
 // MatrixOptions parameterizes [RenderMatrix].
+// Used by: stave-author.
 type MatrixOptions struct {
 	ControlsDir string
 	Format      string // "json" or "text"/""
@@ -42,6 +43,7 @@ type matrixGapRow struct {
 // RenderMatrix builds the taxonomy × service cross-product and
 // highlights gap cells where a category covers 3+ services but
 // is missing from a particular service.
+// Used by: stave-author.
 func RenderMatrix(ctx context.Context, opts MatrixOptions) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, opts.ControlsDir)
 	if err != nil {

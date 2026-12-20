@@ -29,6 +29,7 @@ import (
 // selector up front (exit 2).
 //
 // Callers: outside this repository, in remediation.
+// Used by: stave-utils.
 func FixFinding(ctx context.Context, inputPath, findingRef string) ([]byte, error) {
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
@@ -58,6 +59,7 @@ func FixFinding(ctx context.Context, inputPath, findingRef string) ([]byte, erro
 // FixLoopConfig parameterizes [RunFixLoop]. MaxUnsafe / Now are raw strings
 // (resolved internally); Force / AllowSymlinks / SanitizeIDs / PathMode mirror
 // the global flags.
+// Used by: stave-utils.
 type FixLoopConfig struct {
 	BeforeDir     string
 	AfterDir      string
@@ -80,6 +82,7 @@ type FixLoopConfig struct {
 // and resolves the MaxUnsafe default.
 //
 // Callers: outside this repository, in remediation.
+// Used by: stave-utils.
 func RunFixLoop(ctx context.Context, cfg FixLoopConfig, stdout, stderr io.Writer) (hasViolations bool, err error) {
 	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
 	if err != nil {

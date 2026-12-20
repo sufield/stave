@@ -18,6 +18,7 @@ import (
 // whose control the template selects, and compares them with the
 // fixture's expected findings using the template's match keys.
 // fsys holds the template directories (e.g. [template.BuiltinFS]).
+// Used by: stave-author.
 func VerifyTemplate(ctx context.Context, t template.Template, fsys fs.FS) (template.VerifyResult, error) {
 	name := t.Metadata.Name
 	snapshot, err := fs.ReadFile(fsys, path.Join(name, t.Fixture.Snapshot))

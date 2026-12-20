@@ -32,6 +32,7 @@ type Summary struct {
 }
 
 // ExtractSummary builds a Summary from loaded snapshots.
+// Used by: stave-author.
 func ExtractSummary(snapshots asset.Snapshots, evalTimeSet bool) Summary {
 	services := make(map[string]bool)
 	accounts := make(map[string]bool)

@@ -12,6 +12,7 @@ import (
 
 // UniversalSMTConfig configures the universal checks that
 // [ExportUniversalSMT] writes.
+// Used by: stave-reason.
 type UniversalSMTConfig struct {
 	SnapshotsDir  string
 	FormulaDir    string
@@ -24,6 +25,7 @@ type UniversalSMTConfig struct {
 //	stave-reason export smt --query universal -o ./obs | z3 -in
 //
 // See universals.WriteSMT for the block format. Stave starts no process.
+// Used by: stave-reason.
 func ExportUniversalSMT(_ context.Context, w io.Writer, cfg UniversalSMTConfig) error {
 	assets, err := loadUniversalInputs(cfg)
 	if err != nil {

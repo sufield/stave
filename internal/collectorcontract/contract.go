@@ -39,6 +39,7 @@ func Load() (*Contract, error) {
 }
 
 // FieldIndex returns a map from field name to Entry for fast lookup.
+// Used by: stave-utils.
 func (c *Contract) FieldIndex() map[string]*Entry {
 	if c == nil {
 		return nil

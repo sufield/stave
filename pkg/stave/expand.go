@@ -21,6 +21,7 @@ import (
 // requested format ("json" or "text"/""). A control-loader failure stays
 // plain (exit 4). It is the library entry point behind
 // `stave-author expand --list`.
+// Used by: stave-author.
 func ExpandList(ctx context.Context, controlsDir, format string) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, controlsDir)
 	if err != nil {
@@ -36,6 +37,7 @@ func ExpandList(ctx context.Context, controlsDir, format string) ([]byte, error)
 // ("json" or "text"/""). A control-loader failure stays plain (exit 4);
 // unresolvable findings/archetypes wrap [ErrInvalidInput] (exit 2). It is
 // the library entry point behind `stave-author expand`.
+// Used by: stave-author.
 func ExpandArchetype(ctx context.Context, controlsDir, archetypeID, findingID, snapshotsDir, format string) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, controlsDir)
 	if err != nil {

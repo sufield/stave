@@ -13,6 +13,7 @@ import (
 // CoverageGraphConfig parameterizes [CoverageGraph]. It mirrors the
 // `stave-author graph coverage` flags plus the global --sanitize / --path-mode
 // settings.
+// Used by: stave-author.
 type CoverageGraphConfig = graphcmd.CoverageConfig
 
 // CoverageGraph loads the controls and the latest observation snapshot in the
@@ -22,6 +23,7 @@ type CoverageGraphConfig = graphcmd.CoverageConfig
 // stay plain (exit 4). It is the library entry point behind
 // `stave-author graph coverage` (the command owns directory validation and the
 // output write).
+// Used by: stave-author.
 func CoverageGraph(ctx context.Context, cfg CoverageGraphConfig) ([]byte, error) {
 	out, err := graphcmd.RunCoverage(ctx, cfg)
 	if err != nil {
@@ -36,6 +38,7 @@ func CoverageGraph(ctx context.Context, cfg CoverageGraphConfig) ([]byte, error)
 // (exit 2); an unknown format and render failures stay plain (exit 4). It is
 // the library entry point behind `stave-reason graph export` (the command owns the
 // file read and the --out write).
+// Used by: stave-reason.
 func ExportAssessmentGraph(assessmentData []byte, format, sourcePath string, now time.Time) ([]byte, error) {
 	out, err := graphcmd.ExportGraph(assessmentData, format, sourcePath, now)
 	if err != nil {

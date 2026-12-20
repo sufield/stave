@@ -14,6 +14,7 @@ import (
 )
 
 // CatalogCoverageOptions parameterizes [RenderCatalogCoverage].
+// Used by: stave-author.
 type CatalogCoverageOptions struct {
 	ControlsDir string
 	Format      string // "json" or "text"/""
@@ -35,6 +36,7 @@ type catalogCoverageService struct {
 // RenderCatalogCoverage computes per-service control coverage from
 // the catalog: how many controls and categories each service has, and
 // the asset types they apply to.
+// Used by: stave-author.
 func RenderCatalogCoverage(ctx context.Context, opts CatalogCoverageOptions) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, opts.ControlsDir)
 	if err != nil {

@@ -18,6 +18,7 @@ import (
 // Weights tunes the relative importance of each score dimension.
 // Aliased from the internal scorer; DefaultWeights is re-exported so
 // callers can start from the standard distribution and adjust fields.
+// Used by: stave-grc.
 type Weights = appscore.Weights
 
 // ScoreMover is a single entry in the score-movers list — the
@@ -25,11 +26,13 @@ type Weights = appscore.Weights
 // run, used by the table + JSON renderers to surface "what
 // improved, what regressed." Aliased so cmd/score renderers
 // don't need to reach into the internal scorer package.
+// Used by: stave-grc.
 type ScoreMover = appscore.ScoreMover
 
 // TrendPoint is one (timestamp, score) sample in a score-history
 // trend. Aliased so cmd/score's trend builder consumes a public
 // type without bypassing the facade.
+// Used by: stave-grc.
 type TrendPoint = appscore.TrendPoint
 
 // ParseWeights parses the `--weights` CLI flag value into a
@@ -37,6 +40,7 @@ type TrendPoint = appscore.TrendPoint
 // command has accepted since the beginning
 // ("severity=0.45,sla=0.25,chain=0.20,coverage=0.10"); pass-through
 // to the internal parser to keep that contract in one place.
+// Used by: stave-grc.
 func ParseWeights(s string) (Weights, error) {
 	w, err := appscore.ParseWeights(s)
 	if err != nil {
@@ -51,6 +55,7 @@ func ParseWeights(s string) (Weights, error) {
 // mirror would duplicate ~150 lines of struct definitions for no gain.
 // The shape remains stable across engine refactors because the JSON
 // tags fix the contract.
+// Used by: stave-grc.
 type ScoreResult = appscore.Result
 
 // DefaultWeights returns the standard weight distribution
@@ -77,6 +82,7 @@ func DefaultWeights() Weights {
 // readiness percent from Assessment.Summary.FrameworkReadiness;
 // frameworks not present in the assessment summary are silently
 // dropped. SnapshotID, when set, is recorded on the result.
+// Used by: stave-grc.
 type ScoreConfig struct {
 	Assessment     *Assessment
 	Weights        *Weights
@@ -95,6 +101,7 @@ type ScoreConfig struct {
 // requested frameworks via Assessment.Summary.FrameworkReadiness,
 // total-check-weight estimated from violation severities plus a
 // median weight per passing asset.
+// Used by: stave-grc.
 func Score(_ context.Context, cfg ScoreConfig) (*ScoreResult, error) {
 	if cfg.Assessment == nil {
 		return nil, errors.New("stave.Score: ScoreConfig.Assessment is required")

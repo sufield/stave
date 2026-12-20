@@ -18,6 +18,7 @@ import (
 
 // SuggestConfig parameterizes [SuggestExemptions]. Window and MinDwell are
 // raw duration strings (e.g. "30d", "14d", or standard Go durations).
+// Used by: stave-grc.
 type SuggestConfig struct {
 	HistoryDir     string
 	Window         string
@@ -31,6 +32,7 @@ type SuggestConfig struct {
 // already-exempted findings from the acceptance file, and renders the
 // candidates (table | json). A missing/empty history renders an explanatory
 // message. It is the library entry point behind `stave-grc exempt suggest`.
+// Used by: stave-grc.
 func SuggestExemptions(ctx context.Context, cfg SuggestConfig) ([]byte, error) {
 	window, err := exemptParseSuggestDuration(cfg.Window)
 	if err != nil {

@@ -77,6 +77,7 @@ func NewRegistry() *Registry {
 }
 
 // Tool returns a tool by name.
+// Used by: stave-author.
 func (r *Registry) Tool(name string) (Tool, bool) {
 	if r == nil {
 		return Tool{}, false
@@ -100,6 +101,7 @@ func (r *Registry) All() []Tool {
 
 // ToolsForCapability returns all tools whose prerequisites include
 // the given capability token.
+// Used by: stave-author.
 func (r *Registry) ToolsForCapability(capability string) []Tool {
 	if r == nil {
 		return nil

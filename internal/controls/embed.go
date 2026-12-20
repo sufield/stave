@@ -1,0 +1,15 @@
+// Package controls embeds the canonical built-in control definitions in
+// this directory tree. Edit the YAML here; internal/controldata serves it
+// to the rest of Stave under the embedded/ path.
+//
+// The pattern list names each service directory on purpose: a new
+// directory is not shipped until it is added here (make validate-embed
+// reports the gap).
+package controls
+
+import "embed"
+
+// FS holds the shipped control YAML files.
+//
+//go:embed s3/**/*.yaml iam/**/*.yaml gcs/**/*.yaml dns/**/*.yaml vpc/**/*.yaml ebs/**/*.yaml ec2/**/*.yaml rds/**/*.yaml elb/**/*.yaml k8s/**/*.yaml backup/**/*.yaml apigateway/**/*.yaml autoscaling/**/*.yaml cloudformation/**/*.yaml cloudtrail/**/*.yaml cloudwatch/**/*.yaml cognito/**/*.yaml config/**/*.yaml dynamodb/**/*.yaml ecr/**/*.yaml elasticache/**/*.yaml guardduty/**/*.yaml kms/**/*.yaml opensearch/**/*.yaml route53/**/*.yaml secretsmanager/**/*.yaml securityagent/*.yaml securityhub/**/*.yaml sns/*.yaml sns/**/*.yaml sqs/**/*.yaml efs/**/*.yaml exposure/**/*.yaml waf/**/*.yaml guardrail/*.yaml lambda/**/*.yaml lifecycle/**/*.yaml org/*.yaml org/**/*.yaml acm/*.yaml acm/**/*.yaml acmpca/*.yaml accessanalyzer/**/*.yaml appsync/**/*.yaml cloud9/**/*.yaml cloudfront/**/*.yaml eks/*.yaml eks/**/*.yaml ecs/**/*.yaml batch/**/*.yaml shield/*.yaml codecommit/**/*.yaml ssm/**/*.yaml ad/**/*.yaml amplify/**/*.yaml apprunner/**/*.yaml vsphere/**/*.yaml cisco/**/*.yaml redshift/**/*.yaml neptune/**/*.yaml nlb/**/*.yaml documentdb/**/*.yaml glacier/**/*.yaml glue/**/*.yaml dax/**/*.yaml codebuild/**/*.yaml codepipeline/**/*.yaml codeartifact/*.yaml codeartifact/**/*.yaml sagemaker/**/*.yaml bedrock/**/*.yaml emr/**/*.yaml evs/**/*.yaml firehose/**/*.yaml fsx/**/*.yaml kinesis/**/*.yaml msk/**/*.yaml mwaa/**/*.yaml apigatewayv2/**/*.yaml dms/**/*.yaml eventbridge/**/*.yaml networkfirewall/**/*.yaml stepfunctions/**/*.yaml mq/**/*.yaml lightsail/**/*.yaml workspaces/**/*.yaml beanstalk/**/*.yaml inspector2/*.yaml inspector2/**/*.yaml macie/*.yaml macie/**/*.yaml athena/**/*.yaml appstream/**/*.yaml azure/**/*.yaml gcp/**/*.yaml github/**/*.yaml cloudflare/**/*.yaml m365/**/*.yaml ram/*.yaml recyclebin/**/*.yaml compliance/**/*.yaml dataclass/**/*.yaml model/**/*.yaml auditmanager/*.yaml auditmanager/**/*.yaml appflow/**/*.yaml kendra/**/*.yaml qbusiness/**/*.yaml xray/**/*.yaml fms/*.yaml fms/**/*.yaml grafana/*.yaml grafana/**/*.yaml securitylake/*.yaml securitylake/**/*.yaml servicecatalog/*.yaml ses/**/*.yaml transfer/**/*.yaml datasync/*.yaml datasync/**/*.yaml tags/*.yaml mediastore/**/*.yaml serverlessrepo/**/*.yaml globalaccelerator/**/*.yaml s3express/**/*.yaml s3tables/**/*.yaml s3vectors/**/*.yaml verifiedpermissions/**/*.yaml lakeformation/*.yaml lakeformation/**/*.yaml quicksight/*.yaml detective/**/*.yaml iot/**/*.yaml keyspaces/**/*.yaml memorydb/**/*.yaml qldb/**/*.yaml timestream/**/*.yaml directoryservice/*.yaml securityir/*.yaml signin/*.yaml verifiedaccess/*.yaml vpclattice/*.yaml account/**/*.yaml marketplace/**/*.yaml comprehend/**/*.yaml textract/**/*.yaml rekognition/**/*.yaml all:_triage/families/*.yaml all:_triage/overrides/*.yaml
+var FS embed.FS

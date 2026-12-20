@@ -21,6 +21,7 @@ import (
 // ReportInput carries the inputs for [BuildReport]. ControlsDir/ChainsDir
 // default to "controls"/"chains" at the CLI; SLAFile and TeamManifest are
 // optional. Format is "json" (default), "markdown", or "html".
+// Used by: stave-grc.
 type ReportInput struct {
 	HistoryDir   string
 	SnapshotPath string
@@ -40,6 +41,7 @@ type ReportInput struct {
 // the report. A build failure wraps [ErrInvalidInput] (exit 2); an
 // unsupported format stays plain (exit 4). It is the library entry point
 // behind `stave-grc report`.
+// Used by: stave-grc.
 func BuildReport(ctx context.Context, in ReportInput, now time.Time) ([]byte, error) {
 	builder := &er.Builder{
 		Deps: er.BuilderDeps{

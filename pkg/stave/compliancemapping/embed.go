@@ -18,6 +18,7 @@ var frameworkFiles = map[string]string{
 
 // SupportedFrameworks returns the framework names this build can evaluate.
 // Derived from frameworkFiles so the two cannot drift.
+// Used by: stave-grc.
 func SupportedFrameworks() string {
 	return strings.Join(slices.Sorted(maps.Keys(frameworkFiles)), ", ")
 }

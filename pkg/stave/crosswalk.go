@@ -19,6 +19,7 @@ import (
 // only on pkg/stave rather than internal/compliance. An empty
 // frameworks slice means "all frameworks"; an empty checkIDs slice
 // means "all checks in the document".
+// Used by: stave-grc.
 func ResolveCrosswalk(raw []byte, frameworks, checkIDs []string, now time.Time) ([]byte, error) {
 	for _, f := range frameworks {
 		if _, err := comp.ParseFramework(f); err != nil {

@@ -23,6 +23,7 @@ import (
 // ExportSIRConfig parameterizes [ExportSIR]. Format is "json"/"" (default),
 // "jsonl", or "smt2"; AllowlistMode is "curated" or "full"; Now stamps the
 // SIR for deterministic output.
+// Used by: stave-reason.
 type ExportSIRConfig struct {
 	ControlsDir     string
 	ObservationsDir string
@@ -40,6 +41,7 @@ type ExportSIRConfig struct {
 // is set, the projection-coverage report to write to stderr. An unknown
 // format wraps [stave.ErrInvalidInput] (exit 2); load/build failures stay
 // plain (exit 4). It is the library entry point behind `stave-reason export sir`.
+// Used by: stave-reason.
 func ExportSIR(ctx context.Context, cfg ExportSIRConfig) (output []byte, validationOutput []byte, err error) {
 	// Validate the format up front so a bad value fails fast — before the
 	// expensive load + evaluation.

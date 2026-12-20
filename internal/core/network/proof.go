@@ -91,16 +91,19 @@ func (g *Graph) unsatUnlessIncomplete(r *ProofResult, interpretation string, sta
 }
 
 // IsUNSAT reports whether the proof confirmed that no violation exists.
+// Used by: stave-reason.
 func (r *ProofResult) IsUNSAT() bool {
 	return r != nil && r.Result == VerdictUNSAT
 }
 
 // IsEvidenceGated reports whether the proof was blocked by unresolved evidence.
+// Used by: stave-reason.
 func (r *ProofResult) IsEvidenceGated() bool {
 	return r != nil && r.Result == VerdictEvidenceGated
 }
 
 // ScopeCount returns the number of entries in the scope map, or 0 if nil.
+// Used by: stave-reason.
 func (r *ProofResult) ScopeCount() int {
 	if r == nil {
 		return 0
@@ -153,6 +156,7 @@ type Counterexample struct {
 }
 
 // IsDirectIGW reports whether the counterexample represents a direct Internet Gateway bypass path.
+// Used by: stave-reason.
 func (ce *Counterexample) IsDirectIGW() bool {
 	return ce != nil && ce.PathType == PathTypeDirectIGW
 }
@@ -232,6 +236,7 @@ type SSHPath struct {
 }
 
 // FormatEntry formats an enumerated SSH path line with a 1-based index prefix.
+// Used by: stave-reason.
 func (p SSHPath) FormatEntry(index int) string {
 	return fmt.Sprintf("  %d. %s → %s  [%s]  sg:%s  via:%s",
 		index, p.Source, p.Destination, p.PathType, p.RuleSG, p.RuleSource)
@@ -256,6 +261,7 @@ func NewEnumerateResult(scope string, port, prodHosts int, paths []SSHPath) *Enu
 }
 
 // PathCount returns the number of enumerated SSH paths, or 0 if receiver is nil.
+// Used by: stave-reason.
 func (r *EnumerateResult) PathCount() int {
 	if r == nil {
 		return 0
@@ -264,6 +270,7 @@ func (r *EnumerateResult) PathCount() int {
 }
 
 // HasPaths reports whether any SSH paths were found.
+// Used by: stave-reason.
 func (r *EnumerateResult) HasPaths() bool {
 	return r.PathCount() > 0
 }

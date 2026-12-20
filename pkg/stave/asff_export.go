@@ -12,6 +12,7 @@ import (
 // ErrMissingASFFIdentity marks an ASFF export whose account ID or region
 // could not be resolved from the supplied [ASFFIdentity] or the finding
 // ARNs. Errors that wrap it also wrap [ErrInvalidInput].
+// Used by: stave-grc.
 var ErrMissingASFFIdentity = asff.ErrMissingIdentity
 
 // ASFFIdentity is the AWS account and region of the account that will
@@ -20,6 +21,7 @@ var ErrMissingASFFIdentity = asff.ErrMissingIdentity
 // default) and AwsAccountId. Empty fields fall back to the first finding
 // asset ARN that carries them; resolving flags or environment variables
 // is the caller's job.
+// Used by: stave-grc.
 type ASFFIdentity struct {
 	AccountID string
 	Region    string
@@ -32,6 +34,7 @@ type ASFFIdentity struct {
 //
 // A parse failure, or an account/region that neither id nor the finding
 // ARNs supply, wraps [ErrInvalidInput] (exit 2).
+// Used by: stave-grc.
 func ExportASFF(assessmentData []byte, id ASFFIdentity) ([]byte, error) {
 	var assessment report.Assessment
 	if err := json.Unmarshal(assessmentData, &assessment); err != nil {

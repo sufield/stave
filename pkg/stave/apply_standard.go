@@ -12,6 +12,7 @@ import (
 // StandardRequest is the parsed input for the default `apply` (standard
 // evaluation) path. Every field is a primitive or path string — the command
 // holds no internal evaluation/config types.
+// Used by: stave-grc.
 type StandardRequest = applycmd.StandardRequest
 
 // StandardResult is the rendered outcome of a standard evaluation: the report
@@ -28,6 +29,7 @@ type StandardResult = applycmd.StandardResult
 // (the command maps them to exit 2); evaluation/render errors stay plain
 // (exit 4, decorated command-side). Attestation failures wrap
 // [ErrAttestationFailed] (exit 6).
+// Used by: stave-grc.
 func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult, error) {
 	if err := verifyAttestationPreEval(&req); err != nil {
 		return StandardResult{}, err

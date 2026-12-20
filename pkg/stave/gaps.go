@@ -15,12 +15,14 @@ import (
 // GapReport is a field-level coverage analysis: for each observation
 // property absent from the supplied snapshots, the controls it would
 // unlock if populated, ranked by impact.
+// Used by: stave-collect.
 type GapReport = gaps.Report
 
 // FieldGap is one entry in [GapReport.Gaps] — a single absent
 // (asset_type, property_path) along with what it blocks and the
 // remediation hint. Aliased into the facade so a renderer that walks
 // the report does not need to import the internal analyzer package.
+// Used by: stave-collect.
 type FieldGap = gaps.FieldGap
 
 // GapsOptions configures [Gaps]. SnapshotsDir is required; the rest
@@ -34,6 +36,7 @@ type FieldGap = gaps.FieldGap
 // fork; a missing directory is non-fatal and reduces to no chains.
 //
 // TopN <= 0 applies the analyzer default.
+// Used by: stave-collect.
 type GapsOptions struct {
 	SnapshotsDir string
 	ControlsDir  string
@@ -48,6 +51,7 @@ type GapsOptions struct {
 //
 // The return value's TopN summary considers the top opts.TopN gaps
 // by impact; the full ranked list is in GapReport.Gaps.
+// Used by: stave-collect.
 func Gaps(ctx context.Context, opts GapsOptions) (*GapReport, error) {
 	if opts.SnapshotsDir == "" {
 		return nil, errors.New("stave.Gaps: SnapshotsDir is required")

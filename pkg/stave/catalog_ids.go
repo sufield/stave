@@ -15,6 +15,7 @@ import (
 // catalog: the embedded builtin catalog when useBuiltin is true, otherwise the
 // controls under controlsDir. Used by `stave-grc compliance` to verify a framework
 // mapping references only real controls.
+// Used by: stave-grc.
 func CatalogControlIDs(ctx context.Context, controlsDir string, useBuiltin bool) ([]string, error) {
 	var ids []string
 	if useBuiltin {

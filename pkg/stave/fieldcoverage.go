@@ -20,6 +20,7 @@ import (
 // the report is still rendered). A snapshot load failure or empty bundle
 // wraps [ErrInvalidInput] (exit 2); a control-loader failure stays plain
 // (exit 4). It is the library entry point behind `stave coverage`.
+// Used by: stave-collect.
 func AnalyzeFieldCoverage(ctx context.Context, snapshotPath, controlsDir, format string, now time.Time) ([]byte, bool, error) {
 	snapshots, err := observations.LoadFile(snapshotPath)
 	if err != nil {

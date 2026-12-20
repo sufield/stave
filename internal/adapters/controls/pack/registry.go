@@ -131,7 +131,7 @@ func NewIndex(data []byte) (*Index, error) {
 // PopulateControlRefs derives the controls metadata map from the embedded
 // filesystem, replacing any hand-maintained controls: section from the YAML.
 // This must be called after NewIndex and before ValidateStrict.
-func (r *Index) PopulateControlRefs(fsys embed.FS, root string) error {
+func (r *Index) PopulateControlRefs(fsys fs.FS, root string) error {
 	refs, err := DeriveControlRefs(fsys, root)
 	if err != nil {
 		return err
@@ -254,7 +254,7 @@ func (r *Index) ControlRefs() map[kernel.ControlID]ControlRef {
 }
 
 // VerifyNoOrphans checks fsys under root for YAML files not referenced by index metadata.
-func (r *Index) VerifyNoOrphans(fsys embed.FS, root string) ([]string, error) {
+func (r *Index) VerifyNoOrphans(fsys fs.FS, root string) ([]string, error) {
 	referenced := make(map[string]struct{}, len(r.controls))
 	for _, ref := range r.controls {
 		referenced[normalizeControlFSPath(ref.Path)] = struct{}{}

@@ -6,7 +6,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN make sync-schemas sync-controls && \
+RUN make sync-schemas && \
     CGO_ENABLED=0 go build -ldflags "-s -w -X github.com/sufield/stave/internal/version.String=${VERSION}" -o /stave ./cmd/stave && \
     CGO_ENABLED=0 go build -ldflags "-s -w" -o /z3-example ./examples/z3-public-exposure
 

@@ -2,7 +2,6 @@ package builtin
 
 import (
 	"cmp"
-	"embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -261,6 +260,6 @@ func (r *ControlStore) isYAML(path string) bool {
 
 // EmbeddedFS exposes the bundled built-in control files for cross-package
 // validation and strict integrity checks.
-func EmbeddedFS() embed.FS {
+func EmbeddedFS() fs.FS {
 	return controldata.FS
 }

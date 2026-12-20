@@ -1,10 +1,17 @@
-// Package chaindata holds the embedded built-in chain YAML files.
+// Package chaindata serves the built-in chain YAML files.
 //
-// The embedded/ directory is populated at build time by "make sync-chains",
-// which copies canonical chain definitions from internal/chains/.
+// The files live in internal/chains (embedded there by package chains).
+// FS presents them under "embedded/", the path every loader and the
+// public library already use.
 package chaindata
 
-import "embed"
+import (
+	"io/fs"
 
-//go:embed embedded/*.yaml
-var FS embed.FS
+	"github.com/sufield/stave/internal/chains"
+	"github.com/sufield/stave/internal/platform/prefixfs"
+)
+
+// FS provides read-only access to the built-in chain YAML files as
+// embedded/<name>.yaml.
+var FS fs.FS = prefixfs.New("embedded", chains.FS)

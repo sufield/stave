@@ -2,6 +2,7 @@ package template
 
 // Template is a JTBD bundle — everything needed to run a specific
 // security assessment job.
+// Used by: stave-author.
 type Template struct {
 	APIVersion string   `yaml:"apiVersion"`
 	Kind       string   `yaml:"kind"`

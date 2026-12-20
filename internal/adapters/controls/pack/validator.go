@@ -1,7 +1,6 @@
 package pack
 
 import (
-	"embed"
 	"fmt"
 	"io/fs"
 	"path"
@@ -11,7 +10,7 @@ import (
 // ValidateStrict performs deep integrity checks on the registry.
 // It verifies all referenced control files exist and that no embedded YAML
 // files are orphaned (present on disk but missing from index metadata).
-func (r *Index) ValidateStrict(fsys embed.FS) error {
+func (r *Index) ValidateStrict(fsys fs.FS) error {
 	for id, ref := range r.controls {
 		refPath := normalizeControlFSPath(ref.Path)
 		if refPath == "" {

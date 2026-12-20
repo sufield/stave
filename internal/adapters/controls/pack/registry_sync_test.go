@@ -58,11 +58,11 @@ func TestRegistryEmbeddedFilesExist(t *testing.T) {
 			}
 
 			cleanPath := filepath.ToSlash(filepath.Clean(ctlRef.Path))
-			// Derived paths use embedded/ prefix (FS root-relative).
-			// Disk paths need internal/controldata/ prefix (module root-relative).
+			// Derived paths use the embedded/ prefix (FS root-relative); the
+			// files live under internal/controls/ (module root-relative).
 			diskPath := cleanPath
-			if strings.HasPrefix(diskPath, "embedded/") {
-				diskPath = "internal/controldata/" + diskPath
+			if rest, ok := strings.CutPrefix(diskPath, "embedded/"); ok {
+				diskPath = "internal/controls/" + rest
 			}
 			info, statErr := fs.Stat(rootFS, diskPath)
 			if statErr != nil {
@@ -89,7 +89,7 @@ func TestIndexCoversAllEmbeddedBuiltins(t *testing.T) {
 		t.Fatalf("resolve module root: %v", err)
 	}
 
-	embeddedRoot := filepath.Join(root, "internal", "controldata", "embedded")
+	embeddedRoot := filepath.Join(root, "internal", "controls")
 	paths, err := collectEmbeddedControlPaths(embeddedRoot)
 	if err != nil {
 		t.Fatalf("collect embedded controls: %v", err)

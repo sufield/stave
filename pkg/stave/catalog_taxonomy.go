@@ -14,6 +14,7 @@ import (
 )
 
 // TaxonomyOptions parameterizes [RenderTaxonomy].
+// Used by: stave-author.
 type TaxonomyOptions struct {
 	ControlsDir string
 	Format      string // "json" or "text"/""
@@ -26,6 +27,7 @@ type taxonomyEntry struct {
 }
 
 // RenderTaxonomy lists taxonomy categories with control counts.
+// Used by: stave-author.
 func RenderTaxonomy(ctx context.Context, opts TaxonomyOptions) ([]byte, error) {
 	controls, err := loadControlsFromDir(ctx, opts.ControlsDir)
 	if err != nil {

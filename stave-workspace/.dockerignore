@@ -13,7 +13,6 @@ stave-dev
 
 # Local caches (the content-hash sync caches are local-dev only)
 .sync-schemas-hash
-.sync-controls-hash
 .sync-alternatives-hash
 
 # Test artifacts

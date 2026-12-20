@@ -80,22 +80,23 @@ const (
 type Status string
 
 const (
-	StatusPass        Status = "PASS"         // mapped controls ran, none violated
-	StatusFail        Status = "FAIL"         // ≥1 mapped control violated
-	StatusNotVerified Status = "NOT_VERIFIED" // in scope, no Stave control yet (gap)
-	StatusOutOfScope  Status = "OUT_OF_SCOPE" // organizational/runtime/physical
+	StatusPass        Status = "PASS"         // mapped controls ran, none violated. Used by: stave-grc.
+	StatusFail        Status = "FAIL"         // ≥1 mapped control violated. Used by: stave-grc.
+	StatusNotVerified Status = "NOT_VERIFIED" // in scope, no Stave control yet (gap). Used by: stave-grc.
+	StatusOutOfScope  Status = "OUT_OF_SCOPE" // organizational/runtime/physical. Used by: stave-grc.
 )
 
 // Bucket is the actionability section a control lands in.
 type Bucket string
 
 const (
-	BucketCovered    Bucket = "covered"
-	BucketGap        Bucket = "gap"
-	BucketOutOfScope Bucket = "out_of_scope"
+	BucketCovered    Bucket = "covered"      // Used by: stave-grc.
+	BucketGap        Bucket = "gap"          // Used by: stave-grc.
+	BucketOutOfScope Bucket = "out_of_scope" // Used by: stave-grc.
 )
 
 // ControlResult is the evaluated outcome for one framework control.
+// Used by: stave-grc.
 type ControlResult struct {
 	ID             string   `json:"id"`
 	Title          string   `json:"title"`
@@ -112,6 +113,7 @@ type ControlResult struct {
 }
 
 // Report is the three-list coverage outcome.
+// Used by: stave-grc.
 type Report struct {
 	Framework        string           `json:"framework"`
 	FrameworkVersion string           `json:"framework_version"`
@@ -135,6 +137,7 @@ type Report struct {
 // curated framework mapping against controls' own compliance: keys, because in
 // this catalog those are an independent attribution layer (CCM/SOC2), not a
 // second source of the same framework's IDs.
+// Used by: stave-grc.
 type IntegrityReport struct {
 	Framework         string            `json:"framework"`
 	DanglingRefs      []DanglingRef     `json:"dangling_refs"`       // ERROR: maps a non-existent control
@@ -159,6 +162,7 @@ type ConfidenceIssue struct {
 
 // HasErrors reports gating problems (dangling refs, duplicate IDs, invalid
 // confidence). These are what --strict refuses to produce a report over.
+// Used by: stave-grc.
 func (r IntegrityReport) HasErrors() bool {
 	return len(r.DanglingRefs) > 0 || len(r.DuplicateIDs) > 0 || len(r.InvalidConfidence) > 0
 }
@@ -167,18 +171,22 @@ func (r IntegrityReport) HasErrors() bool {
 func (r IntegrityReport) HasWarnings() bool { return len(r.PartialNoReason) > 0 }
 
 // HasCatalog reports whether the control catalog was loaded for reference validation.
+// Used by: stave-grc.
 func (r IntegrityReport) HasCatalog() bool { return r.CatalogTotal > 0 }
 
 // HasNoIssues reports whether the mapping has neither errors nor warnings.
+// Used by: stave-grc.
 func (r IntegrityReport) HasNoIssues() bool { return !r.HasErrors() && !r.HasWarnings() }
 
 // HasPartialWarnings reports whether there are partial coverage entries missing uncovered_aspects.
+// Used by: stave-grc.
 func (r IntegrityReport) HasPartialWarnings() bool { return len(r.PartialNoReason) > 0 }
 
 // Verify cross-references the mapping against the real control catalog. Pass
 // the set of catalog control IDs; an empty set skips the dangling-reference
 // check (so a failed catalog load does not flag every reference). Pure: no
 // Stave evaluation types, unit-testable without the engine.
+// Used by: stave-grc.
 func (m *Mapping) Verify(catalogIDs map[string]bool) IntegrityReport {
 	rep := IntegrityReport{
 		Framework:         m.Framework,
@@ -234,9 +242,11 @@ func checkMappingControl(c *MappedControl, catalogIDs map[string]bool, seen, dis
 }
 
 // HasFailures reports whether any covered control failed — used to map to exit 3.
+// Used by: stave-grc.
 func (r Report) HasFailures() bool { return r.Failed > 0 }
 
 // Load returns the embedded mapping for a framework name (e.g. "aicm-v1.1").
+// Used by: stave-grc.
 func Load(framework string) (*Mapping, error) {
 	name, ok := frameworkFiles[framework]
 	if !ok {
@@ -256,6 +266,7 @@ func Load(framework string) (*Mapping, error) {
 // Evaluate classifies every framework control into covered/gap/out-of-scope,
 // deriving PASS/FAIL for covered controls from the set of Stave control IDs that
 // produced a violation. Lists come back sorted by framework control ID.
+// Used by: stave-grc.
 func (m *Mapping) Evaluate(violated map[string]bool) Report {
 	rep := Report{
 		Framework:        m.Framework,

@@ -1,7 +1,6 @@
 package pack
 
 import (
-	"embed"
 	"fmt"
 	"io/fs"
 	"path"
@@ -24,7 +23,7 @@ type controlHeader struct {
 // The path is derived from the filesystem walk path. This produces the same
 // data that was previously hand-maintained in the controls: section of
 // index.yaml.
-func DeriveControlRefs(fsys embed.FS, root string) (map[kernel.ControlID]ControlRef, error) {
+func DeriveControlRefs(fsys fs.FS, root string) (map[kernel.ControlID]ControlRef, error) {
 	refs := make(map[kernel.ControlID]ControlRef)
 
 	err := walkControlYAMLs(fsys, root, func(p string, _ fs.DirEntry) error {

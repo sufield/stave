@@ -28,6 +28,7 @@ type Tracer = ports.Tracer
 // --trace-path, --team-manifest, SLA overlays, SARIF baselines,
 // etc.) are not in Config — the library returns typed values and
 // leaves those concerns to the caller.
+// Used by: bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, stave-utils.
 type Config struct {
 	// SnapshotsDir is the directory containing observation
 	// snapshots (obs.v0.1 JSON files). Maps to the CLI's

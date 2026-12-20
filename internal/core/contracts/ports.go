@@ -34,7 +34,7 @@ type SnapshotReader interface {
 
 // ControlRepository loads control definitions from storage.
 type ControlRepository interface {
-	LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, error)
+	LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, error) // Used by: stave-author.
 }
 
 // BuiltinControlLoader returns the embedded built-in control catalog.

@@ -68,8 +68,12 @@ components:
     in: internal/contracts/**
   controldata:
     in: internal/controldata
+  controlsrc:
+    in: internal/controls
   chaindata:
     in: internal/chaindata
+  chainsrc:
+    in: internal/chains
   doctor:
     in: internal/doctor
   collectorcontract:
@@ -186,10 +190,22 @@ deps:
     anyVendorDeps: true
 
   controldata:
+    mayDependOn:
+      - controlsrc
+      - platform
+    anyVendorDeps: true
+
+  controlsrc:
     anyProjectDeps: false
     anyVendorDeps: true
 
   chaindata:
+    mayDependOn:
+      - chainsrc
+      - platform
+    anyVendorDeps: true
+
+  chainsrc:
     anyProjectDeps: false
     anyVendorDeps: true
 

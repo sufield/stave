@@ -14,20 +14,24 @@ import (
 type (
 	// ToolRegistry is the catalog of offensive tools and their
 	// observation prerequisites.
+	// Used by: stave-author.
 	ToolRegistry = toolmap.Registry
 	// ToolCoverageResult reports which tool prerequisites the chain
 	// and control catalog covers and which are gaps.
+	// Used by: stave-author.
 	ToolCoverageResult = toolmap.CoverageResult
 	// ToolCoverageGap is one uncovered tool prerequisite.
 	ToolCoverageGap = toolmap.Gap
 )
 
 // NewToolRegistry returns the built-in offensive tool registry.
+// Used by: stave-author.
 func NewToolRegistry() *ToolRegistry { return toolmap.NewRegistry() }
 
 // AnalyzeToolCoverage maps every registered tool prerequisite against
 // the chains in chainsDir and the controls in controlsDir. An empty
 // directory means the embedded chain or control catalog.
+// Used by: stave-author.
 func AnalyzeToolCoverage(ctx context.Context, registry *ToolRegistry, chainsDir, controlsDir string) (*ToolCoverageResult, error) {
 	return toolmap.Analyze(ctx, registry, loadToolmapChains, chainsDir, loadToolmapControls, controlsDir) //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 }
@@ -56,6 +60,7 @@ func loadToolmapChains(dir string) ([]policy.ChainDefinition, error) {
 
 // GenerateToolChainSkeletons writes one chain skeleton per gap into
 // outputDir and returns how many were written.
+// Used by: stave-author.
 func GenerateToolChainSkeletons(gaps []ToolCoverageGap, outputDir string) (int, error) {
 	return toolmap.GenerateAll(gaps, outputDir) //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 }

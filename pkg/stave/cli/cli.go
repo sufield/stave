@@ -37,19 +37,22 @@ const (
 // code; ReportError prints nothing for them because the command has
 // already printed its result.
 var (
-	ErrViolationsFound       = ui.ErrViolationsFound
-	ErrDiagnosticsFound      = ui.ErrDiagnosticsFound
-	ErrSecurityAuditFindings = ui.ErrSecurityAuditFindings
-	ErrIndeterminateOnly     = ui.ErrIndeterminateOnly
+	ErrViolationsFound       = ui.ErrViolationsFound       // Used by: stave-author, stave-collect, stave-grc.
+	ErrDiagnosticsFound      = ui.ErrDiagnosticsFound      // Used by: stave-collect.
+	ErrSecurityAuditFindings = ui.ErrSecurityAuditFindings // Used by: stave-grc, stave-reason.
+	ErrIndeterminateOnly     = ui.ErrIndeterminateOnly     // Used by: stave-grc.
 )
 
 // UserError marks a user-input problem: exit 2.
+// Used by: stave-author, stave-collect, stave-grc, stave-reason.
 type UserError = ui.UserError
 
 // WriteOptions controls SafeWriteFile.
+// Used by: stave-grc.
 type WriteOptions = fsutil.WriteOptions
 
 // OfflineHelpSuffix is appended to a command's long help.
+// Used by: stave-author, stave-collect, stave-grc, stave-reason.
 const OfflineHelpSuffix = metadata.OfflineHelpSuffix
 
 // ExitCode maps an error to the process exit code.
@@ -78,6 +81,7 @@ func ReportError(w io.Writer, err error) int {
 
 // Main runs a tool's root command and exits the process with the right
 // code. run receives a context cancelled on Ctrl-C.
+// Used by: stave-author, stave-collect, stave-grc, stave-reason.
 func Main(run func(ctx context.Context) error) {
 	ctx, cancel := signalContext()
 	err := run(ctx)
@@ -89,40 +93,48 @@ func Main(run func(ctx context.Context) error) {
 }
 
 // NewPager pages output to a terminal; see the stave binary's --no-pager.
+// Used by: stave-author, stave-collect, stave-grc.
 func NewPager(ctx context.Context, w io.Writer, enabled bool) (io.Writer, func() error) {
 	return ui.NewPager(ctx, w, enabled)
 }
 
 // ReadFileLimited reads a file, refusing files over Stave's size limit.
+// Used by: stave-author, stave-collect, stave-grc, stave-reason.
 func ReadFileLimited(path string) ([]byte, error) {
 	return fsutil.ReadFileLimited(path) //nolint:wrapcheck // returns *PathError or the size-limit error unchanged
 }
 
 // ReadFileOrStdin reads file, or stdin when file is empty.
+// Used by: stave-reason.
 func ReadFileOrStdin(file string, stdin io.Reader) ([]byte, error) {
 	return fsutil.ReadFileOrStdin(file, stdin) //nolint:wrapcheck // returns the read error unchanged
 }
 
 // LimitedReadAll reads r up to Stave's size limit.
+// Used by: stave-author, stave-grc.
 func LimitedReadAll(r io.Reader, sourceName string) ([]byte, error) {
 	return fsutil.LimitedReadAll(r, sourceName) //nolint:wrapcheck // returns the read error unchanged
 }
 
 // CleanUserPath cleans a user-supplied path ("" and "-" pass through).
+// Used by: stave-author, stave-grc, stave-reason.
 func CleanUserPath(p string) string { return fsutil.CleanUserPath(p) }
 
 // SafeWriteFile writes data refusing overwrites and symlinks unless opts
 // allows them (--force, --allow-symlink-output).
+// Used by: stave-author, stave-grc.
 func SafeWriteFile(path string, data []byte, opts WriteOptions) error {
 	return fsutil.SafeWriteFile(path, data, opts) //nolint:wrapcheck // the error names the path and the refused condition
 }
 
 // ConfigWriteOpts are the write options for a generated config file
 // (0644, overwrite allowed, symlinks refused).
+// Used by: stave-author, stave-grc.
 func ConfigWriteOpts() WriteOptions { return fsutil.ConfigWriteOpts() }
 
 // WriteTo calls fn with stdout, or with a new file at path when path is
 // set (created with ConfigWriteOpts). A close error is returned.
+// Used by: stave-grc.
 func WriteTo(stdout io.Writer, path string, fn func(io.Writer) error) (err error) {
 	if path == "" {
 		return fn(stdout)
@@ -143,6 +155,7 @@ func WriteTo(stdout io.Writer, path string, fn func(io.Writer) error) (err error
 const maxWarnings = 2
 
 // WriteWarnings prints up to two warnings and a count of the rest.
+// Used by: stave-grc, stave-reason.
 func WriteWarnings(w io.Writer, warnings []string) {
 	for i, warn := range warnings {
 		if i >= maxWarnings {
@@ -156,6 +169,7 @@ func WriteWarnings(w io.Writer, warnings []string) {
 // CheckFlagDir verifies that path, given for flag (e.g. "--controls"),
 // is an existing directory. The error names the flag and carries the
 // same fix as the stave binary's (exit 2).
+// Used by: stave-author.
 func CheckFlagDir(flag, path string) error {
 	fi, err := os.Stat(path)
 	if err != nil {
@@ -169,6 +183,7 @@ func CheckFlagDir(flag, path string) error {
 
 // WriteJSON writes v as indented JSON without HTML escaping, the way the
 // stave binary writes its JSON output.
+// Used by: stave-author.
 func WriteJSON(w io.Writer, v any) error {
 	return jsonutil.WriteIndented(w, v) //nolint:wrapcheck // stream write; the caller names the output
 }

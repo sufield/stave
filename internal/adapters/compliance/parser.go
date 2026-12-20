@@ -24,6 +24,7 @@ type Framework struct {
 }
 
 // DisplayName returns the framework name, falling back to Standard.
+// Used by: stave-utils.
 func (f *Framework) DisplayName() string {
 	if f.Name != "" {
 		return f.Name
@@ -43,11 +44,13 @@ type Check struct {
 
 // NormalizedService returns the service name lowercased with
 // hyphens removed, matching Stave's scope tag convention.
+// Used by: stave-utils.
 func (c Check) NormalizedService() string {
 	return strings.ReplaceAll(strings.ToLower(c.Service), "-", "")
 }
 
 // IsInScope reports whether the check is configuration-verifiable.
+// Used by: stave-utils.
 func (c Check) IsInScope() bool {
 	switch c.Scope {
 	case "runtime", "process", "ai-model", "physical":

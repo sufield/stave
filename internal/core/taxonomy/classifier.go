@@ -61,6 +61,7 @@ func (c *Classifier) add(cat kernel.CategoryID, pattern string) {
 // Classify returns taxonomy categories matching the control text.
 // The caller typically concatenates the control's ID, name,
 // description, and predicate field paths into a single string.
+// Used by: stave-utils.
 func (c *Classifier) Classify(controlText string) []kernel.CategoryID {
 	if c == nil {
 		return nil
@@ -78,6 +79,7 @@ func (c *Classifier) Classify(controlText string) []kernel.CategoryID {
 
 // ClassifyFields builds the text from structured control fields
 // and classifies it.
+// Used by: stave-utils.
 func (c *Classifier) ClassifyFields(id, name, description string, predicateFields []string) []kernel.CategoryID {
 	var b strings.Builder
 	b.WriteString(id)

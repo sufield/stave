@@ -17,6 +17,8 @@ import (
 // Usage:
 //
 //	return fmt.Errorf("--format must be json (got %q): %w", format, stave.ErrInvalidInput)
+//
+// Used by: stave-author, stave-collect, stave-forge, stave-grc, stave-reason, stave-utils.
 var ErrInvalidInput = appcontracts.ErrInvalidInput
 
 // ErrAttestationFailed marks an attestation verification failure —
@@ -46,6 +48,7 @@ func (e invalidInputError) Is(target error) bool { return target == ErrInvalidIn
 
 // FixableError is an input problem the user can resolve: Fix says what to
 // do and Reason why. The CLI exits 2 and prints both.
+// Used by: stave-author, stave-forge.
 type FixableError = appcontracts.FixableError
 
 // NewFixableError wraps err with the user's fix and the reason for it.

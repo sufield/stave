@@ -23,46 +23,60 @@ import (
 // Types behind the `stave-author controls` and `stave-author controls fmt` commands.
 type (
 	// ControlRepository loads control definitions from a directory.
+	// Used by: stave-author.
 	ControlRepository = appcontracts.ControlRepository
 	// ControlSeverity is the ordered severity of a control definition.
+	// Used by: stave-author.
 	ControlSeverity = policy.Severity
 	// AttackStage is a MITRE ATT&CK-aligned attack stage name.
+	// Used by: stave-author.
 	AttackStage = kernel.AttackStage
 
 	// ControlListRequest configures [ListControls]: source directory,
 	// columns, sort order and output format.
+	// Used by: stave-author.
 	ControlListRequest = catalog.DiscoveryRequest
 
 	// ControlPack is one built-in concern pack.
+	// Used by: stave-author.
 	ControlPack = packs.Pack
 
 	// ControlSearchFilter narrows [SearchControls].
+	// Used by: stave-author.
 	ControlSearchFilter = catalogsearch.Filter
 	// ControlSearchQuery is the free-text part of a [ControlSearchFilter].
+	// Used by: stave-author.
 	ControlSearchQuery = catalogsearch.SearchQuery
 	// ControlSearchResult is one control matched by [SearchControls].
+	// Used by: stave-author.
 	ControlSearchResult = catalogsearch.SearchResult
 
 	// CatalogQualityInput configures [AnalyzeCatalogQuality].
+	// Used by: stave-author.
 	CatalogQualityInput = catalogquality.Input
 	// CatalogQualityReport is the metadata-completeness report.
+	// Used by: stave-author.
 	CatalogQualityReport = catalogquality.Report
 	// CatalogQualityField is one metadata field scored by the report.
+	// Used by: stave-author.
 	CatalogQualityField = catalogquality.MetadataField
 
 	// ArtifactNormalizationConfig configures [NormalizeArtifacts].
+	// Used by: stave-author.
 	ArtifactNormalizationConfig = appartifacts.NormalizationConfig
 	// ArtifactNormalizationMetrics reports what [NormalizeArtifacts] did.
 	ArtifactNormalizationMetrics = appartifacts.NormalizationMetrics
 )
 
 // ParseControlSeverity parses a severity name such as "high".
+// Used by: stave-author.
 func ParseControlSeverity(s string) (ControlSeverity, error) { return policy.ParseSeverity(s) } //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 
 // ListControls browses controls and writes them to w in the format
 // named by req.OutputFormat. When req.IncludeBuiltIn is set it reads the
 // built-in catalog, narrowed by filters (selector syntax such as
 // "aws/s3/severity:high+"); otherwise it loads req.PolicySource through repo.
+// Used by: stave-author.
 func ListControls(ctx context.Context, w io.Writer, req ControlListRequest, filters []string, repo ControlRepository) error {
 	source, err := controlListSource(req, filters, repo)
 	if err != nil {
@@ -108,6 +122,7 @@ func builtinControlStore() *ctlbuiltin.ControlStore {
 }
 
 // ListControlPacks returns the built-in concern packs.
+// Used by: stave-author.
 func ListControlPacks() ([]ControlPack, error) {
 	reg, err := packs.NewEmbeddedRegistry()
 	if err != nil {
@@ -122,14 +137,17 @@ func ListControlPacks() ([]ControlPack, error) {
 
 // PredicateAliasNames returns the names of the semantic predicate
 // aliases in category ("" for all).
+// Used by: stave-author.
 func PredicateAliasNames(category string) []string { return builtinpredicate.ListAliases(category) }
 
 // ResolvePredicateAlias returns the predicate tree a semantic alias expands to.
+// Used by: stave-author.
 func ResolvePredicateAlias(name string) (UnsafePredicate, error) {
 	return builtinpredicate.Resolve(name) //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 }
 
 // SearchControls filters controls by keyword, domain, severity and attack stage.
+// Used by: stave-author.
 func SearchControls(controls []ControlDefinition, f ControlSearchFilter) []ControlSearchResult {
 	return catalogsearch.Search(controls, f)
 }
@@ -137,15 +155,18 @@ func SearchControls(controls []ControlDefinition, f ControlSearchFilter) []Contr
 // AnalyzeCatalogQuality scores metadata completeness of the controls in
 // input and, when input.AssetTypes is set, reports asset types no
 // control covers.
+// Used by: stave-author.
 func AnalyzeCatalogQuality(input CatalogQualityInput) CatalogQualityReport {
 	return catalogquality.Analyze(input)
 }
 
 // LoadSnapshotFile loads the observation snapshots in one file.
+// Used by: stave-author.
 func LoadSnapshotFile(path string) ([]asset.Snapshot, error) { return observations.LoadFile(path) } //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 
 // NormalizeArtifacts rewrites (or, with cfg.VerifyOnly, checks) control
 // and observation files under cfg.SourcePath in canonical form.
+// Used by: stave-author.
 func NormalizeArtifacts(ctx context.Context, cfg ArtifactNormalizationConfig) (ArtifactNormalizationMetrics, error) {
 	return (&appartifacts.Canonicalizer{}).Normalize(ctx, cfg) //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 }

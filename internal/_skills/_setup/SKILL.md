@@ -50,7 +50,7 @@ cd stave
 make build
 ```
 Use `make build`, NOT bare `go build` — `make build` runs `sync-schemas` /
-`sync-controls` first, which a fresh clone needs. If the build fails, report the
+`sync-alternatives` first, which a fresh clone needs. If the build fails, report the
 `make` output verbatim (usually a Go-version mismatch).
 
 ### 4. Verify the binary

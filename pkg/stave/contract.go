@@ -59,6 +59,7 @@ type contractListReport struct {
 // Output is rendered as "json" or "text"/"". An asset type with no
 // applicable controls wraps [ErrInvalidInput]. It is the library entry
 // point behind `stave contract show --asset-type`.
+// Used by: stave-collect.
 func ContractShowType(ctx context.Context, assetType, controlsDir, chainsDir, steampipeDir, format string) ([]byte, error) {
 	idx, err := loadContractIndex(ctx, controlsDir, chainsDir)
 	if err != nil {
@@ -71,6 +72,7 @@ func ContractShowType(ctx context.Context, assetType, controlsDir, chainsDir, st
 // applicable control, showing schema and Steampipe-mapping presence and
 // control/chain counts, as "json" or "text"/"". It is the library entry
 // point behind `stave contract show --list`.
+// Used by: stave-collect.
 func ContractList(ctx context.Context, controlsDir, chainsDir, steampipeDir, format string) ([]byte, error) {
 	idx, err := loadContractIndex(ctx, controlsDir, chainsDir)
 	if err != nil {

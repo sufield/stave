@@ -37,6 +37,7 @@ type attackPathFinding struct {
 // the requested format ("json", "dot", or "csv-edges"). now stamps the
 // graph; assessmentPath is recorded in it. All failures stay plain
 // (exit 4). It is the library entry point behind `stave path`.
+// Used by: stave-reason.
 func BuildAttackPath(assessmentData []byte, chainsDir, assessmentPath, format string, now time.Time) ([]byte, error) {
 	var assessment attackPathAssessment
 	if err := json.Unmarshal(assessmentData, &assessment); err != nil {

@@ -17,6 +17,7 @@ type VerifyResult struct {
 }
 
 // Pass reports whether verification succeeded.
+// Used by: stave-author.
 func (r VerifyResult) Pass() bool {
 	return len(r.Missing) == 0 && len(r.Unexpected) == 0
 }

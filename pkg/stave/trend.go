@@ -10,15 +10,19 @@ import (
 )
 
 // TrendConfig parameterizes [TrendReport]. Mirrors the `stave-grc trend` flags.
+// Used by: stave-grc.
 type TrendConfig = trendcmd.TrendConfig
 
 // TrendPredictConfig parameterizes [PredictReadiness].
+// Used by: stave-grc.
 type TrendPredictConfig = trendcmd.PredictConfig
 
 // TrendForecastConfig parameterizes [ForecastPosture].
+// Used by: stave-grc.
 type TrendForecastConfig = trendcmd.ForecastConfig
 
 // TrendOscillationConfig parameterizes [ClassifyOscillation].
+// Used by: stave-grc.
 type TrendOscillationConfig = trendcmd.OscillationConfig
 
 // TrendReport computes the compliance posture-trend report across a sequence
@@ -27,6 +31,7 @@ type TrendOscillationConfig = trendcmd.OscillationConfig
 // warnings (for stderr). All failures stay plain (exit 4) — matching the
 // pre-facade `stave-grc trend`, which never wrapped its errors. It is the library
 // entry point behind `stave-grc trend`.
+// Used by: stave-grc.
 func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings []string, err error) {
 	return trendcmd.TrendReport(ctx, cfg) //nolint:wrapcheck // engine already wrapped; preserve exit 4 for every error.
 }
@@ -36,6 +41,7 @@ func TrendReport(ctx context.Context, cfg TrendConfig) (output []byte, warnings 
 // wraps [ErrInvalidInput] (exit 2, matching the subcommand's ui.UserError);
 // other failures stay plain (exit 4). Library entry point behind
 // `stave-grc trend predict`.
+// Used by: stave-grc.
 func PredictReadiness(ctx context.Context, cfg TrendPredictConfig) (output []byte, warnings []string, err error) {
 	return mapTrendInputErr(trendcmd.PredictReadiness(ctx, cfg))
 }
@@ -44,6 +50,7 @@ func PredictReadiness(ctx context.Context, cfg TrendPredictConfig) (output []byt
 // (table | json). Returns bytes + load warnings. Unknown format wraps
 // [ErrInvalidInput] (exit 2); other failures stay plain (exit 4). Library
 // entry point behind `stave-grc trend forecast`.
+// Used by: stave-grc.
 func ForecastPosture(ctx context.Context, cfg TrendForecastConfig) (output []byte, warnings []string, err error) {
 	return mapTrendInputErr(trendcmd.ForecastPosture(ctx, cfg))
 }
@@ -52,6 +59,7 @@ func ForecastPosture(ctx context.Context, cfg TrendForecastConfig) (output []byt
 // them (table | json). Returns bytes + load warnings. Unknown format wraps
 // [ErrInvalidInput] (exit 2); other failures stay plain (exit 4). Library
 // entry point behind `stave-grc trend oscillation`.
+// Used by: stave-grc.
 func ClassifyOscillation(ctx context.Context, cfg TrendOscillationConfig) (output []byte, warnings []string, err error) {
 	return mapTrendInputErr(trendcmd.ClassifyOscillation(ctx, cfg))
 }

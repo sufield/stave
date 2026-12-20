@@ -11,6 +11,7 @@ import (
 // behind `stave forge preview`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgePreview(snapshotPath, assetType, field, op, value, predicateExpr string) ([]byte, error) {
 	return forgecmd.Preview(snapshotPath, assetType, field, op, value, predicateExpr) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -20,6 +21,7 @@ func ForgePreview(snapshotPath, assetType, field, op, value, predicateExpr strin
 // point behind the `stave forge new` wizard's preview step.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeLivePreview(snapshotPath, assetType, field, op, value string) ([]byte, error) {
 	return forgecmd.LivePreview(snapshotPath, assetType, field, op, value) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -29,6 +31,7 @@ func ForgeLivePreview(snapshotPath, assetType, field, op, value string) ([]byte,
 // entry point behind `stave forge paths` (and the wizard's path step).
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgePaths(snapshotPath, assetType, filter string) ([]byte, error) {
 	return forgecmd.Paths(snapshotPath, assetType, filter) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -38,6 +41,7 @@ func ForgePaths(snapshotPath, assetType, filter string) ([]byte, error) {
 // helper for the wizard's "Loaded snapshot with N assets" banner.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeSnapshotAssetCount(path string) (count int, loaded bool, err error) {
 	return forgecmd.SnapshotAssetCount(path) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -46,6 +50,7 @@ func ForgeSnapshotAssetCount(path string) (count int, loaded bool, err error) {
 // most-recent snapshot. Library helper for the wizard's asset-type step.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeSnapshotAssetTypes(path string) ([]string, error) {
 	return forgecmd.SnapshotAssetTypes(path) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -55,6 +60,7 @@ func ForgeSnapshotAssetTypes(path string) ([]string, error) {
 // Library entry point behind `stave forge scaffold`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeScaffold(controlPath, snapshotPath, outDir string) ([]byte, error) {
 	return forgecmd.Scaffold(controlPath, snapshotPath, outDir) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -65,6 +71,7 @@ func ForgeScaffold(controlPath, snapshotPath, outDir string) ([]byte, error) {
 // point behind `stave forge lint`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeLintWithFormat(controlPath string, semantic, strict bool, format string) ([]byte, error) {
 	return forgecmd.LintWithFormat(controlPath, semantic, strict, format) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -74,6 +81,7 @@ func ForgeLintWithFormat(controlPath string, semantic, strict bool, format strin
 // rendered. Library entry point behind `stave forge chain lint`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeChainLint(chainPath, controlsDir string) ([]byte, error) {
 	return forgecmd.ChainLint(chainPath, controlsDir) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -84,6 +92,7 @@ func ForgeChainLint(chainPath, controlsDir string) ([]byte, error) {
 // entry point behind `stave forge test`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeTest(controlPath, passFixture, failFixture, snapshotPath string, verbose bool) ([]byte, error) {
 	return forgecmd.Test(controlPath, passFixture, failFixture, snapshotPath, verbose) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }
@@ -92,6 +101,7 @@ func ForgeTest(controlPath, passFixture, failFixture, snapshotPath string, verbo
 // Required: ID, Name, Field, Remediation. Empty optional fields default to
 // domain exposure, severity high, scope tags aws,s3, asset type
 // aws_s3_bucket, operator eq, unsafe value true and output testdata/e2e.
+// Used by: stave-forge.
 type ForgeGenerateConfig = forgegen.Config
 
 // ForgeGenerate writes a new control and a failing and a passing E2E fixture
@@ -100,6 +110,7 @@ type ForgeGenerateConfig = forgegen.Config
 // `stave-forge new --non-interactive` and the gencontrol dev tool.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeGenerate(cfg ForgeGenerateConfig) error {
 	return forgegen.Generate(cfg) //nolint:wrapcheck // forgegen errors already name the flag at fault
 }
@@ -110,6 +121,7 @@ func ForgeGenerate(cfg ForgeGenerateConfig) error {
 // validation step of `stave-forge new`.
 //
 // Callers: outside this repository, in stave-forge.
+// Used by: stave-forge.
 func ForgeValidateGenerated(controlID, outDir string) ([]byte, error) {
 	return forgecmd.ValidateGenerated(controlID, outDir) //nolint:wrapcheck // engine already wrapped; preserve exit 4.
 }

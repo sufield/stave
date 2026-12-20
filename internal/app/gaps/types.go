@@ -48,6 +48,7 @@ type Report struct {
 }
 
 // HasGaps reports whether the report contains any observation gaps.
+// Used by: stave-collect.
 func (r Report) HasGaps() bool {
 	return r.Gaps.HasGaps()
 }
