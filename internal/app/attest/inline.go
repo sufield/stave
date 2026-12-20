@@ -89,7 +89,11 @@ type InlineAttestation struct {
 	CollectorVersion     string             `json:"collector_version,omitempty"`
 	SignatureAlgorithm   SignatureAlgorithm `json:"signature_algorithm"`
 	PublicKeyFingerprint KeyFingerprint     `json:"public_key_fingerprint"`
-	Signature            Signature          `json:"signature"`
+	// KeyID is an optional operator label for the signing key
+	// (`attest sign --key-id`). It is signed but not used to match the
+	// key; the fingerprint, always derived from the key, does that.
+	KeyID     string    `json:"key_id,omitempty"`
+	Signature Signature `json:"signature"`
 }
 
 // attestationField is the top-level key that holds the inline attestation.

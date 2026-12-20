@@ -111,6 +111,10 @@
         "public_key_fingerprint": {
           "type": "string"
         },
+        "key_id": {
+          "type": "string",
+          "description": "Optional label for the signing key, set by `stave attest sign --key-id`."
+        },
         "signature": {
           "type": "string",
           "minLength": 1

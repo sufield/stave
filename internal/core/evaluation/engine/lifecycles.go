@@ -132,7 +132,7 @@ type controlVendorIndex struct {
 	// map produced fatal "concurrent map writes" runtime panics
 	// under -race when introducing per-vendor parallelism.
 	mu    sync.RWMutex
-	cache map[kernel.Vendor][]policy.ControlDefinition // vendor → cached result
+	cache map[kernel.Vendor][]*policy.ControlDefinition // vendor → cached result
 }
 
 func buildControlVendorIndex(controls []policy.ControlDefinition) *controlVendorIndex {
@@ -142,7 +142,7 @@ func buildControlVendorIndex(controls []policy.ControlDefinition) *controlVendor
 	}
 	return &controlVendorIndex{
 		scopeTags: tagsPerCtl,
-		cache:     make(map[kernel.Vendor][]policy.ControlDefinition),
+		cache:     make(map[kernel.Vendor][]*policy.ControlDefinition),
 	}
 }
 
@@ -151,14 +151,13 @@ func buildControlVendorIndex(controls []policy.ControlDefinition) *controlVendor
 // the underlying map field made the cache writes "work" even
 // though they read as a per-call mutation. Pointer makes the
 // shared-state contract explicit.
-func (idx *controlVendorIndex) controlsFor(vendor kernel.Vendor, all []policy.ControlDefinition) []policy.ControlDefinition {
-	// Return a CLONE of the cached result. The cache holds the
-	// canonical filtered list per vendor; if a caller mutated the
-	// returned slice (sort, append, swap-replace), the next caller
-	// would see the corrupted ordering or a length mismatch with
-	// the underlying scopeTags. Cloning at the read boundary keeps
-	// the cache immutable from the caller's perspective without
-	// requiring callers to remember to clone themselves.
+func (idx *controlVendorIndex) controlsFor(vendor kernel.Vendor, all []policy.ControlDefinition) []*policy.ControlDefinition {
+	// Return a clone of the cached slice of POINTERS into all. This
+	// runs once per asset per snapshot: cloning the ~800-byte control
+	// structs themselves allocated gigabytes on large runs. Cloning the
+	// pointer slice still keeps the cache safe from a caller that
+	// reorders or appends; the controls are read-only during
+	// evaluation, as they already are everywhere else.
 	idx.mu.RLock()
 	cached, ok := idx.cache[vendor]
 	idx.mu.RUnlock()
@@ -166,10 +165,10 @@ func (idx *controlVendorIndex) controlsFor(vendor kernel.Vendor, all []policy.Co
 		return slices.Clone(cached)
 	}
 
-	var result []policy.ControlDefinition
+	var result []*policy.ControlDefinition
 	for i := range all {
 		if kernel.AppliesToVendor(idx.scopeTags[i], vendor) {
-			result = append(result, all[i])
+			result = append(result, &all[i])
 		}
 	}
 
@@ -212,13 +211,13 @@ func (idx *controlVendorIndex) controlsFor(vendor kernel.Vendor, all []policy.Co
 func recordAssetObservation(
 	a asset.Asset,
 	snap asset.Snapshot,
-	controls []policy.ControlDefinition,
+	controls []*policy.ControlDefinition,
 	celEval policy.PredicateEval,
 	lifecyclesByControl map[kernel.ControlID]map[asset.ID]*asset.ExposureLifecycle,
 	mutexes map[kernel.ControlID]*sync.Mutex,
 ) error {
-	for i := range controls {
-		if err := recordAssetForControl(a, snap, &controls[i], celEval, lifecyclesByControl, mutexes); err != nil {
+	for _, ctl := range controls {
+		if err := recordAssetForControl(a, snap, ctl, celEval, lifecyclesByControl, mutexes); err != nil {
 			return err
 		}
 	}

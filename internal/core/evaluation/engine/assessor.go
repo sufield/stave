@@ -741,13 +741,19 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 // because their policy resolution (exception/acknowledgment) takes
 // precedence; routing them to indeterminate would present an
 // already-excepted finding as "needs more data."
-// countUnevaluableChecks counts checks whose predicate errored on every
-// observation. They proved nothing, so they count as indeterminate: with
-// no violations the run exits 5, not 0.
+// countUnevaluableChecks counts checks that proved nothing: the
+// predicate errored on every observation, or the exposure timeline was
+// clamped (equal or out-of-order timestamps) with no reliable window
+// after it. They count as indeterminate: with no violations the run
+// exits 5, not 0.
 func countUnevaluableChecks(checks []evaluation.ResourceCheck) int {
 	n := 0
 	for i := range checks {
-		if checks[i].IsInconclusive() && checks[i].Reason == asset.ReasonInconclusiveEvaluationError {
+		if !checks[i].IsInconclusive() {
+			continue
+		}
+		switch checks[i].Reason {
+		case asset.ReasonInconclusiveEvaluationError, asset.ReasonInconclusiveClampedWindow:
 			n++
 		}
 	}

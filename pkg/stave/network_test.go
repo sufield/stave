@@ -2,6 +2,8 @@ package stave
 
 import (
 	"context"
+	"os"
+	"os/exec"
 	"strings"
 	"testing"
 
@@ -135,10 +137,22 @@ func TestNetworkProveConfig_NormalizedPort(t *testing.T) {
 	})
 }
 
+// The library path must register the AWS provider itself. aws.Register
+// runs once per process (sync.Once), so resetting the registry in this
+// process would not be re-filled; run the check in a fresh test process
+// where nothing has registered yet, which is the real library case.
 func TestNetworkProve_WithoutCLI_RegistersProvider(t *testing.T) {
-	saved := network.GraphTypes
-	t.Cleanup(func() { network.GraphTypes = saved })
-	network.GraphTypes.Instance = ""
+	if os.Getenv("STAVE_TEST_FRESH_PROCESS") != "1" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestNetworkProve_WithoutCLI_RegistersProvider$", "-test.count=1")
+		cmd.Env = append(os.Environ(), "STAVE_TEST_FRESH_PROCESS=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("fresh-process run failed: %v\n%s", err, out)
+		}
+		return
+	}
+	if network.GraphTypes.Instance != "" {
+		t.Fatal("provider already registered in a fresh process; test precondition broken")
+	}
 
 	r, err := NetworkProve(context.Background(), NetworkProveConfig{
 		SnapshotsDir: "../../internal/fixtures/labs/bastion-routing/bastion-enforced/observations",

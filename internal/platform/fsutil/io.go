@@ -460,32 +460,48 @@ func SafeOpenAppend(path string, opts WriteOptions) (*os.File, error) {
 // filesystem (Linux PATH_MAX is 4096 bytes).
 const maxPathDepth = 512
 
-// CheckSymlinkSafety checks the target and its first existing ancestor for symlinks.
-// Callers that obtain a file handle should also use verifyHandle for TOCTOU-safe
-// confirmation.
+// CheckSymlinkSafety refuses a write path that goes through a symlink
+// in any existing component: the target itself or any directory above
+// it. Checking only the target let `d/link/report.json` (link pointing
+// elsewhere) overwrite the file behind the link when it already existed.
+// Symlinks owned by root are allowed: they are system layout (macOS
+// /var -> /private/var, /tmp), not something an unprivileged user can
+// plant. Callers that obtain a file handle should also use verifyHandle
+// for TOCTOU-safe confirmation.
 func CheckSymlinkSafety(path string) error {
-	cur := filepath.Clean(path)
+	abs, err := filepath.Abs(filepath.Clean(path))
+	if err != nil {
+		return fmt.Errorf("security check failed for %q: %w", path, err)
+	}
 
-	for range maxPathDepth {
-		fi, err := os.Lstat(cur)
-		if err == nil {
-			if fi.Mode()&os.ModeSymlink != 0 {
-				return fmt.Errorf("%w: %s (use --allow-symlink-output to override)", ErrSymlinkForbidden, cur)
-			}
-			return nil
+	// Collect the components from the root down to the target.
+	var chain []string
+	for cur := abs; ; {
+		chain = append(chain, cur)
+		if len(chain) > maxPathDepth {
+			return fmt.Errorf("security check failed for %q: path depth exceeds safety limit of %d components", path, maxPathDepth)
 		}
-		if !os.IsNotExist(err) {
-			return fmt.Errorf("security check failed for %q: %w", cur, err)
-		}
-
 		parent := filepath.Dir(cur)
 		if parent == cur {
-			return nil // reached filesystem root
+			break
 		}
 		cur = parent
 	}
 
-	return fmt.Errorf("security check failed for %q: path depth exceeds safety limit of %d components", path, maxPathDepth)
+	for i := len(chain) - 1; i >= 0; i-- {
+		cur := chain[i]
+		fi, err := os.Lstat(cur)
+		if os.IsNotExist(err) {
+			return nil // nothing below this exists yet
+		}
+		if err != nil {
+			return fmt.Errorf("security check failed for %q: %w", cur, err)
+		}
+		if fi.Mode()&os.ModeSymlink != 0 && !isSystemSymlink(fi) {
+			return fmt.Errorf("%w: %s (use --allow-symlink-output to override)", ErrSymlinkForbidden, cur)
+		}
+	}
+	return nil
 }
 
 // verifyHandle confirms the opened file handle points to the same inode as the

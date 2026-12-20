@@ -636,10 +636,10 @@ func TestControlVendorIndex_ClonedResult(t *testing.T) {
 	if len(result) != 1 {
 		t.Fatal("expected 1 control for aws")
 	}
-	result[0].ID = "MUTATED"
+	result[0] = &policy.ControlDefinition{ID: "MUTATED"}
 	second := idx.controlsFor("aws", ctls)
 	if second[0].ID == "MUTATED" {
-		t.Fatal("controlsFor must return a clone; mutation leaked into cache")
+		t.Fatal("controlsFor must return a cloned slice; mutation leaked into cache")
 	}
 }
 

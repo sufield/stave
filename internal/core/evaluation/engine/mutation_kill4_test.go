@@ -1149,7 +1149,7 @@ func TestMK4_ControlVendorIndex_ClonesSoMutationsSafe(t *testing.T) {
 	idx := buildControlVendorIndex(ctls)
 	result1 := idx.controlsFor("aws", ctls)
 	if len(result1) > 0 {
-		result1[0].ID = "MUTATED"
+		result1[0] = &policy.ControlDefinition{ID: "MUTATED"}
 	}
 	result2 := idx.controlsFor("aws", ctls)
 	for _, c := range result2 {

@@ -7,7 +7,7 @@ The collector contract is the interface between the Physical Domain
 ## The Contract File
 
 ```bash
-head -25 data/collector-contract.yaml
+head -25 internal/collectorcontract/collector-contract.yaml
 ```
 
 ```yaml
@@ -33,7 +33,7 @@ contracts:
 ## Example: The MFA Condition Field
 
 ```bash
-grep -A 12 "has_mfa_condition" data/collector-contract.yaml | head -13
+grep -A 12 "has_mfa_condition" internal/collectorcontract/collector-contract.yaml | head -13
 ```
 
 ```yaml

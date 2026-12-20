@@ -23,8 +23,9 @@ import (
 // The signature covers the whole snapshot (captured_at, source, assets,
 // identities and every other field) and the attestation's own metadata,
 // so changing any of them breaks verification. Every field of the input
-// is kept. keyID, when non-empty, overrides the recorded public-key
-// fingerprint; signedAt and hostname are stamped into the attestation.
+// is kept. keyID, when non-empty, is recorded as attestation.key_id (a
+// label; the public-key fingerprint is always derived from the key so
+// verification still matches); signedAt and hostname are stamped too.
 // It is the library entry point behind `stave attest sign`.
 func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostname string, signedAt time.Time) ([]byte, error) {
 	var probe struct {
@@ -37,10 +38,10 @@ func SignSnapshot(snapData []byte, privateKey ed25519.PrivateKey, keyID, hostnam
 		return nil, errors.New("file contains no assets array — stave attest sign operates on observation snapshots, not assessment output")
 	}
 	out, err := appatt.SignDocument(snapData, privateKey, appatt.InlineAttestation{
-		SignedAt:             signedAt.UTC().Format(time.RFC3339),
-		CollectorHostname:    hostname,
-		CollectorVersion:     "stave-cli",
-		PublicKeyFingerprint: appatt.KeyFingerprint(keyID),
+		SignedAt:          signedAt.UTC().Format(time.RFC3339),
+		CollectorHostname: hostname,
+		CollectorVersion:  "stave-cli",
+		KeyID:             keyID,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("sign snapshot: %w", err)

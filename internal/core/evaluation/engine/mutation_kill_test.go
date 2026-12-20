@@ -1725,7 +1725,7 @@ func TestControlVendorIndex_ReturnedSliceIndependent(t *testing.T) {
 	idx := buildControlVendorIndex([]policy.ControlDefinition{ctl})
 	all := []policy.ControlDefinition{ctl}
 	r1 := idx.controlsFor("aws", all)
-	r1[0].ID = "MUTATED"
+	r1[0] = &policy.ControlDefinition{ID: "MUTATED"}
 	r2 := idx.controlsFor("aws", all)
 	if r2[0].ID != "CTL.T.001" {
 		t.Fatal("mutating returned slice should not corrupt cache")

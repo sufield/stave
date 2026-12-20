@@ -244,36 +244,87 @@ func run(ctx context.Context, in io.Reader, out io.Writer, hosted bool) error {
 	// MCP over stdio sends one JSON message per line. Reading line by
 	// line keeps a malformed message from poisoning the rest: a
 	// json.Decoder repeats its syntax error forever.
-	sc := bufio.NewScanner(in)
-	sc.Buffer(make([]byte, 0, 64*1024), maxMessageBytes)
+	br := bufio.NewReaderSize(in, 64*1024)
 	enc := json.NewEncoder(out)
-	for sc.Scan() {
-		line := bytes.TrimSpace(sc.Bytes())
-		if len(line) == 0 {
-			continue
-		}
-		var req rpcRequest
-		dec := json.NewDecoder(bytes.NewReader(line))
-		dec.UseNumber()
-		if err := dec.Decode(&req); err != nil {
-			// A malformed message gets one error and the loop moves on.
+	for {
+		raw, tooLong, readErr := readMessage(br, maxMessageBytes)
+		if tooLong {
+			// Skip the oversized message, answer it, keep serving.
 			if encErr := enc.Encode(rpcResponse{
 				JSONRPC: jsonrpcVersion,
-				Error:   &rpcError{Code: errParseError, Message: err.Error()},
+				Error: &rpcError{Code: errInvalidRequest, Message: fmt.Sprintf(
+					"message exceeds the %d-byte limit and was skipped", maxMessageBytes)},
 			}); encErr != nil {
 				return fmt.Errorf("encode response: %w", encErr)
 			}
-			continue
+		} else if line := bytes.TrimSpace(raw); len(line) > 0 {
+			if err := handleLine(ctx, line, enc, hosted); err != nil {
+				return err
+			}
 		}
-		resp := dispatch(ctx, &req, hosted)
-		if err := enc.Encode(resp); err != nil {
-			return fmt.Errorf("encode response: %w", err)
+		if errors.Is(readErr, io.EOF) {
+			return nil
+		}
+		if readErr != nil {
+			return fmt.Errorf("read request: %w", readErr)
 		}
 	}
-	if err := sc.Err(); err != nil {
-		return fmt.Errorf("read request: %w (one message is limited to %d bytes)", err, maxMessageBytes)
+}
+
+// handleLine decodes one JSON-RPC message and writes its response.
+func handleLine(ctx context.Context, line []byte, enc *json.Encoder, hosted bool) error {
+	var req rpcRequest
+	dec := json.NewDecoder(bytes.NewReader(line))
+	dec.UseNumber()
+	if err := dec.Decode(&req); err != nil {
+		// A malformed message gets one error and the loop moves on.
+		if encErr := enc.Encode(rpcResponse{
+			JSONRPC: jsonrpcVersion,
+			Error:   &rpcError{Code: errParseError, Message: err.Error()},
+		}); encErr != nil {
+			return fmt.Errorf("encode response: %w", encErr)
+		}
+		return nil
+	}
+	// A message without an id is a notification (e.g.
+	// notifications/initialized): JSON-RPC forbids any reply, including
+	// an error. None of them need handling here.
+	if isNotification(&req) {
+		return nil
+	}
+	resp := dispatch(ctx, &req, hosted)
+	if err := enc.Encode(resp); err != nil {
+		return fmt.Errorf("encode response: %w", err)
 	}
 	return nil
+}
+
+// isNotification reports whether req carries no id. An explicit
+// "id": null is still a request and gets a reply.
+func isNotification(req *rpcRequest) bool {
+	return len(req.ID) == 0
+}
+
+// readMessage reads one newline-terminated message. A message longer
+// than limit is consumed up to its newline and reported as tooLong, so
+// the caller can reject it without buffering it or losing sync with
+// the next message. err is io.EOF at end of input (raw may still hold a
+// final unterminated message).
+func readMessage(br *bufio.Reader, limit int) (raw []byte, tooLong bool, err error) {
+	for {
+		chunk, rerr := br.ReadSlice('\n')
+		if !tooLong {
+			if len(raw)+len(chunk) > limit {
+				tooLong, raw = true, nil
+			} else {
+				raw = append(raw, chunk...)
+			}
+		}
+		if errors.Is(rerr, bufio.ErrBufferFull) {
+			continue
+		}
+		return raw, tooLong, rerr
+	}
 }
 
 // maxMessageBytes caps one request line, so a runaway client cannot
@@ -284,7 +335,7 @@ const maxMessageBytes = 16 << 20
 // surface is small enough that a switch is cleaner than a
 // registry. Errors are wrapped into the rpcResponse — never
 // returned, since the JSON-RPC convention is to always emit a
-// response (modulo notifications, which we don't support).
+// response; notifications never reach dispatch (see handleLine).
 func dispatch(ctx context.Context, req *rpcRequest, hosted bool) rpcResponse {
 	resp := rpcResponse{
 		JSONRPC: jsonrpcVersion,

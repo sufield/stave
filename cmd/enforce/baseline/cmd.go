@@ -111,7 +111,9 @@ Exit Codes:
   0    No new findings (or --fail-on-new=false)
   2    Input error (missing or invalid files)
   3    New findings detected (when --fail-on-new is true)
-  4    Internal error`,
+  4    Internal error
+  5    No new findings, but the evaluation has indeterminate results
+       (data missing, safety not proven; when --fail-on-new is true)`,
 		Example: `  stave ci baseline check --in output/evaluation.json --baseline output/baseline.json
   stave ci baseline check --in output/evaluation.json --baseline output/baseline.json --fail-on-new=false
   stave ci baseline check --in output/evaluation.json --baseline output/baseline.json --warn-on-resolved`,
@@ -131,6 +133,18 @@ Exit Codes:
 			}
 			if hasNew {
 				return ui.ErrViolationsFound
+			}
+			if failOnNew {
+				// Same rule as `stave ci gate`: no new findings over an
+				// evaluation that proved nothing is not a pass.
+				n, ierr := stave.EvaluationIndeterminateCount(cmd.Context(), inPath)
+				if ierr != nil {
+					return ierr //nolint:wrapcheck // facade already wrapped.
+				}
+				if n > 0 {
+					fmt.Fprintf(cmd.ErrOrStderr(), "No new findings, but %d indeterminate results (data missing): safety not proven.\n", n)
+					return ui.ErrIndeterminateOnly
+				}
 			}
 			return nil
 		},

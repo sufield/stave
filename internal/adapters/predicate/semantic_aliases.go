@@ -278,7 +278,10 @@ func (r *AliasRegistry) suggestError(name string) *UnknownAliasError {
 	bestDist := -1
 	for candidate := range r.entries {
 		d := suggest.Distance(name, candidate)
-		if bestDist < 0 || d < bestDist {
+		// Ties go to the alphabetically first alias: r.entries is a
+		// map, so without the tie-break the suggestion depended on
+		// iteration order and changed across runs.
+		if bestDist < 0 || d < bestDist || (d == bestDist && candidate < best) {
 			bestDist = d
 			best = candidate
 		}

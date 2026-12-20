@@ -20,6 +20,8 @@ description: |-
       2    Input error (missing or invalid files)
       3    New findings detected (when --fail-on-new is true)
       4    Internal error
+      5    No new findings, but the evaluation has indeterminate results
+           (data missing, safety not proven; when --fail-on-new is true)
 usage: stave ci baseline check [flags]
 options:
     - name: baseline

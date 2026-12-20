@@ -12,6 +12,8 @@
 package aws
 
 import (
+	"sync"
+
 	"github.com/sufield/stave/internal/core/evaluation/derive"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -33,9 +35,16 @@ const SourceTypeAWSS3Snapshot kernel.ObservationSourceType = "aws-s3-snapshot"
 
 // Register wires the AWS provider into Stave's kernel registries.
 // Call once during CLI startup (cmd.NewApp). Idempotent and
-// concurrent-safe; subsequent calls are no-ops because each
-// kernel.Register* function deduplicates.
+// concurrent-safe: the body runs once (sync.Once), because it assigns
+// package-level fields and writes shared maps (remediation.TypeTokens)
+// that parallel library callers would otherwise race on.
 func Register() {
+	registerOnce.Do(register)
+}
+
+var registerOnce sync.Once
+
+func register() {
 	kernel.RegisterURIScheme("arn:")
 	kernel.RegisterPrincipalSuffix(".amazonaws.com")
 

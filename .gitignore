@@ -40,3 +40,7 @@ report.json
 # Claude security plugin scan output (threat model is committed only after the IT-1 patent review)
 CLAUDE-SECURITY-*/
 .claude-security/
+
+# Build outputs that were once committed (keep them out of git)
+/gencommanddocs
+/examples/s3-public-list-policy/s3-public-list-policy

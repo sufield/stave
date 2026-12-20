@@ -23,10 +23,15 @@ type ExposureLifecycle struct {
 	// hasClampedWindow becomes true the first time any window in the
 	// lifecycle's history was clamped to zero duration because the
 	// resolver-supplied time was earlier than the open time
-	// (out-of-order snapshots, clock skew). Sticky: stays true once
-	// set so the engine can flag the verdict inconclusive even after
-	// further well-ordered observations replace the active window.
+	// (out-of-order snapshots, clock skew), or closed at the instant it
+	// opened (equal timestamps). Sticky, but it makes the verdict
+	// inconclusive only until a new window opens after lastClampAt.
 	hasClampedWindow bool
+	// lastClampAt is the latest time a clamped window covered. A window
+	// opened after it is unaffected: duration math reads only the
+	// active window, so the clamp no longer makes the verdict
+	// unreliable once a later exposure is open.
+	lastClampAt time.Time
 
 	// evaluated is true once any observation produced a real answer
 	// (RecordCheck). evalFailed is true once any observation errored
@@ -34,6 +39,16 @@ type ExposureLifecycle struct {
 	// never proved the asset safe, so its verdict is Inconclusive.
 	evaluated  bool
 	evalFailed bool
+}
+
+// clampAffectsVerdict reports whether a clamped window still makes the
+// verdict unreliable: true unless an exposure window opened after the
+// last clamp, in which case duration math uses that sound window.
+func (l *ExposureLifecycle) clampAffectsVerdict() bool {
+	if !l.hasClampedWindow {
+		return false
+	}
+	return l.activeWindow == nil || !l.activeWindow.OpenedAt().After(l.lastClampAt)
 }
 
 // HasClampedWindow reports whether any window in this lifecycle was
@@ -230,15 +245,11 @@ func (l *ExposureLifecycle) handleSecure(at time.Time) {
 		return
 	}
 	resolved := l.activeWindow.Resolve(resolveAt)
-	if resolved.WasClamped() {
-		// The window was clamped to a zero-duration result because
-		// resolveAt landed earlier than openedAt — clock skew or a
-		// snapshot reorder. Record the clamp on the lifecycle so the
-		// engine can mark the resulting verdict inconclusive instead
-		// of silently using the zero-dwell window for downstream
-		// duration math.
-		l.hasClampedWindow = true
-	}
+	// A clamped window (resolveAt landed earlier than openedAt — clock
+	// skew or a snapshot reorder) is recorded on the lifecycle so the
+	// engine can mark the verdict inconclusive instead of silently
+	// using the zero-dwell window for downstream duration math.
+	clamped := resolved.WasClamped()
 	// A non-clamped zero-duration window (resolveAt == openedAt) is
 	// also unreliable for dwell-time math: same observation caught
 	// the asset both unsafe and safe, which usually means flapping
@@ -248,7 +259,17 @@ func (l *ExposureLifecycle) handleSecure(at time.Time) {
 	// instantly" (questionable) from the typical multi-observation
 	// resolution where dwell time is meaningful.
 	if resolved.OpenedAt().Equal(resolved.ResolvedAt()) {
+		clamped = true
+	}
+	if clamped {
 		l.hasClampedWindow = true
+		end := resolved.OpenedAt()
+		if resolved.ResolvedAt().After(end) {
+			end = resolved.ResolvedAt()
+		}
+		if end.After(l.lastClampAt) {
+			l.lastClampAt = end
+		}
 	}
 	l.history.Record(resolved)
 	l.activeWindow = nil
@@ -366,7 +387,7 @@ func (l *ExposureLifecycle) Verdict(now time.Time, threshold time.Duration) Verd
 // MissingExposureTimestamps / HasClampedWindow after the verdict has
 // already classified the lifecycle.
 func (l *ExposureLifecycle) VerdictWithReason(now time.Time, threshold time.Duration) (Verdict, string) {
-	if l.HasClampedWindow() {
+	if l.clampAffectsVerdict() {
 		return VerdictInconclusive, ReasonInconclusiveClampedWindow
 	}
 	if l.NeverEvaluated() {

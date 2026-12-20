@@ -2,6 +2,7 @@ package engine
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -79,8 +80,12 @@ func (e *prefixEvaluator) assetExposure(
 	protected policy.PrefixSet,
 ) (evaluation.ResourceCheck, []*evaluation.Finding) {
 	facts := exposure.SummarizeAccess(e.lifecycle.Asset().Properties)
-	var findings []*evaluation.Finding
 
+	// All exposed prefixes go into one finding: findings share the
+	// control+asset finding ID and the collector keeps one per ID, so a
+	// finding per prefix silently dropped every prefix but the first.
+	var reasons []string
+	var misconfigs []policy.Misconfiguration
 	for _, prefix := range protected.Prefixes() {
 		exposureResult := facts.CheckExposure(prefix)
 		if exposureResult.Inconclusive {
@@ -92,29 +97,27 @@ func (e *prefixEvaluator) assetExposure(
 		}
 
 		evidence := exposureResult.String()
-		f := NewFinding(e.ctl, e.lifecycle, FindingContext{
-			Reason: fmt.Sprintf("Protected prefix %q is publicly readable via %s.", prefix, evidence),
-			Misconfigs: []policy.Misconfiguration{
-				{Property: predicate.NewFieldPath(propExposureSource), ActualValue: evidence, Operator: predicate.OpEq, UnsafeValue: evidence},
-				{Property: predicate.NewFieldPath(propProtectedPrefix), ActualValue: string(prefix), Operator: predicate.OpEq, UnsafeValue: string(prefix)},
-			},
-		})
-		// NewFinding returns nil when the underlying control/lifecycle
-		// is nil — newBaseFinding's contract since the zero-finding
-		// fix. Skip the empty slot so the caller doesn't append a
-		// phantom violation that the collector would otherwise have
-		// to filter out.
-		if f == nil {
-			continue
-		}
-		findings = append(findings, f)
+		reasons = append(reasons, fmt.Sprintf("Protected prefix %q is publicly readable via %s.", prefix, evidence))
+		misconfigs = append(misconfigs,
+			policy.Misconfiguration{Property: predicate.NewFieldPath(propExposureSource), ActualValue: evidence, Operator: predicate.OpEq, UnsafeValue: evidence},
+			policy.Misconfiguration{Property: predicate.NewFieldPath(propProtectedPrefix), ActualValue: string(prefix), Operator: predicate.OpEq, UnsafeValue: string(prefix)},
+		)
+	}
+	if len(reasons) == 0 {
+		return row, nil
 	}
 
-	if len(findings) > 0 {
-		row.Verdict = evaluation.VerdictViolation
+	f := NewFinding(e.ctl, e.lifecycle, FindingContext{
+		Reason:     strings.Join(reasons, " "),
+		Misconfigs: misconfigs,
+	})
+	// NewFinding returns nil when the underlying control/lifecycle is
+	// nil — newBaseFinding's contract since the zero-finding fix.
+	if f == nil {
+		return row, nil
 	}
-
-	return row, findings
+	row.Verdict = evaluation.VerdictViolation
+	return row, []*evaluation.Finding{f}
 }
 
 // --- Configuration Error Helpers ---

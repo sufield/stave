@@ -8,7 +8,9 @@ import (
 	"io"
 	"os"
 
+	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	infrabaseline "github.com/sufield/stave/internal/adapters/baseline"
+	infragate "github.com/sufield/stave/internal/app/gate"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fileout"
@@ -86,4 +88,21 @@ func BaselineWarnResolved(w io.Writer, checkOutput []byte) {
 		fmt.Fprintf(w, "warning: %d baseline finding(s) resolved — verify this reflects remediation, not data loss\n",
 			resp.Summary.ResolvedFindings)
 	}
+}
+
+// EvaluationIndeterminateCount returns how many results in an
+// evaluation artifact are indeterminate (data missing, safety not
+// proven), using the same count as the CI gate. `stave ci baseline
+// check` uses it so "no new findings" over an evaluation that proved
+// nothing does not exit 0. The file is schema-validated.
+func EvaluationIndeterminateCount(ctx context.Context, evaluationPath string) (int, error) {
+	counter, err := infragate.NewFindingsCounter(artifact.NewStrictLoader().Evaluation)
+	if err != nil {
+		return 0, fmt.Errorf("wire indeterminate counter: %w", err)
+	}
+	n, err := counter.CountIndeterminate(ctx, evaluationPath)
+	if err != nil {
+		return 0, fmt.Errorf("count indeterminate results: %w", err)
+	}
+	return n, nil
 }

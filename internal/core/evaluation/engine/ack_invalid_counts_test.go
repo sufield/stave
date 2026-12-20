@@ -27,7 +27,7 @@ func TestAssess_InvalidAcknowledgmentStillCountsAsViolation(t *testing.T) {
 		"compensating control not evaluated": {
 			ControlID: "CTL.TEST.ACK.001", AssetID: "a",
 			Rationale: "compensated", AcknowledgedBy: "ops@example.com",
-			AcknowledgedDate: "2025-06-01",
+			AcknowledgedDate:     "2025-06-01",
 			CompensatingControls: []kernel.ControlID{"CTL.TEST.MISSING.001"},
 		},
 	}
