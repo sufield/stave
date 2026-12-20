@@ -51,7 +51,7 @@ unsafe_predicate:
 `)
 
 	r := NewRegistry()
-	result, err := Analyze(context.Background(), r, chainsDir, testControlLoader, controlsDir)
+	result, err := Analyze(context.Background(), r, LoadChains, chainsDir, testControlLoader, controlsDir)
 	if err != nil {
 		t.Fatalf("analyze: %v", err)
 	}
@@ -91,7 +91,7 @@ func TestAnalyze_EmptyDirs(t *testing.T) {
 	controlsDir := t.TempDir()
 
 	r := NewRegistry()
-	result, err := Analyze(context.Background(), r, chainsDir, testControlLoader, controlsDir)
+	result, err := Analyze(context.Background(), r, LoadChains, chainsDir, testControlLoader, controlsDir)
 	if err != nil {
 		t.Fatalf("analyze: %v", err)
 	}

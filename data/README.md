@@ -18,7 +18,7 @@ data/
 Declarative inventories of checks shipped by external tools (currently Prowler). Each YAML lists one tool's check IDs for one domain. The Makefile copies these into `internal/adapters/coverage/embedded/` at build time so they're baked into the binary.
 
 Used by:
-- `stave catalog gaps --checklist` coverage aggregation (denominator for "N of M checks covered")
+- `stave-author catalog gaps --checklist` coverage aggregation (denominator for "N of M checks covered")
 - `internal/tools/genmethodologycoverage/` doc generation
 
 Update when Prowler adds, removes, or renames checks. Source: `prowler-cloud/prowler` upstream master.
@@ -40,7 +40,7 @@ Compliance framework checklists in a flat YAML format (`standard:` + `checks:` l
 | `aisvs-infra.yaml` | AI SVS infrastructure controls |
 | `ttc-aws.yaml` | Time-to-Compromise kill-chain coverage |
 
-Used by: `stave catalog gaps --checklist <file>`.
+Used by: `stave-author catalog gaps --checklist <file>`.
 
 ## services.yaml
 

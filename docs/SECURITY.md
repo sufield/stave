@@ -34,7 +34,7 @@ Please report security vulnerabilities through [GitHub Security Advisories](http
 Stave is designed with a minimal attack surface:
 
 - **No network access in the binary** — Stave makes zero network connections and does not import `net/http`, `crypto/tls`, or network dialing packages in any runtime or CLI command. This is enforced by test suites. All commands operate entirely on local files.
-- **Subprocess execution** — The CLI uses `os/exec` in two places: `stave bundle` (self re-exec for sealed evaluation) and terminal pager display. The evaluation engine does not spawn subprocesses.
+- **Subprocess execution** — The CLI uses `os/exec` in two places: `stave-grc bundle` (self re-exec for sealed evaluation) and terminal pager display. The evaluation engine does not spawn subprocesses.
 - **No persistent state** — No databases, caches, or config files are created.
 - **Read-only inputs** — Observation and control files are never modified.
 - **Air-gapped operation** — Stave is 100% air-gapped and architecturally incapable of networking. Stave is safe to run in air-gapped, network-isolated, and offline-only environments. Build and release processes (CI, signing, SBOM generation) require network access; see [Offline & Air-Gapped Operation](https://www.systeminvariant.dev/docs/explanation/offline-airgapped) for the full inventory.

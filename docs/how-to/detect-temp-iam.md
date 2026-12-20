@@ -46,11 +46,11 @@ This is your access exception review list. Every item on it is a role or credent
 
 ### 3. Trend across months
 
-Feed a directory of chronological assessment outputs into `stave trend`:
+Feed a directory of chronological assessment outputs into `stave-grc trend`:
 
 ```bash
 # doctest:skip — requires pre-existing assessments directory with historical assessment outputs
-stave trend --history ./assessments/ --format json
+stave-grc trend --history ./assessments/ --format json
 ```
 
 Trend computes:
@@ -69,7 +69,7 @@ The review meeting changes from "let's go through the spreadsheet" to "here are 
 | Manual process | Stave equivalent |
 |---|---|
 | Spreadsheet of temporary access grants | `stave apply` findings filtered by dormancy controls |
-| Calendar reminder to review exceptions | `stave trend` run monthly — no reminder needed |
+| Calendar reminder to review exceptions | `stave-grc trend` run monthly — no reminder needed |
 | Asking managers "is this still needed?" | Finding persisted across two runs — evidence says no |
 | Quarterly access review meeting | Trend output IS the review — items are pre-identified |
 | Hoping someone revokes expired access | Oscillation detection catches re-granted access |
@@ -107,7 +107,7 @@ stave apply --observations snapshot.json --format json > assessments/$(date +%Y-
 stave apply --observations snapshot-next.json --format json > assessments/$(date +%Y-%m).json
 
 # Compare — what persisted?
-stave trend --history ./assessments/ --format json
+stave-grc trend --history ./assessments/ --format json
 ```
 
 Two runs and a trend. The spreadsheet is retired.

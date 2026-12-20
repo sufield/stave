@@ -6,15 +6,15 @@ independent reasoning engines — without Stave knowing or caring
 which engine you use.
 
 ```
-stave export sir → facts.jsonl / facts.smt2 → engine of choice
+stave-reason export sir → facts.jsonl / facts.smt2 → engine of choice
 ```
 
 ## Quick start
 
 ```bash
 # 1. Generate the fact export from any Stave observation set
-stave export sir --format jsonl --observations ./my-snapshots > facts.jsonl
-stave export sir --format smt2  --observations ./my-snapshots > facts.smt2
+stave-reason export sir --format jsonl --observations ./my-snapshots > facts.jsonl
+stave-reason export sir --format smt2  --observations ./my-snapshots > facts.smt2
 
 # 2. Run any engine (each directory has its own README + run.sh)
 cd z3      && bash run.sh ../facts.smt2

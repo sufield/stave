@@ -41,7 +41,7 @@ The finding is gone. The path was erased. If the finding persists, the remediati
 
 ```bash
 # doctest:skip — requires assessments/ directory with historical runs
-stave trend --history ./assessments/ --format json
+stave-grc trend --history ./assessments/ --format json
 ```
 
 Trend computes the trajectory across runs:
@@ -82,7 +82,7 @@ stave apply --observations snapshot.json --format json > assessments/2026-07.jso
 
 # Month 2 — verify + measure
 stave apply --observations snapshot.json --format json > assessments/2026-08.json
-stave trend --history ./assessments/ --format json
+stave-grc trend --history ./assessments/ --format json
 
 # Read the trend: what was erased, what persisted, what's new
 ```

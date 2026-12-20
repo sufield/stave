@@ -1,7 +1,7 @@
 # external-forecast
 
 Reproduces the linear-extrapolation posture forecast behind
-`stave trend forecast` in Python, and checks it against Stave's
+`stave-grc trend forecast` in Python, and checks it against Stave's
 own result. The math is plain least-squares regression, so any
 numerics environment can compute it from Stave's output.
 
@@ -80,7 +80,7 @@ arm64, so the last bits of a result (e.g. `83.6` vs
 
 You can run the forecast wherever your posture scores already
 live (a notebook, a dashboard job) without running Stave there,
-and get the numbers `stave trend forecast` would give.
+and get the numbers `stave-grc trend forecast` would give.
 
 ## Fixture description
 

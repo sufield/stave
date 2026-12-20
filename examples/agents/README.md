@@ -77,7 +77,7 @@ python3 stave_transform.py \
 stave apply --observations ./observations/
 
 # 5. See gaps
-stave gaps --observations ./observations/
+stave-collect gaps --observations ./observations/
 ```
 
 ## Modes

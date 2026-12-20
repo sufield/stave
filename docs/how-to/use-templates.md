@@ -7,7 +7,7 @@ assessment. Instead of assembling flags manually, pick a template.
 
 ```bash
 # See which templates fit your snapshot, ranked
-stave recommend --snapshot examples/s3-public-read-policy/fixtures/before/observations/
+stave-author recommend --snapshot examples/s3-public-read-policy/fixtures/before/observations/
 ```
 
 The table below lists the built-in templates.
@@ -25,13 +25,13 @@ The table below lists the built-in templates.
 ## Use a template
 
 No command runs an assessment from a template yet: `stave apply` has no
-template flag. `stave recommend` suggests a template for a snapshot, and
-`stave template eject <template>` copies one to `./stave-templates/<name>`
+template flag. `stave-author recommend` suggests a template for a snapshot, and
+`stave-author template eject <template>` copies one to `./stave-templates/<name>`
 so you can read or change it:
 
 ```bash
 # doctest:skip — creates files in working tree
-stave template eject critical-findings
+stave-author template eject critical-findings
 ```
 
 `eject` refuses to write into a directory that already exists, so it
@@ -42,16 +42,16 @@ never overwrites an earlier copy you edited.
 ```bash
 # doctest:skip — creates files in working tree
 # Scaffold a new template
-stave template new my-org-assessment
+stave-author template new my-org-assessment
 
 # Fork a built-in for customization
-stave template eject critical-findings
+stave-author template eject critical-findings
 ```
 
 ```bash
 # doctest:skip — requires template fixture files
 # Verify a template
-stave template verify my-org-assessment
+stave-author template verify my-org-assessment
 ```
 
 See [`templates/README.md`](../../internal/templates/README.md) for template structure.

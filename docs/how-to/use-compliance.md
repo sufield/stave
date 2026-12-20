@@ -7,7 +7,7 @@ and more as frameworks are added.
 
 ```bash
 # Verify the framework mapping references real controls (no snapshot needed)
-stave compliance --verify-mapping
+stave-grc compliance --verify-mapping
 ```
 
 ## Check compliance posture
@@ -15,10 +15,10 @@ stave compliance --verify-mapping
 ```bash
 # doctest:skip — requires observation snapshot and freshness-threshold config
 # Evaluate against a framework
-stave compliance --framework aicm-v1.1 --snapshot ./snapshots/
+stave-grc compliance --framework aicm-v1.1 --snapshot ./snapshots/
 
 # Export evidence for auditors
-stave export compliance --profile aicm-v1.1 --snapshot ./snapshot.json
+stave-grc export compliance --profile aicm-v1.1 --snapshot ./snapshot.json
 ```
 
 ## Available frameworks
@@ -31,5 +31,5 @@ full list with coverage details.
 ```bash
 # doctest:skip — requires observation snapshot
 # Posture across several frameworks at once
-stave scorecard --snapshot ./snapshots/
+stave-grc scorecard --snapshot ./snapshots/
 ```

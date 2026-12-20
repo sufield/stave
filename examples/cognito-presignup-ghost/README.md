@@ -5,7 +5,7 @@ Demonstrates the full pipeline for `CTL.COGNITO.GHOST.PRESIGNUP.001`:
 ```
 obs.json (collector-populated trigger booleans)
   -> stave apply  -> finding (writeup) | no finding (remediated)
-  -> stave export sir --format smt2  -> has_ghost_trigger / has_trigger_type / has_trigger_lambda_exists
+  -> stave-reason export sir --format smt2  -> has_ghost_trigger / has_trigger_type / has_trigger_lambda_exists
 ```
 
 This is the de-risk for Iteration 1 of the Cognito gap closure

@@ -9,7 +9,7 @@ cryptographic signature tying them together.
 ```bash
 # doctest:skip — creates output directory and files
 # Run evaluation and bundle the results
-stave bundle audit \
+stave-grc bundle audit \
   --framework hipaa \
   --period Q2-2026 \
   --out evidence-2026-Q2
@@ -20,13 +20,13 @@ stave bundle audit \
 ```bash
 # doctest:skip — creates key files and requires snapshot
 # One-time key setup
-stave attest keygen --out stave-attest
+stave-grc attest keygen --out stave-attest
 
 # Sign a snapshot
-stave attest sign --snapshot ./snapshot.json --key stave-attest.pem
+stave-grc attest sign --snapshot ./snapshot.json --key stave-attest.pem
 
 # Verify a snapshot wasn't altered
-stave attest verify --snapshot ./snapshot.json --key stave-attest.pub
+stave-grc attest verify --snapshot ./snapshot.json --key stave-attest.pub
 ```
 
 ## Sanitize before sharing
@@ -37,4 +37,4 @@ stave attest verify --snapshot ./snapshot.json --key stave-attest.pub
 stave-collect sanitize --snapshot ./snapshot.json > sanitized.json
 ```
 
-See also: `stave bundle --help` for all bundling options.
+See also: `stave-grc bundle --help` for all bundling options.

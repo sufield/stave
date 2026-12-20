@@ -94,7 +94,7 @@ Several of these example directories have a sibling `smtprove/`
 **Go program** that writes its SMT proof as text for `z3 -in`
 (no cgo, no solver library). It reads the fixtures directly
 rather than Stave's exported facts; the file-boundary path (a
-`query.smt2` over `stave export sir --format smt2`) is what would
+`query.smt2` over `stave-reason export sir --format smt2`) is what would
 unblock cvc5 / Yices verdicts on Stave's own facts and match the
 architecture described in
 [files-as-the-boundary](https://www.systeminvariant.dev/docs/explanation/files-as-the-boundary).

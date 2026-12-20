@@ -1,22 +1,22 @@
 // validate-embed verifies that every shipping control on disk appears
-// in the compiled binary, and vice versa. Catches the b9c722e bug
-// class: directories present on disk but absent from the go:embed
-// directive, making controls invisible to the binary.
+// in the compiled built-in catalog, and vice versa. Catches the b9c722e
+// bug class: directories present on disk but absent from the go:embed
+// directive, making controls invisible to the binary. The catalog is read
+// through pkg/stave, which compiles in the same embed the stave binary
+// ships.
 //
-// Usage: go run ./internal/tools/validate-embed
-//
-// Requires: stave binary built (make build).
+// Usage: go run ./internal/tools/validate-embed [controls-dir]
 package main
 
 import (
 	"bufio"
-	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/sufield/stave/pkg/stave"
 )
 
 // exclusions lists control directories that intentionally exist on
@@ -70,23 +70,14 @@ func extractID(path string) (string, error) {
 	return "", nil
 }
 
-type compiledControl struct {
-	ID string `json:"id"`
-}
-
-func binaryControlIDs(binary string) (map[string]bool, error) {
-	cmd := exec.Command(binary, "controls", "list", "--format", "json")
-	out, err := cmd.Output()
+func compiledControlIDs() (map[string]bool, error) {
+	controls, err := stave.BuiltinControls()
 	if err != nil {
-		return nil, fmt.Errorf("stave-author controls list: %w", err)
-	}
-	var controls []compiledControl
-	if err := json.Unmarshal(out, &controls); err != nil {
-		return nil, fmt.Errorf("parse controls list: %w", err)
+		return nil, fmt.Errorf("load built-in controls: %w", err)
 	}
 	ids := make(map[string]bool, len(controls))
-	for _, c := range controls {
-		ids[c.ID] = true
+	for i := range controls {
+		ids[string(controls[i].ID)] = true
 	}
 	return ids, nil
 }
@@ -111,13 +102,8 @@ func compareIDs(disk, binary map[string]bool) ([]string, []string) {
 
 func run() int {
 	controlDir := "internal/controls"
-	binary := "./stave"
-
 	if len(os.Args) > 1 {
 		controlDir = os.Args[1]
-	}
-	if len(os.Args) > 2 {
-		binary = os.Args[2]
 	}
 
 	disk, err := diskControlIDs(controlDir)
@@ -126,7 +112,7 @@ func run() int {
 		return 4
 	}
 
-	compiled, err := binaryControlIDs(binary)
+	compiled, err := compiledControlIDs()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "binary scan: %v\n", err)
 		return 4

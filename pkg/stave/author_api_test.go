@@ -233,3 +233,31 @@ func TestAuthorAPI_TemplatesLoadAll(t *testing.T) {
 		t.Fatal("no built-in templates")
 	}
 }
+
+// `stave-author map attack` without --chains reads the embedded chain
+// catalog; it used to fail with "read dir : open :".
+func TestAnalyzeToolCoverage_EmbeddedChainsWhenNoDir(t *testing.T) {
+	fromDir, err := stave.AnalyzeToolCoverage(context.Background(), stave.NewToolRegistry(), testChainsDir, testControlsDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	embedded, err := stave.AnalyzeToolCoverage(context.Background(), stave.NewToolRegistry(), "", testControlsDir)
+	if err != nil {
+		t.Fatalf("AnalyzeToolCoverage with no chains dir: %v", err)
+	}
+	if embedded.Total() == 0 || len(embedded.Covered) != len(fromDir.Covered) {
+		t.Fatalf("embedded chains cover %d prerequisites, the chains tree covers %d", len(embedded.Covered), len(fromDir.Covered))
+	}
+}
+
+// An empty controls directory means the built-in catalog; it used to fail
+// with "walk : lstat :".
+func TestAnalyzeToolCoverage_BuiltinControlsWhenNoDir(t *testing.T) {
+	res, err := stave.AnalyzeToolCoverage(context.Background(), stave.NewToolRegistry(), "", "")
+	if err != nil {
+		t.Fatalf("AnalyzeToolCoverage with no dirs: %v", err)
+	}
+	if len(res.Covered) == 0 {
+		t.Fatal("embedded chains and built-in controls cover no tool prerequisite")
+	}
+}

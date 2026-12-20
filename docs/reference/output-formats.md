@@ -114,10 +114,10 @@ The `graph coverage` command outputs in DOT (default) or JSON format:
 
 ```bash
 # DOT graph (pipe to graphviz)
-stave graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | dot -Tpng > coverage.png
+stave-author graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | dot -Tpng > coverage.png
 
 # JSON output
-stave graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq .
+stave-author graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq .
 ```
 
 ## Severity Mapping

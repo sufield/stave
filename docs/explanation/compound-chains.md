@@ -36,16 +36,16 @@ The catalog groups chains by family: the service prefix of the chain ID (e.g. `i
 
 ```bash
 # All chains, grouped by family
-stave catalog --kind chain
+stave-author catalog --kind chain
 
 # Just one family
-stave catalog --kind chain --family iam
+stave-author catalog --kind chain --family iam
 
 # Full descriptions (default truncates to one phrase)
-stave catalog --kind chain --verbose
+stave-author catalog --kind chain --verbose
 
 # Machine-readable
-stave catalog --kind chain --format json
+stave-author catalog --kind chain --format json
 ```
 
 ## Rendering Chain Documentation

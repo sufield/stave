@@ -985,7 +985,6 @@ validate-checklists:
 
 ## validate-embed: Verify disk controls == compiled controls (catches b9c722e embed gaps)
 validate-embed:
-	@$(MAKE) build >&2
 	@$(GOCMD) run ./internal/tools/validate-embed
 
 ## validate-reachability: Check that every fixture observation is evaluated by at least one typed control
@@ -1486,7 +1485,7 @@ SYNC_EXCLUDES = \
 	--exclude='.claude-security-run/' \
 	--exclude='CLAUDE-SECURITY-*/' \
 	--exclude='catalog-checks/' \
-	--exclude='catalog/' \
+	--exclude='/catalog/' \
 	--exclude='formal/' \
 	--exclude='internal/app/oscal/export_test.go' \
 	--exclude='visuals/' \

@@ -73,7 +73,7 @@ type StandardRequest struct {
 	ContextName        string
 	ControlsFlagSet    bool
 	AssertRecent       string    // --assert-recent: fail fast if newest snapshot older than this
-	FreshnessThreshold string    // --freshness-threshold: downgrade confidence when stale (default "24h")
+	FreshnessThreshold string    // --freshness-threshold: downgrade confidence when stale ("" means DefaultFreshnessThreshold)
 	SkipFreshness      bool      // --skip-freshness: disable confidence downgrade
 	Stdin              io.Reader // used only when ObservationsDir == "-" (stdin observations)
 	// ProjectConfigPath is the resolved stave.yaml path (from command-side
@@ -521,6 +521,11 @@ func annotateReachability(report *evaluation.ComplianceReport, obsDir string) er
 	return nil
 }
 
+// DefaultFreshnessThreshold is the snapshot age past which findings are
+// downgraded to LOW confidence when the request leaves FreshnessThreshold
+// empty. It matches the `stave apply --freshness-threshold` default.
+const DefaultFreshnessThreshold = "24h"
+
 // annotateFreshness runs the FM-034 post-eval freshness pass: if the
 // most recent snapshot is older than the threshold, downgrade every
 // finding's Confidence to LOW and record the reason. Verdicts, exit
@@ -528,6 +533,9 @@ func annotateReachability(report *evaluation.ComplianceReport, obsDir string) er
 func annotateFreshness(ctx context.Context, report *evaluation.ComplianceReport, obsDir string, thresholdStr string, skip bool, now time.Time) error {
 	if skip || obsDir == "" || obsDir == "-" {
 		return nil
+	}
+	if thresholdStr == "" {
+		thresholdStr = DefaultFreshnessThreshold
 	}
 	threshold, err := time.ParseDuration(thresholdStr)
 	if err != nil {

@@ -76,7 +76,7 @@ ssh root@<droplet-ip>
 
 bash ~/examples/demo-ai-security/run.sh
 stave-mcp --demo-dashboard --observations ~/examples/demo-ai-security/obs
-stave catalog stats
+stave-author catalog stats
 ```
 
 The full sanity-check set the Packer cleanup runs is in

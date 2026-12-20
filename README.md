@@ -138,10 +138,10 @@ command runs an assessment from a template yet.
 
 ```bash
 # See which template fits your snapshot
-stave recommend --snapshot ./observations/
+stave-author recommend --snapshot ./observations/
 
 # Copy a built-in template to ./stave-templates/<name> to read or change it
-stave template eject critical-findings
+stave-author template eject critical-findings
 ```
 
 ### Built-in templates
@@ -162,15 +162,15 @@ has IAM resources, those controls are included.
 
 ```bash
 # Scaffold a new template
-stave template new my-org-assessment
+stave-author template new my-org-assessment
 
 # Edit template.yaml — set controls, chains, recommend_when predicate
 # Run and verify
-stave template verify my-org-assessment
+stave-author template verify my-org-assessment
 ```
 
 Custom templates in `./stave-templates/` are discovered automatically
-alongside built-in templates. `stave template eject` forks a built-in
+alongside built-in templates. `stave-author template eject` forks a built-in
 template for local customization.
 
 ## Why not a scanner?

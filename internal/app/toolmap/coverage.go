@@ -18,6 +18,9 @@ import (
 // ControlLoaderFunc loads all controls from a root directory.
 type ControlLoaderFunc func(ctx context.Context, rootDir string) ([]policy.ControlDefinition, error)
 
+// ChainLoaderFunc loads all chain definitions from a directory.
+type ChainLoaderFunc func(dir string) ([]policy.ChainDefinition, error)
+
 // ChainIDs represents a domain collection of kernel.ChainID items with query methods.
 type ChainIDs []kernel.ChainID
 
@@ -131,7 +134,7 @@ func (cr *CoverageResult) IsFullyCovered() bool {
 //  2. Does any control's predicate reference the field path?
 //
 // A prerequisite with both is "covered". Anything missing is a gap.
-func Analyze(ctx context.Context, registry *Registry, chainsDir string, loadControls ControlLoaderFunc, controlsDir string) (*CoverageResult, error) {
+func Analyze(ctx context.Context, registry *Registry, loadChains ChainLoaderFunc, chainsDir string, loadControls ControlLoaderFunc, controlsDir string) (*CoverageResult, error) {
 	if registry == nil {
 		return nil, errors.New("toolmap: registry is nil")
 	}
@@ -174,7 +177,8 @@ func Analyze(ctx context.Context, registry *Registry, chainsDir string, loadCont
 	return &result, nil
 }
 
-func loadChains(dir string) ([]policy.ChainDefinition, error) {
+// LoadChains reads every chain YAML file directly in dir.
+func LoadChains(dir string) ([]policy.ChainDefinition, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, fmt.Errorf("read dir %s: %w", dir, err)

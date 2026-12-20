@@ -184,3 +184,27 @@ func TestAnnotateFreshness(t *testing.T) {
 		}
 	})
 }
+
+// A caller that leaves the threshold empty (stave-grc compliance) gets the
+// 24h default instead of a parse error.
+func TestAnnotateFreshness_EmptyThresholdUsesDefault(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	writeSnapshot(t, dir, "2026-01-10T000000Z.json", time.Date(2026, 1, 10, 0, 0, 0, 0, time.UTC))
+
+	fresh := testReport(1)
+	if err := annotateFreshness(context.Background(), fresh, dir, "", false, time.Date(2026, 1, 10, 12, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("empty threshold: %v", err)
+	}
+	if fresh.Findings[0].Confidence == evaluation.ConfidenceLow {
+		t.Error("12h-old snapshot downgraded under the 24h default")
+	}
+
+	stale := testReport(1)
+	if err := annotateFreshness(context.Background(), stale, dir, "", false, time.Date(2026, 1, 12, 0, 0, 0, 0, time.UTC)); err != nil {
+		t.Fatalf("empty threshold: %v", err)
+	}
+	if stale.Findings[0].Confidence != evaluation.ConfidenceLow {
+		t.Error("48h-old snapshot not downgraded under the 24h default")
+	}
+}

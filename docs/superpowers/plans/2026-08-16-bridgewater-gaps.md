@@ -595,7 +595,7 @@ Update the Bridgewater audit scorecard to reflect the closed gaps.
 
 Change Q8 from PARTIALLY ANSWERED to ANSWERED — evidence: `s3_data_zone_gap` chain.
 
-Change Q9 from PARTIALLY ANSWERED to ANSWERED — evidence: `stave network prove --property transitive-ssh`.
+Change Q9 from PARTIALLY ANSWERED to ANSWERED — evidence: `stave-reason network prove --property transitive-ssh`.
 
 Change Q21 from PARTIALLY ANSWERED to ANSWERED — evidence: TGW edges in network graph, `vpcsConnectedViaTGW` in reachability.
 

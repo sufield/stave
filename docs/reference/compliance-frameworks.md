@@ -19,8 +19,8 @@ contains YAML mappings from framework requirements to Stave control IDs.
 
 [`data/frameworks/`](../../data/README.md) holds checklists: each lists
 a framework's checkable items and the Stave controls that cover them.
-`stave catalog gaps <file>` reads one and reports which items the
-catalog covers. `stave compare` and `stave compliance` don't read these
+`stave-author catalog gaps <file>` reads one and reports which items the
+catalog covers. `stave-grc compare` and `stave-grc compliance` don't read these
 files.
 
 | Checklist | File | Items |
@@ -42,22 +42,22 @@ files.
 | Time-to-Compromise Coverage (AWS) | `ttc-aws.yaml` | 47 |
 
 ```bash
-stave catalog gaps data/frameworks/cis-aws-v3.yaml
+stave-author catalog gaps data/frameworks/cis-aws-v3.yaml
 ```
 
 ## Compliance commands
 
 ```bash
 # Verify framework mapping integrity (no snapshot needed)
-stave compliance --verify-mapping
+stave-grc compliance --verify-mapping
 
 # doctest:skip — compare and export require assessment JSON from stave apply
 # Check posture against a framework
-stave compliance --framework aicm-v1.1 --snapshot observations.json
+stave-grc compliance --framework aicm-v1.1 --snapshot observations.json
 
 # Compare two frameworks
-stave compare --from hipaa --to fedramp_moderate --assessment findings.json
+stave-grc compare --from hipaa --to fedramp_moderate --assessment findings.json
 
 # Export compliance evidence
-stave export compliance --snapshot observations.json --profile hipaa
+stave-grc export compliance --snapshot observations.json --profile hipaa
 ```

@@ -89,7 +89,7 @@ this one.
 | Lives in core | ✅ | ❌ — that's the point |
 
 Migration step: when `internal/app/forecast/` is deprecated, point
-the `stave trend forecast` subcommand at this script (or document
+the `stave-grc trend forecast` subcommand at this script (or document
 the equivalent operator workflow in the deprecation notice).
 
 ## Layout
