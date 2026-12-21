@@ -5,7 +5,7 @@ import (
 	"io/fs"
 	"path/filepath"
 
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // LoadFromFS discovers and loads all templates from a filesystem.

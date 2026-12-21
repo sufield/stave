@@ -273,7 +273,7 @@ func (d *DriftPattern) UnmarshalJSON(b []byte) error {
 	return d.UnmarshalText([]byte(s))
 }
 
-// UnmarshalYAML lets gopkg.in/yaml.v3 round-trip drift patterns
+// UnmarshalYAML lets go.yaml.in/yaml/v3 round-trip drift patterns
 // through the same validation as JSON. The yaml.v3 decoder hands us
 // a node-decode callback; treat the value as a string and delegate.
 func (d *DriftPattern) UnmarshalYAML(unmarshal func(any) error) error {

@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/sufield/stave/internal/core/kernel"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // controlHeader contains only the fields needed to derive ControlRef from a

@@ -39,7 +39,7 @@ import (
 	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/internal/version"
 	"github.com/sufield/stave/pkg/stave/internal/applycore"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // ErrInvalidInput marks input errors in the standard pipeline (bad

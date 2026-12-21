@@ -10,7 +10,7 @@ import (
 	coreevidence "github.com/sufield/stave/internal/core/evidence"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 //go:embed embedded/profiles/*.yaml

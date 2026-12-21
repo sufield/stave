@@ -12,7 +12,7 @@ import (
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // featureManifest holds pre-sorted, immutable data describing the tool's

@@ -17,7 +17,7 @@ import (
 	"github.com/sufield/stave/internal/platform/prefixfs"
 
 	corecov "github.com/sufield/stave/internal/core/evaluation/coverage"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 const embeddedRoot = "embedded"

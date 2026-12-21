@@ -8,7 +8,7 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // --- YAML DTO → Domain ---

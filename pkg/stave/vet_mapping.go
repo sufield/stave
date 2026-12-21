@@ -12,7 +12,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 
 	contractschema "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/kernel"

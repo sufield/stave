@@ -5,7 +5,7 @@ import (
 	"fmt"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // ParsePredicate transforms a generic value (typically a map[string]any) into

@@ -10,7 +10,7 @@ import (
 	schemas "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/diag"
 	"github.com/sufield/stave/internal/core/kernel"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // DiagnosticCategory identifies specific classes of schema failures.

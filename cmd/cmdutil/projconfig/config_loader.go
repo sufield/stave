@@ -10,7 +10,7 @@ import (
 	appconfig "github.com/sufield/stave/internal/app/config"
 	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/fsutil"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // ErrConfigNotFound indicates that no configuration file could be located.

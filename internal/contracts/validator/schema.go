@@ -13,7 +13,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	schemas "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/diag"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // ErrSchemaValidationFailed indicates the input data did not meet the contract requirements.

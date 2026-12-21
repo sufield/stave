@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v3"
 )
 
 // CanonicalizeByExtension applies deterministic formatting based on file extension.
