@@ -7,7 +7,7 @@
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
     "snapshots": 2,
-    "policy_fingerprint": "29f841c37a55513f6a6be9fafb681a1343713c5015e4dd4c9453a6525a72eb28",
+    "policy_fingerprint": "86bb75c8b7dea8b1a3363cf324a7bdc8d82258ac513a25c5744270183d8fdfe8",
     "evaluated_state": "deployed"
   },
   "summary": {
