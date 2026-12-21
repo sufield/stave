@@ -2,10 +2,6 @@
 # vim: set ts=2 sw=2 tw=0 fo=cnqoj
 version: 2
 
-before:
-  hooks:
-    - make sync-schemas
-
 builds:
   - id: stave
     main: ./cmd/stave

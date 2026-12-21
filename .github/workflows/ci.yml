@@ -64,8 +64,6 @@ jobs:
               - 'internal/**/*.go'
               - 'cmd/**/*.go'
               - 'pkg/**/*.go'
-              - 'internal/contracts/schema/embedded/**'
-              - 'internal/adapters/coverage/embedded/**'
               - 'data/alternatives/**'
               - 'internal/tools/regengoldens/**'
               - 'Makefile'
@@ -103,8 +101,8 @@ jobs:
           go-version: '1.27.5'
           check-latest: true
           cache: true
-      - name: Regenerate goldens and sync
-        run: make regenerate-goldens golden-update-all sync-schemas sync-alternatives ARGS="-workers 4"
+      - name: Regenerate goldens
+        run: make regenerate-goldens golden-update-all ARGS="-workers 4"
 
       - name: Audit behavioral changes
         run: |
@@ -137,8 +135,6 @@ jobs:
           name: goldens
           path: |
             testdata/
-            internal/contracts/schema/embedded/
-            internal/adapters/coverage/embedded/
             **/testdata/golden/
           retention-days: 1
           if-no-files-found: error
@@ -161,8 +157,6 @@ jobs:
           go-version: '1.27.5'
           check-latest: true
           cache: true
-      - name: Sync embeds
-        run: make sync-schemas sync-alternatives
       - name: Run -short test suite
         run: go test -short -timeout 5m -count=1 ./...
 
@@ -213,13 +207,6 @@ jobs:
           name: goldens
           path: .
 
-      - name: Sync embeds (no regen — using checked-in goldens)
-        # When the goldens job was skipped (PR didn't touch catalog),
-        # the artifact does not exist. Run the embed sync targets
-        # directly so the test job still has the
-        # internal/contracts/schema/embedded/ tree the build needs.
-        if: needs.goldens.result == 'skipped'
-        run: make sync-schemas sync-alternatives
 
       - name: Run tests
         run: |
@@ -270,9 +257,6 @@ jobs:
         with:
           name: goldens
           path: .
-      - name: Sync embeds (no regen — using checked-in goldens)
-        if: needs.goldens.result == 'skipped'
-        run: make sync-schemas sync-alternatives
       - name: Run tests with race detector
         # Exclude ./e2e/ — that suite drives the compiled stave binary
         # as a black box, so race instrumentation on the test process
@@ -442,9 +426,6 @@ jobs:
         with:
           name: goldens
           path: .
-      - name: Sync embeds (no regen — using checked-in goldens)
-        if: needs.goldens.result == 'skipped'
-        run: make sync-schemas sync-alternatives
       - name: Build and run E2E tests
         env:
           E2E_SHARD: ${{ matrix.shard }}

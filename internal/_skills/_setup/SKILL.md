@@ -49,9 +49,9 @@ git clone https://github.com/sufield/stave
 cd stave
 make build
 ```
-Use `make build`, NOT bare `go build` — `make build` runs `sync-schemas` /
-`sync-alternatives` first, which a fresh clone needs. If the build fails, report the
-`make` output verbatim (usually a Go-version mismatch).
+`make build` sets the version flags; a bare `go build ./cmd/stave` also works
+(embedded data needs no sync step). If the build fails, report the output
+verbatim (usually a Go-version mismatch).
 
 ### 4. Verify the binary
 ```

@@ -1,4 +1,4 @@
-.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-schemas sync-alternatives sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
+.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
 # Binary name
 BINARY=stave
 
@@ -20,16 +20,9 @@ NPROC := $(shell nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)
 TEST_P := $(shell expr $(NPROC) - 2 2>/dev/null || echo 2)
 TEST_P := $(shell [ $(TEST_P) -lt 2 ] && echo 2 || echo $(TEST_P))
 
-# Schema sync (contracts source → embedded runtime copy)
-SCHEMA_SRC=internal/schemas
-SCHEMA_DST=internal/contracts/schema/embedded
-
-# Controls (internal/controls) and chains (internal/chains) are embedded in
-# place by their own packages; they have no sync step.
-
-# Alternatives inventory sync (canonical inventories → embedded runtime copy)
-ALTERNATIVES_SRC=data/alternatives
-ALTERNATIVES_DST=internal/adapters/coverage/embedded
+# Embedded data (controls, chains, schemas, alternatives inventories) is
+# embedded in place by a package in each source directory (embed.go), so
+# a plain `go build` sees every edit; there is no sync step.
 
 # Version from VERSION file
 VERSION=$(shell cat VERSION)
@@ -47,73 +40,25 @@ LDFLAGS=-ldflags "-s -w -X github.com/sufield/stave/internal/version.String=$(VE
 # Default target
 all: lint test build
 
-## Sync targets are content-hash-gated for the local dev loop: each
-## hashes its source tree and skips the rm/cp when the hash matches a
-## cached value AND the destination still exists. CI's clean checkouts
-## have no cache file, so they re-sync every time — correctness is
-## unchanged; only the no-op work on repeated local runs is removed.
-## The hash files (.sync-*-hash) are gitignored — local cache only.
-##
-## The hash covers file content AND tree structure: every file in the
-## source is hashed under its path-sorted order, then those lines are
-## hashed once more. A rename or a one-byte content change invalidates
-## the cache and triggers a re-sync.
-
-BUILD_CACHE_DIR        := .build-cache
-SCHEMA_HASH_FILE       := $(BUILD_CACHE_DIR)/.sync-schemas-hash
-ALTERNATIVES_HASH_FILE := $(BUILD_CACHE_DIR)/.sync-alternatives-hash
-
-## sync_tree: single source for the identical embed-copy targets (schemas,
-## alternatives). Controls and chains are embedded in place.
-##
-## $(call sync_tree,<target>,<label>,<src>,<dst>,<hashfile>) defines a
-## hash-gated copy target: hash the source tree; skip the rm/cp when the
-## hash matches the cached value and the destination still exists;
-## otherwise wipe and re-copy. The schema and inventory trees are
-## committed copies of canonical sources that live ABOVE the embedding
-## package — go:embed cannot reach a parent directory (`..`). Controls
-## and chains avoid the copy by embedding from their own directory
-## (internal/controls/embed.go, internal/chains/embed.go). Drift is caught
-## by `make consistency-check` in CI.
-define sync_tree
-$(1):
-	@new_hash=$$$$(find $(3) -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1); \
-	if [ -f $(5) ] && [ "$$$$(cat $(5))" = "$$$$new_hash" ] && [ -d $(4) ]; then \
-	  echo "$(2) unchanged ($$$$new_hash) — skipping sync"; \
-	else \
-	  mkdir -p $(4); \
-	  rm -rf $(4)/*; \
-	  cp -R $(3)/* $(4)/; \
-	  mkdir -p $(BUILD_CACHE_DIR); \
-	  echo "$$$$new_hash" > $(5); \
-	  echo "$(2) synced ($$$$new_hash)"; \
-	fi
-endef
-
-## sync-schemas: Copy canonical schemas into embed directory (hash-gated)
-$(eval $(call sync_tree,sync-schemas,schemas,$(SCHEMA_SRC),$(SCHEMA_DST),$(SCHEMA_HASH_FILE)))
-## sync-alternatives: Copy canonical alternative-tool inventories into embed directory (hash-gated)
-$(eval $(call sync_tree,sync-alternatives,alternatives,$(ALTERNATIVES_SRC),$(ALTERNATIVES_DST),$(ALTERNATIVES_HASH_FILE)))
-
 ## build: Build the production binary
-build: sync-schemas sync-alternatives
+build:
 	$(GOBUILD) $(LDFLAGS) -o $(BINARY) ./cmd/stave
 
 ## build-dev: Build the dev binary with all commands
-build-dev: sync-schemas sync-alternatives
+build-dev:
 	$(GOBUILD) $(LDFLAGS) -tags stavedev -o stave-dev ./cmd/stave-dev
 
 ## tools: Build development tools (separate from production binary)
-tools: sync-schemas sync-alternatives
+tools:
 	$(GOBUILD) -o bin/regengoldens ./internal/tools/regengoldens
 	$(GOBUILD) -o bin/gencontroldocs ./internal/tools/gencontroldocs
 
 ## mcp: Build the MCP server binary (stave-mcp)
-mcp: sync-schemas sync-alternatives
+mcp:
 	$(GOBUILD) $(LDFLAGS) -o stave-mcp ./cmd/mcp
 
 ## mcp-test: Run the MCP server's protocol validation tests
-mcp-test: sync-schemas sync-alternatives
+mcp-test:
 	$(GOTEST) -tags=integration ./cmd/mcp/ -count=1
 
 ## Testing pyramid:
@@ -148,7 +93,7 @@ mcp-test: sync-schemas sync-alternatives
 ## fixtures, comparing JSON), so over-subscribing GOMAXPROCS hides
 ## per-test latency rather than CPU work. Race-enabled binaries do extra
 ## bookkeeping per goroutine but the I/O wait dominates.
-test: sync-schemas sync-alternatives
+test:
 	$(GOTEST) -tags 'stavedev integration' -race -v -p $(TEST_P) -timeout 30m -parallel 16 ./...
 
 ## test-fast: Sub-minute dev feedback loop.
@@ -157,14 +102,11 @@ test: sync-schemas sync-alternatives
 ## profile, fixture-binary determinism) self-skips. Designed to
 ## finish under 30 seconds so adding a control does not pay a
 ## 2000+ golden-regeneration tax on the dev machine.
-test-fast: sync-schemas sync-alternatives
+test-fast:
 	$(GOTEST) -short -timeout 5m ./...
 
-## test-pkg PKG=...: Path-aware fast-test for the package(s) currently
-## being changed. Skips sync-schemas / sync-alternatives
-## because those only affect the embedded catalog packages — every
-## other package can run without re-syncing. Pass the package selector
-## verbatim:
+## test-pkg PKG=...: Fast test for the package(s) currently being changed.
+## Pass the package selector verbatim:
 ##
 ##   make test-pkg PKG=./cmd/apply/...
 ##   make test-pkg PKG=./internal/core/evaluation/...
@@ -176,15 +118,6 @@ test-pkg:
 	@if [ -z "$(PKG)" ]; then \
 		echo "Usage: make test-pkg PKG=./path/to/pkg/..."; exit 2; \
 	fi
-	@case "$(PKG)" in \
-		*contracts/schema*|*adapters/coverage*) \
-			for h in $(SCHEMA_HASH_FILE) $(ALTERNATIVES_HASH_FILE); do \
-				if [ ! -f "$$h" ]; then \
-					echo "WARNING: $$h missing — embedded data may be stale. Run 'make sync-schemas sync-alternatives' first." >&2; \
-					break; \
-				fi; \
-			done ;; \
-	esac
 	$(GOTEST) -short -timeout 5m $(PKG)
 
 ## test-changed: Run tests only for packages with modified Go files.
@@ -196,7 +129,7 @@ test-pkg:
 ##
 ##   make test-changed              # test packages with uncommitted changes
 ##   make test-changed BASE=main    # test packages changed since main
-test-changed: sync-schemas sync-alternatives
+test-changed:
 	@base="$${BASE:-HEAD}"; \
 	changed=$$(git diff --name-only "$$base" -- '*.go' 2>/dev/null); \
 	if [ -z "$$changed" ]; then \
@@ -215,7 +148,7 @@ test-changed: sync-schemas sync-alternatives
 ##
 ## Serializes package execution (-p 1) and caps the Go heap at 2GB.
 ## Use when `make test` freezes or OOM-kills your session.
-test-safe: sync-schemas sync-alternatives
+test-safe:
 	GOMEMLIMIT=2GiB $(GOTEST) -tags 'stavedev integration' -p 1 -parallel 2 -timeout 45m ./...
 
 ## test-run: Run a single test by name.
@@ -254,7 +187,7 @@ test-slow:
 SHARD_FILTER_0 = internal/core/enginetest$$
 SHARD_FILTER_1 = (cmd/stave|internal/graph|internal/cel)$$
 SHARD_FILTER_2 = (internal/adapters/controls/builtin|internal/builtin/pack|pkg/stave)$$|cmd/apply
-test-shard: sync-schemas sync-alternatives
+test-shard:
 	@if [ -z "$(SHARD)" ]; then \
 		echo "Usage: make test-shard SHARD=0|1|2|3"; exit 2; \
 	fi
@@ -275,7 +208,7 @@ test-shard: sync-schemas sync-alternatives
 ## adapters, and graph builders. Does NOT pass -short, so heavier
 ## table-driven tests run, but does not include ./e2e or
 ## ./cmd/stave (testscript fixtures spawn the binary).
-test-integration: sync-schemas sync-alternatives
+test-integration:
 	$(GOTEST) -timeout 15m ./internal/... ./cmd/apply/... ./cmd/evaluate/...
 
 ## test-docs: Verify CLI commands in docs/ still parse and run.
@@ -292,7 +225,7 @@ test-docs: build
 ## Builds the stave binary and runs it against fixture inputs.
 ## ./e2e holds the cross-cutting golden suite; cmd/stave hosts
 ## testscript fixtures. Slowest tier; expect minutes, not seconds.
-test-e2e: build sync-schemas sync-alternatives
+test-e2e: build
 	$(GOTEST) -timeout 30m ./e2e/... ./cmd/stave/... ./cmd/apply/...
 
 ## test-ci: CI entry point — regenerate goldens fresh, then run the full suite
@@ -314,7 +247,7 @@ test-coverage:
 	$(GOCMD) tool cover -html=coverage.out -o coverage.html
 
 ## test-compliance: Run metadata linter + testscript with global coverage
-test-compliance: sync-schemas sync-alternatives
+test-compliance:
 	@echo "==> Running Compliance & Integration Tests..."
 	$(GOTEST) -coverprofile=compliance-coverage.out -coverpkg=./... ./cmd/ ./cmd/stave/
 	@echo ""
@@ -332,7 +265,7 @@ clean-cover:
 	rm -f coverage.out coverage.html compliance-coverage.out compliance-coverage.html
 
 ## script-test: Run testscript behavioral CLI tests
-script-test: sync-schemas sync-alternatives
+script-test:
 	$(GOTEST) ./cmd/stave/ -run TestScripts -count=1
 
 ## clig-check: Verify CLI commands follow clig.dev guidelines
@@ -479,9 +412,7 @@ export-for-lean: build stave-utils-present
 clean:
 	rm -f $(BINARY) stave-dev
 	rm -rf bin/
-	rm -rf $(BUILD_CACHE_DIR) .sync-schemas-hash .sync-alternatives-hash
 	rm -f coverage.out coverage.html
-	rm -rf $(SCHEMA_DST)/*
 
 ## install: Install binary to GOPATH/bin
 install:
@@ -740,7 +671,7 @@ determinism: build
 	@rm -f /tmp/stave-determinism-run1.json /tmp/stave-determinism-run2.json
 
 ## reproduce-release: Reproduce release binaries locally and print checksums for comparison
-reproduce-release: sync-schemas
+reproduce-release:
 	@echo "Reproducing release binaries with deterministic build flags..."
 	@echo "Go version: $$($(GOCMD) version)"
 	@echo "VERSION: $(VERSION)"
@@ -838,7 +769,7 @@ bench:
 	$(GOTEST) -bench=BenchmarkEvaluateLargeSnapshot -benchmem -count=1 ./internal/app/
 
 ## fuzz: Run Go native fuzz tests (30s per target)
-fuzz: sync-schemas sync-alternatives
+fuzz:
 	$(GOTEST) -fuzz=Fuzz -fuzztime=30s ./internal/core/s3/policy/
 	$(GOTEST) -fuzz=Fuzz -fuzztime=30s ./internal/adapters/observations/
 	$(GOTEST) -fuzz=Fuzz -fuzztime=30s ./internal/contracts/validator/
@@ -1014,7 +945,7 @@ stave-utils-present:
 ## auto-regen — same generators as consistency-check but without the
 ## drift assertion.
 .PHONY: docs-regen
-docs-regen: sync-schemas sync-alternatives
+docs-regen:
 	@$(GOCMD) run ./internal/tools/gencontroldocs
 	@$(GOCMD) run ./internal/tools/genmethodologycoverage
 	@$(GOCMD) run ./internal/tools/gencommanddocs
@@ -1165,11 +1096,11 @@ ctf-coverage-update: build
 	@../ctf/scripts/check-ctf-coverage.sh --update
 
 ## docs-coverage: Regenerate methodology-coverage docs from control + inventory data
-docs-coverage: sync-alternatives
+docs-coverage:
 	$(GOCMD) run ./internal/tools/genmethodologycoverage
 
 ## docs-coverage-check: Verify methodology-coverage docs are up to date
-docs-coverage-check: sync-alternatives
+docs-coverage-check:
 	$(GOCMD) run ./internal/tools/genmethodologycoverage -check
 
 ## docker-demo: Build demo Docker image using Go version from go.mod
@@ -1383,16 +1314,14 @@ quality:
 ## consistency-check: Verify every derived artifact matches its canonical source
 ##
 ## Runs each non-golden regen target then asserts the working tree is clean.
-## Detects two failure modes the per-tool -check targets miss:
-##   1. Contributor regenerated some derived artifacts but forgot others.
-##   2. Contributor edited an embedded/ file directly instead of the
-##      canonical controls/ or schemas/ source.
+## Detects the failure mode the per-tool -check targets miss: a
+## contributor regenerated some derived docs but forgot others.
 ##
 ## Golden regen is excluded — it has its own pipeline (regenerate-goldens)
 ## and is too slow to gate every PR. See docs/audits/sync-audit.md for the full
 ## chain map.
 .PHONY: consistency-check
-consistency-check: sync-schemas sync-alternatives
+consistency-check:
 	@$(GOCMD) run ./internal/tools/gencontroldocs
 	@$(GOCMD) run ./internal/tools/genmethodologycoverage
 	@$(GOCMD) run ./internal/tools/gencommanddocs
@@ -1407,8 +1336,6 @@ consistency-check: sync-schemas sync-alternatives
 	@# (e.g. when stave/ is checked out inside a monorepo), which is noise
 	@# for this gate.
 	@drift=$$(git status --porcelain -- \
-		internal/contracts/schema/embedded \
-		internal/adapters/coverage/embedded \
 		docs/controls/reference.md \
 		docs/command-reference.md \
 		'docs/methodology-coverage-*.md' \
@@ -1424,7 +1351,6 @@ consistency-check: sync-schemas sync-alternatives
 		echo "  git add -u && git commit"; \
 		echo ""; \
 		echo "Or run individual targets — see docs/audits/sync-audit.md for the chain map:"; \
-		echo "  make sync-schemas sync-alternatives"; \
 		echo "  make docs-controls docs-coverage"; \
 		exit 1; \
 	else \

@@ -16,10 +16,10 @@ embedded into the binary at build time and used for runtime validation.
 
 ## How Schemas Are Used
 
-1. **Source of truth**: `schemas/` contains the canonical definitions.
-2. **Sync**: `make sync-schemas` copies them to `internal/contracts/schema/embedded/`.
-3. **Embed**: Go's `//go:embed` compiles them into the binary.
-4. **Validate**: The schema registry (`internal/contracts/schema/load.go`) resolves
+1. **Source of truth**: this directory (`internal/schemas/`) holds the canonical definitions.
+2. **Embed**: `embed.go` here compiles them into the binary with `//go:embed`;
+   `internal/contracts/schema` serves them under `embedded/<kind>/<version>/`.
+3. **Validate**: The schema registry (`internal/contracts/schema/load.go`) resolves
    kind + version to the embedded file; the validator runs JSON Schema validation
    against it at runtime.
 

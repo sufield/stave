@@ -6,8 +6,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN make sync-schemas && \
-    CGO_ENABLED=0 go build -ldflags "-s -w -X github.com/sufield/stave/internal/version.String=${VERSION}" -o /stave ./cmd/stave && \
+RUN CGO_ENABLED=0 go build -ldflags "-s -w -X github.com/sufield/stave/internal/version.String=${VERSION}" -o /stave ./cmd/stave && \
     CGO_ENABLED=0 go build -ldflags "-s -w" -o /z3-example ./examples/z3-public-exposure
 
 # Z3 5.5.0, the version Stave's SMT-LIB output is tested with, from the

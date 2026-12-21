@@ -52,7 +52,7 @@ What happened over 2 months, what's left, and what to never repeat.
 
 7. **`cmd/stave-dev/main.go` bifurcation** — The dev entry point uses a build tag (`stavedev`) to include all commands. This means some commands are invisible in production builds. Document which commands are dev-only and why.
 
-8. **Schema sync is a manual build step** — `make sync-schemas` must run before `go build`. This fails silently if forgotten. Consider `go generate` or build constraints to make this automatic.
+8. **Schema sync** — resolved: schemas (and controls, chains, inventories) are embedded in place, so `go build` needs no sync step.
 
 9. **Remediation plan output is the newest feature** — `fix_plan` in findings output was added recently. The `enforce/fix` command acts on these plans. This code path has fewer miles on it than the evaluation engine.
 

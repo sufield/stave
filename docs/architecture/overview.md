@@ -146,9 +146,9 @@ All output is written with restricted permissions (`0700` dirs, `0600` files). S
 ## Schema Lifecycle
 
 1. Source-of-truth schemas live in `schemas/` (e.g., `obs.v0.1.schema.json`).
-2. `make sync-schemas` copies them to `internal/contracts/schema/embedded/` for embedding.
-3. The copied files are gitignored build artifacts.
-4. `make build` runs `sync-schemas` automatically.
+2. `internal/schemas/embed.go` embeds them in place; `internal/contracts/schema`
+   serves them under `embedded/<kind>/<version>/` paths.
+3. A plain `go build` picks up every schema edit; there is no sync step.
 
 Schema IDs use `urn:stave:schema:` (not HTTP URLs) to avoid implying network fetching.
 

@@ -36,13 +36,8 @@ RUN go mod download
 # too; .dockerignore excludes build artifacts.
 COPY . .
 
-# Both binaries embed schemas/controls/alternatives via go:embed under
-# internal/. `make build` runs sync-schemas + sync-alternatives before
-# `go build` so the embedded schema and inventory mirrors match their
-# canonical sources (controls and chains are embedded in place) —
-# replicate that here.
-RUN make sync-schemas sync-alternatives \
- && go build -trimpath -ldflags="-s -w" -o /out/stave     ./cmd/stave \
+# Embedded data is embedded in place, so a plain go build is enough.
+RUN go build -trimpath -ldflags="-s -w" -o /out/stave     ./cmd/stave \
  && go build -trimpath -ldflags="-s -w" -o /out/stave-mcp ./cmd/mcp
 
 # ─── Stage 2: runtime ────────────────────────────────────────────────

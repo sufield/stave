@@ -279,10 +279,8 @@ verbatim.
 
 `schemas/control/v1/control.schema.json` permits
 `defect`, `infection`, `failure` as optional top-level
-string properties. The embedded schema copy at
-`internal/contracts/schema/embedded/control/v1/control.schema.json`
-must stay in sync (run `make sync-schemas` or copy
-manually after schema changes).
+string properties. The binary embeds `internal/schemas` directly, so
+a schema edit needs no extra step.
 
 ## Triage tree separation
 

@@ -7,21 +7,24 @@ package coverage
 
 import (
 	"cmp"
-	"embed"
 	"fmt"
 	"io/fs"
 	"path"
 	"slices"
 	"strings"
 
+	"github.com/sufield/stave/data/alternatives"
+	"github.com/sufield/stave/internal/platform/prefixfs"
+
 	corecov "github.com/sufield/stave/internal/core/evaluation/coverage"
 	"gopkg.in/yaml.v3"
 )
 
-//go:embed embedded/*.yaml
-var embeddedFS embed.FS
-
 const embeddedRoot = "embedded"
+
+// embeddedFS serves the canonical inventories in data/alternatives
+// (embedded there by package alternatives) under embedded/.
+var embeddedFS = prefixfs.New(embeddedRoot, alternatives.FS)
 
 // yamlInventory mirrors the on-disk file shape: one (tool, domain) per
 // file plus a flat list of check IDs.

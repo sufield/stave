@@ -67,10 +67,7 @@ HOME=/root steampipe plugin install aws
 echo "── Stave build ─────────────────────────────────────────────"
 cd /opt/stave
 
-# `make build` runs sync-schemas + sync-alternatives before `go build`
-# so the embedded mirrors match canonical sources. Replicate that here,
-# then build both binaries.
-make sync-schemas sync-alternatives
+# Embedded data is embedded in place, so a plain go build is enough.
 go build -trimpath -ldflags="-s -w" -o /usr/local/bin/stave     ./cmd/stave
 go build -trimpath -ldflags="-s -w" -o /usr/local/bin/stave-mcp ./cmd/mcp
 stave version

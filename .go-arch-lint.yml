@@ -66,6 +66,10 @@ components:
     in: internal/compliance
   contracts:
     in: internal/contracts/**
+  schemasrc:
+    in: internal/schemas
+  altsrc:
+    in: data/alternatives
   controldata:
     in: internal/controldata
   controlsrc:
@@ -136,6 +140,7 @@ deps:
       - chaindata
       - collectorcontract
       - templates
+      - altsrc
     anyVendorDeps: true
 
   # ── Platform: core + leaf utilities, never app/adapters/cmd ──
@@ -177,6 +182,16 @@ deps:
     mayDependOn:
       - contracts
       - core
+      - platform
+      - schemasrc
+    anyVendorDeps: true
+
+  schemasrc:
+    anyProjectDeps: false
+    anyVendorDeps: true
+
+  altsrc:
+    anyProjectDeps: false
     anyVendorDeps: true
 
   doctor:

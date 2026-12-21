@@ -2,12 +2,14 @@ package schema
 
 import (
 	"cmp"
-	"embed"
 	"errors"
 	"fmt"
 	"io/fs"
 	"slices"
 	"strings"
+
+	"github.com/sufield/stave/internal/platform/prefixfs"
+	"github.com/sufield/stave/internal/schemas"
 
 	"github.com/sufield/stave/internal/core/kernel"
 )
@@ -30,21 +32,10 @@ const (
 	KindDiagnose    Kind = "diagnose"
 )
 
-// Two patterns: the original three-level glob covers
-// embedded/<kind>/<version>/<file>.json (control, observation,
-// finding, output, diagnose root schemas). The four-level glob
-// covers embedded/<kind>/<version>/<subdir>/<file>.json — used
-// today only by observation/v1/asset-types/*.json (per-asset
-// JSON Schema sub-schemas resolved via cross-file $ref in the
-// base observation schema). Splitting the patterns explicitly,
-// rather than collapsing to embedded/**/*.json (which Go embed
-// does not support), keeps the embedded surface auditable: a
-// new subdirectory under any kind/version is opt-in, not
-// accidental.
-//
-//go:embed embedded/*/*/*.json
-//go:embed embedded/*/*/*/*.json
-var embeddedFS embed.FS
+// embeddedFS serves the canonical schemas in internal/schemas (embedded
+// there by package schemas) under embedded/<kind>/<version>/..., the
+// paths the registry below uses.
+var embeddedFS = prefixfs.New("embedded", schemas.FS)
 
 // registry maps (Kind -> Version) to the internal filesystem path.
 var registry = map[Kind]map[string]string{

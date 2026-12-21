@@ -263,8 +263,6 @@ Golden diff categories (from `regengoldens`):
 
 | Target | What It Does |
 |--------|-------------|
-| `make sync-schemas` | Copy `schemas/` → `internal/contracts/schema/embedded` (hash-gated) |
-| `make sync-alternatives` | Copy `data/alternatives/` → embedded (hash-gated) |
 | `make sync` | Sync to public repo (`~/work/stave/`) |
 | `make sync-skills` | Sync Superpowers skills to public repo |
 | `make release V=0.0.3` | Prepare and tag a release |

@@ -12,8 +12,6 @@ stave-dev
 .stave/
 
 # Local caches (the content-hash sync caches are local-dev only)
-.sync-schemas-hash
-.sync-alternatives-hash
 
 # Test artifacts
 coverage.out

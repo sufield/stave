@@ -12,8 +12,6 @@ python/solver/tests/__pycache__/
 # unchanged. CI never has these — clean checkouts re-sync every time,
 # so correctness is unaffected.
 .build-cache/
-.sync-schemas-hash
-.sync-alternatives-hash
 stave-mcp
 .work/
 
