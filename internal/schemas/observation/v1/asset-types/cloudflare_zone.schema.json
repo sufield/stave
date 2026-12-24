@@ -1,0 +1,242 @@
+{
+  "$id": "urn:stave:schema:asset-type:cloudflare_zone",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for cloudflare_zone observations. 29 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cloudflare": {
+      "additionalProperties": true,
+      "properties": {
+        "dns": {
+          "additionalProperties": true,
+          "properties": {
+            "cname_target_dangling": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.DANGLING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exposes_internal_ip": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.INTERNALIP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_wildcard": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 5 controls: CTL.CLOUDFLARE.DNS.DANGLING.001, CTL.CLOUDFLARE.DNS.GHOST.001, CTL.CLOUDFLARE.DNS.INTERNALIP.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "proxied": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.PROXY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_ip_in_inventory": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "zone": {
+          "additionalProperties": true,
+          "properties": {
+            "always_online": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.ALWAYSONLINE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bot_fight_mode": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.BOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "browser_integrity_check": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.BROWSERCHECK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "challenge_passage_configured": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.CHALLENGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "development_mode": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.DEVMODE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "dnssec_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.DNSSEC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "email_obfuscation": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.EMAILOBFUSCATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "firewall_blocking_rules": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.FIREWALL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_caa_record": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.CAA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dkim_record": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.DKIM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dmarc_record": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.DMARC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_spf_record": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.SPF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hotlink_protection": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.HOTLINK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hsts_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.HSTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "https_redirect_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.HTTPS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ip_geolocation": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.GEOLOCATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 24 controls: CTL.CLOUDFLARE.ZONE.ALWAYSONLINE.001, CTL.CLOUDFLARE.ZONE.BOT.001, CTL.CLOUDFLARE.ZONE.BROWSERCHECK.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "min_tls_version": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.TLS.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rate_limiting_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.RATELIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ssl_mode_is_strict": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.SSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_1_3_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.TLS13.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "under_attack_mode": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.UNDERATTACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "universal_ssl_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.UNIVERSALSSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "waf_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.WAF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "waf_owasp_ruleset_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.ZONE.WAF.OWASP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "cloudflare_zone Properties",
+  "type": "object"
+}

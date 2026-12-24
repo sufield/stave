@@ -1,0 +1,90 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_account_summary",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_account_summary observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "has_domains_without_tag": {
+          "description": "Read by control(s): CTL.ORG.ACCOUNT.DOMAINTAG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "in_organization": {
+          "description": "Read by control(s): CTL.ORG.EXISTS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_management": {
+          "description": "Read by control(s): CTL.ORG.MGMT.PRINCIPAL.COUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ORG.MEMBERSHIP.001, CTL.ORG.MGMT.PRINCIPAL.COUNT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "management_principal_count": {
+          "description": "Read by control(s): CTL.ORG.MGMT.PRINCIPAL.COUNT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "org_is_member": {
+          "description": "Read by control(s): CTL.ORG.MEMBERSHIP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "root_email_domain_hosted_locally": {
+          "description": "Read by control(s): CTL.IAM.ROOT.EMAIL.LOCALZONE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "root_email_is_unique": {
+          "description": "Read by control(s): CTL.IAM.ROOT.EMAIL.SHARED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "root_email_uses_corporate_domain": {
+          "description": "Read by control(s): CTL.IAM.ROOT.EMAIL.DOMAIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "nhi_ratio_excessive": {
+          "description": "Read by control(s): CTL.IAM.IDENTITY.RATIO.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_account_summary Properties",
+  "type": "object"
+}

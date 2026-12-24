@@ -1,10 +1,8 @@
 package schemas_test
 
 import (
-	"bufio"
 	"encoding/json"
 	"io/fs"
-	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -15,32 +13,17 @@ import (
 	"github.com/sufield/stave/internal/schemas"
 )
 
-const undeclaredBaseline = "testdata/undeclared_control_fields.txt"
-
 // Every field a control's predicate reads must be declared in the schema of
 // each asset type it applies to, so a producer can learn the field and its
-// type from the schema. Known gaps are listed in the baseline, which may only
-// shrink: a new gap fails, and so does a listed gap that has been fixed.
-// Asset types with no schema file are not checked here.
+// type from the schema. Every asset type a control names must have a schema.
 //
-// Set UPDATE_UNDECLARED=1 to rewrite the baseline after removing gaps.
+// The schemas are generated from the catalog: after adding or changing a
+// control, regenerate them with
+// go run ../stave-utils/genassetschemas/main.go -top 10000 -out <tmp dir>
+// and copy the changed asset types into observation/v1/asset-types/.
 func TestControlFieldsAreDeclared(t *testing.T) {
-	got := undeclaredControlFields(t)
-
-	if os.Getenv("UPDATE_UNDECLARED") == "1" {
-		writeBaseline(t, got)
-		return
-	}
-	want := readBaseline(t)
-	for _, g := range got {
-		if !slices.Contains(want, g) {
-			t.Errorf("undeclared field (declare it in the asset-type schema): %s", g)
-		}
-	}
-	for _, w := range want {
-		if !slices.Contains(got, w) {
-			t.Errorf("now declared, remove from %s: %s", undeclaredBaseline, w)
-		}
+	for _, g := range undeclaredControlFields(t) {
+		t.Errorf("undeclared field (declare it in the asset-type schema): %s", g)
 	}
 }
 
@@ -84,6 +67,7 @@ func undeclaredControlFields(t *testing.T) []string {
 		for _, at := range c.AssetTypes {
 			s := loadSchema(at)
 			if s == nil {
+				out = append(out, at+"\t(no asset-type schema)\t"+c.ID)
 				continue
 			}
 			for _, f := range fields {
@@ -158,36 +142,4 @@ func resolve(root map[string]any, ref string) map[string]any {
 	}
 	m, _ := cur.(map[string]any)
 	return m
-}
-
-func readBaseline(t *testing.T) []string {
-	t.Helper()
-	f, err := os.Open(undeclaredBaseline)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	var out []string
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		if line := sc.Text(); line != "" && !strings.HasPrefix(line, "#") {
-			out = append(out, line)
-		}
-	}
-	if err := sc.Err(); err != nil {
-		t.Fatal(err)
-	}
-	return out
-}
-
-func writeBaseline(t *testing.T, lines []string) {
-	t.Helper()
-	head := "# Control fields not yet declared in their asset-type schema.\n" +
-		"# asset_type<TAB>field<TAB>control. May only shrink; see control_fields_test.go.\n"
-	if err := os.MkdirAll("testdata", 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(undeclaredBaseline, []byte(head+strings.Join(lines, "\n")+"\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
 }

@@ -1,0 +1,51 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_batch_job_definition",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_batch_job_definition observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "batch": {
+          "additionalProperties": true,
+          "properties": {
+            "job": {
+              "additionalProperties": true,
+              "properties": {
+                "role_exceeds_required": {
+                  "description": "Read by control(s): CTL.BATCH.JOB.ROLE.OVERBROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BATCH.JOB.ROLE.OVERBROAD.001, CTL.BATCH.SECRET.ENV.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "env_contains_plaintext": {
+              "description": "Read by control(s): CTL.BATCH.SECRET.ENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_batch_job_definition Properties",
+  "type": "object"
+}

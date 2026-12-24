@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_comprehend_endpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_comprehend_endpoint observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.COMPREHEND.SHADOW.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "comprehend": {
+      "additionalProperties": true,
+      "properties": {
+        "endpoint_exists": {
+          "description": "Read by control(s): CTL.COMPREHEND.SHADOW.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_comprehend_endpoint Properties",
+  "type": "object"
+}

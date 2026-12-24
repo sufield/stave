@@ -1,0 +1,53 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_datasync_task",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_datasync_task observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "datasync": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.DATASYNC.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DATASYNC.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "data_movement": {
+      "additionalProperties": true,
+      "properties": {
+        "destination_in_org": {
+          "description": "Read by control(s): CTL.DATASYNC.EXTERNAL.DESTINATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DATASYNC.EXTERNAL.DESTINATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_datasync_task Properties",
+  "type": "object"
+}

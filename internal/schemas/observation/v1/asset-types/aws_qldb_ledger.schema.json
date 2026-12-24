@@ -1,0 +1,70 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_qldb_ledger",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_qldb_ledger observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "session_auth_required": {
+              "description": "Read by control(s): CTL.QLDB.AUTH.SESSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "export_configured": {
+              "description": "Read by control(s): CTL.QLDB.EXPORT.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.QLDB.AUTH.SESSION.001, CTL.QLDB.EXPORT.CONFIGURED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.QLDB.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.QLDB.ENCRYPT.CMK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_qldb_ledger Properties",
+  "type": "object"
+}

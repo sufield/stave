@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_vpc_lattice_service_network",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_vpc_lattice_service_network observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "lattice": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.VPCLATTICE.NETWORK.CROSSACCOUNT.001, CTL.VPCLATTICE.NETWORK.NOAUTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_policy_configured": {
+              "description": "Read by control(s): CTL.VPCLATTICE.NETWORK.NOAUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_external_associations": {
+              "description": "Read by control(s): CTL.VPCLATTICE.NETWORK.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_vpc_lattice_service_network Properties",
+  "type": "object"
+}

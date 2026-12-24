@@ -1,0 +1,116 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_apiserver",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_apiserver observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "apiserver": {
+      "additionalProperties": true,
+      "properties": {
+        "admission_always_pull_images": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ADM.CTRL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "admission_node_restriction": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ADM.CTRL.004",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "admission_pod_security": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ADM.CTRL.002",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "admission_service_account": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ADM.CTRL.003",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "anonymous_auth_enabled": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ANON.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_log_enabled": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.AUDIT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_log_maxage": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.AUDIT.MAXAGE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "audit_log_maxbackup": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.AUDIT.MAXBACKUP.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "audit_log_maxsize": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.AUDIT.MAXSIZE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "authorization_mode": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.AUTHZ.001"
+        },
+        "client_ca_file": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.CLIENT.CA.001"
+        },
+        "encryption_provider_config": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ENCRYPT.PROV.001"
+        },
+        "etcd_certfile": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.ETCD.CERT.001"
+        },
+        "insecure_port": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.INSECURE.PORT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "kubelet_certificate_authority": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.KUBELET.CERT.001"
+        },
+        "profiling_enabled": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.PROFILING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "service_account_key_file": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.SA.KEY.001"
+        },
+        "tls_cert_file": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.TLS.CERT.001"
+        },
+        "token_auth_file": {
+          "description": "Read by control(s): CTL.K8S.APISERVER.TOKEN.AUTH.001"
+        }
+      }
+    }
+  },
+  "title": "k8s_apiserver Properties",
+  "type": "object"
+}

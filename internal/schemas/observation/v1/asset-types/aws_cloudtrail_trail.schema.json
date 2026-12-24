@@ -2,11 +2,30 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudtrail_trail",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudtrail_trail observations. 44 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudtrail_trail observations. 67 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "audit": {
       "additionalProperties": true,
       "properties": {
+        "audit_trail": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "s3_delivery_healthy": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "cloudtrail": {
           "additionalProperties": true,
           "properties": {
@@ -94,8 +113,22 @@
                 "null"
               ]
             },
+            "data_events_s3vectors": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.DATA.S3VECTORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "digest_same_bucket": {
               "description": "Read by control(s): CTL.CLOUDTRAIL.INTEGRITY.DIGEST.SAMEBUCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_bedrock_data_event_gap": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.DATAEVENTS.BEDROCK.001",
               "type": [
                 "boolean",
                 "null"
@@ -220,6 +253,13 @@
                 "null"
               ]
             },
+            "scp_denies_eventselector_modify": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.MEMBERCANNARROW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "scp_denies_stop_logging": {
               "description": "Read by control(s): CTL.CLOUDTRAIL.ORG.MEMBERCANSTOP.001",
               "type": [
@@ -256,9 +296,16 @@
           }
         },
         "kind": {
-          "description": "Read by 30 controls: CTL.CLOUDTRAIL.ACCESS.LOGREAD.BROAD.001, CTL.CLOUDTRAIL.ACCESS.STOPLOGGING.IAM.001, CTL.CLOUDTRAIL.ALARM.DELETETRAIL.001, …",
+          "description": "Read by 35 controls: CTL.CLOUDTRAIL.ACCESS.LOGREAD.BROAD.001, CTL.CLOUDTRAIL.ACCESS.STOPLOGGING.IAM.001, CTL.CLOUDTRAIL.ALARM.DELETETRAIL.001, …",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "trail_stopped": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.DISABLE.RECUR.001",
+          "type": [
+            "boolean",
             "null"
           ]
         }
@@ -267,6 +314,42 @@
     "audit_trail": {
       "additionalProperties": true,
       "properties": {
+        "amplify_data_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.AMPLIFY.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "apprunner_data_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.APPRUNNER.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cloud9_data_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.CLOUD9.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "data_events": {
           "additionalProperties": true,
           "properties": {
@@ -296,11 +379,54 @@
             }
           }
         },
+        "elasticache_endpoint_coverage": {
+          "additionalProperties": true,
+          "properties": {
+            "all_endpoints_logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.ELASTICACHE.ENDPOINT.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "encryption": {
           "additionalProperties": true,
           "properties": {
             "encrypted": {
               "description": "Read by control(s): CTL.CLOUDTRAIL.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "event_selectors": {
+          "additionalProperties": true,
+          "properties": {
+            "has_exclusions": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.EVENTSELECTORS.EXCLUSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_advanced": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.EVENTSELECTORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "evs_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.EVS.BLIND.001",
               "type": [
                 "boolean",
                 "null"
@@ -327,6 +453,13 @@
             }
           }
         },
+        "is_multi_region": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.REGIONAL.COVERAGE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "is_organization_trail": {
           "description": "Read by control(s): CTL.CLOUDTRAIL.ORG.001",
           "type": [
@@ -335,11 +468,23 @@
           ]
         },
         "kind": {
-          "description": "Read by 14 controls: CTL.CLOUDTRAIL.DATA.DYNAMODB.001, CTL.CLOUDTRAIL.DATA.LAMBDA.001, CTL.CLOUDTRAIL.DATAREAD.001, …",
+          "description": "Read by 26 controls: CTL.CLOUDTRAIL.AMPLIFY.BLIND.001, CTL.CLOUDTRAIL.APPRUNNER.BLIND.001, CTL.CLOUDTRAIL.CLOUD9.BLIND.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "lightsail_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.LIGHTSAIL.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "log_file_validation_enabled": {
           "description": "Read by control(s): CTL.CLOUDTRAIL.VALIDATION.001",
@@ -355,11 +500,37 @@
             "null"
           ]
         },
+        "mwaa_data_events": {
+          "additionalProperties": true,
+          "properties": {
+            "logged": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.MWAA.BLIND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "network_activity_events": {
           "additionalProperties": true,
           "properties": {
             "enabled": {
-              "description": "Read by control(s): CTL.CLOUDTRAIL.NETWORK.ACTIVITY.001",
+              "description": "Read by control(s): CTL.CLOUDTRAIL.NETWORK.ACCESSDENIED.001, CTL.CLOUDTRAIL.NETWORK.ACTIVITY.001, CTL.CLOUDTRAIL.NETWORK.ACTIVITY.IDENTITYFILTER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_identity_filter": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.NETWORK.ACTIVITY.IDENTITYFILTER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logs_access_denied": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.NETWORK.ACCESSDENIED.001",
               "type": [
                 "boolean",
                 "null"
@@ -404,6 +575,75 @@
               ]
             }
           }
+        }
+      }
+    },
+    "iam": {
+      "additionalProperties": true,
+      "properties": {
+        "has_broad_cloudtrail_lookup": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.LOOKUP.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "logging": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001, CTL.CLOUDTRAIL.LAKE.RETENTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lake": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_configured": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_days_sufficient": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "trail": {
+      "additionalProperties": true,
+      "properties": {
+        "is_logging": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.STOP.DETECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_multi_region_trail": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.STOP.DETECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "log_file_validation_enabled": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.LOG.VALIDATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

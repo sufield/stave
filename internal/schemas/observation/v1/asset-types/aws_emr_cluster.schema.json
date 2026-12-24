@@ -1,0 +1,127 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_emr_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_emr_cluster observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "emr": {
+          "additionalProperties": true,
+          "properties": {
+            "cluster": {
+              "additionalProperties": true,
+              "properties": {
+                "role_exceeds_required": {
+                  "description": "Read by control(s): CTL.EMR.ROLE.OVERBROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "security_configuration_set": {
+              "description": "Read by control(s): CTL.EMR.ENCRYPT.001, CTL.EMR.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.EMR.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 10 controls: CTL.EMR.ENCRYPT.001, CTL.EMR.ENCRYPT.CMK.001, CTL.EMR.IMDS.V1.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.EMR.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "properties": {
+            "imdsv2_enforced": {
+              "description": "Read by control(s): CTL.EMR.IMDS.V1.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "block_public_access_enabled": {
+              "description": "Read by control(s): CTL.EMR.PUBLIC.BLOCK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_private_subnet": {
+              "description": "Read by control(s): CTL.EMR.PRIVATE.SUBNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "nodes_have_public_ip": {
+              "description": "Read by control(s): CTL.EMR.PUBLIC.IP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "security_groups_allow_public": {
+              "description": "Read by control(s): CTL.EMR.PUBLIC.SG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "release": {
+          "additionalProperties": true,
+          "properties": {
+            "is_eol": {
+              "description": "Read by control(s): CTL.EMR.RELEASE.EOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_emr_cluster Properties",
+  "type": "object"
+}

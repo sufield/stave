@@ -1,0 +1,149 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_networkfirewall_firewall",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_networkfirewall_firewall observations. 15 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "firewall": {
+          "additionalProperties": true,
+          "properties": {
+            "alert_only": {
+              "description": "Read by control(s): CTL.NETFIREWALL.MODE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_action_fragments_safe": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DEFAULT.FRAG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_action_full_packets_safe": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DEFAULT.FULL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "deletion_protection_enabled": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DELETEPROT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_allow_all_rule": {
+              "description": "Read by control(s): CTL.NETFIREWALL.RULES.PERMISSIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_stateful_rules": {
+              "description": "Read by control(s): CTL.NETFIREWALL.RULES.STATEFUL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_traffic_path": {
+              "description": "Read by control(s): CTL.NETFIREWALL.ROUTING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.NETFIREWALL.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "multi_az": {
+              "description": "Read by control(s): CTL.NETFIREWALL.MULTIAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_cross_account": {
+              "description": "Read by control(s): CTL.NETFIREWALL.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_org_condition": {
+              "description": "Read by control(s): CTL.NETFIREWALL.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_rule_groups": {
+              "description": "Read by control(s): CTL.NETFIREWALL.POLICY.RULEGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_rule_count": {
+              "description": "Read by control(s): CTL.NETFIREWALL.PROXY.NORULES.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "proxy_enabled": {
+              "description": "Read by control(s): CTL.NETFIREWALL.PROXY.NORULES.001, CTL.NETFIREWALL.PROXY.NOTLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_inspection_enabled": {
+              "description": "Read by control(s): CTL.NETFIREWALL.PROXY.NOTLS.001, CTL.NETFIREWALL.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 15 controls: CTL.NETFIREWALL.DEFAULT.FRAG.001, CTL.NETFIREWALL.DEFAULT.FULL.001, CTL.NETFIREWALL.DELETEPROT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rule_group": {
+          "additionalProperties": true,
+          "properties": {
+            "encryption_configuration": {
+              "additionalProperties": true,
+              "properties": {
+                "type": {
+                  "description": "Read by control(s): CTL.NETFIREWALL.RULEGROUP.ENCRYPT.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_networkfirewall_firewall Properties",
+  "type": "object"
+}

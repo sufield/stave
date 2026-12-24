@@ -1,0 +1,106 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_kinesis_firehose_delivery_stream",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_kinesis_firehose_delivery_stream observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "firehose": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.FIREHOSE.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FIREHOSE.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.FIREHOSE.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FIREHOSE.ENCRYPT.REST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "streaming": {
+      "additionalProperties": true,
+      "properties": {
+        "firehose": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_s3_destination": {
+              "description": "Read by control(s): CTL.FIREHOSE.GHOST.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "iceberg": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_iceberg_destination": {
+                  "description": "Read by control(s): CTL.FIREHOSE.GHOST.ICEBERG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FIREHOSE.GHOST.ICEBERG.001, CTL.FIREHOSE.GHOST.S3.001, CTL.FIREHOSE.LOG.ERROR.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "error_logging_enabled": {
+              "description": "Read by control(s): CTL.FIREHOSE.LOG.ERROR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_kinesis_firehose_delivery_stream Properties",
+  "type": "object"
+}

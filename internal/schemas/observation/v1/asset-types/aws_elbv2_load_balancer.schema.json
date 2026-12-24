@@ -2,8 +2,32 @@
   "$id": "urn:stave:schema:asset-type:aws_elbv2_load_balancer",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_elbv2_load_balancer observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_elbv2_load_balancer observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "certificate_chain_complete": {
+              "description": "Read by control(s): CTL.ELB.CERT.CHAIN.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ELB.CERT.CHAIN.INCOMPLETE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "loadbalancer": {
       "additionalProperties": true,
       "properties": {

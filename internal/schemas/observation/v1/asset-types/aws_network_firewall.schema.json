@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_network_firewall",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_network_firewall observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "firewall": {
+          "additionalProperties": true,
+          "properties": {
+            "dns_bypass_possible": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DNS.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_domain_rules": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DNS.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.NETFIREWALL.DNS.BYPASS.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_network_firewall Properties",
+  "type": "object"
+}

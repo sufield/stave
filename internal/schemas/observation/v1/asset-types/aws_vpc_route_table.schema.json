@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc_route_table",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc_route_table observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc_route_table observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by control(s): CTL.VPC.PEERING.ROUTES.001, CTL.VPC.ROUTETABLE.MAIN.PUBLIC.001, CTL.VPC.ROUTETABLE.ORPHANED.001",
+          "description": "Read by 5 controls: CTL.VPC.PEERING.ROUTES.001, CTL.VPC.ROUTETABLE.IPV6.DEFAULT.001, CTL.VPC.ROUTETABLE.MAIN.PUBLIC.001, …",
           "type": [
             "string",
             "null"
@@ -30,7 +30,14 @@
           "additionalProperties": true,
           "properties": {
             "has_igw_route": {
-              "description": "Read by control(s): CTL.VPC.ROUTETABLE.MAIN.PUBLIC.001",
+              "description": "Read by control(s): CTL.VPC.ROUTETABLE.MAIN.PUBLIC.001, CTL.VPC.ROUTETABLE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ipv6_default_route": {
+              "description": "Read by control(s): CTL.VPC.ROUTETABLE.IPV6.DEFAULT.001",
               "type": [
                 "boolean",
                 "null"

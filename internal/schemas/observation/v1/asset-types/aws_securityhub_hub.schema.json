@@ -1,0 +1,119 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_securityhub_hub",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_securityhub_hub observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.SECURITYHUB.DELIVERY.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "securityhub": {
+          "additionalProperties": true,
+          "properties": {
+            "aggregation_healthy": {
+              "description": "Read by control(s): CTL.SECURITYHUB.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "security_hub": {
+      "additionalProperties": true,
+      "properties": {
+        "auto_enable_new_accounts": {
+          "description": "Read by control(s): CTL.SECURITYHUB.AUTOENABLE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Read by control(s): CTL.SECURITYHUB.ENABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "extended_category_count": {
+          "description": "Read by control(s): CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "hub": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_region_aggregation_enabled": {
+              "description": "Read by control(s): CTL.SECURITYHUB.ORG.AGGREGATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.SECURITYHUB.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.SECURITYHUB.AUTOENABLE.001, CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001, CTL.SECURITYHUB.ORG.AGGREGATION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plan": {
+          "description": "Read by control(s): CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001, CTL.SECURITYHUB.SUPPLYCHAIN.DISABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "standards_enabled": {
+          "description": "Read by control(s): CTL.SECURITYHUB.STANDARDS.NONE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "supply_chain_enabled": {
+          "description": "Read by control(s): CTL.SECURITYHUB.SUPPLYCHAIN.DISABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "securityhub": {
+      "additionalProperties": true,
+      "properties": {
+        "missing_required_standards": {
+          "description": "Read by control(s): CTL.SECURITYHUB.STANDARDS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_securityhub_hub Properties",
+  "type": "object"
+}

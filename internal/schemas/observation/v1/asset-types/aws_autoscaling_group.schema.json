@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_autoscaling_group",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_autoscaling_group observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_autoscaling_group observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -46,7 +46,30 @@
       "additionalProperties": true,
       "properties": {
         "availability_zone_count": {
-          "description": "Read by control(s): CTL.AUTOSCALING.INCOMPLETE.001"
+          "description": "Read by control(s): CTL.AUTOSCALING.INCOMPLETE.001, CTL.AUTOSCALING.MULTIAZ.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "health_check": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_elb": {
+              "description": "Read by control(s): CTL.AUTOSCALING.ELB.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.AUTOSCALING.ELB.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     }

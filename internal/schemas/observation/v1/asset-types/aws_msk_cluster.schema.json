@@ -1,0 +1,194 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_msk_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_msk_cluster observations. 14 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "retention_configured": {
+              "description": "Read by control(s): CTL.MSK.BACKUP.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "sasl_uses_secrets_manager": {
+              "description": "Read by control(s): CTL.MSK.SECRET.SASL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.MSK.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.MSK.BACKUP.RETENTION.001, CTL.MSK.ENCRYPT.CMK.001, CTL.MSK.SECRET.SASL.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "streaming": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.MSK.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "mtls_enabled": {
+              "description": "Read by control(s): CTL.MSK.AUTH.MTLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "unauthenticated_access": {
+              "description": "Read by control(s): CTL.MSK.AUTH.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "version_current": {
+              "description": "Read by control(s): CTL.MSK.VERSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "durability": {
+          "additionalProperties": true,
+          "properties": {
+            "replication_factor_adequate": {
+              "description": "Read by control(s): CTL.MSK.REPLICATION.FACTOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "in_transit_all_tls": {
+              "description": "Read by control(s): CTL.MSK.ENCRYPT.TRANSIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_transit_tls": {
+              "description": "Read by control(s): CTL.MSK.CONNECTOR.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.MSK.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 11 controls: CTL.MSK.AUTH.MTLS.001, CTL.MSK.AUTH.UNRESTRICTED.001, CTL.MSK.CONNECTOR.ENCRYPT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.MSK.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "enhanced_enabled": {
+              "description": "Read by control(s): CTL.MSK.MONITORING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "msk": {
+          "additionalProperties": true,
+          "properties": {
+            "has_replication": {
+              "description": "Read by control(s): CTL.MSK.REPLICATION.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "replication_encrypt_consistent": {
+              "description": "Read by control(s): CTL.MSK.REPLICATION.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_msk_cluster Properties",
+  "type": "object"
+}

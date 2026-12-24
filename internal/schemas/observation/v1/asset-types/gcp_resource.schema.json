@@ -1,0 +1,790 @@
+{
+  "$id": "urn:stave:schema:asset-type:gcp_resource",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for gcp_resource observations. 72 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "gcp": {
+      "additionalProperties": true,
+      "properties": {
+        "ai": {
+          "additionalProperties": true,
+          "properties": {
+            "gemini": {
+              "additionalProperties": true,
+              "properties": {
+                "code_assist_logging": {
+                  "description": "Read by control(s): CTL.GCP.GEMINI.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.GCP.GEMINI.LOG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "compute": {
+          "additionalProperties": true,
+          "properties": {
+            "artifact": {
+              "additionalProperties": true,
+              "properties": {
+                "vulnerability_scanning": {
+                  "description": "Read by control(s): CTL.GCP.ARTIFACT.SCAN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "dataproc": {
+              "additionalProperties": true,
+              "properties": {
+                "cmek_encrypted": {
+                  "description": "Read by control(s): CTL.GCP.DATAPROC.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "firewall": {
+              "additionalProperties": true,
+              "properties": {
+                "allows_all_from_internet": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.FIREWALL.ALL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "allows_rdp_from_internet": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.FIREWALL.RDP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "allows_ssh_from_internet": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.FIREWALL.SSH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "gcr": {
+              "additionalProperties": true,
+              "properties": {
+                "publicly_accessible": {
+                  "description": "Read by control(s): CTL.GCP.GCR.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "gke": {
+              "additionalProperties": true,
+              "properties": {
+                "legacy_abac_enabled": {
+                  "description": "Read by control(s): CTL.GCP.GKE.ABAC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "private_endpoint": {
+                  "description": "Read by control(s): CTL.GCP.GKE.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "workload_identity_enabled": {
+                  "description": "Read by control(s): CTL.GCP.GKE.WORKLOAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "instance": {
+              "additionalProperties": true,
+              "properties": {
+                "block_project_ssh_keys": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SSHKEYS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "disk_cmek_encrypted": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_external_ip": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ip_forwarding": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.IPFORWARD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_default_sa": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.DEFAULTSA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "os_login_enabled": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.OSLOGIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "serial_port_enabled": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SERIALPORT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shielded_integrity": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SHIELDED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shielded_secure_boot": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SHIELDED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "shielded_vtpm": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SHIELDED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 21 controls: CTL.GCP.ARTIFACT.SCAN.001, CTL.GCP.COMPUTE.DEFAULTSA.001, CTL.GCP.COMPUTE.ENCRYPT.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "network": {
+              "additionalProperties": true,
+              "properties": {
+                "is_default": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.NETWORK.DEFAULT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ssl": {
+              "additionalProperties": true,
+              "properties": {
+                "min_tls_version": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.SSL.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "subnet": {
+              "additionalProperties": true,
+              "properties": {
+                "flow_logs_enabled": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.FLOWLOGS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "private_google_access": {
+                  "description": "Read by control(s): CTL.GCP.COMPUTE.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "data": {
+          "additionalProperties": true,
+          "properties": {
+            "bigquery": {
+              "additionalProperties": true,
+              "properties": {
+                "cmek_encrypted": {
+                  "description": "Read by control(s): CTL.GCP.BIGQUERY.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "data_access_logging": {
+                  "description": "Read by control(s): CTL.GCP.BIGQUERY.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "publicly_accessible": {
+                  "description": "Read by control(s): CTL.GCP.BIGQUERY.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.GCP.BIGQUERY.ENCRYPT.001, CTL.GCP.BIGQUERY.LOG.001, CTL.GCP.BIGQUERY.PUBLIC.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "database": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudsql": {
+              "additionalProperties": true,
+              "properties": {
+                "authorized_networks_public": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "backup_enabled": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.BACKUP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "cmek_encrypted": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "engine": {
+                  "description": "Read by 5 controls: CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001, CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001, CTL.GCP.CLOUDSQL.PG.LOG.001, …",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ha_enabled": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.HA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "mysql": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "local_infile_off": {
+                      "description": "Read by control(s): CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "skip_show_database": {
+                      "description": "Read by control(s): CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "pg": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "all_logging_enabled": {
+                      "description": "Read by control(s): CTL.GCP.CLOUDSQL.PG.LOG.001",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
+                    "log_min_messages": {
+                      "description": "Read by control(s): CTL.GCP.CLOUDSQL.PG.MESSAGES.001",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "pitr_enabled": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.PITR.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "private_ip_only": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "sqlserver": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "cross_db_ownership_off": {
+                      "description": "Read by control(s): CTL.GCP.CLOUDSQL.SQLSERVER.CROSSDB.001",
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "ssl_required": {
+                  "description": "Read by control(s): CTL.GCP.CLOUDSQL.SSL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 12 controls: CTL.GCP.CLOUDSQL.BACKUP.001, CTL.GCP.CLOUDSQL.ENCRYPT.001, CTL.GCP.CLOUDSQL.HA.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "apikey": {
+              "additionalProperties": true,
+              "properties": {
+                "has_api_restriction": {
+                  "description": "Read by control(s): CTL.GCP.IAM.APIKEY.RESTRICT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_app_restriction": {
+                  "description": "Read by control(s): CTL.GCP.IAM.APIKEY.APP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "rotated": {
+                  "description": "Read by control(s): CTL.GCP.IAM.APIKEY.ROTATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "binding": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deleted_member": {
+                  "description": "Read by control(s): CTL.GCP.IAM.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_kms_encrypter_decrypter": {
+                  "description": "Read by control(s): CTL.GCP.IAM.KMS.SEPARATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_primitive_role": {
+                  "description": "Read by control(s): CTL.GCP.IAM.PRIMITIVE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_public": {
+                  "description": "Read by control(s): CTL.GCP.IAM.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 13 controls: CTL.GCP.IAM.APIKEY.APP.001, CTL.GCP.IAM.APIKEY.RESTRICT.001, CTL.GCP.IAM.APIKEY.ROTATION.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "orgpolicy": {
+              "additionalProperties": true,
+              "properties": {
+                "domain_restricted_sharing": {
+                  "description": "Read by control(s): CTL.GCP.ORGPOLICY.DOMAIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sa": {
+              "additionalProperties": true,
+              "properties": {
+                "has_admin_role": {
+                  "description": "Read by control(s): CTL.GCP.IAM.SA.ADMIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_sa_admin_and_user": {
+                  "description": "Read by control(s): CTL.GCP.IAM.SA.SEPARATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_user_managed_keys": {
+                  "description": "Read by control(s): CTL.GCP.IAM.SA.KEYS.001, CTL.GCP.IAM.SA.ROTATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_default": {
+                  "description": "Read by control(s): CTL.GCP.IAM.SA.DEFAULT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "keys_rotated": {
+                  "description": "Read by control(s): CTL.GCP.IAM.SA.ROTATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "alert": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.GCP.MONITORING.ALERTS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_channel": {
+                  "description": "Read by control(s): CTL.GCP.ALERT.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_notification_channel": {
+                  "description": "Read by control(s): CTL.GCP.MONITORING.CHANNELS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "audit": {
+              "additionalProperties": true,
+              "properties": {
+                "all_services_enabled": {
+                  "description": "Read by control(s): CTL.GCP.LOGGING.AUDIT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "bucket": {
+              "additionalProperties": true,
+              "properties": {
+                "retention_days": {
+                  "description": "Read by control(s): CTL.GCP.LOGGING.BUCKET.RETENTION.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "retention_locked": {
+                  "description": "Read by control(s): CTL.GCP.LOGGING.BUCKET.LOCK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cis": {
+              "additionalProperties": true,
+              "properties": {
+                "all_filters_configured": {
+                  "description": "Read by control(s): CTL.GCP.LOGGING.METRICS.CIS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 8 controls: CTL.GCP.ALERT.GHOST.001, CTL.GCP.LOGGING.AUDIT.001, CTL.GCP.LOGGING.BUCKET.LOCK.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sink": {
+              "additionalProperties": true,
+              "properties": {
+                "configured": {
+                  "description": "Read by control(s): CTL.GCP.LOGGING.SINK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "dns": {
+              "additionalProperties": true,
+              "properties": {
+                "dnssec_enabled": {
+                  "description": "Read by control(s): CTL.GCP.DNS.ALGORITHM.001, CTL.GCP.DNS.DNSSEC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "dnssec_uses_weak_algorithm": {
+                  "description": "Read by control(s): CTL.GCP.DNS.ALGORITHM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "query_logging_enabled": {
+                  "description": "Read by control(s): CTL.GCP.DNS.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "visibility": {
+                  "description": "Read by control(s): CTL.GCP.DNS.DNSSEC.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.GCP.DNS.ALGORITHM.001, CTL.GCP.DNS.DNSSEC.001, CTL.GCP.DNS.LOG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "security": {
+          "additionalProperties": true,
+          "properties": {
+            "accesscontext": {
+              "additionalProperties": true,
+              "properties": {
+                "perimeter_configured": {
+                  "description": "Read by control(s): CTL.GCP.ACCESSCONTEXT.PERIMETER.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 4 controls: CTL.GCP.ACCESSCONTEXT.PERIMETER.001, CTL.GCP.KMS.GHOST.001, CTL.GCP.KMS.PUBLIC.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kms": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_binding": {
+                  "description": "Read by control(s): CTL.GCP.KMS.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "publicly_accessible": {
+                  "description": "Read by control(s): CTL.GCP.KMS.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "rotation_configured": {
+                  "description": "Read by control(s): CTL.GCP.KMS.ROTATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "storage": {
+          "additionalProperties": true,
+          "properties": {
+            "encryption_type": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.ENCRYPT.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_ghost_binding": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 7 controls: CTL.GCP.STORAGE.ENCRYPT.001, CTL.GCP.STORAGE.GHOST.001, CTL.GCP.STORAGE.LOG.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "public_access": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_policy_enabled": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uniform_access": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.UNIFORM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "versioning_enabled": {
+              "description": "Read by control(s): CTL.GCP.STORAGE.VERSIONING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "gcp_resource Properties",
+  "type": "object"
+}

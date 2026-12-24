@@ -2,8 +2,72 @@
   "$id": "urn:stave:schema:asset-type:aws_ec2_instance",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_ec2_instance observations. 37 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_ec2_instance observations. 55 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_deployment_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
     "compute": {
       "additionalProperties": true,
       "properties": {
@@ -54,6 +118,13 @@
         },
         "disable_api_termination": {
           "description": "Read by control(s): CTL.EC2.TERMINATION.PROTECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ebs_encryption_by_default": {
+          "description": "Read by control(s): CTL.EC2.EBS.DEFAULT.001",
           "type": [
             "boolean",
             "null"
@@ -151,6 +222,18 @@
             }
           }
         },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "region_authorized": {
+              "description": "Read by control(s): CTL.EC2.REGION.UNAUTHORIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "iam_instance_profile": {
           "additionalProperties": true,
           "properties": {
@@ -167,6 +250,13 @@
           "description": "Read by control(s): CTL.EC2.IAMROLE.001",
           "type": [
             "boolean",
+            "null"
+          ]
+        },
+        "image_block_public_access": {
+          "description": "Read by control(s): CTL.EC2.AMI.BLOCKPUBLIC.001",
+          "type": [
+            "string",
             "null"
           ]
         },
@@ -244,7 +334,7 @@
               ]
             },
             "ssm_managed": {
-              "description": "Read by control(s): CTL.EC2.KEYPAIR.SSM.PREFERRED.001",
+              "description": "Read by control(s): CTL.EC2.KEYPAIR.SSM.PREFERRED.001, CTL.EC2.SSM.SSH.INTERNAL.OPEN.001",
               "type": [
                 "boolean",
                 "null"
@@ -298,9 +388,21 @@
           "additionalProperties": true,
           "properties": {
             "exceeds_threshold": {
-              "description": "Read by control(s): CTL.EC2.INSTANCE.AGE.001",
+              "description": "Read by control(s): CTL.EC2.INSTANCE.AGE.001, CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "instance_metadata_defaults": {
+          "additionalProperties": true,
+          "properties": {
+            "http_tokens": {
+              "description": "Read by control(s): CTL.EC2.IMDS.ACCOUNTDEFAULT.001",
+              "type": [
+                "string",
                 "null"
               ]
             }
@@ -309,6 +411,13 @@
         "instance_profile": {
           "additionalProperties": true,
           "properties": {
+            "has_ssm_policy": {
+              "description": "Read by control(s): CTL.EC2.SSM.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "is_overprivileged": {
               "description": "Read by control(s): CTL.EC2.PROFILE.OVERBROAD.001",
               "type": [
@@ -326,11 +435,30 @@
           }
         },
         "kind": {
-          "description": "Read by 37 controls: CTL.EC2.AMI.CURRENCY.001, CTL.EC2.AMI.UNTRUSTED.001, CTL.EC2.DEFAULT.VPC.001, …",
+          "description": "Read by 44 controls: CTL.EC2.AMI.CURRENCY.001, CTL.EC2.AMI.UNTRUSTED.001, CTL.EC2.APPSTATUSCHECK.CONFIGURED.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_invocation_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
         },
         "monitoring": {
           "additionalProperties": true,
@@ -355,7 +483,7 @@
               ]
             },
             "has_public_ip": {
-              "description": "Read by control(s): CTL.EC2.NETWORK.DIRECT.001, CTL.EC2.PUBLIC.001",
+              "description": "Read by control(s): CTL.EC2.NETWORK.DIRECT.001, CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001, CTL.EC2.PUBLIC.001",
               "type": [
                 "boolean",
                 "null"
@@ -381,8 +509,41 @@
                 "boolean",
                 "null"
               ]
+            },
+            "vpc_count": {
+              "description": "Read by control(s): CTL.EC2.MULTIVPC.ENI.001",
+              "type": [
+                "number",
+                "null"
+              ]
             }
           }
+        },
+        "placement": {
+          "additionalProperties": true,
+          "properties": {
+            "in_placement_group": {
+              "description": "Read by control(s): CTL.EC2.PLACEMENTGROUP.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "serial_console_access_enabled": {
+          "description": "Read by control(s): CTL.EC2.SERIALCONSOLE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "snapshot_block_public_access": {
+          "description": "Read by control(s): CTL.EC2.SNAPSHOT.BLOCKPUBLIC.001",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "ssm_managed": {
           "description": "Read by control(s): CTL.EC2.SSM.MANAGED.001",
@@ -391,13 +552,35 @@
             "null"
           ]
         },
+        "state": {
+          "description": "Read by control(s): CTL.EC2.APPSTATUSCHECK.CONFIGURED.001, CTL.EC2.PLACEMENTGROUP.CONFIGURED.001, CTL.EC2.SSM.ROLE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "tags": {
           "additionalProperties": true,
           "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            },
             "requires-enclave": {
               "description": "Read by control(s): CTL.EC2.NITRO.ENCLAVE.001",
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "time": {
+          "additionalProperties": true,
+          "properties": {
+            "external_ntp": {
+              "description": "Read by control(s): CTL.EC2.TIMESYNC.EXTERNAL.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             }
@@ -414,6 +597,150 @@
               ]
             }
           }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "ghost": {
+          "additionalProperties": true,
+          "properties": {
+            "has_temporal_ghost": {
+              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "iam": {
+      "additionalProperties": true,
+      "properties": {
+        "has_broad_ec2_describe": {
+          "description": "Read by control(s): CTL.EC2.SG.DESCRIBE.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "monitoring": {
+      "additionalProperties": true,
+      "properties": {
+        "ec2": {
+          "additionalProperties": true,
+          "properties": {
+            "application_status_check_configured": {
+              "description": "Read by control(s): CTL.EC2.APPSTATUSCHECK.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "security_group": {
+          "additionalProperties": true,
+          "properties": {
+            "ssh_from_internal_cidr": {
+              "description": "Read by control(s): CTL.EC2.SSM.SSH.INTERNAL.OPEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ssm": {
+      "additionalProperties": true,
+      "properties": {
+        "session_manager": {
+          "additionalProperties": true,
+          "properties": {
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.EC2.SSM.SESSION.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "tags": {
+      "additionalProperties": true,
+      "properties": {
+        "contains_credential_pattern": {
+          "description": "Read by control(s): CTL.TAGS.CREDENTIAL.PATTERN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

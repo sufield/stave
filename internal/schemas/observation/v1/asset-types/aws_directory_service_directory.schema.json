@@ -1,0 +1,320 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_directory_service_directory",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_directory_service_directory observations. 40 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "accounts": {
+      "additionalProperties": true,
+      "properties": {
+        "admin_with_no_expiry": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.NOEXPIRY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "des_only_count": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.DESONLY.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "guest_enabled": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.GUEST.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "inactive_admin_count": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.STALE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "krbtgt_password_age_days": {
+          "description": "Read by control(s): CTL.AD.KRBTGT.ROTATION.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "password_not_required_count": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.NOPASSWD.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reversible_encryption_count": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.REVENC.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unconstrained_delegation_count": {
+          "description": "Read by control(s): CTL.AD.ACCOUNT.DELEGATION.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "kerberos_policy": {
+      "additionalProperties": true,
+      "properties": {
+        "max_clock_skew_minutes": {
+          "description": "Read by control(s): CTL.AD.KERB.CLOCKSKEW.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_service_ticket_age_minutes": {
+          "description": "Read by control(s): CTL.AD.KERB.SERVICE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_ticket_age_hours": {
+          "description": "Read by control(s): CTL.AD.KERB.TICKET.AGE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "password_policy": {
+      "additionalProperties": true,
+      "properties": {
+        "complexity_enabled": {
+          "description": "Read by control(s): CTL.AD.PASS.COMPLEXITY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "history_count": {
+          "description": "Read by control(s): CTL.AD.PASS.HISTORY.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lockout_duration_minutes": {
+          "description": "Read by control(s): CTL.AD.LOCK.DURATION.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lockout_observation_window": {
+          "description": "Read by control(s): CTL.AD.LOCK.WINDOW.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lockout_threshold": {
+          "description": "Read by control(s): CTL.AD.LOCK.THRESHOLD.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max_age_days": {
+          "description": "Read by control(s): CTL.AD.PASS.MAXAGE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_age_days": {
+          "description": "Read by control(s): CTL.AD.PASS.MINAGE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_length": {
+          "description": "Read by control(s): CTL.AD.PASS.MINLEN.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reversible_encryption": {
+          "description": "Read by control(s): CTL.AD.PASS.REVENC.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "privileged_groups": {
+      "additionalProperties": true,
+      "properties": {
+        "builtin_admin_enabled": {
+          "description": "Read by control(s): CTL.AD.BUILTIN.LIMIT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "domain_admins_count": {
+          "description": "Read by control(s): CTL.AD.DOMAIN.ADMIN.COUNT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "has_kerberoastable_spn": {
+          "description": "Read by control(s): CTL.AD.KERBEROAST.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_nested_groups": {
+          "description": "Read by control(s): CTL.AD.PRIV.NESTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_stale_admins": {
+          "description": "Read by control(s): CTL.AD.STALE.ADMIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "security_settings": {
+      "additionalProperties": true,
+      "properties": {
+        "admin_sd_holder_clean": {
+          "description": "Read by control(s): CTL.AD.ADMINSDHOLDER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_account_management": {
+          "description": "Read by control(s): CTL.AD.AUDIT.ACCTMGMT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_logon_events": {
+          "description": "Read by control(s): CTL.AD.AUDIT.LOGON.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_object_access": {
+          "description": "Read by control(s): CTL.AD.AUDIT.OBJACCESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "audit_privilege_use": {
+          "description": "Read by control(s): CTL.AD.AUDIT.PRIVUSE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "credential_guard_enabled": {
+          "description": "Read by control(s): CTL.AD.CRED.GUARD.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "laps_enabled": {
+          "description": "Read by control(s): CTL.AD.LAPS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ldap_channel_binding": {
+          "description": "Read by control(s): CTL.AD.LDAP.CHANNELBIND.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ldap_signing_required": {
+          "description": "Read by control(s): CTL.AD.LDAP.SIGNING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ntlm_restriction_level": {
+          "description": "Read by control(s): CTL.AD.NTLM.LEVEL.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "protected_users_populated": {
+          "description": "Read by control(s): CTL.AD.PROTUSERS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "recycle_bin_enabled": {
+          "description": "Read by control(s): CTL.AD.RECYCLEBIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "smb_signing_required": {
+          "description": "Read by control(s): CTL.AD.SMB.SIGNING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "trusts": {
+      "additionalProperties": true,
+      "properties": {
+        "has_unfiltered_selective_auth": {
+          "description": "Read by control(s): CTL.AD.TRUST.SELECTIVE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unsecured_external_trust": {
+          "description": "Read by control(s): CTL.AD.TRUST.SIDFILTER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_directory_service_directory Properties",
+  "type": "object"
+}

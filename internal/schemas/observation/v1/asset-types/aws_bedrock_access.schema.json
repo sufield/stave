@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_bedrock_access",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_bedrock_access observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_bedrock_access observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "ai": {
       "additionalProperties": true,
@@ -10,6 +10,13 @@
         "access": {
           "additionalProperties": true,
           "properties": {
+            "allows_all_models": {
+              "description": "Read by control(s): CTL.BEDROCK.ACCESS.MODELSCOPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_admin_privileges": {
               "description": "Read by control(s): CTL.BEDROCK.ACCESS.ADMIN.001",
               "type": [
@@ -19,6 +26,13 @@
             },
             "has_full_access_policy": {
               "description": "Read by control(s): CTL.BEDROCK.ACCESS.FULLACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_inverted_effect": {
+              "description": "Read by control(s): CTL.BEDROCK.ACCESS.POLICY.INVERTED.001",
               "type": [
                 "boolean",
                 "null"
@@ -34,7 +48,7 @@
           }
         },
         "kind": {
-          "description": "Read by control(s): CTL.BEDROCK.ACCESS.ADMIN.001, CTL.BEDROCK.ACCESS.FULLACCESS.001, CTL.BEDROCK.ACCESS.LONGTERM.001",
+          "description": "Read by 5 controls: CTL.BEDROCK.ACCESS.ADMIN.001, CTL.BEDROCK.ACCESS.FULLACCESS.001, CTL.BEDROCK.ACCESS.LONGTERM.001, …",
           "type": [
             "string",
             "null"

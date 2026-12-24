@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_verified_access_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_verified_access_group observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "verified_access": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.VERIFIEDACCESS.POLICY.PERMISSIVE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_conditions": {
+              "description": "Read by control(s): CTL.VERIFIEDACCESS.POLICY.PERMISSIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_verified_access_group Properties",
+  "type": "object"
+}

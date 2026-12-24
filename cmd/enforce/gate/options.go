@@ -42,7 +42,7 @@ func (o *Options) Prepare(cmd *cobra.Command) error {
 func (o *Options) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
 	f.StringVar(&o.Policy, "policy", "", cliflags.WithDynamicDefaultHelp("CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming"))
-	f.StringVar(&o.InPath, "in", o.InPath, "Path to evaluation JSON (required for fail_on_any_violation and fail_on_new_violation)")
+	f.StringVar(&o.InPath, "in", o.InPath, "Path to evaluation JSON, or - for stdin (required for fail_on_any_violation and fail_on_new_violation)")
 	f.StringVar(&o.BaselinePath, "baseline", o.BaselinePath, "Path to baseline JSON (required for fail_on_new_violation)")
 	f.StringVarP(&o.ControlsDir, "controls", "i", o.ControlsDir, "Path to control definitions directory (used by fail_on_overdue_upcoming)")
 	f.StringVarP(&o.ObservationsDir, "observations", "o", o.ObservationsDir, "Path to observation snapshots directory (used by fail_on_overdue_upcoming)")

@@ -1,0 +1,601 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ecs_task_definition",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ecs_task_definition observations. 58 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "container": {
+      "additionalProperties": true,
+      "properties": {
+        "alarms": {
+          "additionalProperties": true,
+          "properties": {
+            "failed_launch_alarm": {
+              "description": "Read by control(s): CTL.ECS.ALARM.FAILEDLAUNCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "running_task_count_alarm": {
+              "description": "Read by control(s): CTL.ECS.ALARM.TASKCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "behind_load_balancer": {
+          "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cluster_config": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_docker_socket_mount": {
+              "description": "Read by control(s): CTL.ECS.CLUSTER.DOCKERSOCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deployment": {
+          "additionalProperties": true,
+          "properties": {
+            "circuit_breaker_enabled": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.001, CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "circuit_breaker_rollback": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "min_healthy_percent": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.MINHEALTHY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "efs": {
+          "additionalProperties": true,
+          "properties": {
+            "has_efs_volume": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.EFS.TRANSITENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "transit_encryption_enabled": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.EFS.TRANSITENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "env": {
+          "additionalProperties": true,
+          "properties": {
+            "has_plaintext_secrets": {
+              "description": "Read by control(s): CTL.ECS.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "escalation_chain_present": {
+          "description": "Read by control(s): CTL.ECS.ESCALATION.CHAIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "exec": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_logging_enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled_in_production": {
+              "description": "Read by control(s): CTL.ECS.EXEC.001, CTL.ECS.EXEC.LOGGING.DESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.LOGGING.DESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "execution_role": {
+          "additionalProperties": true,
+          "properties": {
+            "is_ghost": {
+              "description": "Read by control(s): CTL.ECS.GHOST.EXECROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_overprivileged": {
+              "description": "Read by control(s): CTL.ECS.EXECROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "filesystem": {
+          "additionalProperties": true,
+          "properties": {
+            "readonly_root": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.READONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "health": {
+          "additionalProperties": true,
+          "properties": {
+            "has_health_check": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.HEALTHCHECK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "image": {
+          "additionalProperties": true,
+          "properties": {
+            "from_trusted_registry": {
+              "description": "Read by control(s): CTL.ECS.IMAGE.UNTRUSTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_reference": {
+              "description": "Read by control(s): CTL.ECS.IMAGE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_digest_pinned": {
+              "description": "Read by control(s): CTL.ECS.IMAGE.DIGEST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_latest_tag": {
+              "description": "Read by control(s): CTL.ECS.IMAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 57 controls: CTL.ECS.ALARM.FAILEDLAUNCH.001, CTL.ECS.ALARM.TASKCOUNT.001, CTL.ECS.CLUSTER.DOCKERSOCKET.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "launch_type": {
+          "description": "Read by control(s): CTL.ECS.IMDS.INSTANCEROLE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "all_containers_logged": {
+              "description": "Read by control(s): CTL.ECS.LOG.SIDECAR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "driver_configured": {
+              "description": "Read by control(s): CTL.ECS.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_log_group": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.LOG.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_encrypted_cmk": {
+              "description": "Read by control(s): CTL.ECS.LOG.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_retention_set": {
+              "description": "Read by control(s): CTL.ECS.LOG.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "properties": {
+            "credential_scoping_enabled": {
+              "description": "Read by control(s): CTL.ECS.METADATA.CREDENTIAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "container_insights_enabled": {
+              "description": "Read by control(s): CTL.ECS.MONITORING.INSIGHTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "mount": {
+          "additionalProperties": true,
+          "properties": {
+            "has_dangerous_mount": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.HOSTMOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_subnet": {
+              "description": "Read by control(s): CTL.ECS.GHOST.SUBNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "host_mode": {
+              "description": "Read by control(s): CTL.ECS.NETWORK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_public_subnet": {
+              "description": "Read by control(s): CTL.ECS.NETWORK.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "nfw_proxy_enabled": {
+              "description": "Read by control(s): CTL.ECS.PROXY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "proxy_env_configured": {
+              "description": "Read by control(s): CTL.ECS.PROXY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_bridge_network": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.NETWORKMODE.BRIDGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "privileged": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.ECS.PRIV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "privileged_host_network": {
+          "description": "Read by control(s): CTL.ECS.TASK.NOEXEC.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "reaches_host_imds": {
+          "description": "Read by control(s): CTL.ECS.IMDS.INSTANCEROLE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "resources": {
+          "additionalProperties": true,
+          "properties": {
+            "has_memory_limit": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.NOMEMLIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "revision_history": {
+          "additionalProperties": true,
+          "properties": {
+            "stale_credential_revision_count": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.REVISION.STALE.SECRETS.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "roles_identical": {
+          "description": "Read by control(s): CTL.ECS.TASKROLE.SEPARATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "scaling": {
+          "additionalProperties": true,
+          "properties": {
+            "configured": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001, CTL.ECS.SERVICE.SCALING.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "min_capacity": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "exec_role_can_access": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.SECRET.BROKEN.REF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_reference": {
+              "description": "Read by control(s): CTL.ECS.SECRET.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "security": {
+          "additionalProperties": true,
+          "properties": {
+            "has_dangerous_capabilities": {
+              "description": "Read by control(s): CTL.ECS.SECURITY.CAPABILITIES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "seccomp_unconfined": {
+              "description": "Read by control(s): CTL.ECS.CONTAINER.SECCOMP.UNCONFINED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "service_intent": {
+          "description": "Read by control(s): CTL.ECS.TASKROLE.S3WRITE.READONLY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service_security_group": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_beyond_lb": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ssm_parameters": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_reference": {
+              "description": "Read by control(s): CTL.ECS.GHOST.SSMPARAMETER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_insecure_string_type": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.SSM.INSECURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "storage": {
+          "additionalProperties": true,
+          "properties": {
+            "ephemeral_kms_encrypted": {
+              "description": "Read by control(s): CTL.ECS.EPHEMERAL.KMS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "task_role": {
+          "additionalProperties": true,
+          "properties": {
+            "has_s3_write": {
+              "description": "Read by control(s): CTL.ECS.TASKROLE.S3WRITE.BROAD.001, CTL.ECS.TASKROLE.S3WRITE.READONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_self_deploy_capability": {
+              "description": "Read by control(s): CTL.ECS.TASKROLE.SELFDEPLOY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_ghost": {
+              "description": "Read by control(s): CTL.ECS.GHOST.TASKROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_overprivileged": {
+              "description": "Read by control(s): CTL.ECS.TASKMETADATA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_shared": {
+              "description": "Read by control(s): CTL.ECS.TASKROLE.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "phi_overprivileged": {
+              "description": "Read by control(s): CTL.ECS.TASKMETADATA.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "s3_write_scope": {
+              "description": "Read by control(s): CTL.ECS.TASKROLE.S3WRITE.BROAD.001"
+            }
+          }
+        },
+        "user": {
+          "additionalProperties": true,
+          "properties": {
+            "is_root": {
+              "description": "Read by control(s): CTL.ECS.ROOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ecs": {
+      "additionalProperties": true,
+      "properties": {
+        "fargate_platform_outdated": {
+          "description": "Read by control(s): CTL.ECS.FARGATE.VERSION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_ecs_task_definition Properties",
+  "type": "object"
+}

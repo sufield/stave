@@ -1,0 +1,158 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_bedrock_agentcore_runtime",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_bedrock_agentcore_runtime observations. 18 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "ai": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 18 controls: CTL.BEDROCK.AGENTCORE.CRED.001, CTL.BEDROCK.AGENTCORE.IMDS.001, CTL.BEDROCK.AGENTCORE.LOGGING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "payment": {
+          "additionalProperties": true,
+          "properties": {
+            "payment_session_expiry_seconds": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.PAYMENT.EXPIRY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "payment_session_has_limits": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.PAYMENT.NOLIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "payment_session_max_spend": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.PAYMENT.LIMIT.HIGH.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "runtime": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role_shared": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.SHARED.EXECUTION.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_embedded_secrets": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.CRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_idle": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_configured": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "max_lifetime_excessive": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.SESSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "network_mode": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.VPC.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "policy_attached": {
+              "description": "Read by 5 controls: CTL.BEDROCK.AGENTCORE.POLICY.001, CTL.BEDROCK.AGENTCORE.POLICY.COVERAGE.001, CTL.BEDROCK.AGENTCORE.POLICY.DENY.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_forbid": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.POLICY.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_rate_limit": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.POLICY.RATELIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_temporal": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.POLICY.TEMPORAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_tool_coverage": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.POLICY.COVERAGE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "require_imdsv2": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.IMDS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "role_scope_broad": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.OVERPERM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "version_eol": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.VERSION.VULNERABLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "version_pinned": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.VERSION.UNPINNED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_bedrock_agentcore_runtime Properties",
+  "type": "object"
+}

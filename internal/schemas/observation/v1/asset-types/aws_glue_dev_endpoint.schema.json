@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_glue_dev_endpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_glue_dev_endpoint observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "glue": {
+          "additionalProperties": true,
+          "properties": {
+            "dev_endpoint": {
+              "additionalProperties": true,
+              "properties": {
+                "kms_key_origin": {
+                  "description": "Read by control(s): CTL.GLUE.DEVENDPOINT.ENCRYPT.CMK.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role_exceeds_required": {
+                  "description": "Read by control(s): CTL.GLUE.DEVENDPOINT.ROLE.OVERBROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GLUE.DEVENDPOINT.ENCRYPT.CMK.001, CTL.GLUE.DEVENDPOINT.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_glue_dev_endpoint Properties",
+  "type": "object"
+}

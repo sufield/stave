@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lakeformation_permissions",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lakeformation_permissions observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.LAKEFORMATION.CROSSACCOUNT.001, CTL.LAKEFORMATION.GRANT.BROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lakeformation": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_account_grant": {
+              "description": "Read by control(s): CTL.LAKEFORMATION.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "grant_is_broad": {
+              "description": "Read by control(s): CTL.LAKEFORMATION.GRANT.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_org_condition": {
+              "description": "Read by control(s): CTL.LAKEFORMATION.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_lakeformation_permissions Properties",
+  "type": "object"
+}

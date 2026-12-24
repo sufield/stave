@@ -1,0 +1,297 @@
+{
+  "$id": "urn:stave:schema:asset-type:vsphere_vm",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for vsphere_vm observations. 35 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "distributed_switch": {
+      "additionalProperties": true,
+      "properties": {
+        "has_forged_transmits": {
+          "description": "Read by control(s): CTL.VSPHERE.VDS.FORGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_mac_changes": {
+          "description": "Read by control(s): CTL.VSPHERE.VDS.MACCHG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_promiscuous": {
+          "description": "Read by control(s): CTL.VSPHERE.VDS.PROMISC.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "esxi": {
+      "additionalProperties": true,
+      "properties": {
+        "acceptance_level": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.ACCEPTANCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "account_lockout_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.ACCOUNT.LOCKOUT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "coredump_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.COREDUMP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dcui_access_restricted": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.DCUI.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lockdown_mode": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.LOCKDOWN.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mob_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.MOB.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ntp_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.NTP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "persistent_log_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.PERSISTLOG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sfcbd_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.CIM.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shell_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SHELL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "slpd_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SLP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "snmp_insecure": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SNMP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ssh_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SSH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "syslog_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SYSLOG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tls_version_below_12": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.TLS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "host_firewall": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.FIREWALL.ENABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "has_unauthenticated_iscsi": {
+          "description": "Read by control(s): CTL.VSPHERE.ISCSI.CHAP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unauthenticated_nfs": {
+          "description": "Read by control(s): CTL.VSPHERE.NFS.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "vcenter": {
+      "additionalProperties": true,
+      "properties": {
+        "ceip_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VCSA.CEIP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unauthorized_plugins": {
+          "description": "Read by control(s): CTL.VSPHERE.VCSA.PLUGINS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sso_lockout_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VCSA.SSO.LOCKOUT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sso_min_password_length": {
+          "description": "Read by control(s): CTL.VSPHERE.VCSA.SSO.PASSLEN.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "vm": {
+      "additionalProperties": true,
+      "properties": {
+        "copy_paste_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.COPYPASTE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "disk_shrinking_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.DISKSHRNK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "encryption_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.ENCRYPT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "hgfs_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.HGFS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "independent_non_persistent": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.INDEP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "log_size_limit_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.LOGSIZE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "oldest_snapshot_days": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.SNAPSHOT.AGE.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "remote_display_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VM.REMOTEDISP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "vsan": {
+      "additionalProperties": true,
+      "properties": {
+        "data_in_transit_encrypted": {
+          "description": "Read by control(s): CTL.VSPHERE.VSAN.TRANSIT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VSAN.ENCRYPT.001, CTL.VSPHERE.VSAN.TRANSIT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "encryption_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.VSAN.ENCRYPT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "vsphere_vm Properties",
+  "type": "object"
+}

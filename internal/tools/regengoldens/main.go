@@ -557,14 +557,21 @@ func processFixture(name, fixDir string, dryRun bool) fixtureReport {
 }
 
 func processOneGolden(g, fixDir string, stdout []byte, exitCode int, dryRun bool) (diffCategory, string, error) {
-	newContent, err := deriveGolden(g, stdout, exitCode)
+	oldContent, _ := os.ReadFile(filepath.Join(fixDir, g))
+	var newContent []byte
+	var err error
+	if g == "expected.list_lengths.json" {
+		// The lists to count are the ones the fixture already names.
+		newContent, err = deriveListLengths(oldContent, stdout)
+	} else {
+		newContent, err = deriveGolden(g, stdout, exitCode)
+	}
 	if err != nil {
 		return catError, "", err
 	}
 	if isJSONGolden(g) && !json.Valid(newContent) {
 		return catError, "", fmt.Errorf("%s: produced output is not valid JSON; refusing to overwrite golden", g)
 	}
-	oldContent, _ := os.ReadFile(filepath.Join(fixDir, g))
 	subCat, detail := classifyDiff(g, oldContent, newContent)
 	if !dryRun && subCat != catClean {
 		target := filepath.Join(fixDir, g)
@@ -672,6 +679,7 @@ func detectGoldens(fixDir string) []string {
 		"expected.out.json",
 		"expected.summary.json",
 		"expected.findings.count",
+		"expected.list_lengths.json",
 		"expected.exit",
 		"expected.input_hashes.json",
 		"expected.source_evidence.json",
@@ -723,6 +731,30 @@ func extractJSON(stdout []byte, path ...string) ([]byte, error) {
 		cur = mm[k]
 	}
 	out, err := json.MarshalIndent(cur, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	return append(out, '\n'), nil
+}
+
+// deriveListLengths recounts each top-level list named in an
+// expected.list_lengths.json from fresh stdout, as the e2e harness counts
+// them (a list that is absent or not a list counts 0).
+func deriveListLengths(old, stdout []byte) ([]byte, error) {
+	var want map[string]int
+	if err := json.Unmarshal(old, &want); err != nil {
+		return nil, fmt.Errorf("expected.list_lengths.json: %w", err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(stdout, &m); err != nil {
+		return nil, err
+	}
+	got := make(map[string]int, len(want))
+	for key := range want {
+		arr, _ := m[key].([]any)
+		got[key] = len(arr)
+	}
+	out, err := json.MarshalIndent(got, "", "  ")
 	if err != nil {
 		return nil, err
 	}
@@ -1061,6 +1093,7 @@ func isJSONGolden(name string) bool {
 	switch name {
 	case "expected.out.json",
 		"expected.summary.json",
+		"expected.list_lengths.json",
 		"expected.input_hashes.json",
 		"expected.source_evidence.json",
 		"expected.out.sarif",

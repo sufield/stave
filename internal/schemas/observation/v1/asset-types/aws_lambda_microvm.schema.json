@@ -1,0 +1,119 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lambda_microvm",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lambda_microvm observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "microvm": {
+      "additionalProperties": true,
+      "properties": {
+        "audit": {
+          "additionalProperties": true,
+          "properties": {
+            "data_events_enabled": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.DATAEVENTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "build_role_present": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.OBSERVABILITY.ROLES.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "entropy_reinit_configured": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.ENTROPY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "execution_role_present": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.OBSERVABILITY.ROLES.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "has_claims": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.IDENTITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "idle_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "max_idle_duration_seconds": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.IDLE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "ingress": {
+          "additionalProperties": true,
+          "properties": {
+            "secure": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.INGRESSAUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "is_production": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.OBSERVABILITY.ROLES.001, CTL.LAMBDA.MICROVM.SHELLINGRESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 8 controls: CTL.LAMBDA.MICROVM.DATAEVENTS.001, CTL.LAMBDA.MICROVM.ENTROPY.001, CTL.LAMBDA.MICROVM.IDENTITY.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_duration_seconds": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.RUNTIME.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sensitive": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.DATAEVENTS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shell_ingress_connector": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.SHELLINGRESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_lambda_microvm Properties",
+  "type": "object"
+}

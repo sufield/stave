@@ -1,0 +1,298 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sagemaker_notebook",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sagemaker_notebook observations. 38 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.NOTEBOOK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "root_access_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "inter_container_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.INTERCONTAINER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_customer_kms": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ENCRYPT.001, CTL.SAGEMAKER.PIPELINE.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "volume_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001, CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001, CTL.SAGEMAKER.TRAINING.ENCRYPT.VOLUME.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "data_capture_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.DATACAPTURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_model_artifact": {
+              "description": "Read by control(s): CTL.SAGEMAKER.GHOST.MODEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_lifecycle_config": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.LIFECYCLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_model_monitor": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.MONITOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_idle": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.STALE.001, CTL.SAGEMAKER.NOTEBOOK.IDLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_mode": {
+              "description": "Read by control(s): CTL.SAGEMAKER.DOMAIN.AUTH.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "domain_role": {
+              "additionalProperties": true,
+              "properties": {
+                "is_shared": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.DOMAIN.SHAREDROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "has_admin_policy": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.OVERPERM.ADMIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_assume_role_unscoped": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ASSUMEROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_broad_s3_access": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.OVERPERM.S3.001, CTL.SAGEMAKER.NOTEBOOK.OVERPERM.S3.001, CTL.SAGEMAKER.TRAINING.OVERPERM.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_passrole": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001, CTL.SAGEMAKER.TRAINING.OVERPERM.PASSROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_overprivileged": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.OVERPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 36 controls: CTL.SAGEMAKER.DOMAIN.AUTH.001, CTL.SAGEMAKER.DOMAIN.SHAREDROLE.001, CTL.SAGEMAKER.ENDPOINT.DATACAPTURE.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "direct_internet_access": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "imds_v2_required": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.IMDS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_vpc": {
+              "description": "Read by control(s): CTL.SAGEMAKER.MODEL.VPC.001, CTL.SAGEMAKER.NOTEBOOK.VPC.001, CTL.SAGEMAKER.TRAINING.VPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "network_isolation_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ISOLATION.001, CTL.SAGEMAKER.MODEL.ISOLATION.001, CTL.SAGEMAKER.TRAINING.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "resilience": {
+          "additionalProperties": true,
+          "properties": {
+            "multi_instance": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.REDUNDANCY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "sagemaker": {
+          "additionalProperties": true,
+          "properties": {
+            "output": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.GHOST.OUTPUT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "training": {
+          "additionalProperties": true,
+          "properties": {
+            "data_source_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.DATA.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "data_source_is_cross_account": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.DATA.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "output_s3_kms_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.OUTPUT.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001"
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "sagemaker": {
+      "additionalProperties": true,
+      "properties": {
+        "notebook_exists": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.NOTEBOOK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_sagemaker_notebook Properties",
+  "type": "object"
+}

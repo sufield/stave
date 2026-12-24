@@ -1,0 +1,29 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ec2_instance_connect_endpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ec2_instance_connect_endpoint observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.EC2.EICE.UNRESTRICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "security_group_unrestricted": {
+          "description": "Read by control(s): CTL.EC2.EICE.UNRESTRICTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_ec2_instance_connect_endpoint Properties",
+  "type": "object"
+}

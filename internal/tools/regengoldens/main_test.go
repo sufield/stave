@@ -99,3 +99,23 @@ func TestClassifyDiff_SARIFDriverVersionIsClean(t *testing.T) {
 		t.Fatal("a changed result must not be classified clean")
 	}
 }
+
+// A changed list length is a behavioral diff, and the recount names only
+// the lists the fixture already tracks.
+func TestListLengthsGolden(t *testing.T) {
+	old := []byte("{\n  \"indeterminate\": 116\n}\n")
+	stdout := []byte(`{"indeterminate":[1,2,3],"unevaluated_assets":[1]}`)
+	got, err := deriveListLengths(old, stdout)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "{\n  \"indeterminate\": 3\n}\n" {
+		t.Fatalf("recount = %q", got)
+	}
+	if cat, _ := classifyDiff("expected.list_lengths.json", old, got); cat != catBehavioral {
+		t.Fatalf("category = %v, want BEHAVIORAL", cat)
+	}
+	if cat, _ := classifyDiff("expected.list_lengths.json", got, got); cat != catClean {
+		t.Fatalf("unchanged lengths must be CLEAN, got %v", cat)
+	}
+}

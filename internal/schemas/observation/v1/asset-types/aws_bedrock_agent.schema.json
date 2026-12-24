@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_bedrock_agent",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_bedrock_agent observations. 12 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_bedrock_agent observations. 15 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "ai": {
       "additionalProperties": true,
@@ -14,6 +14,20 @@
               "description": "Read by control(s): CTL.BEDROCK.AGENT.ACTIONGROUPS.SPRAWL.001",
               "type": [
                 "number",
+                "null"
+              ]
+            },
+            "action_group_count_excessive": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENT.TOOLACCESS.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "allows_cross_account_invoke": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENT.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             },
@@ -97,7 +111,7 @@
           }
         },
         "kind": {
-          "description": "Read by 12 controls: CTL.BEDROCK.AGENT.ACTIONGROUPS.SPRAWL.001, CTL.BEDROCK.AGENT.GHOST.LAMBDA.001, CTL.BEDROCK.AGENT.GUARDRAIL.001, …",
+          "description": "Read by 15 controls: CTL.BEDROCK.AGENT.ACTIONGROUPS.SPRAWL.001, CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001, CTL.BEDROCK.AGENT.CROSSACCOUNT.001, …",
           "type": [
             "string",
             "null"

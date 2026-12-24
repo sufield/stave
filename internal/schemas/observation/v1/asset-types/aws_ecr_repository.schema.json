@@ -1,0 +1,177 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ecr_repository",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ecr_repository observations. 14 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "container_registry": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "public": {
+              "description": "Read by control(s): CTL.ECR.INCOMPLETE.001, CTL.ECR.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.ECR.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "findings": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unresolved_critical_or_high": {
+              "description": "Read by control(s): CTL.ECR.FINDINGS.UNRESOLVED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "has_lifecycle_policy": {
+          "description": "Read by control(s): CTL.ECR.LIFECYCLE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "image_tag_mutability": {
+          "description": "Read by control(s): CTL.ECR.TAG.IMMUTABLE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 13 controls: CTL.ECR.ENCRYPT.CMK.001, CTL.ECR.ENHANCED.SCANNING.001, CTL.ECR.FINDINGS.UNRESOLVED.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_broad_cross_account": {
+              "description": "Read by control(s): CTL.ECR.POLICY.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "pull_through_cache": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.ECR.PULLTHROUGH.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_filter_rules": {
+              "description": "Read by control(s): CTL.ECR.PULLTHROUGH.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "scanning": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.ECR.ENHANCED.SCANNING.001, CTL.ECR.SCAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enhanced": {
+              "description": "Read by control(s): CTL.ECR.ENHANCED.SCANNING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "signing": {
+          "additionalProperties": true,
+          "properties": {
+            "enforced": {
+              "description": "Read by control(s): CTL.ECR.SIGNING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "managed_signing_enabled": {
+              "description": "Read by control(s): CTL.ECR.SIGNING.MANAGED.001, CTL.ECR.SIGNING.REVOKED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "signing_profile_revoked": {
+              "description": "Read by control(s): CTL.ECR.SIGNING.REVOKED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ecr_repository Properties",
+  "type": "object"
+}

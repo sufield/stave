@@ -1,0 +1,70 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_s3express_directory_bucket",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_s3express_directory_bucket observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "external_account_ids": {
+              "description": "Read by control(s): CTL.S3EXPRESS.ACCESS.EXTERNAL.001"
+            },
+            "has_external_access": {
+              "description": "Read by control(s): CTL.S3EXPRESS.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_wildcard_principal": {
+              "description": "Read by control(s): CTL.S3EXPRESS.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_scoping_condition": {
+              "description": "Read by control(s): CTL.S3EXPRESS.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.S3EXPRESS.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "is_production": {
+          "description": "Read by control(s): CTL.S3EXPRESS.RESILIENCE.NOVERSIONING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.S3EXPRESS.ACCESS.EXTERNAL.001, CTL.S3EXPRESS.ENCRYPT.001, CTL.S3EXPRESS.POLICY.CROSSACCOUNT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_s3express_directory_bucket Properties",
+  "type": "object"
+}

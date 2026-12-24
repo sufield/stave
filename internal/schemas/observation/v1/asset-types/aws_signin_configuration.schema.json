@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_signin_configuration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_signin_configuration observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "signin": {
+          "additionalProperties": true,
+          "properties": {
+            "console_authorization_enabled": {
+              "description": "Read by control(s): CTL.SIGNIN.CONSOLE.AUTH.ENABLED.001, CTL.SIGNIN.CONSOLE.POLICY.EMPTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_excluded_principal": {
+              "description": "Read by control(s): CTL.SIGNIN.CONSOLE.BYPASS.UNDOCUMENTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_resource_permission_statements": {
+              "description": "Read by control(s): CTL.SIGNIN.CONSOLE.BYPASS.UNDOCUMENTED.001, CTL.SIGNIN.CONSOLE.POLICY.EMPTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_signin_configuration Properties",
+  "type": "object"
+}

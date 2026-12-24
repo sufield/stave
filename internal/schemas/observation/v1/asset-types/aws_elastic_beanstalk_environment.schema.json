@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elastic_beanstalk_environment",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elastic_beanstalk_environment observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "beanstalk": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.BEANSTALK.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BEANSTALK.IMDS.V1.001, CTL.BEANSTALK.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "properties": {
+            "imdsv2_enforced": {
+              "description": "Read by control(s): CTL.BEANSTALK.IMDS.V1.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_elastic_beanstalk_environment Properties",
+  "type": "object"
+}

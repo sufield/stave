@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_stepfunctions_state_machine",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_stepfunctions_state_machine observations. 111 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_stepfunctions_state_machine observations. 113 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -790,7 +790,7 @@
           }
         },
         "kind": {
-          "description": "Read by 111 controls: CTL.STEPFUNCTIONS.ACTIVITY.ZOMBIE.001, CTL.STEPFUNCTIONS.ALARM.EXEC.FAILED.001, CTL.STEPFUNCTIONS.ALARM.EXEC.THROTTLED.001, …",
+          "description": "Read by 113 controls: CTL.STEPFUNCTIONS.ACTIVITY.ZOMBIE.001, CTL.STEPFUNCTIONS.ALARM.EXEC.FAILED.001, CTL.STEPFUNCTIONS.ALARM.EXEC.THROTTLED.001, …",
           "type": [
             "string",
             "null"
@@ -864,6 +864,18 @@
             },
             "xray_enabled": {
               "description": "Read by control(s): CTL.STEPFUNCTIONS.XRAY.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.STEPFUNCTIONS.LOG.001",
               "type": [
                 "boolean",
                 "null"
@@ -1000,6 +1012,18 @@
             },
             "trust_multiple_services": {
               "description": "Read by control(s): CTL.STEPFUNCTIONS.ROLE.TRUST.MULTIPLE.SERVICES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_secrets_in_definition": {
+              "description": "Read by control(s): CTL.STEPFUNCTIONS.SECRETS.001",
               "type": [
                 "boolean",
                 "null"

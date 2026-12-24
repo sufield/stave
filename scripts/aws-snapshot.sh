@@ -3,8 +3,9 @@
 # AWS snapshot collector for Stave (collect-only)
 #
 # Gathers read-only AWS CLI JSON into a raw/ directory. Convert the raw
-# output to obs.v0.1 observations using the Lean 4 extractors in
-# iam-explainer/Stave/Extract/, then evaluate with `stave apply`.
+# output to obs.v0.1 observations using the Lean 4 extractors in the
+# iam-lean repository (github.com/sufield/iam-lean, Stave/Extract/), then
+# evaluate with `stave apply`.
 #
 # Usage:
 #   bash scripts/aws-snapshot.sh [output-directory]
@@ -164,7 +165,7 @@ echo "Raw snapshots collected in: $RAW_DIR"
 echo ""
 echo "Next steps:"
 echo "  1. Convert raw JSON to obs.v0.1 using the Lean 4 extractors"
-echo "     (iam-explainer/Stave/Extract/)"
+echo "     (github.com/sufield/iam-lean, Stave/Extract/)"
 echo "  2. Place the obs.v0.1 files in: $OBS_DIR"
 echo "  3. Evaluate:"
 echo "     stave apply --observations $OBS_DIR --eval-time $NOW --include-atomic"

@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lambda_microvm_image",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lambda_microvm_image observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "microvm_image": {
+      "additionalProperties": true,
+      "properties": {
+        "base_image": {
+          "additionalProperties": true,
+          "properties": {
+            "approved": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.BASEIMAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "init_secret_access": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.SNAPSHOTSECRET.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.BASEIMAGE.001, CTL.LAMBDA.MICROVM.SNAPSHOTSECRET.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_lambda_microvm_image Properties",
+  "type": "object"
+}

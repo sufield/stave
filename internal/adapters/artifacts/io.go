@@ -44,6 +44,16 @@ func (l *Loader) Evaluation(ctx context.Context, path string) (*report.Assessmen
 	return a, nil
 }
 
+// EvaluationBytes validates and parses an evaluation already in memory;
+// source names it in errors (e.g. "stdin").
+func (l *Loader) EvaluationBytes(ctx context.Context, data []byte, source string) (*report.Assessment, error) {
+	a, err := l.adapter.LoadEnvelopeFromBytes(ctx, data, source)
+	if err != nil {
+		return nil, fmt.Errorf("load evaluation %s: %w", source, err)
+	}
+	return a, nil
+}
+
 // Baseline loads a baseline finding file and ensures findings are sorted deterministically.
 func (l *Loader) Baseline(ctx context.Context, path string, expectedKind kernel.OutputKind) (*evaluation.Baseline, error) {
 	if path == "" {

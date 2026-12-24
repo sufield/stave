@@ -1,0 +1,82 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_timestream_database",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_timestream_database observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "endpoint_auth_required": {
+              "description": "Read by control(s): CTL.TIMESTREAM.AUTH.ENDPOINT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "archive_configured": {
+              "description": "Read by control(s): CTL.TIMESTREAM.ARCHIVE.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.TIMESTREAM.ARCHIVE.CONFIGURED.001, CTL.TIMESTREAM.AUTH.ENDPOINT.001, CTL.TIMESTREAM.LOG.AUDIT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_log_enabled": {
+              "description": "Read by control(s): CTL.TIMESTREAM.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.TIMESTREAM.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.TIMESTREAM.ENCRYPT.CMK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_timestream_database Properties",
+  "type": "object"
+}

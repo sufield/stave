@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_vpc_subnet",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_vpc_subnet observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.VPC.EGRESS.UNRESTRICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subnet": {
+          "additionalProperties": true,
+          "properties": {
+            "egress_filtered": {
+              "description": "Read by control(s): CTL.VPC.EGRESS.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_unrestricted_nat_egress": {
+              "description": "Read by control(s): CTL.VPC.EGRESS.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_private": {
+              "description": "Read by control(s): CTL.VPC.EGRESS.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_vpc_subnet Properties",
+  "type": "object"
+}

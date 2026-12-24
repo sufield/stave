@@ -1,0 +1,58 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iot_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iot_account observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "iot": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "endpoint_auth_required": {
+              "description": "Read by control(s): CTL.IOT.AUTH.ENDPOINT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.IOT.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.IOT.AUTH.ENDPOINT.001, CTL.IOT.ENCRYPT.CMK.001, CTL.IOT.LOG.AUDIT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_log_enabled": {
+              "description": "Read by control(s): CTL.IOT.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iot_account Properties",
+  "type": "object"
+}

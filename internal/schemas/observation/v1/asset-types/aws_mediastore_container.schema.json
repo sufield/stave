@@ -1,0 +1,58 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_mediastore_container",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_mediastore_container observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "media": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.MEDIASTORE.POLICY.PUBLIC.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mediastore": {
+          "additionalProperties": true,
+          "properties": {
+            "container_policy_public": {
+              "description": "Read by control(s): CTL.MEDIASTORE.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.MEDIASTORE.LOG.ACCESS.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "access_log_enabled": {
+              "description": "Read by control(s): CTL.MEDIASTORE.LOG.ACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_mediastore_container Properties",
+  "type": "object"
+}

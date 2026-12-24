@@ -8,7 +8,7 @@ Stave evaluates `obs.v0.1` observations and never calls cloud APIs itself.
 etc.) to produce raw configuration snapshots.
 
 Convert raw AWS CLI JSON to `obs.v0.1` using the **Lean 4 extractors**
-(`iam-explainer/Stave/Extract/`), then evaluate:
+(`github.com/sufield/iam-lean, Stave/Extract/`), then evaluate:
 
 ```bash
 # doctest:skip — requires obs.v0.1 observations

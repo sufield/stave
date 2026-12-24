@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_bedrock_knowledge_base",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_bedrock_knowledge_base observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_bedrock_knowledge_base observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "ai": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by 4 controls: CTL.BEDROCK.KB.DATASOURCE.CROSSACCOUNT.001, CTL.BEDROCK.KB.DATASOURCE.UNENCRYPTED.001, CTL.BEDROCK.KB.MARKER.INDEXES.001, …",
+          "description": "Read by 6 controls: CTL.BEDROCK.KB.DATASOURCE.CROSSACCOUNT.001, CTL.BEDROCK.KB.DATASOURCE.UNENCRYPTED.001, CTL.BEDROCK.KB.MARKER.INDEXES.001, …",
           "type": [
             "string",
             "null"
@@ -26,6 +26,20 @@
             },
             "data_source_is_cross_account": {
               "description": "Read by control(s): CTL.BEDROCK.KB.DATASOURCE.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retrieval_broader_than_embedding": {
+              "description": "Read by control(s): CTL.BEDROCK.KB.RETRIEVAL.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retrieval_exceeds_declared_scope": {
+              "description": "Read by control(s): CTL.BEDROCK.KB.RETRIEVAL.SCOPE.001",
               "type": [
                 "boolean",
                 "null"

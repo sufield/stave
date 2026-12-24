@@ -1,0 +1,763 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_rds_instance",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_rds_instance observations. 79 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "iam_authentication_enabled": {
+              "description": "Read by control(s): CTL.RDS.IAMAUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "multi_az": {
+              "description": "Read by control(s): CTL.RDS.MULTIAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.RDS.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "manages_credentials_via_sm": {
+              "description": "Read by control(s): CTL.RDS.SECRET.EXISTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "master_password_stale": {
+              "description": "Read by control(s): CTL.RDS.AUTH.MASTERPASSWORD.AGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "master_username_predictable": {
+              "description": "Read by control(s): CTL.RDS.AUTH.MASTERUSER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "auto_minor_version_upgrade": {
+          "description": "Read by control(s): CTL.RDS.AUTOUPGRADE.001, CTL.RDS.MINOR.UPGRADE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_region_copy_encrypted": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.CROSSREGION.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_region_dr_configured": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.CROSSREGION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.001, CTL.RDS.DELETEPROT.NOBACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "encrypted": {
+              "description": "Read by control(s): CTL.RDS.ENCRYPT.BACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_compliance_obligation": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.RETENTION.COMPLIANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_cross_region_copy": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.CROSSREGION.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_meets_compliance": {
+              "description": "Read by control(s): CTL.RDS.BACKUP.RETENTION.COMPLIANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cloudwatch_logs_export": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.RDS.CLUSTER.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cluster": {
+          "additionalProperties": true,
+          "properties": {
+            "backtrack_enabled": {
+              "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_reader": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_aurora": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_serverless_v1": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SERVERLESS.V1.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deletion_protection": {
+          "description": "Read by 4 controls: CTL.RDS.CLUSTER.DELETION.PROTECT.001, CTL.RDS.DELETEPROT.001, CTL.RDS.DELETEPROT.NOBACKUP.001, …",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "encrypted": {
+          "description": "Read by control(s): CTL.RDS.SNAPSHOT.ENCRYPT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "encrypted": {
+              "description": "Read by control(s): CTL.RDS.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_policy_broad": {
+              "description": "Read by control(s): CTL.RDS.ENCRYPT.KMS.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "require_ssl": {
+              "description": "Read by control(s): CTL.RDS.SSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "storage_encrypted": {
+              "description": "Read by control(s): CTL.RDS.ENCRYPT.001, CTL.RDS.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.RDS.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "engine": {
+          "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001, CTL.RDS.PARAM.PASSWORDHASH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine_version": {
+          "additionalProperties": true,
+          "properties": {
+            "is_eol": {
+              "description": "Read by control(s): CTL.RDS.ENGINE.EOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "enhanced_monitoring_enabled": {
+          "description": "Read by control(s): CTL.RDS.MONITORING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "events": {
+          "additionalProperties": true,
+          "properties": {
+            "event_subscription_deletion": {
+              "description": "Read by control(s): CTL.RDS.EVENTS.DELETION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "event_subscription_security": {
+              "description": "Read by control(s): CTL.RDS.EVENTS.SECURITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_event_sns": {
+              "description": "Read by control(s): CTL.RDS.GHOST.EVENTSNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "export_restricted": {
+          "description": "Read by control(s): CTL.RDS.SNAPSHOT.EXPORT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "global": {
+          "additionalProperties": true,
+          "properties": {
+            "is_global_database": {
+              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "secondary_encrypted": {
+              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "region_authorized": {
+              "description": "Read by control(s): CTL.RDS.REGION.UNAUTHORIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "has_critical_event_subscription": {
+          "description": "Read by control(s): CTL.RDS.EVENTS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 71 controls: CTL.RDS.ALARM.CONNECTIONS.001, CTL.RDS.ALARM.CPU.001, CTL.RDS.ALARM.REPLICATION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "instance_generation_outdated": {
+              "description": "Read by control(s): CTL.RDS.LIFECYCLE.GENERATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "storage_type_legacy": {
+              "description": "Read by control(s): CTL.RDS.LIFECYCLE.STORAGETYPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_log_enabled": {
+              "description": "Read by control(s): CTL.RDS.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_exports_configured": {
+              "description": "Read by control(s): CTL.RDS.LOG.RETENTION.001, CTL.RDS.PARAM.LOGEXPORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_retention_adequate": {
+              "description": "Read by control(s): CTL.RDS.LOG.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "slow_query_log_enabled": {
+              "description": "Read by control(s): CTL.RDS.LOG.SLOWQUERY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "alarm_connections_configured": {
+              "description": "Read by control(s): CTL.RDS.ALARM.CONNECTIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_cpu_configured": {
+              "description": "Read by control(s): CTL.RDS.ALARM.CPU.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_replication_configured": {
+              "description": "Read by control(s): CTL.RDS.ALARM.REPLICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_storage_configured": {
+              "description": "Read by control(s): CTL.RDS.ALARM.STORAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enhanced_monitoring_enabled": {
+              "description": "Read by control(s): CTL.RDS.MONITORING.INTERVAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enhanced_monitoring_interval_too_long": {
+              "description": "Read by control(s): CTL.RDS.MONITORING.INTERVAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_read_replicas": {
+              "description": "Read by control(s): CTL.RDS.ALARM.REPLICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_read_replica": {
+              "description": "Read by control(s): CTL.RDS.ALARM.REPLICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "has_broad_sg_ingress": {
+              "description": "Read by control(s): CTL.RDS.SG.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_sg": {
+              "description": "Read by control(s): CTL.RDS.GHOST.SG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "option_group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_optiongroup": {
+              "description": "Read by control(s): CTL.RDS.GHOST.OPTIONGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "parameter_group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_paramgroup": {
+              "description": "Read by control(s): CTL.RDS.GHOST.PARAMGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_default": {
+              "description": "Read by control(s): CTL.RDS.PARAM.GROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "properties": {
+            "password_encryption_weak": {
+              "description": "Read by control(s): CTL.RDS.PARAM.PASSWORDHASH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "performance_insights": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.RDS.PERFINSIGHTS.RETENTION.001, CTL.RDS.PERFORMANCE.INSIGHTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_encrypted": {
+              "description": "Read by control(s): CTL.RDS.PERFORMANCE.INSIGHTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_too_short": {
+              "description": "Read by control(s): CTL.RDS.PERFINSIGHTS.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "proxy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_proxy_secret": {
+              "description": "Read by control(s): CTL.RDS.GHOST.PROXYSECRET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "require_tls_backend": {
+              "description": "Read by control(s): CTL.RDS.PROXY.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "requires_iam": {
+              "description": "Read by control(s): CTL.RDS.PROXY.IAM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sg_broad": {
+              "description": "Read by control(s): CTL.RDS.PROXY.EXPOSURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "replica": {
+          "additionalProperties": true,
+          "properties": {
+            "config_drift": {
+              "description": "Read by control(s): CTL.RDS.HA.REPLICA.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "engine_version_drift": {
+              "description": "Read by control(s): CTL.RDS.REPLICA.ENGINE.PARITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_read_replica": {
+              "description": "Read by 4 controls: CTL.RDS.HA.REPLICA.CONFIG.001, CTL.RDS.HA.REPLICA.SAMEAZ.001, CTL.RDS.REPLICA.DELETEPROT.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "same_az": {
+              "description": "Read by control(s): CTL.RDS.HA.REPLICA.SAMEAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot": {
+          "additionalProperties": true,
+          "properties": {
+            "contains_prod_data": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.RDS.ORPHAN.SNAPSHOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_public": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_stale": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001, CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_unencrypted": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_with_nonprod": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "snapshot_type": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_aws_managed_key": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ssl_enforcement_enabled": {
+          "description": "Read by control(s): CTL.RDS.SSL.ENFORCE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "subnet_group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_subnet": {
+              "description": "Read by control(s): CTL.RDS.GHOST.SUBNETGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.RDS.ORPHAN.SUBNETGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "accepts_deprecated_versions": {
+              "description": "Read by control(s): CTL.RDS.TLS.VERSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ca_cert_current": {
+              "description": "Read by control(s): CTL.RDS.TLS.CACERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by 5 controls: CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.INVERTED.001, CTL.DATACLASS.TAG.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "publicly_accessible": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.INVERTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "tags": {
+      "additionalProperties": true,
+      "properties": {
+        "contains_credential_pattern": {
+          "description": "Read by control(s): CTL.TAGS.CREDENTIAL.PATTERN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_rds_instance Properties",
+  "type": "object"
+}

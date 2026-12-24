@@ -1,0 +1,36 @@
+{
+  "$id": "urn:stave:schema:asset-type:s3_upload_policy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for s3_upload_policy observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "s3_upload": {
+      "additionalProperties": true,
+      "properties": {
+        "allowed_key_mode": {
+          "description": "Read by control(s): CTL.S3.WRITE.SCOPE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "content_type_restricted": {
+          "description": "Read by control(s): CTL.S3.WRITE.CONTENT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "operation": {
+          "description": "Read by control(s): CTL.S3.WRITE.CONTENT.001, CTL.S3.WRITE.SCOPE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "s3_upload_policy Properties",
+  "type": "object"
+}

@@ -1,0 +1,167 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elasticache_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elasticache_cluster observations. 15 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cache": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "iam_auth_enabled": {
+              "description": "Read by control(s): CTL.ELASTICACHE.IAM.AUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "auth_token_enabled": {
+          "description": "Read by control(s): CTL.ELASTICACHE.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "automatic_backup_enabled": {
+              "description": "Read by control(s): CTL.ELASTICACHE.BACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deletion_protection_enabled": {
+          "description": "Read by control(s): CTL.ELASTICACHE.DELETION.PROTECTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "elasticache": {
+          "additionalProperties": true,
+          "properties": {
+            "global_encrypt_consistent": {
+              "description": "Read by control(s): CTL.ELASTICACHE.GLOBAL.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_global_datastore": {
+              "description": "Read by control(s): CTL.ELASTICACHE.GLOBAL.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.ELASTICACHE.CLUSTER.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.ELASTICACHE.ENCRYPT.CMK.001, CTL.ELASTICACHE.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_transit_enabled": {
+              "description": "Read by control(s): CTL.ELASTICACHE.INCOMPLETE.001, CTL.ELASTICACHE.TRANSIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.ELASTICACHE.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "engine": {
+          "description": "Read by control(s): CTL.ELASTICACHE.MEMCACHED.EOL.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine_version": {
+          "additionalProperties": true,
+          "properties": {
+            "is_eol": {
+              "description": "Read by control(s): CTL.ELASTICACHE.ENGINE.EOL.001, CTL.ELASTICACHE.MEMCACHED.EOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "hardening": {
+          "additionalProperties": true,
+          "properties": {
+            "dangerous_commands_renamed": {
+              "description": "Read by control(s): CTL.ELASTICACHE.RENAME.COMMANDS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 14 controls: CTL.ELASTICACHE.BACKUP.001, CTL.ELASTICACHE.CLUSTER.PUBLIC.001, CTL.ELASTICACHE.DELETION.PROTECTION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "slow_log_enabled": {
+              "description": "Read by control(s): CTL.ELASTICACHE.LOG.SLOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "security_group_broad_ingress": {
+              "description": "Read by control(s): CTL.ELASTICACHE.SG.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_elasticache_cluster Properties",
+  "type": "object"
+}

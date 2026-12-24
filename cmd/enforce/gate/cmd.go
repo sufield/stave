@@ -30,7 +30,7 @@ Supported policies:
 
 Inputs:
   --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
-  --in              Path to evaluation JSON (required for fail_on_any/new)
+  --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
   --baseline        Path to baseline JSON (required for fail_on_new_violation)
   --controls, -i    Path to control definitions directory (used by fail_on_overdue_upcoming)
   --observations, -o Path to observation snapshots directory (used by fail_on_overdue_upcoming)
@@ -52,6 +52,9 @@ Exit Codes:
 		Example: `  # Fail on any findings in evaluation output
   stave ci gate --policy fail_on_any_violation --in output/evaluation.json
 
+  # Gate straight from apply, without a file
+  stave apply --format json ... | stave ci gate --policy fail_on_any_violation --in -
+
   # Fail only on newly introduced findings
   stave ci gate --policy fail_on_new_violation --in output/evaluation.json --baseline output/baseline.json
 
@@ -67,6 +70,7 @@ Exit Codes:
 			out, warnings, result, err := ciops.RunGateResult(cmd.Context(), ciops.GateRunConfig{
 				Policy:          opts.Policy,
 				InPath:          opts.InPath,
+				Stdin:           cmd.InOrStdin(),
 				BaselinePath:    opts.BaselinePath,
 				ControlsDir:     opts.ControlsDir,
 				ObservationsDir: opts.ObservationsDir,

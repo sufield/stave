@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iot_policy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iot_policy observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "iot": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IOT.POLICY.PUBLIC.001, CTL.IOT.POLICY.WILDCARD.ACTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_public": {
+              "description": "Read by control(s): CTL.IOT.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_wildcard_action": {
+              "description": "Read by control(s): CTL.IOT.POLICY.WILDCARD.ACTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iot_policy Properties",
+  "type": "object"
+}

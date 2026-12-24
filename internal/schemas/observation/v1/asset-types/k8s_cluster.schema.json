@@ -1,0 +1,160 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_cluster observations. 11 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "audit": {
+      "additionalProperties": true,
+      "properties": {
+        "audit_logging_enabled": {
+          "description": "Read by control(s): CTL.K8S.INCOMPLETE.001"
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.INCOMPLETE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "k8s": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rbac": {
+          "additionalProperties": true,
+          "properties": {
+            "has_webhook_config_access": {
+              "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "has_egress_policy": {
+          "description": "Read by control(s): CTL.K8S.NETPOL.EGRESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "network_policies": {
+      "additionalProperties": true,
+      "properties": {
+        "blocks_imds_egress": {
+          "description": "Read by control(s): CTL.K8S.IMDS.BLOCK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "network_policy": {
+      "additionalProperties": true,
+      "properties": {
+        "has_default_deny": {
+          "description": "Read by control(s): CTL.K8S.NETPOL.DENY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_network_policies": {
+          "description": "Read by control(s): CTL.K8S.NETPOL.001, CTL.K8S.NETPOL.DENY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.NETPOL.001, CTL.K8S.NETPOL.DENY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "rbac": {
+      "additionalProperties": true,
+      "properties": {
+        "default_sa_automount_disabled": {
+          "description": "Read by control(s): CTL.K8S.RBAC.DEFAULT.SA.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "default_token_automount": {
+          "description": "Read by control(s): CTL.K8S.RBAC.SERVICEACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_wildcard_resources": {
+          "description": "Read by control(s): CTL.K8S.RBAC.WILDCARD.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_wildcard_verbs": {
+          "description": "Read by control(s): CTL.K8S.RBAC.WILDCARD.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_default": {
+          "description": "Read by control(s): CTL.K8S.RBAC.SERVICEACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.EXEC.RESTRICT.001, CTL.K8S.RBAC.SERVICEACCOUNT.001, CTL.K8S.RBAC.WILDCARD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pods_exec_unrestricted": {
+          "description": "Read by control(s): CTL.K8S.EXEC.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sa_token_automount_opt_in": {
+          "description": "Read by control(s): CTL.K8S.RBAC.SA.TOKEN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "k8s_cluster Properties",
+  "type": "object"
+}

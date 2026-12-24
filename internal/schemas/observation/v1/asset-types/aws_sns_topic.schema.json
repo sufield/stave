@@ -2,17 +2,84 @@
   "$id": "urn:stave:schema:asset-type:aws_sns_topic",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sns_topic observations. 24 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sns_topic observations. 32 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
-    "messaging": {
+    "identity": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by 24 controls: CTL.SNS.ALARM.DELETETOPIC.001, CTL.SNS.ALARM.DELIVERYFAILURE.001, CTL.SNS.ALARM.PUBLISHED.001, …",
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
           "type": [
             "string",
             "null"
           ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "messaging": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "encrypted": {
+              "description": "Read by control(s): CTL.SNS.ENCRYPT.001, CTL.SNS.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption_enabled": {
+          "description": "Read by control(s): CTL.SNS.ENCRYPTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 31 controls: CTL.SNS.ALARM.DELETETOPIC.001, CTL.SNS.ALARM.DELIVERYFAILURE.001, CTL.SNS.ALARM.PUBLISHED.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_principal": {
+              "description": "Read by control(s): CTL.SNS.POLICY.GHOSTREF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_public_access": {
+              "description": "Read by control(s): CTL.SNS.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "sns": {
           "additionalProperties": true,
@@ -54,6 +121,13 @@
             },
             "cloudtrail_data_events": {
               "description": "Read by control(s): CTL.SNS.AUDIT.DATAEVENTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "data_protection_policy_configured": {
+              "description": "Read by control(s): CTL.SNS.DATAPROTECTION.001",
               "type": [
                 "boolean",
                 "null"
@@ -222,6 +296,13 @@
             },
             "setattr_broadly_granted": {
               "description": "Read by control(s): CTL.SNS.POLICY.SETTOPICATTRS.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "signature_version_sha256": {
+              "description": "Read by control(s): CTL.SNS.SIGNATURE.SHA1.001",
               "type": [
                 "boolean",
                 "null"

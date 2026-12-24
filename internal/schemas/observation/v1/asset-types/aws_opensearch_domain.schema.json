@@ -2,8 +2,96 @@
   "$id": "urn:stave:schema:asset-type:aws_opensearch_domain",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_opensearch_domain observations. 110 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_opensearch_domain observations. 129 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by 5 controls: CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.INVERTED.001, CTL.DATACLASS.TAG.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "publicly_accessible": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.INVERTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "search": {
+      "additionalProperties": true,
+      "properties": {
+        "audit_log_enabled": {
+          "description": "Read by control(s): CTL.OPENSEARCH.AUDIT.LOG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.OPENSEARCH.AUDIT.LOG.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "search_service": {
       "additionalProperties": true,
       "properties": {
@@ -12,6 +100,13 @@
           "properties": {
             "auth_basic_in_front_of_fgac": {
               "description": "Read by control(s): CTL.OPENSEARCH.AUTH.BASIC.OVER.FGAC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "auth_enabled": {
+              "description": "Read by control(s): CTL.OPENSEARCH.AUTH.001",
               "type": [
                 "boolean",
                 "null"
@@ -46,7 +141,7 @@
               ]
             },
             "fgac_enabled": {
-              "description": "Read by 4 controls: CTL.OPENSEARCH.AUTH.BASIC.OVER.FGAC.001, CTL.OPENSEARCH.FGAC.NOUSERS.001, CTL.OPENSEARCH.MASTER.PASSWORD.AGE.001, …",
+              "description": "Read by 5 controls: CTL.OPENSEARCH.AUTH.BASIC.OVER.FGAC.001, CTL.OPENSEARCH.FGAC.001, CTL.OPENSEARCH.FGAC.NOUSERS.001, …",
               "type": [
                 "boolean",
                 "null"
@@ -56,6 +151,13 @@
               "description": "Read by control(s): CTL.OPENSEARCH.FGAC.NOUSERS.001",
               "type": [
                 "number",
+                "null"
+              ]
+            },
+            "kibana_public": {
+              "description": "Read by control(s): CTL.OPENSEARCH.KIBANA.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             },
@@ -81,7 +183,7 @@
               ]
             },
             "policy_allows_wildcard": {
-              "description": "Read by control(s): CTL.OPENSEARCH.POLICY.WILDCARD.OPEN.IP.001",
+              "description": "Read by control(s): CTL.OPENSEARCH.ACCESS.POLICY.001, CTL.OPENSEARCH.POLICY.WILDCARD.OPEN.IP.001",
               "type": [
                 "boolean",
                 "null"
@@ -186,7 +288,7 @@
               ]
             },
             "publicly_accessible": {
-              "description": "Read by control(s): CTL.OPENSEARCH.INCOMPLETE.001, CTL.OPENSEARCH.PUBLIC.AFTER.VPC.001",
+              "description": "Read by control(s): CTL.OPENSEARCH.INCOMPLETE.001, CTL.OPENSEARCH.PUBLIC.001, CTL.OPENSEARCH.PUBLIC.AFTER.VPC.001",
               "type": [
                 "boolean",
                 "null"
@@ -235,7 +337,7 @@
               ]
             },
             "vpc_enabled": {
-              "description": "Read by control(s): CTL.OPENSEARCH.CUSTOM.ENDPOINT.PUBLIC.001, CTL.OPENSEARCH.PUBLIC.AFTER.VPC.001",
+              "description": "Read by control(s): CTL.OPENSEARCH.CUSTOM.ENDPOINT.PUBLIC.001, CTL.OPENSEARCH.PUBLIC.AFTER.VPC.001, CTL.OPENSEARCH.VPC.001",
               "type": [
                 "boolean",
                 "null"
@@ -757,6 +859,25 @@
             }
           }
         },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.OPENSEARCH.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "node_to_node_enabled": {
+              "description": "Read by control(s): CTL.OPENSEARCH.ENCRYPT.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "engine": {
           "additionalProperties": true,
           "properties": {
@@ -948,11 +1069,42 @@
           }
         },
         "kind": {
-          "description": "Read by 110 controls: CTL.OPENSEARCH.ALARM.5XX.001, CTL.OPENSEARCH.ALARM.AUTOSNAPSHOT.FAILURE.001, CTL.OPENSEARCH.ALARM.CLUSTER.RED.001, …",
+          "description": "Read by 122 controls: CTL.OPENSEARCH.ACCESS.POLICY.001, CTL.OPENSEARCH.ALARM.5XX.001, CTL.OPENSEARCH.ALARM.AUTOSNAPSHOT.FAILURE.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_logs_enabled": {
+              "description": "Read by control(s): CTL.OPENSEARCH.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "opensearch": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_cluster_encrypt_consistent": {
+              "description": "Read by control(s): CTL.OPENSEARCH.CROSSREGION.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_cross_cluster": {
+              "description": "Read by control(s): CTL.OPENSEARCH.CROSSREGION.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "plugin": {
           "additionalProperties": true,
@@ -987,6 +1139,30 @@
             },
             "notify_safe": {
               "description": "Read by control(s): CTL.OPENSEARCH.NOTIFY.HTTP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshots": {
+          "additionalProperties": true,
+          "properties": {
+            "encrypted": {
+              "description": "Read by control(s): CTL.OPENSEARCH.SNAPSHOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "transport": {
+          "additionalProperties": true,
+          "properties": {
+            "https_enforced": {
+              "description": "Read by control(s): CTL.OPENSEARCH.HTTPS.001",
               "type": [
                 "boolean",
                 "null"

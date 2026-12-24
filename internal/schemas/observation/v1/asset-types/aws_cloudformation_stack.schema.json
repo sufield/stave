@@ -2,13 +2,182 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudformation_stack",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudformation_stack observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudformation_stack observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "cfn": {
+      "additionalProperties": true,
+      "properties": {
+        "template": {
+          "additionalProperties": true,
+          "properties": {
+            "parameter": {
+              "additionalProperties": true,
+              "properties": {
+                "is_sensitive_name": {
+                  "description": "Read by control(s): CTL.CFN.PARAM.NOECHO.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "no_echo": {
+                  "description": "Read by control(s): CTL.CFN.PARAM.NOECHO.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "template_source": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_untrusted_write": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cloudformation": {
+      "additionalProperties": true,
+      "properties": {
+        "stacksets": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "has_iam_policy_management": {
+                  "description": "Read by control(s): CTL.CLOUDFORMATION.STACKSETS.EXECROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "permission_model": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.STACKSETS.PERMMODEL.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "require_approval": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.STACKSETS.RESTRICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_restriction": {
+              "additionalProperties": true,
+              "properties": {
+                "configured": {
+                  "description": "Read by control(s): CTL.CLOUDFORMATION.STACKSETS.TARGET.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "has_stack_policy": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.STACKPOLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "termination_protection_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.TERMINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDFORMATION.SECRETS.001, CTL.CLOUDFORMATION.STACKPOLICY.001, CTL.CLOUDFORMATION.TERMINATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_secrets_in_outputs": {
+              "description": "Read by control(s): CTL.CLOUDFORMATION.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "iac": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDFORMATION.ROLLBACK.001, CTL.CLOUDFORMATION.STATE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rollback_disabled": {
+          "description": "Read by control(s): CTL.CLOUDFORMATION.ROLLBACK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "state_versioned": {
+          "description": "Read by control(s): CTL.CLOUDFORMATION.STATE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "infrastructure": {
       "additionalProperties": true,
       "properties": {
         "drift_detection_enabled": {
-          "description": "Read by control(s): CTL.CLOUDFORMATION.INCOMPLETE.001"
+          "description": "Read by control(s): CTL.CLOUDFORMATION.DRIFT.001, CTL.CLOUDFORMATION.INCOMPLETE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

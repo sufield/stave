@@ -6,7 +6,7 @@ below automatically (read-only):
 ```bash
 bash scripts/aws-snapshot.sh ./my-snapshot
 # -> ./my-snapshot/raw/ (captured)
-# Convert raw/ to obs.v0.1 using Lean 4 extractors (iam-explainer/Stave/Extract/)
+# Convert raw/ to obs.v0.1 using Lean 4 extractors (github.com/sufield/iam-lean, Stave/Extract/)
 ```
 
 This page is the reference for **manual or selective** capture: the exact AWS CLI

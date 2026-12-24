@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_fsx_file_system",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_fsx_file_system observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "backup_configured": {
+              "description": "Read by control(s): CTL.FSX.BACKUP.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "deletion_protection_enabled": {
+              "description": "Read by control(s): CTL.FSX.SNAPSHOT.DELETEPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FSX.BACKUP.CONFIGURED.001, CTL.FSX.SNAPSHOT.DELETEPROTECTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_fsx_file_system Properties",
+  "type": "object"
+}

@@ -1,0 +1,63 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sagemaker_endpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sagemaker_endpoint observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sagemaker": {
+          "additionalProperties": true,
+          "properties": {
+            "endpoint": {
+              "additionalProperties": true,
+              "properties": {
+                "role_exceeds_required": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ROLE.OVERBROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sagemaker": {
+      "additionalProperties": true,
+      "properties": {
+        "endpoint_exists": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_sagemaker_endpoint Properties",
+  "type": "object"
+}

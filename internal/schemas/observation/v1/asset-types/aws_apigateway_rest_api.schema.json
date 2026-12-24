@@ -1,0 +1,1291 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_rest_api",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_rest_api observations. 106 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "connect_route_authorized": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.WEBSOCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_unauthenticated_routes": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "access_log": {
+          "additionalProperties": true,
+          "properties": {
+            "destination_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.CMK.001, CTL.APIGATEWAY.ACCESSLOG.RETENTION.001, CTL.APIGATEWAY.ACCESSLOG.S3.NODELETE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "format_complete": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.FORMAT.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_kms_cmk": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_retention_days": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.RETENTION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "s3_delete_protected": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.S3.NODELETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "account": {
+          "additionalProperties": true,
+          "properties": {
+            "throttle_reviewed": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCOUNT.THROTTLE.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "alarms": {
+          "additionalProperties": true,
+          "properties": {
+            "has_4xx_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.4XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_5xx_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.5XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_configchange_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.CONFIGCHANGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_count_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.COUNT.DDOS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_latency_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.LATENCY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_resource_policy_change_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.RESOURCEPOLICY.CHANGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_throttle_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "apikey": {
+          "additionalProperties": true,
+          "properties": {
+            "captured_in_access_log": {
+              "description": "Read by control(s): CTL.APIGATEWAY.APIKEY.SOURCE.HEADER.LOGGED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "source": {
+              "description": "Read by control(s): CTL.APIGATEWAY.APIKEY.SOURCE.HEADER.LOGGED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "usage_plan_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.APIKEY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "authorizer": {
+          "additionalProperties": true,
+          "properties": {
+            "cognito": {
+              "additionalProperties": true,
+              "properties": {
+                "client_ids_pinned": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_ghost_provider": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.AUTHORIZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.AUTHORIZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "jwt": {
+              "additionalProperties": true,
+              "properties": {
+                "audience_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "issuer_uses_http": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.ISSUER.HTTP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda": {
+              "additionalProperties": true,
+              "properties": {
+                "ttl_seconds": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTHORIZER.LAMBDA.CACHE.LONG.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "type": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001, CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001, CTL.APIGATEWAY.AUTHORIZER.LAMBDA.CACHE.LONG.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "cache": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.KEY.MISSING.001, CTL.APIGATEWAY.CACHE.TTL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "key_parameters_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.KEY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ttl_default": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.TTL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cert": {
+          "additionalProperties": true,
+          "properties": {
+            "days_until_expiry": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.CERT.EXPIRY.WARN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "issued_by_acm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.CERT.NOTACM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "client_cert": {
+          "additionalProperties": true,
+          "properties": {
+            "age_days": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cors": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_wildcard_origin": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001, CTL.APIGATEWAY.CORS.NOTCONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "credentials_allowed": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_browser_facing": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.NOTCONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "custom_domain": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_cert": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.CERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_truststore": {
+              "description": "Read by control(s): CTL.APIGATEWAY.TLS.MTLS.TRUSTSTORE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mtls_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.TLS.MTLS.TRUSTSTORE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deployment": {
+          "additionalProperties": true,
+          "properties": {
+            "count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.NODEPLOYMENT.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "domain": {
+          "additionalProperties": true,
+          "properties": {
+            "base_path_mapping_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.CUSTOMDOMAIN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "custom_domain_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.API.NOCUSTOMDOMAIN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "cache_encrypted": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_enforced": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INCOMPLETE.001, CTL.APIGATEWAY.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "endpoint": {
+          "additionalProperties": true,
+          "properties": {
+            "default_endpoint_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ENDPOINT.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fronted_by_customer_cloudfront": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EDGE.NOCLOUDFRONT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_custom_domain": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ENDPOINT.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EDGE.NOCLOUDFRONT.001, CTL.APIGATEWAY.PRIVATE.EXTERNAL.VPCE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "execution_log": {
+          "additionalProperties": true,
+          "properties": {
+            "data_trace_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.DATALOG.001, CTL.APIGATEWAY.EXECLOG.DATAMASK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production_stage": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.LEVEL.INFO.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_level": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.LEVEL.INFO.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameter_masking_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.DATAMASK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "integration": {
+          "additionalProperties": true,
+          "properties": {
+            "backend_appears_private": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.VPCLINK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "backend_is_private": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_lambda": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.LAMBDA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_vpc_link": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.VPCLINK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production_stage": {
+              "description": "Read by control(s): CTL.APIGATEWAY.MOCK.PRODUCTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lambda_arn": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.LAMBDA.SCOPE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "lambda_permission_scoped": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.LAMBDA.SCOPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "strips_sensitive_headers": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.SENSITIVE.HEADERS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "timeout_at_maximum": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.TIMEOUT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_validation_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.TLS.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001, CTL.APIGATEWAY.INTEGRATION.HTTP.SENSITIVE.HEADERS.001, CTL.APIGATEWAY.INTEGRATION.HTTP.TLS.UNVALIDATED.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_http": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.PLAINTEXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 100 controls: CTL.APIGATEWAY.ACCESSLOG.CMK.001, CTL.APIGATEWAY.ACCESSLOG.FORMAT.INCOMPLETE.001, CTL.APIGATEWAY.ACCESSLOG.RETENTION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.API.001, CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_custom_domain": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.API.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_deployment_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_log_dest": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.LOGDEST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "method": {
+          "additionalProperties": true,
+          "properties": {
+            "api_key_sole_auth": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.APIKEY.SOLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "authorization_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001, CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001, CTL.APIGATEWAY.UNAUTH.THROTTLE.MISSING.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cognito": {
+              "additionalProperties": true,
+              "properties": {
+                "scopes_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_validator": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.VALIDATION.BODYONLY.001, CTL.APIGATEWAY.VALIDATION.MISSING.001, CTL.APIGATEWAY.VALIDATION.PATH.MISSING.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "http_method": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.ANY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "iam": {
+              "additionalProperties": true,
+              "properties": {
+                "resource_policy_restricts_principals": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "is_sensitive": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.THROTTLE.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "method_response_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.RESPONSE.MISSING.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "throttle_overridden": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.THROTTLE.MISSING.001, CTL.APIGATEWAY.UNAUTH.THROTTLE.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_body": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.BODYONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.BODYONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_path_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.PATH.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_query_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.QUERY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "models": {
+          "additionalProperties": true,
+          "properties": {
+            "open_schema_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.MODEL.ADDITIONAL.PROPERTIES.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unassociated_model_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.MODEL.UNASSOCIATED.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "endpoint_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "is_public": {
+              "description": "Read by control(s): CTL.APIGATEWAY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resource_policy_restricts_vpc": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "account_or_org_restricted": {
+              "description": "Read by control(s): CTL.APIGATEWAY.POLICY.CROSSACCOUNT.OPEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "method_auth_consistent": {
+              "description": "Read by control(s): CTL.APIGATEWAY.POLICY.METHODAUTH.CONFLICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "vpc_scoped": {
+              "description": "Read by control(s): CTL.APIGATEWAY.POLICY.CROSSACCOUNT.OPEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "vpce_external_account": {
+              "description": "Read by control(s): CTL.APIGATEWAY.PRIVATE.EXTERNAL.VPCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "request": {
+          "additionalProperties": true,
+          "properties": {
+            "body_size_constrained": {
+              "description": "Read by control(s): CTL.APIGATEWAY.PAYLOAD.SIZE.UNLIMITED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "response": {
+          "additionalProperties": true,
+          "properties": {
+            "gateway_responses_customized": {
+              "description": "Read by control(s): CTL.APIGATEWAY.RESPONSE.EXPOSURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "responses": {
+          "additionalProperties": true,
+          "properties": {
+            "server_header_disclosed": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GATEWAYRESPONSE.SERVERHEADER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "route": {
+          "additionalProperties": true,
+          "properties": {
+            "authorization_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.SCOPE.MISSING.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "jwt": {
+              "additionalProperties": true,
+              "properties": {
+                "scopes_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.SCOPE.MISSING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "routes": {
+          "additionalProperties": true,
+          "properties": {
+            "has_default_route": {
+              "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.DEFAULT.ROUTE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "security": {
+          "additionalProperties": true,
+          "properties": {
+            "client_certificate_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.EXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "client_certificate_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.MTLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "client_certificate_expired": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.EXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "stage": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_deploy": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.AUTODEPLOY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_env_backend": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_credential_vars": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.VARS.CREDENTIALS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_vars": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.GHOST.VARS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_default": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.AUTODEPLOY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        },
+        "throttle": {
+          "additionalProperties": true,
+          "properties": {
+            "has_usage_plan": {
+              "description": "Read by control(s): CTL.APIGATEWAY.THROTTLE.NOPLAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_is_current": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.TLS.POLICY.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tracing": {
+          "additionalProperties": true,
+          "properties": {
+            "xray_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.TRACING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "usage_plan": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_keys": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.USAGEPLAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_quota": {
+              "description": "Read by control(s): CTL.APIGATEWAY.USAGEPLAN.QUOTA.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rate_limit_rps": {
+              "description": "Read by control(s): CTL.APIGATEWAY.USAGEPLAN.RATE.EXCESSIVE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "stage_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.USAGEPLAN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "vpc_link": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_target": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.VPCLINK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "integration_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.VPCLINK.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nlb_az_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VPCLINK.SINGLEAZ.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nlb_sg_restricted_to_apigateway": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VPCLINK.SG.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "waf": {
+          "additionalProperties": true,
+          "properties": {
+            "acl_attached": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "associated": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.RATELIMIT.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "associated_at_apigateway": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.BYPASS.CF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "associated_at_cloudfront": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.BYPASS.CF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_rate_based_rule": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.RATELIMIT.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "websocket": {
+          "additionalProperties": true,
+          "properties": {
+            "default_route_exists": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.DEFAULT.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_route_validates": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.DEFAULT.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "idle_timeout_seconds": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.IDLETIMEOUT.MISSING.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "origin_validated": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.ORIGIN.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "throttle_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "apigateway": {
+      "additionalProperties": true,
+      "properties": {
+        "custom_domain_tls_below_12": {
+          "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.TLS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.APIGATEWAY.STAGE.LIFECYCLE.001, CTL.APIGATEWAY.THROTTLE.001, CTL.APIGATEWAY.VALIDATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "request_validation": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "stages": {
+          "additionalProperties": true,
+          "properties": {
+            "has_orphaned_or_unprotected": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.LIFECYCLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "throttling": {
+          "additionalProperties": true,
+          "properties": {
+            "stage_throttle_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_invocation_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_rest_api Properties",
+  "type": "object"
+}

@@ -1,0 +1,72 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_glacier_vault",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_glacier_vault observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "archive": {
+      "additionalProperties": true,
+      "properties": {
+        "glacier": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_cross_account": {
+              "description": "Read by control(s): CTL.GLACIER.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_org_condition": {
+              "description": "Read by control(s): CTL.GLACIER.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_public": {
+              "description": "Read by control(s): CTL.GLACIER.VAULT.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GLACIER.POLICY.CROSSACCOUNT.001, CTL.GLACIER.VAULT.POLICY.PUBLIC.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.GLACIER.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GLACIER.ENCRYPT.CMK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_glacier_vault Properties",
+  "type": "object"
+}

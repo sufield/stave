@@ -1,0 +1,58 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elasticbeanstalk_environment",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elasticbeanstalk_environment observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "managed_updates_enabled": {
+              "description": "Read by control(s): CTL.BEANSTALK.UPDATES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BEANSTALK.LOG.001, CTL.BEANSTALK.PLATFORM.EOL.001, CTL.BEANSTALK.UPDATES.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_enabled": {
+              "description": "Read by control(s): CTL.BEANSTALK.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "platform": {
+          "additionalProperties": true,
+          "properties": {
+            "is_retired": {
+              "description": "Read by control(s): CTL.BEANSTALK.PLATFORM.EOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_elasticbeanstalk_environment Properties",
+  "type": "object"
+}

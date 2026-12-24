@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sagemaker_mlflow_app",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sagemaker_mlflow_app observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_customer_kms": {
+              "description": "Read by control(s): CTL.SAGEMAKER.MLFLOW.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.SAGEMAKER.MLFLOW.ENCRYPT.001, CTL.SAGEMAKER.MLFLOW.NETWORK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "access_type": {
+              "description": "Read by control(s): CTL.SAGEMAKER.MLFLOW.NETWORK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_sagemaker_mlflow_app Properties",
+  "type": "object"
+}

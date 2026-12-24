@@ -1,10 +1,12 @@
 package ci
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/sufield/stave/pkg/stave"
@@ -58,5 +60,35 @@ func TestRunGateResult_AcceptsRealEvaluation(t *testing.T) {
 	}
 	if res == nil {
 		t.Fatal("nil result")
+	}
+}
+
+// --in - reads the evaluation from stdin: the same verdict as the file,
+// and the same strict schema (a forged document on stdin is rejected).
+func TestRunGateResult_Stdin(t *testing.T) {
+	in := filepath.Join("..", "..", "..", "..", "testdata", "e2e", "e2e-s3-golden-path", "expected.out.json")
+	data, err := os.ReadFile(in)
+	if err != nil {
+		t.Skipf("fixture missing: %v", err)
+	}
+	run := func(cfg GateRunConfig) (*stave.GateResult, error) {
+		cfg.Policy, cfg.EvalTime, cfg.MaxUnsafe, cfg.Format = "fail_on_any_violation", "2026-01-15T00:00:00Z", "7d", "json"
+		_, _, res, err := RunGateResult(context.Background(), cfg)
+		return res, err
+	}
+	fromFile, err := run(GateRunConfig{InPath: in})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fromStdin, err := run(GateRunConfig{InPath: "-", Stdin: bytes.NewReader(data)})
+	if err != nil {
+		t.Fatalf("stdin: %v", err)
+	}
+	if fromStdin.Passed != fromFile.Passed || fromStdin.CurrentViolations != fromFile.CurrentViolations {
+		t.Fatalf("stdin verdict %+v differs from file verdict %+v", fromStdin, fromFile)
+	}
+	_, err = run(GateRunConfig{InPath: "-", Stdin: strings.NewReader(`{"kind":"ASSESSMENT","findings":[]}`)})
+	if !errors.Is(err, stave.ErrInvalidInput) {
+		t.Fatalf("forged stdin: want ErrInvalidInput, got %v", err)
 	}
 }

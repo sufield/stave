@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_eks_webhook_configuration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_eks_webhook_configuration observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "k8s": {
+      "additionalProperties": true,
+      "properties": {
+        "webhook": {
+          "additionalProperties": true,
+          "properties": {
+            "failure_policy": {
+              "description": "Read by control(s): CTL.EKS.WEBHOOK.MUTATING.FAILUREPOLICY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.EKS.WEBHOOK.MUTATING.FAILUREPOLICY.001, CTL.EKS.WEBHOOK.MUTATING.INEFFECTIVE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selector_matches_any_namespace": {
+              "description": "Read by control(s): CTL.EKS.WEBHOOK.MUTATING.INEFFECTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_eks_webhook_configuration Properties",
+  "type": "object"
+}

@@ -1,0 +1,60 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lambda_network_connector",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lambda_network_connector observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network_connector": {
+      "additionalProperties": true,
+      "properties": {
+        "developer_created": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.CONNORIGIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.CONNORIGIN.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.CONNORIGIN.001, CTL.LAMBDA.MICROVM.SG.001, CTL.LAMBDA.MICROVM.SUBNET.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "security_groups": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unrestricted_ingress": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.SG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "subnets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unapproved": {
+              "description": "Read by control(s): CTL.LAMBDA.MICROVM.SUBNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_lambda_network_connector Properties",
+  "type": "object"
+}

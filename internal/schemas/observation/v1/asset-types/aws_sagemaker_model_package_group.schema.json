@@ -1,0 +1,75 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sagemaker_model_package_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sagemaker_model_package_group observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "access": {
+      "additionalProperties": true,
+      "properties": {
+        "sagemaker": {
+          "additionalProperties": true,
+          "properties": {
+            "model_package_group": {
+              "additionalProperties": true,
+              "properties": {
+                "policy_allows_broad_access": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.MODELPACKAGE.ACCESS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "sagemaker": {
+          "additionalProperties": true,
+          "properties": {
+            "model_package": {
+              "additionalProperties": true,
+              "properties": {
+                "approval_status": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.MODELPACKAGE.UNAPPROVED.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "has_creator": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.MODELPACKAGE.NOCREATOR.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_model_card": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.MODELPACKAGE.CARD.DRAFT.001, CTL.SAGEMAKER.MODELPACKAGE.NOCARD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "model_card_status": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.MODELPACKAGE.CARD.DRAFT.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_sagemaker_model_package_group Properties",
+  "type": "object"
+}

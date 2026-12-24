@@ -1,0 +1,260 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_account observations. 22 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_services": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_services": {
+              "description": "Read by control(s): CTL.ACCOUNT.AI.UNSANCTIONED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.ACCOUNT.AI.UNSANCTIONED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "alternate_contacts": {
+          "additionalProperties": true,
+          "properties": {
+            "billing_configured": {
+              "description": "Read by control(s): CTL.ORG.ACCOUNT.ALTERNATECONTACTS.BILLING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "security_configured": {
+              "description": "Read by control(s): CTL.ORG.ACCOUNT.ALTERNATECONTACTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "amplify": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_apps": {
+              "description": "Read by control(s): CTL.AMPLIFY.APP.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "apprunner": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_services": {
+              "description": "Read by control(s): CTL.APPRUNNER.SERVICE.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cloud9": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_environments": {
+              "description": "Read by control(s): CTL.CLOUD9.ENV.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deprecated_services": {
+          "additionalProperties": true,
+          "properties": {
+            "has_resources": {
+              "description": "Read by control(s): CTL.ACCOUNT.DEPRECATED.SERVICE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption_defaults": {
+          "additionalProperties": true,
+          "properties": {
+            "all_enabled": {
+              "description": "Read by control(s): CTL.ACCOUNT.ENCRYPT.DEFAULT.PARITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "evs": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_environments": {
+              "description": "Read by control(s): CTL.EVS.ENVIRONMENT.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "has_ebs_volumes": {
+          "description": "Read by control(s): CTL.RECYCLEBIN.EBS.VOLUME.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ACCOUNT.AI.UNSANCTIONED.001, CTL.ACCOUNT.DEPRECATED.SERVICE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lightsail": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_resources": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.SERVICE.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "mwaa": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_environments": {
+              "description": "Read by control(s): CTL.MWAA.ENV.ACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "oauth": {
+          "additionalProperties": true,
+          "properties": {
+            "any_introspection_capable_identity": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.NOINTROSPECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "any_revocation_capable_identity": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.NOREVOCATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_oauth_grants": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.NOINTROSPECTION.001, CTL.IAM.OAUTH.NOREVOCATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "pollution_ratio": {
+          "description": "Read by control(s): CTL.ACCOUNT.POLLUTION.RATIO.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recyclebin": {
+          "additionalProperties": true,
+          "properties": {
+            "ebs_retention_days": {
+              "description": "Read by control(s): CTL.RECYCLEBIN.EBS.RETENTION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ebs_volume_rule_exists": {
+              "description": "Read by control(s): CTL.RECYCLEBIN.EBS.VOLUME.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.VPC.BPA.BIDIRECTIONAL.001, CTL.VPC.BPA.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vpc_bpa": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by 6 controls: CTL.VPC.BPA.ACCOUNT.001, CTL.VPC.BPA.BIDIRECTIONAL.001, CTL.VPC.BPA.DECLARATIVE.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exclusion_count": {
+              "description": "Read by control(s): CTL.VPC.BPA.EXCLUSION.SCOPE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "managed_by_declarative_policy": {
+              "description": "Read by control(s): CTL.VPC.BPA.DECLARATIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mode": {
+              "description": "Read by control(s): CTL.VPC.BPA.BIDIRECTIONAL.001, CTL.VPC.BPA.MODE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_account Properties",
+  "type": "object"
+}

@@ -2,11 +2,42 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc observations. 27 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
+        "analyzer": {
+          "additionalProperties": true,
+          "properties": {
+            "access_scopes_configured": {
+              "description": "Read by control(s): CTL.VPC.NETWORKACCESS.ANALYZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "bastion": {
+          "additionalProperties": true,
+          "properties": {
+            "egress_unrestricted_internal": {
+              "description": "Read by control(s): CTL.VPC.SEGMENT.BASTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identified": {
+              "description": "Read by control(s): CTL.VPC.SEGMENT.BASTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "dns": {
           "additionalProperties": true,
           "properties": {
@@ -19,6 +50,32 @@
             },
             "firewall_has_managed_lists": {
               "description": "Read by control(s): CTL.VPC.DNSFIREWALL.MANAGEDLISTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hostnames_enabled": {
+              "description": "Read by control(s): CTL.VPC.DNS.HOSTNAMES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resolution_enabled": {
+              "description": "Read by control(s): CTL.VPC.DNS.ISOLATED.EXFIL.001, CTL.VPC.DNS.RESOLUTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "dx": {
+          "additionalProperties": true,
+          "properties": {
+            "has_redundancy": {
+              "description": "Read by control(s): CTL.VPC.DX.RESILIENCY.001",
               "type": [
                 "boolean",
                 "null"
@@ -66,8 +123,22 @@
                 "boolean",
                 "null"
               ]
+            },
+            "has_ghost_s3_destination": {
+              "description": "Read by control(s): CTL.VPC.FLOWLOG.GHOST.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
+        },
+        "has_igw_route": {
+          "description": "Read by control(s): CTL.VPC.DEFAULT.IGW.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "has_s3_endpoint": {
           "description": "Read by control(s): CTL.VPC.ENDPOINT.S3.001",
@@ -76,16 +147,49 @@
             "null"
           ]
         },
+        "is_default_vpc": {
+          "description": "Read by control(s): CTL.VPC.DEFAULT.001, CTL.VPC.DEFAULT.IGW.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_empty": {
+          "description": "Read by control(s): CTL.VPC.EMPTY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
-          "description": "Read by 13 controls: CTL.VPC.DEFAULT.RESOURCES.001, CTL.VPC.DNSFIREWALL.ENABLED.001, CTL.VPC.DNSFIREWALL.MANAGEDLISTS.001, …",
+          "description": "Read by 22 controls: CTL.VPC.DEFAULT.RESOURCES.001, CTL.VPC.DHCP.NTP.EXTERNAL.001, CTL.VPC.DNS.HOSTNAMES.001, …",
           "type": [
             "string",
             "null"
           ]
         },
+        "security_group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unrestricted_ingress": {
+              "description": "Read by control(s): CTL.VPC.SG.RECUR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "vpc": {
           "additionalProperties": true,
           "properties": {
+            "dhcp_ntp_external": {
+              "description": "Read by control(s): CTL.VPC.DHCP.NTP.EXTERNAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_active_resources": {
               "description": "Read by control(s): CTL.VPC.DEFAULT.RESOURCES.001",
               "type": [
@@ -95,6 +199,13 @@
             },
             "has_egress_only_igw": {
               "description": "Read by control(s): CTL.VPC.IPV6.EGRESSONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_igw": {
+              "description": "Read by control(s): CTL.VPC.DNS.ISOLATED.EXFIL.001",
               "type": [
                 "boolean",
                 "null"
@@ -114,8 +225,22 @@
                 "null"
               ]
             },
+            "has_nat_gateway": {
+              "description": "Read by control(s): CTL.VPC.DNS.ISOLATED.EXFIL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_network_firewall": {
               "description": "Read by control(s): CTL.VPC.NETWORK.FIREWALL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_non_endpoint_egress": {
+              "description": "Read by control(s): CTL.VPC.EGRESS.ENDPOINT.ONLY.001",
               "type": [
                 "boolean",
                 "null"
@@ -132,6 +257,13 @@
               "description": "Read by control(s): CTL.VPC.DEFAULT.RESOURCES.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "isolation_intent": {
+              "description": "Read by control(s): CTL.VPC.EGRESS.ENDPOINT.ONLY.001, CTL.VPC.ISOLATION.INTENT.VALID.001",
+              "type": [
+                "string",
                 "null"
               ]
             }

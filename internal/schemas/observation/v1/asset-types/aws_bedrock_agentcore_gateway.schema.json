@@ -1,0 +1,62 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_bedrock_agentcore_gateway",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_bedrock_agentcore_gateway observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "ai": {
+      "additionalProperties": true,
+      "properties": {
+        "gateway": {
+          "additionalProperties": true,
+          "properties": {
+            "authorizer_type": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.NOAUTH.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cmk_configured": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.GW.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exception_level": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.GW.DEBUG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "targets_use_private_endpoints": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.GW.EGRESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "waf_configured": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.GW.WAF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.BEDROCK.AGENTCORE.GW.DEBUG.001, CTL.BEDROCK.AGENTCORE.GW.EGRESS.001, CTL.BEDROCK.AGENTCORE.GW.ENCRYPT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_bedrock_agentcore_gateway Properties",
+  "type": "object"
+}

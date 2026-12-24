@@ -1,0 +1,43 @@
+{
+  "$id": "urn:stave:schema:asset-type:dns_zone",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for dns_zone observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "dns": {
+      "additionalProperties": true,
+      "properties": {
+        "blast_radius": {
+          "description": "Read by control(s): CTL.DNS.DANGLING.003",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "target_exists": {
+          "description": "Read by control(s): CTL.DNS.DANGLING.001, CTL.DNS.DANGLING.002, CTL.DNS.DANGLING.003",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "target_owned": {
+          "description": "Read by control(s): CTL.DNS.DANGLING.001, CTL.DNS.DANGLING.002, CTL.DNS.DANGLING.003",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "target_type": {
+          "description": "Read by control(s): CTL.DNS.DANGLING.002",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "dns_zone Properties",
+  "type": "object"
+}

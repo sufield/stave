@@ -1,0 +1,161 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_dms_replication_instance",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_dms_replication_instance observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "dms": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.DMS.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DMS.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.DMS.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "availability": {
+          "additionalProperties": true,
+          "properties": {
+            "multi_az": {
+              "description": "Read by control(s): CTL.DMS.MULTIAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_minor_version_upgrade": {
+              "description": "Read by control(s): CTL.DMS.UPGRADE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "dms": {
+          "additionalProperties": true,
+          "properties": {
+            "target": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.DMS.GHOST.TARGET.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "ssl_enforced": {
+              "description": "Read by control(s): CTL.DMS.SSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 7 controls: CTL.DMS.GHOST.TARGET.S3.001, CTL.DMS.LOG.SOURCE.001, CTL.DMS.LOG.TARGET.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "source_logging_enabled": {
+              "description": "Read by control(s): CTL.DMS.LOG.SOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_logging_enabled": {
+              "description": "Read by control(s): CTL.DMS.LOG.TARGET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.DMS.ENCRYPT.CMK.001, CTL.DMS.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.DMS.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DMS.ENCRYPT.CMK.001, CTL.DMS.ENCRYPT.REST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_dms_replication_instance Properties",
+  "type": "object"
+}

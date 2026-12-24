@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_eventbridge_rule_target",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_eventbridge_rule_target observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_eventbridge_rule_target observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "governance": {
       "additionalProperties": true,
@@ -18,14 +18,14 @@
               ]
             },
             "has_ghost_target": {
-              "description": "Read by 8 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
+              "description": "Read by 9 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
               "type": [
                 "boolean",
                 "null"
               ]
             },
             "target_type": {
-              "description": "Read by 8 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
+              "description": "Read by 9 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
               "type": [
                 "string",
                 "null"
@@ -34,7 +34,7 @@
           }
         },
         "kind": {
-          "description": "Read by 9 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
+          "description": "Read by 10 controls: CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001, CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001, CTL.EVENTBRIDGE.GHOST.TARGET.CODEPIPELINE.001, …",
           "type": [
             "string",
             "null"

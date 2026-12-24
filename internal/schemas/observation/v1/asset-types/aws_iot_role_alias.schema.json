@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iot_role_alias",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iot_role_alias observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "iot": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IOT.ROLEALIAS.DURATION.001, CTL.IOT.ROLEALIAS.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "role_alias": {
+          "additionalProperties": true,
+          "properties": {
+            "backing_role_has_wildcard_resource": {
+              "description": "Read by control(s): CTL.IOT.ROLEALIAS.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "credential_duration_seconds": {
+              "description": "Read by control(s): CTL.IOT.ROLEALIAS.DURATION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iot_role_alias Properties",
+  "type": "object"
+}

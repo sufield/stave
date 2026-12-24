@@ -1,0 +1,27 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_account_budget_coverage",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_account_budget_coverage observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cost": {
+      "additionalProperties": true,
+      "properties": {
+        "budget": {
+          "additionalProperties": true,
+          "properties": {
+            "has_alert_notification": {
+              "description": "Read by control(s): CTL.ACCOUNT.BUDGET.ALERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_account_budget_coverage Properties",
+  "type": "object"
+}

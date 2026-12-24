@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_eks_nodegroup",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_eks_nodegroup observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_eks_nodegroup observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "k8s": {
       "additionalProperties": true,
@@ -47,6 +47,13 @@
             },
             "is_self_managed": {
               "description": "Read by control(s): CTL.EKS.NODEGROUP.BOOTSTRAP.UNPINNED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "role_exceeds_kubelet_minimum": {
+              "description": "Read by control(s): CTL.EKS.NODEGROUP.ROLE.OVERBROAD.001",
               "type": [
                 "boolean",
                 "null"

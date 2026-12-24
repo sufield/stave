@@ -1,0 +1,67 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sagemaker_model_package",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sagemaker_model_package observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "ai": {
+      "additionalProperties": true,
+      "properties": {
+        "model_artifact": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "description": "Read by control(s): CTL.MODEL.FORMAT.INSECURE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "serialization_format": {
+              "description": "Read by control(s): CTL.MODEL.FORMAT.INSECURE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "model_store": {
+          "additionalProperties": true,
+          "properties": {
+            "checksums_configured": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "object_lock_enabled": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "versioning_enabled": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_sagemaker_model_package Properties",
+  "type": "object"
+}

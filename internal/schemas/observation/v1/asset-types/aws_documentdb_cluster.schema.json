@@ -1,0 +1,222 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_documentdb_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_documentdb_cluster observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "availability": {
+          "additionalProperties": true,
+          "properties": {
+            "multi_az": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.MULTIAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "automated_backup_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.BACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "deletion_protection": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.DELETEPROT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "engine_version_deprecated": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.ENGINE.DEPRECATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.PI.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_default_admin": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.CONFIG.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_secrets_manager": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.SECRET.PLAIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.ENCRYPT.KMS.AWSMANAGED.001, CTL.DOCUMENTDB.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_crossaccount_decrypt": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.ENCRYPT.KMS.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.ENCRYPT.KMS.AWSMANAGED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "additionalProperties": true,
+          "properties": {
+            "db_auth_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.IAM.AUTH.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 19 controls: CTL.DOCUMENTDB.AUDIT.PARAM.OFF.001, CTL.DOCUMENTDB.BACKUP.001, CTL.DOCUMENTDB.CONFIG.ADMIN.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_export_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "performance_insights_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.PI.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "any_member_publicly_accessible": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.INSTANCE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "security_group_open_to_world": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.SG.OPEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "parameter_group": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_logs_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.AUDIT.PARAM.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "profiler_enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.PROFILER.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot": {
+          "additionalProperties": true,
+          "properties": {
+            "is_public": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.SNAPSHOT.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot_sharing": {
+          "additionalProperties": true,
+          "properties": {
+            "shared_with_external_accounts": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.SNAPSHOT.SHARED.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.DOCUMENTDB.TLS.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_documentdb_cluster Properties",
+  "type": "object"
+}

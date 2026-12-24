@@ -2,17 +2,96 @@
   "$id": "urn:stave:schema:asset-type:aws_sqs_queue",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sqs_queue observations. 30 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sqs_queue observations. 37 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
-    "messaging": {
+    "identity": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by 30 controls: CTL.SQS.ALARM.AGE.001, CTL.SQS.ALARM.DELETEQUEUE.001, CTL.SQS.ALARM.DEPTH.001, …",
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
           "type": [
             "string",
             "null"
           ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "messaging": {
+      "additionalProperties": true,
+      "properties": {
+        "dead_letter_queue": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.SQS.DLQ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "encrypted": {
+              "description": "Read by control(s): CTL.SQS.ENCRYPT.001, CTL.SQS.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption_enabled": {
+          "description": "Read by control(s): CTL.SQS.ENCRYPTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 35 controls: CTL.SQS.ALARM.AGE.001, CTL.SQS.ALARM.DELETEQUEUE.001, CTL.SQS.ALARM.DEPTH.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_principal": {
+              "description": "Read by control(s): CTL.SQS.POLICY.GHOSTREF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_public_access": {
+              "description": "Read by control(s): CTL.SQS.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "sqs": {
           "additionalProperties": true,

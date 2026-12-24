@@ -1,0 +1,22 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_scheduler",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_scheduler observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "scheduler": {
+      "additionalProperties": true,
+      "properties": {
+        "profiling_enabled": {
+          "description": "Read by control(s): CTL.K8S.SCHEDULER.PROFILING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "k8s_scheduler Properties",
+  "type": "object"
+}

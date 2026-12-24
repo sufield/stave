@@ -1,0 +1,103 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_kinesis_stream",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_kinesis_stream observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "streaming": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.KINESIS.ENCRYPT.001, CTL.KINESIS.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.KINESIS.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 7 controls: CTL.KINESIS.ENCRYPT.001, CTL.KINESIS.ENCRYPT.CMK.001, CTL.KINESIS.LOG.MONITORING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kinesis": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_cross_account": {
+              "description": "Read by control(s): CTL.KINESIS.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_org_condition": {
+              "description": "Read by control(s): CTL.KINESIS.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enhanced_monitoring_enabled": {
+              "description": "Read by control(s): CTL.KINESIS.LOG.MONITORING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "enhanced_monitoring_enabled": {
+              "description": "Read by control(s): CTL.KINESIS.MONITORING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "retention": {
+          "additionalProperties": true,
+          "properties": {
+            "meets_minimum": {
+              "description": "Read by control(s): CTL.KINESIS.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "stream_mode": {
+          "description": "Read by control(s): CTL.KINESIS.MODE.PROVISIONED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_kinesis_stream Properties",
+  "type": "object"
+}

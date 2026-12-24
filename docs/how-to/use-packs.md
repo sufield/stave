@@ -7,7 +7,7 @@ service, standard, or use case. Use them to evaluate just what matters.
 
 ```bash
 stave plan --packs
-stave-collect pack show entropy
+stave plan --pack entropy   # the data the pack needs
 ```
 
 ## Run with a pack

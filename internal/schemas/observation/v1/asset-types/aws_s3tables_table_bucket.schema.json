@@ -1,0 +1,51 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_s3tables_table_bucket",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_s3tables_table_bucket observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "external_account_ids": {
+              "description": "Read by control(s): CTL.S3TABLES.ACCESS.EXTERNAL.001"
+            },
+            "has_external_access": {
+              "description": "Read by control(s): CTL.S3TABLES.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_wildcard_principal": {
+              "description": "Read by control(s): CTL.S3TABLES.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_scoping_condition": {
+              "description": "Read by control(s): CTL.S3TABLES.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.S3TABLES.ACCESS.EXTERNAL.001, CTL.S3TABLES.POLICY.CROSSACCOUNT.001, CTL.S3TABLES.POLICY.PUBLIC.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_s3tables_table_bucket Properties",
+  "type": "object"
+}

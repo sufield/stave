@@ -1,0 +1,244 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_waf_web_acl",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_waf_web_acl observations. 21 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "waf": {
+      "additionalProperties": true,
+      "properties": {
+        "count_mode_justified": {
+          "description": "Read by control(s): CTL.WAF.RULES.BLOCKMODE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "default_action": {
+          "description": "Read by control(s): CTL.WAF.WEBACL.DEFAULTALLOW.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evasion_observability": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.WAF.EVASION.OBSERVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "has_count_mode_rules": {
+          "description": "Read by control(s): CTL.WAF.RULES.BLOCKMODE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ip_set": {
+          "additionalProperties": true,
+          "properties": {
+            "address_count": {
+              "description": "Read by control(s): CTL.WAF.IPSET.EMPTY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 21 controls: CTL.WAF.AIML.NORULES.001, CTL.WAF.API.NORULES.001, CTL.WAF.EVASION.OBSERVE.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "all_fields_redacted": {
+              "description": "Read by control(s): CTL.WAF.LOGGING.OVERREDACTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.WAF.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "metrics": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_enabled": {
+              "description": "Read by control(s): CTL.WAF.METRICS.DISABLED.001, CTL.WAF.RULEGROUP.NOMETRICS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "origin_lockdown": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_direct_ingress": {
+              "description": "Read by control(s): CTL.WAF.ORIGIN.LOCKDOWN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "parser_limit_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.WAF.PARSERLIMIT.PROTECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "policy_cross_account": {
+          "description": "Read by control(s): CTL.WAF.POLICY.CROSSACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "policy_has_org_condition": {
+          "description": "Read by control(s): CTL.WAF.POLICY.CROSSACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rules": {
+          "additionalProperties": true,
+          "properties": {
+            "has_aiml_rule_group": {
+              "description": "Read by control(s): CTL.WAF.AIML.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_api_rule_group": {
+              "description": "Read by control(s): CTL.WAF.API.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_emerging_threat_rule_group": {
+              "description": "Read by control(s): CTL.WAF.KEV.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ip_reputation": {
+              "description": "Read by control(s): CTL.WAF.MANAGEDRULE.IPREP.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_managed_rules": {
+              "description": "Read by control(s): CTL.WAF.RULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_managed_rules_in_count_only": {
+              "description": "Read by control(s): CTL.WAF.MANAGED.COUNTONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_mcp_rule_group": {
+              "description": "Read by control(s): CTL.WAF.MCP.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_owasp_coverage": {
+              "description": "Read by control(s): CTL.WAF.RULES.OWASP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_rate_based_rule": {
+              "description": "Read by control(s): CTL.WAF.RATELIMIT.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_count": {
+              "description": "Read by control(s): CTL.WAF.WEBACL.NORULES.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "webacl": {
+          "additionalProperties": true,
+          "properties": {
+            "protects_aiml_endpoint": {
+              "description": "Read by control(s): CTL.WAF.AIML.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "protects_api_endpoint": {
+              "description": "Read by control(s): CTL.WAF.API.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "protects_mcp_endpoint": {
+              "description": "Read by control(s): CTL.WAF.MCP.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "protects_public_endpoint": {
+              "description": "Read by control(s): CTL.WAF.KEV.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_waf_web_acl Properties",
+  "type": "object"
+}

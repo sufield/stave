@@ -1,0 +1,444 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_recorder",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_recorder observations. 51 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "aggregator_storage_kms_cmk": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.AGGREGATOR.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "centralized_remediation": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "config_coverage_complete": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NOTALLACCOUNTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "conformance_pack_count": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.NONE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delete_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delete_rule_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.DELETERULE.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delivery_failure_alarm": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.FAILURES.UNMONITORED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delivery_s3_kms_cmk": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delivery_s3_policy_denies_delete": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.S3.NODELETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_aggregator": {
+              "description": "Read by control(s): CTL.CONFIG.AGGREGATOR.NONE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_delivery_channel": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOTCHANNEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_delivery_s3": {
+              "description": "Read by control(s): CTL.CONFIG.GHOST.DELIVERY.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_delivery_sns": {
+              "description": "Read by control(s): CTL.CONFIG.GHOST.DELIVERY.SNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_recorder_role": {
+              "description": "Read by control(s): CTL.CONFIG.GHOST.RECORDER.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_remediation_role": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.GHOST.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_remediation_ssm": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.GHOST.SSM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_rule_lambda": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.GHOST.LAMBDA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_org_rules": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001, CTL.CONFIG.ORG.NORULES.001, CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_recorder": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOTCHANNEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_remediation": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_sns_topic": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOSNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "include_global_resources": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.NOGLOBAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_management_account_bucket": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.AUDIT.COLOCATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_org_account": {
+              "description": "Read by 8 controls: CTL.CONFIG.ACCESS.NOSCP.001, CTL.CONFIG.AGGREGATOR.NONE.001, CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_periodic": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.PERIODIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "member_can_modify_org_rules": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noncompliant_count": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001, CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "org_conformance_pack_count": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NOCONFORMANCE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "pack_has_disabled_rules": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.RULES.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pack_params_weakened": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.PARAMS.WEAKENED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pack_score_alarmed": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.SCORE.UNMONITORED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "put_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.PUTRECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "put_remediation_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.PUTREMEDIATION.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "recorder_all_regions": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.NOTALLREGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "recorder_role_trust_scoped": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.ROLE.TRUST.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "records_all_resources": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.NOTALLRESOURCES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "remediation_never_executed": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "remediation_retries_exhausted": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.RETRIES.EXHAUSTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_age_days": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rule_has_evaluated": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_is_active": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_lambda_all_errors": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.LAMBDA.ERROR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rules_all_regions": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.NOTALLREGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "scp_protects_config": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.NOSCP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "snapshot_delivery_stale": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.SNAPSHOT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stop_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.STOPRECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "has_active_rules": {
+          "description": "Read by control(s): CTL.CONFIG.RULES.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 46 controls: CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001, CTL.CONFIG.ACCESS.DELETERULE.BROAD.001, CTL.CONFIG.ACCESS.NOSCP.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recording_enabled": {
+          "description": "Read by control(s): CTL.CONFIG.ENABLED.001, CTL.CONFIG.INCOMPLETE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "config": {
+      "additionalProperties": true,
+      "properties": {
+        "critical_rule_without_remediation": {
+          "description": "Read by control(s): CTL.CONFIG.REMEDIATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_error_state_rules": {
+          "description": "Read by control(s): CTL.CONFIG.RULE.STATUS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "delivery_healthy": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CONFIG.DELIVERY.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "has_any_remediation": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.NONE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_service_role": {
+              "description": "Read by control(s): CTL.CONFIG.SERVICEROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CONFIG.REMEDIATION.NONE.001, CTL.CONFIG.SERVICEROLE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_recorder Properties",
+  "type": "object"
+}

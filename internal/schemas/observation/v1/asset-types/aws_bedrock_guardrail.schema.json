@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_bedrock_guardrail",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_bedrock_guardrail observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_bedrock_guardrail observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "ai": {
       "additionalProperties": true,
@@ -10,6 +10,13 @@
         "guardrail": {
           "additionalProperties": true,
           "properties": {
+            "content_filter_enabled": {
+              "description": "Read by control(s): CTL.BEDROCK.GUARDRAIL.CONTENT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "prompt_attack_filter_high": {
               "description": "Read by control(s): CTL.BEDROCK.GUARDRAIL.PROMPTATTACK.001",
               "type": [
@@ -23,13 +30,32 @@
                 "boolean",
                 "null"
               ]
+            },
+            "topic_policy_defined": {
+              "description": "Read by control(s): CTL.BEDROCK.GUARDRAIL.TOPIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
         "kind": {
-          "description": "Read by control(s): CTL.BEDROCK.GUARDRAIL.PII.001, CTL.BEDROCK.GUARDRAIL.PROMPTATTACK.001",
+          "description": "Read by 4 controls: CTL.BEDROCK.GUARDRAIL.CONTENT.001, CTL.BEDROCK.GUARDRAIL.PII.001, CTL.BEDROCK.GUARDRAIL.PROMPTATTACK.001, …",
           "type": [
             "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "guardrail": {
+      "additionalProperties": true,
+      "properties": {
+        "integrity_data_complete": {
+          "description": "Read by control(s): CTL.GUARDRAIL.INCOMPLETE.001",
+          "type": [
+            "boolean",
             "null"
           ]
         }

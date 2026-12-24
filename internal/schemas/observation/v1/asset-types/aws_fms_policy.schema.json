@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_fms_policy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_fms_policy observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "fms": {
+          "additionalProperties": true,
+          "properties": {
+            "admin_account_configured": {
+              "description": "Read by control(s): CTL.FMS.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_noncompliant_accounts": {
+              "description": "Read by control(s): CTL.FMS.POLICY.NONCOMPLIANT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FMS.ADMIN.001, CTL.FMS.POLICY.NONCOMPLIANT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_fms_policy Properties",
+  "type": "object"
+}

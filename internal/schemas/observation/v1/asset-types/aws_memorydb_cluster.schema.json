@@ -1,0 +1,101 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_memorydb_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_memorydb_cluster observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cache": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_required": {
+              "description": "Read by control(s): CTL.MEMORYDB.AUTH.REQUIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "snapshot_configured": {
+              "description": "Read by control(s): CTL.MEMORYDB.BACKUP.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.MEMORYDB.AUTH.REQUIRED.001, CTL.MEMORYDB.BACKUP.CONFIGURED.001, CTL.MEMORYDB.LOG.SLOW.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "slow_log_enabled": {
+              "description": "Read by control(s): CTL.MEMORYDB.LOG.SLOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "security_group_broad_ingress": {
+              "description": "Read by control(s): CTL.MEMORYDB.SG.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.MEMORYDB.ENCRYPT.CMK.001, CTL.MEMORYDB.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.MEMORYDB.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.MEMORYDB.ENCRYPT.CMK.001, CTL.MEMORYDB.ENCRYPT.REST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_memorydb_cluster Properties",
+  "type": "object"
+}

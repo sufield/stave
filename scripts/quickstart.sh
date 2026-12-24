@@ -31,7 +31,7 @@ if [ -z "$OBSERVATIONS" ] || [ ! -d "$OBSERVATIONS" ] || [ -z "$(ls -A "$OBSERVA
   echo "== Next =="
   echo "1. Collect: run the read-only API calls above (scripts/aws-snapshot.sh collects raw JSON)."
   echo "2. Convert: transform raw JSON into obs.v0.1 observations using the Lean 4 extractors"
-  echo "   (iam-explainer/Stave/Extract/) -- this step is NOT Stave."
+  echo "   (github.com/sufield/iam-lean, Stave/Extract/) -- this step is NOT Stave."
   echo "3. Re-run:  scripts/quickstart.sh $SERVICES ./observations"
   exit 0
 fi

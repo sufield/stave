@@ -1,0 +1,177 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ssm_parameter",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ssm_parameter observations. 12 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "is_public": {
+              "description": "Read by control(s): CTL.SSM.DOCUMENT.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "compliance": {
+          "additionalProperties": true,
+          "properties": {
+            "is_custom_baseline": {
+              "description": "Read by control(s): CTL.SSM.PATCH.BASELINE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "patch_compliant": {
+              "description": "Read by control(s): CTL.SSM.PATCH.COMPLIANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.SSM.DOCUMENT.PUBLIC.001, CTL.SSM.DOCUMENT.SECRETS.001, CTL.SSM.PATCH.BASELINE.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "s3_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_embedded_secrets": {
+              "description": "Read by control(s): CTL.SSM.DOCUMENT.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "operations": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.SSM.OPSCENTER.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opscenter": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.SSM.OPSCENTER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ssm": {
+      "additionalProperties": true,
+      "properties": {
+        "inventory_publicly_shared": {
+          "description": "Read by control(s): CTL.SSM.INVENTORY.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "parameter": {
+          "additionalProperties": true,
+          "properties": {
+            "bulk_listing_restricted": {
+              "description": "Read by control(s): CTL.SSM.PARAMETER.COLLECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_sensitive_path": {
+              "description": "Read by control(s): CTL.SSM.SECURETYPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": {
+              "description": "Read by control(s): CTL.SSM.SECURETYPE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "run_command": {
+          "additionalProperties": true,
+          "properties": {
+            "require_approval": {
+              "description": "Read by control(s): CTL.SSM.RUNCOMMAND.APPROVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "unrestricted_documents": {
+              "description": "Read by control(s): CTL.SSM.RUNCOMMAND.RESTRICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ssm_parameter Properties",
+  "type": "object"
+}

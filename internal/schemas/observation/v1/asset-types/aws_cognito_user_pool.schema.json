@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cognito_user_pool",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cognito_user_pool observations. 58 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cognito_user_pool observations. 65 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
@@ -48,8 +48,22 @@
                 "null"
               ]
             },
+            "attr_verification_before_update": {
+              "description": "Read by control(s): CTL.COGNITO.ATTR.VERIFYUPDATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "auth_log_retention_compliant": {
               "description": "Read by control(s): CTL.COGNITO.COMPLIANCE.LOGRETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "case_only_collision": {
+              "description": "Read by control(s): CTL.COGNITO.IDP.CASECOLLISION.001",
               "type": [
                 "boolean",
                 "null"
@@ -78,6 +92,20 @@
             },
             "email_auto_verified": {
               "description": "Read by control(s): CTL.COGNITO.VERIFY.EMAIL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "external_idp_count": {
+              "description": "Read by control(s): CTL.COGNITO.FEDERATION.PRESIGNUP.MISSING.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "ghost_identity_chain_present": {
+              "description": "Read by control(s): CTL.COGNITO.FEDERATION.GHOST.IDENTITY.001",
               "type": [
                 "boolean",
                 "null"
@@ -132,6 +160,13 @@
                 "null"
               ]
             },
+            "has_presignup_trigger": {
+              "description": "Read by control(s): CTL.COGNITO.FEDERATION.PRESIGNUP.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_resource_servers": {
               "description": "Read by control(s): CTL.COGNITO.RESOURCESRV.NONE.001",
               "type": [
@@ -139,8 +174,29 @@
                 "null"
               ]
             },
+            "homoglyph_collision_present": {
+              "description": "Read by control(s): CTL.COGNITO.IDP.HOMOGLYPH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "hosted_ui_allows_signup": {
               "description": "Read by control(s): CTL.COGNITO.HOSTEDUI.SIGNUPADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "idp_identifier_duplicate": {
+              "description": "Read by control(s): CTL.COGNITO.IDP.IDENTIFIER.DUPLICATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "idp_identifier_public_domain": {
+              "description": "Read by control(s): CTL.COGNITO.SOCIAL.ANYDOMAIN.001",
               "type": [
                 "boolean",
                 "null"
@@ -272,6 +328,13 @@
                 "null"
               ]
             },
+            "sensitive_attribute_mapped": {
+              "description": "Read by control(s): CTL.COGNITO.FEDERATION.ATTRMAP.SENSITIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "social_allows_any_domain": {
               "description": "Read by control(s): CTL.COGNITO.SOCIAL.ANYDOMAIN.001",
               "type": [
@@ -357,7 +420,7 @@
           }
         },
         "kind": {
-          "description": "Read by 58 controls: CTL.COGNITO.ADAPTIVE.AUTH.001, CTL.COGNITO.ADVANCED.SECURITY.001, CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001, …",
+          "description": "Read by 65 controls: CTL.COGNITO.ADAPTIVE.AUTH.001, CTL.COGNITO.ADVANCED.SECURITY.001, CTL.COGNITO.ADVANCED.SECURITY.AUDITONLY.001, …",
           "type": [
             "string",
             "null"

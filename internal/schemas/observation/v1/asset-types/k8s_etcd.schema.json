@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_etcd",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_etcd observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "etcd": {
+      "additionalProperties": true,
+      "properties": {
+        "auto_tls": {
+          "description": "Read by control(s): CTL.K8S.ETCD.AUTO.TLS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "cert_file": {
+          "description": "Read by control(s): CTL.K8S.ETCD.CERT.001"
+        },
+        "client_cert_auth": {
+          "description": "Read by control(s): CTL.K8S.ETCD.CLIENT.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "key_file": {
+          "description": "Read by control(s): CTL.K8S.ETCD.CERT.001"
+        },
+        "peer_auto_tls": {
+          "description": "Read by control(s): CTL.K8S.ETCD.PEER.AUTO.TLS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "peer_cert_file": {
+          "description": "Read by control(s): CTL.K8S.ETCD.PEER.CERT.001"
+        },
+        "peer_key_file": {
+          "description": "Read by control(s): CTL.K8S.ETCD.PEER.KEY.001"
+        }
+      }
+    }
+  },
+  "title": "k8s_etcd Properties",
+  "type": "object"
+}

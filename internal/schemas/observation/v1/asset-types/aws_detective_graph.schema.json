@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_detective_graph",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_detective_graph observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "detective": {
+          "additionalProperties": true,
+          "properties": {
+            "graph_healthy": {
+              "description": "Read by control(s): CTL.DETECTIVE.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DETECTIVE.DELIVERY.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_detective_graph Properties",
+  "type": "object"
+}

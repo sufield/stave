@@ -1,0 +1,80 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_kubelet",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_kubelet observations. 11 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "kubelet": {
+      "additionalProperties": true,
+      "properties": {
+        "anonymous_auth_enabled": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.ANON.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "authorization_mode": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.AUTHZ.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "client_ca_file": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.CLIENT.CA.001"
+        },
+        "event_record_qps": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.EVENTRECORD.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "hostname_override": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.HOSTNAME.001"
+        },
+        "protect_kernel_defaults": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.KERNEL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "read_only_port": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.READONLY.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rotate_certificates": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.ROTATE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "rotate_server_certificates": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.ROTATE.SERVER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "streaming_connection_idle_timeout": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.STREAMING.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tls_cert_file": {
+          "description": "Read by control(s): CTL.K8S.KUBELET.TLS.001"
+        }
+      }
+    }
+  },
+  "title": "k8s_kubelet Properties",
+  "type": "object"
+}

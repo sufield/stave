@@ -1,0 +1,250 @@
+{
+  "$id": "urn:stave:schema:asset-type:cisco_device",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for cisco_device observations. 30 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "acl": {
+      "additionalProperties": true,
+      "properties": {
+        "has_missing_egress": {
+          "description": "Read by control(s): CTL.CISCO.ACL.EGRESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "vty_acl_applied": {
+          "description": "Read by control(s): CTL.CISCO.ACL.VTY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "authentication": {
+      "additionalProperties": true,
+      "properties": {
+        "aaa_accounting_exec": {
+          "description": "Read by control(s): CTL.CISCO.AUTH.ACCOUNTING.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aaa_authentication_login": {
+          "description": "Read by control(s): CTL.CISCO.AUTH.LOGIN.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aaa_new_model_enabled": {
+          "description": "Read by control(s): CTL.CISCO.AUTH.AAA.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "enable_secret_configured": {
+          "description": "Read by control(s): CTL.CISCO.AUTH.ENABLE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "service_password_encryption": {
+          "description": "Read by control(s): CTL.CISCO.AUTH.SVCENC.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "interfaces": {
+      "additionalProperties": true,
+      "properties": {
+        "has_directed_broadcast": {
+          "description": "Read by control(s): CTL.CISCO.INTF.DIRBROADCAST.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "management": {
+      "additionalProperties": true,
+      "properties": {
+        "cdp_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.CDP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "finger_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.FINGER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "gratuitous_arps_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.GRATARP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_default_community": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.SNMPCOMM.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "http_server_enabled": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.HTTP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "https_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.HTTPD.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ip_source_route_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.SRCROUTE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "login_banner_configured": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.BANNER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ntp_authentication_enabled": {
+          "description": "Read by control(s): CTL.CISCO.NTP.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ntp_configured": {
+          "description": "Read by control(s): CTL.CISCO.NTP.SERVERS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "snmp_version": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.SNMP.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ssh_version": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.SSH.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "tcp_small_servers_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.TCPSMALL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "telnet_enabled": {
+          "description": "Read by control(s): CTL.CISCO.MGMT.TELNET.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "udp_small_servers_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.UDPSMALL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "routing": {
+      "additionalProperties": true,
+      "properties": {
+        "has_unauthenticated_bgp": {
+          "description": "Read by control(s): CTL.CISCO.BGP.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unauthenticated_hsrp": {
+          "description": "Read by control(s): CTL.CISCO.HSRP.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unauthenticated_ospf": {
+          "description": "Read by control(s): CTL.CISCO.OSPF.AUTH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unfiltered_bgp_in": {
+          "description": "Read by control(s): CTL.CISCO.BGP.FILTERIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_unfiltered_bgp_out": {
+          "description": "Read by control(s): CTL.CISCO.BGP.FILTEROUT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "urpf_enabled": {
+          "description": "Read by control(s): CTL.CISCO.URPF.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "services": {
+      "additionalProperties": true,
+      "properties": {
+        "bootp_enabled": {
+          "description": "Read by control(s): CTL.CISCO.SVC.BOOTP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "cisco_device Properties",
+  "type": "object"
+}

@@ -1,0 +1,81 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_acm_certificate",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_acm_certificate observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "certificate": {
+      "additionalProperties": true,
+      "properties": {
+        "has_renewal_automation": {
+          "description": "Read by control(s): CTL.ACM.IMPORT.RENEWAL.ABSENT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "imported_near_expiry": {
+          "description": "Read by control(s): CTL.ACM.CERT.EXPIRY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.ACM.CERT.EXPIRY.001, CTL.ACM.CERT.VALIDATION.001, CTL.ACM.IMPORT.RENEWAL.ABSENT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "renewal_failed": {
+          "description": "Read by control(s): CTL.ACM.RENEWAL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "validation_method": {
+          "description": "Read by control(s): CTL.ACM.CERT.VALIDATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "certificate": {
+          "additionalProperties": true,
+          "properties": {
+            "key_algorithm_strong": {
+              "description": "Read by control(s): CTL.ACM.KEY.ALGORITHM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "transparency_logging_enabled": {
+              "description": "Read by control(s): CTL.ACM.TRANSPARENCY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ACM.KEY.ALGORITHM.001, CTL.ACM.TRANSPARENCY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_acm_certificate Properties",
+  "type": "object"
+}

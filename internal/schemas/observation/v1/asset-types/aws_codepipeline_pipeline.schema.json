@@ -1,0 +1,99 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_codepipeline_pipeline",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_codepipeline_pipeline observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "codepipeline": {
+          "additionalProperties": true,
+          "properties": {
+            "action": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_codebuild": {
+                  "description": "Read by control(s): CTL.CODEPIPELINE.GHOST.CODEBUILD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "artifact_store": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.CODEPIPELINE.GHOST.ARTIFACT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "artifact_store_encrypted": {
+              "description": "Read by control(s): CTL.CODEPIPELINE.ARTIFACT.NOENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "has_manual_approval": {
+              "description": "Read by control(s): CTL.CODEPIPELINE.NOAPPROVAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pipeline_type": {
+              "description": "Read by control(s): CTL.CODEPIPELINE.V1.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "is_overprivileged": {
+                  "description": "Read by control(s): CTL.CODEPIPELINE.OVERPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.CODEPIPELINE.ARTIFACT.NOENCRYPT.001, CTL.CODEPIPELINE.GHOST.ARTIFACT.S3.001, CTL.CODEPIPELINE.GHOST.CODEBUILD.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_codepipeline_pipeline Properties",
+  "type": "object"
+}

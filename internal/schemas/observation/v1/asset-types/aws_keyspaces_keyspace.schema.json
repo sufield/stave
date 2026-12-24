@@ -1,0 +1,70 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_keyspaces_keyspace",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_keyspaces_keyspace observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_required": {
+              "description": "Read by control(s): CTL.KEYSPACES.AUTH.REQUIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "pitr_enabled": {
+              "description": "Read by control(s): CTL.KEYSPACES.PITR.ENABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_secrets_manager": {
+              "description": "Read by control(s): CTL.KEYSPACES.SECRET.PLAIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.KEYSPACES.AUTH.REQUIRED.001, CTL.KEYSPACES.LOG.AUDIT.001, CTL.KEYSPACES.PITR.ENABLED.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_log_enabled": {
+              "description": "Read by control(s): CTL.KEYSPACES.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_keyspaces_keyspace Properties",
+  "type": "object"
+}

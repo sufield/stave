@@ -2,8 +2,72 @@
   "$id": "urn:stave:schema:asset-type:aws_lambda_function",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_lambda_function observations. 57 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_lambda_function observations. 72 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_deployment_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
     "compute": {
       "additionalProperties": true,
       "properties": {
@@ -118,6 +182,13 @@
               "description": "Read by control(s): CTL.LAMBDA.CONCURRENCY.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "reserved_value": {
+              "description": "Read by control(s): CTL.LAMBDA.CONCURRENCY.DISABLED.001",
+              "type": [
+                "number",
                 "null"
               ]
             }
@@ -293,6 +364,13 @@
                 "null"
               ]
             },
+            "kms_key_policy_broad": {
+              "description": "Read by control(s): CTL.LAMBDA.ENCRYPT.KMS.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "lifecycle": {
               "additionalProperties": true,
               "properties": {
@@ -386,7 +464,7 @@
               ]
             },
             "configured": {
-              "description": "Read by control(s): CTL.LAMBDA.URL.CORS.001",
+              "description": "Read by control(s): CTL.LAMBDA.URL.AUTH.001, CTL.LAMBDA.URL.CORS.001",
               "type": [
                 "boolean",
                 "null"
@@ -420,12 +498,48 @@
             }
           }
         },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "region_authorized": {
+              "description": "Read by control(s): CTL.LAMBDA.REGION.UNAUTHORIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "kind": {
-          "description": "Read by 56 controls: CTL.LAMBDA.ALARM.DURATION.001, CTL.LAMBDA.ALARM.ERRORS.001, CTL.LAMBDA.ALARM.ITERATORAGE.001, …",
+          "description": "Read by 65 controls: CTL.LAMBDA.ALARM.DURATION.001, CTL.LAMBDA.ALARM.ERRORS.001, CTL.LAMBDA.ALARM.ITERATORAGE.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "lambda": {
+          "additionalProperties": true,
+          "properties": {
+            "destination": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.LAMBDA.GHOST.DEST.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_unpinned_layer": {
+              "description": "Read by control(s): CTL.LAMBDA.LAYER.VERSION.PINNED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "layers": {
           "additionalProperties": true,
@@ -448,6 +562,25 @@
               "description": "Read by control(s): CTL.LAMBDA.LAYER.ORIGIN.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_invocation_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
                 "null"
               ]
             }
@@ -512,11 +645,37 @@
             }
           }
         },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "nfw_proxy_enabled": {
+              "description": "Read by control(s): CTL.LAMBDA.PROXY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "proxy_env_configured": {
+              "description": "Read by control(s): CTL.LAMBDA.PROXY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "policy": {
           "additionalProperties": true,
           "properties": {
             "public_invoke": {
-              "description": "Read by control(s): CTL.LAMBDA.INVOKE.PUBLIC.001",
+              "description": "Read by control(s): CTL.LAMBDA.INCOMPLETE.001, CTL.LAMBDA.INVOKE.PUBLIC.001, CTL.LAMBDA.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "public_invoke_has_source_condition": {
+              "description": "Read by control(s): CTL.LAMBDA.POLICY.PUBLIC.001",
               "type": [
                 "boolean",
                 "null"
@@ -540,6 +699,26 @@
                 "boolean",
                 "null"
               ]
+            }
+          }
+        },
+        "scim": {
+          "additionalProperties": true,
+          "properties": {
+            "takeover_chain_present": {
+              "description": "Read by control(s): CTL.LAMBDA.SCIM.TAKEOVER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
             }
           }
         },
@@ -621,6 +800,89 @@
         }
       }
     },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001"
+        },
+        "ghost": {
+          "additionalProperties": true,
+          "properties": {
+            "has_temporal_ghost": {
+              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "iam": {
+      "additionalProperties": true,
+      "properties": {
+        "has_broad_lambda_list": {
+          "description": "Read by control(s): CTL.LAMBDA.LIST.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
     "network": {
       "additionalProperties": true,
       "properties": {
@@ -649,6 +911,50 @@
               ]
             }
           }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "tags": {
+      "additionalProperties": true,
+      "properties": {
+        "contains_credential_pattern": {
+          "description": "Read by control(s): CTL.TAGS.CREDENTIAL.PATTERN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

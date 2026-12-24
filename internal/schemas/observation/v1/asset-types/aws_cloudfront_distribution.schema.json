@@ -1,0 +1,793 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudfront_distribution",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudfront_distribution observations. 74 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_deployment_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "additional_metrics_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.METRICS.ADDITIONAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_4xx": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.4XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_5xx": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.5XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_cache_hit": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.CACHEHIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_requests": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.REQUESTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarms_has_bytes_downloaded": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.BYTESDOWNLOAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarms_has_config_change": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.CONFIGCHANGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarms_has_origin_latency": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ALARM.ORIGINLATENCY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "behavior_path_appears_restricted": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.NOSIGNING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "behavior_requires_signing": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.NOSIGNING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cache_caches_authorization": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CACHE.AUTHORIZATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cache_caches_set_cookie": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CACHE.SETCOOKIE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "custom_error_response_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CONFIG.NOERRORRESPONSES.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "fronting_distributions_consistent": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.MULTIDIST.SAMEORIGIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "geo_restriction_uses_blocklist": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.GEORESTRICTION.BLOCKLIST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_cnames": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_default_root_object": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CONFIG.NOROOTOBJECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_cert": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.CERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_function": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.FUNCTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_key": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.KEYGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_log_bucket": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.LOGBUCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_origin": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.ORIGIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_response_headers_policy": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.RESPONSEHEADERS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_waf": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.GHOST.WAF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_orphaned_cname": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CONFIG.CNAME.NODNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_response_headers_policy": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOCSP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_signed_content": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_uncovered_cnames": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.CERT.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_waf": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.WAF.RATELIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_csp": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOCSP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_frame_options": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOFRAMEOPTIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_hsts": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOHSTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_permissions_policy": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOPERMISSIONSPOLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_referrer_policy": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOREFERRER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "headers_has_xcto": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.NOXCTO.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "http2_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CONFIG.NOHTTP2.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_dormant": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.DORMANT.001, CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "logging_bucket_encrypted_cmk": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LOG.BUCKET.NOENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_bucket_has_lifecycle": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LOG.BUCKET.NOLIFECYCLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LOG.BUCKET.NOENCRYPT.001, CTL.CLOUDFRONT.LOG.BUCKET.NOLIFECYCLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "oac_referenced": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.OAC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_allows_weak_tls": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.TLS.VERSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_bucket_distribution_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.S3.MULTIDIST.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "origin_bucket_dual_access": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.S3.DUALACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_bypassable": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_has_verification_header": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.NOCUSTOMHEADER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_type": {
+              "description": "Read by 4 controls: CTL.CLOUDFRONT.ORIGIN.NOCUSTOMHEADER.001, CTL.CLOUDFRONT.ORIGIN.S3.DUALACCESS.001, CTL.CLOUDFRONT.ORIGIN.S3.MULTIDIST.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "origin_uses_http": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.HTTP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_uses_oai": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.OAI.LEGACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_uses_s3_website_endpoint": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.S3.WEBSITE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_referenced": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "server_header_exposed": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.SERVEREXPOSED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "signed_url_default_expiry_seconds": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.SIGNED.LONG.EXPIRY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "signing_consistent_across_behaviors": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.SIGNED.MIXEDACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_default_cert": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.DEFAULTCERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_legacy_cache_settings": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CACHE.LEGACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_legacy_signer": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_wildcard_alias": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.CONFIG.WILDCARD.CNAME.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "viewer_cert_days_until_expiry": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.CERT.EXPIRY.WARN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "viewer_cert_issued_by_acm": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.CERT.NOTACM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "viewer_cert_key_algorithm": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.CERT.WEAKKEY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "viewer_cert_key_bits": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.VIEWER.CERT.WEAKKEY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "waf_has_rate_rules": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.WAF.RATELIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "waf_per_behavior": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.WAF.PERBEHAVIOR.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "distribution": {
+          "additionalProperties": true,
+          "properties": {
+            "field_level_encryption_configured": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.FLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "function": {
+          "additionalProperties": true,
+          "properties": {
+            "association_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.FUNCTION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "geo_restriction_required_but_missing": {
+          "description": "Read by control(s): CTL.CLOUDFRONT.GEO.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "key_group": {
+          "additionalProperties": true,
+          "properties": {
+            "distribution_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.KEYGROUP.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 72 controls: CTL.CLOUDFRONT.ACCESS.GEORESTRICTION.BLOCKLIST.001, CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001, CTL.CLOUDFRONT.ACCESS.NOSIGNING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lambda_edge": {
+          "additionalProperties": true,
+          "properties": {
+            "association_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "additionalProperties": true,
+          "properties": {
+            "has_access_control": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.NOACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "origin_failover": {
+          "additionalProperties": true,
+          "properties": {
+            "configured": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.FAILOVER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "origin_shield": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.SHIELD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "origins_has_dangling_s3": {
+          "description": "Read by control(s): CTL.S3.DANGLING.ORIGIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "response_headers_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "cors": {
+              "additionalProperties": true,
+              "properties": {
+                "allows_wildcard_origin": {
+                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "configured": {
+                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "credentials_allowed": {
+                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security_headers": {
+          "additionalProperties": true,
+          "properties": {
+            "all_required_present": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HEADERS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_below_1_2": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "minimum_version_below_1_2": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.TLS.MINIMUM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "viewer_protocol": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_http": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.HTTPS.ONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "waf_web_acl_id": {
+          "description": "Read by control(s): CTL.CLOUDFRONT.WAF.001"
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_invocation_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_cloudfront_distribution Properties",
+  "type": "object"
+}

@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_s3_object_lambda_access_point",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_s3_object_lambda_access_point observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "access_point": {
+      "additionalProperties": true,
+      "properties": {
+        "policy_allows_external": {
+          "description": "Read by control(s): CTL.S3.OBJECT.LAMBDA.POLICY.BYPASS.001, CTL.S3.OBJECT.LAMBDA.POLICY.EXTERNAL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "underlying_bucket_policy_allows_external": {
+          "description": "Read by control(s): CTL.S3.OBJECT.LAMBDA.POLICY.BYPASS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "transformation": {
+      "additionalProperties": true,
+      "properties": {
+        "lambda_exists": {
+          "description": "Read by control(s): CTL.S3.OBJECT.LAMBDA.GHOST.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lambda_role_reach_count": {
+          "description": "Read by control(s): CTL.S3.OBJECT.LAMBDA.ROLE.OVERREACH.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_s3_object_lambda_access_point Properties",
+  "type": "object"
+}

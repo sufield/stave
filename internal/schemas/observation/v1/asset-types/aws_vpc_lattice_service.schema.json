@@ -1,0 +1,58 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_vpc_lattice_service",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_vpc_lattice_service observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "lattice": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.VPCLATTICE.SERVICE.ENCRYPT.001, CTL.VPCLATTICE.SERVICE.NOAUTH.001, CTL.VPCLATTICE.SERVICE.NOLOGGING.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "service": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_policy_configured": {
+              "description": "Read by control(s): CTL.VPCLATTICE.SERVICE.NOAUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "encryption": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.VPCLATTICE.SERVICE.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "logging": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.VPCLATTICE.SERVICE.NOLOGGING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_vpc_lattice_service Properties",
+  "type": "object"
+}

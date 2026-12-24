@@ -1,0 +1,58 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_codeartifact_repository",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_codeartifact_repository observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "access": {
+      "additionalProperties": true,
+      "properties": {
+        "codeartifact": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_allows_public": {
+              "description": "Read by control(s): CTL.CODEARTIFACT.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "codeartifact": {
+          "additionalProperties": true,
+          "properties": {
+            "has_cross_domain_upstream": {
+              "description": "Read by control(s): CTL.CODEARTIFACT.UPSTREAM.UNVETTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_external_connection": {
+              "description": "Read by control(s): CTL.CODEARTIFACT.EXTERNAL.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "origin_restrictions_enforced": {
+              "description": "Read by control(s): CTL.CODEARTIFACT.EXTERNAL.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_codeartifact_repository Properties",
+  "type": "object"
+}

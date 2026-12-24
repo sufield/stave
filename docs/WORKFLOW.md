@@ -53,7 +53,7 @@ aws s3api list-buckets --output json > snapshots/s3_buckets.json
 Snapshots are raw API shapes; Stave reads the standardized `obs.v0.1` form.
 
 Convert raw AWS CLI JSON to `obs.v0.1` using the **Lean 4 extractors**
-(`iam-explainer/Stave/Extract/`), then evaluate with `stave apply`:
+(`github.com/sufield/iam-lean, Stave/Extract/`), then evaluate with `stave apply`:
 
 ```bash
 # doctest:skip — illustrative; observations/ does not exist in the repo

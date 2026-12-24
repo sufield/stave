@@ -2,21 +2,185 @@
   "$id": "urn:stave:schema:asset-type:aws_organization",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_organization observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_organization observations. 102 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "audit": {
+      "additionalProperties": true,
+      "properties": {
+        "has_org_trail": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.ORG.TRAIL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "control_tower": {
+          "additionalProperties": true,
+          "properties": {
+            "drift_detected": {
+              "description": "Read by control(s): CTL.ORG.CONTROLTOWER.DRIFT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.ORG.CONTROLTOWER.ENABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ORG.CONTROLTOWER.DRIFT.001, CTL.ORG.CONTROLTOWER.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "guardduty": {
+      "additionalProperties": true,
+      "properties": {
+        "org": {
+          "additionalProperties": true,
+          "properties": {
+            "all_members_enrolled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ORG.MEMBERS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
     "identity": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by 8 controls: CTL.IAM.SCP.CLOUDTRAIL.001, CTL.IAM.SCP.CONFIG.001, CTL.IAM.SCP.FULLACCESS.001, …",
+          "description": "Read by 60 controls: CTL.CLOUDTRAIL.ORG.TRAIL.001, CTL.GUARDDUTY.IPSET.UNRESTRICTED.001, CTL.IAM.ORG.MGMT.PRINCIPALS.001, …",
           "type": [
             "string",
             "null"
           ]
         },
+        "management_account": {
+          "additionalProperties": true,
+          "properties": {
+            "has_workload_principals": {
+              "description": "Read by control(s): CTL.IAM.ORG.MGMT.PRINCIPALS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "org": {
+          "additionalProperties": true,
+          "properties": {
+            "tag_policy_enforced_key_count": {
+              "description": "Read by control(s): CTL.ORG.TAGPOLICY.ENFORCED.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "org_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "s3_bpa_enabled": {
+              "description": "Read by control(s): CTL.ORG.POLICY.S3BPA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "root": {
+          "additionalProperties": true,
+          "properties": {
+            "centralized_management_enabled": {
+              "description": "Read by control(s): CTL.IAM.ROOT.CENTRALIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "scp": {
           "additionalProperties": true,
           "properties": {
+            "denies_access_analyzer_delete": {
+              "description": "Read by control(s): CTL.IAM.SCP.ACCESSANALYZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_accesskey_without_sourceip": {
+              "description": "Read by control(s): CTL.IAM.SCP.ACCESSKEY.SOURCEIP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_assume_root": {
+              "description": "Read by control(s): CTL.IAM.SCP.ASSUMEROOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_backup_vault_delete": {
+              "description": "Read by control(s): CTL.ORG.SCP.PROTECTBACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_bpa_disable": {
+              "description": "Read by control(s): CTL.ORG.SCP.PROTECTBPA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_close_account": {
+              "description": "Read by control(s): CTL.IAM.SCP.CLOSEACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_close_account_for_domain_tagged": {
+              "description": "Read by control(s): CTL.IAM.SCP.CLOSEACCOUNT.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_cloudtrail_eventselector_modify": {
+              "description": "Read by control(s): CTL.IAM.SCP.CLOUDTRAIL.EVENTSELECTOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "denies_cloudtrail_modify": {
               "description": "Read by control(s): CTL.IAM.SCP.CLOUDTRAIL.001",
               "type": [
@@ -31,8 +195,78 @@
                 "null"
               ]
             },
+            "denies_confused_deputy_assume_role": {
+              "description": "Read by control(s): CTL.IAM.SCP.CONFUSEDDEPUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_critical_role_modify": {
+              "description": "Read by control(s): CTL.ORG.SCP.PROTECTROLES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_ebs_encryption_disable": {
+              "description": "Read by control(s): CTL.IAM.SCP.EBSENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_ec2_launch_without_imdsv2": {
+              "description": "Read by control(s): CTL.IAM.SCP.IMDSV2.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_ec2_modify_ebs_default_key": {
+              "description": "Read by control(s): CTL.IAM.SCP.EC2.MODIFYEBSDEFAULTKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_eventbridge_rule_modify": {
+              "description": "Read by control(s): CTL.IAM.SCP.EVENTBRIDGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_get_federation_token": {
+              "description": "Read by control(s): CTL.ORG.SCP.DENY.GETFEDERATIONTOKEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "denies_guardduty_disable": {
               "description": "Read by control(s): CTL.IAM.SCP.GUARDDUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_guardduty_ipset_modify": {
+              "description": "Read by control(s): CTL.GUARDDUTY.IPSET.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_guardduty_modify": {
+              "description": "Read by control(s): CTL.ORG.SCP.PROTECTGUARDDUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_iam_create_user": {
+              "description": "Read by control(s): CTL.IAM.SCP.CREATEUSER.001",
               "type": [
                 "boolean",
                 "null"
@@ -45,8 +279,92 @@
                 "null"
               ]
             },
+            "denies_igw_creation": {
+              "description": "Read by control(s): CTL.IAM.SCP.IGW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_create_key_external": {
+              "description": "Read by control(s): CTL.IAM.SCP.KMS.CREATEKEY.EXTERNAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_delete_key_material": {
+              "description": "Read by control(s): CTL.IAM.SCP.KMS.DELETEKEYMATERIAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_import_key_material": {
+              "description": "Read by control(s): CTL.IAM.SCP.KMS.IMPORTKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_replicate_key": {
+              "description": "Read by control(s): CTL.IAM.SCP.KMS.REPLICATEKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_schedule_key_deletion": {
+              "description": "Read by control(s): CTL.IAM.SCP.KMS.KEYDELETION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_lambda_public": {
+              "description": "Read by control(s): CTL.ORG.SCP.LAMBDA.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "denies_leave_org": {
               "description": "Read by control(s): CTL.IAM.SCP.LEAVEORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_marketplace_subscribe": {
+              "description": "Read by control(s): CTL.ORG.SCP.MARKETPLACE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_modify_userdata": {
+              "description": "Read by control(s): CTL.ORG.SCP.DENY.MODIFYUSERDATA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_org_takeover_actions": {
+              "description": "Read by control(s): CTL.ORG.SCP.ANTITAKEOVER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_recyclebin_modify": {
+              "description": "Read by control(s): CTL.ORG.SCP.PROTECTRECYCLEBIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_ri_purchase": {
+              "description": "Read by control(s): CTL.IAM.SCP.RESERVEDINSTANCE.001",
               "type": [
                 "boolean",
                 "null"
@@ -59,6 +377,62 @@
                 "null"
               ]
             },
+            "denies_s3express_policy_modification": {
+              "description": "Read by control(s): CTL.ORG.SCP.S3EXPRESS.BPA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_savings_plan_create": {
+              "description": "Read by control(s): CTL.IAM.SCP.SAVINGSPLAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_service_agreements": {
+              "description": "Read by control(s): CTL.ORG.SCP.AGREEMENTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_traffic_mirror_create": {
+              "description": "Read by control(s): CTL.VPC.TRAFFICMIRROR.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_untag_has_registered_domains": {
+              "description": "Read by control(s): CTL.IAM.SCP.TAGAUTH.DOMAINS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_vpc_management": {
+              "description": "Read by control(s): CTL.ORG.SCP.VPC.MANAGEMENT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_data_perimeter_s3": {
+              "description": "Read by control(s): CTL.IAM.SCP.DATAPERIMETER.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_invalid_actions": {
+              "description": "Read by control(s): CTL.IAM.SCP.ACTION.INVALID.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_restrictive_policies": {
               "description": "Read by control(s): CTL.IAM.SCP.FULLACCESS.001",
               "type": [
@@ -66,8 +440,413 @@
                 "null"
               ]
             },
+            "marketplace_allowlist_enforced": {
+              "description": "Read by control(s): CTL.ORG.SCP.MARKETPLACE.ALLOWLIST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "restricts_cloudformation_macros": {
+              "description": "Read by control(s): CTL.ORG.SCP.CLOUDFORMATION.MACRO.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "restricts_regions": {
               "description": "Read by control(s): CTL.IAM.SCP.REGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "restricts_ses_send": {
+              "description": "Read by control(s): CTL.ORG.SCP.SES.RESTRICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_allowlist_strategy": {
+              "description": "Read by control(s): CTL.IAM.SCP.STRATEGY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tag_auth": {
+          "additionalProperties": true,
+          "properties": {
+            "sensitive_actions_tag_gated": {
+              "description": "Read by control(s): CTL.IAM.SCP.TAGAUTH.ENFORCE.001, CTL.IAM.TAGAUTH.COMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "session_tag_injection_blocked": {
+              "description": "Read by control(s): CTL.IAM.RCP.TAGAUTH.SESSION.001, CTL.IAM.TAGAUTH.COMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tag_mutation_locked": {
+              "description": "Read by control(s): CTL.IAM.SCP.TAGAUTH.MUTATION.001, CTL.IAM.TAGAUTH.COMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tagger_role_protected": {
+              "description": "Read by control(s): CTL.IAM.SCP.TAGAUTH.TAGGER.001, CTL.IAM.TAGAUTH.COMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "organization": {
+      "additionalProperties": true,
+      "properties": {
+        "confused_deputy_prevention": {
+          "additionalProperties": true,
+          "properties": {
+            "has_scp": {
+              "description": "Read by control(s): CTL.ORG.SCP.DEPUTYPREVENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "declarative_policies": {
+          "additionalProperties": true,
+          "properties": {
+            "vpc_bpa_enforced": {
+              "description": "Read by control(s): CTL.ORG.DP.VPC.BPA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "delegated_admin": {
+          "additionalProperties": true,
+          "properties": {
+            "access_analyzer_configured": {
+              "description": "Read by control(s): CTL.ORG.DELEGATEDADMIN.ACCESSANALYZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "guardduty_configured": {
+              "description": "Read by control(s): CTL.ORG.DELEGATEDADMIN.GUARDDUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "securityhub_configured": {
+              "description": "Read by control(s): CTL.ORG.DELEGATEDADMIN.SECURITYHUB.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "dp": {
+          "additionalProperties": true,
+          "properties": {
+            "blocks_public_ami_sharing": {
+              "description": "Read by control(s): CTL.ORG.DP.AMI.BLOCKPUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "blocks_public_snapshot_sharing": {
+              "description": "Read by control(s): CTL.ORG.DP.SNAPSHOT.BLOCKPUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enforces_imdsv2": {
+              "description": "Read by control(s): CTL.ORG.DP.IMDSV2.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "feature_set": {
+          "description": "Read by control(s): CTL.ORG.ALLFEATURES.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "has_ou_structure": {
+          "description": "Read by control(s): CTL.ORG.OU.STRUCTURE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_suspended_ou": {
+          "description": "Read by control(s): CTL.ORG.SCP.SUSPENDED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "identity_center_enabled": {
+          "description": "Read by control(s): CTL.ORG.IDENTITYCENTER.ENABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 36 controls: CTL.ORG.ALLFEATURES.001, CTL.ORG.DP.AMI.BLOCKPUBLIC.001, CTL.ORG.DP.IMDSV2.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mcp": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.ORG.MCP.FAILOPEN.001, CTL.ORG.MCP.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enforcement_mode": {
+              "description": "Read by control(s): CTL.ORG.MCP.FAILOPEN.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "rules_loaded": {
+              "description": "Read by control(s): CTL.ORG.MCP.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ou_depth": {
+          "description": "Read by control(s): CTL.ORG.OU.DEPTH.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "rcp": {
+          "additionalProperties": true,
+          "properties": {
+            "all_ous_covered": {
+              "description": "Read by control(s): CTL.ORG.RCP.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_confused_deputy": {
+              "description": "Read by control(s): CTL.ORG.RCP.DENY.CONFUSEDDEPUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_external_principal": {
+              "description": "Read by control(s): CTL.ORG.RCP.PRINCIPALORGID.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_external_source": {
+              "description": "Read by control(s): CTL.ORG.RCP.CONFUSEDDEPUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_kms_secrets_external": {
+              "description": "Read by control(s): CTL.ORG.RCP.KMSSECRETSPERIMETER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.ORG.RCP.ENABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enforces_principal_org_id": {
+              "description": "Read by control(s): CTL.ORG.RCP.ENFORCE.PRINCIPALORGID.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enforces_s3_acl_disabled": {
+              "description": "Read by control(s): CTL.ORG.RCP.S3.ACLDISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "restricts_external_assume_role": {
+              "description": "Read by control(s): CTL.ORG.RCP.ASSUMEROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "region_restriction": {
+          "additionalProperties": true,
+          "properties": {
+            "has_scp": {
+              "description": "Read by control(s): CTL.ORG.REGION.SCP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "scp": {
+          "additionalProperties": true,
+          "properties": {
+            "denies_ai_services": {
+              "description": "Read by control(s): CTL.ORG.SCP.AI.SERVICE.RESTRICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_airflow": {
+              "description": "Read by control(s): CTL.ORG.SCP.MWAA.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_amplify": {
+              "description": "Read by control(s): CTL.ORG.SCP.AMPLIFY.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_apprunner": {
+              "description": "Read by control(s): CTL.ORG.SCP.APPRUNNER.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_batch": {
+              "description": "Read by control(s): CTL.ORG.SCP.BATCH.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_cloud9": {
+              "description": "Read by control(s): CTL.ORG.SCP.CLOUD9.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_elasticbeanstalk": {
+              "description": "Read by control(s): CTL.ORG.SCP.BEANSTALK.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_elasticmapreduce": {
+              "description": "Read by control(s): CTL.ORG.SCP.EMR.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_evs": {
+              "description": "Read by control(s): CTL.ORG.SCP.EVS.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_lightsail": {
+              "description": "Read by control(s): CTL.ORG.SCP.LIGHTSAIL.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "denies_sagemaker": {
+              "description": "Read by control(s): CTL.ORG.SCP.SAGEMAKER.DENY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enforces_s3_account_regional_namespace": {
+              "description": "Read by control(s): CTL.ORG.SCP.S3NAMESPACE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "region_deny_exempts_bedrock": {
+              "description": "Read by control(s): CTL.ORG.SCP.REGIONDENY.NOTACTION.BEDROCK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "suspended_ou_has_deny_all_scp": {
+          "description": "Read by control(s): CTL.ORG.SCP.SUSPENDED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "trusted_access": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unreviewed_services": {
+              "description": "Read by control(s): CTL.ORG.TRUSTEDACCESS.001",
               "type": [
                 "boolean",
                 "null"

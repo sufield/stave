@@ -1,0 +1,36 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_efs_filesystem",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_efs_filesystem observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_efs_filesystem Properties",
+  "type": "object"
+}

@@ -1,0 +1,62 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_acm_acme_endpoint",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_acm_acme_endpoint observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "acme_endpoint": {
+          "additionalProperties": true,
+          "properties": {
+            "domain_scope_has_wildcard": {
+              "description": "Read by control(s): CTL.ACM.ACME.SCOPE.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "eab_has_expiration": {
+              "description": "Read by control(s): CTL.ACM.ACME.EAB.NOEXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "eab_mackey_in_secrets_manager": {
+              "description": "Read by control(s): CTL.ACM.ACME.EAB.PLAINTEXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "endpoint_count_excessive": {
+              "description": "Read by control(s): CTL.ACM.ACME.SPRAWL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "wildcard_policy": {
+              "description": "Read by control(s): CTL.ACM.ACME.WILDCARD.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.ACM.ACME.EAB.NOEXPIRY.001, CTL.ACM.ACME.EAB.PLAINTEXT.001, CTL.ACM.ACME.SCOPE.WILDCARD.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_acm_acme_endpoint Properties",
+  "type": "object"
+}

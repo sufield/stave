@@ -1,0 +1,172 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_glue_job",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_glue_job observations. 17 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "deprecated": {
+          "description": "Read by control(s): CTL.GLUE.DEVENDPOINT.DEPRECATED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "bookmarks_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.ENDPOINT.ENCRYPT.BOOKMARKS.001, CTL.GLUE.JOB.ENCRYPT.BOOKMARKS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cloudwatch_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.ENDPOINT.ENCRYPT.LOG.001, CTL.GLUE.JOB.LOG.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "s3_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.ENDPOINT.ENCRYPT.S3.001, CTL.GLUE.JOB.ENCRYPT.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "user_data_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.MLTRANSFORM.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "glue": {
+          "additionalProperties": true,
+          "properties": {
+            "job": {
+              "additionalProperties": true,
+              "properties": {
+                "kms_key_origin": {
+                  "description": "Read by control(s): CTL.GLUE.JOB.ENCRYPT.CMK.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "role_exceeds_required": {
+                  "description": "Read by control(s): CTL.GLUE.JOB.ROLE.OVERBROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 13 controls: CTL.GLUE.CONNECTION.SSL.001, CTL.GLUE.DEVENDPOINT.DEPRECATED.001, CTL.GLUE.ENDPOINT.ENCRYPT.BOOKMARKS.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "ssl_enforced": {
+              "description": "Read by control(s): CTL.GLUE.CONNECTION.SSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_plaintext_secrets": {
+              "description": "Read by control(s): CTL.GLUE.JOB.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "version": {
+          "additionalProperties": true,
+          "properties": {
+            "is_outdated": {
+              "description": "Read by control(s): CTL.GLUE.VERSION.OUTDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "connection_passwords_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.PASSWORD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "metadata_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.001, CTL.GLUE.CATALOG.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.GLUE.CATALOG.ENCRYPT.001, CTL.GLUE.CATALOG.ENCRYPT.CMK.001, CTL.GLUE.CATALOG.ENCRYPT.PASSWORD.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_public_access": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_glue_job Properties",
+  "type": "object"
+}

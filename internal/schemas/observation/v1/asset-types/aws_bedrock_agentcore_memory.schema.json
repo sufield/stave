@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_bedrock_agentcore_memory",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_bedrock_agentcore_memory observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "ai": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.MEM.ENCRYPT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "memory": {
+          "additionalProperties": true,
+          "properties": {
+            "cmk_configured": {
+              "description": "Read by control(s): CTL.BEDROCK.AGENTCORE.MEM.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_bedrock_agentcore_memory Properties",
+  "type": "object"
+}

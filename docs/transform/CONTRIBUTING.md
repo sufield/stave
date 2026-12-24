@@ -1,7 +1,7 @@
 # Adding an Extractor
 
 Extractor logic lives in the **Lean 4** project at
-`iam-explainer/Stave/Extract/`. Each module converts raw AWS CLI JSON into
+`github.com/sufield/iam-lean, Stave/Extract/`. Each module converts raw AWS CLI JSON into
 Stave's `obs.v0.1` observation format with formal verification.
 
 ## Module map

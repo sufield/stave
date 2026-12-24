@@ -1,0 +1,79 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_shield_subscription",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_shield_subscription observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 5 controls: CTL.SHIELD.ADVANCED.001, CTL.SHIELD.CONTACTS.MISSING.001, CTL.SHIELD.DRT.NOACCESS.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shield_advanced": {
+          "additionalProperties": true,
+          "properties": {
+            "all_resources_protected": {
+              "description": "Read by control(s): CTL.SHIELD.ADVANCED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "auto_renew": {
+              "description": "Read by control(s): CTL.SHIELD.SUBSCRIPTION.AUTORENEW.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "drt_access_configured": {
+              "description": "Read by control(s): CTL.SHIELD.DRT.NOACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "drt_log_access_configured": {
+              "description": "Read by control(s): CTL.SHIELD.DRT.NOLOGS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "emergency_contacts_configured": {
+              "description": "Read by control(s): CTL.SHIELD.CONTACTS.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "shield": {
+          "additionalProperties": true,
+          "properties": {
+            "protected": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_shield_subscription Properties",
+  "type": "object"
+}

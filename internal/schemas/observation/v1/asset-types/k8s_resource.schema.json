@@ -1,0 +1,96 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_resource",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_resource observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "audit": {
+      "additionalProperties": true,
+      "properties": {
+        "audit_logging_enabled": {
+          "description": "Read by control(s): CTL.K8S.AUDIT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.AUDIT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "auth": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.AUTH.ACCESSKEYMAP.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "webhook": {
+          "additionalProperties": true,
+          "properties": {
+            "identity_mapping": {
+              "additionalProperties": true,
+              "properties": {
+                "uses_access_key_id": {
+                  "description": "Read by control(s): CTL.K8S.AUTH.ACCESSKEYMAP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "jobs": {
+      "additionalProperties": true,
+      "properties": {
+        "has_job_without_ttl_in_netpol_ns": {
+          "description": "Read by control(s): CTL.K8S.JOB.TTL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "secrets": {
+      "additionalProperties": true,
+      "properties": {
+        "etcd_encryption_enabled": {
+          "description": "Read by control(s): CTL.K8S.SECRETS.ENCRYPT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_env_secrets": {
+          "description": "Read by control(s): CTL.K8S.SECRETS.PLAINTEXT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.SECRETS.ENCRYPT.001, CTL.K8S.SECRETS.PLAINTEXT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "k8s_resource Properties",
+  "type": "object"
+}

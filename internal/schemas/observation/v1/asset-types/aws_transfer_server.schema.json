@@ -1,0 +1,77 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_transfer_server",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_transfer_server observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "data_movement": {
+      "additionalProperties": true,
+      "properties": {
+        "has_external_destination": {
+          "description": "Read by control(s): CTL.TRANSFER.EXTERNAL.DESTINATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.TRANSFER.EXTERNAL.DESTINATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "transfer": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.TRANSFER.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.TRANSFER.ENCRYPT.REST.001, CTL.TRANSFER.LOG.STRUCTURED.001, CTL.TRANSFER.SECPOLICY.LEGACY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "structured_logging_enabled": {
+              "description": "Read by control(s): CTL.TRANSFER.LOG.STRUCTURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "security_policy_is_current": {
+              "description": "Read by control(s): CTL.TRANSFER.SECPOLICY.LEGACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_transfer_server Properties",
+  "type": "object"
+}

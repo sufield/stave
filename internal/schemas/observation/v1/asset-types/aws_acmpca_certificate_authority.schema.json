@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_acmpca_certificate_authority",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_acmpca_certificate_authority observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "security": {
+      "additionalProperties": true,
+      "properties": {
+        "acmpca": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_external_issuance": {
+              "description": "Read by control(s): CTL.ACMPCA.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "crl_configured": {
+              "description": "Read by control(s): CTL.ACMPCA.CRL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "key_algorithm": {
+              "description": "Read by control(s): CTL.ACMPCA.KEYALGORITHM.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "status": {
+              "description": "Read by control(s): CTL.ACMPCA.STATUS.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.ACMPCA.CRL.001, CTL.ACMPCA.CROSSACCOUNT.001, CTL.ACMPCA.KEYALGORITHM.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_acmpca_certificate_authority Properties",
+  "type": "object"
+}

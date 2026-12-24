@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iam_roles_anywhere_profile",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iam_roles_anywhere_profile observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "roles_anywhere": {
+          "additionalProperties": true,
+          "properties": {
+            "mapped_role_has_admin": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.PROFILE.SCOPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mapped_role_service_count": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.PROFILE.SCOPE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iam_roles_anywhere_profile Properties",
+  "type": "object"
+}

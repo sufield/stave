@@ -2,20 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc_network_acl",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc_network_acl observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc_network_acl observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
-        "allows_admin_from_internet": {
-          "description": "Read by control(s): CTL.VPC.NACL.ADMIN.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
         "kind": {
-          "description": "Read by 5 controls: CTL.VPC.IPV6.NACL.001, CTL.VPC.NACL.ADMIN.001, CTL.VPC.NACL.DEFAULT.INUSE.001, …",
+          "description": "Read by 10 controls: CTL.VPC.IPV6.NACL.001, CTL.VPC.NACL.ADMIN.001, CTL.VPC.NACL.CIDR.COVERAGE.001, …",
           "type": [
             "string",
             "null"
@@ -26,6 +19,65 @@
           "properties": {
             "allows_all": {
               "description": "Read by control(s): CTL.VPC.NACL.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "allows_all_inbound": {
+              "description": "Read by control(s): CTL.VPC.NACL.UNRESTRICTED.INBOUND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "allows_all_outbound": {
+              "description": "Read by control(s): CTL.VPC.NACL.UNRESTRICTED.OUTBOUND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "allows_high_risk_from_internet": {
+              "description": "Read by control(s): CTL.VPC.NACL.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cidr_coverage": {
+              "additionalProperties": true,
+              "properties": {
+                "covers_all_associated_subnets": {
+                  "description": "Read by control(s): CTL.VPC.NACL.CIDR.COVERAGE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_cidr_rules": {
+                  "description": "Read by control(s): CTL.VPC.NACL.CIDR.COVERAGE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "egress": {
+              "additionalProperties": true,
+              "properties": {
+                "has_non_vpc_destinations": {
+                  "description": "Read by control(s): CTL.VPC.NACL.ENCLAVE.EGRESS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ephemeral_range_overbroad": {
+              "description": "Read by control(s): CTL.VPC.NACL.EPHEMERAL.OVERBROAD.001",
               "type": [
                 "boolean",
                 "null"
@@ -53,7 +105,7 @@
               ]
             },
             "is_custom": {
-              "description": "Read by control(s): CTL.VPC.NACL.UNRESTRICTED.001",
+              "description": "Read by 4 controls: CTL.VPC.NACL.EPHEMERAL.OVERBROAD.001, CTL.VPC.NACL.UNRESTRICTED.001, CTL.VPC.NACL.UNRESTRICTED.INBOUND.001, …",
               "type": [
                 "boolean",
                 "null"
@@ -63,6 +115,18 @@
               "description": "Read by control(s): CTL.VPC.NACL.DEFAULT.INUSE.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "vpc": {
+          "additionalProperties": true,
+          "properties": {
+            "isolation_intent": {
+              "description": "Read by control(s): CTL.VPC.NACL.ENCLAVE.EGRESS.001",
+              "type": [
+                "string",
                 "null"
               ]
             }

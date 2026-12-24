@@ -2,11 +2,35 @@
   "$id": "urn:stave:schema:asset-type:aws_s3_access_point",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_s3_access_point observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_s3_access_point observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "storage": {
       "additionalProperties": true,
       "properties": {
+        "access_point": {
+          "additionalProperties": true,
+          "properties": {
+            "is_cross_account_bucket": {
+              "description": "Read by control(s): CTL.S3.AP.CROSSACCOUNT.BUCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy": {
+              "additionalProperties": true,
+              "properties": {
+                "has_external_principal_grant": {
+                  "description": "Read by control(s): CTL.S3.AP.POLICY.EXTERNAL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
           "description": "Read by 6 controls: CTL.S3.AP.PAB.001, CTL.S3.AP.PAB.BLOCKPUBLICACLS.001, CTL.S3.AP.PAB.BLOCKPUBLICPOLICY.001, …",
           "type": [

@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iam_roles_anywhere_trust_anchor",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iam_roles_anywhere_trust_anchor observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.TRUSTANCHOR.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roles_anywhere": {
+          "additionalProperties": true,
+          "properties": {
+            "acm_pca_managed": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.TRUSTANCHOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ca_approved": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.TRUSTANCHOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iam_roles_anywhere_trust_anchor Properties",
+  "type": "object"
+}

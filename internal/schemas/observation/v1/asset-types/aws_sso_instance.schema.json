@@ -1,0 +1,76 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sso_instance",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sso_instance observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 7 controls: CTL.IAM.SSO.ACCOUNT.ACCESS.DISABLED.001, CTL.IAM.SSO.APP.SPRAWL.001, CTL.IAM.SSO.DELEGATED.ADMIN.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sso": {
+          "additionalProperties": true,
+          "properties": {
+            "account_access_app_count": {
+              "description": "Read by control(s): CTL.IAM.SSO.APP.SPRAWL.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "account_access_management_enabled": {
+              "description": "Read by control(s): CTL.IAM.SSO.ACCOUNT.ACCESS.DISABLED.001, CTL.IAM.SSO.GOVERNANCE.FALLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.IAM.SSO.DELEGATED.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "instance_configuration_type": {
+              "description": "Read by control(s): CTL.IAM.SSO.ENCRYPT.MULTIREGIONKEY.001, CTL.IAM.SSO.INSTANCE.SINGLEREGION.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kms_key_customer_managed": {
+              "description": "Read by control(s): CTL.IAM.SSO.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_multi_region": {
+              "description": "Read by control(s): CTL.IAM.SSO.ENCRYPT.MULTIREGIONKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "member_accounts_have_console_users": {
+              "description": "Read by control(s): CTL.IAM.SSO.GOVERNANCE.FALLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_sso_instance Properties",
+  "type": "object"
+}

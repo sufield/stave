@@ -1,0 +1,35 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ipam_pool",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ipam_pool observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "ipam": {
+          "additionalProperties": true,
+          "properties": {
+            "pool": {
+              "additionalProperties": true,
+              "properties": {
+                "allocation_resource_tags": {
+                  "description": "Read by control(s): CTL.VPC.IPAM.POOL.UNRESTRICTED.001",
+                  "type": [
+                    "object",
+                    "null"
+                  ]
+                },
+                "scope_type": {
+                  "description": "Read by control(s): CTL.VPC.IPAM.POOL.UNRESTRICTED.001"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ipam_pool Properties",
+  "type": "object"
+}

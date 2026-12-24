@@ -1,0 +1,56 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_securityagent_job",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_securityagent_job observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "configuration": {
+      "additionalProperties": true,
+      "properties": {
+        "service_role": {
+          "additionalProperties": true,
+          "properties": {
+            "is_overbroad": {
+              "description": "Read by control(s): CTL.SECURITYAGENT.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "traffic_rules": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unrestricted_allow": {
+              "description": "Read by control(s): CTL.SECURITYAGENT.NETWORK.UNRESTRICTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "vpc_config": {
+          "additionalProperties": true,
+          "properties": {
+            "has_unrestricted_egress": {
+              "description": "Read by control(s): CTL.SECURITYAGENT.VPC.EGRESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_securityagent_job Properties",
+  "type": "object"
+}

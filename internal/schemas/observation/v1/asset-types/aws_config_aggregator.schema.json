@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_aggregator",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_aggregator observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "aggregator_accounts_complete": {
+              "description": "Read by control(s): CTL.CONFIG.AGGREGATOR.INCOMPLETE.ACCOUNTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "aggregator_regions_complete": {
+              "description": "Read by control(s): CTL.CONFIG.AGGREGATOR.INCOMPLETE.REGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CONFIG.AGGREGATOR.INCOMPLETE.ACCOUNTS.001, CTL.CONFIG.AGGREGATOR.INCOMPLETE.REGIONS.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_aggregator Properties",
+  "type": "object"
+}

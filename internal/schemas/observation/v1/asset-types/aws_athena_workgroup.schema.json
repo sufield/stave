@@ -1,0 +1,101 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_athena_workgroup",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_athena_workgroup observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "analytics": {
+      "additionalProperties": true,
+      "properties": {
+        "athena": {
+          "additionalProperties": true,
+          "properties": {
+            "output": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.ATHENA.GHOST.OUTPUT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "federated_query": {
+          "additionalProperties": true,
+          "properties": {
+            "connector_version_vulnerable": {
+              "description": "Read by control(s): CTL.ATHENA.CONNECTOR.VULNERABLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "connector_vpc_configured": {
+              "description": "Read by control(s): CTL.ATHENA.CONNECTOR.NOVPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ATHENA.CONNECTOR.NOVPC.001, CTL.ATHENA.CONNECTOR.VULNERABLE.001, CTL.ATHENA.GHOST.OUTPUT.S3.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "results_encrypted": {
+              "description": "Read by control(s): CTL.ATHENA.ENCRYPT.001, CTL.ATHENA.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.ATHENA.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ATHENA.ENCRYPT.001, CTL.ATHENA.ENCRYPT.CMK.001, CTL.ATHENA.WORKGROUP.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workgroup": {
+          "additionalProperties": true,
+          "properties": {
+            "enforce_configuration": {
+              "description": "Read by control(s): CTL.ATHENA.WORKGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_athena_workgroup Properties",
+  "type": "object"
+}

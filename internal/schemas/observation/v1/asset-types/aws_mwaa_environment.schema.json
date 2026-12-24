@@ -1,0 +1,53 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_mwaa_environment",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_mwaa_environment observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.MWAA.LOG.TASK.001, CTL.MWAA.ROLE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "task_log_enabled": {
+              "description": "Read by control(s): CTL.MWAA.LOG.TASK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "mwaa": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.MWAA.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "webserver_access_mode": {
+              "description": "Read by control(s): CTL.MWAA.ENV.PUBLIC.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_mwaa_environment Properties",
+  "type": "object"
+}

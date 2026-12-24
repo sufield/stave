@@ -1,0 +1,217 @@
+{
+  "$id": "urn:stave:schema:asset-type:github_repository",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for github_repository observations. 22 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "github": {
+      "additionalProperties": true,
+      "properties": {
+        "org": {
+          "additionalProperties": true,
+          "properties": {
+            "default_repo_permission": {
+              "description": "Read by control(s): CTL.GITHUB.ORG.PERMISSION.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "domain_verified": {
+              "description": "Read by control(s): CTL.GITHUB.ORG.VERIFIED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 5 controls: CTL.GITHUB.ORG.MFA.001, CTL.GITHUB.ORG.PERMISSION.001, CTL.GITHUB.ORG.REPOCREATE.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "members_can_create_repos": {
+              "description": "Read by control(s): CTL.GITHUB.ORG.REPOCREATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "members_can_delete_repos": {
+              "description": "Read by control(s): CTL.GITHUB.ORG.REPODELETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mfa_required": {
+              "description": "Read by control(s): CTL.GITHUB.ORG.MFA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "repo": {
+          "additionalProperties": true,
+          "properties": {
+            "branch_protection": {
+              "additionalProperties": true,
+              "properties": {
+                "allows_force_push": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.FORCEPUSH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "dismisses_stale_reviews": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.STALEREVIEWS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.BRANCHPROT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "enforced_for_admins": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.ADMINENFORCE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "required_approvals": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.APPROVALS.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "requires_codeowner_review": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.CODEOWNERS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "requires_linear_history": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.LINEARHISTORY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "requires_signed_commits": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.SIGNED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "requires_status_checks": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.STATUSCHECKS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "codeowners": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_owner": {
+                  "description": "Read by control(s): CTL.GITHUB.REPO.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "dependency_scanning_enabled": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.DEPSCAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_codeowners_file": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.CODEOWNERS.FILE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_security_md": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.SECURITYMD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "immutable_releases": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.IMMUTABLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_archived": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.INACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_inactive": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.INACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 17 controls: CTL.GITHUB.REPO.ADMINENFORCE.001, CTL.GITHUB.REPO.APPROVALS.001, CTL.GITHUB.REPO.BRANCHPROT.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "secret_scanning_enabled": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.SECRETSCAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "secret_scanning_push_protection": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.SECRETSCAN.PUSH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "visibility": {
+              "description": "Read by control(s): CTL.GITHUB.REPO.SECURITYMD.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "github_repository Properties",
+  "type": "object"
+}

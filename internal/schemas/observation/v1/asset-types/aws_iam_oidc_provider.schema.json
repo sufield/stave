@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iam_oidc_provider",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iam_oidc_provider observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.OIDC.PROVIDER.AUDIENCE.001, CTL.IAM.OIDC.PROVIDER.AUDIT.001, CTL.IAM.OIDC.ROGUE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "oidc": {
+          "additionalProperties": true,
+          "properties": {
+            "audience_scoped": {
+              "description": "Read by control(s): CTL.IAM.OIDC.PROVIDER.AUDIENCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_recognized_provider": {
+              "description": "Read by control(s): CTL.IAM.OIDC.PROVIDER.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "provider_url_approved": {
+              "description": "Read by control(s): CTL.IAM.OIDC.ROGUE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iam_oidc_provider Properties",
+  "type": "object"
+}

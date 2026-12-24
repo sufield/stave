@@ -1,0 +1,53 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_network_load_balancer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_network_load_balancer observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "load_balancer": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "description": "Read by control(s): CTL.NLB.LISTENER.NOCONDITION.001, CTL.NLB.MTLS.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "listener": {
+              "additionalProperties": true,
+              "properties": {
+                "has_conditions": {
+                  "description": "Read by control(s): CTL.NLB.LISTENER.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "mutual_tls_enabled": {
+                  "description": "Read by control(s): CTL.NLB.MTLS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "protocol": {
+                  "description": "Read by control(s): CTL.NLB.MTLS.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_network_load_balancer Properties",
+  "type": "object"
+}

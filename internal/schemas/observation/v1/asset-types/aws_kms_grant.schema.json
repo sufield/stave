@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_kms_grant",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_kms_grant observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_kms_grant observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "cryptography": {
       "additionalProperties": true,
@@ -20,6 +20,35 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "encryption": {
+      "additionalProperties": true,
+      "properties": {
+        "kms": {
+          "additionalProperties": true,
+          "properties": {
+            "grant": {
+              "additionalProperties": true,
+              "properties": {
+                "grantee_is_external_account": {
+                  "description": "Read by control(s): CTL.KMS.GRANT.EXTERNAL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "grantee_is_service_principal": {
+                  "description": "Read by control(s): CTL.KMS.GRANT.EXTERNAL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     }

@@ -1,0 +1,29 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_waf_classic_web_acl",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_waf_classic_web_acl observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "waf": {
+      "additionalProperties": true,
+      "properties": {
+        "is_classic": {
+          "description": "Read by control(s): CTL.WAF.CLASSIC.DEPRECATED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.WAF.CLASSIC.DEPRECATED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_waf_classic_web_acl Properties",
+  "type": "object"
+}

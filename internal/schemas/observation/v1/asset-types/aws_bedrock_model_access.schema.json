@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_bedrock_model_access",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_bedrock_model_access observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.BEDROCK.SHADOW.MODEL.ACCESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "bedrock": {
+      "additionalProperties": true,
+      "properties": {
+        "model_access_configured": {
+          "description": "Read by control(s): CTL.BEDROCK.SHADOW.MODEL.ACCESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_bedrock_model_access Properties",
+  "type": "object"
+}

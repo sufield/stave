@@ -1,0 +1,82 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_dax_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_dax_cluster observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cache": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_required": {
+              "description": "Read by control(s): CTL.DAX.AUTH.REQUIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_secrets_manager": {
+              "description": "Read by control(s): CTL.DAX.SECRET.PLAIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DAX.AUTH.REQUIRED.001, CTL.DAX.LOG.CLOUDWATCH.001, CTL.DAX.SECRET.PLAIN.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_log_enabled": {
+              "description": "Read by control(s): CTL.DAX.LOG.CLOUDWATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_origin": {
+              "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.CMK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_dax_cluster Properties",
+  "type": "object"
+}

@@ -1,0 +1,120 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_mq_broker",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_mq_broker observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "messaging": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.MQ.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "backup_configured": {
+              "description": "Read by control(s): CTL.MQ.BACKUP.CONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_secrets_manager": {
+              "description": "Read by control(s): CTL.MQ.SECRET.BROKER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "engine_type": {
+          "description": "Read by control(s): CTL.MQ.ACTIVEMQ.EOL.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine_version": {
+          "additionalProperties": true,
+          "properties": {
+            "is_eol": {
+              "description": "Read by control(s): CTL.MQ.ACTIVEMQ.EOL.001, CTL.MQ.ENGINE.EOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.MQ.ACTIVEMQ.EOL.001, CTL.MQ.BACKUP.CONFIGURED.001, CTL.MQ.ENGINE.EOL.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_log_enabled": {
+              "description": "Read by control(s): CTL.MQ.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.MQ.ENCRYPT.CMK.001, CTL.MQ.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.MQ.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.MQ.ENCRYPT.CMK.001, CTL.MQ.ENCRYPT.REST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_mq_broker Properties",
+  "type": "object"
+}

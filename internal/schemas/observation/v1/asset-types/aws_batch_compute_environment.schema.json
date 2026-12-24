@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_batch_compute_environment",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_batch_compute_environment observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "batch": {
+      "additionalProperties": true,
+      "properties": {
+        "escalation_chain_present": {
+          "description": "Read by control(s): CTL.BATCH.ESCALATION.CHAIN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "imds_accessible_from_jobs": {
+          "description": "Read by control(s): CTL.BATCH.IMDS.JOBACCESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BATCH.ESCALATION.CHAIN.001, CTL.BATCH.IMDS.JOBACCESS.001, CTL.BATCH.LOG.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "driver_configured": {
+              "description": "Read by control(s): CTL.BATCH.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "orchestration_ec2": {
+          "description": "Read by control(s): CTL.BATCH.IMDS.JOBACCESS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_batch_compute_environment Properties",
+  "type": "object"
+}

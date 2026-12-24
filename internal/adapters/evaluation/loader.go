@@ -183,6 +183,12 @@ func (l *Loader) LoadEnvelopeFromFile(ctx context.Context, path string) (*report
 	if err != nil {
 		return nil, fmt.Errorf("reading evaluation file %q: %w", path, err)
 	}
+	return l.LoadEnvelopeFromBytes(ctx, data, path)
+}
+
+// LoadEnvelopeFromBytes parses and validates an evaluation envelope already
+// read into memory (stdin, or a caller's buffer). source names it in errors.
+func (l *Loader) LoadEnvelopeFromBytes(ctx context.Context, data []byte, path string) (*report.Assessment, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("load evaluation: %w", err)
 	}

@@ -2,13 +2,25 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_policy",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_policy observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_policy observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
       "properties": {
+        "iam": {
+          "additionalProperties": true,
+          "properties": {
+            "has_s3vectors_putvectors_wildcard": {
+              "description": "Read by control(s): CTL.S3VECTORS.IAM.PUTVECTORS.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.IAM.POLICY.MFA.001, CTL.IAM.POLICY.SHADOW.001, CTL.IAM.POLICY.SHADOW.002",
+          "description": "Read by 17 controls: CTL.IAM.POLICY.MFA.001, CTL.IAM.POLICY.OBFUSCATED.ADMIN.001, CTL.IAM.POLICY.SHADOW.001, …",
           "type": [
             "string",
             "null"
@@ -17,8 +29,118 @@
         "policy": {
           "additionalProperties": true,
           "properties": {
+            "expanded_action_covers_admin": {
+              "description": "Read by control(s): CTL.IAM.POLICY.OBFUSCATED.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "mfa_required_on_destructive_actions": {
               "description": "Read by control(s): CTL.IAM.POLICY.MFA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_action_resource_service_mismatch": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.ACTION.RESOURCE.MISMATCH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_allow_mfa_false": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.MFA.INVERTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_condition_key_inapplicable_to_action": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.CONDKEY.INAPPLICABLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_deny_multi_negated_conditions": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.ANDNARROW.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_deny_notprincipal": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.NOTPRINCIPAL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_deny_with_positive_condition": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.POSITIVE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_forallvalues_without_null": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.FORALLVALUES.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_foranyvalue_deny_on_absent_key": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.FORANYVALUE.DENY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ifexists_on_service_key": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.IFEXISTS.SCOPE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_negop_on_absent_key": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.NEGOP.ABSENT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_set_operator_ifexists_interaction": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.SETOP.IFEXISTS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_set_operator_on_single_valued_key": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.SETOP.SINGLEVALUE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_stringlike_on_arn_key": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.STRINGLIKE.ARN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "shadow_deny_detected": {
+              "description": "Read by control(s): CTL.IAM.POLICY.SHADOW.DENY.001",
               "type": [
                 "boolean",
                 "null"

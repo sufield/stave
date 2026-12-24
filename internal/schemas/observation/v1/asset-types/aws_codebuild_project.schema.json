@@ -1,0 +1,175 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_codebuild_project",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_codebuild_project observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "is_public": {
+              "description": "Read by control(s): CTL.CODEBUILD.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "build": {
+          "additionalProperties": true,
+          "properties": {
+            "privileged_mode": {
+              "description": "Read by control(s): CTL.CODEBUILD.PRIVILEGED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "codebuild": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_untrusted_pr_trigger": {
+              "description": "Read by control(s): CTL.CODEBUILD.GITHUB.TRUST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "github_source": {
+              "description": "Read by control(s): CTL.CODEBUILD.GITHUB.TRUST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "buildspec_user_controlled": {
+              "description": "Read by control(s): CTL.CODEBUILD.BUILDSPEC.USERCONTROLLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "export_encrypted": {
+              "description": "Read by control(s): CTL.CODEBUILD.ENCRYPT.REPORTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "s3_logs_encrypted": {
+              "description": "Read by control(s): CTL.CODEBUILD.ENCRYPT.S3LOGS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 13 controls: CTL.CODEBUILD.BUILDSPEC.USERCONTROLLED.001, CTL.CODEBUILD.ENCRYPT.REPORTS.001, CTL.CODEBUILD.ENCRYPT.S3LOGS.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "inactive_over_90_days": {
+              "description": "Read by control(s): CTL.CODEBUILD.INACTIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.CODEBUILD.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "role": {
+          "additionalProperties": true,
+          "properties": {
+            "is_overprivileged": {
+              "description": "Read by control(s): CTL.CODEBUILD.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_plaintext_credentials": {
+              "description": "Read by control(s): CTL.CODEBUILD.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "source": {
+          "additionalProperties": true,
+          "properties": {
+            "has_embedded_credentials": {
+              "description": "Read by control(s): CTL.CODEBUILD.SOURCE.CREDS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "org_allowed": {
+              "description": "Read by control(s): CTL.CODEBUILD.SOURCE.ORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "webhook": {
+          "additionalProperties": true,
+          "properties": {
+            "filters_anchored": {
+              "description": "Read by control(s): CTL.CODEBUILD.WEBHOOK.ANCHORED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_codebuild_project Properties",
+  "type": "object"
+}

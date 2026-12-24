@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_appsync_graphql_api",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_appsync_graphql_api observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "appsync": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_required": {
+              "description": "Read by control(s): CTL.APPSYNC.AUTH.REQUIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.APPSYNC.AUTH.REQUIRED.001, CTL.APPSYNC.LOG.REQUEST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "request_log_enabled": {
+              "description": "Read by control(s): CTL.APPSYNC.LOG.REQUEST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_appsync_graphql_api Properties",
+  "type": "object"
+}

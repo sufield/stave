@@ -1,0 +1,42 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ecs_service",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ecs_service observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "container": {
+      "additionalProperties": true,
+      "properties": {
+        "env": {
+          "additionalProperties": true,
+          "properties": {
+            "has_plaintext_secrets": {
+              "description": "Read by control(s): CTL.ECS.INCOMPLETE.001"
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "region_authorized": {
+              "description": "Read by control(s): CTL.ECS.REGION.UNAUTHORIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ECS.INCOMPLETE.001, CTL.ECS.REGION.UNAUTHORIZED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_ecs_service Properties",
+  "type": "object"
+}

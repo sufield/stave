@@ -1,0 +1,89 @@
+{
+  "$id": "urn:stave:schema:asset-type:gcp_storage_bucket",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for gcp_storage_bucket observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "storage": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "public_list": {
+              "description": "Read by control(s): CTL.GCS.PUBLIC.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "public_read": {
+              "description": "Read by control(s): CTL.GCS.INCOMPLETE.001, CTL.GCS.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "controls": {
+          "additionalProperties": true,
+          "properties": {
+            "uniform_access_enabled": {
+              "description": "Read by control(s): CTL.GCS.UNIFORM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "cmek_enabled": {
+              "description": "Read by control(s): CTL.GCS.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 7 controls: CTL.GCS.ENCRYPT.001, CTL.GCS.INCOMPLETE.001, CTL.GCS.LOG.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GCS.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "versioning": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GCS.VERSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "gcp_storage_bucket Properties",
+  "type": "object"
+}

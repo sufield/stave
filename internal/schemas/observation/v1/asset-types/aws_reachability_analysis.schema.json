@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_reachability_analysis",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_reachability_analysis observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "reachability": {
+      "additionalProperties": true,
+      "properties": {
+        "anonymous_path": {
+          "additionalProperties": true,
+          "properties": {
+            "reachable": {
+              "description": "Read by control(s): CTL.EXPOSURE.ANON.INCOMPLETE.001"
+            }
+          }
+        },
+        "exfiltration": {
+          "additionalProperties": true,
+          "properties": {
+            "path_to_internet_exists": {
+              "description": "Read by control(s): CTL.EXPOSURE.EXFIL.INCOMPLETE.001"
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.EXPOSURE.ANON.INCOMPLETE.001, CTL.EXPOSURE.EXFIL.INCOMPLETE.001, CTL.EXPOSURE.SOVEREIGNTY.INCOMPLETE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sovereignty": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_border_access_detected": {
+              "description": "Read by control(s): CTL.EXPOSURE.SOVEREIGNTY.INCOMPLETE.001"
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_reachability_analysis Properties",
+  "type": "object"
+}

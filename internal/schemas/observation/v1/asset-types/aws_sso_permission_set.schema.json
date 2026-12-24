@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_sso_permission_set",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_sso_permission_set observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.SSO.PERMSET.ADMIN.001, CTL.IAM.SSO.PERMSET.SESSION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sso": {
+          "additionalProperties": true,
+          "properties": {
+            "has_admin_policy": {
+              "description": "Read by control(s): CTL.IAM.SSO.PERMSET.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "session_duration_hours": {
+              "description": "Read by control(s): CTL.IAM.SSO.PERMSET.SESSION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_sso_permission_set Properties",
+  "type": "object"
+}

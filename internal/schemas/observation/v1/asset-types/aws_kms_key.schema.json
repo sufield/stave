@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_kms_key",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_kms_key observations. 41 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_kms_key observations. 48 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "cryptography": {
       "additionalProperties": true,
@@ -60,7 +60,7 @@
               ]
             },
             "has_schedule_deletion_alarm": {
-              "description": "Read by control(s): CTL.KMS.ALARM.DELETION.001",
+              "description": "Read by control(s): CTL.KMS.ALARM.DELETION.001, CTL.KMS.DELETION.NOPROTECTION.001",
               "type": [
                 "boolean",
                 "null"
@@ -87,6 +87,18 @@
             }
           }
         },
+        "deletion_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "has_scp_deny": {
+              "description": "Read by control(s): CTL.KMS.DELETION.NOPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "dependent_resource_count": {
           "description": "Read by control(s): CTL.KMS.STATE.DISABLED.001, CTL.KMS.STATE.PENDINGDELETION.001",
           "type": [
@@ -100,6 +112,18 @@
             "boolean",
             "null"
           ]
+        },
+        "grants": {
+          "additionalProperties": true,
+          "properties": {
+            "has_pre_rotation_grants": {
+              "description": "Read by control(s): CTL.KMS.GRANT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "has_excessive_grants": {
           "description": "Read by control(s): CTL.KMS.GRANT.EXCESSIVE.001",
@@ -123,7 +147,7 @@
           ]
         },
         "is_aws_managed": {
-          "description": "Read by control(s): CTL.KMS.POLICY.DECRYPT.BROAD.001",
+          "description": "Read by control(s): CTL.KMS.ENTROPY.EXTERNAL.ORIGIN.001, CTL.KMS.POLICY.DECRYPT.BROAD.001",
           "type": [
             "boolean",
             "null"
@@ -169,6 +193,18 @@
             }
           }
         },
+        "key_isolation": {
+          "additionalProperties": true,
+          "properties": {
+            "is_exclusive_to_domain": {
+              "description": "Read by control(s): CTL.KMS.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "key_rotation_enabled": {
           "description": "Read by control(s): CTL.KMS.ROTATION.001",
           "type": [
@@ -184,11 +220,14 @@
           ]
         },
         "kind": {
-          "description": "Read by 41 controls: CTL.KMS.ALARM.CREATEGRANT.001, CTL.KMS.ALARM.CROSSACCOUNT.001, CTL.KMS.ALARM.DECRYPT.FAILURE.001, …",
+          "description": "Read by 46 controls: CTL.KMS.ALARM.CREATEGRANT.001, CTL.KMS.ALARM.CROSSACCOUNT.001, CTL.KMS.ALARM.DECRYPT.FAILURE.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "kms_key_id": {
+          "description": "Read by control(s): CTL.KMS.ISOLATION.001"
         },
         "lifecycle": {
           "additionalProperties": true,
@@ -271,7 +310,7 @@
           }
         },
         "origin": {
-          "description": "Read by control(s): CTL.KMS.FIPS.001",
+          "description": "Read by control(s): CTL.KMS.ENTROPY.EXTERNAL.ORIGIN.001, CTL.KMS.FIPS.001",
           "type": [
             "string",
             "null"
@@ -301,6 +340,18 @@
                 "null"
               ]
             },
+            "enclave_attestation": {
+              "additionalProperties": true,
+              "properties": {
+                "has_pcr_condition": {
+                  "description": "Read by control(s): CTL.KMS.POLICY.ENCLAVE.NOPCR.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
             "has_broad_cross_account": {
               "description": "Read by control(s): CTL.KMS.POLICY.CROSSACCOUNT.001",
               "type": [
@@ -317,6 +368,13 @@
             },
             "has_ghost_principal": {
               "description": "Read by control(s): CTL.KMS.POLICY.GHOSTREF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_root_principal_full_access": {
+              "description": "Read by control(s): CTL.KMS.POLICY.ROOT.PRINCIPAL.001",
               "type": [
                 "boolean",
                 "null"
@@ -358,6 +416,59 @@
             "boolean",
             "null"
           ]
+        },
+        "rotation": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.KMS.GRANT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "enclave-protected": {
+              "description": "Read by control(s): CTL.KMS.POLICY.ENCLAVE.NOPCR.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "semantics": {
+              "additionalProperties": true,
+              "properties": {
+                "has_deny_contradicted_by_allow": {
+                  "description": "Read by control(s): CTL.IAM.SEMANTICS.DENY.CONTRADICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     }

@@ -2,16 +2,119 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_user",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_user observations. 29 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_user observations. 184 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "access_analyzer": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled": {
+          "description": "Read by control(s): CTL.IAM.ANALYZER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "userdata_contains_credentials": {
+          "description": "Read by control(s): CTL.IAM.CREDENTIAL.USERDATA.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "cfn": {
+          "additionalProperties": true,
+          "properties": {
+            "contains_credentials": {
+              "description": "Read by control(s): CTL.IAM.CREDENTIAL.CFN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ghost": {
+          "additionalProperties": true,
+          "properties": {
+            "has_temporal_ghost": {
+              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "iam": {
+      "additionalProperties": true,
+      "properties": {
+        "federation_recommended_but_missing": {
+          "description": "Read by control(s): CTL.IAM.FEDERATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_broad_list_permissions": {
+          "description": "Read by control(s): CTL.IAM.LIST.RESTRICT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "identity": {
       "additionalProperties": true,
       "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "perimeter_only": {
+              "description": "Read by control(s): CTL.IAM.ZT.PERIMETER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "access_advisor": {
+          "additionalProperties": true,
+          "properties": {
+            "available": {
+              "description": "Read by control(s): CTL.IAM.USER.PERMISSIONDRIFT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "access_keys": {
           "additionalProperties": true,
           "properties": {
             "active_count": {
-              "description": "Read by control(s): CTL.IAM.CRED.SINGLEKEY.001",
+              "description": "Read by control(s): CTL.IAM.CRED.SINGLEKEY.001, CTL.IAM.MFA.ACCESSKEY.BYPASS.001",
               "type": [
                 "number",
                 "null"
@@ -33,6 +136,99 @@
             }
           }
         },
+        "account": {
+          "additionalProperties": true,
+          "properties": {
+            "has_iam_users_in_management": {
+              "description": "Read by control(s): CTL.IAM.IDENTITY.ROOTACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "admin_user_count": {
+          "description": "Read by control(s): CTL.IAM.ADMIN.COUNT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "analyzer": {
+          "additionalProperties": true,
+          "properties": {
+            "has_org_analyzer": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.ORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_unused_access_analyzer": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.UNUSEDACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_actively_monitored": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.MONITOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "chain": {
+          "additionalProperties": true,
+          "properties": {
+            "ghost_deletion": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.CHAIN.GHOST.DELETION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "cicd": {
+          "additionalProperties": true,
+          "properties": {
+            "ai_provider": {
+              "additionalProperties": true,
+              "properties": {
+                "is_long_lived": {
+                  "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.AI.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "key_present": {
+                  "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.AI.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "uses_long_lived_keys": {
+              "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "console_access": {
           "additionalProperties": true,
           "properties": {
@@ -44,7 +240,19 @@
               ]
             },
             "mfa_enabled": {
-              "description": "Read by control(s): CTL.IAM.CONSOLE.MFA.001, CTL.IAM.CROSSCLOUD.MFA.001",
+              "description": "Read by control(s): CTL.IAM.CONSOLE.MFA.001, CTL.IAM.CROSSCLOUD.MFA.001, CTL.IAM.MFA.ACCESSKEY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "console_password": {
+          "additionalProperties": true,
+          "properties": {
+            "disabled": {
+              "description": "Read by control(s): CTL.IAM.CRED.RECUR.001",
               "type": [
                 "boolean",
                 "null"
@@ -56,9 +264,16 @@
           "additionalProperties": true,
           "properties": {
             "has_expiry": {
-              "description": "Read by control(s): CTL.IAM.CRED.TTL.EXCEEDED.001",
+              "description": "Read by control(s): CTL.IAM.CRED.EXPIRY.001, CTL.IAM.CRED.TTL.EXCEEDED.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "inactive_days": {
+              "description": "Read by control(s): CTL.IAM.ACCOUNT.INACTIVE.001",
+              "type": [
+                "number",
                 "null"
               ]
             },
@@ -70,7 +285,7 @@
               ]
             },
             "unused": {
-              "description": "Read by control(s): CTL.IAM.CRED.UNUSED.001",
+              "description": "Read by control(s): CTL.IAM.CRED.UNUSED.001, CTL.IAM.POLLUTION.STALEADMIN.001",
               "type": [
                 "boolean",
                 "null"
@@ -80,6 +295,25 @@
               "description": "Read by control(s): CTL.IAM.CRED.UNUSED45.001",
               "type": [
                 "number",
+                "null"
+              ]
+            },
+            "uses_short_lived": {
+              "description": "Read by control(s): CTL.IAM.ZT.SHORTLIVED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "delegated": {
+          "additionalProperties": true,
+          "properties": {
+            "account_permissions_excessive": {
+              "description": "Read by control(s): CTL.IAM.ORG.DELEGATED.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             }
@@ -115,15 +349,15 @@
             "attach_group_policy": {
               "additionalProperties": true,
               "properties": {
-                "present": {
-                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001",
+                "has_policy_arn_condition": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
                   ]
                 },
-                "has_policy_arn_condition": {
-                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.NOCONDITION.001",
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001, CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
@@ -153,15 +387,15 @@
             "attach_user_policy_self": {
               "additionalProperties": true,
               "properties": {
-                "present": {
-                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
+                "has_policy_arn_condition": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
                   ]
                 },
-                "has_policy_arn_condition": {
-                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001",
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001, CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
@@ -612,7 +846,7 @@
               "additionalProperties": true,
               "properties": {
                 "present": {
-                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTGROUPPOLICY.001",
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTGROUPPOLICY.001, CTL.IAM.ESCALATE.PUTGROUPPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
@@ -809,12 +1043,188 @@
             }
           }
         },
+        "federation": {
+          "additionalProperties": true,
+          "properties": {
+            "has_stale_provider": {
+              "description": "Read by control(s): CTL.IAM.TRUST.GHOST.SAML.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_policies_no_members": {
+              "description": "Read by control(s): CTL.IAM.GROUP.EMPTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "additionalProperties": true,
+          "properties": {
+            "has_s3vectors_putvectors_wildcard": {
+              "description": "Read by control(s): CTL.S3VECTORS.IAM.PUTVECTORS.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "kind": {
-          "description": "Read by 29 controls: CTL.IAM.CONSOLE.MFA.001, CTL.IAM.CRED.ROTATION.001, CTL.IAM.CRED.SETUPKEY.001, …",
+          "description": "Read by 68 controls: CTL.GHOST.TEMPORAL.PERMISSION.001, CTL.IAM.ADMIN.COUNT.001, CTL.IAM.AMPLIFY.ADMIN.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "marketplace": {
+          "additionalProperties": true,
+          "properties": {
+            "can_subscribe": {
+              "description": "Read by control(s): CTL.IAM.POLICY.MARKETPLACE.NOCONDITION.001, CTL.IAM.PRINCIPAL.MARKETPLACE.SUBSCRIBE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscribe_conditioned": {
+              "description": "Read by control(s): CTL.IAM.POLICY.MARKETPLACE.NOCONDITION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "mfa": {
+          "additionalProperties": true,
+          "properties": {
+            "hardware_mfa": {
+              "description": "Read by control(s): CTL.IAM.MFA.HWKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "nep": {
+          "additionalProperties": true,
+          "properties": {
+            "boundary_effective": {
+              "description": "Read by control(s): CTL.IAM.NEP.BOUNDARY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_escalation_path": {
+              "description": "Read by control(s): CTL.IAM.NEP.ESCALATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_admin": {
+              "description": "Read by control(s): CTL.IAM.NEP.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "oauth": {
+          "additionalProperties": true,
+          "properties": {
+            "any_action": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.OAUTH.INVENTORY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "authorize_access": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.OAUTH.UNCONSTRAINEDAUTHORIZE.001, CTL.IAM.OAUTH.UNSCOPEDRESOURCE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "via_wildcard": {
+                  "description": "Read by control(s): CTL.IAM.OAUTH.WILDCARDGRANT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_token": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.OAUTH.DELEGATIONBLAST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "via_wildcard": {
+                  "description": "Read by control(s): CTL.IAM.OAUTH.WILDCARDGRANT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_elevated_permissions": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.DELEGATIONBLAST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mcp_managed_policy_attached": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.MANAGEDPOLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "redirect_uri_constrained": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.UNCONSTRAINEDAUTHORIZE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "scoped_to_mcp_service_principal": {
+              "description": "Read by control(s): CTL.IAM.OAUTH.UNSCOPEDRESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "password": {
           "additionalProperties": true,
@@ -828,11 +1238,105 @@
             }
           }
         },
+        "permission_drift": {
+          "additionalProperties": true,
+          "properties": {
+            "threshold_exceeded": {
+              "description": "Read by control(s): CTL.IAM.USER.PERMISSIONDRIFT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "permissions": {
+          "additionalProperties": true,
+          "properties": {
+            "airflow_create_environment": {
+              "description": "Read by control(s): CTL.IAM.MWAA.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "amplify_create_app": {
+              "description": "Read by control(s): CTL.IAM.AMPLIFY.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "apprunner_create_service": {
+              "description": "Read by control(s): CTL.IAM.APPRUNNER.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "beanstalk_create_environment": {
+              "description": "Read by control(s): CTL.IAM.BEANSTALK.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cloud9_create_environment": {
+              "description": "Read by control(s): CTL.IAM.CLOUD9.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "emr_run_job_flow": {
+              "description": "Read by control(s): CTL.IAM.EMR.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "evs_create_environment": {
+              "description": "Read by control(s): CTL.IAM.EVS.CREATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lightsail_create_bucket_access_key": {
+              "description": "Read by control(s): CTL.IAM.LIGHTSAIL.CREDENTIAL.CREATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sagemaker_create_notebook": {
+              "description": "Read by control(s): CTL.IAM.SAGEMAKER.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "policies": {
           "additionalProperties": true,
           "properties": {
+            "assumerole_unrestricted": {
+              "description": "Read by control(s): CTL.IAM.POLICY.ASSUMEROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_admin_access": {
-              "description": "Read by control(s): CTL.IAM.POLICY.ADMIN.001",
+              "description": "Read by 4 controls: CTL.IAM.MFA.HWKEY.001, CTL.IAM.OAUTH.DELEGATIONBLAST.001, CTL.IAM.POLICY.ADMIN.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_cross_account_resource": {
+              "description": "Read by control(s): CTL.IAM.RESOURCE.CROSSACCOUNT.001",
               "type": [
                 "boolean",
                 "null"
@@ -852,8 +1356,78 @@
                 "null"
               ]
             },
+            "has_quarantine_policy": {
+              "description": "Read by control(s): CTL.IAM.POLICY.QUARANTINE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_resource_wildcard_on_sensitive": {
+              "description": "Read by control(s): CTL.IAM.POLICY.RESOURCE.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_s3_bucket_arn_bypassing_ap": {
+              "description": "Read by control(s): CTL.IAM.S3.ACCESSPOINT.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_self_modify": {
+              "description": "Read by control(s): CTL.IAM.POLICY.ESCALATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_wildcard_s3_resource": {
+              "description": "Read by control(s): CTL.IAM.S3.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "passrole_has_service_condition": {
+              "description": "Read by control(s): CTL.IAM.POLICY.PASSROLE.CONDITION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "passrole_targets_production": {
+              "description": "Read by control(s): CTL.IAM.PASSROLE.PRODUCTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "passrole_unrestricted": {
+              "description": "Read by control(s): CTL.IAM.POLICY.PASSROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "secretsmanager_getsecretvalue_broad_nocondition": {
+              "description": "Read by control(s): CTL.IAM.SECRETSMANAGER.GETSECRETVALUE.NOCONDITION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "service_wildcards_granted": {
               "description": "Read by control(s): CTL.IAM.POLICY.SERVICEWILDCARD.001"
+            },
+            "statement_count": {
+              "description": "Read by control(s): CTL.IAM.POLICY.COMPLEXITY.001",
+              "type": [
+                "number",
+                "null"
+              ]
             }
           }
         },
@@ -874,6 +1448,13 @@
                 "null"
               ]
             },
+            "has_broadened_scope": {
+              "description": "Read by control(s): CTL.GHOST.TEMPORAL.PERMISSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_broader_inactive_version": {
               "description": "Read by control(s): CTL.IAM.POLICY.VERSIONS.001",
               "type": [
@@ -881,8 +1462,29 @@
                 "null"
               ]
             },
+            "has_dangling_kms_refs": {
+              "description": "Read by control(s): CTL.IAM.POLICY.GHOSTREF.003",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_resource_refs": {
+              "description": "Read by control(s): CTL.IAM.POLICY.GHOSTREF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_notresource": {
               "description": "Read by control(s): CTL.IAM.POLICY.CONDITION.NOTRESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_sensitive_action_grants": {
+              "description": "Read by control(s): CTL.IAM.POLICY.SENSITIVE.GRANTS.001",
               "type": [
                 "boolean",
                 "null"
@@ -902,6 +1504,13 @@
                 "null"
               ]
             },
+            "has_write_ghost_refs": {
+              "description": "Read by control(s): CTL.IAM.POLICY.GHOSTREF.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "iam_admin_missing_sourceip": {
               "description": "Read by control(s): CTL.IAM.POLICY.CONDITION.SOURCEIP.001",
               "type": [
@@ -915,12 +1524,270 @@
                 "boolean",
                 "null"
               ]
+            },
+            "mfa_required_on_destructive_actions": {
+              "description": "Read by control(s): CTL.IAM.MFA.ACCESSKEY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "version_count": {
+              "description": "Read by control(s): CTL.IAM.POLICY.VERSIONS.ACCUMULATION.001, CTL.IAM.POLICY.VERSIONS.ATCAPACITY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "reconnaissance": {
+          "additionalProperties": true,
+          "properties": {
+            "can_simulate_policies": {
+              "description": "Read by control(s): CTL.IAM.RECON.SIMULATE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "victim_selection_capability": {
+              "description": "Read by control(s): CTL.IAM.RECON.VICTIM.SELECTION.001"
+            }
+          }
+        },
+        "resource_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_cross_env_grant": {
+              "description": "Read by control(s): CTL.IAM.RESOURCE.POLICY.CROSS.ENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "role": {
+          "additionalProperties": true,
+          "properties": {
+            "boundary_has_wildcard": {
+              "description": "Read by control(s): CTL.IAM.BOUNDARY.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "boundary_requires_boundary_on_created": {
+              "description": "Read by control(s): CTL.IAM.BOUNDARY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "can_modify_own_boundary": {
+              "description": "Read by control(s): CTL.IAM.BOUNDARY.ESCAPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_account_trust_without_external_id": {
+              "description": "Read by control(s): CTL.IAM.TRUST.EXTERNALID.001, CTL.IAM.TRUST.EXTERNALID.SCOPED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_env_prod_access": {
+              "description": "Read by control(s): CTL.IAM.CROSS.ENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "elevated_since_days": {
+              "description": "Read by control(s): CTL.IAM.ROLE.BREAKGLASS.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "has_permissions_boundary": {
+              "description": "Read by control(s): CTL.IAM.BOUNDARY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_unused": {
+              "description": "Read by control(s): CTL.IAM.ROLE.UNUSED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "long_lived_keys_present": {
+              "description": "Read by control(s): CTL.IAM.AGENT.LONGLIVEDKEYS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "principal_is_account_root": {
+              "description": "Read by control(s): CTL.IAM.TRUST.EXTERNALID.001, CTL.IAM.TRUST.EXTERNALID.SCOPED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "workload_type": {
+              "description": "Read by control(s): CTL.IAM.AGENT.LONGLIVEDKEYS.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "roles_anywhere": {
+          "additionalProperties": true,
+          "properties": {
+            "crl_configured": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.CRL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "source_type": {
+              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.SELFSIGNED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "root": {
+          "additionalProperties": true,
+          "properties": {
+            "recent_api_activity": {
+              "description": "Read by control(s): CTL.IAM.ROOT.RECUR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "sso": {
+          "additionalProperties": true,
+          "properties": {
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.IAM.SSO.DELEGATED.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_admin_policy": {
+              "description": "Read by control(s): CTL.IAM.SSO.PERMSET.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "trust": {
+          "additionalProperties": true,
+          "properties": {
+            "oidc": {
+              "additionalProperties": true,
+              "properties": {
+                "has_admin_permissions": {
+                  "description": "Read by control(s): CTL.IAM.TRUST.OIDC.003",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_oidc_trust": {
+                  "description": "Read by control(s): CTL.IAM.TRUST.OIDC.001, CTL.IAM.TRUST.OIDC.002, CTL.IAM.TRUST.OIDC.003",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_wildcard_sub": {
+                  "description": "Read by control(s): CTL.IAM.TRUST.OIDC.002",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "sub_claim_scoped": {
+                  "description": "Read by control(s): CTL.IAM.TRUST.OIDC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "trust_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "confused_deputy_protected": {
+              "description": "Read by control(s): CTL.IAM.TRUST.CONFUSEDDEPUTY.001, CTL.IAM.TRUST.CONFUSEDDEPUTY.SCOPED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_aws_service_principal": {
+              "description": "Read by control(s): CTL.IAM.TRUST.SOURCEARN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_third_party_principal": {
+              "description": "Read by control(s): CTL.IAM.TRUST.CONFUSEDDEPUTY.001, CTL.IAM.TRUST.CONFUSEDDEPUTY.SCOPED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "principal_is_account_root": {
+              "description": "Read by control(s): CTL.IAM.TRUST.CONFUSEDDEPUTY.001, CTL.IAM.TRUST.CONFUSEDDEPUTY.SCOPED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "source_arn_protected": {
+              "description": "Read by control(s): CTL.IAM.TRUST.SOURCEARN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
         "user": {
           "additionalProperties": true,
           "properties": {
+            "created_after_federation": {
+              "description": "Read by control(s): CTL.IAM.USER.NEWSERVICE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "reachable_resources_count": {
               "description": "Read by control(s): CTL.IAM.IDENTITY.BLASTRADIUS.005",
               "type": [
@@ -936,6 +1803,94 @@
               ]
             }
           }
+        },
+        "user_age_days": {
+          "description": "Read by control(s): CTL.IAM.USER.PERMISSIONDRIFT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "user_count_excessive": {
+          "description": "Read by control(s): CTL.IAM.IDENTITY.USERS.EXCESSIVE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "organization": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.RCP.DENY.EXTERNAL.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rcp": {
+          "additionalProperties": true,
+          "properties": {
+            "has_external_deny": {
+              "description": "Read by control(s): CTL.IAM.RCP.DENY.EXTERNAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "resource": {
+      "additionalProperties": true,
+      "properties": {
+        "nep": {
+          "additionalProperties": true,
+          "properties": {
+            "has_non_designated_phi_access": {
+              "description": "Read by control(s): CTL.IAM.NEP.PHI.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "scp": {
+      "additionalProperties": true,
+      "properties": {
+        "denies_trail_disruption": {
+          "description": "Read by control(s): CTL.IAM.SCP.TRAIL.PROTECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_create_account_restriction": {
+          "description": "Read by control(s): CTL.IAM.SCP.CREATEACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_dangerous_allows": {
+          "description": "Read by control(s): CTL.IAM.SCP.DANGEROUS.ALLOWS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "production_ou_missing_restrictive_scp": {
+          "description": "Read by control(s): CTL.IAM.SCP.OU.COVERAGE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

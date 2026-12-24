@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/sufield/stave/internal/core/kernel"
@@ -18,7 +19,8 @@ import (
 // caller before this is built.
 type GateRunConfig struct {
 	Policy          string
-	InPath          string
+	InPath          string    // "-" reads the evaluation from Stdin
+	Stdin           io.Reader // used only when InPath is "-"
 	BaselinePath    string
 	ControlsDir     string
 	ObservationsDir string
@@ -70,17 +72,19 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		return nil, nil, nil, err
 	}
 
-	inPath := fsutil.CleanUserPath(cfg.InPath)
-
-	result, err = stave.Gate(ctx, stave.GateConfig{
+	gc := stave.GateConfig{
 		Policy:          stave.GatePolicy(policy),
-		EvaluationPath:  inPath,
+		EvaluationPath:  fsutil.CleanUserPath(cfg.InPath),
 		BaselinePath:    fsutil.CleanUserPath(cfg.BaselinePath),
 		ControlsDir:     fsutil.CleanUserPath(cfg.ControlsDir),
 		ObservationsDir: fsutil.CleanUserPath(cfg.ObservationsDir),
 		MaxUnsafe:       maxUnsafe,
 		EvalTime:        evalTime,
-	})
+	}
+	if cfg.InPath == "-" {
+		gc.EvaluationPath, gc.Evaluation = "", cfg.Stdin
+	}
+	result, err = stave.Gate(ctx, gc)
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("run gate: %w", err)
 	}

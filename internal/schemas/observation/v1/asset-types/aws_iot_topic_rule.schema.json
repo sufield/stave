@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_iot_topic_rule",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_iot_topic_rule observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "iot": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.IOT.RULE.NOERRORACTION.001, CTL.IOT.RULE.OVERBROAD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "topic_rule": {
+          "additionalProperties": true,
+          "properties": {
+            "has_error_action": {
+              "description": "Read by control(s): CTL.IOT.RULE.NOERRORACTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "role_has_wildcard_resource": {
+              "description": "Read by control(s): CTL.IOT.RULE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_iot_topic_rule Properties",
+  "type": "object"
+}

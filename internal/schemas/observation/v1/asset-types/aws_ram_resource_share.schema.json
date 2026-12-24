@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ram_resource_share",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ram_resource_share observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "ram": {
+          "additionalProperties": true,
+          "properties": {
+            "has_external_principals": {
+              "description": "Read by control(s): CTL.RAM.EXTERNAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_default_permission": {
+              "description": "Read by control(s): CTL.RAM.PERMISSION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ram_resource_share Properties",
+  "type": "object"
+}

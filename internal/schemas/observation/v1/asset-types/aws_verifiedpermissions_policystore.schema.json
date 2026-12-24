@@ -1,0 +1,102 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_verifiedpermissions_policystore",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_verifiedpermissions_policystore observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "authz": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 6 controls: CTL.VERIFIEDPERMISSIONS.ENCRYPT.CMK.001, CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.001, CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.POOL.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy_store": {
+          "additionalProperties": true,
+          "properties": {
+            "encryption_type": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "identity_source_configured": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_source_exists": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.LOGGING.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validation_mode": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.VALIDATION.OFF.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "policystore": {
+          "additionalProperties": true,
+          "properties": {
+            "identity_source_configured": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.POOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_source_exists": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.POOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_source_target_exists": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.POOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_destination_exists": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.LOGGING.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.LOGGING.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_verifiedpermissions_policystore Properties",
+  "type": "object"
+}

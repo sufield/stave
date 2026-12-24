@@ -70,9 +70,9 @@ method is your choice based on your risk posture:
 
 | Profile | Capture path | LLM involved? | Details |
 |---|---|---|---|
-| Risk-averse / regulated | Bundled collector or pre-built jq filters | No | [Capture guide](docs/transform/capture.md) |
+| Risk-averse / regulated | Bundled capture script, then a deterministic transform | No | [Capture guide](docs/transform/capture.md) |
 | Pragmatic / local LLMs | LLM maps raw JSON to the contract, then deterministic eval | Local LLM only | [Extractor prompt](docs/extractor-prompt.md) |
-| Stave contributors | LLM writes jq filters, team reviews, filters ship in repo | Development tool | [Import methods](docs/getting-started/import-snapshots.md) |
+| Stave contributors | LLM writes jq filters, team reviews them | Development tool | [Import methods](docs/getting-started/import-snapshots.md) |
 
 ### Quick Start
 
@@ -88,28 +88,30 @@ aws iam list-roles    > my-snapshot/iam_roles.json
 Requires AWS CLI and `SecurityAudit` credentials.
 [Full IAM policy details →](docs/trust/collector-policy.md)
 
-Or use the bundled collector for broader coverage:
+Or use the bundled capture script for broader coverage:
 
 ```bash
 bash scripts/aws-snapshot.sh ./my-snapshot
 ```
 
-**2. Evaluate:**
+The script writes raw AWS CLI JSON to `./my-snapshot/raw/`.
+
+**2. Convert to obs.v0.1.** `stave apply` reads obs.v0.1 observations,
+not raw AWS CLI JSON. Convert the raw files with a transform (for
+example the Lean 4 extractors) into `./my-snapshot/observations/`.
+
+**3. Evaluate:**
 
 ```bash
-stave apply --observations ./my-snapshot/
+stave apply --observations ./my-snapshot/observations/
 ```
 
-`stave apply` evaluates obs.v0.1 observations against the control catalog.
-Convert raw AWS CLI JSON to obs.v0.1 using the Lean 4 extractors.
+**4. Read your findings.**
 
-**3. Read your findings.**
-
-> **What services are supported?** `stave-collect discover --services all`
-> lists the AWS services with controls in the catalog.
->
-> **What fields does a service need?** `stave-collect contract show --asset-type aws_iam_role`
-> shows every property path the catalog reads.
+> **What fields does a service need?** `stave plan --services iam`
+> lists each control for those services, the asset type it applies to
+> and the field it reads. `stave plan --observations ./my-snapshot/observations/`
+> shows which controls can fire on a snapshot and which fields are missing.
 >
 > **Why snapshots?** Evaluation never calls AWS APIs. Your security
 > data stays local. You can capture from one machine, evaluate on
@@ -132,49 +134,6 @@ Six executable skills guide you from install to real-environment evaluation. Eac
 | 4 | [write-your-first-control](./internal/_skills/write-your-first-control/SKILL.md) | 20 min | No |
 | 5 | [reasoning-engines](./internal/_skills/reasoning-engines/SKILL.md) | 30 min | No |
 | 6 | [snapshot-your-account](./internal/_skills/snapshot-your-account/SKILL.md) | 30 min | Yes (read-only) |
-
-## Assessment Templates
-
-Templates are JTBD bundles that package the controls, chains,
-parameters and fixtures for a specific security assessment job. No
-command runs an assessment from a template yet.
-
-```bash
-# See which template fits your snapshot
-stave-author recommend --snapshot ./observations/
-
-# Copy a built-in template to ./stave-templates/<name> to read or change it
-stave-author template eject critical-findings
-```
-
-### Built-in templates
-
-| Template | Job | Priority |
-|----------|-----|----------|
-| `critical-findings` | Surface critical/high findings for whatever services are in the snapshot | 10 (default) |
-| `independent-audit` | Broad-scope audit across all services | 30 |
-| `m-and-a-diligence` | Due-diligence posture snapshot for acquisitions | 50 |
-| `breach-reconstruction` | Timeline reconstruction after a security incident | 60 |
-| `bucket-hijacking-assessment` | Evaluate router-to-S3 destination bindings for namespace hijacking | 70 |
-
-`critical-findings` selects controls based on which services appear
-in your snapshot: if the catalog has IAM controls and your snapshot
-has IAM resources, those controls are included.
-
-### Custom templates
-
-```bash
-# Scaffold a new template
-stave-author template new my-org-assessment
-
-# Edit template.yaml — set controls, chains, recommend_when predicate
-# Run and verify
-stave-author template verify my-org-assessment
-```
-
-Custom templates in `./stave-templates/` are discovered automatically
-alongside built-in templates. `stave-author template eject` forks a built-in
-template for local customization.
 
 ## Why not a scanner?
 

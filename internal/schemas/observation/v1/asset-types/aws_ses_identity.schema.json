@@ -1,0 +1,60 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ses_identity",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ses_identity observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "email": {
+      "additionalProperties": true,
+      "properties": {
+        "dkim_enabled": {
+          "description": "Read by control(s): CTL.SES.IDENTITY.DKIM.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.SES.IDENTITY.DKIM.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "messaging": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.SES.IDENTITY.POLICY.PUBLIC.001, CTL.SES.IDENTITY.VERIFIED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ses": {
+          "additionalProperties": true,
+          "properties": {
+            "authorization_policy_public": {
+              "description": "Read by control(s): CTL.SES.IDENTITY.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_consumer_domain": {
+              "description": "Read by control(s): CTL.SES.IDENTITY.VERIFIED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ses_identity Properties",
+  "type": "object"
+}

@@ -1,0 +1,1298 @@
+{
+  "$id": "urn:stave:schema:asset-type:azure_resource",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for azure_resource observations. 141 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "azure": {
+      "additionalProperties": true,
+      "properties": {
+        "api": {
+          "additionalProperties": true,
+          "properties": {
+            "apim": {
+              "additionalProperties": true,
+              "properties": {
+                "https_backend_only": {
+                  "description": "Read by control(s): CTL.AZURE.APIM.HTTPS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "managed_identity_type": {
+                  "description": "Read by control(s): CTL.AZURE.APIM.IDENTITY.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "management_api_public": {
+                  "description": "Read by control(s): CTL.AZURE.APIM.MANAGEMENT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.AZURE.APIM.HTTPS.001, CTL.AZURE.APIM.IDENTITY.001, CTL.AZURE.APIM.MANAGEMENT.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "compute": {
+          "additionalProperties": true,
+          "properties": {
+            "acr": {
+              "additionalProperties": true,
+              "properties": {
+                "admin_user_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.ACR.ADMIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "anonymous_pull_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.ACR.ANON.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "content_trust_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.ACR.TRUST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "image_scanning_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.ACR.SCAN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.ACR.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "aks": {
+              "additionalProperties": true,
+              "properties": {
+                "api_server_public": {
+                  "description": "Read by control(s): CTL.AZURE.AKS.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "azure_ad_integration": {
+                  "description": "Read by control(s): CTL.AZURE.AKS.RBAC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "network_plugin_azure": {
+                  "description": "Read by control(s): CTL.AZURE.AKS.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "version_supported": {
+                  "description": "Read by control(s): CTL.AZURE.AKS.VERSION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "app": {
+              "additionalProperties": true,
+              "properties": {
+                "app_insights_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.INSIGHTS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "auth_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.AUTH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "client_cert_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.CLIENTCERT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "cors_allow_all_origins": {
+                  "description": "Read by control(s): CTL.AZURE.APP.CORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "diagnostic_logging_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ftp_state": {
+                  "description": "Read by control(s): CTL.AZURE.APP.FTP.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "https_only": {
+                  "description": "Read by control(s): CTL.AZURE.APP.HTTPS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ip_restrictions_configured": {
+                  "description": "Read by control(s): CTL.AZURE.APP.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "managed_identity_type": {
+                  "description": "Read by control(s): CTL.AZURE.APP.IDENTITY.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "private_endpoint_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.APP.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "remote_debugging_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.APP.DEBUG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "runtime_deprecated": {
+                  "description": "Read by control(s): CTL.AZURE.APP.RUNTIME.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tls_min_version": {
+                  "description": "Read by control(s): CTL.AZURE.APP.TLS.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "vnet_integrated": {
+                  "description": "Read by control(s): CTL.AZURE.APP.VNET.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "databricks": {
+              "additionalProperties": true,
+              "properties": {
+                "no_public_ip": {
+                  "description": "Read by control(s): CTL.AZURE.DATABRICKS.NOIP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.DATABRICKS.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "vnet_injected": {
+                  "description": "Read by control(s): CTL.AZURE.DATABRICKS.VNET.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "disk": {
+              "additionalProperties": true,
+              "properties": {
+                "encrypted": {
+                  "description": "Read by control(s): CTL.AZURE.VM.UNATTACHEDDISK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "function": {
+              "additionalProperties": true,
+              "properties": {
+                "auth_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.FUNCTION.AUTH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "runtime_deprecated": {
+                  "description": "Read by control(s): CTL.AZURE.FUNCTION.RUNTIME.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 37 controls: CTL.AZURE.ACR.ADMIN.001, CTL.AZURE.ACR.ANON.001, CTL.AZURE.ACR.NETWORK.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "vm": {
+              "additionalProperties": true,
+              "properties": {
+                "auto_updates_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.VM.AUTOUPDATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "backup_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.VM.BACKUP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "endpoint_protection_installed": {
+                  "description": "Read by control(s): CTL.AZURE.VM.ENDPOINT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_unauthorized_extensions": {
+                  "description": "Read by control(s): CTL.AZURE.VM.EXTENSION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_without_jit": {
+                  "description": "Read by control(s): CTL.AZURE.VM.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "secure_boot_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.VM.TRUSTEDLAUNCH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "uses_cmk_encryption": {
+                  "description": "Read by control(s): CTL.AZURE.VM.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "uses_managed_disks": {
+                  "description": "Read by control(s): CTL.AZURE.VM.MANAGEDDISK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "database": {
+          "additionalProperties": true,
+          "properties": {
+            "cosmos": {
+              "additionalProperties": true,
+              "properties": {
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.COSMOS.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "uses_cmk": {
+                  "description": "Read by control(s): CTL.AZURE.COSMOS.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 24 controls: CTL.AZURE.COSMOS.ENCRYPT.001, CTL.AZURE.COSMOS.NETWORK.001, CTL.AZURE.MYSQL.AUDIT.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mysql": {
+              "additionalProperties": true,
+              "properties": {
+                "audit_log_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.AUDIT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "firewall_allow_all": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.FIREWALL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "infrastructure_encryption": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ssl_enforcement": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.SSL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tls_min_version": {
+                  "description": "Read by control(s): CTL.AZURE.MYSQL.TLS.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "postgresql": {
+              "additionalProperties": true,
+              "properties": {
+                "ad_admin_configured": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.AD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "connection_throttling": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "firewall_allow_all": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.FIREWALL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "infrastructure_encryption": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "log_checkpoints": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "log_connections": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "log_disconnections": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "log_duration": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ssl_enforcement": {
+                  "description": "Read by control(s): CTL.AZURE.POSTGRESQL.SSL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sql": {
+              "additionalProperties": true,
+              "properties": {
+                "ad_admin_configured": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.ADADMIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "ad_only_auth": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.ADONLY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "allow_azure_services": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.FIREWALL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "auditing_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.AUDIT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "auditing_retention_days": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.AUDIT.RETENTION.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "defender_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.DEFENDER.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_access": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.PUBLIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tde_uses_cmk": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tls_minimum_version": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.TLS.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "vulnerability_assessment_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.SQL.VA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "description": "Read by control(s): CTL.AZURE.RECOVERY.ENCRYPT.001, CTL.AZURE.RECOVERY.SOFTDELETE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "recovery": {
+              "additionalProperties": true,
+              "properties": {
+                "soft_delete_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.RECOVERY.SOFTDELETE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "uses_cmk": {
+                  "description": "Read by control(s): CTL.AZURE.RECOVERY.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "app_registration_restricted": {
+              "description": "Read by control(s): CTL.AZURE.ENTRA.APPREG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "banned_password_list_configured": {
+              "description": "Read by control(s): CTL.AZURE.ENTRA.PASSWORDBAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "break_glass_configured": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.BREAKGLASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "covers_privileged_roles": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.CONDITIONAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "credential_expiring_soon": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.SP.EXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "guest_has_privileged_role": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.GUEST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_shared": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.MANAGED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 14 controls: CTL.AZURE.ENTRA.APPREG.001, CTL.AZURE.ENTRA.PASSWORDBAN.001, CTL.AZURE.ENTRA.SIGNINRISK.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "mfa_enforced_for_privileged": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.MFA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "signin_risk_policy_configured": {
+              "description": "Read by control(s): CTL.AZURE.ENTRA.SIGNINRISK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sspr_enabled": {
+              "description": "Read by control(s): CTL.AZURE.ENTRA.SSPR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stale_with_active_roles": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "user_risk_policy_configured": {
+              "description": "Read by control(s): CTL.AZURE.ENTRA.USERRISK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_pim": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.PIM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_secret_credential": {
+              "description": "Read by control(s): CTL.AZURE.IDENTITY.SP.SECRET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "activitylog": {
+              "additionalProperties": true,
+              "properties": {
+                "exported": {
+                  "description": "Read by control(s): CTL.AZURE.ACTIVITYLOG.EXPORT.001, CTL.AZURE.ACTIVITYLOG.RETENTION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "retention_sufficient": {
+                  "description": "Read by control(s): CTL.AZURE.ACTIVITYLOG.RETENTION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "alert": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.AZURE.MONITOR.ALERTS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_action_group": {
+                  "description": "Read by control(s): CTL.AZURE.ALERT.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "alerts": {
+              "additionalProperties": true,
+              "properties": {
+                "cis_required_alerts_configured": {
+                  "description": "Read by control(s): CTL.AZURE.MONITOR.ALERTS.CIS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "appinsights": {
+              "additionalProperties": true,
+              "properties": {
+                "configured": {
+                  "description": "Read by control(s): CTL.AZURE.APPINSIGHTS.CONFIGURED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "defender": {
+              "additionalProperties": true,
+              "properties": {
+                "auto_provisioning": {
+                  "description": "Read by control(s): CTL.AZURE.DEFENDER.AUTOPROVISIONING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "continuous_export_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.DEFENDER.EXPORT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "email_notifications": {
+                  "description": "Read by control(s): CTL.AZURE.DEFENDER.CONTACT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "enabled": {
+                  "description": "Read by 7 controls: CTL.AZURE.DEFENDER.ARM.001, CTL.AZURE.DEFENDER.CONTAINERS.001, CTL.AZURE.DEFENDER.ENABLED.001, …",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_broad_suppression_rules": {
+                  "description": "Read by control(s): CTL.AZURE.DEFENDER.SUPPRESSION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "plan": {
+                  "description": "Read by 6 controls: CTL.AZURE.DEFENDER.ARM.001, CTL.AZURE.DEFENDER.CONTAINERS.001, CTL.AZURE.DEFENDER.KEYVAULT.001, …",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pricing_tier": {
+                  "description": "Read by 7 controls: CTL.AZURE.DEFENDER.ARM.001, CTL.AZURE.DEFENDER.CONTAINERS.001, CTL.AZURE.DEFENDER.ENABLED.001, …",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "diagnostic": {
+              "additionalProperties": true,
+              "properties": {
+                "logs_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.DIAGNOSTIC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 21 controls: CTL.AZURE.ACTIVITYLOG.EXPORT.001, CTL.AZURE.ACTIVITYLOG.RETENTION.001, CTL.AZURE.ALERT.GHOST.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "loganalytics": {
+              "additionalProperties": true,
+              "properties": {
+                "internet_ingestion_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.LOGANALYTICS.ACCESS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "internet_query_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.LOGANALYTICS.ACCESS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "retention_days": {
+                  "description": "Read by control(s): CTL.AZURE.LOG.ANALYTICS.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "policy": {
+              "additionalProperties": true,
+              "properties": {
+                "compliance_state": {
+                  "description": "Read by control(s): CTL.AZURE.POLICY.COMPLIANCE.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "appgw": {
+              "additionalProperties": true,
+              "properties": {
+                "waf_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.WAF.POLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "waf_mode_prevention": {
+                  "description": "Read by control(s): CTL.AZURE.WAF.MODE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "firewall": {
+              "additionalProperties": true,
+              "properties": {
+                "diagnostic_logging_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.FIREWALL.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "policy_has_rules": {
+                  "description": "Read by control(s): CTL.AZURE.FIREWALL.POLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 10 controls: CTL.AZURE.DDOS.001, CTL.AZURE.FIREWALL.LOG.001, CTL.AZURE.FIREWALL.POLICY.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nsg": {
+              "additionalProperties": true,
+              "properties": {
+                "flow_logs_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.VNET.FLOWLOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_custom_rules": {
+                  "description": "Read by control(s): CTL.AZURE.NSG.DEFAULT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_unrestricted_inbound": {
+                  "description": "Read by control(s): CTL.AZURE.NSG.UNRESTRICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_unassociated": {
+                  "description": "Read by control(s): CTL.AZURE.NSG.UNASSOCIATED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "vnet": {
+              "additionalProperties": true,
+              "properties": {
+                "ddos_protection_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.DDOS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_unrestricted_peering": {
+                  "description": "Read by control(s): CTL.AZURE.VNET.PEERING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "rbac": {
+          "additionalProperties": true,
+          "properties": {
+            "excessive_owner_assignments": {
+              "description": "Read by control(s): CTL.AZURE.RBAC.OWNER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_principal": {
+              "description": "Read by control(s): CTL.AZURE.RBAC.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_overprivileged": {
+              "description": "Read by control(s): CTL.AZURE.RBAC.CUSTOM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 4 controls: CTL.AZURE.RBAC.CUSTOM.001, CTL.AZURE.RBAC.GHOST.001, CTL.AZURE.RBAC.OWNER.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subscription_scope_privileged": {
+              "description": "Read by control(s): CTL.AZURE.RBAC.SCOPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "search": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "description": "Read by control(s): CTL.AZURE.AISEARCH.IDENTITY.001, CTL.AZURE.AISEARCH.NETWORK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "managed_identity_type": {
+              "description": "Read by control(s): CTL.AZURE.AISEARCH.IDENTITY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "public_network_access": {
+              "description": "Read by control(s): CTL.AZURE.AISEARCH.NETWORK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "security": {
+          "additionalProperties": true,
+          "properties": {
+            "keyvault": {
+              "additionalProperties": true,
+              "properties": {
+                "all_items_have_expiry": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.PURGE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_principal": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.GHOST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "key_expiry_set": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.KEY.EXPIRY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "min_rsa_key_size_met": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.KEYSIZE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "private_endpoint_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.PRIVATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "public_network_restricted": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "purge_protection_enabled": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.SOFTDELETE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "rbac_authorization": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.RBAC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "rotation_policy_configured": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.ROTATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "secret_expiry_set": {
+                  "description": "Read by control(s): CTL.AZURE.KEYVAULT.SECRET.EXPIRY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kind": {
+              "description": "Read by 10 controls: CTL.AZURE.KEYVAULT.GHOST.001, CTL.AZURE.KEYVAULT.KEY.EXPIRY.001, CTL.AZURE.KEYVAULT.KEYSIZE.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "storage": {
+          "additionalProperties": true,
+          "properties": {
+            "allow_blob_public_access": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_tenant_replication_enabled": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.REPLICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "encryption": {
+              "additionalProperties": true,
+              "properties": {
+                "uses_cmk": {
+                  "description": "Read by control(s): CTL.AZURE.STORAGE.ENCRYPT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_ghost_principal": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "https_only": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.HTTPS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "immutability_policy_enabled": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.IMMUTABILITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "infrastructure_encryption_enabled": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.INFRASTRUCTURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "key_rotation_overdue": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.KEYROTATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 14 controls: CTL.AZURE.STORAGE.ENCRYPT.001, CTL.AZURE.STORAGE.GHOST.001, CTL.AZURE.STORAGE.HTTPS.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "logging": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.AZURE.STORAGE.LOG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "network": {
+              "additionalProperties": true,
+              "properties": {
+                "default_action_deny": {
+                  "description": "Read by control(s): CTL.AZURE.STORAGE.NETWORK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "private_endpoint_enabled": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.PRIVATEENDPOINT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_key_access_enabled": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.SHAREDKEY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "soft_delete": {
+              "additionalProperties": true,
+              "properties": {
+                "enabled": {
+                  "description": "Read by control(s): CTL.AZURE.STORAGE.SOFTDELETE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "tls_minimum_version_met": {
+              "description": "Read by control(s): CTL.AZURE.STORAGE.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "azure_resource Properties",
+  "type": "object"
+}

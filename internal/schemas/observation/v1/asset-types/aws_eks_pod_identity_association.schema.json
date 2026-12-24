@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_eks_pod_identity_association",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_eks_pod_identity_association observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_eks_pod_identity_association observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "k8s": {
       "additionalProperties": true,
@@ -19,6 +19,13 @@
             },
             "is_default_namespace": {
               "description": "Read by control(s): CTL.EKS.PODIDENTITY.DEFAULTNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "role_is_external_account": {
+              "description": "Read by control(s): CTL.EKS.PODIDENTITY.EXTERNAL.001",
               "type": [
                 "boolean",
                 "null"

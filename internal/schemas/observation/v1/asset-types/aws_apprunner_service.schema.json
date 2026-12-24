@@ -1,0 +1,84 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apprunner_service",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apprunner_service observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "apprunner": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_required": {
+              "description": "Read by control(s): CTL.APPRUNNER.AUTH.REQUIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.APPRUNNER.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.APPRUNNER.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_cmk": {
+              "description": "Read by control(s): CTL.APPRUNNER.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.APPRUNNER.AUTH.REQUIRED.001, CTL.APPRUNNER.ENCRYPT.CMK.001, CTL.APPRUNNER.LOG.APPLICATION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "application_log_enabled": {
+              "description": "Read by control(s): CTL.APPRUNNER.LOG.APPLICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "env_contains_plaintext": {
+              "description": "Read by control(s): CTL.APPRUNNER.SECRET.ENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apprunner_service Properties",
+  "type": "object"
+}

@@ -9,6 +9,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`stave ci gate --in -` reads the evaluation from stdin**, so
+  `stave apply --format json ... | stave ci gate --in -` needs no file.
+  Stdin gets the same strict schema check as a file: a forged evaluation
+  is rejected with exit 2. The library has the same option:
+  `stave.GateConfig.Evaluation`, an `io.Reader` read instead of
+  `EvaluationPath`.
+
+- **Every asset type a control names now has a schema.** 204 of the 313
+  asset types the catalog names had no asset-type schema, so their assets
+  were not type-checked. Their generated schemas are added and dispatched
+  from `observation.schema.json`, and `TestControlFieldsAreDeclared` now
+  fails when a control names an asset type without one.
+
+- **Every field a control reads is declared in its asset-type schema.**
+  51 of the 109 asset-type schemas were stale against the catalog; they
+  are regenerated (`stave-utils/genassetschemas`), which declares the
+  1,213 (asset type, field, control) gaps that were held in a shrink-only
+  baseline. The baseline file is gone: any undeclared field now fails
+  `TestControlFieldsAreDeclared`. Snapshots of these types are now
+  type-checked on those fields too.
+
 - **`pkg/stave` is the library API only.** CLI-only logic moved to
   `internal/cli/ops/{apply,ci,diff,diagnose,exempt}`: acceptance-file
   editing, baseline save/check, gate rendering, bundle and drift diffs,
@@ -84,9 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   read** (108 fields, all booleans except `put_group_policy.resource_scope`).
   A wrong type, such as `can_escalate_to_admin: {"present": true}`, is now
   rejected instead of leaving the control silent. A new test fails when a
-  control reads a field its asset-type schema does not declare; the other
-  known gaps are listed in `internal/schemas/testdata/undeclared_control_fields.txt`,
-  which may only shrink.
+  control reads a field its asset-type schema does not declare.
 - **All 109 asset-type schemas now apply.** Only 40 were wired into the
   observation schema, so assets of the other 69 types (EKS, Transit Gateway,
   VPC, KMS alias and grant, IAM policy and others) skipped type checks. A

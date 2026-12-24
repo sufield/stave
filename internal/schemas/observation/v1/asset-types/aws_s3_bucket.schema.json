@@ -2,8 +2,171 @@
   "$id": "urn:stave:schema:asset-type:aws_s3_bucket",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_s3_bucket observations. 82 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_s3_bucket observations. 151 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "ai": {
+      "additionalProperties": true,
+      "properties": {
+        "model_store": {
+          "additionalProperties": true,
+          "properties": {
+            "checksums_configured": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "object_lock_enabled": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "versioning_enabled": {
+              "description": "Read by control(s): CTL.MODEL.INTEGRITY.CONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_deployment_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "is_dormant": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_invocation_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "data": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.S3.REPLICATION.GHOST.DEST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "s3": {
+          "additionalProperties": true,
+          "properties": {
+            "replication": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_destination": {
+                  "description": "Read by control(s): CTL.S3.REPLICATION.GHOST.DEST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "delegation": {
       "additionalProperties": true,
       "properties": {
@@ -44,6 +207,97 @@
         }
       }
     },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by 5 controls: CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.INVERTED.001, CTL.DATACLASS.TAG.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ghost": {
+          "additionalProperties": true,
+          "properties": {
+            "has_temporal_ghost": {
+              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publicly_accessible": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.INVERTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "tags": {
+          "additionalProperties": true,
+          "properties": {
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            }
+          }
+        }
+      }
+    },
+    "s3_ref": {
+      "additionalProperties": true,
+      "properties": {
+        "bucket_exists": {
+          "description": "Read by control(s): CTL.S3.BUCKET.TAKEOVER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "bucket_owned": {
+          "description": "Read by control(s): CTL.S3.BUCKET.TAKEOVER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "safety_provable": {
       "description": "Read by control(s): CTL.S3.INCOMPLETE.001",
       "type": [
@@ -57,6 +311,48 @@
         "access": {
           "additionalProperties": true,
           "properties": {
+            "acl_public_read": {
+              "description": "Read by control(s): CTL.S3.ACL.RECON.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "allows_anonymous_list": {
+              "description": "Read by control(s): CTL.S3.LIST.RESTRICT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "authenticated_admin": {
+              "description": "Read by control(s): CTL.S3.ACL.ESCALATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "authenticated_read": {
+              "description": "Read by control(s): CTL.S3.AUTH.READ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "authenticated_write": {
+              "description": "Read by control(s): CTL.S3.AUTH.WRITE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "effective_network_scope": {
+              "description": "Read by control(s): CTL.S3.NETWORK.001, CTL.S3.POLLUTION.PUBLIC.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "exposes_bucket_policy": {
               "description": "Read by control(s): CTL.S3.POLICY.DISCLOSURE.001",
               "type": [
@@ -67,8 +363,22 @@
             "external_account_ids": {
               "description": "Read by control(s): CTL.S3.ACCESS.001, CTL.S3.ACCESS.EXTERNAL.ORG.001"
             },
+            "has_cross_account_grant": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.IDENTITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_deny_bypass_risk": {
               "description": "Read by control(s): CTL.S3.POLICY.DENY.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_external_acl_grant": {
+              "description": "Read by control(s): CTL.S3.ACL.EXTERNAL.001",
               "type": [
                 "boolean",
                 "null"
@@ -81,8 +391,22 @@
                 "null"
               ]
             },
+            "has_full_control_authenticated": {
+              "description": "Read by control(s): CTL.S3.ACL.FULLCONTROL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_full_control_public": {
+              "description": "Read by control(s): CTL.S3.ACL.FULLCONTROL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_ip_condition": {
-              "description": "Read by control(s): CTL.S3.NETWORK.VPC.001",
+              "description": "Read by control(s): CTL.S3.NETWORK.VPC.001, CTL.S3.PERIMETER.NETWORKBYPASS.001",
               "type": [
                 "boolean",
                 "null"
@@ -90,6 +414,13 @@
             },
             "has_self_lockout_deny": {
               "description": "Read by control(s): CTL.S3.POLICY.LOCKOUT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_service_principal_grant": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.CONFUSEDDEPUTY.001",
               "type": [
                 "boolean",
                 "null"
@@ -103,7 +434,7 @@
               ]
             },
             "has_vpc_condition": {
-              "description": "Read by control(s): CTL.S3.NETWORK.VPC.001",
+              "description": "Read by control(s): CTL.S3.NETWORK.VPC.001, CTL.S3.PERIMETER.NETWORKBYPASS.001",
               "type": [
                 "boolean",
                 "null"
@@ -116,6 +447,13 @@
                 "null"
               ]
             },
+            "is_public": {
+              "description": "Read by control(s): CTL.S3.REQUESTPAYER.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "latent_public_list": {
               "description": "Read by control(s): CTL.S3.PUBLIC.006",
               "type": [
@@ -123,8 +461,29 @@
                 "null"
               ]
             },
+            "latent_public_read": {
+              "description": "Read by control(s): CTL.S3.PUBLIC.005",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "list_via_identity": {
+              "description": "Read by control(s): CTL.S3.PUBLIC.008",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "phi_access_scoped": {
               "description": "Read by control(s): CTL.S3.ACCESS.PHI.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_grants_wildcard_action": {
+              "description": "Read by control(s): CTL.S3.ACCESS.005",
               "type": [
                 "boolean",
                 "null"
@@ -144,6 +503,13 @@
                 "null"
               ]
             },
+            "policy_orgid_broad_action": {
+              "description": "Read by control(s): CTL.S3.POLICY.ORGID.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "presigned_url_restricted": {
               "description": "Read by control(s): CTL.S3.PRESIGNED.001",
               "type": [
@@ -151,15 +517,22 @@
                 "null"
               ]
             },
+            "public_admin": {
+              "description": "Read by control(s): CTL.S3.ACL.ESCALATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "public_list": {
-              "description": "Read by control(s): CTL.S3.PUBLIC.LIST.002",
+              "description": "Read by 4 controls: CTL.S3.PUBLIC.002, CTL.S3.PUBLIC.LIST.001, CTL.S3.PUBLIC.LIST.002, …",
               "type": [
                 "boolean",
                 "null"
               ]
             },
             "public_read": {
-              "description": "Read by control(s): CTL.S3.CDN.BYPASS.001",
+              "description": "Read by 7 controls: CTL.S3.CDN.BYPASS.001, CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001, CTL.S3.PUBLIC.001, …",
               "type": [
                 "boolean",
                 "null"
@@ -167,6 +540,41 @@
             },
             "public_read_scope": {
               "description": "Read by control(s): CTL.S3.POLICY.OBJECTSCOPED.001"
+            },
+            "public_write": {
+              "description": "Read by control(s): CTL.S3.PUBLIC.003",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "read_via_identity": {
+              "description": "Read by control(s): CTL.S3.PUBLIC.007",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "read_via_resource": {
+              "description": "Read by control(s): CTL.S3.PUBLIC.004",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "wildcard_principal_self_delegation_only": {
+              "description": "Read by control(s): CTL.S3.ACCESS.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "write_via_resource": {
+              "description": "Read by control(s): CTL.S3.POLICY.WRITE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
@@ -189,6 +597,18 @@
             },
             "instance_exists": {
               "description": "Read by control(s): CTL.S3.ACCESS.GRANTS.001, CTL.S3.ACCESS.GRANTS.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "accesspoint": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_broader_than_bucket": {
+              "description": "Read by control(s): CTL.S3.ACCESSPOINT.BROAD.001",
               "type": [
                 "boolean",
                 "null"
@@ -224,8 +644,22 @@
                 "boolean",
                 "null"
               ]
+            },
+            "public_read_grant": {
+              "description": "Read by control(s): CTL.S3.ACL.RECUR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
+        },
+        "availability_zone_type": {
+          "description": "Read by control(s): CTL.S3.LOCALZONE.NOREPLICATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "batch_ops_restricted": {
           "description": "Read by control(s): CTL.S3.INTELLIGENT.TIERING.EXPOSURE.001",
@@ -234,11 +668,42 @@
             "null"
           ]
         },
+        "billing": {
+          "additionalProperties": true,
+          "properties": {
+            "requester_pays": {
+              "description": "Read by control(s): CTL.S3.REQUESTPAYER.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "breach_detection": {
           "additionalProperties": true,
           "properties": {
             "all_components_active": {
               "description": "Read by control(s): CTL.S3.BREACH.DETECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "bucket": {
+          "additionalProperties": true,
+          "properties": {
+            "name_pattern_service": {
+              "description": "Read by control(s): CTL.S3.BUCKET.PREDICTABLENAME.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_account_regional_namespace": {
+              "description": "Read by control(s): CTL.S3.BUCKET.PREDICTABLENAME.001",
               "type": [
                 "boolean",
                 "null"
@@ -289,6 +754,18 @@
           "properties": {
             "is_unclassified": {
               "description": "Read by control(s): CTL.S3.CLASSIFY.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "content": {
+          "additionalProperties": true,
+          "properties": {
+            "exposed_repo_artifacts": {
+              "description": "Read by control(s): CTL.S3.REPO.ARTIFACT.001",
               "type": [
                 "boolean",
                 "null"
@@ -371,14 +848,21 @@
           "additionalProperties": true,
           "properties": {
             "algorithm": {
-              "description": "Read by control(s): CTL.S3.ENCRYPT.004",
+              "description": "Read by control(s): CTL.S3.ENCRYPT.003, CTL.S3.ENCRYPT.004, CTL.S3.ENCRYPT.KEYPINNING.001",
               "type": [
                 "string",
                 "null"
               ]
             },
             "at_rest_enabled": {
-              "description": "Read by control(s): CTL.S3.ENCRYPT.001",
+              "description": "Read by control(s): CTL.S3.ENCRYPT.001, CTL.S3.ENCRYPT.DENY.UNENCRYPTED.001, CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "encryption_enforced_in_policy": {
+              "description": "Read by control(s): CTL.S3.ENCRYPT.DENY.UNENCRYPTED.001",
               "type": [
                 "boolean",
                 "null"
@@ -391,6 +875,20 @@
                 "null"
               ]
             },
+            "key_pinned_in_policy": {
+              "description": "Read by control(s): CTL.S3.ENCRYPT.KEYPINNING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_encrypt_broad": {
+              "description": "Read by control(s): CTL.S3.ENCRYPT.KMS.ENCRYPT.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "kms_key_external": {
               "description": "Read by control(s): CTL.S3.ENCRYPT.KMS.OWNERSHIP.001",
               "type": [
@@ -398,8 +896,29 @@
                 "null"
               ]
             },
+            "kms_key_id": {
+              "description": "Read by control(s): CTL.S3.ENCRYPT.003",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "kms_key_policy_broad": {
               "description": "Read by control(s): CTL.S3.ENCRYPT.KMS.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ssec_disabled": {
+              "description": "Read by control(s): CTL.S3.SSEC.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_version_enforced": {
+              "description": "Read by control(s): CTL.S3.ENCRYPT.TLS.VERSION.001",
               "type": [
                 "boolean",
                 "null"
@@ -451,17 +970,74 @@
           }
         },
         "kind": {
-          "description": "Read by 81 controls: CTL.S3.ACCEL.001, CTL.S3.ACCESS.001, CTL.S3.ACCESS.002, …",
+          "description": "Read by 109 controls: CTL.LAMBDA.MICROVM.S3PUBLIC.001, CTL.LAMBDA.MICROVM.S3VERSION.001, CTL.S3.ACCEL.001, …",
           "type": [
             "string",
             "null"
           ]
         },
+        "lifecycle": {
+          "additionalProperties": true,
+          "properties": {
+            "aborts_incomplete_multipart": {
+              "description": "Read by control(s): CTL.S3.LIFECYCLE.MULTIPART.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "appears_unused": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_expiration": {
+              "description": "Read by control(s): CTL.S3.LIFECYCLE.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_noncurrent_expiration": {
+              "description": "Read by control(s): CTL.S3.VERSIONING.NOEXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "last_request_days": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "min_expiration_days": {
+              "description": "Read by control(s): CTL.S3.LIFECYCLE.002"
+            },
+            "rules_configured": {
+              "description": "Read by control(s): CTL.S3.LIFECYCLE.001, CTL.S3.POLLUTION.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "logging": {
           "additionalProperties": true,
           "properties": {
+            "destination_in_org": {
+              "description": "Read by control(s): CTL.S3.ACCESSLOG.DESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "enabled": {
-              "description": "Read by 7 controls: CTL.S3.LOG.001, CTL.S3.LOG.BUCKET.LIFECYCLE.001, CTL.S3.LOG.BUCKET.LOCK.001, …",
+              "description": "Read by 9 controls: CTL.S3.ACCESSLOG.DESTINATION.001, CTL.S3.LOG.001, CTL.S3.LOG.BUCKET.LIFECYCLE.001, …",
               "type": [
                 "boolean",
                 "null"
@@ -471,7 +1047,7 @@
               "additionalProperties": true,
               "properties": {
                 "enabled": {
-                  "description": "Read by control(s): CTL.S3.AUDIT.OBJECTLEVEL.001",
+                  "description": "Read by control(s): CTL.S3.AUDIT.OBJECTLEVEL.001, CTL.S3.TELEMETRY.ZERO.001",
                   "type": [
                     "boolean",
                     "null"
@@ -573,6 +1149,30 @@
             "null"
           ]
         },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "vpc_endpoint_policy": {
+              "additionalProperties": true,
+              "properties": {
+                "attached": {
+                  "description": "Read by control(s): CTL.S3.NETWORK.POLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "is_default_full_access": {
+                  "description": "Read by control(s): CTL.S3.NETWORK.POLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "notification": {
           "additionalProperties": true,
           "properties": {
@@ -589,7 +1189,7 @@
           "additionalProperties": true,
           "properties": {
             "enabled": {
-              "description": "Read by control(s): CTL.S3.LOCK.001",
+              "description": "Read by control(s): CTL.S3.LOCK.001, CTL.S3.LOCK.002, CTL.S3.LOCK.003",
               "type": [
                 "boolean",
                 "null"
@@ -599,6 +1199,20 @@
               "description": "Read by control(s): CTL.S3.LOCK.LEGALHOLD.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "mode": {
+              "description": "Read by control(s): CTL.S3.LOCK.002",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "retention_days": {
+              "description": "Read by control(s): CTL.S3.LOCK.003",
+              "type": [
+                "number",
                 "null"
               ]
             }
@@ -611,6 +1225,46 @@
               "description": "Read by control(s): CTL.S3.OWNERSHIP.001",
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "perimeter": {
+          "additionalProperties": true,
+          "properties": {
+            "complete": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.COMPLETENESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "confused_deputy_enforced": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.CONFUSEDDEPUTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_enforced": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.IDENTITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "service_exemption_present": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.SERVICEEXEMPTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "service_exemption_restricted": {
+              "description": "Read by control(s): CTL.S3.PERIMETER.SERVICEEXEMPTION.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             }
@@ -632,6 +1286,13 @@
           "description": "Read by control(s): CTL.S3.POLICY.EXISTS.001",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "public_access_blocked": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.S3PUBLIC.001",
+          "type": [
+            "boolean",
             "null"
           ]
         },
@@ -659,6 +1320,27 @@
                 "null"
               ]
             },
+            "destination_in_org": {
+              "description": "Read by control(s): CTL.S3.REPLICATION.EXTERNAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "destination_kms_deletion_unrestricted": {
+              "description": "Read by control(s): CTL.S3.REPLICATION.DEST.KMS.DELETION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "destination_overprivileged": {
+              "description": "Read by control(s): CTL.S3.REPLICATION.DEST.OVERPRIVILEGED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "destination_public": {
               "description": "Read by control(s): CTL.S3.REPLICATION.DEST.PUBLIC.001",
               "type": [
@@ -674,7 +1356,14 @@
               ]
             },
             "enabled": {
-              "description": "Read by control(s): CTL.S3.REPLICATION.001, CTL.S3.REPLICATION.002, CTL.S3.REPLICATION.003",
+              "description": "Read by 8 controls: CTL.S3.LOCALZONE.NOREPLICATION.001, CTL.S3.REPLICATION.001, CTL.S3.REPLICATION.002, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "replication_time_control": {
+              "description": "Read by control(s): CTL.S3.REPLICATION.NORTC.001",
               "type": [
                 "boolean",
                 "null"
@@ -685,6 +1374,13 @@
         "tags": {
           "additionalProperties": true,
           "properties": {
+            "backup": {
+              "description": "Read by control(s): CTL.S3.VERSION.002",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
             "compliance": {
               "description": "Read by control(s): CTL.S3.LOCK.001, CTL.S3.REPLICATION.001"
             },
@@ -696,11 +1392,17 @@
               ]
             },
             "data-classification": {
-              "description": "Read by 9 controls: CTL.S3.ACCESS.EXTERNAL.ORG.001, CTL.S3.ACCESS.PHI.001, CTL.S3.BREACH.DETECT.001, …",
+              "description": "Read by 14 controls: CTL.S3.ACCESS.EXTERNAL.ORG.001, CTL.S3.ACCESS.PHI.001, CTL.S3.BREACH.DETECT.001, …",
               "type": [
                 "string",
                 "null"
               ]
+            },
+            "data-retention": {
+              "description": "Read by control(s): CTL.S3.LIFECYCLE.001"
+            },
+            "environment": {
+              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
             },
             "public_list_intended": {
               "description": "Read by control(s): CTL.S3.PUBLIC.LIST.002",
@@ -737,20 +1439,70 @@
           "additionalProperties": true,
           "properties": {
             "enabled": {
-              "description": "Read by control(s): CTL.S3.MFADELETE.001, CTL.S3.VERSION.001",
+              "description": "Read by control(s): CTL.S3.MFADELETE.001, CTL.S3.VERSION.001, CTL.S3.VERSIONING.NOEXPIRY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lifecycle_defeats_versioning": {
+              "description": "Read by control(s): CTL.S3.VERSIONING.LIFECYCLE.CONFLICT.001",
               "type": [
                 "boolean",
                 "null"
               ]
             },
             "mfa_delete_enabled": {
-              "description": "Read by control(s): CTL.S3.MFADELETE.001",
+              "description": "Read by control(s): CTL.S3.MFADELETE.001, CTL.S3.VERSION.002",
               "type": [
                 "boolean",
                 "null"
               ]
             }
           }
+        },
+        "versioning_enabled": {
+          "description": "Read by control(s): CTL.LAMBDA.MICROVM.S3VERSION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "website": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.S3.WEBSITE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "tags": {
+      "additionalProperties": true,
+      "properties": {
+        "contains_credential_pattern": {
+          "description": "Read by control(s): CTL.TAGS.CREDENTIAL.PATTERN.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "trail": {
+      "additionalProperties": true,
+      "properties": {
+        "s3_bucket_public": {
+          "description": "Read by control(s): CTL.S3.CLOUDTRAIL.PUBLIC.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

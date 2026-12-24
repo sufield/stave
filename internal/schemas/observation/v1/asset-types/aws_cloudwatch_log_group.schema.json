@@ -2,11 +2,14 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudwatch_log_group",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudwatch_log_group observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudwatch_log_group observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "log_group": {
       "additionalProperties": true,
       "properties": {
+        "has_retention_policy": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.INCOMPLETE.001"
+        },
         "is_orphaned_lambda": {
           "description": "Read by control(s): CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
           "type": [
@@ -15,7 +18,7 @@
           ]
         },
         "kind": {
-          "description": "Read by control(s): CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
+          "description": "Read by control(s): CTL.CLOUDWATCH.INCOMPLETE.001, CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
           "type": [
             "string",
             "null"

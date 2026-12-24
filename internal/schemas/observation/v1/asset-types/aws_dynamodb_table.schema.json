@@ -1,0 +1,395 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_dynamodb_table",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_dynamodb_table observations. 42 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "has_backup_plan": {
+              "description": "Read by control(s): CTL.DYNAMODB.BACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deletion_protection": {
+          "description": "Read by control(s): CTL.DYNAMODB.DELETEPROT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dynamodb": {
+          "additionalProperties": true,
+          "properties": {
+            "alarm_read_capacity": {
+              "description": "Read by control(s): CTL.DYNAMODB.ALARM.READCAPACITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_system_errors": {
+              "description": "Read by control(s): CTL.DYNAMODB.ALARM.SYSTEMERRORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_throttle": {
+              "description": "Read by control(s): CTL.DYNAMODB.ALARM.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "alarm_write_capacity": {
+              "description": "Read by control(s): CTL.DYNAMODB.ALARM.WRITECAPACITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "capacity_mode": {
+              "description": "Read by control(s): CTL.DYNAMODB.ALARM.READCAPACITY.001, CTL.DYNAMODB.ALARM.WRITECAPACITY.001, CTL.DYNAMODB.CAPACITY.NOSCALING.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cloudtrail_data_events": {
+              "description": "Read by control(s): CTL.DYNAMODB.AUDIT.DATAEVENTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "contributor_insights": {
+              "description": "Read by control(s): CTL.DYNAMODB.INSIGHTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "dax": {
+              "additionalProperties": true,
+              "properties": {
+                "alarm_cache_hit": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ALARM.CACHEHIT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "alarm_errors": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ALARM.ERRORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "encrypted_at_rest": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.REST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_role": {
+                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_sg": {
+                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXSG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_ghost_subnet": {
+                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXSUBNET.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "role_has_wildcard": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ROLE.BROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "sg_allows_broad": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.SG.BROAD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "single_node": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.SINGLENODE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "tls_enabled": {
+                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.TRANSIT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "encryption_mismatch": {
+              "description": "Read by control(s): CTL.DYNAMODB.ENCRYPT.DAX.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "export_bucket_cmk": {
+              "description": "Read by control(s): CTL.DYNAMODB.EXPORT.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "global_encrypt_consistent": {
+              "description": "Read by control(s): CTL.DYNAMODB.GLOBAL.ENCRYPT.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "global_pitr_consistent": {
+              "description": "Read by control(s): CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "global_replica_count": {
+              "description": "Read by control(s): CTL.DYNAMODB.GLOBAL.SINGLEREGION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "global_table_version": {
+              "description": "Read by control(s): CTL.DYNAMODB.GLOBAL.VERSION.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gsi_is_unused": {
+              "description": "Read by control(s): CTL.DYNAMODB.GSI.UNUSED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_autoscaling": {
+              "description": "Read by control(s): CTL.DYNAMODB.CAPACITY.NOSCALING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dax": {
+              "description": "Read by control(s): CTL.DYNAMODB.ENCRYPT.DAX.MISMATCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_export": {
+              "description": "Read by control(s): CTL.DYNAMODB.EXPORT.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_stream_consumer": {
+              "description": "Read by control(s): CTL.DYNAMODB.LIFECYCLE.STREAM.ORPHAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_temporal_tags": {
+              "description": "Read by control(s): CTL.DYNAMODB.TTL.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "iam_export_unrestricted": {
+              "description": "Read by control(s): CTL.DYNAMODB.ACCESS.EXPORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_dormant": {
+              "description": "Read by control(s): CTL.DYNAMODB.LIFECYCLE.DORMANT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_global_table": {
+              "description": "Read by 4 controls: CTL.DYNAMODB.GLOBAL.ENCRYPT.MISMATCH.001, CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001, CTL.DYNAMODB.GLOBAL.SINGLEREGION.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_cross_account": {
+              "description": "Read by control(s): CTL.DYNAMODB.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_org_condition": {
+              "description": "Read by control(s): CTL.DYNAMODB.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resource_policy_public": {
+              "description": "Read by control(s): CTL.DYNAMODB.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stream_enabled": {
+              "description": "Read by control(s): CTL.DYNAMODB.LIFECYCLE.STREAM.ORPHAN.001, CTL.DYNAMODB.STREAM.MAXEXPOSURE.001, CTL.DYNAMODB.STREAM.NOCONSUMER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stream_has_consumer": {
+              "description": "Read by control(s): CTL.DYNAMODB.STREAM.NOCONSUMER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stream_view_type": {
+              "description": "Read by control(s): CTL.DYNAMODB.STREAM.MAXEXPOSURE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "ttl_enabled": {
+              "description": "Read by control(s): CTL.DYNAMODB.TTL.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "sse_type": {
+              "description": "Read by control(s): CTL.DYNAMODB.ENCRYPT.001, CTL.DYNAMODB.INCOMPLETE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 35 controls: CTL.DYNAMODB.ACCESS.EXPORT.001, CTL.DYNAMODB.ALARM.READCAPACITY.001, CTL.DYNAMODB.ALARM.SYSTEMERRORS.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pitr_enabled": {
+          "description": "Read by control(s): CTL.DYNAMODB.PITR.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by 4 controls: CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "has_dynamodb_endpoint": {
+          "description": "Read by control(s): CTL.DYNAMODB.VPC.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DYNAMODB.VPC.ENDPOINT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_dynamodb_table Properties",
+  "type": "object"
+}

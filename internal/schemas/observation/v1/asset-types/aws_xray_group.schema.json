@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_xray_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_xray_group observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "observability": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.XRAY.POLICY.CROSSACCOUNT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "xray": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_cross_account": {
+              "description": "Read by control(s): CTL.XRAY.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_org_condition": {
+              "description": "Read by control(s): CTL.XRAY.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_xray_group Properties",
+  "type": "object"
+}

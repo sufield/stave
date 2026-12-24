@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc_nat_gateway",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc_nat_gateway observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc_nat_gateway observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by control(s): CTL.VPC.NAT.LOGGING.001, CTL.VPC.NAT.SINGLEAZ.001",
+          "description": "Read by 4 controls: CTL.VPC.NAT.FLOWLOG.ADEQUACY.001, CTL.VPC.NAT.FLOWLOG.PRESENCE.001, CTL.VPC.NAT.LOGGING.001, …",
           "type": [
             "string",
             "null"
@@ -17,6 +17,20 @@
         "nat": {
           "additionalProperties": true,
           "properties": {
+            "covering_flow_log_captures_accepted": {
+              "description": "Read by control(s): CTL.VPC.NAT.FLOWLOG.ADEQUACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "eni_flow_logs_enabled": {
+              "description": "Read by control(s): CTL.VPC.NAT.FLOWLOG.ADEQUACY.001, CTL.VPC.NAT.FLOWLOG.PRESENCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "flow_logs_enabled": {
               "description": "Read by control(s): CTL.VPC.NAT.LOGGING.001",
               "type": [
@@ -26,6 +40,20 @@
             },
             "single_az": {
               "description": "Read by control(s): CTL.VPC.NAT.SINGLEAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subnet_flow_logs_enabled": {
+              "description": "Read by control(s): CTL.VPC.NAT.FLOWLOG.ADEQUACY.001, CTL.VPC.NAT.FLOWLOG.PRESENCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "vpc_flow_logs_enabled": {
+              "description": "Read by control(s): CTL.VPC.NAT.FLOWLOG.ADEQUACY.001, CTL.VPC.NAT.FLOWLOG.PRESENCE.001",
               "type": [
                 "boolean",
                 "null"

@@ -1,0 +1,88 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_pod",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_pod observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "k8s": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.POD.HOSTIPC.001, CTL.K8S.POD.HOSTPORT.001, CTL.K8S.POD.SECCOMP.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pod_security": {
+          "additionalProperties": true,
+          "properties": {
+            "host_ipc": {
+              "description": "Read by control(s): CTL.K8S.POD.HOSTIPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "seccomp_profile_set": {
+              "description": "Read by control(s): CTL.K8S.POD.SECCOMP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_host_port": {
+              "description": "Read by control(s): CTL.K8S.POD.HOSTPORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "pod": {
+      "additionalProperties": true,
+      "properties": {
+        "capabilities_net_raw": {
+          "description": "Read by control(s): CTL.K8S.POD.CAPABILITIES.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "host_network": {
+          "description": "Read by control(s): CTL.K8S.POD.HOSTNET.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "host_pid": {
+          "description": "Read by control(s): CTL.K8S.POD.HOSTPID.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "privileged": {
+          "description": "Read by control(s): CTL.K8S.POD.PRIVILEGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "run_as_root": {
+          "description": "Read by control(s): CTL.K8S.POD.RUNASROOT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "k8s_pod Properties",
+  "type": "object"
+}

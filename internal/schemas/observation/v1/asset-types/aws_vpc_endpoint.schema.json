@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc_endpoint",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc_endpoint observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc_endpoint observations. 24 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
@@ -29,6 +29,13 @@
         "endpoint_policy": {
           "additionalProperties": true,
           "properties": {
+            "allows_cross_account_resources": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "denies_anonymous": {
               "description": "Read by control(s): CTL.VPC.ENDPOINT.ANON.001",
               "type": [
@@ -56,6 +63,13 @@
                 "boolean",
                 "null"
               ]
+            },
+            "restricts_to_org_resources": {
+              "description": "Read by 9 controls: CTL.VPC.ENDPOINT.BEDROCK.EGRESS.001, CTL.VPC.ENDPOINT.DYNAMODB.EGRESS.001, CTL.VPC.ENDPOINT.ECR.EGRESS.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
@@ -67,11 +81,72 @@
           ]
         },
         "kind": {
-          "description": "Read by 7 controls: CTL.EC2.VPC.ENDPOINT.ACCESS.001, CTL.VPC.ENDPOINT.ANON.001, CTL.VPC.ENDPOINT.BUCKET.RESTRICT.001, …",
+          "description": "Read by 24 controls: CTL.EC2.VPC.ENDPOINT.ACCESS.001, CTL.VPC.ENDPOINT.ANON.001, CTL.VPC.ENDPOINT.BEDROCK.EGRESS.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "vpc_endpoint": {
+          "additionalProperties": true,
+          "properties": {
+            "gateway_endpoint_has_route_entries": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.GATEWAY.NOROUTE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_default_full_access_policy": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.GATEWAY.DEFAULTPOLICY.001, CTL.VPC.ENDPOINT.INTERFACE.DEFAULTPOLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_cross_account_privatelink": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.INTERFACE.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 5 controls: CTL.VPC.ENDPOINT.GATEWAY.DEFAULTPOLICY.001, CTL.VPC.ENDPOINT.GATEWAY.NOROUTE.001, CTL.VPC.ENDPOINT.INTERFACE.CROSSACCOUNT.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "policy_has_principal_restriction": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.POLICY.NOPRINCIPAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_has_wildcard_action": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.POLICY.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_restricts_principal_account": {
+              "description": "Read by control(s): CTL.VPC.ENDPOINT.SIGNIN.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "service_name": {
+              "description": "Read by 9 controls: CTL.VPC.ENDPOINT.BEDROCK.EGRESS.001, CTL.VPC.ENDPOINT.DYNAMODB.EGRESS.001, CTL.VPC.ENDPOINT.ECR.EGRESS.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

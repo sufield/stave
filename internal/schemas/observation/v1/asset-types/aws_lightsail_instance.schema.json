@@ -1,0 +1,132 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lightsail_instance",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lightsail_instance observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "blueprint": {
+          "additionalProperties": true,
+          "properties": {
+            "is_retired": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.BLUEPRINT.RETIRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deletion_protection_enabled": {
+          "description": "Read by control(s): CTL.LIGHTSAIL.DELETION.PROTECTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 7 controls: CTL.LIGHTSAIL.BLUEPRINT.RETIRED.001, CTL.LIGHTSAIL.DELETION.PROTECTION.001, CTL.LIGHTSAIL.IMDS.V1.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lightsail": {
+          "additionalProperties": true,
+          "properties": {
+            "role_exceeds_required": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.ROLE.OVERBROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "log_export_configured": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.LOG.EXPORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "properties": {
+            "imdsv2_enforced": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.IMDS.V1.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "has_broad_public_ports": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.INSTANCE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ipv6_enabled": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.INSTANCE.IPV6.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "os": {
+          "additionalProperties": true,
+          "properties": {
+            "pending_security_patches": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.INSTANCE.PATCHSTATE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.LIGHTSAIL.DB.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.LIGHTSAIL.DB.PUBLIC.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_lightsail_instance Properties",
+  "type": "object"
+}

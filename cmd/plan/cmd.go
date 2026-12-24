@@ -38,7 +38,7 @@ snapshot is well-formed and ready to evaluate.
 
 Concern packs are named cross-cutting groupings of controls (e.g. "entropy",
 "quick"). "stave apply --pack <name>" scopes an evaluation to one;
-"stave-collect pack show <name>" lists the data it needs.
+"stave plan --pack <name>" lists the data it needs.
 
 With --observations, controls without applicable_asset_types are
 "indeterminate": they cannot be classified statically.

@@ -1,0 +1,193 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_backup_vault",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_backup_vault observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "availability": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.BACKUP.MULTIAZ.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "multi_az": {
+          "description": "Read by control(s): CTL.BACKUP.MULTIAZ.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "backup": {
+      "additionalProperties": true,
+      "properties": {
+        "encrypted": {
+          "description": "Read by control(s): CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_backup": {
+          "description": "Read by 4 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_recent": {
+          "description": "Read by control(s): CTL.BACKUP.RECENT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 8 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kms_key_managed_by": {
+          "description": "Read by control(s): CTL.BACKUP.ENCRYPT.CMK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "plans_count": {
+          "description": "Read by control(s): CTL.BACKUP.PLAN.EXISTS.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "recovery_isolation": {
+          "additionalProperties": true,
+          "properties": {
+            "admin_is_shared": {
+              "description": "Read by control(s): CTL.BACKUP.RECOVERY.ISOLATION.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_same_account_as_source": {
+              "description": "Read by control(s): CTL.BACKUP.RECOVERY.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "vault_policy": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_account": {
+              "description": "Read by control(s): CTL.BACKUP.VAULT.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_org_condition": {
+              "description": "Read by control(s): CTL.BACKUP.VAULT.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "policy_public": {
+              "description": "Read by control(s): CTL.BACKUP.VAULT.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "vault_lock_enabled": {
+              "description": "Read by control(s): CTL.BACKUP.VAULT.LOCK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BACKUP.VAULT.LOCK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "replication": {
+      "additionalProperties": true,
+      "properties": {
+        "cross_region_enabled": {
+          "description": "Read by control(s): CTL.BACKUP.REPLICATION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BACKUP.REPLICATION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "resilience": {
+      "additionalProperties": true,
+      "properties": {
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "export": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_backup_vault Properties",
+  "type": "object"
+}

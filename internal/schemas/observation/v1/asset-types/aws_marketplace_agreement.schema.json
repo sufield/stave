@@ -1,0 +1,30 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_marketplace_agreement",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_marketplace_agreement observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "marketplace": {
+      "additionalProperties": true,
+      "properties": {
+        "agreement": {
+          "additionalProperties": true,
+          "properties": {
+            "proposer_account_id": {
+              "description": "Read by control(s): CTL.MARKETPLACE.AGREEMENT.UNAPPROVED.001"
+            },
+            "status": {
+              "description": "Read by control(s): CTL.MARKETPLACE.AGREEMENT.UNAPPROVED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_marketplace_agreement Properties",
+  "type": "object"
+}

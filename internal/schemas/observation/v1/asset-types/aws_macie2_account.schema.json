@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_macie2_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_macie2_account observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.MACIE.ENABLED.001, CTL.MACIE.ORG.NODELEGATED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "macie": {
+          "additionalProperties": true,
+          "properties": {
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.MACIE.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "scanner": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.MACIE.ENABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_macie2_account Properties",
+  "type": "object"
+}

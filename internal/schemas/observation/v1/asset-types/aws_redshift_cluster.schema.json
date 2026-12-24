@@ -1,0 +1,356 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_redshift_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_redshift_cluster observations. 32 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.REDSHIFT.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "automated_snapshots_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.BACKUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "allow_version_upgrade": {
+              "description": "Read by control(s): CTL.REDSHIFT.UPGRADE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production": {
+              "description": "Read by control(s): CTL.REDSHIFT.MULTI.AZ.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "multi_az": {
+              "description": "Read by control(s): CTL.REDSHIFT.MULTI.AZ.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "node_family": {
+              "description": "Read by control(s): CTL.REDSHIFT.MULTI.AZ.OFF.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_default_admin": {
+              "description": "Read by control(s): CTL.REDSHIFT.CONFIG.ADMIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "uses_default_dbname": {
+              "description": "Read by control(s): CTL.REDSHIFT.CONFIG.DBNAME.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "credentials": {
+          "additionalProperties": true,
+          "properties": {
+            "uses_secrets_manager": {
+              "description": "Read by control(s): CTL.REDSHIFT.SECRET.PLAIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "datashare": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_publicly_accessible_consumers": {
+              "description": "Read by control(s): CTL.REDSHIFT.DATASHARE.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "consumer_outside_allowlist": {
+              "description": "Read by control(s): CTL.REDSHIFT.DATASHARE.CROSSACCOUNT.UNAUTHORIZED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "at_rest_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.ENCRYPT.KMS.AWSMANAGED.001, CTL.REDSHIFT.ENCRYPT.REST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hsm_required": {
+              "description": "Read by control(s): CTL.REDSHIFT.HSM.MISCONFIG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hsm_status": {
+              "description": "Read by control(s): CTL.REDSHIFT.HSM.MISCONFIG.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kms_key_crossaccount_decrypt": {
+              "description": "Read by control(s): CTL.REDSHIFT.ENCRYPT.KMS.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.REDSHIFT.ENCRYPT.KMS.AWSMANAGED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "additionalProperties": true,
+          "properties": {
+            "attached_role_has_wildcard_resource": {
+              "description": "Read by control(s): CTL.REDSHIFT.IAM.ROLE.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "db_auth_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.IAM.DBAUTH.OFF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 27 controls: CTL.REDSHIFT.AUDIT.LOGDESTINATION.001, CTL.REDSHIFT.BACKUP.001, CTL.REDSHIFT.CONFIG.ADMIN.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_logging_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.AUDIT.LOGDESTINATION.001, CTL.REDSHIFT.LOG.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_destination_hardened": {
+              "description": "Read by control(s): CTL.REDSHIFT.AUDIT.LOGDESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "user_activity_logging_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.LOG.ACTIVITY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "maintenance": {
+          "additionalProperties": true,
+          "properties": {
+            "has_active_deferred_window": {
+              "description": "Read by control(s): CTL.REDSHIFT.MAINTENANCE.DEFERRED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "enhanced_vpc_routing": {
+              "description": "Read by control(s): CTL.REDSHIFT.VPC.ROUTING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "security_group_open_to_world": {
+              "description": "Read by control(s): CTL.REDSHIFT.SG.OPEN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot_copy": {
+          "additionalProperties": true,
+          "properties": {
+            "copies_encrypted": {
+              "description": "Read by control(s): CTL.REDSHIFT.SNAPSHOT.COPY.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cross_region_enabled": {
+              "description": "Read by control(s): CTL.REDSHIFT.SNAPSHOT.COPY.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot_sharing": {
+          "additionalProperties": true,
+          "properties": {
+            "shared_with_all": {
+              "description": "Read by control(s): CTL.REDSHIFT.SNAPSHOT.SHARED.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_with_external_accounts": {
+              "description": "Read by control(s): CTL.REDSHIFT.SNAPSHOT.SHARED.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "ssl": {
+          "additionalProperties": true,
+          "properties": {
+            "fips_required": {
+              "description": "Read by control(s): CTL.REDSHIFT.FIPS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "require_ssl": {
+              "description": "Read by control(s): CTL.REDSHIFT.SSL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "use_fips_ssl": {
+              "description": "Read by control(s): CTL.REDSHIFT.FIPS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "wlm": {
+          "additionalProperties": true,
+          "properties": {
+            "default_queue_has_qmr": {
+              "description": "Read by control(s): CTL.REDSHIFT.WLM.QUERY.LIMIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by 5 controls: CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.INVERTED.001, CTL.DATACLASS.TAG.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "environment": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "is_data_bearing": {
+          "description": "Read by control(s): CTL.DATACLASS.PROD.UNTAGGED.001, CTL.DATACLASS.TAG.MISSING.001, CTL.DATACLASS.TAG.TAXONOMY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "publicly_accessible": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.INVERTED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_redshift_cluster Properties",
+  "type": "object"
+}

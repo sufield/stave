@@ -1,0 +1,25 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_backup_plan",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_backup_plan observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "backup": {
+      "additionalProperties": true,
+      "properties": {
+        "has_backup": {
+          "description": "Read by control(s): CTL.BACKUP.INCOMPLETE.001"
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.BACKUP.INCOMPLETE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_backup_plan Properties",
+  "type": "object"
+}

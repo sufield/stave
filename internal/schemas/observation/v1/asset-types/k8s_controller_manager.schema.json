@@ -1,0 +1,56 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_controller_manager",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_controller_manager observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "controller_manager": {
+      "additionalProperties": true,
+      "properties": {
+        "bind_address": {
+          "description": "Read by control(s): CTL.K8S.CM.BIND.ADDR.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profiling_enabled": {
+          "description": "Read by control(s): CTL.K8S.CM.PROFILING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "root_ca_file": {
+          "description": "Read by control(s): CTL.K8S.CM.ROOT.CA.001"
+        },
+        "rotate_kubelet_server_certificate": {
+          "description": "Read by control(s): CTL.K8S.CM.ROTATE.CERTS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "service_account_private_key_file": {
+          "description": "Read by control(s): CTL.K8S.CM.SA.KEY.001"
+        },
+        "terminated_pod_gc_threshold": {
+          "description": "Read by control(s): CTL.K8S.CM.GC.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "use_service_account_credentials": {
+          "description": "Read by control(s): CTL.K8S.CM.SA.CREDS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "k8s_controller_manager Properties",
+  "type": "object"
+}

@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigatewayv2_api",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigatewayv2_api observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "auth": {
+          "additionalProperties": true,
+          "properties": {
+            "has_authorizer": {
+              "description": "Read by control(s): CTL.APIGW2.AUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.APIGW2.AUTH.001, CTL.APIGW2.LOG.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "access_log_enabled": {
+              "description": "Read by control(s): CTL.APIGW2.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigatewayv2_api Properties",
+  "type": "object"
+}

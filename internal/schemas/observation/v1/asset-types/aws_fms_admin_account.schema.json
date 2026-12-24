@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_fms_admin_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_fms_admin_account observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled": {
+          "description": "Read by control(s): CTL.FMS.ENABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "fms": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_evaluation_healthy": {
+              "description": "Read by control(s): CTL.FMS.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.FMS.DELIVERY.HEALTH.001, CTL.FMS.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_fms_admin_account Properties",
+  "type": "object"
+}

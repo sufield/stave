@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"time"
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
@@ -13,6 +14,8 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
+	"github.com/sufield/stave/internal/core/report"
+	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
 type (
@@ -45,16 +48,20 @@ const (
 // GateConfig parameterizes a [Gate] call.
 //
 // Different policies need different inputs:
-//   - GateFailOnAnyViolation: EvaluationPath
-//   - GateFailOnNewViolation: EvaluationPath + BaselinePath
+//   - GateFailOnAnyViolation: EvaluationPath or Evaluation
+//   - GateFailOnNewViolation: EvaluationPath or Evaluation, + BaselinePath
 //   - GateFailOnOverdueUpcoming: ControlsDir + ObservationsDir + MaxUnsafe
 //
 // Now overrides the wall clock for reproducible runs / tests; zero
 // uses the real clock. Sanitizer is optional — when nil, baseline
 // comparison sees raw IDs.
 type GateConfig struct {
-	Policy          GatePolicy
-	EvaluationPath  string
+	Policy         GatePolicy
+	EvaluationPath string
+	// Evaluation, when set, is read instead of EvaluationPath: an
+	// evaluation JSON the caller already holds (stdin, a buffer). It is
+	// checked against the same strict schema as a file.
+	Evaluation      io.Reader
 	BaselinePath    string
 	ControlsDir     string
 	ObservationsDir string
@@ -130,14 +137,25 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	// Strict schema: the gate must not read a forged or truncated
 	// evaluation file as "no findings" and pass.
 	loader := artifact.NewStrictLoader()
+	loadEvaluation := loader.Evaluation
+	if cfg.Evaluation != nil {
+		data, err := fsutil.LimitedReadAll(cfg.Evaluation, "evaluation")
+		if err != nil {
+			return nil, fmt.Errorf("stave.Gate: read evaluation: %w", err)
+		}
+		cfg.EvaluationPath = "stdin"
+		loadEvaluation = func(ctx context.Context, _ string) (*report.Assessment, error) {
+			return loader.EvaluationBytes(ctx, data, "stdin")
+		}
+	}
 
-	findingsCounter, err := infragate.NewFindingsCounter(loader.Evaluation)
+	findingsCounter, err := infragate.NewFindingsCounter(loadEvaluation)
 	if err != nil {
 		return nil, fmt.Errorf("stave.Gate: wire findings counter: %w", err)
 	}
 	baselineComparer, err := infragate.NewBaselineComparer(
 		cfg.Sanitizer,
-		loader.Evaluation,
+		loadEvaluation,
 		loader.Baseline,
 		func(san kernel.Sanitizer, baseEntries, current []evaluation.BaselineEntry) infragate.BaselineComparisonResult {
 			bc := artifact.CompareAgainstBaseline(san, baseEntries, current)

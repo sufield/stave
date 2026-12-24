@@ -2,13 +2,220 @@
   "$id": "urn:stave:schema:asset-type:aws_guardduty_detector",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_guardduty_detector observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_guardduty_detector observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "guardduty": {
+          "additionalProperties": true,
+          "properties": {
+            "detector_healthy": {
+              "description": "Read by control(s): CTL.GUARDDUTY.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GUARDDUTY.DELIVERY.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "guardduty": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled_all_active_regions": {
+          "description": "Read by control(s): CTL.GUARDDUTY.REGION.COVERAGE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_broad_suppression": {
+          "description": "Read by control(s): CTL.GUARDDUTY.SUPPRESSION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "threat_detection": {
       "additionalProperties": true,
       "properties": {
+        "ecs_runtime_monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ECS.RUNTIME.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "eks_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.EKSPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "enabled": {
-          "description": "Read by control(s): CTL.GUARDDUTY.INCOMPLETE.001"
+          "description": "Read by 4 controls: CTL.GUARDDUTY.ENABLED.001, CTL.GUARDDUTY.INCOMPLETE.001, CTL.GUARDDUTY.INVESTIGATION.001, …",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "findings_export": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.EXPORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_s3": {
+              "description": "Read by control(s): CTL.GUARDDUTY.GHOST.EXPORT.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "guardduty": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_enable_new_accounts": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ORG.AUTOENABLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "detection_method_count": {
+              "description": "Read by control(s): CTL.GUARDDUTY.FINDING.CONSISTENCY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "investigation": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.INVESTIGATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 14 controls: CTL.GUARDDUTY.ECS.RUNTIME.001, CTL.GUARDDUTY.EKSPROTECTION.001, CTL.GUARDDUTY.EXPORT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lambda_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.LAMBDAPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "malware_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "ec2_enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.MALWARE.PROTECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "notification": {
+          "additionalProperties": true,
+          "properties": {
+            "has_routing": {
+              "description": "Read by control(s): CTL.GUARDDUTY.NOTIFICATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "rds_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.RDSPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "runtime_monitoring": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.RUNTIMEMONITORING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "s3_protection": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.GUARDDUTY.S3PROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

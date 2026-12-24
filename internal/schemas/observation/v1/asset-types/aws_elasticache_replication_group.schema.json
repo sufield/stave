@@ -1,0 +1,30 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elasticache_replication_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elasticache_replication_group observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cache": {
+      "additionalProperties": true,
+      "properties": {
+        "elasticache": {
+          "additionalProperties": true,
+          "properties": {
+            "publicly_accessible": {
+              "description": "Read by control(s): CTL.ELASTICACHE.CLUSTER.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ELASTICACHE.CLUSTER.PUBLIC.001"
+        }
+      }
+    }
+  },
+  "title": "aws_elasticache_replication_group Properties",
+  "type": "object"
+}

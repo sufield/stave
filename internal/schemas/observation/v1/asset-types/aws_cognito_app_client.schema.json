@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cognito_app_client",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cognito_app_client observations. 17 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cognito_app_client observations. 20 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
@@ -50,6 +50,13 @@
                 "null"
               ]
             },
+            "allows_user_password_auth": {
+              "description": "Read by control(s): CTL.COGNITO.CLIENT.USERPASSWORDAUTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "callback_has_http": {
               "description": "Read by control(s): CTL.COGNITO.CLIENT.HTTPCALLBACK.001",
               "type": [
@@ -73,6 +80,20 @@
             },
             "client_attribute_rw_all": {
               "description": "Read by control(s): CTL.COGNITO.CLIENT.ATTRRW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "client_write_attributes_unset": {
+              "description": "Read by control(s): CTL.COGNITO.CLIENT.WRITEATTR.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "client_write_sensitive_attr": {
+              "description": "Read by control(s): CTL.COGNITO.CLIENT.WRITEATTR.SENSITIVE.001",
               "type": [
                 "boolean",
                 "null"
@@ -137,7 +158,7 @@
           }
         },
         "kind": {
-          "description": "Read by 17 controls: CTL.COGNITO.CLIENT.ACCESSTTL.001, CTL.COGNITO.CLIENT.ALLFLOWS.001, CTL.COGNITO.CLIENT.ALLSCOPES.001, …",
+          "description": "Read by 20 controls: CTL.COGNITO.CLIENT.ACCESSTTL.001, CTL.COGNITO.CLIENT.ALLFLOWS.001, CTL.COGNITO.CLIENT.ALLSCOPES.001, …",
           "type": [
             "string",
             "null"

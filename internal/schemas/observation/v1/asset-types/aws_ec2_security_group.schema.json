@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_ec2_security_group",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_ec2_security_group observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_ec2_security_group observations. 25 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -86,7 +86,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 16 controls: CTL.EC2.SG.UNUSED.001, CTL.VPC.SG.CIDR.BROAD.001, CTL.VPC.SG.DEFAULT.001, …",
+          "description": "Read by 22 controls: CTL.EC2.SG.SSH.CIDR.ONLY.001, CTL.EC2.SG.SSH.INTERNAL.CIDR.001, CTL.EC2.SG.UNUSED.001, …",
           "type": [
             "string",
             "null"
@@ -107,6 +107,32 @@
         "security_group": {
           "additionalProperties": true,
           "properties": {
+            "cidr_coverage": {
+              "additionalProperties": true,
+              "properties": {
+                "covers_all_vpc_subnets": {
+                  "description": "Read by control(s): CTL.VPC.SG.CIDR.SUBNET.COVERAGE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_cidr_rules": {
+                  "description": "Read by control(s): CTL.VPC.SG.CIDR.SUBNET.COVERAGE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "crosses_isolation_boundary": {
+              "description": "Read by control(s): CTL.VPC.SG.SHARED.CROSS.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "default_sg_attached": {
               "description": "Read by control(s): CTL.VPC.SG.DEFAULT.INUSE.001",
               "type": [
@@ -117,8 +143,8 @@
             "egress": {
               "additionalProperties": true,
               "properties": {
-                "has_exfil_ports_open": {
-                  "description": "Read by control(s): CTL.VPC.SG.EGRESS.EXFIL.001",
+                "has_non_vpc_destinations": {
+                  "description": "Read by control(s): CTL.VPC.SG.ENCLAVE.EGRESS.REACH.001",
                   "type": [
                     "boolean",
                     "null"
@@ -147,6 +173,13 @@
                 "null"
               ]
             },
+            "has_chain_world_bypass": {
+              "description": "Read by control(s): CTL.VPC.SG.CHAIN.WORLDBYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_ipv6_parity": {
               "description": "Read by control(s): CTL.VPC.SG.IPV6.PARITY.001",
               "type": [
@@ -162,7 +195,7 @@
               ]
             },
             "has_unrestricted_ingress": {
-              "description": "Read by control(s): CTL.VPC.SG.UNRESTRICTED.001",
+              "description": "Read by control(s): CTL.VPC.POLLUTION.ORPHANEDSG.OPEN.001, CTL.VPC.SG.UNRESTRICTED.001",
               "type": [
                 "boolean",
                 "null"
@@ -190,9 +223,35 @@
               ]
             },
             "is_unused": {
-              "description": "Read by control(s): CTL.EC2.SG.UNUSED.001",
+              "description": "Read by control(s): CTL.EC2.SG.UNUSED.001, CTL.VPC.POLLUTION.ORPHANEDSG.OPEN.001",
               "type": [
                 "boolean",
+                "null"
+              ]
+            },
+            "ssh_from_cidr_only": {
+              "description": "Read by control(s): CTL.EC2.SG.SSH.CIDR.ONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ssh_from_internal_cidr": {
+              "description": "Read by control(s): CTL.EC2.SG.SSH.INTERNAL.CIDR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "vpc": {
+          "additionalProperties": true,
+          "properties": {
+            "isolation_intent": {
+              "description": "Read by control(s): CTL.VPC.SG.ENCLAVE.EGRESS.REACH.001",
+              "type": [
+                "string",
                 "null"
               ]
             }

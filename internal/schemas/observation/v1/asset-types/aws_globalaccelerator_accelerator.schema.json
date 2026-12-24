@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_globalaccelerator_accelerator",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_globalaccelerator_accelerator observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.GLOBALACCELERATOR.LOG.FLOW.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "flow_log_enabled": {
+              "description": "Read by control(s): CTL.GLOBALACCELERATOR.LOG.FLOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_globalaccelerator_accelerator Properties",
+  "type": "object"
+}

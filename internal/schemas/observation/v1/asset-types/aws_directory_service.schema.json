@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_directory_service",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_directory_service observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "directory": {
+      "additionalProperties": true,
+      "properties": {
+        "edition": {
+          "description": "Read by control(s): CTL.DIRECTORYSERVICE.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.DIRECTORYSERVICE.ENABLED.001, CTL.DIRECTORYSERVICE.LOGGING.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_configured": {
+              "description": "Read by control(s): CTL.DIRECTORYSERVICE.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "type": {
+          "description": "Read by control(s): CTL.DIRECTORYSERVICE.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_directory_service Properties",
+  "type": "object"
+}

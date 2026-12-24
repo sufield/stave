@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_transit_gateway",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_transit_gateway observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_transit_gateway observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by control(s): CTL.VPC.SEGMENT.EASTWEST.001, CTL.VPC.TGW.FLOWLOGS.001",
+          "description": "Read by 4 controls: CTL.VPC.SEGMENT.EASTWEST.001, CTL.VPC.TGW.AUTOACCEPT.001, CTL.VPC.TGW.DEFAULTRT.001, …",
           "type": [
             "string",
             "null"
@@ -17,6 +17,20 @@
         "tgw": {
           "additionalProperties": true,
           "properties": {
+            "auto_accept_shared_attachments": {
+              "description": "Read by control(s): CTL.VPC.TGW.AUTOACCEPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_route_table_association": {
+              "description": "Read by control(s): CTL.VPC.TGW.DEFAULTRT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "flow_logs_enabled": {
               "description": "Read by control(s): CTL.VPC.TGW.FLOWLOGS.001",
               "type": [
