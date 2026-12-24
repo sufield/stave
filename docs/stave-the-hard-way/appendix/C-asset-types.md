@@ -53,4 +53,4 @@ never evaluates IAM roles.
 ## CLI
 
 - `stave version --capabilities` — print supported input types
-- `stave-collect discover` — resolve AWS services to the data Stave needs
+- `stave plan --services <list>` — resolve AWS services to the fields Stave needs

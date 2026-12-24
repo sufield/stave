@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "37d6a574667ceb6671f51d0bf8f53e7b24e51144bcd782c675b3303992aaa84c"
     },
-    "policy_fingerprint": "bf6042a21ac2ea7136db73862c81b1ef7b19f8a8f969453291cbab9630e7ae07",
+    "policy_fingerprint": "08040575b9cea5aece3b6d768bb3d9482fd994b436d5cb93f153dd4c853bf5de",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -2516,6 +2516,28 @@
         "storage.access.latent_public_list"
       ],
       "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
+      "control_name": "Protected Prefixes Must Not Be Publicly Readable",
+      "severity": "high",
+      "asset_id": "private-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": null,
+      "gap_cause": "inconclusive",
+      "reason": "public read access to protected prefix \"secrets/\" could not be determined from the snapshot"
+    },
+    {
+      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
+      "control_name": "Protected Prefixes Must Not Be Publicly Readable",
+      "severity": "high",
+      "asset_id": "public-phi-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": null,
+      "gap_cause": "inconclusive",
+      "reason": "public read access to protected prefix \"secrets/\" could not be determined from the snapshot"
     },
     {
       "control_id": "CTL.S3.REPO.ARTIFACT.001",

@@ -7,6 +7,7 @@ import (
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
 	staveversion "github.com/sufield/stave/internal/version"
@@ -24,6 +25,8 @@ func (c SnapshotCount) Int() int {
 type CompareRequest struct {
 	BaselineFindings  []evaluation.Finding
 	TargetFindings    []evaluation.Finding
+	BaselineChains    []findings.CompoundFinding
+	TargetChains      []findings.CompoundFinding
 	BaselineSnapshots SnapshotCount
 	TargetSnapshots   SnapshotCount
 	SLAThreshold      time.Duration
@@ -51,6 +54,8 @@ func Compare(req CompareRequest) (CompareResult, error) {
 	remediated := findingsToEntries(req.Sanitizer, diff.Resolved)
 	open := findingsToEntries(req.Sanitizer, diff.Remaining)
 	regressions := findingsToEntries(req.Sanitizer, diff.Introduced)
+	newChains := chainsOnlyIn(req.Sanitizer, req.TargetChains, req.BaselineChains)
+	closedChains := chainsOnlyIn(req.Sanitizer, req.BaselineChains, req.TargetChains)
 
 	v := report.NewAttestation(report.AttestationRequest{
 		Run: report.AttestationRunInfo{
@@ -68,9 +73,11 @@ func Compare(req CompareRequest) (CompareResult, error) {
 			Open:               len(open),
 			Regressions:        len(regressions),
 		},
-		Remediated:  remediated,
-		Open:        open,
-		Regressions: regressions,
+		Remediated:   remediated,
+		Open:         open,
+		Regressions:  regressions,
+		NewChains:    newChains,
+		ClosedChains: closedChains,
 	})
 
 	if err := contractvalidator.ValidateAttestation(v); err != nil {
@@ -80,8 +87,31 @@ func Compare(req CompareRequest) (CompareResult, error) {
 	return CompareResult{
 		Attestation:     v,
 		OpenCount:       len(open),
-		RegressionCount: len(regressions),
+		RegressionCount: len(regressions) + len(newChains),
 	}, nil
+}
+
+// chainsOnlyIn returns the chains in a whose finding ID is not in b. The
+// ID is stable for the same chain on the same assets.
+func chainsOnlyIn(san kernel.Sanitizer, a, b []findings.CompoundFinding) []report.AttestationChainEntry {
+	inB := make(map[kernel.FindingID]bool, len(b))
+	for i := range b {
+		inB[b[i].FindingID] = true
+	}
+	var out []report.AttestationChainEntry
+	for i := range a {
+		c := &a[i]
+		if inB[c.FindingID] {
+			continue
+		}
+		assetID := c.AssetID
+		if san != nil && assetID != "" {
+			assetID = asset.ID(san.ID(string(assetID)))
+		}
+		out = append(out, report.AttestationChainEntry{FindingID: c.FindingID, Chain: c.ChainID, AssetID: assetID, ControlsFailing: c.ControlsFailing})
+		inB[c.FindingID] = true // one entry per chain finding
+	}
+	return out
 }
 
 // AttestationEntries is a domain collection of report.AttestationEntry items with query methods.

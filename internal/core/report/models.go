@@ -239,6 +239,19 @@ type Attestation struct {
 	Remediated    []AttestationEntry `json:"remediated"`
 	Open          []AttestationEntry `json:"open"`
 	Regressions   []AttestationEntry `json:"regressions"`
+	// NewChains are compound chains open after but not before;
+	// ClosedChains the reverse. A new chain is a regression.
+	NewChains    []AttestationChainEntry `json:"new_chains,omitempty"`
+	ClosedChains []AttestationChainEntry `json:"closed_chains,omitempty"`
+}
+
+// AttestationChainEntry is one compound chain that opened or closed
+// between the before and after snapshots.
+type AttestationChainEntry struct {
+	FindingID       kernel.FindingID   `json:"finding_id"`
+	Chain           kernel.ChainID     `json:"chain"`
+	AssetID         asset.ID           `json:"asset_id,omitempty"`
+	ControlsFailing []kernel.ControlID `json:"controls_failing"`
 }
 
 // AttestationRunInfo contains metadata for the verification process.
@@ -335,11 +348,13 @@ type AttestationEntry struct {
 
 // AttestationRequest bundles inputs for constructing an Attestation.
 type AttestationRequest struct {
-	Run         AttestationRunInfo
-	Summary     AttestationSummary
-	Remediated  []AttestationEntry
-	Open        []AttestationEntry
-	Regressions []AttestationEntry
+	Run          AttestationRunInfo
+	Summary      AttestationSummary
+	Remediated   []AttestationEntry
+	Open         []AttestationEntry
+	Regressions  []AttestationEntry
+	NewChains    []AttestationChainEntry
+	ClosedChains []AttestationChainEntry
 }
 
 // NewAttestation constructs an Attestation with normalized slices.
@@ -352,6 +367,8 @@ func NewAttestation(req AttestationRequest) *Attestation {
 		Remediated:    emptyIfNil(req.Remediated),
 		Open:          emptyIfNil(req.Open),
 		Regressions:   emptyIfNil(req.Regressions),
+		NewChains:     req.NewChains,
+		ClosedChains:  req.ClosedChains,
 	}
 }
 

@@ -71,6 +71,14 @@ a `present` check that only guards a comparison of the same field does not.
 Only controls that name the asset's type in `applicable_asset_types` report
 these gaps.
 
+A check is also indeterminate when it ran but could not decide. Such an
+entry has `gap_cause: inconclusive`, an empty `missing_fields` and a
+`reason`. The common case is time coverage for duration and recurrence
+controls: the snapshots must span the control's window, and no gap between
+snapshots may be longer than that window, because a longer gap could hide an
+exposure that outlasts it. A control with a zero window (any exposure
+violates at once) has no coverage requirement.
+
 ## Exit codes
 
 | Code | Meaning |

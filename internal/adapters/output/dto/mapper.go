@@ -57,6 +57,9 @@ func fromIndeterminateFindings(fs []remediation.Finding) []IndeterminateDTO {
 			MissingFields: f.MissingFields(),
 			GapCause:      classifyGapCause(f.MissingFields()),
 		}
+		if f.InconclusiveReason != "" {
+			out[i].GapCause, out[i].Reason = "inconclusive", f.InconclusiveReason
+		}
 	}
 	return out
 }

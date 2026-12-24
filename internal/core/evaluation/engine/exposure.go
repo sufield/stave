@@ -90,6 +90,7 @@ func (e *prefixEvaluator) assetExposure(
 		exposureResult := facts.CheckExposure(prefix)
 		if exposureResult.Inconclusive {
 			row.Verdict = evaluation.VerdictInconclusive
+			row.Reason = fmt.Sprintf("public read access to protected prefix %q could not be determined from the snapshot", prefix)
 			continue
 		}
 		if !exposureResult.Exposed {

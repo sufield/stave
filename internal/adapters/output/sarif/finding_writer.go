@@ -557,6 +557,11 @@ func buildIndeterminateResults(indet []appcontracts.EnrichedFinding, existingRul
 			"stave/verdict":        "INDETERMINATE",
 			"stave/missing_fields": missing,
 		}
+		if f.InconclusiveReason != "" { // the check ran but could not decide
+			msg = fmt.Sprintf("INDETERMINATE: %s on %s (%s) — %s",
+				f.ControlID, f.AssetID, f.AssetType, f.InconclusiveReason)
+			props["stave/reason"] = f.InconclusiveReason
+		}
 
 		result := sarifResult{
 			RuleID:    f.ControlID,

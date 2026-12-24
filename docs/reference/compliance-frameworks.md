@@ -19,7 +19,7 @@ contains YAML mappings from framework requirements to Stave control IDs.
 
 [`data/frameworks/`](../../data/README.md) holds checklists: each lists
 a framework's checkable items and the Stave controls that cover them.
-`stave-author catalog gaps <file>` reads one and reports which items the
+Each item names its covering controls, so the file itself shows what the
 catalog covers. `stave-grc compliance` doesn't read these files.
 
 | Checklist | File | Items |
@@ -39,10 +39,6 @@ catalog covers. `stave-grc compliance` doesn't read these files.
 | SAA-C03 Domain 1: Design Secure Architectures | `saa-c03-security.yaml` | 32 |
 | AWS Security Hub AI Security Best Practices v1.0.0 | `securityhub-ai-best-practices.yaml` | 31 |
 | Time-to-Compromise Coverage (AWS) | `ttc-aws.yaml` | 47 |
-
-```bash
-stave-author catalog gaps data/frameworks/cis-aws-v3.yaml
-```
 
 ## Compliance commands
 

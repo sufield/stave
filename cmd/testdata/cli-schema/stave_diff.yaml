@@ -8,7 +8,10 @@ description: |-
       Two observation directories   Evaluates both with the same controls and
                                     writes a verification report (JSON). Use it
                                     after a fix to confirm it worked without
-                                    introducing new findings.
+                                    introducing new findings. Compound chains
+                                    that opened are listed in new_chains (a
+                                    regression, exit 3), closed ones in
+                                    closed_chains.
       Two evaluation JSON files     Compares the findings of two
                                     `stave apply --format json` outputs, for
                                     example main against a pull request.

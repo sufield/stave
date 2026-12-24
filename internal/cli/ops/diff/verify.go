@@ -14,6 +14,8 @@ import (
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
 	"github.com/sufield/stave/internal/adapters/predicate"
 	appattest "github.com/sufield/stave/internal/app/attestation"
+	"github.com/sufield/stave/internal/chaindata"
+	"github.com/sufield/stave/internal/core/capabilities"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -63,6 +65,12 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 
 	sanitizer := sanitize.Policy{SanitizeIDs: cfg.SanitizeIDs, PathMode: sanitize.PathMode(cfg.PathMode)}.NewSanitizer()
 
+	// The embedded chain catalog, as stave apply uses by default.
+	chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
+	if err != nil {
+		return nil, false, fmt.Errorf("load embedded chains: %w", err)
+	}
+
 	var buf bytes.Buffer
 	perr := appattest.PerformAttestation(ctx, appattest.WorkflowDeps{
 		LoadPolicies: func(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
@@ -80,6 +88,7 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 		},
 		BeginStage: cfg.Progress,
 	}, appattest.Request{
+		ChainDefs:      chains,
 		BaselineSource: cfg.BeforeDir,
 		TargetSource:   cfg.AfterDir,
 		PolicySource:   cfg.ControlsDir,

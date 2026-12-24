@@ -321,7 +321,7 @@ To add new controls:
 1. Create a YAML file in the appropriate pack directory
 2. Use DSL version `ctrl.v1`
 3. Define clear `unsafe_predicate` conditions
-4. Add per-control tests in the YAML's own `tests:` block (run via `stave-author test`) and cover the predicate logic at the call site under `internal/core/...`
+4. Add an e2e case under `testdata/e2e/<case>/` (controls, observations, expected output) in which the control fires and cover the predicate logic at the call site under `internal/core/...`
 
 Example control:
 

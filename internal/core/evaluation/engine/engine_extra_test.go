@@ -259,18 +259,6 @@ func TestUnsupportedStrategy(t *testing.T) {
 // Assessor helpers
 // ---------------------------------------------------------------------------
 
-func TestAssessorContinuityLimit(t *testing.T) {
-	a := NewAssessor()
-	if got := a.ContinuityLimit(); got != DefaultContinuityLimit {
-		t.Fatalf("default = %v", got)
-	}
-
-	a.governance.continuityLimit = 6 * time.Hour
-	if got := a.ContinuityLimit(); got != 6*time.Hour {
-		t.Fatalf("custom = %v", got)
-	}
-}
-
 func TestAssessorSLAThresholdFor(t *testing.T) {
 	a := &Assessor{governance: GovernanceConfig{slaThreshold: 168 * time.Hour}}
 

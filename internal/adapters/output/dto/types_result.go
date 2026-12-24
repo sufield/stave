@@ -61,6 +61,7 @@ type IndeterminateDTO struct {
 	Verdict       string   `json:"verdict"`
 	MissingFields []string `json:"missing_fields"`
 	GapCause      string   `json:"gap_cause"`
+	Reason        string   `json:"reason,omitempty"`
 }
 
 // ResultDTO is the top-level evaluation output envelope content.

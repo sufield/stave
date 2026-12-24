@@ -35,22 +35,16 @@ The capability vocabulary is closed (78 terms) because open vocabularies produce
 The catalog groups chains by family: the service prefix of the chain ID (e.g. `iam_`, `s3_`, `apigw_`). Each chain shows its compound severity and a one-line description.
 
 ```bash
-# All chains, grouped by family
-stave-author catalog --kind chain
-
-# Just one family
-stave-author catalog --kind chain --family iam
-
-# Full descriptions (default truncates to one phrase)
-stave-author catalog --kind chain --verbose
-
-# Machine-readable
-stave-author catalog --kind chain --format json
+# Which chains can fire on your observations, and what blocks the rest
+stave plan --observations ./observations --format json | jq '.chains[]'
 ```
+
+Chain definitions are YAML files in `internal/chains/`, one per chain; the
+file holds the chain's severity and description.
 
 ## Rendering Chain Documentation
 
-To publish the chain catalog in your own format, render the JSON above with
+To publish the chain catalog in your own format, render those YAML files with
 any template tool you already use, such as `jq` or a static-site generator.
 Keeping the data in Stave's output and the presentation in your tool means a
 new chain needs no documentation change.

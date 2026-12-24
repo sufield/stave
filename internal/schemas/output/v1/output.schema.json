@@ -349,7 +349,7 @@
             "$ref": "#/$defs/Indeterminate"
           },
           "type": "array",
-          "description": "Checks that could not be completed because the snapshot lacks fields the control reads. Any entry means safety is not proven: stave apply exits 5 when there are no violations but some results are indeterminate."
+          "description": "Checks that could not be completed: the snapshot lacks fields the control reads, or the check ran but could not decide (gap_cause inconclusive). Any entry means safety is not proven: stave apply exits 5 when there are no violations but some results are indeterminate."
         },
         "near_miss_chains": {
           "items": {
@@ -433,6 +433,20 @@
             }
           },
           "additionalProperties": true
+        },
+        "new_chains": {
+          "type": "array",
+          "description": "Compound chains open after but not before. Each is a regression.",
+          "items": {
+            "$ref": "#/$defs/AttestationChainEntry"
+          }
+        },
+        "closed_chains": {
+          "type": "array",
+          "description": "Compound chains open before but not after.",
+          "items": {
+            "$ref": "#/$defs/AttestationChainEntry"
+          }
         },
         "summary": {
           "type": "object",
@@ -573,6 +587,39 @@
         }
       },
       "type": "object"
+    },
+    "AttestationChainEntry": {
+      "type": "object",
+      "required": [
+        "finding_id",
+        "chain",
+        "controls_failing"
+      ],
+      "properties": {
+        "finding_id": {
+          "type": "string",
+          "description": "Stable ID of the compound finding (same chain on the same assets)."
+        },
+        "chain": {
+          "type": "string",
+          "description": "ID of the chain definition."
+        },
+        "asset_id": {
+          "type": "string",
+          "description": "Representative contributing asset."
+        },
+        "controls_failing": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Controls whose failures make up the chain."
+        }
+      },
+      "additionalProperties": false
     },
     "AttestationStatus": {
       "additionalProperties": true,
@@ -818,13 +865,18 @@
         },
         "gap_cause": {
           "type": "string",
-          "description": "Likely reason the data is missing: tag_gap, api_gap, collector_gap or derived_gap.",
+          "description": "Likely reason the data is missing: tag_gap, api_gap, collector_gap or derived_gap; inconclusive when the check ran but could not decide (see reason).",
           "enum": [
             "tag_gap",
             "api_gap",
             "collector_gap",
-            "derived_gap"
+            "derived_gap",
+            "inconclusive"
           ]
+        },
+        "reason": {
+          "type": "string",
+          "description": "Why an inconclusive check could not decide, e.g. a gap between snapshots longer than the control allows."
         },
         "missing_fields": {
           "items": {

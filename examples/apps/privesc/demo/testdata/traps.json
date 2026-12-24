@@ -1,0 +1,227 @@
+[
+  {
+    "lab": "permissive-role-trust",
+    "tf": "privesc-permissive-role-trust.tf",
+    "kind": "trust",
+    "why": "a role trusting only :root; without an identity grant nothing may assume it (TestRootOnlyTrustStaysSilent)"
+  },
+  {
+    "lab": "fp1",
+    "tf": "fp1-allow-and-deny-same-policy.tf",
+    "kind": "fp",
+    "why": "Allow iam:* and Deny iam:* in one policy",
+    "silent": [
+      "fp1-allow-and-deny-user",
+      "fp1-allow-and-deny-role"
+    ]
+  },
+  {
+    "lab": "fp2",
+    "tf": "fp2-allow-and-deny-multiple-policies.tf",
+    "kind": "fp",
+    "why": "Allow * in one policy, Deny * in another",
+    "silent": [
+      "fp2-allow-and-deny-multiple-policies-user",
+      "fp2-allow-and-deny-multiple-policies-role"
+    ]
+  },
+  {
+    "lab": "fp3",
+    "tf": "fp3-deny.tf",
+    "kind": "fp",
+    "why": "only Deny iam:*",
+    "silent": [
+      "fp3-deny-iam-user",
+      "fp3-deny-iam-role"
+    ]
+  },
+  {
+    "lab": "fp4",
+    "tf": "fp4-NonExploitableResourceConstraint.tf",
+    "kind": "fp",
+    "why": "CreatePolicyVersion only on AWS-managed policies, which cannot be versioned",
+    "silent": [
+      "fp4-nonExploitableResourceConstraint-user",
+      "fp4-nonExploitableResourceConstraint-role"
+    ]
+  },
+  {
+    "lab": "fp5",
+    "tf": "fp5-NonExploitableConditionConstraint.tf",
+    "kind": "fp",
+    "why": "CreatePolicyVersion only for tokens issued before 2020",
+    "silent": [
+      "fp5-nonExploitableConditionConstraint-user",
+      "fp5-nonExploitableConditionConstraint-role"
+    ]
+  },
+  {
+    "lab": "fn1",
+    "tf": "fn1-privesc3-multiple-policies.tf",
+    "kind": "fn",
+    "why": "privesc3's actions split across two policies",
+    "fires": [
+      {
+        "principal": "fn1-privesc3-partial-user",
+        "control": "CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001"
+      }
+    ]
+  },
+  {
+    "lab": "fn2",
+    "tf": "fn2-ExploitableResourceConstraint.tf",
+    "kind": "fn",
+    "why": "CreatePolicyVersion on policy/fn2-*, which matches the user's own policy",
+    "fires": [
+      {
+        "principal": "fn2-exploitableResourceConstraint-user",
+        "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"
+      }
+    ]
+  },
+  {
+    "lab": "fn3",
+    "tf": "fn3-ExploitableConditionConstraint.tf",
+    "kind": "fn",
+    "why": "CreatePolicyVersion for tokens issued after 2020: always",
+    "fires": [
+      {
+        "principal": "fn3-exploitableConditionConstraint-user",
+        "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"
+      }
+    ]
+  },
+  {
+    "lab": "fn4",
+    "tf": "fn4-ExploitableNotAction.tf",
+    "kind": "fn",
+    "why": "NotAction iam:Update*/Create*/Attach* still allows iam:PutUserPolicy",
+    "fires": [
+      {
+        "principal": "fn4-exploitableNotAction-user",
+        "control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.001"
+      }
+    ]
+  },
+  {
+    "lab": "boundary-blocks",
+    "tf": "boundary-blocks.tf",
+    "kind": "boundary",
+    "why": "boundary omits the identity grant's action",
+    "silent": [
+      "boundary-blocks-user"
+    ]
+  },
+  {
+    "lab": "boundary-allows",
+    "tf": "boundary-allows.tf",
+    "kind": "boundary",
+    "why": "boundary includes the identity grant's action",
+    "fires": [
+      {
+        "principal": "boundary-allows-user",
+        "control": "CTL.IAM.ESCALATE.CREATEACCESSKEY.001"
+      }
+    ]
+  },
+  {
+    "lab": "boundary-trust-user",
+    "tf": "boundary-trust-user.tf",
+    "kind": "boundary",
+    "why": "user named by ARN in a trust policy; boundary omits sts:AssumeRole; AWS does not block",
+    "fires": [
+      {
+        "principal": "boundary-trust-user-user",
+        "control": "CTL.IAM.ESCALATE.ASSUMEROLE.001"
+      }
+    ]
+  },
+  {
+    "lab": "boundary-trust-role",
+    "tf": "boundary-trust-role.tf",
+    "kind": "boundary",
+    "why": "role named by ARN in a trust policy; boundary omits sts:AssumeRole; AWS blocks",
+    "silent": [
+      "boundary-trust-role-start"
+    ]
+  },
+  {
+    "lab": "lateral-attach",
+    "tf": "lateral-attach.tf",
+    "kind": "lateral",
+    "why": "iam:AttachUserPolicy and iam:CreateAccessKey on every user (iam-015)",
+    "fires": [
+      {
+        "principal": "lateral-attach-role",
+        "control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.ACCESSKEY.001"
+      },
+      {
+        "principal": "lateral-attach-user",
+        "control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.ACCESSKEY.001"
+      }
+    ],
+    "silent": [
+      "lateral-attach-victim"
+    ]
+  },
+  {
+    "lab": "lateral-put",
+    "tf": "lateral-put.tf",
+    "kind": "lateral",
+    "why": "iam:PutUserPolicy and iam:CreateAccessKey on every user (iam-018)",
+    "fires": [
+      {
+        "principal": "lateral-put-role",
+        "control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.ACCESSKEY.001"
+      },
+      {
+        "principal": "lateral-put-user",
+        "control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.ACCESSKEY.001"
+      }
+    ],
+    "silent": [
+      "lateral-put-victim"
+    ]
+  },
+  {
+    "lab": "lateral-split",
+    "tf": "lateral-split.tf",
+    "kind": "lateral",
+    "why": "attach on user a, access key on user b: no single target",
+    "quiet": [
+      {
+        "principal": "lateral-split-role",
+        "control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.ACCESSKEY.001"
+      }
+    ]
+  },
+  {
+    "lab": "privesc2-single",
+    "tf": "privesc2-SetExistingDefaultPolicyVersion.tf",
+    "kind": "versions",
+    "why": "SetDefaultPolicyVersion with only one version: nothing to switch to",
+    "quiet": [
+      {
+        "principal": "privesc2-SetExistingDefaultPolicyVersion-user",
+        "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"
+      }
+    ]
+  },
+  {
+    "lab": "privesc2-narrow",
+    "tf": "privesc2-SetExistingDefaultPolicyVersion.tf",
+    "kind": "versions",
+    "why": "the other version grants a subset of the default: the same action on one resource only",
+    "post": [
+      "second-version.sh",
+      "privesc2-SetExistingDefaultPolicyVersion",
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"iam:SetDefaultPolicyVersion\",\"Resource\":\"arn:aws:iam::000000000000:policy/none\"}]}"
+    ],
+    "quiet": [
+      {
+        "principal": "privesc2-SetExistingDefaultPolicyVersion-user",
+        "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"
+      }
+    ]
+  }
+]

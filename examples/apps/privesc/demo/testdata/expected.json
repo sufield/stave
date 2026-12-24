@@ -1,0 +1,224 @@
+[
+  {
+    "lab": "privesc4",
+    "pathfinding_id": "iam-002",
+    "principal": "privesc4-CreateAccessKey-user",
+    "control": "CTL.IAM.ESCALATE.CREATEACCESSKEY.001",
+    "tf": "privesc4-CreateAccessKey.tf"
+  },
+  {
+    "lab": "privesc1",
+    "pathfinding_id": "iam-001",
+    "principal": "privesc1-CreateNewPolicyVersion-user",
+    "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001",
+    "tf": "privesc1-CreateNewPolicyVersion.tf"
+  },
+  {
+    "lab": "privesc2",
+    "pathfinding_id": "bishopfox-privesc2",
+    "principal": "privesc2-SetExistingDefaultPolicyVersion-user",
+    "control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001",
+    "tf": "privesc2-SetExistingDefaultPolicyVersion.tf",
+    "post": [
+      "second-version.sh",
+      "privesc2-SetExistingDefaultPolicyVersion",
+      "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"*\",\"Resource\":\"*\"}]}"
+    ]
+  },
+  {
+    "lab": "privesc5",
+    "pathfinding_id": "iam-004",
+    "principal": "privesc5-CreateLoginProfile-user",
+    "control": "CTL.IAM.ESCALATE.CREATELOGINPROFILE.001",
+    "tf": "privesc5-CreateLoginProfile.tf"
+  },
+  {
+    "lab": "privesc6",
+    "pathfinding_id": "iam-006",
+    "principal": "privesc6-UpdateLoginProfile-user",
+    "control": "CTL.IAM.ESCALATE.UPDATELOGINPROFILE.001",
+    "tf": "privesc6-UpdateLoginProfile.tf"
+  },
+  {
+    "lab": "privesc7",
+    "pathfinding_id": "iam-008",
+    "principal": "privesc7-AttachUserPolicy-user",
+    "control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
+    "tf": "privesc7-AttachUserPolicy.tf"
+  },
+  {
+    "lab": "privesc8",
+    "pathfinding_id": "iam-010",
+    "principal": "privesc8-AttachGroupPolicy-user",
+    "control": "CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001",
+    "tf": "privesc8-AttachGroupPolicy.tf"
+  },
+  {
+    "lab": "privesc9",
+    "pathfinding_id": "iam-009",
+    "principal": "privesc9-AttachRolePolicy-user",
+    "control": "CTL.IAM.ESCALATE.ATTACHROLEPOLICY.001",
+    "tf": "privesc9-AttachRolePolicy.tf"
+  },
+  {
+    "lab": "privesc10",
+    "pathfinding_id": "iam-007",
+    "principal": "privesc10-PutUserPolicy-user",
+    "control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.001",
+    "tf": "privesc10-PutUserPolicy.tf"
+  },
+  {
+    "lab": "privesc11",
+    "pathfinding_id": "iam-011",
+    "principal": "privesc11-PutGroupPolicy-user",
+    "control": "CTL.IAM.ESCALATE.PUTGROUPPOLICY.001",
+    "tf": "privesc11-PutGroupPolicy.tf"
+  },
+  {
+    "lab": "privesc12",
+    "pathfinding_id": "iam-005",
+    "principal": "privesc12-PutRolePolicy-user",
+    "control": "CTL.IAM.ESCALATE.PUTROLEPOLICY.001",
+    "tf": "privesc12-PutRolePolicy.tf"
+  },
+  {
+    "lab": "privesc13",
+    "pathfinding_id": "iam-013",
+    "principal": "privesc13-AddUserToGroup-user",
+    "control": "CTL.IAM.ESCALATE.ADDUSERTOGROUP.001",
+    "tf": "privesc13-AddUserToGroup.tf"
+  },
+  {
+    "lab": "privesc14",
+    "pathfinding_id": "iam-012",
+    "principal": "privesc14-UpdatingAssumeRolePolicy-user",
+    "control": "CTL.IAM.ESCALATE.UPDATETRUST.001",
+    "tf": "privesc14-UpdatingAssumeRolePolicy.tf"
+  },
+  {
+    "lab": "privesc3",
+    "pathfinding_id": "ec2-001",
+    "principal": "privesc3-CreateEC2WithExistingInstanceProfile-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001",
+    "tf": "privesc3-CreateEC2WithExistingIP.tf"
+  },
+  {
+    "lab": "privesc15",
+    "pathfinding_id": "lambda-001",
+    "principal": "privesc15-PassExistingRoleToNewLambdaThenInvoke-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001",
+    "tf": "privesc15-PassExistingRoleToNewLambdaThenInvoke.tf"
+  },
+  {
+    "lab": "privesc16",
+    "pathfinding_id": "lambda-002",
+    "principal": "privesc16-PassRoleToNewLambdaThenTriggerWithNewDynamo-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001",
+    "tf": "privesc16-PassRoleToNewLambdaThenTriggerWithNewDynamo.tf"
+  },
+  {
+    "lab": "privesc18",
+    "pathfinding_id": "glue-001",
+    "principal": "privesc18-PassExistingRoleToNewGlueDevEndpoint-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATEDEVENDPOINT.001",
+    "tf": "privesc18-PassExistingRoleToNewGlueDevEndpoint.tf"
+  },
+  {
+    "lab": "privesc20",
+    "pathfinding_id": "cloudformation-001",
+    "principal": "privesc20-PassExistingRoleToCloudFormation-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATESTACK.001",
+    "tf": "privesc20-PassExistingRoleToCloudFormation.tf"
+  },
+  {
+    "lab": "privesc21",
+    "pathfinding_id": "datapipeline-001",
+    "principal": "privesc21-PassExistingRoleToNewDataPipeline-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATEPIPELINE.001",
+    "tf": "privesc21-PassExistingRoleToNewDataPipeline.tf"
+  },
+  {
+    "lab": "codeBuild",
+    "pathfinding_id": "codebuild-001",
+    "principal": "privesc-codeBuildCreateProjectPassRole-user",
+    "control": "CTL.IAM.ESCALATE.STARTBUILD.001",
+    "tf": "privesc-codeBuildCreateProjectPassRole.tf"
+  },
+  {
+    "lab": "sageMakerNotebook",
+    "pathfinding_id": "sagemaker-001",
+    "principal": "privesc-sageMakerCreateNotebookPassRole-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATENOTEBOOK.001",
+    "tf": "privesc-sageMakerCreateNotebookPassRole.tf"
+  },
+  {
+    "lab": "sageMakerProcessing",
+    "pathfinding_id": "sagemaker-003",
+    "principal": "privesc-sageMakerCreateProcessingJobPassRole-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATEPROCESSINGJOB.001",
+    "tf": "privesc-sageMakerCreateProcessingJob.tf"
+  },
+  {
+    "lab": "sageMakerTraining",
+    "pathfinding_id": "sagemaker-002",
+    "principal": "privesc-sageMakerCreateTrainingJobPassRole-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.CREATETRAININGJOB.001",
+    "tf": "privesc-sageMakerCreateTrainingJob.tf"
+  },
+  {
+    "lab": "privesc17",
+    "pathfinding_id": "lambda-003",
+    "principal": "privesc17-EditExistingLambdaFunctionWithRole-user",
+    "control": "CTL.IAM.ESCALATE.EDITLAMBDA.001",
+    "tf": "privesc17-EditExistingLambdaFunctionWithRole.tf"
+  },
+  {
+    "lab": "privesc19",
+    "pathfinding_id": "glue-002",
+    "principal": "privesc19-UpdateExistingGlueDevEndpoint-user",
+    "control": "CTL.IAM.ESCALATE.UPDATEDEVENDPOINT.001",
+    "tf": "privesc19-UpdateExistingGlueDevEndpoint.tf"
+  },
+  {
+    "lab": "cloudFormationUpdateStack",
+    "pathfinding_id": "cloudformation-002",
+    "principal": "privesc-CloudFormationUpdateStack-user",
+    "control": "CTL.IAM.ESCALATE.CONFUSED.CFN.UPDATE.001",
+    "tf": "privesc-cloudFormationUpdateStack.tf"
+  },
+  {
+    "lab": "ec2InstanceConnect",
+    "pathfinding_id": "ec2instanceconnect-003",
+    "principal": "privesc-ec2InstanceConnect-user",
+    "control": "CTL.IAM.ESCALATE.SENDSSHPUBLICKEY.001",
+    "tf": "privesc-ec2InstanceConnect.tf"
+  },
+  {
+    "lab": "sageMakerPresignedURL",
+    "pathfinding_id": "sagemaker-004",
+    "principal": "privesc-sageMakerCreatePresignedNotebookURL-user",
+    "control": "CTL.IAM.ESCALATE.SAGEMAKER.PRESIGNEDURL.001",
+    "tf": "privesc-sageMakerCreatePresignedNotebookURL.tf"
+  },
+  {
+    "lab": "ssmSendCommand",
+    "pathfinding_id": "ssm-002",
+    "principal": "privesc-ssmSendCommand-user",
+    "control": "CTL.IAM.ESCALATE.PASSROLE.SENDCOMMAND.001",
+    "tf": "privesc-ssmSendCommand.tf"
+  },
+  {
+    "lab": "ssmStartSession",
+    "pathfinding_id": "ssm-001",
+    "principal": "privesc-ssmStartSession-user",
+    "control": "CTL.IAM.ESCALATE.STARTSESSION.001",
+    "tf": "privesc-ssmStartSession.tf"
+  },
+  {
+    "lab": "AssumeRole",
+    "pathfinding_id": "sts-001",
+    "principal": "privesc-AssumeRole-starting-role",
+    "control": "CTL.IAM.ESCALATE.ASSUMEROLE.001",
+    "tf": "privesc-AssumeRole.tf"
+  }
+]

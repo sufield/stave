@@ -385,6 +385,7 @@ type indeterminateGroup struct {
 	severity  string
 	assets    []string
 	missing   []string
+	reasons   []string // why inconclusive checks could not decide
 }
 
 // groupIndeterminate collapses (control, asset) indeterminate results into
@@ -410,6 +411,9 @@ func groupIndeterminate(fs []appcontracts.EnrichedFinding) []indeterminateGroup 
 			if !slices.Contains(g.missing, m) {
 				g.missing = append(g.missing, m)
 			}
+		}
+		if r := f.InconclusiveReason; r != "" && !slices.Contains(g.reasons, r) {
+			g.reasons = append(g.reasons, r)
 		}
 	}
 	return groups
@@ -442,7 +446,7 @@ func (w *FindingWriter) writeIndeterminate(d *drawer, enriched *appcontracts.Enr
 	}
 	groups := groupIndeterminate(enriched.IndeterminateFindings)
 	total := len(groups)
-	d.f("\nIndeterminate (%s on %s) — cannot evaluate, data missing\n",
+	d.f("\nIndeterminate (%s on %s) — safety not proven\n",
 		plural(total, "control", "controls"),
 		plural(countUniqueAssets(enriched.IndeterminateFindings), "asset", "assets"))
 	d.ln(strings.Repeat("-", 50))
@@ -455,12 +459,15 @@ func (w *FindingWriter) writeIndeterminate(d *drawer, enriched *appcontracts.Enr
 		if len(g.missing) > 0 {
 			d.f("             Missing: %s\n", strings.Join(g.missing, ", "))
 		}
+		if len(g.reasons) > 0 {
+			d.f("             Undecided: %s\n", strings.Join(g.reasons, "; "))
+		}
 	}
 	if limit < total {
 		d.f("  ... and %s (use --indeterminate-only to see all)\n",
 			plural(total-limit, "more control", "more controls"))
 	}
-	d.f("\n  Collect the missing fields to convert these to confirmed findings or passes.\n")
+	d.f("\n  Collect the missing fields (or snapshots close enough together) to convert these to confirmed findings or passes.\n")
 }
 
 // assetSummary renders a group's assets: the name alone for one asset,

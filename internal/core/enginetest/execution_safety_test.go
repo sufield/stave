@@ -30,6 +30,9 @@ func TestNoBannedImportsInRuntime(t *testing.T) {
 		// nothing in there links into the runtime binary, so the
 		// air-gap import policy does not apply.
 		"experiments": {},
+		// examples/apps/* are separate Go modules too (the privesc demo
+		// captures from the emulator over HTTP); none links into Stave.
+		"examples/apps": {},
 	}
 
 	root := findRepoRoot(t)
@@ -227,6 +230,8 @@ func TestNoCredentialEnvReads(t *testing.T) {
 	excludedDirs := map[string]struct{}{
 		"vendor":         {},
 		"internal/tools": {},
+		// Separate Go modules; the privesc demo reads the emulator's keys.
+		"examples/apps": {},
 	}
 
 	root := findRepoRoot(t)

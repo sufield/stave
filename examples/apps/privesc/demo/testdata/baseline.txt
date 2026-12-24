@@ -1,0 +1,33 @@
+# Iteration 0 baseline: workspace/bishopfox capture + iam-lean transform + stave, on the AWS Emulator.
+# Each lab run alone on a cleared emulator (demo/labs.sh --oracle, removed in iteration 8), 2026-12-23. Iteration 8 must match or beat it lab for lab.
+PASS privesc4 privesc4-CreateAccessKey-user CTL.IAM.ESCALATE.CREATEACCESSKEY.001
+PASS privesc1 privesc1-CreateNewPolicyVersion-user CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001
+PASS privesc5 privesc5-CreateLoginProfile-user CTL.IAM.ESCALATE.CREATELOGINPROFILE.001
+PASS privesc6 privesc6-UpdateLoginProfile-user CTL.IAM.ESCALATE.UPDATELOGINPROFILE.001
+PASS privesc7 privesc7-AttachUserPolicy-user CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001
+PASS privesc8 privesc8-AttachGroupPolicy-user CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001
+PASS privesc9 privesc9-AttachRolePolicy-user CTL.IAM.ESCALATE.ATTACHROLEPOLICY.001
+PASS privesc10 privesc10-PutUserPolicy-user CTL.IAM.ESCALATE.PUTUSERPOLICY.001
+PASS privesc11 privesc11-PutGroupPolicy-user CTL.IAM.ESCALATE.PUTGROUPPOLICY.001
+PASS privesc12 privesc12-PutRolePolicy-user CTL.IAM.ESCALATE.PUTROLEPOLICY.001
+PASS privesc13 privesc13-AddUserToGroup-user CTL.IAM.ESCALATE.ADDUSERTOGROUP.001
+PASS privesc14 privesc14-UpdatingAssumeRolePolicy-user CTL.IAM.ESCALATE.UPDATETRUST.001
+PASS privesc3 privesc3-CreateEC2WithExistingInstanceProfile-user CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001
+PASS privesc15 privesc15-PassExistingRoleToNewLambdaThenInvoke-user CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001
+PASS privesc16 privesc16-PassRoleToNewLambdaThenTriggerWithNewDynamo-user CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001
+PASS privesc18 privesc18-PassExistingRoleToNewGlueDevEndpoint-user CTL.IAM.ESCALATE.PASSROLE.CREATEDEVENDPOINT.001
+PASS privesc20 privesc20-PassExistingRoleToCloudFormation-user CTL.IAM.ESCALATE.PASSROLE.CREATESTACK.001
+PASS privesc21 privesc21-PassExistingRoleToNewDataPipeline-user CTL.IAM.ESCALATE.PASSROLE.CREATEPIPELINE.001
+PASS codeBuild privesc-codeBuildCreateProjectPassRole-user CTL.IAM.ESCALATE.STARTBUILD.001
+PASS sageMakerNotebook privesc-sageMakerCreateNotebookPassRole-user CTL.IAM.ESCALATE.PASSROLE.CREATENOTEBOOK.001
+PASS sageMakerProcessing privesc-sageMakerCreateProcessingJobPassRole-user CTL.IAM.ESCALATE.PASSROLE.CREATEPROCESSINGJOB.001
+PASS sageMakerTraining privesc-sageMakerCreateTrainingJobPassRole-user CTL.IAM.ESCALATE.PASSROLE.CREATETRAININGJOB.001
+PASS privesc17 privesc17-EditExistingLambdaFunctionWithRole-user CTL.IAM.ESCALATE.EDITLAMBDA.001
+PASS privesc19 privesc19-UpdateExistingGlueDevEndpoint-user CTL.IAM.ESCALATE.UPDATEDEVENDPOINT.001
+PASS cloudFormationUpdateStack privesc-CloudFormationUpdateStack-user CTL.IAM.ESCALATE.CONFUSED.CFN.UPDATE.001
+PASS ec2InstanceConnect privesc-ec2InstanceConnect-user CTL.IAM.ESCALATE.SENDSSHPUBLICKEY.001
+PASS sageMakerPresignedURL privesc-sageMakerCreatePresignedNotebookURL-user CTL.IAM.ESCALATE.SAGEMAKER.PRESIGNEDURL.001
+PASS ssmSendCommand privesc-ssmSendCommand-user CTL.IAM.ESCALATE.PASSROLE.SENDCOMMAND.001
+PASS ssmStartSession privesc-ssmStartSession-user CTL.IAM.ESCALATE.STARTSESSION.001
+MISS AssumeRole privesc-AssumeRole-starting-role CTL.IAM.ESCALATE.ASSUMEROLE.001
+29 of 30 labs pass

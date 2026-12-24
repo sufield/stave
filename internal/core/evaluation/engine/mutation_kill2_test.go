@@ -1136,7 +1136,7 @@ func TestUnsafeDurationStrategy_Pass_WithSufficientCoverage(t *testing.T) {
 		{base.Add(12 * time.Hour), false},
 	})
 	span := &recordingSpan{}
-	deps := &stubDeps{Assessor: testAssessor(4*time.Hour, now), span: span}
+	deps := &stubDeps{Assessor: testAssessor(6*time.Hour, now), span: span} // 6h gaps: within the window
 	ctl := testControl("CTL.DUR.PASS", policy.TypeUnsafeDuration)
 	s := &unsafeDurationStrategy{deps: deps, ctl: ctl}
 	row, findings := s.Evaluate(tl, now, IdentityIndex{})

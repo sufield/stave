@@ -19,7 +19,6 @@ import (
 // case but the duplicate-name diagnostic fires at compile time).
 type strategyDeps interface {
 	slaThresholdFor(ctl *policy.ControlDefinition) time.Duration
-	ContinuityLimit() time.Duration
 	confidenceCalculator() evaluation.ConfidenceCalculator
 	Logger() *slog.Logger
 	PredicateParser() policy.PredicateParser
@@ -42,8 +41,8 @@ var (
 
 // validateCoverage runs the standard coverage check used by every
 // duration- or recurrence-style strategy: minimum coverage span equal
-// to the threshold (or recurrence window), maximum gap equal to the
-// strategy's continuity limit. Returns (reason, false) when coverage
+// to the threshold (or recurrence window), and a maximum gap between
+// snapshots of the same length. Returns (reason, false) when coverage
 // is insufficient and the caller should downgrade to INCONCLUSIVE.
 //
 // The validator was constructed inline by both unsafeDurationStrategy
@@ -58,7 +57,9 @@ func validateCoverage(deps strategyDeps, t *asset.ExposureLifecycle, minSpan tim
 	// a struct literal that bypassed those checks; a future minor
 	// edit to either threshold could land an inconsistent pair
 	// without anyone noticing.
-	v, err := NewCoverageValidator(minSpan, deps.ContinuityLimit())
+	// The allowed gap is the control's own window: a gap shorter than the
+	// window cannot hide an exposure that lasts longer than it.
+	v, err := NewCoverageValidator(minSpan, minSpan)
 	if err != nil {
 		// Treat a misconfigured validator as "coverage cannot
 		// be assessed" — force INCONCLUSIVE downstream rather
@@ -69,7 +70,7 @@ func validateCoverage(deps strategyDeps, t *asset.ExposureLifecycle, minSpan tim
 		// is not operator-actionable — surfacing it at warn level
 		// is stderr noise. Visible under -v for diagnosis.
 		deps.Logger().Debug("strategy: coverage validator misconfigured; returning insufficient coverage",
-			"min_span", minSpan, "max_gap", deps.ContinuityLimit(), "error", err)
+			"min_span", minSpan, "error", err)
 		return fmt.Sprintf("coverage validator misconfigured: %v", err), false
 	}
 	return v.IsSufficient(t)
@@ -382,7 +383,9 @@ func (s *unsafeDurationStrategy) Evaluate(t *asset.ExposureLifecycle, now time.T
 	}
 
 	// 2. Coverage Check (Is the data sufficient to say it's a PASS?)
-	if reason, ok := validateCoverage(s.deps, t, maxUnsafe); !ok {
+	// A zero threshold means any exposure violates at once (as in
+	// unsafeStateStrategy): there is no window for coverage to span.
+	if reason, ok := validateCoverage(s.deps, t, maxUnsafe); maxUnsafe > 0 && !ok {
 		span.RecordStep("coverage_check", map[string]any{
 			"min_required_span_hours": maxUnsafe.Hours(),
 			"observation_span_hours":  t.Stats().CoverageSpan().Hours(),

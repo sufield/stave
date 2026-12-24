@@ -9,6 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **No message points at a removed tool.** `stave plan`'s closing line, the
+  capabilities catalog (gaps and contract now use `stave plan`) and the
+  unknown-archetype error (now lists the valid IDs) no longer name
+  `stave-collect` or `stave-author`. `stave doctor` drops its graphviz check:
+  nothing in Stave writes DOT any more.
+- **`stave diff BEFORE_DIR AFTER_DIR` reports compound chains.** Both
+  states now run chain detection as `stave apply` does; chains that opened
+  are listed in `new_chains` and count as a regression (exit 3), chains that
+  closed in `closed_chains`. The evaluation-file diff already matched chain
+  findings by `finding_id`.
+- **A check that could not decide is reported, never dropped.** Duration,
+  recurrence and prefix-exposure checks that came back inconclusive (for
+  example, snapshots too far apart to prove a duration bound) used to be left
+  out of the output, so such a run could report COMPLIANT or AT_RISK with
+  exit 0. They are now listed in `indeterminate` with `gap_cause:
+  inconclusive` and a `reason` (in SARIF, the message and `stave/reason`),
+  and the run is INCONCLUSIVE, exit 5.
+- **The allowed gap between snapshots is the control's own window**, not a
+  fixed 12 hours: a gap shorter than the window cannot hide an exposure that
+  outlasts it. Daily snapshots with a 7-day max-unsafe are decided; a 10-day
+  gap is not. A zero-window duration control has no coverage requirement.
+
 - **`stave ci gate --in -` reads the evaluation from stdin**, so
   `stave apply --format json ... | stave ci gate --in -` needs no file.
   Stdin gets the same strict schema check as a file: a forged evaluation

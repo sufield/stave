@@ -102,7 +102,11 @@ type Finding struct {
 	ControlRemediation *policy.RemediationSpec  `json:"-"`
 	Alternatives       []policy.Alternative     `json:"alternatives,omitempty"`
 	Classification     policy.Classification    `json:"classification,omitempty"`
-	ScopeTags          []kernel.ScopeTag        `json:"scope_tags,omitempty"`
+	// InconclusiveReason is set when the check ran but could not decide
+	// (e.g. snapshots too far apart to prove a duration bound). Such a
+	// finding is indeterminate: safety is not proven.
+	InconclusiveReason string            `json:"inconclusive_reason,omitempty"`
+	ScopeTags          []kernel.ScopeTag `json:"scope_tags,omitempty"`
 
 	// ChainMembership is non-empty when this finding is a member
 	// of one or more chains that are currently firing.
@@ -222,6 +226,9 @@ func (f *Finding) UnmarshalJSON(data []byte) error {
 //     branch with confirmed data (or op=missing), absent fields in
 //     other branches are irrelevant — only one branch needs to match.
 func (f *Finding) IsIndeterminate() bool {
+	if f.InconclusiveReason != "" {
+		return true
+	}
 	// First pass: find disjunction groups that have at least one
 	// confirmed branch (present field or op=missing).
 	confirmed := map[int]bool{}

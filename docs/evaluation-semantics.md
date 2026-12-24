@@ -176,8 +176,8 @@ compilation.
 
 Common predicate patterns are available as named aliases (e.g.,
 `s3.is_public_readable`, `s3.has_full_control_public`). Aliases expand to
-full `unsafe_predicate` blocks at load time. See `stave-author controls aliases`
-to list available aliases.
+full `unsafe_predicate` blocks at load time. The available aliases are defined in
+`internal/adapters/predicate/semantic_aliases.go`.
 
 ## Predicate Operator Reference
 

@@ -60,7 +60,5 @@ match null. Missing data is an unknown, not a safe state.
 
 ## CLI Commands
 
-- `stave-collect contract` — inspect per-asset-type input contracts
-- `stave-collect gaps` — report which fields are missing and what they unlock
-- `stave plan --observations DIR` — what Stave can and cannot evaluate given your observations
-- `stave-collect coverage` — field coverage analysis against control predicates
+- `stave plan --services iam,s3` — the asset types and fields the controls for those services read
+- `stave plan --observations DIR` — what Stave can and cannot evaluate given your observations, and the `missing_fields` no snapshot carries

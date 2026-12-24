@@ -7,11 +7,11 @@
 #   observations-dir  a directory of obs.v0.1 OBSERVATIONS (raw snapshots already
 #                     converted by your extractor). If given AND non-empty, the
 #                     script evaluates it per service group; otherwise it stops
-#                     after printing the collection manifest.
+#                     after printing the fields Stave needs.
 #
 # Stave never collects data or touches AWS. It reads obs.v0.1 observations. This
-# script prints the read-only API calls (your snapshots); you collect and CONVERT
-# them to observations with your own tools, then re-run with the observations dir.
+# script prints the fields those observations must carry; you collect and CONVERT
+# snapshots to observations with your own tools, then re-run with the observations dir.
 set -euo pipefail
 
 SERVICES="${1:-iam,s3,ec2,lambda,cloudtrail}"
@@ -19,17 +19,13 @@ OBSERVATIONS="${2:-}"
 STAVE="${STAVE:-stave}"
 command -v "$STAVE" >/dev/null 2>&1 || STAVE="./stave"
 
-echo "== 1. Discover — what Stave needs for: $SERVICES =="
-"$STAVE" discover --services "$SERVICES"
-
-echo
-echo "== 2. Plan — what Stave will check =="
+echo "== 1. Plan — what Stave will check for: $SERVICES =="
 "$STAVE" plan --services "$SERVICES"
 
 if [ -z "$OBSERVATIONS" ] || [ ! -d "$OBSERVATIONS" ] || [ -z "$(ls -A "$OBSERVATIONS" 2>/dev/null)" ]; then
   echo
   echo "== Next =="
-  echo "1. Collect: run the read-only API calls above (scripts/aws-snapshot.sh collects raw JSON)."
+  echo "1. Collect: scripts/aws-snapshot.sh collects raw JSON (read-only; docs/trust/collector-policy.md)."
   echo "2. Convert: transform raw JSON into obs.v0.1 observations using the Lean 4 extractors"
   echo "   (github.com/sufield/iam-lean, Stave/Extract/) -- this step is NOT Stave."
   echo "3. Re-run:  scripts/quickstart.sh $SERVICES ./observations"
@@ -37,7 +33,7 @@ if [ -z "$OBSERVATIONS" ] || [ ! -d "$OBSERVATIONS" ] || [ -z "$(ls -A "$OBSERVA
 fi
 
 echo
-echo "== 3. Evaluate per service group: $OBSERVATIONS =="
+echo "== 2. Evaluate per service group: $OBSERVATIONS =="
 rc=0
 IFS=',' read -ra SVCS <<< "$SERVICES"
 for svc in "${SVCS[@]}"; do

@@ -26,9 +26,8 @@ import (
 // that govern SLA, data-continuity, and confidence scoring. Extracted
 // from Assessor so these three concerns form one cohesive unit.
 type GovernanceConfig struct {
-	slaThreshold    time.Duration
-	continuityLimit time.Duration
-	confidence      evaluation.ConfidenceCalculator
+	slaThreshold time.Duration
+	confidence   evaluation.ConfidenceCalculator
 }
 
 // Assessor orchestrates the evaluation of security controls against cloud resource states.
@@ -128,8 +127,7 @@ func NewAssessor(opts ...AssessorOption) *Assessor {
 	a := &Assessor{
 		logger: slog.Default(),
 		governance: GovernanceConfig{
-			continuityLimit: DefaultContinuityLimit,
-			confidence:      evaluation.DefaultConfidenceCalculator(),
+			confidence: evaluation.DefaultConfidenceCalculator(),
 		},
 	}
 	for _, opt := range opts {
@@ -195,10 +193,6 @@ func (a *Assessor) Logger() *slog.Logger {
 // PredicateParser returns the configured predicate parser.
 func (a *Assessor) PredicateParser() policy.PredicateParser { return a.predicateParser }
 
-// ContinuityLimit returns the configured continuity limit (max
-// allowed gap between observation snapshots).
-func (g *GovernanceConfig) ContinuityLimit() time.Duration { return g.continuityLimit }
-
 // slaThresholdFor returns the effective SLA (Max Unsafe Duration) for a control.
 // A nil control falls back to the default SLA threshold rather than
 // panicking — callers in the chain-finding path occasionally synthesize
@@ -215,7 +209,6 @@ func (g *GovernanceConfig) confidenceCalculator() evaluation.ConfidenceCalculato
 }
 
 // Forwarding methods satisfy the strategyDeps interface on Assessor.
-func (a *Assessor) ContinuityLimit() time.Duration { return a.governance.ContinuityLimit() }
 func (a *Assessor) slaThresholdFor(ctl *policy.ControlDefinition) time.Duration {
 	return a.governance.slaThresholdFor(ctl)
 }
@@ -524,6 +517,14 @@ func (s *assessmentSession) applyControl(
 		if check.Verdict == evaluation.VerdictPass && len(findings) == 0 {
 			if gap := dataGapFinding(ctl, lifecycle, s.assessor.predicateEval, s.idIndex.At(lifecycle.LastObservedAt())); gap != nil {
 				findings = []*evaluation.Finding{gap}
+			}
+		}
+		// A check that could not decide is reported, never dropped:
+		// without this a run with only inconclusive checks exits 0.
+		if check.Verdict == evaluation.VerdictInconclusive && len(findings) == 0 && ctl.Type != policy.TypeMarker {
+			if f := newBaseFinding(ctl, lifecycle); f != nil {
+				f.InconclusiveReason = cmp.Or(check.Reason, "the check could not decide")
+				findings = []*evaluation.Finding{f}
 			}
 		}
 
@@ -1024,8 +1025,8 @@ func (a *Assessor) FingerprintPolicy() kernel.Digest {
 	return a.hasher.Digest(lines, '\n')
 }
 
-// DefaultContinuityLimit defines the maximum gap allowed between observations
-// before results are considered INCONCLUSIVE.
+// DefaultContinuityLimit is the gap threshold the SIR coverage report
+// states. Verdicts do not use it: a check's allowed gap is its own window.
 const DefaultContinuityLimit = 12 * time.Hour
 
 // evaluatedState extracts the source context from the latest

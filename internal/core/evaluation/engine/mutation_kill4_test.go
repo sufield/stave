@@ -24,8 +24,7 @@ func TestMK4_ValidateCoverage_MisconfiguredValidator(t *testing.T) {
 	// validateCoverage must surface it as (reason, false).
 	deps := &Assessor{
 		governance: GovernanceConfig{
-			continuityLimit: 0,
-			confidence:      evaluation.DefaultConfidenceCalculator(),
+			confidence: evaluation.DefaultConfidenceCalculator(),
 		},
 	}
 	reason, ok := validateCoverage(deps, nil, 0)

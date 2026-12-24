@@ -12,7 +12,6 @@ func StandardChecks() []Probe {
 		checkGit,
 		checkAWS,
 		checkJQ,
-		checkGraphviz,
 		checkClipboard,
 		checkOfflineProxyEnv,
 	}

@@ -1,0 +1,40 @@
+dsl_version: ctrl.v1
+id: CTL.IAM.ESCALATE.PUTUSERPOLICY.ACCESSKEY.001
+name: Principal Must Not Combine iam:PutUserPolicy And iam:CreateAccessKey On Another User
+description: >
+  A principal whose iam:PutUserPolicy and iam:CreateAccessKey both reach the same
+  IAM user other than itself can grant that user administrator access and
+  then create a long-lived access key for it, acting as that user at once
+  (pathfinding.cloud iam-018, a lateral variation of iam-007). Unlike the
+  own-user controls, this applies to roles as well as users: a role that
+  can change a user it controls is not safe because it is not a user.
+  Kept in the privesc app, not in Stave's catalog.
+domain: identity
+severity: critical
+scope: compound
+corpus_reference: MITRE:T1098.001
+type: unsafe_state
+classification: state_assertion
+applicable_asset_types: [aws_iam_user, aws_iam_role]
+observation_fields:
+  - identity.kind
+  - identity.escalation.put_user_policy_access_key.present
+remediation:
+  description: >
+    The principal can change another user's permissions and create that
+    user's access keys.
+  action: >
+    Remove iam:PutUserPolicy or iam:CreateAccessKey on other users, or scope both to
+    the principal's own user ARN. Monitor CreateAccessKey calls whose
+    subject user is not the caller.
+mitre_attack:
+  - id: T1098.001
+    name: "Account Manipulation: Additional Cloud Credentials"
+    tactic: privilege-escalation
+unsafe_predicate:
+  all:
+    - field: properties.identity.escalation.put_user_policy_access_key.present
+      op: present
+    - field: properties.identity.escalation.put_user_policy_access_key.present
+      op: eq
+      value: true

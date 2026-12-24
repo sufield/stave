@@ -153,7 +153,7 @@ func TestUnsafeDurationStrategy_SafeAsset(t *testing.T) {
 	})
 
 	s := &unsafeDurationStrategy{
-		deps: testAssessor(4*time.Hour, now),
+		deps: testAssessor(6*time.Hour, now), // 6h gaps: within the window
 		ctl:  testControl("CTL.DUR.001", policy.TypeUnsafeDuration),
 	}
 
@@ -426,7 +426,7 @@ func TestConfidenceBasis_CoverageForDuration(t *testing.T) {
 	})
 
 	s := &unsafeDurationStrategy{
-		deps: testAssessor(4*time.Hour, now),
+		deps: testAssessor(6*time.Hour, now), // 6h gaps: within the window
 		ctl:  testControl("CTL.DUR.001", policy.TypeUnsafeDuration),
 	}
 	row, _ := s.Evaluate(tl, now, IdentityIndex{})

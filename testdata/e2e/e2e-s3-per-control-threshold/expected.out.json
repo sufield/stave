@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "1d",
@@ -13,7 +13,7 @@
       },
       "overall": "bfd3bb19363f0c6ed1c5246f29ab6182892ba0534f418ec6f38e1732d504d9f1"
     },
-    "policy_fingerprint": "74bc30368ddb86947031f7b1275f5e9ec5f0b64a7180662f308a8dee4bdf43ef",
+    "policy_fingerprint": "97c672cd0dcc0a26efbe98c3e3980ba6eb867aa23dd0f007445b8460da614205",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -142,6 +142,19 @@
         "c17030ead088",
         "749d2f251fe6"
       ]
+    }
+  ],
+  "indeterminate": [
+    {
+      "control_id": "CTL.TEST.DEFAULT.002",
+      "control_name": "CLI Default Threshold",
+      "severity": "",
+      "asset_id": "test-public-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": null,
+      "gap_cause": "inconclusive",
+      "reason": "observation span 1h0m0s is less than required 24h0m0s"
     }
   ],
   "issues": [

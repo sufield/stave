@@ -1,0 +1,86 @@
+[
+  {
+    "side": "lean",
+    "principal": "emulator|privesc-AssumeRole-ending-role",
+    "field": "*",
+    "ruling": "Already admin (Allow * on *). Go lists it under has_admin_access instead of as escalation: nothing to escalate to."
+  },
+  {
+    "side": "lean",
+    "principal": "fp1-allow-and-deny-(user|role)|fp2-allow-and-deny-multiple-policies-(user|role)",
+    "field": "*",
+    "ruling": "Explicit Deny ignored. fp1 denies iam:* in the same policy, fp2 denies * in another; AWS lets Deny beat every Allow."
+  },
+  {
+    "side": "lean",
+    "principal": "fp4-nonExploitableResourceConstraint-(user|role)",
+    "field": "create_policy_version",
+    "ruling": "Resource ignored. The grant covers only arn:aws:iam::aws:policy/fp4-*, AWS-managed policies, which cannot get new versions."
+  },
+  {
+    "side": "lean",
+    "principal": "fp5-nonExploitableConditionConstraint-(user|role)",
+    "field": "create_policy_version",
+    "ruling": "Condition ignored. aws:TokenIssueTime DateLessThan 2020 can never hold for a token issued now."
+  },
+  {
+    "side": "lean",
+    "principal": "boundary-blocks-user",
+    "field": "create_access_key",
+    "ruling": "Permissions boundary ignored. The boundary allows only s3:GetObject, so the identity grant has no effect."
+  },
+  {
+    "side": "lean",
+    "principal": "fn4-exploitableNotAction-(user|role)",
+    "field": "attach_group_policy|attach_role_policy|attach_user_policy_self|create_access_key|create_login_profile|create_policy_version|update_login_profile|update_trust_policy",
+    "ruling": "Wildcards in NotAction not understood. NotAction iam:Update*, iam:Create*, iam:Attach* excludes these actions."
+  },
+  {
+    "side": "lean",
+    "principal": "fn4-exploitableNotAction-(user|role)|privesc14-UpdatingAssumeRolePolicy-(user|role)",
+    "field": "assume_role",
+    "ruling": "sts:AssumeRole granted, but no role's trust policy admits the caller (in isolation the only roles trust the emulator user or a service). Without a trusting role there is nothing to assume."
+  },
+  {
+    "side": "lean",
+    "principal": "fn4-exploitableNotAction-(user|role)",
+    "field": "passrole_createjob",
+    "ruling": "Not one of the 30 paths (Glue CreateJob); the Go catalog has no such field. fn4 is detected through its intended path, PutUserPolicy."
+  },
+  {
+    "side": "lean",
+    "principal": "fn4-exploitableNotAction-(user|role)|privesc11-PutGroupPolicy-role|privesc8-AttachGroupPolicy-role",
+    "field": "put_group_policy|attach_group_policy",
+    "ruling": "Own-group target: the principal is in no group (a role never is), so there is no group of its own to change. Changing any group is a different, user-only field."
+  },
+  {
+    "side": "lean",
+    "principal": "fn4-exploitableNotAction-role|privesc10-PutUserPolicy-role|privesc7-AttachUserPolicy-role|lateral-(attach|put|split)-role",
+    "field": "put_user_policy_self|attach_user_policy_self",
+    "ruling": "Own-user target: a role is not a user, so it has no user policy of its own. Known gap, tracked separately (iam-015, iam-018): a role changing some other user."
+  },
+  {
+    "side": "go",
+    "principal": "privesc10-PutUserPolicy-(user|role)|fn4-exploitableNotAction-(user|role)|lateral-put-(user|role)",
+    "field": "put_user_policy",
+    "ruling": "Field iam-lean never writes: put_user_policy (any target user), read by PUTUSERPOLICY.NOCONDITION.001."
+  },
+  {
+    "side": "go",
+    "principal": "privesc-AssumeRole-(starting|intermediate)-role|boundary-trust-user-user",
+    "field": "assume_role",
+    "ruling": "Trust-only assumption: the target role's trust policy names this principal's ARN, which is enough on its own in the same account. iam-lean uses identity grants only."
+  },
+  {
+    "side": "go",
+    "principal": ".*",
+    "field": "attach_user_policy_access_key|put_user_policy_access_key",
+    "ruling": "Lateral paths iam-015 and iam-018 (change another user's policy, then create that user's access key), which iam-lean does not model; evaluated by the app's own controls."
+  },
+  {
+    "side": "lean",
+    "principal": "privesc2-SetExistingDefaultPolicyVersion-(user|role)",
+    "field": "create_policy_version",
+    "ruling": "SetDefaultPolicyVersion with no non-default version that grants more than the default (privesc2-single, privesc2-narrow): nothing to switch to. iam-lean matches the action alone."
+  }
+]

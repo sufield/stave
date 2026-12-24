@@ -1,6 +1,7 @@
 package yaml
 
 import (
+	"strings"
 	"testing"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -191,8 +192,13 @@ func TestValidateArchetype_RejectsUnknown(t *testing.T) {
 		ID:        "CTL.TEST.999",
 		Archetype: "silent_failure", // typo — catalog has silent-failure
 	}
-	if err := validateArchetype(&ctl); err == nil {
+	err := validateArchetype(&ctl)
+	if err == nil {
 		t.Fatal("expected error for unknown archetype id, got nil")
+	}
+	// The message lists the valid IDs instead of pointing at a removed tool.
+	if !strings.Contains(err.Error(), "silent-failure") || strings.Contains(err.Error(), "stave-author") {
+		t.Fatalf("error = %v", err)
 	}
 }
 

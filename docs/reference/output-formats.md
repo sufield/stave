@@ -10,7 +10,7 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 
 Structured output following the `out.v0.1` schema. Machine-readable, suitable for piping to `jq` or ingestion by other tools. Results go to stdout; errors and logs go to stderr. Text is the default format; pass `--format json` explicitly.
 
-`findings` holds confirmed violations only. Controls that could not be evaluated because a field was missing from the observations are listed separately in `indeterminate`, each with its `missing_fields`:
+`findings` holds confirmed violations only. Checks that could not decide are listed separately in `indeterminate`: a field missing from the observations (`missing_fields`), or a check that ran but could not decide, such as snapshots too far apart for the control's window (`gap_cause: "inconclusive"` with a `reason`). See [the output contract](../contract/output.md#indeterminate):
 
 ```bash
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.indeterminate // [] | length'
@@ -50,7 +50,7 @@ The **MITRE** column appears only when at least one finding has a MITRE ATT&CK m
 
 After the findings table, the output shows:
 
-- **Indeterminate** findings (controls that could not be evaluated due to data missing from the observation snapshot) — text output lists each control **once**, with the assets it could not be evaluated on (`N assets: a, b, c`, truncated after 5 as `+N more`) and the missing fields merged across those assets. The heading counts unique controls and the assets they span, e.g. `Indeterminate (16 controls on 7 assets)`. Text output caps display at 3 controls by default and prints `... and N more controls (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate controls. JSON and SARIF outputs always include every indeterminate finding, one entry per control and asset.
+- **Indeterminate** findings (controls that could not decide: data missing from the observation snapshot, or snapshots that do not cover the control's window) — text output lists each control **once**, with the assets it could not be evaluated on (`N assets: a, b, c`, truncated after 5 as `+N more`) and the missing fields merged across those assets; a check that ran but could not decide prints its reason on an `Undecided:` line. The heading counts unique controls and the assets they span, e.g. `Indeterminate (16 controls on 7 assets)`. Text output caps display at 3 controls by default and prints `... and N more controls (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate controls. JSON and SARIF outputs always include every indeterminate finding, one entry per control and asset.
 - **Compound Chains** and **Near-Miss Chains** (when present). Only the highest-severity near-miss chain is shown; when there are more, the output prints the count and the command to list them all: `stave apply <same flags> --format json | jq '.near_miss_chains'`
 
 Pass `--verbose` for the full view with evidence, reasoning, remediation actions, and exploitability tiers.
@@ -63,7 +63,7 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 
 SARIF v2.1.0 output for integration with GitHub Code Scanning, VS Code SARIF Viewer, and other SARIF-compatible tools. Supports `--baseline` for baseline state comparison.
 
-Indeterminate results are emitted as `kind: "review"`, `level: "warning"`, with the missing fields in `properties["stave/missing_fields"]`. Confirmed findings use the severity mapping below.
+Indeterminate results are emitted as `kind: "review"`, `level: "warning"`, with the missing fields, if any, in `properties["stave/missing_fields"]`. Confirmed findings use the severity mapping below.
 
 ## Quiet Mode
 
@@ -74,7 +74,7 @@ stave apply --controls testdata/e2e/e2e-01-violation/controls --observations tes
 Suppresses all output. Use the exit code to determine the result:
 - `0` = no violations and no data gaps
 - `3` = violations found
-- `5` = no violations, but some controls are indeterminate (data missing) or some assets were not evaluated
+- `5` = no violations, but some controls are indeterminate (data missing or a check undecided) or some assets were not evaluated
 - `2` / `4` = input or internal error
 
 Treat anything other than `0` as not passing in a gate.
@@ -108,18 +108,6 @@ stave lint --controls testdata/e2e/e2e-01-violation/controls --observations test
 }
 ```
 
-## Coverage Graph Output
-
-The `graph coverage` command outputs in DOT (default) or JSON format:
-
-```bash
-# DOT graph (pipe to graphviz)
-stave-author graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations | dot -Tpng > coverage.png
-
-# JSON output
-stave-author graph coverage --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq .
-```
-
 ## Severity Mapping
 
 | Stave severity | SARIF level | Code Scanning display |
@@ -139,7 +127,7 @@ stave-author graph coverage --controls testdata/e2e/e2e-01-violation/controls --
 | 2 | Invalid input (bad flags, malformed files) |
 | 3 | Violations found |
 | 4 | Internal error |
-| 5 | Indeterminate (no violations, but data gaps exist or some assets were not evaluated) |
+| 5 | Inconclusive (no violations, but some checks are undecided or some assets were not evaluated) |
 | 6 | Attestation failed (tampered or unsigned when required) |
 | 130 | Interrupted (SIGINT) |
 

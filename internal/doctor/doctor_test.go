@@ -269,12 +269,6 @@ func TestCoreChecksAndBinaryChecks(t *testing.T) {
 	if c := checkJQ(warnCtx); c.Status != outcome.Warn {
 		t.Fatalf("jq warn = %+v", c)
 	}
-	if c := checkGraphviz(passCtx); c.Status != outcome.Pass {
-		t.Fatalf("graphviz pass = %+v", c)
-	}
-	if c := checkGraphviz(warnCtx); c.Status != outcome.Warn {
-		t.Fatalf("graphviz warn = %+v", c)
-	}
 }
 
 func TestCheckBinary_EmptyBinaryName(t *testing.T) {

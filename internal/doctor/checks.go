@@ -20,7 +20,6 @@ const (
 	CheckGit               = "git"
 	CheckAWSCLI            = "aws-cli"
 	CheckJQ                = "jq"
-	CheckGraphviz          = "graphviz"
 	CheckClipboard         = "clipboard-tool"
 	CheckProxyEnv          = "offline-proxy-env"
 )
@@ -118,15 +117,6 @@ func checkJQ(ctx *SystemEnvironment) Diagnostic {
 		Name:        CheckJQ,
 		WarnMessage: "jq not found; JSON filtering examples will not function",
 		Remediation: "install jq (https://jqlang.org/download/)",
-	})
-}
-
-func checkGraphviz(ctx *SystemEnvironment) Diagnostic {
-	return checkBinary(ctx, BinaryRequest{
-		Binary:      "dot",
-		Name:        CheckGraphviz,
-		WarnMessage: "dot (graphviz) not found; stave-author graph coverage DOT output requires graphviz for rendering",
-		Remediation: "install graphviz (https://graphviz.org/download/) or use stave-reason graph export --format json",
 	})
 }
 

@@ -76,8 +76,8 @@ python3 stave_transform.py \
 # 4. Evaluate
 stave apply --observations ./observations/
 
-# 5. See gaps
-stave-collect gaps --observations ./observations/
+# 5. See gaps (missing_fields)
+stave plan --observations ./observations/ --format json
 ```
 
 ## Modes

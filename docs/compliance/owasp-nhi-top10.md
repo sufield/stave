@@ -2,8 +2,8 @@
 
 This document maps each OWASP NHI Top 10 risk to specific Stave
 controls that detect or prevent it. Annotations live in each
-control's `compliance.owasp_nhi` field, queryable via
-`stave-author controls list --format json`.
+control's `compliance.owasp_nhi` field in the control YAML under
+`internal/controls/`.
 
 - Reference: <https://owasp.org/www-project-non-human-identities-top-10/>
 

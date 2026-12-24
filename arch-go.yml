@@ -1,6 +1,9 @@
 # Companion config for arch-go describe output (human-readable documentation).
 # The authoritative rules live in architecture/architecture_test.go.
 # Keep this file in sync with the Go test.
+# architecture/embeddable_deps_test.go adds the transitive guard: pkg/stave
+# and internal/core never reach cobra, pflag, net/http, os/exec,
+# html/template or the AWS SDK, and never import cmd/.
 version: 1
 
 threshold:
@@ -39,11 +42,6 @@ dependenciesRules:
         - "**.adapters.**"
         - "**.app.**"
         - "**.cmd.**"
-
-  - package: "**.cmd.gaps"
-    shouldNotDependsOn:
-      internal:
-        - "**.internal.**"
 
   - package: "**.cmd.readiness"
     shouldNotDependsOn:

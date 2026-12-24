@@ -1,0 +1,42 @@
+name: Example privesc app
+
+# examples/apps/privesc is its own Go module (cgo, a SQLite driver), so
+# the main build's ./... skips it. This job runs its tests against the
+# saved .db files; it needs neither the emulator nor Steampipe. It also
+# runs when pkg/stave or the engine changes, since the example embeds them.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/apps/**'
+      - 'pkg/**'
+      - 'internal/**'
+      - 'go.mod'
+      - '.github/workflows/example-privesc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test examples/apps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: true
+          cache-dependency-path: examples/apps/privesc/go.sum
+      - name: Test evidence module
+        working-directory: examples/apps/evidence
+        run: CGO_ENABLED=1 go test -count=1 ./...
+      - name: Test privesc app against the saved .db files
+        working-directory: examples/apps/privesc
+        run: CGO_ENABLED=1 go test -count=1 -timeout 20m ./...

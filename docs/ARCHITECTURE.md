@@ -57,6 +57,42 @@ guards the CLI's commands, and
 the library: the exported surface of `pkg/stave` can only shrink, and a new
 export must be added to its list by hand.
 
+## Verifier, not actor
+
+Stave reads an artifact and returns a verdict with its evidence. It never
+changes the cloud, never holds credentials and never calls a cloud API.
+Collection happens before it (a collector writes raw data, a transform
+writes `obs.v0.1`); remediation happens after it, by people or tools that
+read `out.v0.1`. Because Stave only reads files it is handed, the same
+inputs always give the same output, and anyone can re-run it to check a
+finding.
+
+## Embedding Stave in Go
+
+Try a scenario with the CLI first; then call the same engine in-process
+through `pkg/stave`. The CLI commands are thin wrappers over it, so the
+library and the CLI agree on every verdict.
+
+```go
+out, err := stave.ApplyJSON(ctx, stave.Config{Snapshot: snapshot}) // obs.v0.1 in, out.v0.1 out
+gate, err := stave.Gate(ctx, stave.GateConfig{
+    Policy:     stave.GateFailOnAnyViolation,
+    Evaluation: bytes.NewReader(out),
+})
+```
+
+- `Config.Snapshot` takes an `io.Reader`, so nothing touches disk;
+  `Config.SnapshotsDir` reads a directory of snapshots instead.
+- `ApplyJSON` returns the bytes `stave apply --format json` writes,
+  validated against the output schema; `Apply` returns typed values.
+- Load the JSON into SQLite or DuckDB for counting, grouping and trends.
+- The library pulls in no CLI, network, process or cloud SDK code:
+  [`architecture/embeddable_deps_test.go`](../architecture/embeddable_deps_test.go)
+  fails if `pkg/stave` or `internal/core` ever reach cobra, pflag,
+  `net/http`, `os/exec`, `html/template` or the AWS SDK.
+
+See [`pkg/stave/example_test.go`](../pkg/stave/example_test.go).
+
 ## Dependency Rule
 
 Dependencies point inward. Outer layers depend on inner layers.

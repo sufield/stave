@@ -153,13 +153,6 @@ func dependencyRules() []*configuration.DependenciesRule {
 				},
 			},
 		},
-		// cmd/gaps: facade-only — only pkg/stave and cmd utilities.
-		{
-			Package: "**.cmd.gaps",
-			ShouldNotDependsOn: &configuration.Dependencies{
-				Internal: []string{"**.internal.**"},
-			},
-		},
 		// cmd/readiness: facade-only — only pkg/stave and cmd utilities.
 		{
 			Package: "**.cmd.readiness",

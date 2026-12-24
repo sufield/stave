@@ -2,9 +2,9 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
     "offline": true,
-    "eval_time": "0001-01-01T00:00:00Z",
+    "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
     "input_hashes": {
       "files": {
@@ -12,11 +12,24 @@
       },
       "overall": "5ccfb88255ed1b151161021279807f073e948f5158c3bea08ce284a8daa9973d"
     },
-    "policy_fingerprint": "825be716bd176c39a532d96027808f876621aa2658f71a654a6e285f70fd7aed",
+    "policy_fingerprint": "e350c4f475ef2ca3ec0e6fe21b9155af2f5c84565bbe5a1afe1bb743aed8d15d",
     "evaluated_state": "deployed"
   },
-  "status": "COMPLIANT",
+  "status": "INCONCLUSIVE",
   "findings": [],
+  "indeterminate": [
+    {
+      "control_id": "CTL.EXP.DURATION.001",
+      "control_name": "Unsafe Exposure Duration Bound",
+      "severity": "",
+      "asset_id": "bucket-a",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": null,
+      "gap_cause": "inconclusive",
+      "reason": "observation span 0s is less than required 168h0m0s"
+    }
+  ],
   "coverage_posture": {
     "prowler": {
       "iam": {

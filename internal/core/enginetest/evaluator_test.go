@@ -1169,7 +1169,7 @@ func TestEvaluator_MissingResourceInconclusive(t *testing.T) {
 			ID:   "CTL.DURATION.MISSING",
 			Type: policy.TypeUnsafeDuration,
 			Params: policy.NewParams(map[string]any{
-				"max_unsafe_duration": "48h",
+				"max_unsafe_duration": "24h",
 			}),
 			UnsafePredicate: policy.UnsafePredicate{
 				Any: []policy.PredicateRule{
@@ -1184,7 +1184,7 @@ func TestEvaluator_MissingResourceInconclusive(t *testing.T) {
 		{
 			CapturedAt: mustParseTime("2026-01-01T00:00:00Z"),
 			Assets: []asset.Asset{
-				{ID: "bucket", Properties: map[string]any{"public": true}},
+				{ID: "bucket", Properties: map[string]any{"public": false}},
 			},
 		},
 		{
@@ -1196,7 +1196,7 @@ func TestEvaluator_MissingResourceInconclusive(t *testing.T) {
 		{
 			CapturedAt: mustParseTime("2026-01-03T00:00:00Z"),
 			Assets: []asset.Asset{
-				{ID: "bucket", Properties: map[string]any{"public": true}},
+				{ID: "bucket", Properties: map[string]any{"public": false}},
 			},
 		},
 	}
@@ -1206,7 +1206,8 @@ func TestEvaluator_MissingResourceInconclusive(t *testing.T) {
 	evaluator := NewEvaluator(controls, maxUnsafe, clock)
 	result := evaluator.Evaluate(snapshots)
 
-	// Should be INCONCLUSIVE due to large gap (48h > 12h threshold)
+	// INCONCLUSIVE: the asset was not seen for 48h, longer than the
+	// control's 24h window, so an exposure could hide in the gap.
 	if len(result.Checks) != 1 {
 		t.Fatalf("Expected 1 row, got %d", len(result.Checks))
 	}
@@ -1446,17 +1447,8 @@ func TestEvaluator_ConfidenceDowngrade(t *testing.T) {
 			},
 		}
 
-		// Need MaxGap between 12h and 24h, but also <= 12h to avoid INCONCLUSIVE
-		// Wait - there's a conflict. The INCONCLUSIVE threshold is 12h, but 25% of 48h is also 12h.
-		// So with 48h threshold, we can only get high confidence before hitting INCONCLUSIVE.
-		// Let's use a larger threshold to test medium confidence.
-
-		// Actually, we need to use a threshold where INCONCLUSIVE doesn't trigger.
-		// INCONCLUSIVE triggers when MaxGap > 12h. So MaxGap must be <= 12h.
-		// For medium confidence, MaxGap must be > 25% of threshold AND <= 50%.
-		// If threshold = 24h, then 25% = 6h, 50% = 12h.
-		// MaxGap = 10h would be medium confidence (>6h, <=12h).
-
+		// Threshold 24h (set below): 25% = 6h, 50% = 12h. Gaps of 10h, 10h
+		// and 4h give MaxGap 10h, medium confidence.
 		snapshots := []asset.Snapshot{
 			{
 				CapturedAt: mustParseTime("2026-01-01T00:00:00Z"),
@@ -1466,6 +1458,12 @@ func TestEvaluator_ConfidenceDowngrade(t *testing.T) {
 			},
 			{
 				CapturedAt: mustParseTime("2026-01-01T10:00:00Z"), // 10h gap
+				Assets: []asset.Asset{
+					{ID: "bucket", Properties: map[string]any{"public": false}},
+				},
+			},
+			{
+				CapturedAt: mustParseTime("2026-01-01T20:00:00Z"), // 10h gap
 				Assets: []asset.Asset{
 					{ID: "bucket", Properties: map[string]any{"public": false}},
 				},
@@ -1489,18 +1487,8 @@ func TestEvaluator_ConfidenceDowngrade(t *testing.T) {
 		}
 
 		row := result.Checks[0]
-		// MaxGap = 14h (Jan 1 10:00 -> Jan 2 00:00), which is > 6h (25% of 24h) and <= 12h (50% of 24h)
-		// Wait, let me recalculate: 10h gap is > 6h but the second gap is 14h which is > 12h INCONCLUSIVE threshold
-		// Actually, the MaxGap is computed from consecutive observations:
-		// Gap1: Jan 1 00:00 -> Jan 1 10:00 = 10h
-		// Gap2: Jan 1 10:00 -> Jan 2 00:00 = 14h
-		// So MaxGap = 14h, which exceeds 12h INCONCLUSIVE threshold
-		// This will be INCONCLUSIVE, not medium confidence.
-
-		// Let me fix this test - we need MaxGap to be between 6h and 12h
-		if row.Verdict == evaluation.VerdictInconclusive {
-			// This is expected because MaxGap = 14h > 12h
-			return
+		if row.Verdict != evaluation.VerdictPass {
+			t.Fatalf("Expected PASS, got %s (%s)", row.Verdict, row.Reason)
 		}
 		if row.Confidence != evaluation.ConfidenceMedium {
 			t.Errorf("Expected medium confidence, got %s", row.Confidence)

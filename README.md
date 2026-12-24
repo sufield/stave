@@ -170,6 +170,22 @@ AI surface coverage spans [Bedrock](internal/controls/bedrock/) (agent, guardrai
 
 Stave finds what your scanner cannot, the compound risks that exist in the relationships between individually-correct configurations.
 
+## Non-Goals
+
+Stave reads a snapshot, decides, and explains. It is:
+
+- **Not a cloud collector.** No credentials, no cloud API calls. It reads
+  `obs.v0.1` files that a collector and transform wrote.
+- **Not a BI or trend database.** Output is rows; count, group and trend them
+  in DuckDB or SQLite.
+- **Not a ticketing or org-management system.** No tickets, teams or
+  assignments.
+- **Not a prose or executive report generator.** It explains one finding to
+  one engineer; other reports are built from `out.v0.1`.
+- **Never an actor.** It changes nothing: no remediation, no mutation.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#non-goals).
+
 ## Catalog at a glance
 
 - **Built-in controls** across S3, IAM, VPC, EC2, RDS, Lambda, ECS, EKS, CloudTrail, KMS, OpenSearch, SageMaker, Bedrock, Cognito, and more.

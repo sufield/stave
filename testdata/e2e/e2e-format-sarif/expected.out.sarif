@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "stave",
-          "version": "edge-20261223T220244Z-202a01f-dirty",
+          "version": "edge-20261224T205722Z-0126986-dirty",
           "rules": [
             {
               "id": "CTL.EXP.DURATION.001",
@@ -83,6 +83,31 @@
             ],
             "stave/classification": "aggregate_check",
             "stave/exploitability": "reachable"
+          }
+        },
+        {
+          "ruleId": "CTL.EXP.DURATION.001",
+          "ruleIndex": 0,
+          "kind": "review",
+          "level": "warning",
+          "message": {
+            "text": "INDETERMINATE: CTL.EXP.DURATION.001 on res:aws:s3:bucket:private-bucket (storage_bucket) — maximum observation gap 216h0m0s exceeds threshold 168h0m0s"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "res:aws:s3:bucket:private-bucket",
+                  "fullyQualifiedName": "res:aws:s3:bucket:private-bucket",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "stave/missing_fields": null,
+            "stave/reason": "maximum observation gap 216h0m0s exceeds threshold 168h0m0s",
+            "stave/verdict": "INDETERMINATE"
           }
         }
       ]

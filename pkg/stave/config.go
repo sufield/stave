@@ -38,7 +38,7 @@ type Config struct {
 	// engine default. Maps to --max-unsafe.
 	MaxUnsafe time.Duration
 
-	// Now overrides the evaluator's current time, which is used
+	// EvalTime overrides the evaluator's current time, which is used
 	// for duration-based controls and timestamps in the output.
 	// Zero uses the real current time. Maps to --eval-time.
 	EvalTime time.Time

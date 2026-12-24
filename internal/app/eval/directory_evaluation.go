@@ -22,6 +22,8 @@ type DirectoryEvaluationRequest struct {
 	StaveVersion      string
 	ObservationLoader appcontracts.ObservationRepository
 	CELEvaluator      policy.PredicateEval
+	// ChainDefs, when set, are detected on the result as stave apply does.
+	ChainDefs []policy.ChainDefinition
 }
 
 // RunDirectoryEvaluation loads snapshots and evaluates them against controls.
@@ -49,6 +51,9 @@ func RunDirectoryEvaluation(ctx context.Context, req DirectoryEvaluationRequest)
 	})
 	if err != nil {
 		return nil, 0, fmt.Errorf("evaluation failed: %w", err)
+	}
+	if len(req.ChainDefs) > 0 {
+		EnrichReport(&result, req.Controls, req.ChainDefs, snapshots)
 	}
 
 	return &result, len(snapshots), nil

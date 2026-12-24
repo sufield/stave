@@ -56,9 +56,9 @@ func operationalCaps() []Capability {
 			ID:          "ops.gaps",
 			Kind:        "operational",
 			Title:       "Find missing observation properties",
-			Description: "Field-level gap report. For each absent property, list controls and chains it would unlock if populated.",
+			Description: "Field-level gap report: one missing_fields row per control, observed asset type and field no snapshot carries, plus whether each control and chain can fire.",
 			UseWhen:     "You want to know what to add to your observations for stronger detection.",
-			ExampleCmd:  "stave-collect gaps --observations ./snapshots/",
+			ExampleCmd:  "stave plan --observations ./snapshots/ --format json",
 			Keywords:    []string{"gaps", "missing", "properties", "tags", "coverage", "unlock", "fields"},
 		},
 		{
@@ -100,10 +100,10 @@ func operationalCaps() []Capability {
 		{
 			ID:          "ops.contract",
 			Kind:        "operational",
-			Title:       "Inspect the agent-facing contract for one asset type",
-			Description: "Single-source view of the per-asset JSON Schema, the property paths the catalog reads, control + chain counts per path, and any Steampipe ingest mapping.",
-			UseWhen:     "An agent or extractor needs to know how to populate observations for a given asset type.",
-			ExampleCmd:  "stave-collect contract show --asset-type aws_s3_bucket",
+			Title:       "Inspect the agent-facing contract for one service",
+			Description: "One row per control the catalog would evaluate for a service: the asset type it applies to and the observation field it reads. This is what a transform must emit.",
+			UseWhen:     "An agent or extractor needs to know how to populate observations for a given service.",
+			ExampleCmd:  "stave plan --services s3 --format json",
 			Keywords:    []string{"contract", "schema", "agent", "ingest", "extractor", "steampipe", "asset-type"},
 		},
 		{

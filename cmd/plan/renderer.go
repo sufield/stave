@@ -47,7 +47,6 @@ func (textRenderer) Render(w io.Writer, p preview) error {
 		fmt.Fprintf(w, "%-14s %-10s %-48s %-28s %s\n", c.Service, c.Severity, c.ControlID, c.AssetType, c.Field)
 	}
 	fmt.Fprintf(w, "\nThis is a preview — no data collected, nothing evaluated.\n")
-	fmt.Fprintf(w, "Next: `stave-collect discover --services %s` for the collection manifest.\n",
-		strings.Join(p.Services, ","))
+	fmt.Fprintf(w, "Next: emit these fields in an obs.v0.1 snapshot, then `stave plan --observations DIR` shows what can fire.\n")
 	return nil
 }

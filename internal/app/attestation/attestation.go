@@ -30,6 +30,8 @@ type WorkflowDeps struct {
 
 // Request defines the parameters for a remediation attestation run.
 type Request struct {
+	// ChainDefs are the compound chains to detect in both states.
+	ChainDefs      []policy.ChainDefinition
 	BaselineSource string
 	TargetSource   string
 	PolicySource   string
@@ -82,6 +84,8 @@ func PerformAttestation(ctx context.Context, deps WorkflowDeps, req Request) err
 	comparison, err := Compare(CompareRequest{
 		BaselineFindings:  baseline.report.Findings,
 		TargetFindings:    target.report.Findings,
+		BaselineChains:    baseline.report.ChainFindings,
+		TargetChains:      target.report.ChainFindings,
 		BaselineSnapshots: SnapshotCount(baseline.snapshotCount),
 		TargetSnapshots:   SnapshotCount(target.snapshotCount),
 		SLAThreshold:      req.SLAThreshold,
@@ -121,6 +125,7 @@ func conductAssessment(ctx context.Context, deps WorkflowDeps, req Request, cont
 		StaveVersion:      staveversion.String,
 		ObservationLoader: loader,
 		CELEvaluator:      req.PredicateEval,
+		ChainDefs:         req.ChainDefs,
 	})
 	if err != nil {
 		return assessmentState{}, fmt.Errorf("run directory evaluation: %w", err)

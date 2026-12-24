@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,7 +14,7 @@
       },
       "overall": "b96a4282c1b5973ad2d48e94acead3c1ef17ad1ad4f97ddf57acbce52eef29ef"
     },
-    "policy_fingerprint": "92e36ed834b5cf79f1097d1a8058b8c5d0bc57e36fa6731555af4552f558e470",
+    "policy_fingerprint": "e350c4f475ef2ca3ec0e6fe21b9155af2f5c84565bbe5a1afe1bb743aed8d15d",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -122,6 +122,19 @@
         "b6e613f6ddd1",
         "7e08472d8485"
       ]
+    }
+  ],
+  "indeterminate": [
+    {
+      "control_id": "CTL.EXP.DURATION.001",
+      "control_name": "Unsafe Exposure Duration Bound",
+      "severity": "",
+      "asset_id": "res:aws:s3:bucket:private-bucket",
+      "asset_type": "storage_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": null,
+      "gap_cause": "inconclusive",
+      "reason": "maximum observation gap 216h0m0s exceeds threshold 168h0m0s"
     }
   ],
   "issues": [

@@ -32,9 +32,13 @@ stave-grc attest verify --snapshot ./snapshot.json --key stave-attest.pub
 ## Sanitize before sharing
 
 ```bash
-# doctest:skip — requires single snapshot file, writes to stdout
-# Remove infrastructure identifiers
-stave-collect sanitize --snapshot ./snapshot.json > sanitized.json
+# doctest:skip — needs an observations directory
+# Remove infrastructure identifiers from the findings
+stave apply --observations ./observations --sanitize --format json > sanitized.json
 ```
+
+To share a snapshot itself, call `stave.SanitizeSnapshot` from Go: it
+replaces ARNs and account IDs with keyed tokens, and the result can still be
+evaluated.
 
 See also: `stave-grc bundle --help` for all bundling options.
