@@ -10,6 +10,7 @@ import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 // DurationFindingInput groups the data required to build a duration-based violation finding.
@@ -151,4 +152,143 @@ func toSorted[T ~string](values []string) []T {
 		ids[i] = T(v)
 	}
 	return ids
+}
+
+// dataGapFinding returns an INDETERMINATE finding for a check that passed
+// only because data was missing: with every absent or null field read as
+// unknown, the predicate's result is unknown rather than false. A pass
+// that holds whatever the missing fields contain (another condition of an
+// all block is false) is not a gap. Absence operators (missing, present
+// alone, identity matches) decide on absence by design; a present check
+// that only guards a comparison of the same field does not. Only controls
+// that name the asset's type report gaps: an untyped control makes no
+// claim that every asset carries its fields. Marker controls only feed
+// chains and are skipped. Returns nil when the pass is certain.
+func dataGapFinding(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, eval policy.PredicateEval, ids []asset.CloudIdentity) *evaluation.Finding {
+	if ctl == nil || t == nil || eval == nil || ctl.Type == policy.TypeMarker || !ctl.HasApplicableAssetTypes() {
+		return nil
+	}
+	g := gapEval{ctl: ctl, a: t.Asset(), props: t.Asset().Map(), eval: eval, ids: ids, compared: comparedFields(ctl)}
+	if g.predicate(ctl.UnsafePredicate) != triUnknown || len(g.unknown) == 0 {
+		return nil
+	}
+	f := newBaseFinding(ctl, t)
+	if f == nil {
+		return nil
+	}
+	f.Evidence = evaluation.Evidence{Misconfigurations: g.unknown}
+	return f
+}
+
+type tri int
+
+const (
+	triFalse tri = iota
+	triTrue
+	triUnknown
+)
+
+func and3(a, b tri) tri {
+	switch {
+	case a == triFalse || b == triFalse:
+		return triFalse
+	case a == triUnknown || b == triUnknown:
+		return triUnknown
+	}
+	return triTrue
+}
+
+func or3(a, b tri) tri {
+	switch {
+	case a == triTrue || b == triTrue:
+		return triTrue
+	case a == triUnknown || b == triUnknown:
+		return triUnknown
+	}
+	return triFalse
+}
+
+type gapEval struct {
+	ctl     *policy.ControlDefinition
+	a       asset.Asset
+	props   map[string]any
+	eval    policy.PredicateEval
+	ids     []asset.CloudIdentity
+	unknown []policy.Misconfiguration
+	// compared holds fields some leaf reads with a non-absence operator.
+	// A present check on such a field only guards the comparison, so an
+	// absent field leaves the result unknown rather than false.
+	compared map[string]bool
+}
+
+func comparedFields(ctl *policy.ControlDefinition) map[string]bool {
+	out := map[string]bool{}
+	ctl.UnsafePredicate.Walk(func(r policy.PredicateRule) {
+		if !r.Field.IsZero() && !decidesOnAbsence(r.Op) {
+			out[r.Field.String()] = true
+		}
+	})
+	return out
+}
+
+// predicate mirrors the compiled semantics: OR over any, AND over all,
+// and the two groups joined with AND.
+func (g *gapEval) predicate(p policy.UnsafePredicate) tri {
+	res := triTrue
+	if len(p.Any) > 0 {
+		anyRes := triFalse
+		for i := range p.Any {
+			anyRes = or3(anyRes, g.rule(p.Any[i]))
+		}
+		res = anyRes
+	}
+	for i := range p.All {
+		res = and3(res, g.rule(p.All[i]))
+	}
+	return res
+}
+
+// rule is the rule's own condition AND its nested any/all groups.
+func (g *gapEval) rule(r policy.PredicateRule) tri {
+	res := triTrue
+	if !r.Field.IsZero() || r.Op != "" {
+		res = g.leaf(r)
+	}
+	if len(r.Any) > 0 || len(r.All) > 0 {
+		res = and3(res, g.predicate(policy.UnsafePredicate{Any: r.Any, All: r.All}))
+	}
+	return res
+}
+
+func (g *gapEval) leaf(r policy.PredicateRule) tri {
+	guard := r.Op == predicate.OpPresent && g.compared[r.Field.String()]
+	if v, ok, isConfig := r.FieldValue(g.props); isConfig && (guard || !decidesOnAbsence(r.Op)) && (!ok || v == nil) {
+		g.unknown = append(g.unknown, policy.Misconfiguration{
+			Property:    predicate.NewFieldPath(r.Field.TrimPrefix("properties.")),
+			FieldAbsent: true,
+			Operator:    r.Op,
+			UnsafeValue: r.Value.Raw(),
+		})
+		return triUnknown
+	}
+	leafOnly := r
+	leafOnly.Any, leafOnly.All = nil, nil
+	one := *g.ctl
+	one.UnsafePredicate = policy.UnsafePredicate{All: []policy.PredicateRule{leafOnly}}
+	unsafe, err := g.eval(&one, g.a, g.ids)
+	if err != nil || !unsafe {
+		return triFalse // evaluation errors are reported by the main pass
+	}
+	return triTrue
+}
+
+// decidesOnAbsence lists the operators whose answer is defined when the
+// field is absent (see Finding.IsIndeterminate).
+func decidesOnAbsence(op predicate.Operator) bool {
+	switch op {
+	case predicate.OpMissing, predicate.OpPresent,
+		predicate.OpAnyMatch, predicate.OpAnyIdentityMatch, predicate.OpAnyInField:
+		return true
+	}
+	return false
 }

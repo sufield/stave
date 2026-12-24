@@ -100,11 +100,49 @@
                 }
               }
             },
+            "assume_role": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ASSUMEROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
             "attach_group_policy": {
               "additionalProperties": true,
               "properties": {
                 "present": {
                   "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_policy_arn_condition": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "attach_role_policy": {
+              "additionalProperties": true,
+              "properties": {
+                "has_policy_arn_condition": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHROLEPOLICY.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHROLEPOLICY.001, CTL.IAM.ESCALATE.ATTACHROLEPOLICY.NOCONDITION.001",
                   "type": [
                     "boolean",
                     "null"
@@ -121,6 +159,452 @@
                     "boolean",
                     "null"
                   ]
+                },
+                "has_policy_arn_condition": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "can_escalate_to_admin": {
+              "description": "Read by control(s): CTL.IAM.ESCALATE.CHAIN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "cognito_updateattr_unscoped": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.COGNITO.UPDATEATTR.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "confused_cfn_update": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CONFUSED.CFN.UPDATE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "confused_lambda_invoke": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CONFUSED.LAMBDA.INVOKE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_access_key": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEACCESSKEY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_instance_profile": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEINSTANCEPROFILE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_login_profile": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATELOGINPROFILE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_policy_version": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "create_service_linked_role": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SERVICELINKEDROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "delete_boundary": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.DELETEBOUNDARY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ec2_createtags_sg": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.EC2CREATETAGS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ec2_getpassworddata": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.GETPASSWORDDATA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ec2_modifyinstance": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.MODIFYINSTANCE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ecr_getauthtoken": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ECRTOKEN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ecs_executecommand": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.EXECUTECOMMAND.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "editlambda": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.EDITLAMBDA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "guardduty_create_investigation": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEINVESTIGATION.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kms_creategrant": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEGRANT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "kms_putkeypolicy": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.KMSKEYPOLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda_addlayer": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.ADDLAYER.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda_addpermission": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.LAMBDAADDPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda_updateconfig": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.UPDATEFUNCTIONCONFIG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "org_createaccount": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.CREATEACCOUNT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_autoscaling": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createdevendpoint": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEDEVENDPOINT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createendpoint": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEENDPOINT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createfunction": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createjob": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEJOB.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createnotebook": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATENOTEBOOK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createpipeline": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEPIPELINE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createprocessingjob": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATEPROCESSINGJOB.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createstack": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATESTACK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_createtrainingjob": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.CREATETRAININGJOB.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_runinstances": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_runtask": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_sendcommand": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.SENDCOMMAND.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_submitjob": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PASSROLE.SUBMITJOB.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 }
               }
             },
@@ -133,6 +617,37 @@
                     "boolean",
                     "null"
                   ]
+                },
+                "resource_scope": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTGROUPPOLICY.NOCONDITION.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "put_role_policy": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTROLEPOLICY.001, CTL.IAM.ESCALATE.PUTROLEPOLICY.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "put_user_policy": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTUSERPOLICY.NOCONDITION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
                 }
               }
             },
@@ -141,6 +656,150 @@
               "properties": {
                 "present": {
                   "description": "Read by control(s): CTL.IAM.ESCALATE.PUTUSERPOLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "resync_mfa_device": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.RESYNCMFADEVICE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "s3_putbucketpolicy": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.PUTBUCKETPOLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sagemaker_presigned_url": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SAGEMAKER.PRESIGNEDURL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "send_ssh_public_key": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SENDSSHPUBLICKEY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sns_addpermission": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SNSADDPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sqs_addpermission": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SQSADDPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "ssm_startsession": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.STARTSESSION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sso_oauth_create_token": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.SSOOAUTH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "startbuild_source_write": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.STARTBUILD.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "update_login_profile": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.UPDATELOGINPROFILE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "update_trust_policy": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.UPDATETRUST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "updatedevendpoint": {
+              "additionalProperties": true,
+              "properties": {
+                "present": {
+                  "description": "Read by control(s): CTL.IAM.ESCALATE.UPDATEDEVENDPOINT.001",
                   "type": [
                     "boolean",
                     "null"

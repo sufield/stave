@@ -36,6 +36,10 @@ func writeText(w io.Writer, r stave.ReadinessReport) error {
 		}
 		b.WriteString("\n")
 	}
+	b.WriteString("\nMissing fields (control, asset type, field no snapshot carries):\n")
+	for _, m := range r.MissingFields {
+		fmt.Fprintf(&b, "  %s  %s  %s\n", m.ControlID, m.AssetType, m.Field)
+	}
 	if _, err := io.WriteString(w, b.String()); err != nil {
 		return fmt.Errorf("write readiness: %w", err)
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 func ctl(id string, types ...kernel.AssetType) policy.ControlDefinition {
@@ -81,5 +82,23 @@ func TestAnalyze_ChainStatuses(t *testing.T) {
 	if c := r.Chains[2]; c.Status != StatusIndeterminate ||
 		!slices.Equal(c.IndeterminateMembers, []kernel.ControlID{"CTL.GENERIC.001", "CTL.MISSING.001"}) {
 		t.Errorf("indeterminate: %+v", c)
+	}
+}
+
+func TestAnalyze_MissingFields(t *testing.T) {
+	rule := func(f string) policy.PredicateRule {
+		return policy.PredicateRule{Field: predicate.NewFieldPath(f), Op: predicate.OpEq}
+	}
+	c := ctl("CTL.S3.001", "aws_s3_bucket", "aws_iam_role")
+	c.UnsafePredicate = policy.UnsafePredicate{All: []policy.PredicateRule{
+		rule("properties.storage.public"), rule("properties.storage.acl"),
+	}}
+	b := a("b1", "aws_s3_bucket")
+	b.Properties = map[string]any{"storage": map[string]any{"public": true}}
+
+	r := Analyze([]policy.ControlDefinition{c}, nil, asset.Snapshots{snap(b)})
+	want := []MissingField{{ControlID: "CTL.S3.001", AssetType: "aws_s3_bucket", Field: "properties.storage.acl"}}
+	if !slices.Equal(r.MissingFields, want) {
+		t.Fatalf("missing_fields = %+v, want %+v (aws_iam_role is not observed)", r.MissingFields, want)
 	}
 }

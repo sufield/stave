@@ -45,11 +45,11 @@ func TestAnalyze_NestedArrayElementPropertiesRecognized(t *testing.T) {
 		Snapshots: []asset.Snapshot{snap},
 	})
 
-	if len(report.IncompleteResults) != 0 {
-		t.Fatalf("expected 0 incomplete results for present array property, got %d", len(report.IncompleteResults))
+	if len(only(report, Incomplete)) != 0 {
+		t.Fatalf("expected 0 incomplete results for present array property, got %d", len(only(report, Incomplete)))
 	}
 
-	if report.Summary.Evaluable != 1 {
-		t.Errorf("expected 1 evaluable control, got %d", report.Summary.Evaluable)
+	if count(report, Evaluable) != 1 {
+		t.Errorf("expected 1 evaluable control, got %d", count(report, Evaluable))
 	}
 }

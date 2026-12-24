@@ -25,6 +25,8 @@ embedded into the binary at build time and used for runtime validation.
    `referencedKinds` in `internal/contracts/validator/schema.go`.
 4. **Contract test**: `internal/adapters/output/dto/schema_contract_test.go`
    fails when the output DTO emits a field the output schema does not declare.
+   `dispatch_test.go` here fails when an `asset-types/` schema is not listed in
+   the observation schema's `allOf` dispatch, so every shipped schema applies.
    The published schemas accept unknown fields, so readers do not break on
    newer documents.
 

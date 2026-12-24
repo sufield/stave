@@ -22,7 +22,6 @@ What Stave checks and what it outputs.
 - [Output formats](reference/output-formats.md) — JSON, SARIF, text, JSONL, exit codes
 - [Output contract](contract/output.md) — what `out.v0.1` fields mean and what counts as a breaking change
 - [Observation contract](contract/README.md) — required fields per asset type
-- [Snapshot transform specification](reference/snapshot-transform-spec.md) — write your own transform from captures to obs.v0.1
 - [Remediation output](remediation/README.md) — machine-readable property changes
 - [Collector IAM policy](trust/collector-policy.md) — read-only IAM policy with SMT proof
 - [Steampipe mappings](../internal/contracts/steampipe/README.md) — Steampipe column → obs.v0.1 field maps

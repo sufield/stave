@@ -17,13 +17,16 @@ func NewCmd() *cobra.Command {
 		Short: "Preview coverage: which controls can evaluate, before or after collection",
 		Long: `Plan previews coverage without running an evaluation. Pick one mode:
 
-  --services iam,s3   Before collecting: one row per control that would
-  --pack <name>       evaluate for these services (or a concern pack), with
-                      its service and severity.
+  --services iam,s3   Before collecting: what a transform must emit. One
+  --pack <name>       row per control that would evaluate for these
+                      services (or a concern pack), asset type it applies
+                      to, and observation field it reads.
   --observations DIR  After collecting: the observed asset types and, per
                       control and per chain, whether it can fire against
                       them (can_fire, blocked or indeterminate) and what
-                      blocks it. Rows only; aggregate the JSON downstream.
+                      blocks it, plus missing_fields: one row per control,
+                      observed asset type and field it reads that no
+                      snapshot carries. Rows only; aggregate downstream.
   --packs             List the concern packs and, in JSON, the controls each
                       resolves to.
 

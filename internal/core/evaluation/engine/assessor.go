@@ -521,6 +521,11 @@ func (s *assessmentSession) applyControl(
 		}
 		strat := s.strategyFor(ctl, span)
 		check, findings := strat.Evaluate(lifecycle, s.auditTime, s.idIndex)
+		if check.Verdict == evaluation.VerdictPass && len(findings) == 0 {
+			if gap := dataGapFinding(ctl, lifecycle, s.assessor.predicateEval, s.idIndex.At(lifecycle.LastObservedAt())); gap != nil {
+				findings = []*evaluation.Finding{gap}
+			}
+		}
 
 		// 4. Record verdict and finding linkage in the trace span
 		span.SetVerdict(string(check.Verdict), string(check.Confidence))
@@ -646,7 +651,6 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	// gaps) is not exposed: counting it would report "unknown" as
 	// "exposed".
 	hasViolations := slices.ContainsFunc(confirmedFindings, func(f evaluation.Finding) bool { return f.IsActive() })
-	posture := evaluation.DeriveSecurityState(hasViolations, riskSignals)
 	unevaluated := s.unevaluatedAssets(snap.Checks)
 
 	report := evaluation.ComplianceReport{
@@ -659,7 +663,6 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 			PolicyFingerprint: s.assessor.FingerprintPolicy(),
 			EvaluatedState:    evaluatedState(s.snapshots),
 		},
-		SecurityState:         posture,
 		RiskSignals:           riskSignals,
 		Findings:              confirmedFindings,
 		IndeterminateFindings: indeterminateFindings,
@@ -669,6 +672,9 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		ExemptedAssets:        snap.ExemptedAssets,
 		Checks:                snap.Checks,
 	}
+
+	report.SecurityState = evaluation.DeriveSecurityState(hasViolations,
+		report.IndeterminateCount() > 0 || len(report.UnevaluatedAssets) > 0, riskSignals)
 
 	if s.opts.GenerateEvidence && len(s.snapshots) > 0 {
 		// Pick the semantically latest snapshot rather than the

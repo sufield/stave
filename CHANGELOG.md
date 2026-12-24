@@ -40,6 +40,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Non-Goals and a library ratchet.** `docs/ARCHITECTURE.md` lists what
+  Stave does not do; `pkg/stave/api_ratchet_test.go` fails on any new
+  `pkg/stave` export until it is added to `testdata/exported_api.txt` by
+  hand (186 exports today), so the library surface can only shrink.
+  DOCTRINE no longer cites the missing `features/scope.yaml` or the
+  `--in -` pipe, which `ci gate` does not support.
+- **`stave plan --observations` lists missing fields.** A new
+  `missing_fields` list has one row per control, observed asset type and
+  field the control reads that no snapshot carries: what the transform must
+  add. The field-coverage analysis behind it no longer computes summary
+  counts, framework coverage percentages or a grouped shopping list.
+- **`stave plan --services/--pack` lists the fields to emit.** One row per
+  control, asset type and observation field it reads (`asset_type`, `field`
+  in JSON), instead of one row per control: the contract a transform must
+  meet for those controls to decide. `--services` now selects every catalog
+  control of those services directly, not only the controls some pack lists
+  (`--services iam` went from 39 to 350 controls, including the escalation
+  controls).
+- **New status INCONCLUSIVE.** A run with no violation but with indeterminate
+  checks or unevaluated assets used to say `COMPLIANT` while exiting 5. It now
+  says `INCONCLUSIVE` (`stave.StatusInconclusive`). `COMPLIANT` means every
+  check of every asset was decided and none failed. Order: `NON_COMPLIANT` >
+  `INCONCLUSIVE` > `AT_RISK` > `COMPLIANT`. Exit codes are unchanged.
+- **Findings must name an input asset.** Stave refuses to write an assessment
+  with a finding whose `asset_id` is not in the input (exit 4,
+  `stave.ErrOutputContract`).
+- **`stave.ApplyJSON` returns validated out.v0.1 bytes.** The same
+  evaluation as `stave.Apply`, as the JSON `stave apply --format json
+  --include-atomic` writes, checked against the output schema and every
+  finding against finding.v1 before it is returned. A failure there wraps
+  the new `stave.ErrOutputContract` (Stave's fault, exit 4); bad input still
+  fails with `stave.ErrSchemaValidation`.
+- **A check that passes only because data is missing is now INDETERMINATE
+  (exit 5), not a pass.** An absent or `null` field is treated as unknown;
+  when the control could still fire depending on it, the check is listed in
+  `indeterminate` with its `missing_fields`. For example,
+  `{"create_policy_version": {"present": null}}` used to report `COMPLIANT`
+  with exit 0. A pass that holds regardless of the missing field stays a
+  pass, and only controls with `applicable_asset_types` report gaps.
+  `EvalVersion` is now `stave-cel/1.5`, so cached assessments are recomputed.
+- **IAM user and role schemas declare every escalation field controls
+  read** (108 fields, all booleans except `put_group_policy.resource_scope`).
+  A wrong type, such as `can_escalate_to_admin: {"present": true}`, is now
+  rejected instead of leaving the control silent. A new test fails when a
+  control reads a field its asset-type schema does not declare; the other
+  known gaps are listed in `internal/schemas/testdata/undeclared_control_fields.txt`,
+  which may only shrink.
+- **All 109 asset-type schemas now apply.** Only 40 were wired into the
+  observation schema, so assets of the other 69 types (EKS, Transit Gateway,
+  VPC, KMS alias and grant, IAM policy and others) skipped type checks. A
+  test now fails when a schema file is not wired in.
 - **Input with no assets is rejected (exit 2), not reported `COMPLIANT`.**
   An empty export used to pass. One empty snapshot in a series is still
   accepted.

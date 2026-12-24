@@ -20,8 +20,8 @@ bash examples/demo-ai-security/run.sh
   --observations examples/s3-public-read-policy/fixtures/before/observations/ \
   --eval-time 2026-01-08T00:00:00Z
 
-# 2. Browse the S3 controls in the built-in catalog
-./stave catalog --service s3
+# 2. List the built-in S3 controls and the fields each reads
+./stave plan --services s3
 
 # 3. Try a compound chain scenario: SSRF to the instance metadata service
 ./stave apply \

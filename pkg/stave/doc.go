@@ -62,6 +62,7 @@
 // internal/.
 //
 //	Apply              — run an evaluation over a snapshot directory.
+//	ApplyJSON          — the same evaluation as validated out.v0.1 bytes.
 //	Gate               — apply a CI failure policy to an evaluation.
 //	Validate           — check controls and observations without evaluating.
 //	BuiltinControls    — the embedded control catalog.

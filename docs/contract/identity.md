@@ -95,6 +95,11 @@ This is the convention used by `CTL.IAM.ESCALATE.STARTBUILD.001` and
 `CTL.IAM.ESCALATE.PASSROLE.CREATESTACK.001`, now extended by the direct
 self-escalation cluster below.
 
+The `aws_iam_user` and `aws_iam_role` schemas declare every
+`identity.escalation.*` field a control reads, as a boolean (or a string for
+`resource_scope`). A snapshot that sends another type, such as
+`{"present": true}` where a boolean is expected, is rejected (exit 2).
+
 #### Self policy manipulation (`identity.escalation.attach_user_policy_self`)
 
 Rhino cluster #1 — `iam:AttachUserPolicy` where the Resource includes the

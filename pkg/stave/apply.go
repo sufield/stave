@@ -13,6 +13,7 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/facade/applycmd"
 	"github.com/sufield/stave/internal/facade/applycore"
 )
 
@@ -27,6 +28,34 @@ import (
 // trimmed public Assessment and the raw internal report.
 // Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, semantic-diff.
 func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
+	r, err := run(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	a := buildAssessment(r.Report, r.Controls)
+	a.SilentRiskControls = convertSilentRisks(r.SilentRiskControls)
+	return a, nil
+}
+
+// ApplyJSON runs the same evaluation as Apply and returns the assessment
+// as out.v0.1 JSON: the bytes `stave apply --format json --include-atomic`
+// writes. The bytes are validated against the output schema, and every
+// finding against finding.v1, before they are returned. A failure there is
+// Stave's fault, not the input's, and wraps ErrOutputContract; input that
+// breaks obs.v0.1 fails earlier with ErrSchemaValidation.
+func ApplyJSON(ctx context.Context, cfg Config) ([]byte, error) {
+	r, err := run(ctx, cfg)
+	if err != nil {
+		return nil, err
+	}
+	out, err := applycmd.RenderJSON(ctx, r.Report, r.Controls)
+	if err != nil {
+		return nil, fmt.Errorf("render out.v0.1: %w", err)
+	}
+	return out, nil
+}
+
+func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
 		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")
 	}
@@ -44,9 +73,7 @@ func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 	if err != nil {
 		return nil, fmt.Errorf("run: %w", err)
 	}
-	a := buildAssessment(r.Report, r.Controls)
-	a.SilentRiskControls = convertSilentRisks(r.SilentRiskControls)
-	return a, nil
+	return r, nil
 }
 
 // applyInputs maps the public Config to the applycore.Inputs shape.

@@ -91,7 +91,7 @@ type StandardRequest struct {
 type StandardResult struct {
 	Output                     []byte   // the report (stdout)
 	Warnings                   []string // stderr-bound (new-only history warnings)
-	SecurityState              string   // COMPLIANT | AT_RISK | NON_COMPLIANT
+	SecurityState              string   // COMPLIANT | AT_RISK | INCONCLUSIVE | NON_COMPLIANT
 	Gate                       string   // ALLOW | ADVISORY | BLOCK
 	SummaryMessage             string   // outcome.SummaryMessage()
 	LapsedExemptionCount       int
@@ -287,6 +287,14 @@ func checkStaleness(ctx context.Context, obsDir, assertRecent string, now time.T
 		return sr.Message, true, nil
 	}
 	return "", false, nil
+}
+
+// RenderJSON returns report as out.v0.1 JSON with every finding included,
+// the bytes `stave apply --format json --include-atomic` writes. The JSON
+// writer validates them against the output schema and each finding against
+// finding.v1; a failure wraps ErrOutputContractFailed.
+func RenderJSON(ctx context.Context, report *evaluation.ComplianceReport, controls []policy.ControlDefinition) ([]byte, error) {
+	return renderReport(ctx, "json", false, true, false, false, nil, report, controls)
 }
 
 // renderReport runs the output pipeline (marshaler + enricher + coverage)

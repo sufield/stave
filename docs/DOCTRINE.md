@@ -98,9 +98,9 @@ JSON. Anything reads it.
 **In the code:** the schemas are at [`schemas/`](../internal/schemas/);
 the Steampipe integration
 shows the mapping query. The CLI is a Unix tool: stdout, stderr,
-exit codes 0/2/3/4/5. `stave apply --format json | stave ci gate
---policy fail_on_any_violation --in -` works because both sides
-agreed on the schema, not the transport.
+exit codes 0/2/3/4/5. `stave apply --format json > out.json` then
+`stave ci gate --policy fail_on_any_violation --in out.json` works
+because both sides agreed on the schema, not the transport.
 
 ---
 
@@ -133,7 +133,7 @@ roadmap.
 
 **In the code:** 3,000+ controls + 700+ chains today, growing with
 every incident. The engine in [`pkg/stave/`](../pkg/stave/) exposes
-~16 public functions ([`pkg/stave/doc.go`](../pkg/stave/doc.go)) —
+a short list of entry points ([`pkg/stave/doc.go`](../pkg/stave/doc.go)),
 small enough to fit in your head. The catalog growth is the value
 delta release-to-release.
 
@@ -149,18 +149,15 @@ Remediation execution belongs to Terraform. Multi-account
 orchestration belongs to a matrix CI job. We do not pretend
 otherwise.
 
-**In the code:**
-[`features/scope.yaml`](../features/scope.yaml) is the versioned
-out-of-scope manifest. The
-[`TestFeaturesScopeManifest_NoForbiddenCommands`](../cmd/features_scope_lint_test.go)
-test fails the build if any of the 13 deliberately-out-of-scope
-capabilities (continuous monitoring, remediation planning, incident
-forensics, external enrichment, multi-account orchestration, …)
-re-enters via a CLI command. The scope is *enforced*, not just
-documented. The narrowing pass that deleted `monitor`, `watch`,
-`plan`, `rank`, `simulate`, `forensics`, `budget`, `enrich`,
-`inventory`, `consolidate`, and `deadline` is what made the
-remaining surface coherent enough to ship.
+**In the code:** the full list is the
+[Non-Goals](ARCHITECTURE.md#non-goals). Two tests enforce it:
+[`cmd/persona_map_test.go`](../cmd/persona_map_test.go) for the CLI and
+[`pkg/stave/api_ratchet_test.go`](../pkg/stave/api_ratchet_test.go) for the
+library. The narrowing pass that deleted `monitor`, `watch`, `rank`,
+`simulate`, `forensics`, `budget`, `enrich`, `inventory`, `consolidate`
+and `deadline` is what made the remaining surface coherent enough to ship.
+`stave plan` stays, rebuilt as a read-only preview of the fields each
+control reads.
 
 ---
 

@@ -18,9 +18,41 @@ import (
 
 // preview is the rendered plan.
 type preview struct {
-	Services []string              `json:"services,omitempty"`
-	Pack     string                `json:"pack,omitempty"`
-	Controls []pack.ServiceControl `json:"controls"`
+	Services []string `json:"services,omitempty"`
+	Pack     string   `json:"pack,omitempty"`
+	Controls []row    `json:"controls"`
+}
+
+// row is one field a control reads on one asset type: what a transform must
+// emit for the control to decide. A control that reads no typed field still
+// gets one row, with asset_type and field empty.
+type row struct {
+	ControlID string `json:"control_id"`
+	Service   string `json:"service"`
+	Severity  string `json:"severity"`
+	AssetType string `json:"asset_type,omitempty"`
+	Field     string `json:"field,omitempty"`
+}
+
+// expand turns per-control rows into per-(asset type, field) rows.
+func expand(controls []pack.ServiceControl, sums map[string]applyops.ControlSummary) []row {
+	var out []row
+	for _, c := range controls {
+		base := row{ControlID: c.ControlID, Service: c.Service, Severity: c.Severity}
+		s := sums[c.ControlID]
+		if len(s.AssetTypes) == 0 || len(s.Fields) == 0 {
+			out = append(out, base)
+			continue
+		}
+		for _, t := range s.AssetTypes {
+			for _, f := range s.Fields {
+				r := base
+				r.AssetType, r.Field = t, f
+				out = append(out, r)
+			}
+		}
+	}
+	return out
 }
 
 // HasPack reports whether the plan targets an explicit pack rather than services.
@@ -28,16 +60,18 @@ func (p preview) HasPack() bool {
 	return p.Pack != ""
 }
 
-func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, error) {
+func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, map[string]applyops.ControlSummary, error) {
 	sums, err := applyops.CatalogControlSummaries(ctx, o.controls, !o.controlsSet)
 	if err != nil {
-		return nil, fmt.Errorf("load control catalog: %w", err)
+		return nil, nil, fmt.Errorf("load control catalog: %w", err)
 	}
 	metas := make([]pack.ControlMeta, len(sums))
+	byID := make(map[string]applyops.ControlSummary, len(sums))
 	for i, s := range sums {
 		metas[i] = pack.ControlMeta{ID: s.ID, Severity: s.Severity}
+		byID[s.ID] = s
 	}
-	return metas, nil
+	return metas, byID, nil
 }
 
 func run(cmd *cobra.Command, o *options) error {
@@ -72,15 +106,10 @@ func run(cmd *cobra.Command, o *options) error {
 }
 
 func runPreview(ctx context.Context, out io.Writer, o *options) error {
-	metas, err := catalogMeta(ctx, o)
+	metas, sums, err := catalogMeta(ctx, o)
 	if err != nil {
 		return err
 	}
-	all, err := pack.LoadAll()
-	if err != nil {
-		return fmt.Errorf("load packs: %w", err)
-	}
-
 	var controlIDs []string
 	var services []string
 	seen := map[string]bool{}
@@ -101,13 +130,14 @@ func runPreview(ctx context.Context, out io.Writer, o *options) error {
 		add(p.Resolve(metas))
 		services = pack.ServicesForPack(p, metas)
 	} else {
-		for _, n := range pack.PacksForServices(o.services, all, metas) {
-			add(all[n].Resolve(metas))
+		// Every catalog control of these services, not only those some pack lists.
+		for _, m := range metas {
+			add([]string{m.ID})
 		}
 		services = o.services
 	}
 
-	p := preview{Pack: o.pack, Controls: pack.ControlsByService(controlIDs, metas, services)}
+	p := preview{Pack: o.pack, Controls: expand(pack.ControlsByService(controlIDs, metas, services), sums)}
 	if o.pack == "" {
 		p.Services = o.services
 	}

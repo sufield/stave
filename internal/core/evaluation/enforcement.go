@@ -13,6 +13,7 @@ const (
 // EnforcementOutcome describes the final decision made by the policy engine.
 type EnforcementOutcome struct {
 	Signal EnforcementLevel
+	state  SecurityState
 }
 
 // SummaryMessage returns the human-readable line a CLI handler
@@ -24,6 +25,9 @@ func (o EnforcementOutcome) SummaryMessage() string {
 	case LevelAllow:
 		return "Evaluation complete. No violations found."
 	case LevelAdvisory:
+		if o.state == StateInconclusive {
+			return "Evaluation complete. No violations, but safety is not proven: some checks are indeterminate or some assets were not evaluated."
+		}
 		return "Evaluation complete. No violations, but at-risk assets detected."
 	case LevelBlock:
 		return ""
@@ -44,11 +48,11 @@ func (p EnforcementPolicy) Evaluate(state SecurityState) EnforcementOutcome {
 	switch state {
 	case StateCompliant:
 		return EnforcementOutcome{Signal: LevelAllow}
-	case StateAtRisk:
+	case StateAtRisk, StateInconclusive:
 		if p.StrictMode {
-			return EnforcementOutcome{Signal: LevelBlock}
+			return EnforcementOutcome{Signal: LevelBlock, state: state}
 		}
-		return EnforcementOutcome{Signal: LevelAdvisory}
+		return EnforcementOutcome{Signal: LevelAdvisory, state: state}
 	default:
 		return EnforcementOutcome{Signal: LevelBlock}
 	}

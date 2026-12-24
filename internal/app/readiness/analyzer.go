@@ -4,6 +4,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/sufield/stave/internal/app/fieldcov"
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -31,7 +32,33 @@ func Analyze(controls []policy.ControlDefinition, chains []policy.ChainDefinitio
 	for i := range chains {
 		report.Chains[i] = chainReadiness(&chains[i], status)
 	}
+	report.MissingFields = missingFields(controls, snapshots, observedSet)
 	return report
+}
+
+// missingFields turns fieldcov's per-control missing fields into one row
+// per observed applicable asset type and field.
+func missingFields(controls []policy.ControlDefinition, snapshots asset.Snapshots, observedSet map[kernel.AssetType]bool) []MissingField {
+	byID := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
+	for i := range controls {
+		byID[controls[i].ID] = &controls[i]
+	}
+	out := []MissingField{}
+	for _, r := range fieldcov.Analyze(fieldcov.AnalyzeInput{Controls: controls, Snapshots: snapshots}) {
+		c := byID[r.ControlID]
+		if c == nil {
+			continue
+		}
+		for _, t := range c.ApplicableAssetTypes {
+			if !observedSet[t] {
+				continue
+			}
+			for _, f := range r.MissingFields {
+				out = append(out, MissingField{ControlID: r.ControlID, AssetType: t, Field: string(f)})
+			}
+		}
+	}
+	return out
 }
 
 // observed returns the asset types in the latest snapshot of each

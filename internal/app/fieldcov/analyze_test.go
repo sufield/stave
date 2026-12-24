@@ -112,63 +112,6 @@ func TestCollectPresentFields(t *testing.T) {
 	}
 }
 
-func TestAnalyze_FrameworkCoverage(t *testing.T) {
-	controls := []policy.ControlDefinition{
-		{
-			ID:       "CTL.A.001",
-			Severity: policy.SeverityHigh,
-			Compliance: policy.ComplianceMapping{
-				"hipaa": "164.312",
-			},
-			UnsafePredicate: policy.UnsafePredicate{
-				All: []policy.PredicateRule{
-					{Field: predicate.NewFieldPath("properties.x.y"), Op: predicate.OpEq},
-				},
-			},
-		},
-		{
-			ID:       "CTL.B.001",
-			Severity: policy.SeverityMedium,
-			Compliance: policy.ComplianceMapping{
-				"hipaa": "164.308",
-			},
-			UnsafePredicate: policy.UnsafePredicate{
-				All: []policy.PredicateRule{
-					{Field: predicate.NewFieldPath("properties.x.y"), Op: predicate.OpEq},
-				},
-			},
-		},
-	}
-
-	snapshots := []asset.Snapshot{
-		{
-			Assets: []asset.Asset{
-				{Properties: map[string]any{"x": map[string]any{"y": true}}},
-			},
-		},
-	}
-
-	report := Analyze(AnalyzeInput{
-		Controls:  controls,
-		Snapshots: snapshots,
-	})
-
-	if report.Summary.Evaluable != 2 {
-		t.Errorf("evaluable = %d, want 2", report.Summary.Evaluable)
-	}
-
-	fc, ok := report.FrameworkCoverage["hipaa"]
-	if !ok {
-		t.Fatal("expected hipaa in framework coverage")
-	}
-	if fc.Evaluable != 2 || fc.Total != 2 {
-		t.Errorf("hipaa coverage = %d/%d, want 2/2", fc.Evaluable, fc.Total)
-	}
-	if fc.CoveragePct != 100.0 {
-		t.Errorf("hipaa coverage_pct = %.1f, want 100.0", fc.CoveragePct)
-	}
-}
-
 func TestCollectRuleRefs_AnyMatch_Typed(t *testing.T) {
 	pred := policy.UnsafePredicate{
 		All: []policy.PredicateRule{

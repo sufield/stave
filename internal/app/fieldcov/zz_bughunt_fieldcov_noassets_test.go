@@ -43,11 +43,11 @@ func TestBugHunt_Classify_NoAssets(t *testing.T) {
 		Snapshots: snapshots,
 	})
 
-	if report.Summary.NoAssets != 1 {
-		t.Errorf("expected Summary.NoAssets = 1, got %d", report.Summary.NoAssets)
+	if count(report, NoAssets) != 1 {
+		t.Errorf("expected Summary.NoAssets = 1, got %d", count(report, NoAssets))
 	}
 
-	if len(report.IncompleteResults) > 0 || len(report.SilentRisk) > 0 {
+	if len(only(report, Incomplete)) > 0 || len(only(report, SilentRisk)) > 0 {
 		t.Errorf("expected NoAssets results to not be classified as incomplete or silent risk")
 	}
 }

@@ -130,5 +130,21 @@ func (ctl *ControlDefinition) ReadsAnyFieldOf(a asset.Asset) bool {
 	return reads || !hasRules
 }
 
+// FieldValue returns the value r's field holds in props (as Asset.Map
+// returns it) and whether it is present. isConfig is false for a rule
+// with no field and for id, type and vendor, which identify the asset
+// rather than configure it.
+func (r PredicateRule) FieldValue(props map[string]any) (v any, ok bool, isConfig bool) {
+	if r.Field.IsZero() {
+		return nil, false, false
+	}
+	parts := r.Field.Parts()
+	if len(parts) == 1 && identityKeys[parts[0]] {
+		return nil, false, false
+	}
+	v, ok = resolvePropertyValue(props, parts)
+	return v, ok, true
+}
+
 // identityKeys are the top-level keys Asset.Map adds beside the properties.
 var identityKeys = map[string]bool{"id": true, "type": true, "vendor": true}

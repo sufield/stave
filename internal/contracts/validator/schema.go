@@ -19,6 +19,10 @@ import (
 // ErrSchemaValidationFailed indicates the input data did not meet the contract requirements.
 var ErrSchemaValidationFailed = errors.New("schema validation failed")
 
+// ErrOutputContractFailed indicates Stave produced output that does not meet
+// its own output contract: the fault is Stave's, not the input's.
+var ErrOutputContractFailed = errors.New("output contract failed")
+
 // Diagnostic represents a specific point of failure within a document.
 type Diagnostic struct {
 	Path    string               `json:"path"`

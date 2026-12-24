@@ -32,7 +32,7 @@ Resolves the packs covering those services and merges their requirements: the re
 stave plan --services iam,s3,ec2,lambda,cloudtrail
 ```
 
-One row per control that would evaluate, with its service and severity.
+One row per control that would evaluate, asset type it applies to, and observation field it reads (with service and severity): the fields your transform must emit for those controls to decide.
 
 > `stave plan` previews **what will be checked** (before you collect). `stave lint`
 > checks whether already-converted **observations are ready** (after you convert). Different jobs.

@@ -13,6 +13,9 @@ offline without any credentials.
 [How-to Guides](docs/how-to/README.md) ·
 [Integrations](internal/integrations/README.md)
 
+Stave decides and explains; it does not collect, remediate, track work,
+score or count. See [Non-Goals](docs/ARCHITECTURE.md#non-goals).
+
 ## Install
 
 ```bash

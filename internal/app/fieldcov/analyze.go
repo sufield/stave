@@ -77,70 +77,29 @@ func (mf MissingFields) HasPrefix(prefix string) bool {
 	return false
 }
 
-// ComplianceFrameworks is a domain collection of policy.ComplianceFramework items with query methods.
-type ComplianceFrameworks []policy.ComplianceFramework
-
 // ControlResult holds the coverage analysis for a single control.
 type ControlResult struct {
-	ControlID      kernel.ControlID     `json:"control_id"`
-	Severity       policy.Severity      `json:"severity"`
-	Classification Classification       `json:"classification"`
-	MissingFields  MissingFields        `json:"missing_fields,omitempty"`
-	AssetType      kernel.AssetType     `json:"asset_type,omitempty"`
-	Frameworks     ComplianceFrameworks `json:"compliance_frameworks,omitempty"`
-	Risk           string               `json:"risk,omitempty"`
+	ControlID      kernel.ControlID `json:"control_id"`
+	Severity       policy.Severity  `json:"severity"`
+	Classification Classification   `json:"classification"`
+	MissingFields  MissingFields    `json:"missing_fields,omitempty"`
+	AssetType      kernel.AssetType `json:"asset_type,omitempty"`
+	Risk           string           `json:"risk,omitempty"`
 }
 
 // ControlResults represents a collection of ControlResult items with query methods.
 type ControlResults []ControlResult
 
-// ShoppingItem is a missing field grouped by asset type.
-type ShoppingItem struct {
-	Field       string             `json:"field"`
-	RequiredBy  []kernel.ControlID `json:"required_by"`
-	MaxSeverity policy.Severity    `json:"max_severity"`
-}
-
-// FrameworkCoverage holds coverage stats for a compliance framework.
-type FrameworkCoverage struct {
-	Evaluable   int     `json:"evaluable"`
-	Total       int     `json:"total"`
-	Incomplete  int     `json:"incomplete"`
-	SilentRisk  int     `json:"silent_risk"`
-	CoveragePct float64 `json:"coverage_pct"`
-}
-
-// Report is the full coverage analysis output.
-type Report struct {
-	Snapshot          string                                            `json:"snapshot"`
-	GeneratedAt       string                                            `json:"generated_at"`
-	Summary           Summary                                           `json:"summary"`
-	SilentRisk        ControlResults                                    `json:"silent_risk"`
-	IncompleteResults ControlResults                                    `json:"incomplete"`
-	ShoppingList      map[kernel.AssetType][]ShoppingItem               `json:"extractor_shopping_list"`
-	FrameworkCoverage map[policy.ComplianceFramework]*FrameworkCoverage `json:"framework_coverage"`
-}
-
-// Summary holds aggregate counts.
-type Summary struct {
-	Total         int `json:"total"`
-	Evaluable     int `json:"evaluable"`
-	Incomplete    int `json:"incomplete"`
-	SilentRisk    int `json:"silent_risk"`
-	NoAssets      int `json:"no_assets"`
-	NotApplicable int `json:"not_applicable"`
-}
-
 // AnalyzeInput holds the data needed for coverage analysis.
 type AnalyzeInput struct {
-	SnapshotPath string
-	GeneratedAt  string
-	Controls     []policy.ControlDefinition
-	Snapshots    []asset.Snapshot
+	Controls  []policy.ControlDefinition
+	Snapshots []asset.Snapshot
 }
 
-// Analyze performs coverage analysis of controls against snapshot fields.
-func Analyze(input AnalyzeInput) *Report {
+// Analyze classifies every control against the fields the snapshots carry,
+// one result per control sorted by control ID. It counts nothing: aggregate
+// the rows downstream.
+func Analyze(input AnalyzeInput) ControlResults {
 	// Build a set of all property paths present across all assets.
 	presentFields := collectPresentFields(input.Snapshots)
 	presentAssetTypes := collectPresentAssetTypes(input.Snapshots)
@@ -153,7 +112,8 @@ func Analyze(input AnalyzeInput) *Report {
 		results = append(results, result)
 	}
 
-	return buildReport(input, results)
+	slices.SortFunc(results, func(a, b ControlResult) int { return cmp.Compare(a.ControlID, b.ControlID) })
+	return results
 }
 
 // collectPresentFields walks all assets in all snapshots and returns
@@ -243,9 +203,8 @@ func canCheckAssetPresence(ctl *policy.ControlDefinition, presentAssetTypes map[
 // classifyControl determines coverage classification for a single control.
 func classifyControl(ctl *policy.ControlDefinition, presentFields map[string]struct{}, presentAssetTypes map[string]struct{}, discriminatorValues map[string]sets.Set[string]) ControlResult {
 	result := ControlResult{
-		ControlID:  ctl.ID,
-		Severity:   ctl.Severity,
-		Frameworks: extractFrameworks(ctl),
+		ControlID: ctl.ID,
+		Severity:  ctl.Severity,
 	}
 
 	if missingType, missing := lacksObservedAssetType(ctl, presentAssetTypes); missing {
@@ -321,6 +280,17 @@ func lacksObservedAssetType(ctl *policy.ControlDefinition, presentAssetTypes map
 		}
 	}
 	return ctl.ApplicableAssetTypes[0], true
+}
+
+// ReadFields returns the property paths ctl's unsafe predicate reads,
+// deduplicated, in predicate order.
+func ReadFields(ctl *policy.ControlDefinition) []string {
+	refs := extractFieldRefs(&ctl.UnsafePredicate)
+	out := make([]string, len(refs))
+	for i, r := range refs {
+		out[i] = r.path
+	}
+	return out
 }
 
 // fieldRef is a field reference extracted from a predicate.
@@ -518,194 +488,4 @@ func isCrossFieldOp(op predicate.Operator) bool {
 func fieldPresent(path string, fields map[string]struct{}) bool {
 	_, ok := fields[path]
 	return ok
-}
-
-// extractFrameworks returns compliance framework names from a control.
-func extractFrameworks(ctl *policy.ControlDefinition) []policy.ComplianceFramework {
-	if len(ctl.Compliance) == 0 {
-		return nil
-	}
-	var fws []policy.ComplianceFramework
-	for fw := range ctl.Compliance {
-		fws = append(fws, fw)
-	}
-	slices.SortFunc(fws, func(a, b policy.ComplianceFramework) int {
-		return strings.Compare(string(a), string(b))
-	})
-	return fws
-}
-
-func buildReport(input AnalyzeInput, results []ControlResult) *Report {
-	report := &Report{
-		Snapshot:          input.SnapshotPath,
-		GeneratedAt:       input.GeneratedAt,
-		ShoppingList:      make(map[kernel.AssetType][]ShoppingItem),
-		FrameworkCoverage: make(map[policy.ComplianceFramework]*FrameworkCoverage),
-	}
-
-	silentRisk, incomplete := classifyResults(report, results)
-
-	// Sort by severity (critical first) and ControlID as tie-breaker.
-	sevOrder := policy.SeverityOrderOf
-	bySeverity := func(a, b ControlResult) int {
-		if sa, sb := sevOrder(a.Severity.String()), sevOrder(b.Severity.String()); sa != sb {
-			return cmp.Compare(sa, sb)
-		}
-		return cmp.Compare(a.ControlID, b.ControlID)
-	}
-	slices.SortFunc(silentRisk, bySeverity)
-	slices.SortFunc(incomplete, bySeverity)
-
-	report.SilentRisk = silentRisk
-	report.IncompleteResults = incomplete
-
-	report.ShoppingList = buildShoppingList(silentRisk, incomplete, input.Controls)
-
-	return report
-}
-
-func buildShoppingList(silentRisk, incomplete ControlResults, controls []policy.ControlDefinition) map[kernel.AssetType][]ShoppingItem {
-	fieldToControls, fieldToSeverity := accumulateMissingFields(silentRisk, incomplete)
-	sevOrder := policy.SeverityOrderOf
-	controlAssetType := make(map[kernel.ControlID]kernel.AssetType, len(controls))
-	for i := range controls {
-		if controls[i].HasApplicableAssetTypes() {
-			controlAssetType[controls[i].ID] = controls[i].ApplicableAssetTypes[0]
-		}
-	}
-	shopping := make(map[kernel.AssetType][]ShoppingItem)
-	for field, ctls := range fieldToControls {
-		var assetType kernel.AssetType
-		for _, ctlID := range ctls {
-			if at, ok := controlAssetType[ctlID]; ok {
-				assetType = at
-				break
-			}
-		}
-		if assetType == "" {
-			assetType = deriveAssetType(field)
-		}
-		shopping[assetType] = append(shopping[assetType], ShoppingItem{
-			Field:       field,
-			RequiredBy:  ctls,
-			MaxSeverity: fieldToSeverity[field],
-		})
-	}
-	for at := range shopping {
-		items := shopping[at]
-		slices.SortFunc(items, func(a, b ShoppingItem) int {
-			if sa, sb := sevOrder(a.MaxSeverity.String()), sevOrder(b.MaxSeverity.String()); sa != sb {
-				return cmp.Compare(sa, sb)
-			}
-			return cmp.Compare(a.Field, b.Field)
-		})
-		shopping[at] = items
-	}
-	return shopping
-}
-
-func accumulateMissingFields(silentRisk, incomplete ControlResults) (map[string][]kernel.ControlID, map[string]policy.Severity) {
-	sevOrder := policy.SeverityOrderOf
-	fieldToControls := make(map[string][]kernel.ControlID)
-	fieldToSeverity := make(map[string]policy.Severity)
-	combined := make([]ControlResult, 0, len(silentRisk)+len(incomplete))
-	combined = append(combined, silentRisk...)
-	combined = append(combined, incomplete...)
-	for i := range combined {
-		r := &combined[i]
-		for _, f := range r.MissingFields {
-			strF := f.String()
-			fieldToControls[strF] = append(fieldToControls[strF], r.ControlID)
-			if current, ok := fieldToSeverity[strF]; !ok || sevOrder(r.Severity.String()) < sevOrder(current.String()) {
-				fieldToSeverity[strF] = r.Severity
-			}
-		}
-	}
-	return fieldToControls, fieldToSeverity
-}
-
-func classifyResults(report *Report, results []ControlResult) (silentRisk, incomplete ControlResults) {
-	for i := range results {
-		r := &results[i]
-		switch r.Classification {
-		case Evaluable:
-			report.Summary.Evaluable++
-		case Incomplete:
-			report.Summary.Incomplete++
-			incomplete = append(incomplete, *r)
-		case SilentRisk:
-			report.Summary.SilentRisk++
-			silentRisk = append(silentRisk, *r)
-		case NoAssets:
-			report.Summary.NoAssets++
-		case NotApplicable:
-			report.Summary.NotApplicable++
-		}
-		report.Summary.Total++
-
-		for _, fw := range r.Frameworks {
-			fc, ok := report.FrameworkCoverage[fw]
-			if !ok {
-				fc = &FrameworkCoverage{}
-				report.FrameworkCoverage[fw] = fc
-			}
-			fc.Total++
-			switch r.Classification {
-			case Evaluable:
-				fc.Evaluable++
-			case Incomplete:
-				fc.Incomplete++
-			case SilentRisk:
-				fc.SilentRisk++
-			}
-		}
-	}
-
-	for _, fc := range report.FrameworkCoverage {
-		if fc.Total > 0 {
-			fc.CoveragePct = float64(fc.Evaluable) / float64(fc.Total) * 100
-		}
-	}
-	return silentRisk, incomplete
-}
-
-// deriveAssetType guesses asset type from field path prefix.
-func deriveAssetType(field string) kernel.AssetType {
-	_, rest, found := strings.Cut(field, ".")
-	if !found {
-		return "unknown"
-	}
-	part1, _, _ := strings.Cut(rest, ".")
-	if part1 == "" {
-		return "unknown"
-	}
-	// properties.storage → s3, properties.database → rds, etc.
-	switch part1 {
-	case "storage":
-		return "s3_bucket"
-	case "database":
-		return "rds_instance"
-	case "compute":
-		return "ec2_instance"
-	case "filesystem":
-		return "efs_filesystem"
-	case "cdn":
-		return "cloudfront_distribution"
-	case "container":
-		return "ecs_service"
-	case "identity":
-		return "iam_or_cognito"
-	case "network":
-		return "vpc"
-	case "threat_detection":
-		return "guardduty"
-	case "monitoring":
-		return "cloudwatch"
-	case "trail":
-		return "cloudtrail"
-	case "k8s", "logging", "addons", "encryption", "endpoint", "nodegroup":
-		return "eks_cluster"
-	default:
-		return kernel.AssetType(part1)
-	}
 }

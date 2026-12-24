@@ -42,6 +42,10 @@ const (
 	StateCompliant    SecurityState = "COMPLIANT"
 	StateAtRisk       SecurityState = "AT_RISK"
 	StateNonCompliant SecurityState = "NON_COMPLIANT"
+	// StateInconclusive means no violation was found but safety is not
+	// proven: some checks are indeterminate or some assets were not
+	// evaluated (exit 5).
+	StateInconclusive SecurityState = "INCONCLUSIVE"
 	// StateUnknown is the explicit zero/error value: used when an
 	// assessment short-circuits before posture can be derived (data
 	// load failed, audit prep errored). Callers comparing posture
@@ -52,11 +56,16 @@ const (
 )
 
 // DeriveSecurityState maps the run's results to a posture: any active
-// violation is non-compliant, otherwise any upcoming threshold breach is
-// at risk.
-func DeriveSecurityState(hasViolations bool, upcoming findings.ThresholdItems) SecurityState {
+// violation is non-compliant; otherwise a run that leaves anything
+// undecided (unproven) is inconclusive; otherwise any upcoming threshold
+// breach is at risk. COMPLIANT therefore means every check of every asset
+// was decided and none failed.
+func DeriveSecurityState(hasViolations, unproven bool, upcoming findings.ThresholdItems) SecurityState {
 	if hasViolations {
 		return StateNonCompliant
+	}
+	if unproven {
+		return StateInconclusive
 	}
 	if upcoming.HasAnyRisk() {
 		return StateAtRisk

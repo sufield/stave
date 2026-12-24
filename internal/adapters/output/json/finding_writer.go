@@ -79,11 +79,11 @@ func validateEvaluationEnvelope(wire dto.ResultDTO, output *report.Assessment, v
 		return errors.New("json: nil evaluation envelope")
 	}
 	if err := contractvalidator.ValidateAssessment(wire); err != nil {
-		return fmt.Errorf("failed to validate output schema: %w", err)
+		return fmt.Errorf("%w: output schema: %w", contractvalidator.ErrOutputContractFailed, err)
 	}
 	if validateContract {
 		if err := validateFindings(contractvalidator.New(), output.Findings); err != nil {
-			return fmt.Errorf("failed to validate finding contract: %w", err)
+			return fmt.Errorf("%w: finding contract: %w", contractvalidator.ErrOutputContractFailed, err)
 		}
 	}
 	return nil

@@ -82,6 +82,9 @@ const (
 	StatusCompliant    Status = "COMPLIANT"
 	StatusAtRisk       Status = "AT_RISK"
 	StatusNonCompliant Status = "NON_COMPLIANT"
+	// StatusInconclusive: no violation, but some checks are indeterminate
+	// or some assets were not evaluated, so safety is not proven.
+	StatusInconclusive Status = "INCONCLUSIVE"
 )
 
 // ExemptionConfig holds asset-level exemption rules. Aliased from the

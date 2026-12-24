@@ -31,6 +31,18 @@ Anything that compares runs (`stave ci baseline`, `stave ci gate --policy
 fail_on_new_violation`, `stave diff`) needs every finding listed: produce its
 input with `--include-atomic`. A compound-only file is refused with exit 2.
 
+## `status`
+
+| Status | Meaning | Exit |
+|--------|---------|------|
+| `NON_COMPLIANT` | An active finding (single-control or compound) | 3 |
+| `INCONCLUSIVE` | No violation, but safety is not proven: some checks are in `indeterminate` or some assets are in `unevaluated_assets` | 5 |
+| `AT_RISK` | Everything decided and passing, but an unsafe duration is close to its limit | 0 |
+| `COMPLIANT` | Every check of every asset was decided and none failed | 0 |
+
+The first that applies wins. Every finding names an asset that is in the
+input; Stave refuses to write output that breaks this (exit 4).
+
 ## `atomic_findings_omitted`
 
 `true` when `findings` leaves out the single-control findings behind the
@@ -48,6 +60,16 @@ Checks that could not be completed because the snapshot lacks fields the
 control reads (`missing_fields`). An indeterminate result is not a pass: if
 there are no violations but some results are indeterminate (or some assets
 were not evaluated), the verdict is "safety not proven".
+
+A check is indeterminate when its answer depends on data the snapshot does
+not have. A field that is absent or `null` counts as unknown; if the
+control's predicate could still be true depending on that field, the check
+is listed here instead of passing. A pass that holds whatever the field
+contains (another condition of an `all` block is already false) is a pass.
+`op: missing` and a `present` check on its own decide on absence by design;
+a `present` check that only guards a comparison of the same field does not.
+Only controls that name the asset's type in `applicable_asset_types` report
+these gaps.
 
 ## Exit codes
 

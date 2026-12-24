@@ -20,4 +20,7 @@ var (
 	ErrNoSnapshots = appeval.ErrNoSnapshots
 	// ErrSchemaValidation marks an observation that failed schema validation.
 	ErrSchemaValidation = contractvalidator.ErrSchemaValidationFailed
+	// ErrOutputContract marks output that failed Stave's own out.v0.1
+	// contract (exit 4): a bug in Stave, not in the input.
+	ErrOutputContract = contractvalidator.ErrOutputContractFailed
 )

@@ -24,7 +24,7 @@ This glossary maps Stave's internal terminology to security industry standards
 | **Exposure Window** | A continuous period during which an asset is in an unsafe state. Bounded by the first and last observation where the predicate matches. |
 | **Exposure Lifecycle** | The full history of an asset's exposure windows across all snapshots. Used for recurrence detection. |
 | **SLA Threshold** | The maximum allowed unsafe duration (`--max-unsafe`). Findings fire when the unsafe duration exceeds this threshold. |
-| **Security State** | The overall evaluation result: `COMPLIANT`, `AT_RISK`, or `NON_COMPLIANT`. |
+| **Security State** | The overall evaluation result: `COMPLIANT`, `AT_RISK`, `INCONCLUSIVE`, or `NON_COMPLIANT`. |
 | **Verdict** | Per-control×asset evaluation result: `PASS`, `VIOLATION`, `SKIPPED`, `INCONCLUSIVE`, or `NOT_APPLICABLE`. |
 | **Confidence** | How certain the engine is about a verdict: `HIGH`, `MEDIUM`, or `LOW`. Affected by observation coverage gaps. |
 

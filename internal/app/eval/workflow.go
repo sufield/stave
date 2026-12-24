@@ -252,6 +252,9 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 	// Post-assessment enrichment: lifecycle-deadline escalation.
 	report.EnrichFindings(auditData.Controls, cfg.Clock.Now())
 
+	if err := checkFindingAssets(&report, auditData.Snapshots); err != nil {
+		return evaluation.ComplianceReport{}, evaluation.StateUnknown, err
+	}
 	return report, report.SecurityState, nil
 }
 

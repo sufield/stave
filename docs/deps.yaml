@@ -16,26 +16,24 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        sources_fingerprint: "1dc5fcce7d0757f43bd58969a154396a4b376428"
+        sources_fingerprint: "1fb3492ba1cc7c934f38b1375466346917952c10"
 
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "ad33643cab402632a51a3c321510f9c785467f99"
-      - path: docs/how-to/use-templates.md
-        sources_fingerprint: "ad33643cab402632a51a3c321510f9c785467f99"
+        sources_fingerprint: "8d9453a82661e1526b59c32e126492b028c7d7c7"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: "324fc08e61a502a6cbb27c53bb5e9285f028df04"
+        sources_fingerprint: "6dda69ea2ba780cb72b053d2075ec2a664a1f760"
       - path: docs/explanation/compound-chains.md
-        sources_fingerprint: "324fc08e61a502a6cbb27c53bb5e9285f028df04"
+        sources_fingerprint: "6dda69ea2ba780cb72b053d2075ec2a664a1f760"
 
   - sources: ["internal/platform/providers/aws/iam/resolve.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: "402b1e28de22a4bf9d899dd874b331ea97c45677"
+        sources_fingerprint: "643cfa4d6340e1e580467340f67ff9e10cfdbfd9"
 
   - sources: ["scripts/aws-snapshot.sh", "docs/trust/collector-policy/*"]
     docs:

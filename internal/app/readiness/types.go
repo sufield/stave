@@ -30,6 +30,17 @@ type Report struct {
 	ObservedAssetTypes []kernel.AssetType `json:"observed_asset_types"`
 	Controls           []ControlReadiness `json:"controls"`
 	Chains             []ChainReadiness   `json:"chains"`
+	// MissingFields lists, per control and observed asset type, each field
+	// the control reads that no snapshot carries: what the transform must
+	// add for the control to decide.
+	MissingFields []MissingField `json:"missing_fields"`
+}
+
+// MissingField is one field a control reads that the snapshots lack.
+type MissingField struct {
+	ControlID kernel.ControlID `json:"control_id"`
+	AssetType kernel.AssetType `json:"asset_type"`
+	Field     string           `json:"field"`
 }
 
 // Status says whether a control or chain can fire on the snapshot.

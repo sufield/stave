@@ -564,7 +564,7 @@
             "attach_role_policy":            { "present": true },
             "put_role_policy":               { "present": true },
             "startbuild_source_write":       { "present": true },
-            "can_escalate_to_admin":         { "present": true }
+            "can_escalate_to_admin": true
           }
         }
       }

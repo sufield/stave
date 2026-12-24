@@ -45,12 +45,12 @@ func TestKindGate_ServerlessMSK_NotApplicable(t *testing.T) {
 		Snapshots: snapshots,
 	})
 
-	if report.Summary.NotApplicable != 1 {
+	if count(report, NotApplicable) != 1 {
 		t.Errorf("expected NotApplicable = 1, got %d (SilentRisk = %d)",
-			report.Summary.NotApplicable, report.Summary.SilentRisk)
+			count(report, NotApplicable), count(report, SilentRisk))
 	}
-	if report.Summary.SilentRisk != 0 {
-		t.Errorf("serverless observation must not produce silent risk, got %d", report.Summary.SilentRisk)
+	if count(report, SilentRisk) != 0 {
+		t.Errorf("serverless observation must not produce silent risk, got %d", count(report, SilentRisk))
 	}
 }
 
@@ -89,9 +89,9 @@ func TestKindGate_MatchingKind_StillEvaluable(t *testing.T) {
 		Snapshots: snapshots,
 	})
 
-	if report.Summary.Evaluable != 1 {
+	if count(report, Evaluable) != 1 {
 		t.Errorf("matching kind should be evaluable, got Evaluable=%d, NotApplicable=%d, SilentRisk=%d",
-			report.Summary.Evaluable, report.Summary.NotApplicable, report.Summary.SilentRisk)
+			count(report, Evaluable), count(report, NotApplicable), count(report, SilentRisk))
 	}
 }
 
@@ -130,9 +130,9 @@ func TestKindGate_DifferentDomain_NotApplicable(t *testing.T) {
 		Snapshots: snapshots,
 	})
 
-	if report.Summary.NotApplicable != 1 {
+	if count(report, NotApplicable) != 1 {
 		t.Errorf("absent storage.kind should be NotApplicable, got NotApplicable=%d, SilentRisk=%d",
-			report.Summary.NotApplicable, report.Summary.SilentRisk)
+			count(report, NotApplicable), count(report, SilentRisk))
 	}
 }
 
@@ -182,8 +182,8 @@ func TestKindGate_MixedKinds_Evaluable(t *testing.T) {
 		Snapshots: snapshots,
 	})
 
-	if report.Summary.Evaluable != 1 {
+	if count(report, Evaluable) != 1 {
 		t.Errorf("mixed-kind snapshot should be evaluable (provisioned asset provides fields), got Evaluable=%d",
-			report.Summary.Evaluable)
+			count(report, Evaluable))
 	}
 }

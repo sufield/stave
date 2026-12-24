@@ -553,16 +553,16 @@ func annotateReachability(findings []evaluation.Finding, snapshots []asset.Snaps
 }
 
 func detectSilentRisks(controls []policy.ControlDefinition, snapshots []asset.Snapshot) []SilentRiskControl {
-	report := fieldcov.Analyze(fieldcov.AnalyzeInput{
+	results := fieldcov.Analyze(fieldcov.AnalyzeInput{
 		Controls:  controls,
 		Snapshots: snapshots,
 	})
-	if report == nil || len(report.SilentRisk) == 0 {
-		return nil
-	}
-	out := make([]SilentRiskControl, 0, len(report.SilentRisk))
-	for i := range report.SilentRisk {
-		sr := &report.SilentRisk[i]
+	var out []SilentRiskControl
+	for i := range results {
+		sr := &results[i]
+		if sr.Classification != fieldcov.SilentRisk {
+			continue
+		}
 		out = append(out, SilentRiskControl{
 			ControlID:     string(sr.ControlID),
 			Severity:      sr.Severity.String(),

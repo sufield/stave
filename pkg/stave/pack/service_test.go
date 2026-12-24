@@ -20,27 +20,6 @@ func TestServiceForControlID(t *testing.T) {
 	}
 }
 
-func TestPacksForServices(t *testing.T) {
-	catalog := []ControlMeta{
-		{ID: "CTL.IAM.ESCALATE.PASSROLE.001", Severity: "high"},
-		{ID: "CTL.S3.PUBLIC.001", Severity: "high"},
-		{ID: "CTL.EC2.IMDS.001", Severity: "medium"},
-	}
-	all := map[string]*Pack{
-		"iam-only": {Name: "iam-only", Controls: Selector{IDs: []string{"CTL.IAM.ESCALATE.PASSROLE.001"}}},
-		"s3-only":  {Name: "s3-only", Controls: Selector{IDs: []string{"CTL.S3.PUBLIC.001"}}},
-		"all":      {Name: "all", Controls: Selector{IDPatterns: []string{"CTL.*"}}},
-	}
-	got := PacksForServices([]string{"iam"}, all, catalog)
-	if !reflect.DeepEqual(got, []string{"all", "iam-only"}) {
-		t.Errorf("packs for iam = %v", got)
-	}
-	got = PacksForServices([]string{"S3"}, all, catalog) // case-insensitive
-	if !reflect.DeepEqual(got, []string{"all", "s3-only"}) {
-		t.Errorf("packs for s3 = %v", got)
-	}
-}
-
 func TestMergeRequirements(t *testing.T) {
 	a := &Pack{Requirements: Requirements{
 		AWSAPICalls:        []ServiceCalls{{Service: "iam", Calls: []string{"aws iam list-roles"}, Notes: "n1"}},

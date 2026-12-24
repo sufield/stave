@@ -29,6 +29,34 @@ internal/
   cli/               CLI infrastructure (UI runtime, progress bars, error formatting).
 ```
 
+## Non-Goals
+
+Stave reads a snapshot, decides, and explains the decision. It does not:
+
+1. **Collect.** No cloud API calls, no credentials. `obs.v0.1` is the input boundary.
+2. **Remediate.** Findings carry the fix as data. Stave never applies it.
+3. **Track work.** No tickets, team routing, assignment or workflow state.
+4. **Analyze history for management.** No forecasts, scorecards, scores,
+   posture trends or remediation deadlines (SLAs) in core. How long a state
+   may stay unsafe (`--max-unsafe`) and before/after comparison (`stave
+   diff`) are core, because they decide the verdict.
+5. **Count or rank.** The output carries rows, not totals or priorities.
+   Aggregate `--format json` downstream, for example with DuckDB.
+6. **Write executive prose.** Core explains one finding to one engineer.
+   Reports for other readers are built from `out.v0.1`.
+
+Standard formats (today SARIF) are allowed as pure serializers: they add no
+judgment that is not already in the evaluation result.
+
+A proposed feature belongs outside core if it can be written using only
+`out.v0.1`.
+
+Two tests hold the line. [`cmd/persona_map_test.go`](../cmd/persona_map_test.go)
+guards the CLI's commands, and
+[`pkg/stave/api_ratchet_test.go`](../pkg/stave/api_ratchet_test.go) guards
+the library: the exported surface of `pkg/stave` can only shrink, and a new
+export must be added to its list by hand.
+
 ## Dependency Rule
 
 Dependencies point inward. Outer layers depend on inner layers.

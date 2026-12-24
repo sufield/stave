@@ -36,26 +36,6 @@ func ServicesForPack(p *Pack, catalog []ControlMeta) []string {
 	return slices.Sorted(maps.Keys(seen))
 }
 
-// PacksForServices returns the names of packs covering any of the given services
-// (sorted). Service names are matched case-insensitively against control domains.
-// Callers: outside this repository, in stave-collect.
-func PacksForServices(services []string, all map[string]*Pack, catalog []ControlMeta) []string {
-	want := map[string]bool{}
-	for _, s := range services {
-		want[strings.ToLower(strings.TrimSpace(s))] = true
-	}
-	hit := map[string]bool{}
-	for name, p := range all {
-		for _, svc := range ServicesForPack(p, catalog) {
-			if want[svc] {
-				hit[name] = true
-				break
-			}
-		}
-	}
-	return slices.Sorted(maps.Keys(hit))
-}
-
 // MergeRequirements unions the requirement manifests of several packs: API calls
 // grouped by service (calls deduped), observation signals deduped, and minimum
 // permissions concatenated line-wise (deduped). This is the combined collection

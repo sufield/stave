@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -44,7 +45,7 @@ func scanValue(dec *json.Decoder, path []string) (string, bool, error) {
 				return "", false, err
 			}
 			key, _ := keyTok.(string)
-			child := append(path[:len(path):len(path)], key)
+			child := slices.Concat(path, []string{key})
 			if seen[key] {
 				return pointerOf(child), true, nil
 			}
@@ -55,7 +56,7 @@ func scanValue(dec *json.Decoder, path []string) (string, bool, error) {
 		}
 	case '[':
 		for i := 0; dec.More(); i++ {
-			if p, found, err := scanValue(dec, append(path[:len(path):len(path)], strconv.Itoa(i))); err != nil || found {
+			if p, found, err := scanValue(dec, append(slices.Clone(path), strconv.Itoa(i))); err != nil || found {
 				return p, found, err
 			}
 		}

@@ -16,7 +16,7 @@
     "policy_fingerprint": "a236e8559f57460c27ee5d2661a7c1cb9893433c2350c276b74f44d274c6aa7a",
     "evaluated_state": "deployed"
   },
-  "status": "COMPLIANT",
+  "status": "INCONCLUSIVE",
   "findings": [],
   "unevaluated_assets": [
     {

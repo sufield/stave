@@ -285,7 +285,7 @@
         "status": {
           "type": "string",
           "title": "Security State",
-          "description": "Overall posture verdict — typically COMPLIANT, AT_RISK, or NON_COMPLIANT. Empty string permitted for envelopes the engine emits before posture classification."
+          "description": "Overall posture verdict — typically COMPLIANT, AT_RISK, INCONCLUSIVE (no violation but indeterminate or unevaluated assets), or NON_COMPLIANT. Empty string permitted for envelopes the engine emits before posture classification."
         },
         "atomic_findings_omitted": {
           "type": "boolean",
