@@ -18,7 +18,6 @@ Coder instance, and wants a $6/month droplet that "just works."
 | Steampipe | `1.0.0` | matches the Coder Dockerfile |
 | AWS plugin | latest at build time | `steampipe plugin install aws` |
 | Stave | `$STAVE_REF` (default `main`) | built from source on the droplet |
-| Stave MCP server | same ref | built from source on the droplet |
 
 For a production marketplace submission, pin `STAVE_REF` to a release
 tag (`v0.5.0` etc.) so the image's contents are reproducible from the
@@ -75,12 +74,11 @@ ssh root@<droplet-ip>
 # (MOTD prints the quick-start commands)
 
 bash ~/examples/demo-ai-security/run.sh
-stave-mcp --demo-dashboard --observations ~/examples/demo-ai-security/obs
 stave-author catalog stats
 ```
 
 The full sanity-check set the Packer cleanup runs is in
-[`cleanup.sh`](./cleanup.sh) — `stave version`, `stave-mcp --help`,
+[`cleanup.sh`](./cleanup.sh) — `stave version`,
 `steampipe --version`, and a `stave apply` on a fixture that must
 exit 3 with one finding. If any of those fail at runtime, the snapshot is broken and the marketplace submission
 should not be made.
@@ -134,8 +132,7 @@ This sandbox has no DigitalOcean account, no Packer binary, and no
 `packer build` access — every command, version, and path inside
 the scripts is verified against the live Stave CLI or the canonical
 sources (Go toolchain matches `go.mod`, build paths match the
-`cmd/{stave,stave-mcp}` layout, `--demo-dashboard` / `--render-*`
-match the binary flags, the `obs` symlink matches the real fixtures
+`cmd/stave` layout, the `obs` symlink matches the real fixtures
 layout), but actual snapshot assembly, image size on disk, the
 $6-droplet runtime fit, and `img_check.sh` results need a `packer
 build` pass against a real DO account.

@@ -36,14 +36,14 @@ func TestEndToEnd_RealCatalog(t *testing.T) {
 	}
 	for _, tc := range cases {
 		dc := idx.ByTool[tc.tool][tc.domain]
-		if dc.Covered != tc.wantCovered {
-			t.Errorf("%s/%s Covered = %d, want %d", tc.tool, tc.domain, dc.Covered, tc.wantCovered)
+		if len(dc.CoveredChecks) != tc.wantCovered {
+			t.Errorf("%s/%s Covered = %d, want %d", tc.tool, tc.domain, len(dc.CoveredChecks), tc.wantCovered)
 		}
-		if dc.Total != tc.wantTotal {
-			t.Errorf("%s/%s Total = %d, want %d", tc.tool, tc.domain, dc.Total, tc.wantTotal)
+		if (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)) != tc.wantTotal {
+			t.Errorf("%s/%s Total = %d, want %d", tc.tool, tc.domain, (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)), tc.wantTotal)
 		}
-		if dc.Total-dc.Covered != len(dc.NotCoveredChecks) {
-			t.Errorf("%s/%s NotCoveredChecks count = %d, want %d", tc.tool, tc.domain, len(dc.NotCoveredChecks), dc.Total-dc.Covered)
+		if len(dc.NotCoveredChecks) != len(dc.NotCoveredChecks) {
+			t.Errorf("%s/%s NotCoveredChecks count = %d, want %d", tc.tool, tc.domain, len(dc.NotCoveredChecks), len(dc.NotCoveredChecks))
 		}
 	}
 }

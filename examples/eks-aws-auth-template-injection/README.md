@@ -79,13 +79,13 @@ go run ./examples/eks-aws-auth-template-injection after # remediated only
 
 ```
 === before ({{AccessKeyID}} template) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.K8S.AUTH.ACCESSKEYMAP.001 fired on 1 asset(s):
- - acme-eks-cluster severity=high exposure_score=76.64
+ - acme-eks-cluster severity=high
  assertion: fires=true (expected) ✓
 
 === after ({{SessionName}} + role ARN) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.K8S.AUTH.ACCESSKEYMAP.001: no findings
  assertion: fires=false (expected) ✓
 ```

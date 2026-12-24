@@ -37,9 +37,7 @@ import (
 //
 // Moved from internal/core/evaluation/risk/chain_engine.go during the
 // chain-engine untangle (may8.md sequence) so report/ stops importing
-// risk/. risk.CompoundFinding remains as a brief local alias for
-// producer-side code in risk/ (DetectChains and sortFunc callbacks);
-// external consumers reach for findings.CompoundFinding directly.
+// risk/.
 type CompoundFinding struct {
 	FindingID             kernel.FindingID     `json:"finding_id"`
 	ChainID               kernel.ChainID       `json:"chain"`
@@ -50,7 +48,6 @@ type CompoundFinding struct {
 	Description           string               `json:"description,omitempty"`
 	ControlsFailing       []kernel.ControlID   `json:"controls_failing"`
 	MissingSafeguards     []kernel.ControlID   `json:"missing_safeguards,omitempty"`
-	CompoundScore         float64              `json:"compound_score"`
 	Severity              policy.Severity      `json:"severity"`
 	Narrative             string               `json:"narrative"`
 	AttackStages          []kernel.AttackStage `json:"attack_stages,omitempty"`

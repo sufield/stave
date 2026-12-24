@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "7764c4a3f753a4dd8b20fc9af72e0ed5410e15b32323b49717564ecee9ba2f91",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "3a935eb2aaee857cce172a1276550dc58a470ab2b5030d2e01f81340a90dd103",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -94,25 +88,8 @@
       "reason": "Pre-approved cluster admin binding for break-glass access"
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ID.KUBE.003",
-      "asset_id": "k8s:ClusterRoleBinding/anonymous-binding",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-22-ignore/controls",
       "observations": "testdata/e2e/e2e-22-ignore/observations"

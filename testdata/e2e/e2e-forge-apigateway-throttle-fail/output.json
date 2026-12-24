@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c3d30c2aa1fbc1164f7e4c52830cf1b577c3a444d9ad18e0e0de6cefa14365e9",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "266bd790c2fe87bbf0c425d8cd1b25c6b6f165cb8169451722e5406b9a8c365f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.APIGATEWAY.THROTTLE.001",
-      "asset_id": "arn:aws:apigateway:us-east-1::/restapis/abc123",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-apigateway-throttle-fail/controls",
       "observations": "testdata/e2e/e2e-forge-apigateway-throttle-fail/observations"

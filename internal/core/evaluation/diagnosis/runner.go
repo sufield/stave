@@ -4,7 +4,7 @@ package diagnosis
 // It detects why findings might be missing or provides evidence for existing ones.
 func Explain(input Input) Report {
 	summary := input.Summarize()
-	s := newSession(input, summary.TotalAssets)
+	s := newSession(input, input.Snapshots.UniqueAssetCount())
 
 	var issues []Insight
 	if len(input.Findings) == 0 {

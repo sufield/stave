@@ -46,22 +46,22 @@ components:
   # ── Public API facade ───────────────────────────────────────
   pkg-facade:
     in: pkg/**
+  facade:
+    in: internal/facade/**
 
   # ── Cross-cutting leaf packages ─────────────────────────────
   sanitize:
     in: internal/sanitize
-  config:
-    in: internal/config
   cli:
-    in: internal/cli/**
+    in: internal/cli/ui/**
+  cliops:
+    in: internal/cli/ops/**
   env:
     in: internal/env
   util:
     in: internal/util/**
   version:
     in: internal/version
-  yamlutil:
-    in: internal/yamlutil
   compliance:
     in: internal/compliance
   contracts:
@@ -82,8 +82,6 @@ components:
     in: internal/doctor
   collectorcontract:
     in: internal/collectorcontract
-  templates:
-    in: internal/templates
 
   # ── Dev / test ──────────────────────────────────────────────
   architecture:
@@ -104,7 +102,6 @@ deps:
   core:
     mayDependOn:
       - core
-      - yamlutil
       - compliance
     anyVendorDeps: true
 
@@ -118,8 +115,6 @@ deps:
       - controldata
       - platform
       - sanitize
-      - yamlutil
-      - config
       - chaindata
       - collectorcontract
     anyVendorDeps: true
@@ -135,11 +130,9 @@ deps:
       - controldata
       - doctor
       - sanitize
-      - yamlutil
       - compliance
       - chaindata
       - collectorcontract
-      - templates
       - altsrc
     anyVendorDeps: true
 
@@ -149,7 +142,6 @@ deps:
       - platform
       - core
       - sanitize
-      - yamlutil
     anyVendorDeps: true
 
   # ── Cross-cutting packages ──────────────────────────────────
@@ -159,18 +151,25 @@ deps:
       - platform
     anyVendorDeps: true
 
-  config:
-    mayDependOn:
-      - sanitize
-      - platform
-    anyVendorDeps: true
-
   cli:
     mayDependOn:
       - cli
       - core
       - platform
       - pkg-facade  # TODO: cli/ui/error.go references pkg/stave error sentinels — break with interface
+    anyVendorDeps: true
+
+  # Per-command CLI logic moved out of pkg/stave (see internal/cli/ops/doc.go).
+  # Same reach as pkg-facade; the never-imports-cmd rule is a Go test
+  # (internal/cli/ops/boundary_test.go).
+  cliops:
+    anyProjectDeps: true
+    anyVendorDeps: true
+
+  # Implementation shared by pkg/stave and internal/cli/ops (moved from
+  # pkg/stave/internal so the CLI layer can use it too).
+  facade:
+    anyProjectDeps: true
     anyVendorDeps: true
 
   compliance:
@@ -224,13 +223,6 @@ deps:
     anyProjectDeps: false
     anyVendorDeps: true
 
-  templates:
-    anyProjectDeps: false
-    anyVendorDeps: true
-
-  yamlutil:
-    anyProjectDeps: false
-    anyVendorDeps: true
 
   # ── Facade: wires everything ────────────────────────────────
   cmd:

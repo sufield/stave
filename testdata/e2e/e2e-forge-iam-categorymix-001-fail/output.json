@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "43131e892eeadd1482ee9b00a81e307760b6316a59f9b3189a4d9aeaac51ec21",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "910ac563b689d0ee99246568c9668b0582e10eede4720cab57086b5b48f06290",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ROLE.CATEGORYMIX.001",
-      "asset_id": "arn:aws:iam::123:role/test-role",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-categorymix-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-categorymix-001-fail/observations"

@@ -11,7 +11,6 @@ func TestPromotedCommandsRegistered(t *testing.T) {
 	root := app.Root
 
 	promoted := []string{
-		"capabilities",
 		"version",
 		"lint",
 	}
@@ -23,9 +22,8 @@ func TestPromotedCommandsRegistered(t *testing.T) {
 		}
 	}
 
-	// trace is a subcommand of diagnose.
 	subcommands := map[string][]string{
-		"diagnose": {"trace"},
+		"diagnose": {"finding", "trace", "control", "bisect", "fingerprint"},
 	}
 	for parent, subs := range subcommands {
 		for _, sub := range subs {

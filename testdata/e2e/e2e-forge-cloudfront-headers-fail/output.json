@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "7d081787c987f62cef0fbd429892d2581bd3ebb00201c03e709f150d23dfd461",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "4f5a9b4d2315b926176341e29cf057cfcbf7e3aa524f33ba8a7700f3e65fd112",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -86,25 +80,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDFRONT.HEADERS.001",
-      "asset_id": "arn:aws:cloudfront::123456789012:distribution/E1ABC2DEF3GH",
-      "exposure_score": 25,
-      "breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cloudfront-headers-fail/controls",
       "observations": "testdata/e2e/e2e-forge-cloudfront-headers-fail/observations"

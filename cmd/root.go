@@ -11,11 +11,9 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/cmd/cmdutil/projconfig"
 	"github.com/sufield/stave/internal/adapters/controls/pack"
 	"github.com/sufield/stave/internal/app/capabilities"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/logging"
 	"github.com/sufield/stave/internal/platform/metadata"
@@ -59,29 +57,6 @@ func (g *globalFlagsType) ProfilerConfig() (cpuPath, memPath string) {
 	return fsutil.CleanUserPath(g.CPUProfile), fsutil.CleanUserPath(g.MemProfile)
 }
 
-// SetQuiet / SetSanitize / SetPathMode satisfy
-// appconfig.FlagDefaultsTarget so the resolver can write
-// project-config defaults onto these fields without importing
-// globalFlagsType. PathMode round-trips through cliflags.PathModeFlag
-// so the typed-value contract on the field is preserved.
-func (g *globalFlagsType) SetQuiet(v bool)    { g.Quiet = v }
-func (g *globalFlagsType) SetSanitize(v bool) { g.Sanitize = v }
-
-// SetPathMode validates v before assigning. Allowed values are "base"
-// (basename only in error messages) and "full" (absolute paths).
-// Returns an error so a typo'd project_config (`path_mode: bsae`)
-// surfaces at config-resolution time instead of silently accepting
-// the malformed value and downstream code applying a non-existent
-// rendering mode.
-func (g *globalFlagsType) SetPathMode(v string) error {
-	switch v {
-	case "base", "full":
-		g.PathMode = cliflags.PathModeFlag(v)
-		return nil
-	}
-	return fmt.Errorf("invalid path-mode %q (allowed: \"base\", \"full\")", v)
-}
-
 // globalFlagsType groups all persistent CLI flags into a single struct,
 // following the same pattern as applyFlagsType in cmd/apply/command.go.
 type globalFlagsType struct {
@@ -103,26 +78,9 @@ type globalFlagsType struct {
 	MemProfile      string                // write heap profile to file
 }
 
-// AppOption configures optional behaviour on an App before it is returned
-// from NewApp. Use WithDevEdition to build the full developer binary.
-type AppOption func(*App)
-
-// WithDevEdition returns an AppOption that sets the binary edition to "dev".
-// All commands are registered in WireCommands regardless of edition.
-func WithDevEdition() AppOption {
-	return func(app *App) {
-		app.Edition = EditionDev
-	}
-}
-
 // App owns all CLI-wide mutable state, eliminating package-level globals
 // and making the CLI reentrant.
 type App struct {
-	// Edition identifies the binary variant (EditionProd or EditionDev).
-	// It is embedded in --version output so bug reports identify which
-	// binary is running.
-	Edition Edition
-
 	Flags     globalFlagsType
 	Logger    *slog.Logger
 	LogCloser *logging.LogCloser
@@ -198,35 +156,16 @@ type App struct {
 	// -race` in tests that injected a panic mid-Execute.
 	cleanupInterrupt atomic.Pointer[func()]
 
-	// Confidence holds the configurable confidence thresholds, set during
-	// bootstrap from stave.yaml. Passed to the engine Runner.
-	Confidence evaluation.ConfidenceCalculator
-	// confidenceInitialized is the explicit "we have a useful
-	// Confidence value" flag. Bootstrap sets it true after seeding
-	// the defaults; tests / harnesses that pre-populate Confidence
-	// before calling phaseConfig should set it true themselves so
-	// their values are not silently overwritten by the default
-	// seed. The earlier shape compared a.Confidence to the zero
-	// value, which conflated "uninitialised" with "explicitly all
-	// multipliers = 0" — a legitimate-but-rare configuration that
-	// would be silently replaced by the default.
-	confidenceInitialized bool
-
 	// sanitizer is initialized from CLI flags during bootstrap and used for
 	// path/message sanitization in error handling and panic recovery.
 	sanitizer *sanitize.Sanitizer
-
-	// configResult holds the config resolution result between bootstrap phases.
-	// Set in phaseConfig, consumed in phaseValidate and phaseLogging.
-	configResult projconfig.ResolverResult
 }
 
 // NewApp creates a fully-wired CLI application.
-// Pass WithDevEdition() to build the stave-dev binary with all commands.
 // Returns an error if WireCommands fails — callers must propagate this
-// (Execute / ExecuteDev exit with ExitInternal) so wiring failures show
+// (Execute exits with ExitInternal) so wiring failures show
 // as a clean stderr message instead of a panic stack trace.
-func NewApp(opts ...AppOption) (*App, error) {
+func NewApp() (*App, error) {
 	logging.InitDefaultLogger()
 	// Register the AWS provider into the kernel registries before any
 	// command runs. Idempotent and concurrent-safe; explicit so the
@@ -239,7 +178,6 @@ func NewApp(opts ...AppOption) (*App, error) {
 	}
 	capabilities.Configure(lib)
 	app := &App{
-		Edition:  EditionProd,
 		ExitFunc: os.Exit,
 	}
 	app.Root = &cobra.Command{
@@ -257,11 +195,7 @@ func NewApp(opts ...AppOption) (*App, error) {
 		return nil, err
 	}
 
-	for _, opt := range opts {
-		opt(app)
-	}
-
-	app.Root.Version = fmt.Sprintf("%s (%s)", Version(), string(app.Edition))
+	app.Root.Version = Version()
 	wireHelpGroups(app.Root)
 	wrapArgsValidators(app.Root)
 	// Man-page-style, paged --help across the tree (installed after groups so the
@@ -278,8 +212,6 @@ func NewApp(opts ...AppOption) (*App, error) {
 const (
 	CLIName           = metadata.CLIName
 	OfflineHelpSuffix = metadata.OfflineHelpSuffix
-	CLIProjectConfig  = metadata.CLIProjectConfig
-	CLILockfile       = metadata.CLILockfile
 )
 
 // ExitCode delegates to ui.ExitCode for centralized exit code logic.

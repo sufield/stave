@@ -1,0 +1,54 @@
+# stave plan: preview by service or pack, readiness of collected
+# snapshots (--observations), and the pack list (--packs).
+
+# Packs list
+exec stave plan --packs
+stdout 'entropy'
+! stdout 'controls\)'
+exec stave plan --packs --format json
+stdout '"controls"'
+! stdout 'control_count'
+
+# Preview a pack
+exec stave plan --pack entropy --format json
+stdout '"pack"'
+stdout '"control_id"'
+! stdout '"total"'
+
+# Services preview: one row per control, no counts
+exec stave plan --services s3 --format json
+stdout '"service": "s3"'
+! stdout '"critical":'
+
+# Readiness of collected snapshots
+exec stave plan --observations observations --format json
+stdout '"observed_asset_types"'
+stdout '"status": "can_fire"'
+! stdout 'readiness_score'
+
+# --top is gone with the ranked action plan
+! exec stave plan --observations observations --top 5
+
+# Modes are exclusive
+! exec stave plan --packs --services s3
+
+# No mode is an input error
+! exec stave plan
+
+# The pack and readiness commands are gone
+! exec stave pack list
+! exec stave readiness --observations observations
+
+-- observations/2026-01-11T000000Z.json --
+{
+  "schema_version": "obs.v0.1",
+  "source": "deployed",
+  "generated_by": {"source_type": "aws-s3-snapshot", "tool": "stave-extractor"},
+  "captured_at": "2026-01-11T00:00:00Z",
+  "assets": [{
+    "id": "test-bucket",
+    "type": "aws_s3_bucket",
+    "vendor": "aws",
+    "properties": {"storage": {"access": {"public_read": true}}}
+  }]
+}

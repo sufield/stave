@@ -9,6 +9,116 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`pkg/stave` is the library API only.** CLI-only logic moved to
+  `internal/cli/ops/{apply,ci,diff,diagnose,exempt}`: acceptance-file
+  editing, baseline save/check, gate rendering, bundle and drift diffs,
+  remediation verification, diagnose, fingerprint explain, bisect, the
+  standard/profile apply pipelines and project validation.
+  `pkg/stave/internal` became `internal/facade`, shared by both. `cmd/`
+  may import `internal/cli/**`; `internal/cli` must never import `cmd/`.
+  The public surface is now Apply, BuildAssessment, Gate, Validate,
+  ExplainControl, SuggestControlIDs, AssetTypeExamples, BuiltinControls,
+  Gaps, Readiness, DiffSnapshots, DiffAssessments, LoadAssessment,
+  LoadSnapshots and GetCapabilities. No CLI behavior changes.
+- **`out.v0.1` is a complete, tested contract.** The output schema now
+  declares and types every field `stave apply --format json` writes
+  (previously 349 of 418 field paths were undeclared): compound findings
+  (`chain_findings`, which now require `finding_id`, `chain`,
+  `controls_failing`, `compound_score`, `severity` and `narrative`),
+  `indeterminate`, `near_miss_chains`, `marker_findings` and the rest.
+  `findings` and `marker_findings` reuse `finding.v1` by `$ref`. Both
+  schemas accept unknown fields, so a newer document does not break an
+  older reader; `finding.v1` no longer rejects them. A test fails when
+  Stave emits a field the schema does not declare. See
+  `docs/contract/output.md` for what the fields mean and what counts as a
+  breaking change.
+  - `stave apply` checks the document it writes against the schema; it
+    used to check the internal form, which marshals differently.
+  - `stave.RunFixLoop` writes `evaluation.before.json` and
+    `evaluation.after.json` in the `out.v0.1` form `stave apply` writes,
+    instead of the internal form.
+
+### Fixed
+
+- **Input with no assets is rejected (exit 2), not reported `COMPLIANT`.**
+  An empty export used to pass. One empty snapshot in a series is still
+  accepted.
+- **Observations with a repeated JSON key are rejected (exit 2).**
+  `{"present": true, "present": false}` used to load with the last value,
+  so a control could stay silent. The error gives the JSON Pointer of the
+  repeated key. Applies to files, stdin, bundles and `stave.Apply`.
+- **Saved assessments load their `indeterminate` list.** The loader read
+  `indeterminate_findings`, a key `stave apply` never writes, so `ci
+  gate` and `ci baseline check` saw no indeterminate results in a saved
+  file and relied on the summary count instead.
+- **`stave apply --acknowledgment-file` now applies everything
+  `stave exempt` writes.** Exceptions (`stave exempt except`) and asset
+  exemptions (`stave exempt asset`) in the acceptance file were silently
+  ignored; only acknowledgments took effect. A revoked acknowledgment
+  (`status: revoked`) also still suppressed its finding. All three kinds
+  now change the output, and revoked entries are skipped.
+
+- **`stave ci gate` failed runs whose only findings were acknowledged.**
+  An acknowledged finding stays in `findings` but is left out of
+  `summary.violations`, so `apply` reported `COMPLIANT` while the gate,
+  which counts listed findings, exited 3. The output now marks it
+  `"status": "SUPPRESSED"` with its `suppression` record (rationale,
+  approver, dates, validity), and the gate, baseline and diff skip
+  suppressed findings. Acknowledgment suppressions now carry their
+  expiry in `suppression.expires` (it read `never`), and a saved
+  `"expires": "never"` now loads instead of failing with exit 4.
+  `finding.v1` declares both fields.
+- **`stave ci gate`, `ci baseline` and `diff` could pass when there were
+  compound findings.** By default `stave apply --format json` lists only
+  compound (chain) findings when chains fire, leaving `findings` empty.
+  Earlier versions counted only that list, so `ci gate --policy
+  fail_on_any_violation` passed (exit 0) an evaluation that `apply` failed
+  (exit 3), and baseline checks, `fail_on_new_violation` and `diff
+  --fail-on-new` missed a new compound finding.
+  - `fail_on_any_violation` now fails on listed findings,
+    `summary.violations` or compound findings, and reports violations and
+    compound findings as separate numbers.
+  - Baselines, baseline checks, `fail_on_new_violation` and `diff` compare
+    compound findings by `finding_id`. New baselines carry
+    `records_compound_findings: true`; against an older baseline,
+    compound findings count as new and the output says why.
+  - A comparison (`ci baseline save`/`check`, `fail_on_new_violation`,
+    `diff`) refuses a compound-only evaluation, whose single-control
+    findings it cannot see, with exit 2 and `Fix: re-run stave apply with
+    --include-atomic`.
+- **`stave apply --all` and `--new-only` exited 0 when some assets could
+  not be checked.** They now exit 5, like plain `stave apply`.
+- **`stave-grc attest keygen --force` kept an existing key file's wider
+  permissions.** An overwritten file is now narrowed to the requested mode
+  (0600 for the private key).
+- **`EvaluateStandard` ignored `RequireSigned` when no `VerifyKey` was
+  given**, so unsigned snapshots were evaluated. It now returns
+  `ErrInvalidInput`.
+- **Observation bundles skipped schema checks.** Each snapshot in a bundle
+  is now validated like a single snapshot file, so a misspelled key such as
+  `propertes` is an input error instead of an asset with no properties.
+
+### Changed
+
+- **Fewer top-level commands: `plan`, `lint`, `apply`, `diff`,
+  `diagnose`, `exempt`, `ci`, `search`, `version`.** The old names are
+  removed, with no aliases:
+  - `stave readiness --observations DIR` is `stave plan --observations DIR`;
+    `stave pack list` is `stave plan --packs`.
+  - `stave snapshot diff` is `stave diff --drift` (latest two snapshots in
+    `--observations`); `stave snapshot compare --snapshot-before A
+    --snapshot-after B` is `stave diff --drift A B`. `--format text` now
+    works for two files.
+  - `stave explain` is `stave diagnose control`; `stave bisect` is
+    `stave diagnose bisect`; `stave fingerprint explain` is
+    `stave diagnose fingerprint`.
+  - `stave exempt lint --file F` is `stave lint --exempt-file F`. A broken
+    or missing file now exits 2, not 4 or 0.
+  - `stave capabilities` is `stave version --capabilities`.
+- **The `--now` flag is removed** from `apply`, `lint`, `diagnose` and
+  `diagnose finding`; use `--eval-time`. The `diag` alias for `diagnose` is
+  removed.
+
 - **`stave diff <before> <after>` replaces `stave check` and
   `stave ci diff`.** Both reported resolved and new findings between a
   before and an after. Two observation directories run the old `check`
@@ -24,6 +134,157 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- **Counts in the assessment.** `stave apply` output no longer has a
+  `summary` block (`total_assets`, `exposed_resources`, `violations`,
+  `indeterminate`, `unevaluated`), `run.snapshots`, `finding_count` on
+  remediation groups, or `covered`/`total` in `coverage_posture` (each
+  tool and domain now lists `covered_checks` next to
+  `not_covered_checks`). The text report drops its Summary block, the
+  snapshot count and the per-group finding counts; `stave diagnose`
+  drops its snapshot, asset, control, violation and attack-surface
+  counts. `pkg/stave` drops `Assessment.Summary`, `RunInfo.Snapshots`,
+  `FrameworkReadiness` and `CountBySeverity`, and the never-populated
+  framework readiness, "Compliance ROI", high-impact remediation and
+  nearby-frameworks computations are deleted. Exit codes and `stave ci
+  gate` decide from the lists. A compound-only file now says so with
+  `atomic_findings_omitted: true` instead of being inferred from the
+  summary. Count the lists downstream, for example
+  `jq '(.findings | length) + (.chain_findings // [] | length)'` or
+  DuckDB's `len(findings)`.
+
+
+- **Counts in `stave plan`.** `--services` / `--pack` list one row per
+  control (`control_id`, `service`, `severity`) instead of a service ×
+  severity count table with totals; `--packs` lists each pack's resolved
+  `controls` instead of `control_count`. Group and count downstream.
+- **Readiness totals and ranking.** `stave plan --observations` no
+  longer reports counts, percentages, `readiness_score` or the ranked
+  "action plan", and `--top` is gone. It now lists the observed asset
+  types and one row per control and per chain: status (`can_fire`,
+  `blocked`, `indeterminate`) plus the applicable asset types or the
+  blocking members. Count and rank the rows downstream (DuckDB/SQLite).
+- **Scores and ranking.** Findings no longer carry `exposure_score` or
+  `score_breakdown`; issues no longer carry `consolidated_score` or
+  `consolidated_blast_radius`; chain findings no longer carry
+  `compound_score`; reachability no longer carries `blast_radius_score`;
+  and the `top_exposures` list and the text report's "Critical-Path
+  Exposures" section are gone. `stave plan` no longer prints a
+  severity-weighted collection order. Findings are ordered by control,
+  asset and finding ID, issues by asset and issue ID, and an issue's
+  headline is its most severe member. Stave reports the data (severity,
+  evidence, chains, reachability counts); rank and score it downstream,
+  for example in DuckDB.
+- **Project context.** `contexts.yaml`, `.stave/session.json`, the
+  search up parent folders for `controls/` and `observations/`, the
+  "next step" hint that depended on it, and the project-root and
+  `stave.lock` lines of `stave version --details`. `--controls` and
+  `--observations` now come only from the flag, its `STAVE_*` env var or
+  the default folder name in the current directory. `STAVE_CONTEXT`,
+  `STAVE_CONTEXTS_FILE`, `STAVE_PROJECT_ROOT` and `STAVE_USER_CONFIG`
+  are gone.
+- **`stave.yaml`, the user config file and their settings.** Defaults
+  come only from flags, `STAVE_*` environment variables and built-ins.
+  Gone with them: `exceptions` and `exclude_controls` (use
+  `stave exempt` and `--acknowledgment-file`), `enabled_control_packs`
+  (use `--pack`), `max_unsafe` and `ci_failure_policy` (use
+  `STAVE_MAX_UNSAFE` / `STAVE_CI_FAILURE_POLICY`), `cli_defaults`, the
+  input-size, confidence-multiplier and validation-error limits, and
+  the `project_config` field of `contexts.yaml`. The output's
+  `extensions.context_name` and `extensions.enabled_control_packs`
+  fields are gone.
+- **`stave apply` modes and flags with no core use:** `--profile`,
+  `--input`, `--profile-file`, `--bucket-allowlist`, `--include-all`
+  (profile mode; use `--pack` or `--services` over an observations
+  directory), `--dry-run` (use `stave lint`), `--auto`, `--history`,
+  `--new-only`, `--new-since`, `--graph-findings`,
+  `--exemption-file` (asset exemptions now live in the acceptance file
+  as `exemptions:` entries), and `--overlay`, `--show-suppressed` and
+  `--assets`, which had done nothing since their code was deleted.
+  Stave reports data; severity re-weighting and prioritization belong
+  downstream (e.g. DuckDB over the JSON output). `pkg/stave.Config` loses
+  `GraphFindingsDir`, `ProjectConfig` and `ContextName`, and gains
+  `ExceptionRules`.
+
+- **Every `pkg/stave` export that Stave itself does not use.** 78
+  functions went, with the code only they reached: the catalog
+  renderers (catalog, coverage, gaps, inspect, matrix, stats, taxonomy,
+  search, services), expand, controls listing and test running, CEL and
+  SMT helpers, ACL/policy/risk/exposure inspection, the attack map and
+  attack path, network enumerate/prove, attestation key and signing
+  helpers, crosswalk, framework evaluation, the risk register (POA&M),
+  exemption suggestions and acknowledgment views, contract list/show,
+  field coverage, mapping vet, the doctor, `SanitizeSnapshot` (the
+  `--sanitize` output scrubbing is unchanged) and `pkg/stave/cliapi`.
+  `parseAssessment`, `fromReportAssessment` and five attestation and
+  readiness helpers stay, unexported, because kept entry points use them.
+  The siblings that called these (stave-author, stave-collect,
+  stave-grc, stave-reason) and the stave-utils tools that called
+  `RunDoctor`, `EvaluateCEL`, `SMTQuote`, `ReadFileLimited` and
+  `BuiltinControlsFS` no longer build.
+- **Sibling-only authoring and reasoning APIs in `pkg/stave`.** Removed
+  the forge (control scaffolding, preview, lint, test), net effective
+  permissions (`ResolvePrincipal`, `ResolveResourceAccess`, `NepSummary`),
+  the SMT exports (`ExportSMT`, `ExportUniversalSMT`, `ExportInvariants`,
+  `ExportPolicies`), the graph exports and silos (`CoverageGraph`,
+  `ExportAssessmentGraph`, `GraphSilos`, `GraphExport`), the tool-chain
+  map (`AnalyzeToolCoverage`), `CatalogValidate`, assessment templates
+  (`pkg/stave/template`, `pkg/stave/snapshot`, `VerifyTemplate`) and the
+  code behind them (about 11,000 lines). The stave-forge, stave-reason
+  and stave-author commands that called them no longer build; they come
+  back if a customer needs them. Also removed: `make gencontrol`,
+  `make prove-universals` and `examples/lib/graph-export`.
+- **The `stave-dev` binary and the edition label.** `stave-dev` had the
+  same commands as `stave`; it only reported `dev` as its edition. Gone
+  with it: the `make build-dev` target and the `stavedev` build tag.
+  `stave version` (and `--version`) now print the version without
+  `(production)`, and the version JSON has no `edition` field.
+- **Six `stave.yaml` keys that did nothing:** `budget_period`,
+  `budget_fail_on_burn_rate`, `budget_fail_severity` (left from the
+  removed `stave budget`), `max_gap_threshold`, `capture_cadence` and
+  `snapshot_filename_template` (the last two were validated but never
+  read). A `stave.yaml` that still sets them loads; the keys are ignored.
+- **`stave search`, `stave services` and the MCP `stave.search` tool.**
+  The search and service-registry commands are catalog tooling for
+  control authors; they are now `stave-author search` and
+  `stave-author services` (unchanged flags and output). The MCP server
+  no longer offers `stave.search`; `stave.catalog_explain` still
+  explains one control. `pkg/stave` drops `SearchCatalog`.
+- **Remediation command generators.** Stave no longer fills a control's
+  `remediation.action` placeholders (`<id>`, `<name>`, `<arn>`,
+  `<region>`, `<account>`) per asset. The output fields
+  `fix_plan.action` and `remediation_context.action` are gone; read the
+  control's static guidance from `remediation.action` and the
+  declarative plan from `fix_plan` (`target`, `actions`,
+  `expected_effect`). SARIF fixes and text output show the guidance as
+  written. Gap reports no longer print `aws ... tag-resource` commands;
+  the guidance names the tag key. `pkg/stave` drops `FixFinding` and
+  `RunFixLoop`; check a fix with `stave diff BEFORE AFTER`.
+- **SLA remediation deadlines.** `--sla-profile`, `--sla-profile-file`
+  and `--sla-policy`, the per-control `sla_deadline` param, and the
+  finding fields `sla_deadline_hours`, `sla_breached`,
+  `sla_overdue_hours`, `sla_escalated_severity` and `sla_policy_source`
+  are gone, with `stave.Config.SLAConfig`, `stave.SLAConfig`, the SLA
+  fields on `stave.Finding`, `Assessment.SLABreaches` and the
+  "SLA breaches" line in MCP's verify summary. Nothing set an SLA policy
+  any more, so the fields were never filled; no verdict or exit code
+  changes. A deadline needs only `control_severity` and
+  `evidence.unsafe_duration_hours`, both in `out.v0.1`, so compute it
+  downstream (`jq`, DuckDB). `--max-unsafe`, `max_unsafe_duration` and
+  `run.sla_threshold` are unchanged. Files that still contain the
+  fields load. stave-grc POA&M items lose `scheduled-completion-date`,
+  which was never set. The capabilities catalog no longer lists
+  `stave budget` or `stave forensics`, which do not exist.
+- **Team routing.** `stave apply --team-manifest` and `--owner-filter`,
+  `stave ci gate --team` and `--team-manifest`, the automatic pickup of
+  `stave-teams.yaml`, and the `team_manifest` and `owner_tag_key` config
+  keys are gone. Owner fields never reached the output, `--owner-filter`
+  left the verdict unchanged, and `--team` could only make the gate
+  stricter. A removed flag is an unknown-flag error (exit 2); a
+  `stave.yaml` that still sets the keys loads, and the keys are ignored.
+  `stave.Finding.OwnerTeamName` and the team line in
+  `stave exempt suggest` output went with them. To gate one team's
+  assets, see "Gate one team's resources" in
+  `docs/getting-started/ci-integration.md`.
 - **`stave controls explain`**: it ran the same code as
   `stave explain`.
 - **`stave controls lint`**: design-rule linting is for authors of new

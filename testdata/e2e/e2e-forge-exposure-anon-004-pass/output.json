@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "9eb044527071a1d2f3810c0bc0e9b36444fee15a698a70b2e4f07b7ec0c8b724",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "36629e4bcf9f2a08defc5ea4139f3f79a5ed1361c06271ca20704fd4399958b5",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-exposure-anon-004-pass/controls",
       "observations": "testdata/e2e/e2e-forge-exposure-anon-004-pass/observations"

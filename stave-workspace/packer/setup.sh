@@ -69,9 +69,7 @@ cd /opt/stave
 
 # Embedded data is embedded in place, so a plain go build is enough.
 go build -trimpath -ldflags="-s -w" -o /usr/local/bin/stave     ./cmd/stave
-go build -trimpath -ldflags="-s -w" -o /usr/local/bin/stave-mcp ./cmd/mcp
 stave version
-stave-mcp --hosted </dev/null >/dev/null 2>&1 || true  # sanity-start
 
 echo "── Environment + symlinks ──────────────────────────────────"
 cat >/etc/profile.d/stave.sh <<'EOF'
@@ -109,11 +107,6 @@ printf '  \033[1mStave Security Evaluation Droplet\033[0m\n'
 printf '\n'
 printf '  Quick start:\n'
 printf '    bash ~/examples/demo-ai-security/run.sh\n'
-printf '\n'
-printf '  Visualizers:\n'
-printf '    stave-mcp --demo-dashboard    --observations ~/examples/demo-ai-security/obs\n'
-printf '    stave-mcp --render-scorecard  --observations ~/examples/demo-ai-security/obs --frameworks hipaa\n'
-printf '    stave-mcp --render-chains     --observations ~/examples/demo-ai-security/obs\n'
 printf '\n'
 printf '  Your own AWS (configure `aws configure` first):\n'
 printf '    mkdir -p ~/obs && steampipe query "select * from aws_s3_bucket" --output json > ~/obs/s3.json\n'

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2023-11-24T000000Z.json": "a491eb91501c346d7d8c6c7221a269f7749d111d7a3074a337d23d6220918313",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "bec39fc5a8e51891792a9cf3eedb826725043df551d31266ee153ae111555ade",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0,
-    "unevaluated": 1
   },
   "status": "COMPLIANT",
   "findings": [],
@@ -34,8 +27,7 @@
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -87,8 +79,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -117,7 +108,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

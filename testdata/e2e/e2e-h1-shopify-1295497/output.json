@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T124654Z-427fce5-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "47d57723f9779aeeac21394bf6b4000cf86d1ffa87767e5b3f78bfab0c3931ae",
@@ -14,13 +13,8 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "0181df78c1f3a4aa95754b8c131904f86c991f9fe5191e93457ea38393cdb726",
+    "policy_fingerprint": "32327865048806dc4607e9c76da799116e94dc68e02a1b8b40389976024900ca",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -105,20 +99,6 @@
         }
       ],
       "exploitability": "exploitable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "network.dns.has_dangling_eip eq true",
@@ -214,7 +194,6 @@
         "CTL.ROUTE53.DANGLING.BEANSTALK.001",
         "CTL.ROUTE53.DANGLING.NS.001"
       ],
-      "compound_score": 90,
       "severity": "critical",
       "narrative": "Any reclaimable subdomain takeover vector in DNS. An S3 bucket name is reclaimable after deletion (CTL.ROUTE53.DANGLING.S3.001) — attacker creates same-named bucket and serves content; a CloudFront CNAME is unclaimed after distribution deletion (CTL.ROUTE53.DANGLING.CLOUDFRONT.001) — attacker claims the CNAME on their own distribution; an Elastic Beanstalk CNAME is reclaimable after environment termination (CTL.ROUTE53.DANGLING.BEANSTALK.001) — attacker creates an environment with the same CNAME; a released Elastic IP can be reclaimed via pool cycling (CTL.ROUTE53.DANGLING.EIP.001) — attacker's instance receives the organization's traffic; or an NS delegation points to name servers that don't serve the zone (CTL.ROUTE53.DANGLING.NS.001) — attacker who controls the name servers controls all DNS for the subdomain. Threshold of 1 reflects that each independently enables an attacker to serve content or intercept traffic on the organization's domain. Any single reclaimable dangling record is a complete subdomain takeover vector requiring immediate remediation. Linked incidents: Wiz \"dangling DNS\" campaign analysis (2025, subdomain takeover used for credential phishing in 3 documented APT campaigns), Can I Take Over XYZ project tracking 40+ reclaimable service types across cloud providers.\n Failing: CTL.ROUTE53.DANGLING.EIP.001.",
       "attack_stages": [
@@ -340,9 +319,7 @@
       "headline_finding_id": "sha256:57d79684668d974b",
       "member_finding_ids": [
         "sha256:57d79684668d974b"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -359,115 +336,11 @@
       },
       "contributing_controls": [
         "CTL.ROUTE53.DANGLING.EIP.001"
-      ],
-      "finding_count": 1
+      ]
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ROUTE53.DANGLING.EIP.001",
-      "asset_id": "api-staging.shopify.com",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
-  "coverage_posture": {
-    "prowler": {
-      "iam": {
-        "covered": 0,
-        "total": 47,
-        "not_covered_checks": [
-          "iam_administrator_access_with_mfa",
-          "iam_avoid_root_usage",
-          "iam_aws_attached_policy_no_administrative_privileges",
-          "iam_check_saml_providers_sts",
-          "iam_customer_attached_policy_no_administrative_privileges",
-          "iam_customer_unattached_policy_no_administrative_privileges",
-          "iam_group_administrator_access_policy",
-          "iam_inline_policy_allows_privilege_escalation",
-          "iam_inline_policy_no_administrative_privileges",
-          "iam_inline_policy_no_full_access_to_cloudtrail",
-          "iam_inline_policy_no_full_access_to_kms",
-          "iam_inline_policy_no_wildcard_marketplace_subscribe",
-          "iam_no_custom_policy_permissive_role_assumption",
-          "iam_no_expired_server_certificates_stored",
-          "iam_no_root_access_key",
-          "iam_password_policy_expires_passwords_within_90_days_or_less",
-          "iam_password_policy_lowercase",
-          "iam_password_policy_minimum_length_14",
-          "iam_password_policy_number",
-          "iam_password_policy_reuse_24",
-          "iam_password_policy_symbol",
-          "iam_password_policy_uppercase",
-          "iam_policy_allows_privilege_escalation",
-          "iam_policy_attached_only_to_group_or_roles",
-          "iam_policy_cloudshell_admin_not_attached",
-          "iam_policy_no_full_access_to_cloudtrail",
-          "iam_policy_no_full_access_to_kms",
-          "iam_policy_no_wildcard_marketplace_subscribe",
-          "iam_role_access_not_stale_to_bedrock",
-          "iam_role_administratoraccess_policy",
-          "iam_role_cross_account_readonlyaccess_policy",
-          "iam_role_cross_service_confused_deputy_prevention",
-          "iam_root_credentials_management_enabled",
-          "iam_root_hardware_mfa_enabled",
-          "iam_root_mfa_enabled",
-          "iam_rotate_access_key_90_days",
-          "iam_securityaudit_role_created",
-          "iam_support_role_created",
-          "iam_user_access_not_stale_to_bedrock",
-          "iam_user_accesskey_unused",
-          "iam_user_administrator_access_policy",
-          "iam_user_console_access_unused",
-          "iam_user_hardware_mfa_enabled",
-          "iam_user_mfa_enabled_console_access",
-          "iam_user_no_setup_initial_access_key",
-          "iam_user_two_active_access_key",
-          "iam_user_with_temporary_credentials"
-        ]
-      },
-      "s3": {
-        "covered": 0,
-        "total": 21,
-        "not_covered_checks": [
-          "s3_access_point_public_access_block",
-          "s3_account_level_public_access_blocks",
-          "s3_bucket_acl_prohibited",
-          "s3_bucket_cross_account_access",
-          "s3_bucket_cross_region_replication",
-          "s3_bucket_default_encryption",
-          "s3_bucket_event_notifications_enabled",
-          "s3_bucket_kms_encryption",
-          "s3_bucket_level_public_access_block",
-          "s3_bucket_lifecycle_enabled",
-          "s3_bucket_no_mfa_delete",
-          "s3_bucket_object_lock",
-          "s3_bucket_object_versioning",
-          "s3_bucket_policy_public_write_access",
-          "s3_bucket_public_access",
-          "s3_bucket_public_list_acl",
-          "s3_bucket_public_write_acl",
-          "s3_bucket_secure_transport_policy",
-          "s3_bucket_server_access_logging_enabled",
-          "s3_bucket_shadow_resource_vulnerability",
-          "s3_multi_region_access_point_public_access_block"
-        ]
-      }
-    }
-  },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

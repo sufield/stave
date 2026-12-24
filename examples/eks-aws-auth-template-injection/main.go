@@ -116,12 +116,7 @@ func runScenario(ctx context.Context, s scenario) bool {
 	}
 
 	fmt.Printf("=== %s ===\n", s.label)
-	fmt.Printf("  status: %s   total_assets=%d   violations=%d",
-		a.Status, a.Summary.TotalAssets, a.Summary.Violations)
-	if a.Summary.Unevaluated > 0 {
-		fmt.Printf("   unevaluated=%d", a.Summary.Unevaluated)
-	}
-	fmt.Println()
+	fmt.Printf("  status: %s\n", a.Status)
 
 	matched := a.FindingsForControl(invariantID)
 	if len(matched) == 0 {
@@ -129,8 +124,8 @@ func runScenario(ctx context.Context, s scenario) bool {
 	} else {
 		fmt.Printf("  %s fired on %d asset(s):\n", invariantID, len(matched))
 		for _, f := range matched {
-			fmt.Printf("    - %s   severity=%s   exposure_score=%.2f\n",
-				f.AssetID, f.Severity, f.ExposureScore)
+			fmt.Printf("    - %s   severity=%s\n",
+				f.AssetID, f.Severity)
 		}
 	}
 

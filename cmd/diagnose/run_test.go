@@ -152,16 +152,11 @@ func TestPresenterRenderReport_BareJSON(t *testing.T) {
 			{Case: diagnosis.ScenarioEmptyFindings, Signal: "s", Evidence: "e", Action: "a"},
 		},
 		Summary: diagnosis.Summary{
-			TotalSnapshots:     1,
-			TotalAssets:        1,
-			TotalControls:      1,
 			TimeSpan:           kernel.Duration(time.Hour),
 			MinCapturedAt:      time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxCapturedAt:      time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC),
 			EvaluationTime:     time.Date(2026, 1, 1, 2, 0, 0, 0, time.UTC),
 			MaxUnsafeThreshold: kernel.Duration(time.Hour),
-			ViolationsFound:    1,
-			AttackSurface:      1,
 		},
 	}
 
@@ -191,9 +186,6 @@ func TestPresenterRenderReport_Branches(t *testing.T) {
 	report := &diagnosis.Report{
 		Issues: []diagnosis.Insight{},
 		Summary: diagnosis.Summary{
-			TotalSnapshots:     1,
-			TotalAssets:        1,
-			TotalControls:      1,
 			TimeSpan:           kernel.Duration(time.Hour),
 			MinCapturedAt:      time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxCapturedAt:      time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC),

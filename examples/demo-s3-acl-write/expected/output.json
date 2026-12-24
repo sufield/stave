@@ -1,9 +1,4 @@
 {
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 9
-  },
   "status": "NON_COMPLIANT",
   "controls": [
     "CTL.S3.ACCOUNT.PAB.001",

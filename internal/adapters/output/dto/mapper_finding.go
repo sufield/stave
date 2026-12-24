@@ -2,12 +2,12 @@
 // the JSON / SARIF / contract-output adapters consume.
 //
 // TDA in adapters: the mapping helpers below query domain predicates
-// (HasReachability, IsOverdue, HasSLA, ...) to decide which optional
+// (HasReachability, HasNearMissChains, ...) to decide which optional
 // fields to surface in the DTO. That is acceptable Tell-Don't-Ask:
 // the mapper asks the domain "do you carry data X?" and projects
 // accordingly. It is NOT acceptable for the mapper to reimplement
-// domain calculations inline (e.g. computing SLA breach state or
-// chain primary fields from raw slices) — those belong on the
+// domain calculations inline (e.g. computing chain primary fields
+// from raw slices) — those belong on the
 // originating type so a single edit propagates to every output
 // surface.
 package dto
@@ -53,7 +53,7 @@ func FromFinding(f *remediation.Finding) FindingDTO {
 
 	enrichOptionalFields(&dto, f)
 
-	enrichSLAFields(&dto, f)
+	enrichLifecycleFields(&dto, f)
 	enrichTraceAndAlternatives(&dto, f)
 
 	// Normalize empty severity to match omitempty behavior.
@@ -98,15 +98,7 @@ func enrichOptionalFields(dto *FindingDTO, f *remediation.Finding) {
 	}
 }
 
-func enrichSLAFields(dto *FindingDTO, f *remediation.Finding) {
-	dto.SLADeadlineHours = f.SLADeadlinePtr()
-	if f.HasSLA() {
-		breached := f.SLABreachedFlag()
-		dto.SLABreached = &breached
-	}
-	dto.SLAOverdueHours = f.SLAOverduePtr()
-	dto.SLAEscalatedSeverity = f.SLAEscalatedSeverityValue().String()
-	dto.SLAPolicySource = f.SLAPolicySourceLabel()
+func enrichLifecycleFields(dto *FindingDTO, f *remediation.Finding) {
 	if dl, ok := f.LifecycleDeadline(); ok {
 		dto.LifecycleDeadline = dl
 	}
@@ -114,8 +106,10 @@ func enrichSLAFields(dto *FindingDTO, f *remediation.Finding) {
 		dto.LifecycleDaysRemaining = &days
 	}
 	dto.LifecycleEscalatedSeverity = f.LifecycleEscalatedSeverityValue().String()
-	dto.ExposureScore = f.ExposureScore.Value()
-	dto.ScoreBreakdown = f.ScoreBreakdown
+	if f.IsSuppressed() {
+		dto.Status = f.Status
+	}
+	dto.Suppression = f.Suppression
 }
 
 func enrichTraceAndAlternatives(dto *FindingDTO, f *remediation.Finding) {
@@ -146,9 +140,8 @@ func enrichTraceAndAlternatives(dto *FindingDTO, f *remediation.Finding) {
 }
 
 // buildRemediationContext packages the asset identity, violation
-// reasoning, structured changes, and the asset-parameterized command
-// in one shape downstream consumers can feed into AI prompts or
-// ticketing. See docs/product/metrics.md § Metric 4.
+// reasoning and structured changes in one shape downstream consumers
+// can feed into AI prompts or ticketing.
 func buildRemediationContext(f *remediation.Finding) *RemediationContextDTO {
 	if !f.HasRemediationContext() {
 		return nil
@@ -205,10 +198,6 @@ func buildRemediationContext(f *remediation.Finding) *RemediationContextDTO {
 			HasSafeDefault:      changes[i].HasSafeDefault,
 			Description:         changes[i].Description,
 		})
-	}
-
-	if cmd, ok := f.RemediationCommand(); ok {
-		ctx.Action = cmd
 	}
 
 	return ctx
@@ -285,7 +274,6 @@ func fromRemediationPlan(p evaluation.RemediationPlan) RemediationPlanDTO {
 		},
 		Preconditions:  p.Preconditions,
 		ExpectedEffect: p.ExpectedEffect,
-		Action:         p.Command,
 	}
 	if p.HasActions() {
 		dto.Actions = mapSlice(p.Actions, func(a evaluation.RemediationAction) RemediationActionDTO { return fromRemediationAction(a) })
@@ -353,7 +341,6 @@ func fromRemediationGroups(gs []remediation.Group) []RemediationGroupDTO {
 			AssetType:            g.AssetType,
 			RemediationPlan:      fromRemediationPlan(g.RemediationPlan),
 			ContributingControls: g.ContributingControls,
-			FindingCount:         g.FindingCount,
 		}
 	})
 }

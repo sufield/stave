@@ -88,15 +88,15 @@ Captured output (`expected/cel-output.txt`):
 
 ```
 === writeup-config (sourceVpc + identical Resource patterns) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001: no findings
 
 === broadened-allow (developer widens Allow) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001: no findings
 
 === remediated-config (sourceVpce + aligned + IAM auth) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001: no findings
 ```
 

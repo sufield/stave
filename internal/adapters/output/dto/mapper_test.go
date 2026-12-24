@@ -23,13 +23,7 @@ func TestFromEvaluation_MinimalEnvelope(t *testing.T) {
 			Offline:           true,
 			EvalTime:          time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      3,
-			ExposedResources: 1,
-			Violations:       0,
 		},
 		SecurityState: evaluation.StateCompliant,
 		Findings:      []remediation.Finding{},
@@ -51,12 +45,6 @@ func TestFromEvaluation_MinimalEnvelope(t *testing.T) {
 	}
 	if !dto.Run.Offline {
 		t.Error("Run.Offline = false, want true")
-	}
-	if dto.Run.Snapshots != 2 {
-		t.Errorf("Run.Snapshots = %d", dto.Run.Snapshots)
-	}
-	if dto.Summary.TotalAssets != 3 {
-		t.Errorf("Summary.TotalAssets = %d", dto.Summary.TotalAssets)
 	}
 	if dto.SecurityState != evaluation.StateCompliant {
 		t.Errorf("SecurityState = %q", dto.SecurityState)
@@ -330,11 +318,10 @@ func TestFromRemediationGroups_WithData(t *testing.T) {
 				},
 			},
 			ContributingControls: []kernel.ControlID{"CTL.A", "CTL.B"},
-			FindingCount:         2,
 		},
 	}
 	result := fromRemediationGroups(input)
-	if len(result) != 1 || result[0].FindingCount != 2 {
+	if len(result) != 1 {
 		t.Errorf("result = %+v", result)
 	}
 	if len(result[0].ContributingControls) != 2 {
@@ -390,7 +377,6 @@ func TestFromRunInfo_WithInputHashes(t *testing.T) {
 		Offline:           false,
 		EvalTime:          time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
 		MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-		Snapshots:         3,
 		InputHashes: &evaluation.InputHashes{
 			Files:   map[evaluation.FilePath]kernel.Digest{"a.json": "sha256:abc"},
 			Overall: "sha256:def",
@@ -438,9 +424,7 @@ func TestFromExtensions(t *testing.T) {
 	t.Parallel()
 	ext := &evaluation.Extensions{
 		SelectedSource: "packs",
-		ContextName:    "dev",
 		ResolvedPaths:  map[string]string{"controls": "/ctl"},
-		EnabledPacks:   []kernel.PackName{"s3/all"},
 	}
 	dto := NewExtensionsDTO(ext)
 	if dto == nil {
@@ -448,21 +432,6 @@ func TestFromExtensions(t *testing.T) {
 	}
 	if dto.SelectedSource != "packs" {
 		t.Errorf("SelectedSource = %q", dto.SelectedSource)
-	}
-	if dto.ContextName != "dev" {
-		t.Errorf("ContextName = %q", dto.ContextName)
-	}
-	if len(dto.EnabledPacks) != 1 || dto.EnabledPacks[0] != "s3/all" {
-		t.Errorf("EnabledPacks = %v", dto.EnabledPacks)
-	}
-}
-
-func TestFromSummary(t *testing.T) {
-	t.Parallel()
-	s := evaluation.ComplianceSummary{TotalAssets: 5, ExposedResources: 2, Violations: 1}
-	dto := NewSummaryDTO(s)
-	if dto.TotalAssets != 5 || dto.ExposedResources != 2 || dto.Violations != 1 {
-		t.Errorf("Summary = %+v", dto)
 	}
 }
 

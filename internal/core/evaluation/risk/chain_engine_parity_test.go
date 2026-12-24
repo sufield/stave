@@ -75,15 +75,10 @@ func detectChainsLegacy(
 			}
 
 			stageSet := make(map[kernel.AttackStage]struct{})
-			maxBlast := 1.0
 			for _, cid := range failing {
 				if ctl, ok := controlLookup[cid]; ok {
 					if stage := ctl.AttackStage(); stage != "" {
 						stageSet[stage] = struct{}{}
-					}
-					mult := scopeAdjustedBlast(ctl)
-					if mult > maxBlast {
-						maxBlast = mult
 					}
 				}
 			}
@@ -96,13 +91,6 @@ func detectChainsLegacy(
 				return cmp.Compare(a, b)
 			})
 
-			escalation := ChainEscalation(len(failing))
-			base := baseScoreFromMembers(failing, controlLookup)
-			score := Compound(base, escalation, maxBlast)
-			if score > float64(ScoreCatastrophic) {
-				score = float64(ScoreCatastrophic)
-			}
-
 			narrative := buildNarrative(chain, failing)
 			contributing := sortedAssetIDs(assetsByScope[scope])
 			finding := findingsdata.CompoundFinding{
@@ -111,7 +99,6 @@ func detectChainsLegacy(
 				Description:       chain.Description,
 				ControlsFailing:   failing,
 				MissingSafeguards: holding,
-				CompoundScore:     score,
 				Severity:          chain.CompoundSeverity,
 				Narrative:         narrative,
 				AttackStages:      stages,

@@ -1,24 +1,9 @@
 // Package cmd implements the Stave command-line interface using [cobra.Command].
 //
-// All commands ship in a single binary. [WireCommands] registers the full
-// command tree organized into groups:
-//
-// Getting Started: init, generate
-//
-// Control Engine: lint, apply (--dry-run), diagnose, explain, expand, trace
-//
-// Workflow & CI: ci (baseline/gate/fix-loop/diff/fix), snapshot, status
-//
-// Data & Artifacts: enforce, report, controls, packs, lint, fmt
-//
-// Introspection: inspect (policy/acl/exposure/risk/compliance/aliases)
-//
-// Supportability: doctor, bug-report, graph, capabilities, schemas, version, docs
-//
-// Settings: config, alias, completion
-//
-// The dev edition binary (stave-dev) has identical commands but sets a
-// different edition label.
+// All commands ship in a single binary. [WireCommands] registers the
+// command tree: plan, lint, apply, diff, diagnose (bisect, control,
+// finding, fingerprint, trace), exempt, ci (baseline, gate), search,
+// version and completion.
 //
 // # Exit Codes
 //

@@ -7,8 +7,6 @@ package evaluation
 type FindingSummary interface {
 	SpanKey() string
 	SeverityLabel() string
-	HasSLA() bool
-	IsOverdue() bool
 	IsChainMember() bool
 	HasReachability() bool
 	HasSource() bool

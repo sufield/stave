@@ -1,6 +1,7 @@
 package readiness
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -45,15 +46,15 @@ func TestBugHunt_Analyze_MultipleSourcesObserved(t *testing.T) {
 		},
 	}
 
-	report := Analyze(controls, nil, asset.Snapshots{snap1, snap2}, 5)
+	report := Analyze(controls, nil, asset.Snapshots{snap1, snap2})
 
 	// Under the buggy code: it only walks snap2 (latest), so aws_s3_bucket is missing.
 	// Both S3 and IAM should be considered observed because they represent different sources.
-	if _, ok := report.ObservedTypes["aws_s3_bucket"]; !ok {
+	if !slices.Contains(report.ObservedAssetTypes, "aws_s3_bucket") {
 		t.Errorf("expected aws_s3_bucket to be observed from snap1, but it was missing")
 	}
 
-	if _, ok := report.ObservedTypes["aws_iam_role"]; !ok {
+	if !slices.Contains(report.ObservedAssetTypes, "aws_iam_role") {
 		t.Errorf("expected aws_iam_role to be observed from snap2, but it was missing")
 	}
 }

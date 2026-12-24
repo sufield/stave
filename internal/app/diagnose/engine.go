@@ -76,8 +76,6 @@ func (e *DiagnosticEngine) Analyze(ctx context.Context, req AuditRequest) (*diag
 		Snapshots:         data.snapshots,
 		Controls:          data.policies,
 		Findings:          mapToDiagnosticFindings(assessment.Findings),
-		ViolationsFound:   len(assessment.Findings),
-		AttackSurface:     assessment.Summary.ExposedResources,
 		MaxUnsafeDuration: req.SLAThreshold,
 		EvalTime:          req.Clock.Now(),
 		PredicateEval:     req.PredicateEval,

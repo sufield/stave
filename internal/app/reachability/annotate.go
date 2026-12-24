@@ -6,7 +6,6 @@
 package reachability
 
 import (
-	"math"
 	"slices"
 	"strings"
 
@@ -65,13 +64,6 @@ func BuildContext(entries []access.ResourceAccessEntry) *evaluation.Reachability
 			ctx.HighestPrivilegePrincipal = kernel.PrincipalRef(e.PrincipalARN)
 		}
 	}
-
-	// BlastRadiusScore formula — simple and auditable.
-	ctx.BlastRadiusScore = kernel.BlastRadius(math.Min(100, float64(
-		ctx.PrivilegedPrincipalCount*20+
-			ctx.TotalReachablePrincipals*2+
-			boolInt(ctx.ExternalPrincipalReachable)*30,
-	)))
 
 	return ctx
 }
@@ -133,11 +125,4 @@ func principalScore(e *access.ResourceAccessEntry) float64 {
 		score += 30
 	}
 	return score
-}
-
-func boolInt(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }

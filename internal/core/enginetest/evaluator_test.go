@@ -87,8 +87,8 @@ func TestEvaluator_UnsafeDurationViolation(t *testing.T) {
 	result := evaluator.Evaluate(snapshots)
 
 	// Should have 1 violation (240h > 168h)
-	if result.Summary.Violations != 1 {
-		t.Errorf("Expected 1 violation, got %d", result.Summary.Violations)
+	if len(result.Findings) != 1 {
+		t.Errorf("Expected 1 violation, got %d", len(result.Findings))
 	}
 
 	if len(result.Findings) != 1 {
@@ -140,8 +140,8 @@ func TestEvaluator_NoViolationWhenUnderThreshold(t *testing.T) {
 	evaluator := NewEvaluator(controls, maxUnsafe, clock)
 	result := evaluator.Evaluate(snapshots)
 
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations, got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations, got %d", len(result.Findings))
 	}
 }
 
@@ -189,12 +189,8 @@ func TestEvaluator_SafeInLatestSnapshot(t *testing.T) {
 	result := evaluator.Evaluate(snapshots)
 
 	// asset.Asset was unsafe earlier but is now safe - no violation
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (resource now safe), got %d", result.Summary.Violations)
-	}
-
-	if result.Summary.ExposedResources != 0 {
-		t.Errorf("Expected 0 currently unsafe, got %d", result.Summary.ExposedResources)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (resource now safe), got %d", len(result.Findings))
 	}
 }
 
@@ -243,15 +239,8 @@ func TestEvaluator_UnsafeStreakReset(t *testing.T) {
 	result := evaluator.Evaluate(snapshots)
 
 	// New unsafe window started Jan 10, only 24h ago - under threshold
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (unsafe streak reset), got %d", result.Summary.Violations)
-	}
-
-	// ExposedResources tracks violation verdicts now, so a reset
-	// streak with no violation produces 0 even when the asset is
-	// currently in an open exposure window.
-	if result.Summary.ExposedResources != 0 {
-		t.Errorf("Expected 0 ExposedResources (no violation), got %d", result.Summary.ExposedResources)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (unsafe streak reset), got %d", len(result.Findings))
 	}
 }
 
@@ -326,8 +315,8 @@ func TestEvaluator_PerControlThreshold(t *testing.T) {
 	result := evaluator.Evaluate(snapshots)
 
 	// Should have 1 violation (only CTL.EXP.DURATION.101)
-	if result.Summary.Violations != 1 {
-		t.Errorf("Expected 1 violation, got %d", result.Summary.Violations)
+	if len(result.Findings) != 1 {
+		t.Errorf("Expected 1 violation, got %d", len(result.Findings))
 	}
 
 	if len(result.Findings) != 1 {
@@ -388,8 +377,8 @@ func TestEvaluator_PerControlThreshold_DaySyntax(t *testing.T) {
 	evaluator := NewEvaluator(controls, maxUnsafe, clock)
 	result := evaluator.Evaluate(snapshots)
 
-	if result.Summary.Violations != 1 {
-		t.Errorf("Expected 1 violation, got %d", result.Summary.Violations)
+	if len(result.Findings) != 1 {
+		t.Errorf("Expected 1 violation, got %d", len(result.Findings))
 	}
 
 	if len(result.Findings) == 1 {
@@ -449,8 +438,8 @@ func TestEvaluator_DeterministicNow(t *testing.T) {
 	if !result.Run.EvalTime.Equal(result2.Run.EvalTime) {
 		t.Errorf("FixedClock: results have different 'now': %v vs %v", result.Run.EvalTime, result2.Run.EvalTime)
 	}
-	if result.Summary.Violations != result2.Summary.Violations {
-		t.Errorf("FixedClock: different violations: %d vs %d", result.Summary.Violations, result2.Summary.Violations)
+	if len(result.Findings) != len(result2.Findings) {
+		t.Errorf("FixedClock: different violations: %d vs %d", len(result.Findings), len(result2.Findings))
 	}
 }
 
@@ -516,8 +505,8 @@ func TestEvaluator_UnsupportedTypeSkipped(t *testing.T) {
 	}
 
 	// Should have 1 violation (from the supported control)
-	if result.Summary.Violations != 1 {
-		t.Errorf("Expected 1 violation, got %d", result.Summary.Violations)
+	if len(result.Findings) != 1 {
+		t.Errorf("Expected 1 violation, got %d", len(result.Findings))
 	}
 
 	// The violation should be from the supported control only
@@ -578,17 +567,10 @@ func TestEvaluator_AbsenceDoesNotCloseExposureWindow(t *testing.T) {
 	evaluator := NewEvaluator(controls, maxUnsafe, clock)
 	result := evaluator.Evaluate(snapshots)
 
-	// ExposedResources now follows verdicts, not raw lifecycle.
-	// 48h dwell == threshold → no violation, so the counter is 0
-	// even though the bucket is in an open exposure window.
-	if result.Summary.ExposedResources != 0 {
-		t.Errorf("Expected 0 ExposedResources (no violation), got %d", result.Summary.ExposedResources)
-	}
-
 	// Duration should be from t0 (Jan 1) to now (Jan 3) = 48h
 	// With 48h threshold, 48h is NOT > 48h, so no violation
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (48h = threshold), got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (48h = threshold), got %d", len(result.Findings))
 	}
 }
 
@@ -654,20 +636,10 @@ func TestEvaluator_OpenWindowNotInWindowsList(t *testing.T) {
 	evaluator := NewEvaluator(controls, maxUnsafe, clock)
 	result := evaluator.Evaluate(snapshots)
 
-	// ExposedResources now tracks assets with VIOLATION verdicts,
-	// not assets that happen to be in an active unsafe window. The
-	// new contract aligns the counter with the violations summary
-	// so the two columns add up; an asset that is currently unsafe
-	// but inside its SLA / below recurrence threshold is "exposed
-	// but tolerated" and does not register here.
-	if result.Summary.ExposedResources != 0 {
-		t.Errorf("Expected 0 ExposedResources (no violation verdicts), got %d", result.Summary.ExposedResources)
-	}
-
 	// Recurrence check: 2 completed exposure windows, limit is 3
 	// 2 < 3, so no violation
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (2 completed exposure windows < limit 3), got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (2 completed exposure windows < limit 3), got %d", len(result.Findings))
 	}
 }
 
@@ -715,8 +687,8 @@ func TestEvaluator_TypeGating(t *testing.T) {
 		result := evaluator.Evaluate(snapshots)
 
 		// 4 days = 96h > 24h threshold = violation
-		if result.Summary.Violations != 1 {
-			t.Errorf("unsafe_duration: expected 1 violation, got %d", result.Summary.Violations)
+		if len(result.Findings) != 1 {
+			t.Errorf("unsafe_duration: expected 1 violation, got %d", len(result.Findings))
 		}
 	})
 
@@ -758,8 +730,8 @@ func TestEvaluator_TypeGating(t *testing.T) {
 		result := evaluator.Evaluate(snapshots)
 
 		// 24h > 0h threshold = violation
-		if result.Summary.Violations != 1 {
-			t.Errorf("unsafe_state: expected 1 violation, got %d", result.Summary.Violations)
+		if len(result.Findings) != 1 {
+			t.Errorf("unsafe_state: expected 1 violation, got %d", len(result.Findings))
 		}
 	})
 
@@ -822,8 +794,8 @@ func TestEvaluator_TypeGating(t *testing.T) {
 
 		// Closed exposure windows started in the window are counted for recurrence.
 		// Here, 2 archived exposure windows meet limit=2, so this is a violation.
-		if result.Summary.Violations != 1 {
-			t.Errorf("unsafe_recurrence: expected 1 violation, got %d", result.Summary.Violations)
+		if len(result.Findings) != 1 {
+			t.Errorf("unsafe_recurrence: expected 1 violation, got %d", len(result.Findings))
 		}
 	})
 }
@@ -896,8 +868,8 @@ func TestEvaluator_DurationFromCurrentExposureWindow(t *testing.T) {
 	// Current exposure window is only 24h (Jan 10 -> Jan 11), which is < 48h threshold.
 	// If duration were computed from first-ever unsafe (Jan 1), it would be 10 days = 240h.
 	// asset.ExposureWindow-based duration should NOT trigger a violation.
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (current exposure window is only 24h < 48h threshold), got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (current exposure window is only 24h < 48h threshold), got %d", len(result.Findings))
 	}
 }
 
@@ -960,8 +932,8 @@ func TestEvaluator_DurationFromCurrentExposureWindow_Violation(t *testing.T) {
 
 	// Current exposure window is 72h (Jan 10 -> Jan 13), which is > 48h threshold.
 	// Should trigger a violation.
-	if result.Summary.Violations != 1 {
-		t.Errorf("Expected 1 violation (current exposure window is 72h > 48h threshold), got %d", result.Summary.Violations)
+	if len(result.Findings) != 1 {
+		t.Errorf("Expected 1 violation (current exposure window is 72h > 48h threshold), got %d", len(result.Findings))
 	}
 
 	if len(result.Findings) == 1 {
@@ -1170,8 +1142,8 @@ func TestEvaluator_SparseDurationInconclusive(t *testing.T) {
 	result := evaluator.Evaluate(snapshots)
 
 	// Should have 0 violations (INCONCLUSIVE due to sparse data)
-	if result.Summary.Violations != 0 {
-		t.Errorf("Expected 0 violations (sparse data should be INCONCLUSIVE), got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Expected 0 violations (sparse data should be INCONCLUSIVE), got %d", len(result.Findings))
 	}
 
 	// Check the row decision

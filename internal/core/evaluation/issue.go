@@ -37,7 +37,7 @@ type Issue struct {
 	// and parent-namespace expansion), sorted lexicographically.
 	SharedKeys []kernel.ObservationKey `json:"shared_keys"`
 
-	// HeadlineFindingID is the FindingID of the highest-scored
+	// HeadlineFindingID is the FindingID of the most severe
 	// member — the finding that best represents the Issue in
 	// single-line summaries.
 	HeadlineFindingID kernel.FindingID `json:"headline_finding_id"`
@@ -48,15 +48,6 @@ type Issue struct {
 	// Finding.FindingID values (e.g. via slices.Contains) without
 	// string casts.
 	MemberFindingIDs []kernel.FindingID `json:"member_finding_ids"`
-
-	// ConsolidatedScore is the maximum ExposureScore across members,
-	// not the sum — Issues should not inflate priority beyond what
-	// any individual member warrants.
-	ConsolidatedScore kernel.ExposureScore `json:"consolidated_score"`
-
-	// ConsolidatedBlastRadius is the maximum blast multiplier across
-	// members, preserving the shape of the most impactful member.
-	ConsolidatedBlastRadius kernel.BlastRadius `json:"consolidated_blast_radius"`
 }
 
 // MemberFindingIDStrings projects MemberFindingIDs to a []string —
@@ -187,9 +178,8 @@ func (u *unionFind) union(a, b int) {
 // Every finding emits as part of exactly one Issue: multi-finding
 // Issues when clusters form, singleton Issues otherwise.
 //
-// The input findings are not modified. Output is sorted by
-// ConsolidatedScore descending, deterministic tie-breakers on
-// AssetID, IssueID.
+// The input findings are not modified. Output is sorted by AssetID,
+// then IssueID.
 func BuildIssues(findings []Finding) []Issue {
 	if len(findings) == 0 {
 		return nil
@@ -209,7 +199,6 @@ func BuildIssues(findings []Finding) []Issue {
 
 	slices.SortFunc(issues, func(a, b Issue) int {
 		return cmp.Or(
-			cmp.Compare(b.ConsolidatedScore, a.ConsolidatedScore),
 			cmp.Compare(a.AssetID, b.AssetID),
 			cmp.Compare(a.IssueID, b.IssueID),
 		)
@@ -267,13 +256,13 @@ func overlap(a, b map[string]struct{}) bool {
 
 // buildIssue constructs a single Issue from a cluster's member
 // finding indices. Iterates the indices in stable order so the
-// headline pick (max ExposureScore) is deterministic when scores
+// headline pick (most severe) is deterministic when severities
 // tie. The earlier shape iterated in the cluster-build's traversal
 // order, which depended on map iteration; ties broke arbitrarily
 // across runs and IssueID flapped.
 func buildIssue(assetID asset.ID, memberIndices []int, findings []Finding) Issue {
-	// Sort by ExposureScore desc, then FindingID asc for tie-break.
-	// The IssueID hashes the headline's ControlID, so a non-
+	// Headline is the most severe member (control severity, as
+	// declared), then FindingID asc for tie-break. The IssueID hashes the headline's ControlID, so a non-
 	// deterministic headline pick produces a non-deterministic
 	// IssueID; consumers that diffed assessments across runs saw
 	// flapping issue lists.
@@ -281,21 +270,16 @@ func buildIssue(assetID asset.ID, memberIndices []int, findings []Finding) Issue
 	slices.SortFunc(indices, func(a, b int) int {
 		fa := &findings[a]
 		fb := &findings[b]
-		if fa.ExposureScore != fb.ExposureScore {
-			if fa.ExposureScore > fb.ExposureScore {
-				return -1
-			}
-			return 1
-		}
-		return cmp.Compare(fa.FindingID, fb.FindingID)
+		return cmp.Or(
+			fb.ControlSeverity.Compare(fa.ControlSeverity),
+			cmp.Compare(fa.FindingID, fb.FindingID),
+		)
 	})
 
 	// Collect member IDs + find the headline (already first after sort).
 	memberIDs := make([]kernel.FindingID, 0, len(indices))
 	sharedSet := make(map[string]struct{})
 	var headlineIdx int
-	var headlineScore kernel.ExposureScore
-	var maxBlast kernel.BlastRadius
 	for i, idx := range indices {
 		f := &findings[idx]
 		memberIDs = append(memberIDs, f.FindingID)
@@ -304,9 +288,7 @@ func buildIssue(assetID asset.ID, memberIndices []int, findings []Finding) Issue
 		}
 		if i == 0 {
 			headlineIdx = idx
-			headlineScore = f.ExposureScore
 		}
-		maxBlast = max(maxBlast, f.BlastMultiplier())
 	}
 	slices.Sort(memberIDs)
 	sharedStrings := slices.Sorted(maps.Keys(sharedSet))
@@ -316,13 +298,11 @@ func buildIssue(assetID asset.ID, memberIndices []int, findings []Finding) Issue
 	}
 
 	return Issue{
-		IssueID:                 stableIssueID(assetID, sharedStrings, findings[headlineIdx].ControlID),
-		AssetID:                 assetID,
-		SharedKeys:              shared,
-		HeadlineFindingID:       findings[headlineIdx].FindingID,
-		MemberFindingIDs:        memberIDs,
-		ConsolidatedScore:       headlineScore,
-		ConsolidatedBlastRadius: maxBlast,
+		IssueID:           stableIssueID(assetID, sharedStrings, findings[headlineIdx].ControlID),
+		AssetID:           assetID,
+		SharedKeys:        shared,
+		HeadlineFindingID: findings[headlineIdx].FindingID,
+		MemberFindingIDs:  memberIDs,
 	}
 }
 

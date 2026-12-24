@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "cff5e8a8312c44ac5d70bcb242eb98df0f849a1f384bf72548e7a3023283ada0",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "d066009e196dc965f1b077beae765b065d33839c6d9e746a2605b5d88660a085",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -91,25 +85,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.VENDOR.OVERPRIVILEGED.001",
-      "asset_id": "arn:aws:iam::123:role/vanta-audit",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-vendor-overprivileged-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-vendor-overprivileged-fail/observations"

@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "fe6d1dfcde86ef865852f5b4237370fd5589e0a9eefd6573ab9b937625af675d",
@@ -14,13 +13,8 @@
       },
       "overall": "1a725d67c3af88326967f123f12cc9fd8c315f3828104af759878654b794b1f6"
     },
-    "policy_fingerprint": "19fb56d237fbd8b5e048a4c5d75e6ddd9b183e9e401a25281baffcf910cb3b7e",
+    "policy_fingerprint": "5b53c6b633afa2fec3bea14c3068b4d3a5cc7ab8e783f9543e2e2b7788eff36c",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -101,8 +95,7 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Add a `Condition` block with `ArnEquals` or `StringEquals` on `iam:PolicyARN` to restrict which managed policies can be attached. Example: `\"Condition\": {\"ArnEquals\": {\"iam:PolicyARN\": \"arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess\"}}`. If the principal should not attach policies at all, remove `iam:AttachUserPolicy` entirely."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -116,20 +109,6 @@
           "description": "Unrestricted iam:AttachUserPolicy privilege escalation. A user has iam:AttachUserPolicy on self (ATTACHUSERPOLICY.001) AND the grant lacks an iam:PolicyARN condition (NOCONDITION.001). Together this means the principal can attach any of AWS's 1,000+ managed policies — including AdministratorAccess — to itself with a single API call. Unlike AddUserToGroup (which requires a pre-existing privileged group), AttachUserPolicy is self-sufficient: AWS managed policies are the escalation payload and they are always available. Threshold 2: both must fire to confirm the path is unrestricted. A condition-restricted AttachUserPolicy (partial case) fires only the capability control, not this chain.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.escalation.attach_user_policy_self.has_policy_arn_condition eq false",
@@ -204,8 +183,7 @@
             "has_safe_default": false,
             "description": "Change identity.kind away from user"
           }
-        ],
-        "action": "Add a `Condition` block with `ArnEquals` or `StringEquals` on `iam:PolicyARN` to restrict which managed policies can be attached. Example: `\"Condition\": {\"ArnEquals\": {\"iam:PolicyARN\": \"arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess\"}}`. If the principal should not attach policies at all, remove `iam:AttachUserPolicy` entirely."
+        ]
       },
       "alternatives": [
         {
@@ -271,9 +249,7 @@
       "headline_finding_id": "sha256:62003bfed6b7cfff",
       "member_finding_ids": [
         "sha256:62003bfed6b7cfff"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2.5
+      ]
     }
   ],
   "remediation_groups": [
@@ -285,38 +261,19 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Add a `Condition` block with `ArnEquals` or `StringEquals` on `iam:PolicyARN` to restrict which managed policies can be attached. Example: `\"Condition\": {\"ArnEquals\": {\"iam:PolicyARN\": \"arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess\"}}`. If the principal should not attach policies at all, remove `iam:AttachUserPolicy` entirely."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 1,
-        "total": 47,
+        "covered_checks": [
+          "iam_policy_allows_privilege_escalation"
+        ],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -367,8 +324,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -397,7 +353,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

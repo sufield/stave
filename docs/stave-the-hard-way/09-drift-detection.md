@@ -47,11 +47,11 @@ The diff reports a new finding — `has_multifactor_auth_age` changed from
 ## Bisect — When Did It Change?
 
 When you have a snapshot archive (timestamped observations over weeks or
-months), `stave bisect` binary-searches to the exact point the property
+months), `stave diagnose bisect` binary-searches to the exact point the property
 changed:
 
 ```bash
-stave bisect \
+stave diagnose bisect \
   --control-id CTL.IAM.TRUST.MFA.AUTHAGE.001 \
   --observations <snapshot-archive>/ \
   --controls internal/controls

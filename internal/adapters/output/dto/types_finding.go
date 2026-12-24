@@ -5,58 +5,49 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // FindingDTO mirrors remediation.Finding for JSON output.
 type FindingDTO struct {
-	FindingID          string                    `json:"finding_id"`
-	ControlID          kernel.ControlID          `json:"control_id"`
-	ControlName        string                    `json:"control_name"`
-	ControlDescription string                    `json:"control_description"`
-	AssetID            asset.ID                  `json:"asset_id"`
-	AssetType          kernel.AssetType          `json:"asset_type"`
-	AssetVendor        kernel.Vendor             `json:"asset_vendor"`
-	Source             *SourceRefDTO             `json:"source,omitempty"`
-	Evidence           EvidenceDTO               `json:"evidence"`
-	ControlSeverity    string                    `json:"control_severity,omitempty"`
-	ControlCompliance  map[string]string         `json:"control_compliance,omitempty"`
-	ControlCCMV4       []string                  `json:"control_compliance_ccm_v4,omitempty"`
-	Exposure           *ExposureDTO              `json:"exposure,omitempty"`
-	PostureDrift       *PostureDriftDTO          `json:"posture_drift,omitempty"`
-	Remediation        RemediationSpecDTO        `json:"remediation"`
-	RemediationPlan    *RemediationPlanDTO       `json:"fix_plan,omitempty"`
-	ChainMembership    []ChainMembershipEntryDTO `json:"chain_membership,omitempty"`
-	Exploitability     string                    `json:"exploitability,omitempty"`
-	NearMissChains     []NearMissEntryDTO        `json:"near_miss_chains,omitempty"`
-	SLADeadlineHours   *float64                  `json:"sla_deadline_hours,omitempty"`
-	// SLABreached is a *bool so an SLA-bearing finding that is within
-	// its deadline serialises an explicit "sla_breached": false, while
-	// a finding with no SLA at all omits the key entirely (nil pointer).
-	// A plain bool with omitempty would erase the within-SLA false
-	// signal, collapsing "has SLA, not breached" into "no SLA".
-	SLABreached                *bool                    `json:"sla_breached,omitempty"`
-	SLAOverdueHours            *float64                 `json:"sla_overdue_hours,omitempty"`
-	SLAEscalatedSeverity       string                   `json:"sla_escalated_severity,omitempty"`
-	SLAPolicySource            string                   `json:"sla_policy_source,omitempty"`
-	LifecycleDeadline          string                   `json:"lifecycle_deadline,omitempty"`
-	LifecycleDaysRemaining     *int                     `json:"lifecycle_days_remaining,omitempty"`
-	LifecycleEscalatedSeverity string                   `json:"lifecycle_escalated_severity,omitempty"`
-	ExposureScore              float64                  `json:"exposure_score,omitempty"`
-	ScoreBreakdown             *findings.ScoreBreakdown `json:"score_breakdown,omitempty"`
-	ReasoningTrace             []MatchedClauseDTO       `json:"reasoning_trace,omitempty"`
-	RemediationContext         *RemediationContextDTO   `json:"remediation_context,omitempty"`
-	Alternatives               []AlternativeDTO         `json:"alternatives,omitempty"`
-	Classification             string                   `json:"classification,omitempty"`
-	ScopeTags                  []string                 `json:"scope_tags,omitempty"`
-	Defect                     string                   `json:"defect,omitempty"`
-	Infection                  string                   `json:"infection,omitempty"`
-	Failure                    string                   `json:"failure,omitempty"`
-	Archetype                  string                   `json:"archetype,omitempty"`
-	ControlScope               string                   `json:"control_scope,omitempty"`
-	CorpusReference            string                   `json:"corpus_reference,omitempty"`
-	Delta                      []DeltaPathDTO           `json:"delta,omitempty"`
+	FindingID          string            `json:"finding_id"`
+	ControlID          kernel.ControlID  `json:"control_id"`
+	ControlName        string            `json:"control_name"`
+	ControlDescription string            `json:"control_description"`
+	AssetID            asset.ID          `json:"asset_id"`
+	AssetType          kernel.AssetType  `json:"asset_type"`
+	AssetVendor        kernel.Vendor     `json:"asset_vendor"`
+	Source             *SourceRefDTO     `json:"source,omitempty"`
+	Evidence           EvidenceDTO       `json:"evidence"`
+	ControlSeverity    string            `json:"control_severity,omitempty"`
+	ControlCompliance  map[string]string `json:"control_compliance,omitempty"`
+	ControlCCMV4       []string          `json:"control_compliance_ccm_v4,omitempty"`
+	Exposure           *ExposureDTO      `json:"exposure,omitempty"`
+	// Status is SUPPRESSED when an acknowledgment or exception covers the
+	// finding, and absent otherwise; gates do not count suppressed findings.
+	Status                     evaluation.FindingStatus  `json:"status,omitempty"`
+	Suppression                *evaluation.Suppression   `json:"suppression,omitempty"`
+	PostureDrift               *PostureDriftDTO          `json:"posture_drift,omitempty"`
+	Remediation                RemediationSpecDTO        `json:"remediation"`
+	RemediationPlan            *RemediationPlanDTO       `json:"fix_plan,omitempty"`
+	ChainMembership            []ChainMembershipEntryDTO `json:"chain_membership,omitempty"`
+	Exploitability             string                    `json:"exploitability,omitempty"`
+	NearMissChains             []NearMissEntryDTO        `json:"near_miss_chains,omitempty"`
+	LifecycleDeadline          string                    `json:"lifecycle_deadline,omitempty"`
+	LifecycleDaysRemaining     *int                      `json:"lifecycle_days_remaining,omitempty"`
+	LifecycleEscalatedSeverity string                    `json:"lifecycle_escalated_severity,omitempty"`
+	ReasoningTrace             []MatchedClauseDTO        `json:"reasoning_trace,omitempty"`
+	RemediationContext         *RemediationContextDTO    `json:"remediation_context,omitempty"`
+	Alternatives               []AlternativeDTO          `json:"alternatives,omitempty"`
+	Classification             string                    `json:"classification,omitempty"`
+	ScopeTags                  []string                  `json:"scope_tags,omitempty"`
+	Defect                     string                    `json:"defect,omitempty"`
+	Infection                  string                    `json:"infection,omitempty"`
+	Failure                    string                    `json:"failure,omitempty"`
+	Archetype                  string                    `json:"archetype,omitempty"`
+	ControlScope               string                    `json:"control_scope,omitempty"`
+	CorpusReference            string                    `json:"corpus_reference,omitempty"`
+	Delta                      []DeltaPathDTO            `json:"delta,omitempty"`
 	// ContributingFactIDs links a CEL finding to the SIR fact_ids
 	// that describe the same asset. Each id matches the `fact_id`
 	// emitted by `stave-reason export sir --format jsonl` and the
@@ -87,21 +78,13 @@ type AlternativeDTO struct {
 }
 
 // RemediationContextDTO packages asset identity, violation reasoning,
-// structured changes, and the parameterized command in one shape a
-// downstream consumer (AI prompt, CI/CD, ticket system) can feed
-// directly into a fix-generation template. See
-// docs/product/metrics.md § Metric 4.
+// and structured changes in one shape a downstream consumer (AI
+// prompt, CI/CD, ticket system) can feed directly into a
+// fix-generation template.
 type RemediationContextDTO struct {
 	Asset     RemediationAssetDTO     `json:"asset"`
 	Violation RemediationViolationDTO `json:"violation"`
 	Changes   []PropertyChangeDTO     `json:"changes,omitempty"`
-	// Action carries the remediation text — parameterized CLI when
-	// the underlying control declares a templated command, or prose
-	// when the control's action is descriptive. The field name
-	// matches the control YAML's `action:` field; content may be
-	// executable (CLI) or advisory (prose) depending on catalog
-	// authoring. See docs/product/metrics.md § Metric 4.
-	Action string `json:"action,omitempty"`
 }
 
 // RemediationAssetDTO carries the asset identity a downstream consumer

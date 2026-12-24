@@ -7,8 +7,8 @@ Thank you for considering contributing to Stave. This document explains how to s
 ### Option 1 — Coder workspace (recommended)
 
 Launch a pre-configured workspace with the right Go toolchain,
-Steampipe, every test fixture, and pre-built `stave`/`stave-mcp`
-binaries already in place:
+Steampipe, every test fixture, and a pre-built `stave`
+binary already in place:
 
 ```bash
 # From a checkout of this repo:
@@ -22,7 +22,6 @@ Inside the workspace:
 make test-fast   # < 2 min, the dev-loop test tier
 make lint        # golangci-lint (pre-installed)
 make build       # rebuild ./stave after changes
-make mcp         # rebuild ./stave-mcp after changes
 ```
 
 See [`stave-workspace/README.md`](../stave-workspace/README.md) for
@@ -177,10 +176,10 @@ make regenerate-goldens
 The tool:
 
 - Walks every fixture under `testdata/e2e/`.
-- Picks the correct invocation shape (default `apply`, `command.txt`
-  override, or profile-style `apply --profile aws-s3/hipaa`).
+- Picks the correct invocation shape (default `apply`, or a `command.txt`
+  override).
 - Writes the updated goldens (`expected.out.json`,
-  `expected.summary.json`, `expected.findings.count`, `expected.exit`,
+  `expected.list_lengths.json`, `expected.findings.count`, `expected.exit`,
   `expected.input_hashes.json`, `expected.source_evidence.json`,
   `expected.out.sarif`, `golden.json`).
 - Prints a report bucketed as CLEAN / FINGERPRINT-ONLY /

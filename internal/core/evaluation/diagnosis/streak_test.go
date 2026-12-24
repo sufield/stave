@@ -39,8 +39,6 @@ func TestComputeMaxUnsafeStreakPerControl_ClampsNowToLatestSnapshot(t *testing.T
 		Snapshots:         snapshots,
 		Controls:          []policy.ControlDefinition{ctl},
 		Findings:          nil,
-		ViolationsFound:   0,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 0,
 		EvalTime:          base.Add(1 * time.Hour),
 		PredicateEval:     mustPredicateEval(),

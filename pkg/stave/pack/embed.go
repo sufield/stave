@@ -14,7 +14,7 @@ import (
 var dataFS embed.FS
 
 // Load returns the embedded pack by name.
-// Used by: stave-collect.
+// Callers: outside this repository, in stave-collect.
 func Load(name string) (*Pack, error) {
 	all, err := LoadAll()
 	if err != nil {
@@ -28,7 +28,7 @@ func Load(name string) (*Pack, error) {
 }
 
 // LoadAll parses every embedded pack, keyed by name.
-// Used by: stave-collect.
+// Callers: outside this repository, in stave-collect.
 func LoadAll() (map[string]*Pack, error) {
 	entries, err := dataFS.ReadDir("data")
 	if err != nil {

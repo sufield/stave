@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "2f746c8ae903dca7140395dd29a1f716d218123f051592c19c2cdc88ff262f8c",
@@ -14,13 +13,8 @@
       },
       "overall": "096e9cbd98d6604416cdd93d8115ef4e099e79cd880c0fa8e5b589942ad62bae"
     },
-    "policy_fingerprint": "eef10ebe1c0bc1efcae69c8575ed3e1c6691561c154f1b79ce47740ee69fff6f",
+    "policy_fingerprint": "d6f0907444402d33e59aaafd8ea26a39046947f08bdbe101ddcbae27b6c43aae",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -89,23 +83,9 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "Monitor network traffic for connections to the non-production ElastiCache endpoint (elasticache.us-east-1.api.aws) using VPC Flow Logs and Route 53 Resolver query logs. Alert on any ElastiCache API activity routed through this endpoint until AWS extends CloudTrail coverage to include it."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "audit_trail.elasticache_endpoint_coverage.all_endpoints_logged ne true",
@@ -162,8 +142,7 @@
             "has_safe_default": false,
             "description": "Change audit_trail.kind away from trail"
           }
-        ],
-        "action": "Monitor network traffic for connections to the non-production ElastiCache endpoint (elasticache.us-east-1.api.aws) using VPC Flow Logs and Route 53 Resolver query logs. Alert on any ElastiCache API activity routed through this endpoint until AWS extends CloudTrail coverage to include it."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -200,9 +179,7 @@
       "headline_finding_id": "sha256:361fa904a3de260f",
       "member_finding_ids": [
         "sha256:361fa904a3de260f"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -214,38 +191,17 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "Monitor network traffic for connections to the non-production ElastiCache endpoint (elasticache.us-east-1.api.aws) using VPC Flow Logs and Route 53 Resolver query logs. Alert on any ElastiCache API activity routed through this endpoint until AWS extends CloudTrail coverage to include it."
+        }
       },
       "contributing_controls": [
         "CTL.CLOUDTRAIL.ELASTICACHE.ENDPOINT.BLIND.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDTRAIL.ELASTICACHE.ENDPOINT.BLIND.001",
-      "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-trail",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -297,8 +253,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -327,7 +282,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

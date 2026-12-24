@@ -262,6 +262,20 @@ func SafeCreateFile(path string, opts WriteOptions) (*os.File, error) {
 	// Truncate only after the handle is verified as the intended (non-symlink)
 	// target, so an overwrite can never clear a file we haven't confirmed.
 	if opts.Overwrite {
+		// O_CREATE's perm applies only to a new file. Narrow an existing
+		// file to opts.Perm (never widen it) before writing, so a 0644 file
+		// cannot receive a 0600 secret such as a private key.
+		info, statErr := f.Stat()
+		if statErr != nil {
+			_ = f.Close()
+			return nil, fmt.Errorf("stat: %w", statErr)
+		}
+		if mode := info.Mode().Perm() & opts.Perm; mode != info.Mode().Perm() {
+			if chmodErr := f.Chmod(mode); chmodErr != nil {
+				_ = f.Close()
+				return nil, fmt.Errorf("chmod: %w", chmodErr)
+			}
+		}
 		if truncErr := f.Truncate(0); truncErr != nil {
 			_ = f.Close()
 			return nil, fmt.Errorf("truncate: %w", truncErr)

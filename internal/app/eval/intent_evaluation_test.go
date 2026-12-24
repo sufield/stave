@@ -23,6 +23,7 @@ func TestIntentEvaluationLoadArtifacts_LoadsBoth(t *testing.T) {
 	snapshots := []asset.Snapshot{{
 		CapturedAt:  now,
 		GeneratedBy: &asset.GeneratedBy{SourceType: aws.SourceTypeAWSS3Snapshot},
+		Assets:      []asset.Asset{{ID: "a1", Type: "test_resource"}},
 	}}
 
 	intent := NewIntentEvaluation(

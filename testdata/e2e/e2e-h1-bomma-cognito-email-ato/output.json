@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "487fcbb300a17ecebf044a43827f7430debd14eb8c2a528690feb64cf4229b24",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "2c03b2e5414e04c8db32f3cb6bdebec224ead61a2ef4949d23c973ee6e4e9f12",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-bomma-cognito-email-ato/controls",
       "observations": "testdata/e2e/e2e-h1-bomma-cognito-email-ato/observations"

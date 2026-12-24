@@ -48,11 +48,8 @@ func TestBuildCoverageIndex_SingleToolNoInventory(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected _unmatched domain, got %v", domains)
 	}
-	if dc.Covered != 1 {
-		t.Errorf("Covered = %d, want 1", dc.Covered)
-	}
-	if dc.Total != 0 {
-		t.Errorf("Total = %d, want 0 (no inventory)", dc.Total)
+	if len(dc.CoveredChecks) != 1 {
+		t.Errorf("Covered = %d, want 1", len(dc.CoveredChecks))
 	}
 	if dc.NotCoveredChecks != nil {
 		t.Errorf("NotCoveredChecks = %v, want nil (no inventory)", dc.NotCoveredChecks)
@@ -81,10 +78,10 @@ func TestBuildCoverageIndex_MultipleToolsBucketByTool(t *testing.T) {
 	if len(idx.ByTool) != 2 {
 		t.Fatalf("expected 2 tools, got %d (%v)", len(idx.ByTool), idx.ByTool)
 	}
-	if got := idx.ByTool["tool-a"]["_unmatched"].Covered; got != 1 {
+	if got := len(idx.ByTool["tool-a"]["_unmatched"].CoveredChecks); got != 1 {
 		t.Errorf("tool-a covered = %d, want 1", got)
 	}
-	if got := idx.ByTool["tool-b"]["_unmatched"].Covered; got != 2 {
+	if got := len(idx.ByTool["tool-b"]["_unmatched"].CoveredChecks); got != 2 {
 		t.Errorf("tool-b covered = %d, want 2", got)
 	}
 }
@@ -112,22 +109,22 @@ func TestBuildCoverageIndex_InventoryResolvesDomainAndTotals(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(controls, inventories)
 
 	s3 := idx.ByTool["tool-a"]["s3"]
-	if s3.Covered != 1 {
-		t.Errorf("s3 Covered = %d, want 1", s3.Covered)
+	if len(s3.CoveredChecks) != 1 {
+		t.Errorf("s3 Covered = %d, want 1", len(s3.CoveredChecks))
 	}
-	if s3.Total != 3 {
-		t.Errorf("s3 Total = %d, want 3", s3.Total)
+	if (len(s3.CoveredChecks) + len(s3.NotCoveredChecks)) != 3 {
+		t.Errorf("s3 Total = %d, want 3", (len(s3.CoveredChecks) + len(s3.NotCoveredChecks)))
 	}
 	if !reflect.DeepEqual(s3.NotCoveredChecks, []string{"s3_three", "s3_two"}) {
 		t.Errorf("s3 NotCoveredChecks = %v, want [s3_three s3_two] (sorted)", s3.NotCoveredChecks)
 	}
 
 	iam := idx.ByTool["tool-a"]["iam"]
-	if iam.Covered != 1 {
-		t.Errorf("iam Covered = %d, want 1", iam.Covered)
+	if len(iam.CoveredChecks) != 1 {
+		t.Errorf("iam Covered = %d, want 1", len(iam.CoveredChecks))
 	}
-	if iam.Total != 2 {
-		t.Errorf("iam Total = %d, want 2", iam.Total)
+	if (len(iam.CoveredChecks) + len(iam.NotCoveredChecks)) != 2 {
+		t.Errorf("iam Total = %d, want 2", (len(iam.CoveredChecks) + len(iam.NotCoveredChecks)))
 	}
 	if !reflect.DeepEqual(iam.NotCoveredChecks, []string{"iam_two"}) {
 		t.Errorf("iam NotCoveredChecks = %v, want [iam_two]", iam.NotCoveredChecks)
@@ -151,16 +148,13 @@ func TestBuildCoverageIndex_InventoryForOneToolNotAnother(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(controls, inventories)
 
 	a := idx.ByTool["tool-a"]["s3"]
-	if a.Covered != 1 || a.Total != 2 || len(a.NotCoveredChecks) != 1 {
+	if len(a.CoveredChecks) != 1 || (len(a.CoveredChecks)+len(a.NotCoveredChecks)) != 2 || len(a.NotCoveredChecks) != 1 {
 		t.Errorf("tool-a coverage unexpected: %+v", a)
 	}
 
 	b := idx.ByTool["tool-b"]["_unmatched"]
-	if b.Covered != 1 {
-		t.Errorf("tool-b covered = %d, want 1", b.Covered)
-	}
-	if b.Total != 0 {
-		t.Errorf("tool-b Total = %d, want 0 (no inventory)", b.Total)
+	if len(b.CoveredChecks) != 1 {
+		t.Errorf("tool-b covered = %d, want 1", len(b.CoveredChecks))
 	}
 	if b.NotCoveredChecks != nil {
 		t.Errorf("tool-b NotCoveredChecks = %v, want nil", b.NotCoveredChecks)
@@ -175,11 +169,11 @@ func TestBuildCoverageIndex_InventoryWithoutDeclaredCoverage(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(nil, inventories)
 
 	dc := idx.ByTool["tool-a"]["s3"]
-	if dc.Covered != 0 {
-		t.Errorf("Covered = %d, want 0", dc.Covered)
+	if len(dc.CoveredChecks) != 0 {
+		t.Errorf("Covered = %d, want 0", len(dc.CoveredChecks))
 	}
-	if dc.Total != 2 {
-		t.Errorf("Total = %d, want 2", dc.Total)
+	if (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)) != 2 {
+		t.Errorf("Total = %d, want 2", (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)))
 	}
 	if !reflect.DeepEqual(dc.NotCoveredChecks, []string{"a1", "a2"}) {
 		t.Errorf("NotCoveredChecks = %v, want all entries", dc.NotCoveredChecks)
@@ -204,11 +198,11 @@ func TestBuildCoverageIndex_DistinctCheckIDsCountedOnce(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(controls, inventories)
 
 	dc := idx.ByTool["tool-a"]["iam"]
-	if dc.Covered != 1 {
-		t.Errorf("Covered = %d, want 1 (distinct check_ids only)", dc.Covered)
+	if len(dc.CoveredChecks) != 1 {
+		t.Errorf("Covered = %d, want 1 (distinct check_ids only)", len(dc.CoveredChecks))
 	}
-	if dc.Total != 2 {
-		t.Errorf("Total = %d, want 2", dc.Total)
+	if (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)) != 2 {
+		t.Errorf("Total = %d, want 2", (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)))
 	}
 	if !reflect.DeepEqual(dc.NotCoveredChecks, []string{"other_check"}) {
 		t.Errorf("NotCoveredChecks = %v, want [other_check]", dc.NotCoveredChecks)
@@ -230,8 +224,8 @@ func TestBuildCoverageIndex_PartialCountsAsCovered(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(controls, inventories)
 
 	dc := idx.ByTool["tool-a"]["s3"]
-	if dc.Covered != 1 {
-		t.Errorf("Covered = %d, want 1 (partial counts as covered for headline)", dc.Covered)
+	if len(dc.CoveredChecks) != 1 {
+		t.Errorf("Covered = %d, want 1 (partial counts as covered for headline)", len(dc.CoveredChecks))
 	}
 	if !reflect.DeepEqual(dc.NotCoveredChecks, []string{"c2"}) {
 		t.Errorf("NotCoveredChecks = %v, want [c2]", dc.NotCoveredChecks)
@@ -253,7 +247,7 @@ func TestBuildCoverageIndex_NoOpaqueToolNamePatterns(t *testing.T) {
 	}
 
 	idx := coverage.BuildCoverageIndex(controls, inventories)
-	if idx.ByTool["made-up-tool-name-1234"]["fake-domain"].Covered != 1 {
+	if len(idx.ByTool["made-up-tool-name-1234"]["fake-domain"].CoveredChecks) != 1 {
 		t.Errorf("aggregation must treat tool names as opaque strings")
 	}
 }
@@ -261,8 +255,8 @@ func TestBuildCoverageIndex_NoOpaqueToolNamePatterns(t *testing.T) {
 func TestCoverageIndex_ToolNames(t *testing.T) {
 	idx := coverage.CoverageIndex{
 		ByTool: map[string]map[string]coverage.DomainCoverage{
-			"prowler": {"s3": {Covered: 5, Total: 10}},
-			"awscli":  {"iam": {Covered: 3, Total: 5}},
+			"prowler": {"s3": {}},
+			"awscli":  {"iam": {}},
 		},
 	}
 	names := idx.ToolNames()
@@ -286,8 +280,8 @@ func TestCoverageIndex_DomainsForTool(t *testing.T) {
 	idx := coverage.CoverageIndex{
 		ByTool: map[string]map[string]coverage.DomainCoverage{
 			"prowler": {
-				"s3":  {Covered: 5, Total: 10},
-				"iam": {Covered: 3, Total: 5},
+				"s3":  {},
+				"iam": {},
 			},
 		},
 	}
@@ -319,8 +313,8 @@ func TestBuildCoverageIndex_DuplicateChecksInInventory(t *testing.T) {
 	idx := coverage.BuildCoverageIndex(nil, inventories)
 
 	s3 := idx.ByTool["tool-a"]["s3"]
-	if s3.Total != 2 {
-		t.Errorf("expected total unique checks to be 2, got %d", s3.Total)
+	if (len(s3.CoveredChecks) + len(s3.NotCoveredChecks)) != 2 {
+		t.Errorf("expected total unique checks to be 2, got %d", (len(s3.CoveredChecks) + len(s3.NotCoveredChecks)))
 	}
 	expectedNotCovered := []string{"check-1", "check-2"}
 	if !reflect.DeepEqual(s3.NotCoveredChecks, expectedNotCovered) {

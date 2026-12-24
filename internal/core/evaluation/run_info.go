@@ -27,7 +27,6 @@ type RunInfo struct {
 	Offline           bool            `json:"offline"`
 	EvalTime          time.Time       `json:"eval_time"`
 	MaxUnsafeDuration kernel.Duration `json:"sla_threshold"`
-	Snapshots         int             `json:"snapshots"`
 	InputHashes       *InputHashes    `json:"input_hashes,omitempty"`
 	// PolicyFingerprint is a deterministic hash of the exact control set used
 	// during the run, ensuring that the evaluation logic itself is auditable.

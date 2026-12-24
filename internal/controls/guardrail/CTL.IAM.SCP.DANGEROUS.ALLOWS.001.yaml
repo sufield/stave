@@ -8,7 +8,7 @@ description: >
   boundary removal (DeletePolicy, DetachPolicy), or privilege escalation
   (CreatePolicyVersion, AttachRolePolicy). An Allow for these actions signals
   that someone has deliberately removed the organizational-level protection.
-  To determine when the Allow was introduced, run stave bisect with this
+  To determine when the Allow was introduced, run stave diagnose bisect with this
   control against the snapshot archive.
 domain: identity
 severity: critical
@@ -41,7 +41,7 @@ remediation:
   action: >
     Remove the Allow statements for dangerous actions from the SCP. If the
     actions are legitimately needed, scope them to specific resources or
-    conditions rather than blanket Allow. Use stave bisect to determine
+    conditions rather than blanket Allow. Use stave diagnose bisect to determine
     when the Allow statement was introduced.
 unsafe_predicate:
   all:

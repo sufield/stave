@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "3853f03b47f9ad52154c7edb4f20d7d6a6b10f0e3f7cb43aef7cf7810852c41c",
@@ -14,13 +13,8 @@
       },
       "overall": "aee6bcd82f3108e5f22948f64cbb369a406f308feac5a45785e95e11b4a8005d"
     },
-    "policy_fingerprint": "ddb83906c61d61491313a339316247b84a3ed99ce597ae7794ee6f39dba95745",
+    "policy_fingerprint": "b59bec47394eb19157654515cfdbd8e6c25fddda8e37aa362ce2e6a7a36daa74",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -109,23 +103,9 @@
         "target": {
           "asset_id": "grants-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Restrict grant scope to specific prefixes. Use READ not READWRITE."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access_grants.has_broad_write_grant eq true",
@@ -199,8 +179,7 @@
             "has_safe_default": false,
             "description": "Change storage.kind away from bucket"
           }
-        ],
-        "action": "Restrict grant scope to specific prefixes. Use READ not READWRITE."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -289,23 +268,9 @@
         "target": {
           "asset_id": "grants-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Associate IAM Identity Center with the Access Grants instance using aws s3control associate-access-grants-identity-center. This enables directory-based grantee resolution."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 1440,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 51.369863013698634,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access_grants.identity_center_attached eq false",
@@ -379,8 +344,7 @@
             "has_safe_default": false,
             "description": "Change storage.kind away from bucket"
           }
-        ],
-        "action": "Associate IAM Identity Center with the Access Grants instance using aws s3control associate-access-grants-identity-center. This enables directory-based grantee resolution."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -428,9 +392,7 @@
       "member_finding_ids": [
         "sha256:a8222fd552af24c0",
         "sha256:df88e34d4506646a"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -442,13 +404,11 @@
         "target": {
           "asset_id": "grants-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Restrict grant scope to specific prefixes. Use READ not READWRITE."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACCESS.GRANTS.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "grants-bucket",
@@ -458,54 +418,17 @@
         "target": {
           "asset_id": "grants-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Associate IAM Identity Center with the Access Grants instance using aws s3control associate-access-grants-identity-center. This enables directory-based grantee resolution."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACCESS.GRANTS.002"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.ACCESS.GRANTS.001",
-      "asset_id": "grants-bucket",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.ACCESS.GRANTS.002",
-      "asset_id": "grants-bucket",
-      "exposure_score": 51.369863013698634,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -557,8 +480,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -587,7 +509,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

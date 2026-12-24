@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "da7ff01e3ef30d19faf2d0b3bcd8e06904a185dfb4b80042fdc79f0b3f68e7d7",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "bb2796b107f79b683675e287f7a477ecd5f5bfd13c5fa2823b7cfc990cec6dc6",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -131,39 +125,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.ACL.FULLCONTROL.001",
-      "asset_id": "fullcontrol-auth-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.ACL.FULLCONTROL.001",
-      "asset_id": "fullcontrol-public-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-acl-fullcontrol/controls",
       "observations": "testdata/e2e/e2e-s3-acl-fullcontrol/observations"

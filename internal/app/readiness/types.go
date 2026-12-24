@@ -18,184 +18,50 @@
 // output.
 package readiness
 
-import (
-	"slices"
+import "github.com/sufield/stave/internal/core/kernel"
 
-	"github.com/sufield/stave/internal/core/kernel"
+// Report lists, for one set of snapshots, which asset types were
+// observed and whether each control and chain can fire against them.
+// It carries rows only: counts, shares and what to collect first are
+// left to the consumer (e.g. DuckDB over the JSON).
+type Report struct {
+	// ObservedAssetTypes are the asset types present in the latest
+	// snapshot of each source, sorted.
+	ObservedAssetTypes []kernel.AssetType `json:"observed_asset_types"`
+	Controls           []ControlReadiness `json:"controls"`
+	Chains             []ChainReadiness   `json:"chains"`
+}
+
+// Status says whether a control or chain can fire on the snapshot.
+type Status string
+
+// Readiness statuses.
+const (
+	// StatusCanFire: an applicable asset type was observed (for a
+	// chain: every member can fire).
+	StatusCanFire Status = "can_fire"
+	// StatusBlocked: none of the applicable asset types was observed
+	// (for a chain: at least one member is blocked).
+	StatusBlocked Status = "blocked"
+	// StatusIndeterminate: the control declares no
+	// applicable_asset_types (for a chain: a member is indeterminate
+	// or unknown and none is blocked).
+	StatusIndeterminate Status = "indeterminate"
 )
 
-// ReadinessScore encapsulates a readiness capability score (0.0 to 1.0).
-type ReadinessScore float64
-
-// Value returns the raw float64 readiness score ratio (between 0.0 and 1.0).
-func (rs ReadinessScore) Value() float64 {
-	return float64(rs)
+// ControlReadiness is one control's row.
+type ControlReadiness struct {
+	ControlID            kernel.ControlID   `json:"control_id"`
+	Status               Status             `json:"status"`
+	ApplicableAssetTypes []kernel.AssetType `json:"applicable_asset_types,omitempty"`
 }
 
-// IsZero reports whether the readiness score is zero.
-func (rs ReadinessScore) IsZero() bool {
-	return rs == 0.0
-}
-
-// ObservedAssetTypes is a domain collection mapping observed asset types to their occurrence counts.
-type ObservedAssetTypes map[kernel.AssetType]int
-
-// Len returns the number of distinct observed asset types.
-func (o ObservedAssetTypes) Len() int {
-	return len(o)
-}
-
-// HasTypes reports whether there is at least one observed asset type.
-func (o ObservedAssetTypes) HasTypes() bool {
-	return len(o) > 0
-}
-
-// SortedTypes returns the list of observed asset types sorted alphabetically.
-func (o ObservedAssetTypes) SortedTypes() []kernel.AssetType {
-	if len(o) == 0 {
-		return nil
-	}
-	types := make([]kernel.AssetType, 0, len(o))
-	for t := range o {
-		types = append(types, t)
-	}
-	slices.Sort(types)
-	return types
-}
-
-// CountFor returns the occurrence count for a specific asset type, or 0 if not present.
-func (o ObservedAssetTypes) CountFor(at kernel.AssetType) int {
-	if o == nil {
-		return 0
-	}
-	return o[at]
-}
-
-// CatalogAssetTypes is a domain collection of asset types declared in the control catalog.
-type CatalogAssetTypes map[kernel.AssetType]bool
-
-// Len returns the number of catalog asset types.
-func (c CatalogAssetTypes) Len() int {
-	return len(c)
-}
-
-// Report is the analyzer's output: a snapshot of what the
-// catalog can evaluate against the supplied observations.
-type Report struct {
-	// Snapshot summary.
-	ObservationCount int                `json:"observation_count"`
-	ObservedTypes    ObservedAssetTypes `json:"observed_asset_types"`
-	CatalogTypes     CatalogAssetTypes  `json:"catalog_asset_types"`
-
-	// Per-control verdict counts.
-	Controls ControlForecast `json:"controls"`
-
-	// Per-chain verdict counts.
-	Chains ChainForecast `json:"chains"`
-
-	// Action plan: ranked unblockers.
-	Actions Actions `json:"actions,omitempty"`
-
-	// ReadinessScore = can_fire / (can_fire + blocked).
-	// Indeterminate controls (those without applicable_asset_types)
-	// are excluded from BOTH numerator and denominator because the
-	// analyzer cannot statically classify them. ReadinessDenominator
-	// names the bucket set explicitly so a consumer reading this
-	// number alongside Controls.Total / Controls.Indeterminate cannot
-	// mistake it for a whole-catalog fraction.
-	ReadinessScore ReadinessScore `json:"readiness_score"`
-
-	// ReadinessDenominator self-documents what the score divides
-	// by. Constant string; the analyzer always sets it the same
-	// way. Present so JSON consumers don't need to read this file's
-	// godoc to know what 0.41 means.
-	ReadinessDenominator string `json:"readiness_denominator"`
-}
-
-// HasObservedTypes reports whether any observed asset types are present in the report.
-func (r Report) HasObservedTypes() bool {
-	return r.ObservedTypes.HasTypes()
-}
-
-// HasActions reports whether the report contains recommended remediation actions.
-func (r Report) HasActions() bool {
-	return r.Actions.HasActions()
-}
-
-// ControlForecast classifies every control into one of three
-// buckets. "Indeterminate" is the honest bucket for controls
-// that declare no applicable_asset_types — the engine fires
-// them on any asset, but the analyzer cannot predict whether
-// they will produce findings.
-//
-// ForecastPercentage represents a bucket-share percentage between 0.0 and 100.0.
-type ForecastPercentage float64
-
-// Float64 returns the raw float64 percentage value.
-func (p ForecastPercentage) Float64() float64 {
-	return float64(p)
-}
-
-// IsZero reports whether the percentage is zero.
-func (p ForecastPercentage) IsZero() bool {
-	return p == 0.0
-}
-
-// The three *Pct fields are bucket-share-of-Total, scaled 0..100
-// (so 41.4 reads as 41.4%, not 0.414). They are derived from the
-// integer counts at Analyze time so JSON consumers can render
-// percentages without recomputing the math — and so the text
-// renderer can show the same numbers a JSON consumer sees.
-type ControlForecast struct {
-	Total            int                `json:"total"`
-	CanFire          int                `json:"can_fire"`
-	Blocked          int                `json:"blocked"`
-	Indeterminate    int                `json:"indeterminate"`
-	CanFirePct       ForecastPercentage `json:"can_fire_pct"`
-	BlockedPct       ForecastPercentage `json:"blocked_pct"`
-	IndeterminatePct ForecastPercentage `json:"indeterminate_pct"`
-}
-
-// ChainForecast classifies every chain. A chain can fire only
-// if every member control can fire — one blocked member breaks
-// the compound. *Pct fields use the same scale as ControlForecast.
-type ChainForecast struct {
-	Total            int                `json:"total"`
-	CanFire          int                `json:"can_fire"`
-	Blocked          int                `json:"blocked"`
-	Indeterminate    int                `json:"indeterminate"`
-	CanFirePct       ForecastPercentage `json:"can_fire_pct"`
-	BlockedPct       ForecastPercentage `json:"blocked_pct"`
-	IndeterminatePct ForecastPercentage `json:"indeterminate_pct"`
-}
-
-// Action is one unblocking step the operator can take. Ordered
-// by combined chain + control unlock count (descending) in the
-// output. Phase 1 emits asset-type-level actions ("collect IAM
-// observations") and does not synthesize per-resource AWS CLI
-// commands; that level of specificity belongs to a follow-on
-// iteration with a registered collector vocabulary.
-type Action struct {
-	AssetType         kernel.AssetType `json:"asset_type"`
-	ChainsUnblocked   int              `json:"chains_unblocked"`
-	ControlsUnblocked int              `json:"controls_unblocked"`
-	Description       string           `json:"description"`
-}
-
-// Actions represents a collection of readiness Action recommendations with query and summary methods.
-type Actions []Action
-
-// Len returns the number of actions.
-func (a Actions) Len() int {
-	return len(a)
-}
-
-// IsEmpty reports whether there are no actions.
-func (a Actions) IsEmpty() bool {
-	return len(a) == 0
-}
-
-// HasActions reports whether there is at least one action.
-func (a Actions) HasActions() bool {
-	return len(a) > 0
+// ChainReadiness is one chain's row. BlockedBy lists the blocked
+// members; IndeterminateMembers lists members that declare no
+// applicable_asset_types or are not in the catalog.
+type ChainReadiness struct {
+	ChainID              kernel.ChainID     `json:"chain_id"`
+	Status               Status             `json:"status"`
+	BlockedBy            []kernel.ControlID `json:"blocked_by,omitempty"`
+	IndeterminateMembers []kernel.ControlID `json:"indeterminate_members,omitempty"`
 }

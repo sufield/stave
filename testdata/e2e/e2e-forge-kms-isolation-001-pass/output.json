@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "9115764f5fda60babc3f415ec320ae2aaf0c93be808827347390feed9b2b73d4",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "482e418f9855df54e54537328a86244507d520538d5f2948b2e03fd33cf8bf68",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-kms-isolation-001-pass/controls",
       "observations": "testdata/e2e/e2e-forge-kms-isolation-001-pass/observations"

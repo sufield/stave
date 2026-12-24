@@ -20,7 +20,7 @@ stave --version
 Expected output:
 
 ```
-stave version edge (production)
+stave version edge
 ```
 
 Check the other tools the labs use:

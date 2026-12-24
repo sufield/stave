@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "2f98906d23e420d76c2ab4f5ba04fe2d8089b2b39c223372a73e7e149978d39e",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "603105bf3a389c3cd8881e3aa4402d3430d75f48faa070db4cd2bb4d85f22141",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-codecommit-access-pass/controls",
       "observations": "testdata/e2e/e2e-forge-codecommit-access-pass/observations"

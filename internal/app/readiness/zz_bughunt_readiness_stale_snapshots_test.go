@@ -1,6 +1,7 @@
 package readiness
 
 import (
+	"slices"
 	"testing"
 	"time"
 
@@ -32,13 +33,13 @@ func TestBugHunt_Analyze_ExcludesStaleHistoricalAssets(t *testing.T) {
 	}
 
 	// Analyze both snapshots
-	report := Analyze(controls, nil, asset.Snapshots{snap1, snap2}, 5)
+	report := Analyze(controls, nil, asset.Snapshots{snap1, snap2})
 
 	// Since the bucket was deleted in the latest snapshot, no S3 buckets are active.
 	// The readiness analyzer's documented intent is to count observed types from the
 	// latest snapshot to prevent stale historical observations from inflating coverage.
 	// Under the buggy code: it walks all snapshots, so it incorrectly reports aws_s3_bucket as observed.
-	if _, ok := report.ObservedTypes["aws_s3_bucket"]; ok {
+	if slices.Contains(report.ObservedAssetTypes, "aws_s3_bucket") {
 		t.Errorf("expected aws_s3_bucket NOT to be observed (deleted in latest snapshot), but it was included in observed types")
 	}
 }

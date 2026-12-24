@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "b242b0700adab9adba49c00a76bb68f1b35a053ef50c4bcb1cf86d9a0ebbfe0d",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "38023ffba1904267232e1cf14853b93a2bbcadaa7288795aa546fccd185b7eb4",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 4,
-    "exposed_resources": 2,
-    "violations": 2,
-    "indeterminate": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -122,23 +115,9 @@
         "target": {
           "asset_id": "phi-bucket-aes256",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.encryption.algorithm ne \"aws:kms\"",
@@ -212,8 +191,7 @@
             "has_safe_default": false,
             "description": "Change storage.tags.data-classification away from phi"
           }
-        ],
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -322,23 +300,9 @@
         "target": {
           "asset_id": "phi-bucket-no-config",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.encryption.algorithm ne \"aws:kms\"",
@@ -412,8 +376,7 @@
             "has_safe_default": false,
             "description": "Change storage.tags.data-classification away from phi"
           }
-        ],
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -486,9 +449,7 @@
       "headline_finding_id": "sha256:1085b35868f2aa53",
       "member_finding_ids": [
         "sha256:1085b35868f2aa53"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:d3291c16b9424ecd",
@@ -503,9 +464,7 @@
       "headline_finding_id": "sha256:b769a7ff8dfcfcc7",
       "member_finding_ids": [
         "sha256:b769a7ff8dfcfcc7"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -517,13 +476,11 @@
         "target": {
           "asset_id": "phi-bucket-aes256",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ENCRYPT.003"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "phi-bucket-no-config",
@@ -533,54 +490,17 @@
         "target": {
           "asset_id": "phi-bucket-no-config",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Change the bucket default encryption to SSE-KMS and specify a customer-managed KMS key ARN. Ensure the KMS key policy grants access only to authorized principals. Enable KMS key rotation."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ENCRYPT.003"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.ENCRYPT.003",
-      "asset_id": "phi-bucket-aes256",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.ENCRYPT.003",
-      "asset_id": "phi-bucket-no-config",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -632,8 +552,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -662,7 +581,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

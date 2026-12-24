@@ -72,8 +72,6 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	w.writeViolationsFromEnriched(d, &result, remFindings)
 	w.writeChainFindings(d, &result)
 	w.writeAttackStageSummary(d, &result)
-	w.writeTopExposures(d, &result)
-	w.writeFrameworkReadiness(d, &result)
 	w.writeRemediationGroups(d, remFindings)
 	w.writeIndeterminate(d, enriched)
 	w.writeSkippedControls(d, &result)
@@ -210,26 +208,10 @@ func stripControlChars(s string) string {
 func (w *FindingWriter) writeHeader(d *drawer, result *evaluation.ComplianceReport) {
 	d.ln("Evaluation Results")
 	d.ln("==================")
-	d.f("\nRun: %s (max-unsafe: %s, snapshots: %d)\n",
+	d.f("\nRun: %s (max-unsafe: %s)\n",
 		result.Run.EvalTime.Format("2006-01-02 15:04:05 UTC"),
-		result.Run.MaxUnsafeDuration.String(),
-		result.Run.Snapshots)
+		result.Run.MaxUnsafeDuration.String())
 	w.writeAttestationStatus(d, result)
-	d.f("\n")
-	d.ln("Summary")
-	d.ln("-------")
-	d.f("  Assets evaluated:    %d\n", result.Summary.TotalAssets)
-	d.f("  Attack surface:      %d\n", result.Summary.ExposedResources)
-	d.f("  Violations:          %d\n", result.Summary.Violations)
-	if result.Summary.HasIndeterminate() {
-		d.f("  Indeterminate:       %d\n", result.Summary.Indeterminate)
-	}
-	if result.Summary.HasUnevaluated() {
-		d.f("  Not evaluated:       %d\n", result.Summary.Unevaluated)
-	}
-	if result.HasIssues() {
-		d.f("  Issues (consolidated): %d\n", len(result.Issues))
-	}
 	d.f("\n")
 }
 
@@ -364,25 +346,19 @@ func (w *FindingWriter) writeRemediationGroups(d *drawer, enriched []remediation
 	h := crypto.NewHasher()
 	remediation.PrepareForGrouping(h, h, enriched)
 	groups := remediation.BuildGroups(enriched)
-	totalFindings, hasMulti := remediation.GroupStats(groups)
-	if len(groups) == 0 || !hasMulti {
+	if !hasMultiControlGroup(groups) {
 		return
 	}
-	writeRemediationGroupHeader(d, len(groups), totalFindings)
+	d.f("\nRemediation Groups\n")
+	d.f("------------------\n")
 	writeRemediationGroupRows(d, groups)
-}
-
-func writeRemediationGroupHeader(d *drawer, groupCount, totalFindings int) {
-	d.f("\nRemediation Groups (%d distinct fix plans across %d findings)\n", groupCount, totalFindings)
-	d.f("------------------------------------------------------------\n")
 }
 
 func writeRemediationGroupRows(d *drawer, groups []remediation.Group) {
 	for i := range groups {
 		group := &groups[i]
 		d.f("  %d. %s (%s)\n", i+1, group.AssetID, group.AssetType)
-		d.f("     Resolves %d findings: %s\n", group.FindingCount, joinControls(group.ContributingControls))
-		d.f("     Actions: set %d properties\n", len(group.RemediationPlan.Actions))
+		d.f("     Resolves: %s\n", joinControls(group.ContributingControls))
 	}
 }
 
@@ -500,4 +476,14 @@ func assetSummary(assets []string) string {
 		shown = shown[:maxIndeterminateAssetsListed]
 	}
 	return fmt.Sprintf("%d assets: %s%s", len(assets), strings.Join(shown, ", "), extra)
+}
+
+// hasMultiControlGroup reports whether some group fixes more than one control.
+func hasMultiControlGroup(groups []remediation.Group) bool {
+	for i := range groups {
+		if len(groups[i].ContributingControls) > 1 {
+			return true
+		}
+	}
+	return false
 }

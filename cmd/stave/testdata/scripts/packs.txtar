@@ -1,9 +1,0 @@
-# Verify the pack commands (the controls commands are in stave-author)
-
-# Packs list
-exec stave pack list
-stdout 'entropy'
-
-# Packs help
-exec stave pack --help
-stdout 'list'

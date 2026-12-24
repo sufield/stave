@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "47d57723f9779aeeac21394bf6b4000cf86d1ffa87767e5b3f78bfab0c3931ae",
@@ -14,13 +13,8 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "0181df78c1f3a4aa95754b8c131904f86c991f9fe5191e93457ea38393cdb726",
+    "policy_fingerprint": "32327865048806dc4607e9c76da799116e94dc68e02a1b8b40389976024900ca",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -91,8 +85,7 @@
         "target": {
           "asset_id": "api-staging.shopify.com",
           "asset_type": "aws_route53_hosted_zone"
-        },
-        "action": "If the Elastic IP was released intentionally: remove the Route 53 A record immediately. If the IP was accidentally released: check whether it has been re-allocated by another account via AWS IP address tracking. If the IP is still available, allocate a new EIP and update the Route 53 record. If the IP has been claimed by another account, remove the Route 53 record and allocate a new EIP for a new DNS record."
+        }
       },
       "chain_membership": [
         {
@@ -105,20 +98,6 @@
         }
       ],
       "exploitability": "exploitable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "network.dns.has_dangling_eip eq true",
@@ -173,8 +152,7 @@
             "has_safe_default": false,
             "description": "Change network.kind away from route53_record"
           }
-        ],
-        "action": "If the Elastic IP was released intentionally: remove the Route 53 A record immediately. If the IP was accidentally released: check whether it has been re-allocated by another account via AWS IP address tracking. If the IP is still available, allocate a new EIP and update the Route 53 record. If the IP has been claimed by another account, remove the Route 53 record and allocate a new EIP for a new DNS record."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -214,7 +192,6 @@
         "CTL.ROUTE53.DANGLING.BEANSTALK.001",
         "CTL.ROUTE53.DANGLING.NS.001"
       ],
-      "compound_score": 90,
       "severity": "critical",
       "narrative": "Any reclaimable subdomain takeover vector in DNS. An S3 bucket name is reclaimable after deletion (CTL.ROUTE53.DANGLING.S3.001) — attacker creates same-named bucket and serves content; a CloudFront CNAME is unclaimed after distribution deletion (CTL.ROUTE53.DANGLING.CLOUDFRONT.001) — attacker claims the CNAME on their own distribution; an Elastic Beanstalk CNAME is reclaimable after environment termination (CTL.ROUTE53.DANGLING.BEANSTALK.001) — attacker creates an environment with the same CNAME; a released Elastic IP can be reclaimed via pool cycling (CTL.ROUTE53.DANGLING.EIP.001) — attacker's instance receives the organization's traffic; or an NS delegation points to name servers that don't serve the zone (CTL.ROUTE53.DANGLING.NS.001) — attacker who controls the name servers controls all DNS for the subdomain. Threshold of 1 reflects that each independently enables an attacker to serve content or intercept traffic on the organization's domain. Any single reclaimable dangling record is a complete subdomain takeover vector requiring immediate remediation. Linked incidents: Wiz \"dangling DNS\" campaign analysis (2025, subdomain takeover used for credential phishing in 3 documented APT campaigns), Can I Take Over XYZ project tracking 40+ reclaimable service types across cloud providers.\n Failing: CTL.ROUTE53.DANGLING.EIP.001.",
       "attack_stages": [
@@ -340,9 +317,7 @@
       "headline_finding_id": "sha256:57d79684668d974b",
       "member_finding_ids": [
         "sha256:57d79684668d974b"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -354,38 +329,17 @@
         "target": {
           "asset_id": "api-staging.shopify.com",
           "asset_type": "aws_route53_hosted_zone"
-        },
-        "action": "If the Elastic IP was released intentionally: remove the Route 53 A record immediately. If the IP was accidentally released: check whether it has been re-allocated by another account via AWS IP address tracking. If the IP is still available, allocate a new EIP and update the Route 53 record. If the IP has been claimed by another account, remove the Route 53 record and allocate a new EIP for a new DNS record."
+        }
       },
       "contributing_controls": [
         "CTL.ROUTE53.DANGLING.EIP.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ROUTE53.DANGLING.EIP.001",
-      "asset_id": "api-staging.shopify.com",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -437,8 +391,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -467,7 +420,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

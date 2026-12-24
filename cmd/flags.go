@@ -19,7 +19,7 @@ func AddGlobalFlags(root *cobra.Command, flags *globalFlagsType) {
 
 	p := root.PersistentFlags()
 
-	// Output — zero defaults; project config resolved in PersistentPreRunE via resolveGlobalFlagDefaults.
+	// Output — zero defaults; STAVE_* env vars resolved in PersistentPreRunE via resolveEnvVarDefaults.
 	p.BoolVar(&flags.Quiet, cliflags.FlagQuiet, false, cliflags.WithDynamicDefaultHelp("Suppress output (exit code only)"))
 	p.BoolVarP(&flags.Yes, cliflags.FlagYes, "y", false, "Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)")
 	p.BoolVar(&flags.NoColor, "no-color", false, "Disable ANSI colors in output")
@@ -43,7 +43,7 @@ func AddGlobalFlags(root *cobra.Command, flags *globalFlagsType) {
 	p.BoolVar(&flags.LogTimestamps, "log-timestamps", false, "Include timestamps in logs (breaks determinism)")
 	p.BoolVar(&flags.LogTimings, "log-timings", false, "Include timing information (breaks determinism)")
 
-	// Safety — zero defaults; project config resolved in PersistentPreRunE via resolveGlobalFlagDefaults.
+	// Safety — zero defaults; STAVE_* env vars resolved in PersistentPreRunE via resolveEnvVarDefaults.
 	p.BoolVar(&flags.Sanitize, cliflags.FlagSanitize, false, cliflags.WithDynamicDefaultHelp("Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output"))
 	p.Var(&flags.PathMode, cliflags.FlagPathMode, cliflags.WithDynamicDefaultHelp("Path rendering in errors/logs: base (basename only) or full (absolute paths)"))
 	p.BoolVar(&flags.Force, cliflags.FlagForce, false, "Allow overwriting existing output files")

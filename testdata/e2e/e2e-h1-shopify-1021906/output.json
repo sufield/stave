@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6dab4f6ed1628d5f61e14d0a4ebe2d0d00394bd698a69ea145699d5c3680af5b",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "2f27b2f3cd5d9c8fd5992df25871dcf2131547ae6f90f5d55ef60367db5aaf77",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -152,29 +146,11 @@
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "ping-api-production",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-shopify-1021906/controls",
       "observations": "testdata/e2e/e2e-h1-shopify-1021906/observations"

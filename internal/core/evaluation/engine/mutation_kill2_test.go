@@ -512,9 +512,6 @@ func TestNewCollector_ZeroHint(t *testing.T) {
 	if c == nil {
 		t.Fatal("NewCollector(0) should not return nil")
 	}
-	if c.SeenAssetCount() != 0 {
-		t.Fatal("new collector should have 0 seen assets")
-	}
 }
 
 // =========================================================================

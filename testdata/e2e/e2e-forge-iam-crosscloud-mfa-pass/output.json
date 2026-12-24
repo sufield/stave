@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f7dfb8a2153db5ce35c6a796f7e6de189146556a98b4ebd06696486be546e27b",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "eaba3476039d5cecb2036c584ebfcbc88945ae5df765f9b53397a7acec58299a",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-crosscloud-mfa-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-crosscloud-mfa-pass/observations"

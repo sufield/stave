@@ -594,8 +594,8 @@ func TestAccess_AllSafe(t *testing.T) {
 
 	result := ev.Evaluate(accessSnapshot(bucket))
 
-	if result.Summary.Violations != 0 {
-		t.Errorf("fully safe bucket should have 0 violations, got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("fully safe bucket should have 0 violations, got %d", len(result.Findings))
 	}
 }
 

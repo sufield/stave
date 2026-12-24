@@ -48,6 +48,20 @@ Producers should be permissive about unknown fields so additive changes don't re
 
 `obs.v0.1` is treated as stable for all supported fields.
 
+## Rejected input
+
+Stave rejects a snapshot that breaks the contract (exit 2) and never
+repairs it. The error names the file and the JSON Pointer of the bad value.
+
+- **A repeated key in one JSON object**, such as
+  `{"present": true, "present": false}`. A JSON decoder would keep one of
+  the values and silently change the answer.
+- **Two different entries for one asset ID** in one snapshot. An exact
+  copy of an entry is accepted.
+- **Input with no assets at all.** An empty export would otherwise report
+  `COMPLIANT`. A single empty snapshot in a series is accepted: the assets
+  may have been deleted.
+
 ---
 
 ## Envelope

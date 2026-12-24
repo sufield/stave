@@ -7,7 +7,6 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
-	"github.com/sufield/stave/cmd/cmdutil/projctx"
 	"github.com/sufield/stave/internal/cli/ui"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/ports"
@@ -31,7 +30,7 @@ type EvalContextRequest struct {
 	IsJSONMode        bool
 
 	// Options — control which resolution steps run.
-	SkipPathInference          bool // skip resolver/engine/inference (e.g., gate)
+	SkipDirChecks              bool // take paths as given: no builtin fallback, no dir checks (single-file lint)
 	SkipControlsValidation     bool // skip controls dir existence check (e.g., packs, stdin)
 	SkipObservationsValidation bool // skip observations dir existence check (e.g., stdin)
 	SkipMaxUnsafe              bool // skip --max-unsafe parsing
@@ -39,7 +38,7 @@ type EvalContextRequest struct {
 	SkipFormat                 bool // skip --format parsing
 
 	// AllowBuiltinFallback: when --controls was not set and no controls
-	// directory exists/infers, use the embedded catalog instead of erroring.
+	// directory exists, use the embedded catalog instead of erroring.
 	// The resolved ControlsDir becomes "" (the builtin sentinel) and
 	// EvalContext.UseBuiltinControls is set so the caller can disclose it.
 	AllowBuiltinFallback bool
@@ -48,11 +47,7 @@ type EvalContextRequest struct {
 // EvalContext holds resolved evaluation parameters. Fields are populated
 // based on which resolution steps were requested (see Skip* fields above).
 type EvalContext struct {
-	// Project context — nil when SkipPathInference is true.
-	Resolver *projctx.Resolver
-	Engine   *projctx.InferenceEngine
-
-	// Resolved directory paths (inferred and cleaned).
+	// Resolved directory paths (cleaned).
 	ControlsDir     string
 	ObservationsDir string
 
@@ -69,7 +64,7 @@ type EvalContext struct {
 
 // PrepareEvaluationContext resolves common evaluation parameters from raw CLI
 // flags. This centralizes the repeated setup that most evaluation commands
-// perform: project context resolution, path inference, directory validation,
+// perform: path cleaning, directory validation,
 // and common flag parsing.
 //
 // The function is cobra-free — callers extract flag-changed booleans from
@@ -87,37 +82,13 @@ func PrepareEvaluationContext(req EvalContextRequest) (EvalContext, error) {
 	return ec, nil
 }
 
-// resolvePaths handles directory inference, cleaning, and validation.
+// resolvePaths cleans the directory paths, applies the built-in catalog
+// fallback and validates them.
 func resolvePaths(ec *EvalContext, req EvalContextRequest) error {
-	if req.SkipPathInference {
-		ec.ControlsDir = fsutil.CleanUserPath(req.ControlsDir)
-		ec.ObservationsDir = fsutil.CleanUserPath(req.ObservationsDir)
-		return nil
-	}
-
-	resolver, err := projctx.NewResolver()
-	if err != nil {
-		return ui.WithHint(
-			fmt.Errorf("resolve project context: %w", err),
-			ui.ErrHintProjectContext,
-		)
-	}
-	engine := projctx.NewInferenceEngine(resolver)
-	ec.Resolver = resolver
-	ec.Engine = engine
-
 	ec.ControlsDir = fsutil.CleanUserPath(req.ControlsDir)
 	ec.ObservationsDir = fsutil.CleanUserPath(req.ObservationsDir)
-
-	if !req.ControlsChanged {
-		if inferred := engine.InferDir("controls", ""); inferred != "" {
-			ec.ControlsDir = inferred
-		}
-	}
-	if !req.ObsChanged {
-		if inferred := engine.InferDir("observations", ""); inferred != "" {
-			ec.ObservationsDir = inferred
-		}
+	if req.SkipDirChecks {
+		return nil
 	}
 
 	// Built-in catalog fallback: --controls not set and the resolved path
@@ -129,12 +100,12 @@ func resolvePaths(ec *EvalContext, req EvalContextRequest) error {
 	}
 
 	if !req.SkipControlsValidation && !ec.UseBuiltinControls {
-		if err := dircheck.ValidateFlagDir("--controls", ec.ControlsDir, "controls", ui.ErrHintControlsNotAccessible, engine.Log); err != nil {
+		if err := dircheck.ValidateFlagDir("--controls", ec.ControlsDir, ui.ErrHintControlsNotAccessible); err != nil {
 			return fmt.Errorf("validate controls dir: %w", err)
 		}
 	}
 	if !req.SkipObservationsValidation {
-		if err := dircheck.ValidateFlagDir("--observations", ec.ObservationsDir, "observations", ui.ErrHintObservationsNotAccessible, engine.Log); err != nil {
+		if err := dircheck.ValidateFlagDir("--observations", ec.ObservationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
 			return fmt.Errorf("validate observations dir: %w", err)
 		}
 	}

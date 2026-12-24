@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261217T183544Z-ff3e0e1-dirty",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "7764c4a3f753a4dd8b20fc9af72e0ed5410e15b32323b49717564ecee9ba2f91",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "a4ba755391000dc582a4e6e3136e5b01db0b069e7c28d2c062b280e6101d4f16",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 1,
-    "unevaluated": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -80,24 +73,9 @@
         "target": {
           "asset_id": "k8s:ClusterRoleBinding/anonymous-binding",
           "asset_type": "k8s.clusterrolebinding"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "binds_to_system_unauthenticated eq true",
@@ -133,8 +111,7 @@
             "has_safe_default": true,
             "description": "Set binds_to_system_unauthenticated to false"
           }
-        ],
-        "action": "Review the misconfigured properties and revert to compliant values."
+        ]
       },
       "classification": "state_assertion",
       "defect": "A RoleBinding or ClusterRoleBinding grants permissions to the built-in system:unauthenticated group, which represents any request made without a valid bearer token or client certificate. The binding makes the referenced Role or ClusterRole accessible to anonymous callers reaching the API server.\n",
@@ -166,9 +143,7 @@
       "headline_finding_id": "sha256:4902782f5331c4a1",
       "member_finding_ids": [
         "sha256:4902782f5331c4a1"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -180,13 +155,11 @@
         "target": {
           "asset_id": "k8s:ClusterRoleBinding/anonymous-binding",
           "asset_type": "k8s.clusterrolebinding"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "contributing_controls": [
         "CTL.ID.KUBE.003"
-      ],
-      "finding_count": 1
+      ]
     }
   ],
   "exempted_assets": [
@@ -196,29 +169,10 @@
       "reason": "Pre-approved cluster admin binding for break-glass access"
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ID.KUBE.003",
-      "asset_id": "k8s:ClusterRoleBinding/anonymous-binding",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -270,8 +224,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -300,7 +253,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

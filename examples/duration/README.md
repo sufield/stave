@@ -32,7 +32,7 @@ duration/
 ```bash
 cd stave
 
-./stave apply --dry-run \
+./stave lint \
  --controls examples/duration/controls \
  --observations examples/duration/observations \
  --max-unsafe 12h \

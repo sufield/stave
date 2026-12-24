@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c2dce6fb4e794591c033934b87bb067b9b206b2a52272e3e6eea881e0c77a8af",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "68c901aaa772e7d8983ec2546d9ffeaf19f2146df5dbbfc622009b9ec5e22d45",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -91,25 +85,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.KMS.CONCENTRATION.002",
-      "asset_id": "arn:aws:kms:us-east-1:123:key/dangerous-key",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-kms-concentration-002-fail/controls",
       "observations": "testdata/e2e/e2e-forge-kms-concentration-002-fail/observations"

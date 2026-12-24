@@ -5,19 +5,19 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/sufield/stave/pkg/stave"
+	diffops "github.com/sufield/stave/internal/cli/ops/diff"
 )
 
 // Renderer is the format dispatch for comparing two evaluation files.
 type Renderer interface {
-	Render(w io.Writer, resp *stave.CIDiffResponse) error
+	Render(w io.Writer, resp *diffops.CIDiffResponse) error
 }
 
 // JSONRenderer encodes the diff response as indented JSON.
 type JSONRenderer struct{}
 
 // Render implements Renderer.
-func (JSONRenderer) Render(w io.Writer, resp *stave.CIDiffResponse) error {
+func (JSONRenderer) Render(w io.Writer, resp *diffops.CIDiffResponse) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
 	return enc.Encode(resp)
@@ -27,7 +27,7 @@ func (JSONRenderer) Render(w io.Writer, resp *stave.CIDiffResponse) error {
 type TextRenderer struct{}
 
 // Render implements Renderer.
-func (TextRenderer) Render(w io.Writer, resp *stave.CIDiffResponse) error {
+func (TextRenderer) Render(w io.Writer, resp *diffops.CIDiffResponse) error {
 	fmt.Fprintf(w, "CI Diff: %s vs %s\n\n", resp.CurrentEvaluation, resp.BaselineEvaluation)
 	fmt.Fprintf(w, "  Baseline findings:  %d\n", resp.Summary.BaselineFindings)
 	fmt.Fprintf(w, "  Current findings:   %d\n", resp.Summary.CurrentFindings)

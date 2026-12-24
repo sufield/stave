@@ -64,7 +64,7 @@ This glossary maps Stave's internal terminology to security industry standards
 |---|---|
 | **Profile** | A named set of controls for a compliance framework: `aws-s3`, `aws-iam`, `gcp-gcs`, `hipaa`. |
 | **Compound Risk** | A dangerous combination of individual control results (e.g., public access + wildcard actions = lateral movement). Detected after individual evaluation. |
-| **Acknowledged Exception** | A declared, documented risk acceptance in `stave.yaml` with mandatory compensating controls. |
+| **Acknowledged Exception** | A declared, documented risk acceptance recorded with `stave exempt acknowledge` and applied with `stave apply --acknowledgment-file`. |
 | **Compensating Control** | A control that must pass for an exception to be valid. If it fails, the original finding stands. |
 | **Compliance Reference** | A mapping from a control to a regulatory section (e.g., `hipaa: "164.312(a)(1)"`). |
 
@@ -72,7 +72,6 @@ This glossary maps Stave's internal terminology to security industry standards
 
 | Term | Definition |
 |---|---|
-| **Policy Forge** | The `make gencontrol` tool that scaffolds new controls with validated YAML and pass/fail E2E test fixtures. |
 | **Extractor** | An external program (any language) that produces `obs.v0.1` JSON from cloud infrastructure. Not part of Stave. |
 | **Semantic Alias** | A named shorthand for a predicate (e.g., `s3.is_public_readable`). Resolved at control load time. |
 | **Pack** | A named collection of controls (e.g., `s3`, `iam`, `gcs`, `dns`, `hipaa`). Registered in `index.yaml`. |

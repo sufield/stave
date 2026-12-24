@@ -1,10 +1,12 @@
 package baseline
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
 
+	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/pkg/stave"
@@ -63,8 +65,11 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, err := stave.BaselineSave(cmd.Context(), inPath, outPath)
+			out, err := ciops.BaselineSave(cmd.Context(), inPath, outPath)
 			if err != nil {
+				if errors.Is(err, stave.ErrInvalidInput) {
+					return &ui.UserError{Err: err}
+				}
 				return err //nolint:wrapcheck // facade already wrapped ("save baseline"); preserve exit 4.
 			}
 			if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
@@ -121,12 +126,15 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, hasNew, err := stave.BaselineCheck(cmd.Context(), inPath, baselinePath, failOnNew)
+			out, hasNew, err := ciops.BaselineCheck(cmd.Context(), inPath, baselinePath, failOnNew)
 			if err != nil {
+				if errors.Is(err, stave.ErrInvalidInput) {
+					return &ui.UserError{Err: err}
+				}
 				return err //nolint:wrapcheck // facade already wrapped ("check baseline"/"write output"); preserve exit 4.
 			}
 			if warnOnResolved {
-				stave.BaselineWarnResolved(cmd.ErrOrStderr(), out)
+				ciops.BaselineWarnResolved(cmd.ErrOrStderr(), out)
 			}
 			if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
 				return fmt.Errorf("write output: %w", werr)
@@ -137,7 +145,7 @@ Exit Codes:
 			if failOnNew {
 				// Same rule as `stave ci gate`: no new findings over an
 				// evaluation that proved nothing is not a pass.
-				n, ierr := stave.EvaluationIndeterminateCount(cmd.Context(), inPath)
+				n, ierr := ciops.EvaluationIndeterminateCount(cmd.Context(), inPath)
 				if ierr != nil {
 					return ierr //nolint:wrapcheck // facade already wrapped.
 				}

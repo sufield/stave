@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "fb5e1e73d31067b8328e6bf0b83e5a605271e05772b9e4195805750b42d9d98d",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "22c347a1f37f4649b334ecb3dbf50177b81195109c9d9266b96a0ca0682da07f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -96,8 +90,7 @@
         "target": {
           "asset_id": "phi-database",
           "asset_type": "aws_rds_instance"
-        },
-        "action": "Set the rds.force_ssl parameter to 1 in the parameter group (PostgreSQL) or require_secure_transport to ON (MySQL). For Aurora, use the cluster parameter group."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -120,19 +113,6 @@
           "description": "TLS is not enforced for client connections AND either the instance is not encrypted at rest OR the automated backup chain is unencrypted. Encryption fails at multiple layers simultaneously: in transit (an attacker on any segment between the application and the database reads credentials and queries), AND either at rest (the instance storage is plaintext) or in the backup service (a recoverable plaintext copy of the database exists). The intersection is a database whose data is reachable in cleartext through more than one channel; closing any one layer alone leaves the others.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "database.encryption.require_ssl eq false",
@@ -187,8 +167,7 @@
             "has_safe_default": false,
             "description": "Change database.kind away from rds_instance"
           }
-        ],
-        "action": "Set the rds.force_ssl parameter to 1 in the parameter group (PostgreSQL) or require_secure_transport to ON (MySQL). For Aurora, use the cluster parameter group."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -247,9 +226,7 @@
       "headline_finding_id": "sha256:5a77f1b08fc0807f",
       "member_finding_ids": [
         "sha256:5a77f1b08fc0807f"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -261,38 +238,17 @@
         "target": {
           "asset_id": "phi-database",
           "asset_type": "aws_rds_instance"
-        },
-        "action": "Set the rds.force_ssl parameter to 1 in the parameter group (PostgreSQL) or require_secure_transport to ON (MySQL). For Aurora, use the cluster parameter group."
+        }
       },
       "contributing_controls": [
         "CTL.RDS.SSL.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.RDS.SSL.001",
-      "asset_id": "phi-database",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -344,8 +300,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -374,7 +329,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

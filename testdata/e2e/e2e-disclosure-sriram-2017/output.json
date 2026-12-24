@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2017-10-15T000000Z.json": "05cb4b683695dd9e80e467fd842a03a47b46d48ac0a00fd23db5551c4fe41990",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "484df4580e3c9be44bb843b396402b5fa6b010765a8887f404285f711a7bb4a8",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -246,43 +240,11 @@
       "contributing_controls": [
         "CTL.S3.PUBLIC.003",
         "CTL.S3.PUBLIC.LIST.001"
-      ],
-      "finding_count": 2
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.003",
-      "asset_id": "sriram-logo-bucket",
-      "exposure_score": 1000,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 3010
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.PUBLIC.LIST.001",
-      "asset_id": "sriram-logo-bucket",
-      "exposure_score": 750,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 3010
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-disclosure-sriram-2017/controls",
       "observations": "testdata/e2e/e2e-disclosure-sriram-2017/observations"

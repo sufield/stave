@@ -241,11 +241,6 @@ func (f *Finding) HasDecidingLayer() bool {
 	return f != nil && f.DecidingLayer != ""
 }
 
-// HasExposureScore reports whether the finding carries a positive exposure score.
-func (f *Finding) HasExposureScore() bool {
-	return f != nil && f.ExposureScore > 0
-}
-
 // HasEnrichedContext reports whether the finding carries
 // analytical metadata beyond the bare control violation.
 func (f *Finding) HasEnrichedContext() bool {
@@ -262,29 +257,6 @@ func (f *Finding) TemporalRiskMessage() string {
 		return ""
 	}
 	return f.Evidence.TemporalRisk
-}
-
-// HasOwner reports whether ownership routing has populated a team.
-func (o *FindingOwnership) HasOwner() bool {
-	return !o.OwnerTeamID.IsEmpty()
-}
-
-// OwnerKey returns the owning team's ID rendered as a string.
-func (o *FindingOwnership) OwnerKey() string {
-	if !o.HasOwner() {
-		return ""
-	}
-	return o.OwnerTeamID.String()
-}
-
-// MatchesOwner reports whether this finding's owner key is present
-// in the supplied allow-set.
-func (o *FindingOwnership) MatchesOwner(allowed map[string]struct{}) bool {
-	if allowed == nil {
-		return false
-	}
-	_, ok := allowed[o.OwnerKey()]
-	return ok
 }
 
 // HasSource reports whether the finding carries a SourceRef.
@@ -345,22 +317,4 @@ func (f *Finding) SeverityLabel() string {
 // is attached to the finding.
 func (f *Finding) HasControlRemediation() bool {
 	return f != nil && f.ControlRemediation != nil
-}
-
-// BlastMultiplier returns the blast-radius multiplier from the score breakdown,
-// or 1 when no breakdown is attached. Safe on nil receivers.
-func (f *Finding) BlastMultiplier() kernel.BlastRadius {
-	if f == nil || f.ScoreBreakdown == nil {
-		return 1.0
-	}
-	return f.ScoreBreakdown.BlastMultiplier
-}
-
-// ChainBonus returns the chain-bonus multiplier from the score breakdown,
-// or 1.0 when the breakdown is absent or non-positive. Safe on nil receivers.
-func (f *Finding) ChainBonus() float64 {
-	if f == nil || f.ScoreBreakdown == nil || f.ScoreBreakdown.ChainBonus <= 0 {
-		return 1.0
-	}
-	return f.ScoreBreakdown.ChainBonus
 }

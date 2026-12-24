@@ -20,12 +20,6 @@ type RemediationPlan struct {
 	Preconditions      []string                 `json:"preconditions,omitempty"`
 	Actions            []RemediationAction      `json:"actions,omitempty"`
 	ExpectedEffect     string                   `json:"expected_effect,omitempty"`
-	// Command is the RemediationSpec.Action template parameterized to
-	// the specific asset this plan applies to — bucket names, ARNs,
-	// account IDs, regions substituted into placeholder tokens. See
-	// docs/product/metrics.md § Metric 4. Empty when the source
-	// template was empty or when no substitution applies.
-	Command string `json:"command,omitempty"`
 }
 
 // HasActions reports whether the plan defines at least one remediation action.
@@ -41,11 +35,6 @@ func (p *RemediationPlan) HasPreconditions() bool {
 // HasExpectedEffect reports whether the plan documents an expected effect.
 func (p *RemediationPlan) HasExpectedEffect() bool {
 	return p != nil && p.ExpectedEffect != ""
-}
-
-// HasCommand reports whether a parameterized CLI remediation command is available.
-func (p *RemediationPlan) HasCommand() bool {
-	return p != nil && p.Command != ""
 }
 
 // ComputeFingerprint sets ActionsFingerprint to a stable hash of the plan's actions.

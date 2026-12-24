@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "2f0ae58033b6cf9ea6226a5814a42bc2bfecb61ba3de25c839d6c54572454aca",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "bb2f97bc601fc91686a542bb481f7d72676d2b3c860b3fd3f6aeef22d75c73e0",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-env-encrypt-pass/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-env-encrypt-pass/observations"

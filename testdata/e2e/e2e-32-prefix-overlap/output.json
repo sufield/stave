@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-10T000000Z.json": "1eff767a5b6e99e9f69655be458e0a90a62c1ddefc24a2bd59a43190ecc5eb41",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "10c79a5e0ee1cd1c8ef7785b05ed62f7a48848a5a7fb9ecc615ff6fad3720fc9",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "findings": [
@@ -65,25 +59,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EXP.VISIBILITY.003",
-      "asset_id": "res:aws:s3:bucket:example-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-32-prefix-overlap/controls",
       "observations": "testdata/e2e/e2e-32-prefix-overlap/observations"

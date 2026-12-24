@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2015-10-15T000000Z.json": "b170d95f333acf7107e21ca4953869bf4649b4a256426d11febf9a6ec1748b25",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "25a0379c245acf12b29d56fa4eb46caaeb4ce3df45872eb0bc732fe308019388",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -117,25 +111,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.TENANT.ISOLATION.001",
-      "asset_id": "shopify-merchant-assets",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3741
-      },
-      "silent_killer": true
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-shopify-94087/controls",
       "observations": "testdata/e2e/e2e-h1-shopify-94087/observations"

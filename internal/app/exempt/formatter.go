@@ -66,31 +66,3 @@ func writeExemptions(w io.Writer, exemptions []ExemptionEntry) {
 		fmt.Fprintf(w, "  [EXM]  %s  %s\n", e.AssetPattern, e.Reason)
 	}
 }
-
-// WriteHistory renders the full acknowledgment audit trail in
-// human-readable form. Used by `stave-grc exempt history` for ops
-// review of past risk-acceptance decisions.
-func WriteHistory(w io.Writer, entries []AcknowledgmentEntry) {
-	fmt.Fprintln(w, "ACKNOWLEDGMENT AUDIT TRAIL")
-	fmt.Fprintln(w, strings.Repeat("-", 70))
-	for i := range entries {
-		a := &entries[i]
-		fmt.Fprintf(w, "\n  %s  [%s]\n", a.ID, strings.ToUpper(string(a.Status)))
-		fmt.Fprintf(w, "    Control:   %s\n", a.ControlID)
-		fmt.Fprintf(w, "    Asset:     %s\n", a.AssetID)
-		fmt.Fprintf(w, "    Approver:  %s\n", a.Approver)
-		fmt.Fprintf(w, "    Expires:   %s\n", a.ExpiryDate)
-		fmt.Fprintf(w, "    Rationale: %s\n", a.Reason)
-		if len(a.AuditTrail) > 0 {
-			fmt.Fprintln(w, "    Events:")
-			for j := range a.AuditTrail {
-				e := &a.AuditTrail[j]
-				fmt.Fprintf(w, "      %s  %s  %s", e.Timestamp, e.Event, e.Actor)
-				if e.Note != "" {
-					fmt.Fprintf(w, "  (%s)", e.Note)
-				}
-				fmt.Fprintln(w)
-			}
-		}
-	}
-}

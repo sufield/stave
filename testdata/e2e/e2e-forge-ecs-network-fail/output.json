@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "1ea3a36323eacdae751ba641ee03d8a847a000258f801ebfeb16bb7be46d70e8",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "61dc5dbde035a14c4430c3bed20f6a2892292bdd172e9b1004a94d861704020c",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ECS.NETWORK.001",
-      "asset_id": "test-ecs-task-definition",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecs-network-fail/controls",
       "observations": "testdata/e2e/e2e-forge-ecs-network-fail/observations"

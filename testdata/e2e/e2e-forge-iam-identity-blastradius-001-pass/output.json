@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "9e498ab7d3ebf9cb6ed0fd0114df7463de65031dc4f9520069a5f4555b545b41",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "d23e7313f6e58ad3cd075370f6a7558236e82eb24ac8c598d29ee28fb4d425ed",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-identity-blastradius-001-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-identity-blastradius-001-pass/observations"

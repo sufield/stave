@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2019-01-15T000000Z.json": "e80490263a75bb97051f6743a642bc286b91791c7145887868feda3dd598e9c0",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "484df4580e3c9be44bb843b396402b5fa6b010765a8887f404285f711a7bb4a8",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 3
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -348,57 +342,11 @@
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.003",
         "CTL.S3.PUBLIC.LIST.001"
-      ],
-      "finding_count": 3
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "jani-public-rw",
-      "exposure_score": 1000,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 2553
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.PUBLIC.003",
-      "asset_id": "jani-public-rw",
-      "exposure_score": 1000,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 2553
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.PUBLIC.LIST.001",
-      "asset_id": "jani-public-rw",
-      "exposure_score": 750,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 2553
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-disclosure-jani-2019/controls",
       "observations": "testdata/e2e/e2e-disclosure-jani-2019/observations"

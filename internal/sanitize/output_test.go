@@ -37,7 +37,6 @@ func makeTestResult() *evaluation.ComplianceReport {
 			EvalTime:          t2,
 			Offline:           true,
 			MaxUnsafeDuration: 0,
-			Snapshots:         2,
 			StaveVersion:      "test",
 			InputHashes: &evaluation.InputHashes{
 				Overall: "abc123",
@@ -46,11 +45,6 @@ func makeTestResult() *evaluation.ComplianceReport {
 				},
 			},
 			EvaluatedState: "deployed",
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      1,
-			Violations:       1,
-			ExposedResources: 1,
 		},
 		Findings: []evaluation.Finding{
 			{

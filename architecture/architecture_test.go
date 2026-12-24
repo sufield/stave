@@ -167,6 +167,28 @@ func dependencyRules() []*configuration.DependenciesRule {
 				Internal: []string{"**.internal.**"},
 			},
 		},
+		// pkg/stave: embeddable SDK — no CLI code of any kind.
+		{
+			Package: "**.pkg.stave.**",
+			ShouldNotDependsOn: &configuration.Dependencies{
+				Internal: []string{"**.pkg.cli.**", "**.internal.cli.**"},
+				External: []string{"github.com/spf13/cobra", "github.com/spf13/pflag"},
+			},
+		},
+		// pkg/cli: shared CLI plumbing for persona tools — no SDK or domain code.
+		{
+			Package: "**.pkg.cli.**",
+			ShouldNotDependsOn: &configuration.Dependencies{
+				Internal: []string{
+					"**.pkg.stave.**",
+					"**.internal.core.**",
+					"**.internal.app.**",
+					"**.internal.adapters.**",
+					"**.internal.controldata.**",
+					"**.internal.chaindata.**",
+				},
+			},
+		},
 	}
 }
 

@@ -9,14 +9,13 @@ fixtures prove it catches the bad state and passes the good state.
 stave apply \
   --observations internal/fixtures/labs/mfa-authage/bad/ \
   --eval-time 2026-08-19T14:00:00Z \
-  --format json | jq '.summary'
+  --format json | jq '{status, findings: (.findings | length), indeterminate: (.indeterminate // [] | length)}'
 ```
 
 ```json
 {
-  "total_assets": 1,
-  "exposed_resources": 1,
-  "violations": 1,
+  "status": "NON_COMPLIANT",
+  "findings": 1,
   "indeterminate": 57
 }
 ```

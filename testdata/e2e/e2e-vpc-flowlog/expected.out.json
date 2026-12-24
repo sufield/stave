@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c0424af536fb39560b7261e0f2ac65c785e5449eaf1ce9096016e7693c6e95a8",
@@ -14,13 +13,8 @@
       },
       "overall": "af6f2ec75f5c0f1b4444517d79878fffc4e3b227ae2f2961bc319199f726355c"
     },
-    "policy_fingerprint": "f0d11715eb044301bedd9a874e75aa9aebbf4eb46cf11c6cda025ff77ab14279",
+    "policy_fingerprint": "61b05ea94e0594fbabdb8d0345626f821da432c3ec688156be96f83502ac5903",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -94,8 +88,7 @@
         "target": {
           "asset_id": "vpc-test-001",
           "asset_type": "aws_vpc"
-        },
-        "action": "Enable VPC flow logs to CloudWatch Logs or S3. Run: aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-xxx --traffic-type ALL --log-destination-type cloud-watch-logs"
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -109,19 +102,6 @@
           "description": "Redis cache has no AUTH token AND the VPC has no flow logs. Without AUTH, any client with network access reads and writes cached data (sessions, credentials, application state). Without flow logs, there is no record of which hosts connected to the cache endpoint. The combination is an unauthenticated data store with zero network forensics — an attacker exfiltrates cached data and the breach leaves no evidence trail. Either control alone mitigates: AUTH blocks unauthorized access; flow logs record connection attempts for post-incident investigation.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "network.flow_log.enabled eq false",
@@ -176,8 +156,7 @@
             "has_safe_default": false,
             "description": "Change network.kind away from vpc"
           }
-        ],
-        "action": "Enable VPC flow logs to CloudWatch Logs or S3. Run: aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-xxx --traffic-type ALL --log-destination-type cloud-watch-logs"
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -226,9 +205,7 @@
       "headline_finding_id": "sha256:711b00f64f319ea1",
       "member_finding_ids": [
         "sha256:711b00f64f319ea1"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2
+      ]
     }
   ],
   "remediation_groups": [
@@ -240,38 +217,17 @@
         "target": {
           "asset_id": "vpc-test-001",
           "asset_type": "aws_vpc"
-        },
-        "action": "Enable VPC flow logs to CloudWatch Logs or S3. Run: aws ec2 create-flow-logs --resource-type VPC --resource-ids vpc-xxx --traffic-type ALL --log-destination-type cloud-watch-logs"
+        }
       },
       "contributing_controls": [
         "CTL.VPC.FLOWLOG.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.VPC.FLOWLOG.001",
-      "asset_id": "vpc-test-001",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -323,8 +279,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -353,7 +308,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

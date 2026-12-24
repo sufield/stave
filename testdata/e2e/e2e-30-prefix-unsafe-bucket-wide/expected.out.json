@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-10T000000Z.json": "5b2bec5bd460b56fce58f11df00aa7339de756a8895b397d7744aedd203cf1b0",
@@ -14,13 +13,8 @@
       },
       "overall": "d68eb102719d040df7865ec46ce3fb0a865f6c1d297023c0003d354234cbac78"
     },
-    "policy_fingerprint": "0555b4413f5a32154a855e9beaee0d4cf08ae4dff08c247ac8dc9d1e8c4b23de",
+    "policy_fingerprint": "548fb02395f19cd410a8b97a047f21d7123401684692ec99522486b6f5c5f5e7",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "findings": [
@@ -62,20 +56,9 @@
         "target": {
           "asset_id": "res:aws:s3:bucket:example-bucket",
           "asset_type": "storage_bucket"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "exploitability": "reachable",
-      "exposure_score": 10,
-      "score_breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1,
-        "days_blind": 0
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "exposure_source eq \"identity:AllowPublicAll\"",
@@ -129,8 +112,7 @@
             "has_safe_default": false,
             "description": "Change protected_prefix away from invoices/"
           }
-        ],
-        "action": "Review the misconfigured properties and revert to compliant values."
+        ]
       },
       "classification": "absence_check",
       "scope_tags": [
@@ -158,9 +140,7 @@
       "headline_finding_id": "sha256:358ff78b07aa346c",
       "member_finding_ids": [
         "sha256:358ff78b07aa346c"
-      ],
-      "consolidated_score": 10,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -172,38 +152,17 @@
         "target": {
           "asset_id": "res:aws:s3:bucket:example-bucket",
           "asset_type": "storage_bucket"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "contributing_controls": [
         "CTL.EXP.VISIBILITY.003"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EXP.VISIBILITY.003",
-      "asset_id": "res:aws:s3:bucket:example-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1,
-        "days_blind": 0
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -255,8 +214,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -285,7 +243,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

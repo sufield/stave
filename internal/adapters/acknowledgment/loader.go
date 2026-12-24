@@ -1,41 +1,111 @@
-// Package acknowledgment loads acknowledgment config from YAML files.
+// Package acknowledgment loads the acceptance file that `stave exempt`
+// writes: acknowledgments, exceptions and asset exemptions.
 package acknowledgment
 
 import (
 	"fmt"
 
+	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"go.yaml.in/yaml/v3"
 )
 
-type yamlAcknowledgmentConfig struct {
-	Acknowledgments []policy.AcknowledgmentRule `yaml:"acknowledgments"`
+// Acceptance is the parsed acceptance file. A nil config means the file
+// has no entries of that kind.
+type Acceptance struct {
+	Acknowledgments *policy.AcknowledgmentConfig
+	Exceptions      *policy.ExceptionConfig
+	Exemptions      *policy.ExemptionConfig
 }
 
-// Load reads an acknowledgment config from a YAML file.
-func Load(path string) (*policy.AcknowledgmentConfig, error) {
+type acceptanceFile struct {
+	Acknowledgments []ackEntry       `yaml:"acknowledgments"`
+	Exceptions      []exceptionEntry `yaml:"exceptions"`
+	Exemptions      []exemptionEntry `yaml:"exemptions"`
+}
+
+type ackEntry struct {
+	policy.AcknowledgmentRule `yaml:",inline"`
+	Status                    string `yaml:"status"`
+}
+
+type exceptionEntry struct {
+	ControlID  kernel.ControlID `yaml:"control_id"`
+	AssetID    asset.ID         `yaml:"asset_id"`
+	ExpiryDate string           `yaml:"expiry_date"`
+	Reason     string           `yaml:"reason"`
+}
+
+type exemptionEntry struct {
+	AssetPattern string `yaml:"asset_pattern"`
+	Reason       string `yaml:"reason"`
+}
+
+// Load reads an acceptance file. Revoked or expired-status
+// acknowledgments are skipped, so `stave exempt remove` takes effect.
+func Load(path string) (Acceptance, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
-		return nil, fmt.Errorf("reading acknowledgment file %q: %w", path, err)
+		return Acceptance{}, fmt.Errorf("reading acceptance file %q: %w", path, err)
+	}
+	var f acceptanceFile
+	if err := yaml.Unmarshal(data, &f); err != nil {
+		return Acceptance{}, fmt.Errorf("parsing acceptance YAML from %q: %w", path, err)
 	}
 
-	var cfg yamlAcknowledgmentConfig
-	if err := yaml.Unmarshal(data, &cfg); err != nil {
-		return nil, fmt.Errorf("parsing acknowledgment YAML from %q: %w", path, err)
-	}
+	var out Acceptance
 
-	for i := range cfg.Acknowledgments {
-		r := &cfg.Acknowledgments[i]
-		if _, err := policy.ParseExpiryDate(r.ExpiryDate); err != nil {
-			return nil, &appcontracts.FixableError{
-				Err:    fmt.Errorf("acknowledgment %d (%s on %s): %w", i+1, r.ControlID, r.AssetID, err),
+	var acks []policy.AcknowledgmentRule
+	for i := range f.Acknowledgments {
+		e := &f.Acknowledgments[i]
+		if e.Status != "" && e.Status != "active" {
+			continue
+		}
+		if _, err := policy.ParseExpiryDate(e.ExpiryDate); err != nil {
+			return Acceptance{}, &appcontracts.FixableError{
+				Err:    fmt.Errorf("acknowledgment %d (%s on %s): %w", i+1, e.ControlID, e.AssetID, err),
 				Fix:    "Write expiry_date as YYYY-MM-DD, for example 2026-12-31, or remove it for an acknowledgment that never expires.",
 				Reason: "Stave cannot tell when this acknowledgment expires, so it refuses to treat it as permanent.",
 			}
 		}
+		acks = append(acks, e.AcknowledgmentRule)
+	}
+	if len(acks) > 0 {
+		out.Acknowledgments = policy.NewAcknowledgmentConfig(acks)
 	}
 
-	return policy.NewAcknowledgmentConfig(cfg.Acknowledgments), nil
+	exceptions := make([]policy.ExceptionRule, 0, len(f.Exceptions))
+	for i, e := range f.Exceptions {
+		expires, err := policy.ParseExpiryDate(e.ExpiryDate)
+		if err != nil {
+			return Acceptance{}, &appcontracts.FixableError{
+				Err:    fmt.Errorf("exception %d (%s on %s): %w", i+1, e.ControlID, e.AssetID, err),
+				Fix:    "Write expiry_date as YYYY-MM-DD, for example 2026-12-31, or remove it for an exception that never expires.",
+				Reason: "Stave cannot tell when this exception expires, so it refuses to treat it as permanent.",
+			}
+		}
+		rule := policy.ExceptionRule{ControlID: e.ControlID, AssetID: e.AssetID, Reason: e.Reason, Expires: expires}
+		if err := rule.Validate(); err != nil {
+			return Acceptance{}, fmt.Errorf("exception %d in %q: %w", i+1, path, err)
+		}
+		exceptions = append(exceptions, rule)
+	}
+	if len(exceptions) > 0 {
+		out.Exceptions = policy.NewExceptionConfig(exceptions)
+	}
+
+	exemptions := make([]policy.ExemptionRule, 0, len(f.Exemptions))
+	for i, e := range f.Exemptions {
+		if e.AssetPattern == "" {
+			return Acceptance{}, fmt.Errorf("exemption %d in %q: asset_pattern is required", i+1, path)
+		}
+		exemptions = append(exemptions, policy.ExemptionRule{Pattern: e.AssetPattern, Reason: e.Reason})
+	}
+	if len(exemptions) > 0 {
+		out.Exemptions = policy.NewExemptionConfig("", exemptions)
+	}
+	return out, nil
 }

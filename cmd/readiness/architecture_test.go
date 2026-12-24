@@ -16,9 +16,7 @@ import (
 // command is now flag binding + one library call + output
 // formatting.
 //
-// Third command to clear the facade bar (after cmd/mcp and
-// cmd/gaps). The migration plan in
-// docs/architecture/pkg-stave-facade.md tracks the rest; the
+// docs/architecture/overview.md 'Layer Rules' states the rule; the
 // `readiness-facade-only` depguard rule in .golangci.yml plus this
 // per-command architecture test are how the rule ratchets up
 // command by command without one big-bang rewrite.
@@ -49,7 +47,7 @@ func TestArchitecture_NoInternalImports(t *testing.T) {
 	}
 
 	if len(offenders) > 0 {
-		t.Errorf("cmd/readiness/ must import only pkg/stave + stdlib (see docs/architecture/pkg-stave-facade.md).\n"+
+		t.Errorf("cmd/readiness/ must import only pkg/stave + stdlib (see docs/architecture/overview.md 'Layer Rules').\n"+
 			"Move new capability into pkg/stave and consume it through the facade.\n"+
 			"Forbidden imports found:\n  %s",
 			strings.Join(offenders, "\n  "))

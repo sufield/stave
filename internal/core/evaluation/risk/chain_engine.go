@@ -191,14 +191,7 @@ func emitChainFinding(
 		return findingsdata.CompoundFinding{}, false
 	}
 
-	stages, maxBlast := collectStagesAndBlast(failing, controlLookup)
-
-	escalation := ChainEscalation(len(failing))
-	base := baseScoreFromMembers(failing, controlLookup)
-	score := Compound(base, escalation, maxBlast)
-	if score > float64(ScoreCatastrophic) {
-		score = float64(ScoreCatastrophic)
-	}
+	stages := collectStages(failing, controlLookup)
 
 	narrative := buildNarrative(chain, failing)
 	contributing := sortedAssetIDs(b.assetsByScope[scope])
@@ -211,7 +204,6 @@ func emitChainFinding(
 		Description:       chain.Description,
 		ControlsFailing:   failing,
 		MissingSafeguards: holding,
-		CompoundScore:     score,
 		Severity:          chain.CompoundSeverity,
 		Narrative:         narrative,
 		AttackStages:      stages,
@@ -232,17 +224,13 @@ func emitChainFinding(
 
 // canResolveScopeField reports whether the chain specifies a ScopeField and
 // a resolver is available to evaluate it.
-func collectStagesAndBlast(failing []kernel.ControlID, controlLookup map[kernel.ControlID]*policy.ControlDefinition) ([]kernel.AttackStage, float64) {
+// collectStages returns the sorted attack stages of the failing controls.
+func collectStages(failing []kernel.ControlID, controlLookup map[kernel.ControlID]*policy.ControlDefinition) []kernel.AttackStage {
 	stageSet := make(map[kernel.AttackStage]struct{})
-	maxBlast := 1.0
 	for _, cid := range failing {
 		if ctl, ok := controlLookup[cid]; ok {
 			if stage := ctl.AttackStage(); stage != "" {
 				stageSet[stage] = struct{}{}
-			}
-			mult := scopeAdjustedBlast(ctl)
-			if mult > maxBlast {
-				maxBlast = mult
 			}
 		}
 	}
@@ -253,7 +241,7 @@ func collectStagesAndBlast(failing []kernel.ControlID, controlLookup map[kernel.
 	slices.SortFunc(stages, func(a, b kernel.AttackStage) int {
 		return cmp.Compare(string(a), string(b))
 	})
-	return stages, maxBlast
+	return stages
 }
 
 func canResolveScopeField(chain *policy.ChainDefinition, resolver ScopeResolver) bool {
@@ -304,85 +292,6 @@ func sortedAssetIDs(set map[asset.ID]struct{}) []asset.ID {
 		return cmp.Compare(string(a), string(b))
 	})
 	return out
-}
-
-// baseScoreFromMembers derives the chain base score from the highest
-// severity among its failing member controls.
-func baseScoreFromMembers(
-	failing []kernel.ControlID,
-	controlLookup map[kernel.ControlID]*policy.ControlDefinition,
-) float64 {
-	maxSev := policy.SeverityLow
-	for _, cid := range failing {
-		if ctl, ok := controlLookup[cid]; ok {
-			if ctl.Severity > maxSev {
-				maxSev = ctl.Severity
-			}
-		}
-	}
-	switch maxSev {
-	case policy.SeverityCritical:
-		return float64(ScoreCritical) // 90
-	case policy.SeverityHigh:
-		return 75
-	case policy.SeverityMedium:
-		return 50
-	default:
-		return float64(ScoreInfo)
-	}
-}
-
-// scopeAdjustedBlast computes the effective blast multiplier based on
-// the control's declared scope. Account-scoped controls (CloudTrail)
-// apply their full multiplier because they blind the entire account.
-// Network-scoped controls (VPC Flow Logs) are attenuated because the
-// chain may span resources outside that network. Resource-scoped
-// controls (S3 logging) are further attenuated because the detection
-// gap is local to one resource.
-//
-// This prevents a single disabled S3 access log from inflating scores
-// across unrelated resources — the multiplier is proportional to the
-// blast radius scope.
-//
-// Attenuation model rationale:
-//
-//	account (1.00x): No attenuation — account-scoped controls affect
-//	  every resource. A disabled CloudTrail blinds the entire account.
-//
-//	network (0.75x of excess): Network access controls (VPC, SGs, NACLs)
-//	  provide a partial barrier. A misconfigured resource behind a
-//	  network control is 75% as impactful because the network layer
-//	  adds friction for an attacker.
-//
-//	resource (0.50x of excess): A resource-level control (bucket policy,
-//	  KMS key policy) provides a stronger barrier than network controls.
-//	  Misconfiguration requires both a network path AND a resource
-//	  policy bypass — 50% as impactful as direct exposure.
-//
-// These values are intentional defaults derived from defense-in-depth
-// layering. Organizations with different network posture assumptions
-// can override blast multipliers per control definition.
-func scopeAdjustedBlast(ctl *policy.ControlDefinition) float64 {
-	mult := ctl.BlastMultiplier()
-	if mult <= 1.0 {
-		return 1.0
-	}
-
-	scope := ctl.BlastScope()
-	switch scope {
-	case kernel.BlastScopeAccount:
-		return mult // Full multiplier — blinds everything
-	case kernel.BlastScopeNetwork:
-		// Attenuate: network scope may not cover all chain resources.
-		// Apply 75% of the excess above 1.0.
-		return 1.0 + (mult-1.0)*0.75
-	case kernel.BlastScopeResource:
-		// Attenuate further: local detection gap.
-		// Apply 50% of the excess above 1.0.
-		return 1.0 + (mult-1.0)*0.50
-	default:
-		return mult
-	}
 }
 
 // DetectNearMisses finds chains that are exactly one control short of

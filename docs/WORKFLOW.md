@@ -32,10 +32,9 @@ Resolves the packs covering those services and merges their requirements: the re
 stave plan --services iam,s3,ec2,lambda,cloudtrail
 ```
 
-Controls per service × severity, plus a severity-weighted collection order (collect the
-highest-impact data first).
+One row per control that would evaluate, with its service and severity.
 
-> `stave plan` previews **what will be checked** (before you collect). `stave apply --dry-run`
+> `stave plan` previews **what will be checked** (before you collect). `stave lint`
 > checks whether already-converted **observations are ready** (after you convert). Different jobs.
 
 ## Step 3 — Collect : snapshots
@@ -73,7 +72,7 @@ those services' controls (a different `policy_fingerprint` proves the scope is r
 
 ## Step 6 — Fix
 
-Remediate the criticals first (each finding carries a `remediation` hint and a parameterized `fix_plan.command`). Re-collect the affected service group and re-convert → new observations.
+Remediate the criticals first (each finding carries a `remediation` hint and a declarative `fix_plan`). Re-collect the affected service group and re-convert → new observations.
 
 ## Step 7 — Check: did the fixes work?
 

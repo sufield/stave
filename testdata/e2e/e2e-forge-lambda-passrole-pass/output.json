@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f798d2c6c183fd076a2ddfefc5431845e246c75cdc0b278c25fae54c1ef37fcc",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "783055c244ca9305cff17661c503dca838e47308ad9f6f461d12d6c6e6644e3f",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-passrole-pass/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-passrole-pass/observations"

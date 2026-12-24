@@ -11,9 +11,10 @@ import (
 
 	evaljson "github.com/sufield/stave/internal/adapters/evaluation"
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/util/jsonutil"
@@ -41,8 +42,10 @@ func (l *EvaluationLoader) LoadFindings(ctx context.Context, path string) ([]rep
 	if err != nil {
 		return nil, fmt.Errorf("load evaluation findings %s: %w", path, err)
 	}
-	entries := remediation.BaselineEntriesFromFindings(eval.Findings)
-	return entriesToDomain(entries), nil
+	if eval.HidesAtomicFindings() {
+		return nil, fmt.Errorf("%s: %w: %w", path, report.ErrAtomicFindingsHidden, appcontracts.ErrInvalidInput)
+	}
+	return entriesToDomain(eval.BaselineEntries()), nil
 }
 
 // Loader loads a persisted baseline artifact.
@@ -54,13 +57,13 @@ type Loader struct{}
 // the reference state that drift detection compares against; silently
 // accepting a malformed file lets a hand-crafted "empty baseline"
 // pass every diff and report no drift even when assets violate.
-func (l *Loader) LoadBaseline(ctx context.Context, path string) ([]reporting.BaselineFinding, error) {
+func (l *Loader) LoadBaseline(ctx context.Context, path string) ([]reporting.BaselineFinding, bool, error) {
 	loader := evaljson.NewLoader().WithStrictSchema()
 	base, err := loader.LoadBaselineFromFile(ctx, fsutil.CleanUserPath(path), kernel.KindBaseline)
 	if err != nil {
-		return nil, fmt.Errorf("load baseline %s: %w", path, err)
+		return nil, false, fmt.Errorf("load baseline %s: %w", path, err)
 	}
-	return entriesToDomain(base.Findings), nil
+	return entriesToDomain(base.Findings), base.RecordsCompoundFindings, nil
 }
 
 // Writer persists a baseline artifact to disk.
@@ -95,11 +98,12 @@ func (w *Writer) WriteBaseline(ctx context.Context, path string, findings []repo
 	}
 
 	baseline := evaluation.Baseline{
-		SchemaVersion:    kernel.SchemaBaseline,
-		Kind:             kernel.KindBaseline,
-		CreatedAt:        createdAt,
-		SourceEvaluation: sourcePath,
-		Findings:         entries,
+		SchemaVersion:           kernel.SchemaBaseline,
+		Kind:                    kernel.KindBaseline,
+		CreatedAt:               createdAt,
+		SourceEvaluation:        sourcePath,
+		Findings:                entries,
+		RecordsCompoundFindings: true,
 	}
 
 	cleanPath := fsutil.CleanUserPath(path)
@@ -186,6 +190,8 @@ func entriesToDomain(entries []evaluation.BaselineEntry) []reporting.BaselineFin
 			ControlName: e.ControlName,
 			AssetID:     string(e.AssetID),
 			AssetType:   string(e.AssetType),
+			FindingID:   string(e.FindingID),
+			Chain:       string(e.ChainID),
 		}
 	}
 	return out
@@ -194,6 +200,14 @@ func entriesToDomain(entries []evaluation.BaselineEntry) []reporting.BaselineFin
 func domainToEntries(findings []reporting.BaselineFinding) ([]evaluation.BaselineEntry, error) {
 	out := make([]evaluation.BaselineEntry, len(findings))
 	for i, f := range findings {
+		if f.FindingID != "" {
+			out[i] = evaluation.BaselineEntry{
+				FindingID: kernel.FindingID(f.FindingID),
+				ChainID:   kernel.ChainID(f.Chain),
+				AssetID:   asset.ID(f.AssetID),
+			}
+			continue
+		}
 		ctlID, err := kernel.NewControlID(f.ControlID)
 		if err != nil {
 			return nil, fmt.Errorf("invalid control ID at baseline entry %d: %w", i, err)

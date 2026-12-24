@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2018-05-01T000000Z.json": "aa6de55696cede9407a8119176d746bed7d2db41b5e7da5bb5dcade32b961004",
@@ -14,15 +13,11 @@
       },
       "overall": "280f29c9be064d00c742805e4876c089aad9b3f694c6e1c8ce25fe3d49fc27df"
     },
-    "policy_fingerprint": "dc964dd432407ed839e09a6b15972229a5bf341120e62294a7a3e67b9ebe5e40",
+    "policy_fingerprint": "7a87a89a6b1fbfc8228f58ab07cb0da71301d624a57a53c0374f7726f00f620b",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
-  },
   "status": "NON_COMPLIANT",
+  "atomic_findings_omitted": true,
   "risk_signals": [
     {
       "control_id": "CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001",
@@ -48,7 +43,6 @@
       "missing_safeguards": [
         "CTL.IAM.ESCALATE.ASSUMEROLE.001"
       ],
-      "compound_score": 100,
       "severity": "critical",
       "narrative": "IAM privilege escalation via Lambda function creation with a privileged execution role. A principal with sts:AssumeRole reaches a role that has iam:PassRole + lambda:CreateFunction + an invocation vector. The principal assumes the intermediary role, creates a Lambda function passing a high-privilege execution role, and invokes it — the function runs with the execution role's full authority. This is a two-hop path: AssumeRole → PassRole+CreateFunction → admin. Documented in Rhino Security's CloudGoat (lambda_privesc) and Bishop Fox's IAM Vulnerable. Threshold 1: detection of either hop alone is sufficient to flag the path.\n Failing: CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001.",
       "attack_stages": [
@@ -67,34 +61,16 @@
       "headline_finding_id": "sha256:a70fbaf32b503c41",
       "member_finding_ids": [
         "sha256:a70fbaf32b503c41"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 5,
-        "days_blind": 2812
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 2,
-        "total": 47,
+        "covered_checks": [
+          "iam_inline_policy_allows_privilege_escalation",
+          "iam_policy_allows_privilege_escalation"
+        ],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -144,8 +120,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -174,7 +149,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "d9c72b6b07ad17d5e48b1b86a91003129dffe1cf3c44f3684a2a3a5814046303",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "ba73299d162ca62c07e12870305697c62f05b711a3583a98f8dcaf2f4d0f381f",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-waf-blockmode-pass/controls",
       "observations": "testdata/e2e/e2e-forge-waf-blockmode-pass/observations"

@@ -36,7 +36,7 @@ func TestRuleIDs_Unique(t *testing.T) {
 		RuleAmbiguousTags,
 		RuleSchemaViolation, RuleUnsupportedSchemaVersion,
 		RuleInvalidMaxUnsafe, RuleInvalidNowTime,
-		RulePackRegistryLoadFailed, RuleProjectConfigLoadFailed, RuleUnknownControlPack,
+		RulePackRegistryLoadFailed, RuleUnknownControlPack,
 	}
 	seen := make(map[RuleID]struct{}, len(rules))
 	for _, r := range rules {

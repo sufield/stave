@@ -22,7 +22,4 @@ func TestApply_ReportsUnevaluatedAssets(t *testing.T) {
 	if len(a.UnevaluatedAssets) != 1 || a.UnevaluatedAssets[0] != want {
 		t.Fatalf("UnevaluatedAssets = %+v, want [%+v]", a.UnevaluatedAssets, want)
 	}
-	if a.Summary.Unevaluated != 1 {
-		t.Errorf("Summary.Unevaluated = %d, want 1", a.Summary.Unevaluated)
-	}
 }

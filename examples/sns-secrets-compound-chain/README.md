@@ -95,11 +95,11 @@ Captured output:
 
 ```
 === writeup-config (cg-sns-user policy + bare topic + key-only API) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.SNS.POLICY.SUBSCRIBE.BROAD.001: no findings
 
 === remediated-config (sns:Subscribe scoped + topic policy + IAM auth) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.SNS.POLICY.SUBSCRIBE.BROAD.001: no findings
 ```
 

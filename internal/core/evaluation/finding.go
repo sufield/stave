@@ -11,7 +11,6 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
 )
@@ -32,7 +31,6 @@ type ReachabilityContext struct {
 	PrivilegedPrincipalCount   int                 `json:"privileged_principal_count"`
 	HighestPrivilegePrincipal  kernel.PrincipalRef `json:"highest_privilege_principal,omitempty"`
 	ExternalPrincipalReachable bool                `json:"external_principal_reachable,omitempty"`
-	BlastRadiusScore           kernel.BlastRadius  `json:"blast_radius_score"`
 }
 
 // SharedRoleContext carries the sharing count and peer list for
@@ -83,16 +81,6 @@ const (
 	SuppressionInvalidCompensatingFailing = "compensating_controls_failing"
 )
 
-// FindingOwnership groups the owner-routing fields populated when a
-// team manifest is loaded. Embedded anonymously in Finding so JSON
-// tags and direct field access (f.OwnerTeamID) are preserved.
-type FindingOwnership struct {
-	OwnerTeamID     kernel.TeamID `json:"owner_team_id,omitempty"`
-	OwnerTeamName   string        `json:"owner_team_name,omitempty"`
-	OwnerContact    string        `json:"owner_contact,omitempty"`
-	OwnerResolution string        `json:"owner_resolution_path,omitempty"`
-}
-
 // Finding represents a detected control violation.
 // A Finding is purely factual: evidence + classification, no advice.
 type Finding struct {
@@ -133,31 +121,12 @@ type Finding struct {
 	// Derived from the reasoning trace property paths.
 	DecidingLayer DecidingLayer `json:"deciding_layer,omitempty"`
 
-	// SLA fields — populated when an SLA deadline applies to this
-	// finding. Private: only AnnotateSLA mutates them. External
-	// readers go through the accessor methods (HasSLA, IsOverdue,
-	// SLADeadlineValue, OverdueHours, SLAContribution, IsAnyBreach,
-	// IsCriticalSLABreach, SLAEscalatedSeverityValue,
-	// SLAPolicySourceLabel, SLADeadlinePtr, SLAOverduePtr,
-	// SLABreachedFlag); JSON readers go through MarshalJSON /
-	// UnmarshalJSON which expose the original sla_* tags via a
-	// shadow struct. The Go visibility decision is therefore
-	// decoupled from the wire-format shape.
-	slaDeadlineHours     *float64
-	slaBreached          bool
-	slaOverdueHours      *float64
-	slaEscalatedSeverity policy.Severity
-	slaPolicySource      kernel.SLAPolicySource
-
 	// Lifecycle deadline fields — populated when a control has a
 	// sunset/eol deadline. Private: only AnnotateLifecycleDeadline
 	// mutates them.
 	lifecycleDeadline          string
 	lifecycleDaysRemaining     *int
 	lifecycleEscalatedSeverity policy.Severity
-
-	// Owner routing — populated when a team manifest is loaded.
-	FindingOwnership
 
 	// Reachability — populated when IAM data is in the snapshot.
 	Reachability *ReachabilityContext `json:"reachability,omitempty"`
@@ -170,12 +139,6 @@ type Finding struct {
 	Confidence      ConfidenceLevel `json:"confidence,omitempty"`
 	ConfidenceBasis ConfidenceBasis `json:"confidence_basis,omitempty"`
 	FreshnessReason string          `json:"freshness_reason,omitempty"`
-
-	// ExposureScore is the priority score used to order findings.
-	ExposureScore kernel.ExposureScore `json:"exposure_score,omitempty"`
-
-	// ScoreBreakdown decomposes ExposureScore into the factors that produced it.
-	ScoreBreakdown *findings.ScoreBreakdown `json:"score_breakdown,omitempty"`
 
 	// ReasoningTrace lists the predicate leaf clauses that the engine
 	// evaluated to produce this finding, each paired with the observed
@@ -209,18 +172,10 @@ type Finding struct {
 }
 
 // findingShadow is the wire-format projection used by Finding's
-// custom MarshalJSON / UnmarshalJSON. It exposes the SLA fields
-// under their original sla_* JSON tags so external consumers see
-// the identical wire format regardless of whether the Go fields
-// are exported.
+// custom MarshalJSON / UnmarshalJSON. It exposes the private
+// lifecycle fields under their lifecycle_* JSON tags.
 type findingShadow struct {
 	*findingAlias
-	SLADeadlineHours     *float64               `json:"sla_deadline_hours,omitempty"`
-	SLABreached          bool                   `json:"sla_breached,omitempty"`
-	SLAOverdueHours      *float64               `json:"sla_overdue_hours,omitempty"`
-	SLAEscalatedSeverity policy.Severity        `json:"sla_escalated_severity,omitempty"`
-	SLAPolicySource      kernel.SLAPolicySource `json:"sla_policy_source,omitempty"`
-
 	LifecycleDeadline          string          `json:"lifecycle_deadline,omitempty"`
 	LifecycleDaysRemaining     *int            `json:"lifecycle_days_remaining,omitempty"`
 	LifecycleEscalatedSeverity policy.Severity `json:"lifecycle_escalated_severity,omitempty"`
@@ -234,13 +189,7 @@ func (f *Finding) MarshalJSON() ([]byte, error) {
 	}
 	alias := findingAlias(*f)
 	return json.Marshal(findingShadow{
-		findingAlias:         &alias,
-		SLADeadlineHours:     f.slaDeadlineHours,
-		SLABreached:          f.slaBreached,
-		SLAOverdueHours:      f.slaOverdueHours,
-		SLAEscalatedSeverity: f.slaEscalatedSeverity,
-		SLAPolicySource:      f.slaPolicySource,
-
+		findingAlias:               &alias,
 		LifecycleDeadline:          f.lifecycleDeadline,
 		LifecycleDaysRemaining:     f.lifecycleDaysRemaining,
 		LifecycleEscalatedSeverity: f.lifecycleEscalatedSeverity,
@@ -254,11 +203,6 @@ func (f *Finding) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &shadow); err != nil {
 		return err
 	}
-	f.slaDeadlineHours = shadow.SLADeadlineHours
-	f.slaBreached = shadow.SLABreached
-	f.slaOverdueHours = shadow.SLAOverdueHours
-	f.slaEscalatedSeverity = shadow.SLAEscalatedSeverity
-	f.slaPolicySource = shadow.SLAPolicySource
 	f.lifecycleDeadline = shadow.LifecycleDeadline
 	f.lifecycleDaysRemaining = shadow.LifecycleDaysRemaining
 	f.lifecycleEscalatedSeverity = shadow.LifecycleEscalatedSeverity
@@ -335,12 +279,11 @@ func (f *Finding) MissingFields() []string {
 	return fields
 }
 
-// SortFindings sorts findings by actionable priority:
-// ExposureScore descending, with alphabetical tiebreaker.
+// SortFindings sorts findings into a deterministic order by control,
+// asset and finding ID.
 func SortFindings(fs []Finding) {
 	slices.SortFunc(fs, func(a, b Finding) int {
 		return cmp.Or(
-			cmp.Compare(b.ExposureScore, a.ExposureScore),
 			cmp.Compare(a.ControlID, b.ControlID),
 			cmp.Compare(a.AssetID, b.AssetID),
 			cmp.Compare(a.FindingID, b.FindingID),

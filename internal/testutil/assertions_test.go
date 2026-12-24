@@ -13,7 +13,6 @@ import (
 func TestAssertReportEqual_Identical(t *testing.T) {
 	r := evaluation.ComplianceReport{
 		SecurityState: evaluation.StateCompliant,
-		Summary:       evaluation.ComplianceSummary{TotalAssets: 1},
 	}
 	// Should not fail.
 	AssertReportEqual(t, &r, &r)

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "b1de35a190c140413f9c686cf40cecfbbf5a7fc876ddd489e522976c61009f53",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "7f0c6130c85932b78d44e61a11a03cfedbacbdec017f9086fb94a32bee623077",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecr-public-pass/controls",
       "observations": "testdata/e2e/e2e-forge-ecr-public-pass/observations"

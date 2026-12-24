@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6575d7f02f81787d3ddf8abb0a518c7d559f7c8f3a9b6d9cb6ed1ed0f28b0090",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "87e3363617da980e34a1f1885ef91d6bf39a50c1be135d523044a7ba925f400b",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-scp-dangerous-pass/controls",
       "observations": "testdata/e2e/e2e-forge-scp-dangerous-pass/observations"

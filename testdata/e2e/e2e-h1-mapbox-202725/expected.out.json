@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2017-02-01T000000Z.json": "a5af1369c1740add63d1e461f180898f1acd06ef8ad11de7f5432e6f4c458755",
@@ -14,13 +13,8 @@
       },
       "overall": "47f2caade3f8f2a0a09ad2abc6111d3017f0b07bde78d7ee9cb4114558060627"
     },
-    "policy_fingerprint": "321d7270610f06bc5a163650e24bd268d1df33faa3231761cf7744ea0f989bd3",
+    "policy_fingerprint": "f9f6859043f0517cfcea6907b450234443b65a46bb8d6b602968b58316d5846d",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -123,8 +117,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -165,20 +158,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 78312,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3266
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -214,8 +193,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -300,9 +278,7 @@
       "headline_finding_id": "sha256:9627d2d4730a4427",
       "member_finding_ids": [
         "sha256:9627d2d4730a4427"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -341,38 +317,17 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "mapbox-private-objects",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3266
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -424,8 +379,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -454,7 +408,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

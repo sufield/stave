@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "cf0941469a67774194a6c06e1aa50f7531bcb0ea81814188f276a843be28c43a",
@@ -14,13 +13,8 @@
       },
       "overall": "efb892215ac10a63c0ec56bddab3d58fbc2842d7d6d47f5ca233f3e341b08a21"
     },
-    "policy_fingerprint": "5c8acb3373ebc6e651ad49e1c5eb947d1229f1cdafa32dcee6c9aa5268537f7e",
+    "policy_fingerprint": "02c3a6afa747c6a8beaf8e9611fccbc36d05d3a8653631bc6f9b64ea285d03bd",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -93,24 +87,9 @@
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:111122223333:cluster/shared-eks#aws-auth-mapRoles[0]",
           "asset_type": "aws_eks_aws_auth_mapping"
-        },
-        "action": "Remove the system:masters mapping. Replace with a scoped Kubernetes RBAC group that grants only the operations the role needs (typically a custom ClusterRole for read-only or namespace-scoped access). system:masters should be reserved for break-glass admin roles tagged Purpose=BreakGlass with explicit on-call rotation documented."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 3,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "k8s.cluster.aws_auth.groups_include_masters eq true",
@@ -167,8 +146,7 @@
             "has_safe_default": true,
             "description": "Set k8s.cluster.aws_auth.is_break_glass_admin to true"
           }
-        ],
-        "action": "Remove the system:masters mapping. Replace with a scoped Kubernetes RBAC group that grants only the operations the role needs (typically a custom ClusterRole for read-only or namespace-scoped access). system:masters should be reserved for break-glass admin roles tagged Purpose=BreakGlass with explicit on-call rotation documented."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -214,9 +192,7 @@
       "headline_finding_id": "sha256:ee4f1cb88d40f128",
       "member_finding_ids": [
         "sha256:ee4f1cb88d40f128"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 3
+      ]
     }
   ],
   "remediation_groups": [
@@ -228,38 +204,17 @@
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:111122223333:cluster/shared-eks#aws-auth-mapRoles[0]",
           "asset_type": "aws_eks_aws_auth_mapping"
-        },
-        "action": "Remove the system:masters mapping. Replace with a scoped Kubernetes RBAC group that grants only the operations the role needs (typically a custom ClusterRole for read-only or namespace-scoped access). system:masters should be reserved for break-glass admin roles tagged Purpose=BreakGlass with explicit on-call rotation documented."
+        }
       },
       "contributing_controls": [
         "CTL.EKS.AWSAUTH.MASTERS.BROAD.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EKS.AWSAUTH.MASTERS.BROAD.001",
-      "asset_id": "arn:aws:eks:us-east-1:111122223333:cluster/shared-eks#aws-auth-mapRoles[0]",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 3,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -311,8 +266,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -341,7 +295,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

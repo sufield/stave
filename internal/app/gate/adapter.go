@@ -4,12 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
 )
@@ -20,8 +21,8 @@ type EvaluationLoaderFunc func(ctx context.Context, path string) (*report.Assess
 // BaselineLoaderFunc loads a baseline from a path.
 type BaselineLoaderFunc func(ctx context.Context, path string, expectedKind kernel.OutputKind) (*evaluation.Baseline, error)
 
-// BaselineCompareFunc compares baseline entries against current findings.
-type BaselineCompareFunc func(san kernel.Sanitizer, baseEntries []evaluation.BaselineEntry, currentFindings []remediation.Finding) BaselineComparisonResult
+// BaselineCompareFunc compares baseline entries against the current entries.
+type BaselineCompareFunc func(san kernel.Sanitizer, baseEntries, current []evaluation.BaselineEntry) BaselineComparisonResult
 
 // BaselineEntries is a domain collection of evaluation.BaselineEntry items with query methods.
 type BaselineEntries []evaluation.BaselineEntry
@@ -65,25 +66,26 @@ func NewFindingsCounter(loader EvaluationLoaderFunc) (*FindingsCounter, error) {
 	return &FindingsCounter{loadEvaluation: loader}, nil
 }
 
-// CountFindings loads an evaluation and returns the number of findings.
-func (f *FindingsCounter) CountFindings(ctx context.Context, path string) (int, error) {
+// CountViolations loads an evaluation and returns its violation count (the
+// larger of summary.violations and the listed findings, compound included)
+// and its compound-finding count. Compound-only output lists no
+// single-control findings, so counting only the findings list would pass it.
+func (f *FindingsCounter) CountViolations(ctx context.Context, path string) (ViolationCounts, error) {
 	eval, err := f.loadEvaluation(ctx, path)
 	if err != nil {
-		return 0, err
+		return ViolationCounts{}, err
 	}
-	return len(eval.Findings), nil
+	return ViolationCounts{Violations: eval.ViolationCount(), Compound: len(eval.ChainFindings)}, nil
 }
 
 // CountIndeterminate loads an evaluation and returns how many results are
-// indeterminate (data missing). It takes the larger of the summary count
-// and the listed results, so neither a trimmed list nor a missing summary
-// hides them.
+// indeterminate (data missing).
 func (f *FindingsCounter) CountIndeterminate(ctx context.Context, path string) (int, error) {
 	eval, err := f.loadEvaluation(ctx, path)
 	if err != nil {
 		return 0, err
 	}
-	return max(eval.Summary.Indeterminate, len(eval.IndeterminateFindings)), nil
+	return len(eval.IndeterminateFindings), nil
 }
 
 // BaselineComparer compares an evaluation against a baseline artifact.
@@ -119,18 +121,35 @@ func NewBaselineComparer(
 	}, nil
 }
 
-// CompareAgainstBaseline loads evaluation and baseline, returns current and new counts.
-func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (currentCount, newCount int, err error) {
+// CompareAgainstBaseline loads evaluation and baseline and compares their
+// single-control and compound findings. An evaluation that hides
+// single-control findings (compound-only output) cannot be compared: it
+// returns an invalid-input error rather than a pass that saw only part.
+func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (BaselineCounts, error) {
 	eval, err := b.loadEvaluation(ctx, evalPath)
 	if err != nil {
-		return 0, 0, fmt.Errorf("loading evaluation: %w", err)
+		return BaselineCounts{}, fmt.Errorf("loading evaluation: %w", err)
+	}
+	if eval.HidesAtomicFindings() {
+		return BaselineCounts{}, fmt.Errorf("%s: %w: %w", evalPath, report.ErrAtomicFindingsHidden, appcontracts.ErrInvalidInput)
 	}
 	base, err := b.loadBaseline(ctx, baselinePath, kernel.KindBaseline)
 	if err != nil {
-		return 0, 0, fmt.Errorf("loading baseline: %w", err)
+		return BaselineCounts{}, fmt.Errorf("loading baseline: %w", err)
 	}
-	bc := b.compare(b.sanitizer, base.Findings, eval.Findings)
-	return len(bc.Current), len(bc.Comparison.New), nil
+	bc := b.compare(b.sanitizer, base.Findings, eval.BaselineEntries())
+	newCompound := 0
+	for _, e := range bc.Comparison.New {
+		if e.IsCompound() {
+			newCompound++
+		}
+	}
+	records := base.RecordsCompoundFindings || slices.ContainsFunc(base.Findings, evaluation.BaselineEntry.IsCompound)
+	return BaselineCounts{
+		Current: len(bc.Current),
+		New:     len(bc.Comparison.New),
+		Note:    evaluation.OldBaselineNote(records, newCompound),
+	}, nil
 }
 
 // OverdueCounter counts overdue upcoming risk items.

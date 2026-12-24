@@ -130,6 +130,11 @@ func (v *Validator) validateDocument(raw []byte, cfg docConfig, opts ...Option) 
 	if err := cfg.Unmarshal(raw, &partial); err != nil {
 		return syntaxErrorResult(cfg.FormatName, err), nil
 	}
+	if !cfg.IsYAML {
+		if ptr, dup := firstDuplicateKey(raw); dup {
+			return duplicateKeyResult(ptr), nil
+		}
+	}
 
 	// Pick the version field the document was declared to carry. The
 	// previous shape always preferred schema_version over dsl_version,
@@ -286,6 +291,21 @@ func syntaxErrorResult(fmtName string, err error) *diag.Assessment {
 			Error().
 			Remediation(fmt.Sprintf("Fix %s syntax errors", fmtName)).
 			SensitiveAttribute("error", fmt.Sprintf("invalid %s: %v", fmtName, err)).
+			Build(),
+	)
+	return result
+}
+
+// duplicateKeyResult rejects a JSON object that repeats a key: the
+// decoder would keep the last value and silently change the answer.
+func duplicateKeyResult(pointer string) *diag.Assessment {
+	result := diag.NewAssessment()
+	result.Record(
+		diag.NewFinding(diag.RuleSchemaViolation).
+			Error().
+			Remediation("Remove the repeated key so the object states each field once").
+			Attribute("path", pointer).
+			Attribute("message", "duplicate JSON key").
 			Build(),
 	)
 	return result

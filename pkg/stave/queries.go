@@ -115,34 +115,6 @@ func (a *Assessment) FindingsBySeverity() map[Severity][]Finding {
 	return out
 }
 
-// CountBySeverity returns the count of findings at each known
-// severity level. The result map is pre-populated with all five
-// known severities at zero so callers iterating in known order
-// don't need a presence check. Findings whose Severity is the empty
-// string are not counted toward any bucket. The returned map is a
-// fresh copy. Domain question: how do findings break down by
-// severity?
-func (a *Assessment) CountBySeverity() map[Severity]int {
-	out := map[Severity]int{
-		SeverityInfo:     0,
-		SeverityLow:      0,
-		SeverityMedium:   0,
-		SeverityHigh:     0,
-		SeverityCritical: 0,
-	}
-	if a == nil {
-		return out
-	}
-	for i := range a.Findings {
-		sev := a.Findings[i].Severity
-		if sev == "" {
-			continue
-		}
-		out[sev]++
-	}
-	return out
-}
-
 // FailingFindingsByFramework groups findings by each compliance
 // framework cited in their ControlCompliance map. A finding citing
 // N frameworks appears in N groups. Findings with no compliance

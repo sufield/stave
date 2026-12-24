@@ -60,16 +60,6 @@ var (
 		Category:     "config",
 		DefaultValue: "fail_on_any_violation",
 	}
-	Context = Entry{
-		Name:        "STAVE_CONTEXT",
-		Description: "Override active context name",
-		Category:    "config",
-	}
-	ContextsFile = Entry{
-		Name:        "STAVE_CONTEXTS_FILE",
-		Description: "Path to contexts definition file",
-		Category:    "config",
-	}
 	DocsURL = Entry{
 		Name:        "STAVE_DOCS_URL",
 		Description: "Override documentation base URL for hints and error messages",
@@ -92,18 +82,8 @@ var (
 		Category:     "config",
 		DefaultValue: "168h",
 	}
-	ProjectRoot = Entry{
-		Name:        "STAVE_PROJECT_ROOT",
-		Description: "Override project root directory for path inference",
-		Category:    "config",
-	}
-	UserConfig = Entry{
-		Name:        "STAVE_USER_CONFIG",
-		Description: "Path to user-level CLI config file",
-		Category:    "config",
-	}
 
-	// CLI flag override env vars — resolved as: CLI flag > env var > config file > default.
+	// CLI flag override env vars — resolved as: CLI flag > env var > default.
 	Format = Entry{
 		Name:        "STAVE_FORMAT",
 		Description: "Default output format (text, json, sarif) when --format is not set",
@@ -149,8 +129,6 @@ var (
 // All() sorts the result programmatically.
 var all = []Entry{
 	CIFailurePolicy,
-	Context,
-	ContextsFile,
 	Controls,
 	Debug,
 	DevValidateFindings,
@@ -161,9 +139,7 @@ var all = []Entry{
 	MaxUnsafe,
 	EvalTime,
 	Observations,
-	ProjectRoot,
 	Quiet,
-	UserConfig,
 }
 
 // All returns every registered STAVE_* variable in deterministic order:

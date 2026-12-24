@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "1d282fb91e9792ec65217fd1ee62371c710eaa4fcf6b9d731d784d574c360f5d",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "630deb944023331a80291ece7f42f3ac694e4a4f57a86dd9090d83be9f5bcfd9",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 4,
-    "exposed_resources": 2,
-    "violations": 3
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -341,8 +335,7 @@
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.002"
-      ],
-      "finding_count": 2
+      ]
     },
     {
       "asset_id": "public-assets-bucket",
@@ -383,57 +376,11 @@
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "phi-data-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "public-assets-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.PUBLIC.002",
-      "asset_id": "phi-data-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-public-bucket/controls",
       "observations": "testdata/e2e/e2e-s3-public-bucket/observations"

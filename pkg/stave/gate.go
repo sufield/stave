@@ -11,9 +11,15 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations"
 	infragate "github.com/sufield/stave/internal/app/gate"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
+)
+
+type (
+	// Clock supplies the evaluation time.
+	Clock = ports.Clock
+	// Sanitizer rewrites infrastructure identifiers for safe sharing.
+	Sanitizer = kernel.Sanitizer
 )
 
 // GatePolicy selects the CI failure rule the gate enforces.
@@ -65,14 +71,6 @@ type GateResult struct {
 	// Passed is true when the policy allowed the change.
 	Passed bool
 
-	// merged tracks whether MergeTeamVerdict has been invoked at
-	// least once. Without it, a freshly zero-valued GateResult that
-	// nobody seeded would default Passed=false, but any caller that
-	// reads `r.Passed` straight after constructing the zero value
-	// would see a spurious FAIL with no Reason. Internal field —
-	// MergeTeamVerdict / Gate are the only writers.
-	merged bool `json:"-"`
-
 	// Reason is the short human-readable explanation, suitable for
 	// CI output. Always populated.
 	Reason string
@@ -118,46 +116,6 @@ func (r *GateResult) PassLabel() string {
 	return "FAIL"
 }
 
-// MergeTeamVerdict folds a per-team gate result into this global
-// result. A failing team flips Passed to false and appends a
-// "team <ID>: <reason>" suffix to Reason; a passing team is a no-op.
-// Centralises the AND-merge so cmd/enforce/gate stops mutating
-// Passed and Reason inline at the call site.
-//
-// teamID identifies the source team, teamPassed reflects the team's
-// own gate verdict, and teamReason carries the team-side failure
-// description. Empty teamReason is fine — Reason still flips to
-// the "team X" prefix so the global verdict surfaces the source.
-func (r *GateResult) MergeTeamVerdict(teamID string, teamPassed bool, teamReason string) {
-	if r == nil {
-		return
-	}
-	// Track that at least one verdict has been observed; without
-	// this, a GateResult that nobody mutates would report Passed
-	// based on whatever its zero-value happens to be. A passing
-	// team also counts as a verdict — the gate has data, it's
-	// just violation-free.
-	if !r.merged {
-		r.merged = true
-		r.Passed = true
-	}
-	if teamPassed {
-		return
-	}
-	// A failing team is a definite failure; it outranks indeterminate.
-	r.Indeterminate = 0
-	merged := "team " + teamID
-	if teamReason != "" {
-		merged += ": " + teamReason
-	}
-	if !r.Passed && r.Reason != "" {
-		r.Reason = r.Reason + "; " + merged
-	} else {
-		r.Reason = merged
-	}
-	r.Passed = false
-}
-
 // Gate enforces a CI failure policy and returns the gate result.
 // Wires the same FindingsCounter / BaselineComparer / OverdueCounter
 // adapters the CLI uses, so library and CLI agree on every verdict.
@@ -181,8 +139,8 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		cfg.Sanitizer,
 		loader.Evaluation,
 		loader.Baseline,
-		func(san kernel.Sanitizer, baseEntries []evaluation.BaselineEntry, currentFindings []remediation.Finding) infragate.BaselineComparisonResult {
-			bc := artifact.CompareAgainstBaseline(san, baseEntries, currentFindings)
+		func(san kernel.Sanitizer, baseEntries, current []evaluation.BaselineEntry) infragate.BaselineComparisonResult {
+			bc := artifact.CompareAgainstBaseline(san, baseEntries, current)
 			return infragate.BaselineComparisonResult{
 				Current:    bc.Current,
 				Comparison: bc.Comparison,
@@ -227,13 +185,8 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		return nil, fmt.Errorf("gate: %w", err)
 	}
 	return &GateResult{
-		Policy: GatePolicy(resp.Policy),
-		Passed: resp.Passed,
-		// merged=true: the engine has already determined Passed, so a
-		// subsequent MergeTeamVerdict must AND-merge with it instead of
-		// re-seeding Passed=true (which would erase an engine-side FAIL
-		// the first time a team verdict folds in).
-		merged:            true,
+		Policy:            GatePolicy(resp.Policy),
+		Passed:            resp.Passed,
 		Reason:            resp.Reason,
 		CheckedAt:         resp.CheckedAt,
 		CurrentViolations: resp.CurrentViolations,

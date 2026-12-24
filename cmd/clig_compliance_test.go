@@ -168,18 +168,15 @@ func TestCligGlobalFlags(t *testing.T) {
 // design and don't need a format switch.
 func isDataCommand(cmd *cobra.Command) bool {
 	multiFormatCommands := map[string]struct{}{
-		"stave apply":             {},
-		"stave diagnose":          {},
-		"stave lint":              {},
-		"stave report":            {},
-		"stave security-audit":    {},
-		"stave ci gate":           {},
-		"stave snapshot diff":     {},
-		"stave snapshot quality":  {},
-		"stave snapshot upcoming": {},
-		"stave snapshot status":   {},
-		"stave snapshot risk":     {},
-		"stave controls list":     {},
+		"stave apply":                {},
+		"stave plan":                 {},
+		"stave lint":                 {},
+		"stave diff":                 {},
+		"stave diagnose":             {},
+		"stave diagnose control":     {},
+		"stave diagnose bisect":      {},
+		"stave diagnose fingerprint": {},
+		"stave ci gate":              {},
 	}
 	_, ok := multiFormatCommands[cmd.CommandPath()]
 	return ok

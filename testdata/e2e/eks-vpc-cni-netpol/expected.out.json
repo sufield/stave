@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 3,
     "input_hashes": {
       "files": {
         "fail.json": "0597d681d9bb274b54659224050747b19bc10ba6b2c1713fb7f2c26361b3d8ca",
@@ -15,13 +14,8 @@
       },
       "overall": "bd49ea33d36e888fe31897260f974b68308fbe3b51a7c73b38e6995e2d8a7000"
     },
-    "policy_fingerprint": "6433929c1e92a3425c56205c55b5a41f5530e1d5c51ac49e2a223bd09b3e06ed",
+    "policy_fingerprint": "2fb47a273d0ae99c2cdade70b93e6c62f71647b12531d786eec3bf23b796858a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -95,23 +89,9 @@
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
           "asset_type": "eks_cluster"
-        },
-        "action": "Option 1: Enable the TTLAfterFinished feature gate at cluster level. Option 2: Set ttlSecondsAfterFinished on all Job specs. Option 3: Update VPC CNI to a version with pod completion handling. Verify VPC CNI version:\n  kubectl describe daemonset aws-node -n kube-system | grep Image"
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 75.2054794520548,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0027397260273974,
-        "days_blind": 1
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "addons.vpc_cni.enable_network_policy eq true",
@@ -187,8 +167,7 @@
             "has_safe_default": true,
             "description": "Set feature_gates.ttl_after_finished_controller to true"
           }
-        ],
-        "action": "Option 1: Enable the TTLAfterFinished feature gate at cluster level. Option 2: Set ttlSecondsAfterFinished on all Job specs. Option 3: Update VPC CNI to a version with pod completion handling. Verify VPC CNI version:\n  kubectl describe daemonset aws-node -n kube-system | grep Image"
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -238,9 +217,7 @@
       "headline_finding_id": "sha256:1b8fb2a23da8252f",
       "member_finding_ids": [
         "sha256:1b8fb2a23da8252f"
-      ],
-      "consolidated_score": 75.2054794520548,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -252,38 +229,17 @@
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
           "asset_type": "eks_cluster"
-        },
-        "action": "Option 1: Enable the TTLAfterFinished feature gate at cluster level. Option 2: Set ttlSecondsAfterFinished on all Job specs. Option 3: Update VPC CNI to a version with pod completion handling. Verify VPC CNI version:\n  kubectl describe daemonset aws-node -n kube-system | grep Image"
+        }
       },
       "contributing_controls": [
         "CTL.EKS.VPC.CNI.NETPOL.TTL.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EKS.VPC.CNI.NETPOL.TTL.001",
-      "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-      "exposure_score": 75.2054794520548,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0027397260273974,
-        "days_blind": 1
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -335,8 +291,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -365,7 +320,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

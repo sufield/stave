@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "e1a7538ead2218b12dc945870c8bf68e2febd5c9868b3693ba823f2699abd908",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "e90841177dacca908b144f916c89cf9979b32f42ca7a51c6a6698c271f036475",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -85,25 +79,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.OPENSEARCH.FGAC.001",
-      "asset_id": "test-opensearch-domain",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-opensearch-fgac-fail/controls",
       "observations": "testdata/e2e/e2e-forge-opensearch-fgac-fail/observations"

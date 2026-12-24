@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2017-07-25T000000Z.json": "0eb60b38cf23ad6b4f70747f51a418de3625e00e2464f1636a20854346f6358b",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "9660fc2fc2bcb568caf067e52b9a9d0222c8c0aa9e0cea70a73875817e3f53ee",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -141,39 +135,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.TENANT.ISOLATION.001",
-      "asset_id": "unikrn-files",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3092
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.WRITE.SCOPE.001",
-      "asset_id": "upload-api-unikrn-files",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3092
-      },
-      "silent_killer": true
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-unikrn-254200/controls",
       "observations": "testdata/e2e/e2e-h1-unikrn-254200/observations"

@@ -33,8 +33,8 @@ func TestBugHunt_BuildCoverageIndex_MergesSameToolDomainInventories(t *testing.T
 
 	// We expect Total to be 2 (check-1 + check-2).
 	// Under the buggy code: it overwrites the domain coverage, resulting in Total=1.
-	if dc.Total != 2 {
-		t.Errorf("expected Total checks to be 2, got %d (overwritten/not merged)", dc.Total)
+	if (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)) != 2 {
+		t.Errorf("expected Total checks to be 2, got %d (overwritten/not merged)", (len(dc.CoveredChecks) + len(dc.NotCoveredChecks)))
 	}
 
 	if len(dc.NotCoveredChecks) != 2 {

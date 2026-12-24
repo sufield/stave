@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "8a6608f890fda237820abcb27dc1d93050f7dd7788fe5ba27cb0be0ce93eeb04",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "b218b82863d6811879ab4b00aaddf520cbd0618b7769d8ed3e7ee13e961eae30",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -95,25 +89,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.SECRET.BLAST.002",
-      "asset_id": "arn:aws:secretsmanager:us-east-1:123:secret/shared-db-creds",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-secret-blast-002-fail/controls",
       "observations": "testdata/e2e/e2e-forge-secret-blast-002-fail/observations"

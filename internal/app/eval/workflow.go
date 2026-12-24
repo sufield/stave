@@ -45,8 +45,6 @@ type AssessmentConfig struct {
 	PredicateEval       policy.PredicateEval
 	Tracer              ports.Tracer
 	ChainDefs           []policy.ChainDefinition // Optional chain definitions for risk reasoning
-	GraphFindingsDir    string                   // Optional pre-computed Soufflé output directory
-	SLAConfig           *evaluation.SLAConfig    // Optional SLA policy for deadline enforcement
 }
 
 // AuditWorkflow orchestrates the end-to-end security assessment process.
@@ -184,26 +182,12 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// another run's report.
 		EvalTime: cfg.Clock.Now().UTC().Format(time.RFC3339Nano),
 	}
-	// Soufflé output feeds chain findings, so it must be part of the key:
-	// otherwise a new graph finding is served from a stale cached report.
-	// If the directory cannot be read, skip the cache for this run.
-	var graphFindings []findings.CompoundFinding
-	if cfg.GraphFindingsDir != "" {
-		gf, gerr := ingestGraphFindings(cfg.GraphFindingsDir)
-		if gerr != nil {
-			return evaluation.ComplianceReport{}, evaluation.StateUnknown, gerr
-		}
-		graphFindings = gf
-	}
-	graphDigest, graphErr := cache.ComputeGraphFindingsDigest(cfg.GraphFindingsDir)
-	cacheKey.GraphFindings = graphDigest
-	useCache := graphErr == nil
 	cacheDir, _ := cache.DefaultCacheDir()
 	cache := cache.New(cacheDir)
 
 	var report evaluation.ComplianceReport
 	cacheHit := false
-	if cached, ok := cache.Load(cacheKey); useCache && ok {
+	if cached, ok := cache.Load(cacheKey); ok {
 		report = cached
 		cacheHit = true
 		// ControlRemediation is json:"-", so the cache's JSON
@@ -217,8 +201,8 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// metadata from cfg, mirroring what the cache-miss path does
 		// via Evaluate (evaluate_workflow.go). Without this, the warm
 		// hit's ToExtensions() returns nil and the emitted output
-		// silently omits the entire extensions block (context_name,
-		// selected_controls_source, resolved_paths, ...).
+		// silently omits the entire extensions block
+		// (selected_controls_source, resolved_paths, ...).
 		report.Metadata = cfg.Metadata
 		if w.Logger != nil {
 			w.Logger.Info("assessment cache hit", "key", cacheKey.Hex())
@@ -252,26 +236,21 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// NOTE: CompoundFindings are not counted in Summary.Violations or
 		// exit code. Correct while every chain composes existing CEL
 		// findings; update when Soufflé emits independent findings.
-		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, graphFindings, graphDependencyResolver{dir: cfg.GraphFindingsDir}, auditData.Snapshots)
+		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, graphDependencyResolver{}, auditData.Snapshots)
 
 		// Persist BEFORE the SLA pass so the cached report stays
 		// clock-independent. Best-effort: a persist failure is a
 		// missed optimisation, not a correctness problem, so log
 		// and continue rather than poisoning the assessment.
-		// An unreadable --graph-findings input is never stored: the key
-		// could not describe what produced the report.
-		if useCache {
-			if persistErr := cache.Persist(cacheKey, &report); persistErr != nil {
-				if w.Logger != nil {
-					w.Logger.Warn("assessment cache persist failed", "err", persistErr)
-				}
+		if persistErr := cache.Persist(cacheKey, &report); persistErr != nil {
+			if w.Logger != nil {
+				w.Logger.Warn("assessment cache persist failed", "err", persistErr)
 			}
 		}
 	}
 
-	// Post-assessment enrichment: SLA annotation then lifecycle-deadline
-	// escalation, in that order.
-	report.EnrichFindings(auditData.Controls, cfg.SLAConfig, cfg.Clock.Now(), w.Logger)
+	// Post-assessment enrichment: lifecycle-deadline escalation.
+	report.EnrichFindings(auditData.Controls, cfg.Clock.Now())
 
 	return report, report.SecurityState, nil
 }
@@ -341,7 +320,6 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	report *evaluation.ComplianceReport,
 	controls []policy.ControlDefinition,
 	chainDefs []policy.ChainDefinition,
-	graphFindings []findings.CompoundFinding,
 	deps policy.DependencyResolver,
 	snapshots []asset.Snapshot,
 ) {
@@ -378,17 +356,12 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	// CEL chains fire from control-level violations while graph chains
 	// fire from Datalog-derived relations (effective_access, bucket
 	// hijack paths, etc.). No cross-path deduplication is performed.
-	if len(graphFindings) > 0 {
-		markDegradedGraphEdges(graphFindings, snapshots)
-		report.ChainFindings = append(report.ChainFindings, graphFindings...)
-	}
 
 	// Recompute SecurityState after graph findings are appended.
 	// The assessor derives state from CEL findings only; graph chains
 	// from Soufflé can fire without any individual CEL violation.
 	if report.NeedsChainEscalation() {
 		report.SecurityState = evaluation.StateNonCompliant
-		report.Summary.Violations = max(report.Summary.Violations, len(report.ChainFindings))
 	}
 
 	annotateChainMembership(report)
@@ -404,14 +377,9 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	// marker findings carry no attack-stage semantics on their own.
 	report.AttackStageSummary = risk.BuildAttackStageSummary(failures[:violationCount], controlLookup)
 
-	rankAndPropagateExposures(report, controlLookup)
-
-	// Re-sort findings by the newly-populated score.
 	evaluation.SortFindings(report.Findings)
 
-	// Build consolidated Issues from the scored findings. Runs after
-	// ranking so ConsolidatedScore uses the final per-finding score
-	// including chain bonus. See docs/product/metrics.md § Metric 2.
+	// Build consolidated Issues from the findings.
 	report.Issues = evaluation.BuildIssues(report.Findings)
 }
 
@@ -438,27 +406,6 @@ func collectFailures(report *evaluation.ComplianceReport) ([]risk.FailingControl
 		failures = append(failures, report.MarkerFindings[i].ToFailingControl())
 	}
 	return failures, violationCount
-}
-
-func rankAndPropagateExposures(report *evaluation.ComplianceReport, controlLookup map[kernel.ControlID]*policy.ControlDefinition) {
-	rankInputs := make([]risk.RankInput, len(report.Findings))
-	for i := range report.Findings {
-		rankInputs[i] = report.Findings[i].ToRankInput()
-	}
-	report.TopExposures = risk.RankExposures(rankInputs, controlLookup, 0)
-
-	for i := range report.TopExposures {
-		er := &report.TopExposures[i]
-		if er.IsDanglingReference(len(report.Findings)) {
-			slog.Warn("workflow: dangling exposure reference; skipping",
-				"control_id", er.ControlID, "asset_id", er.AssetID,
-				"finding_index", er.FindingIndex, "findings_available", len(report.Findings))
-			continue
-		}
-		f := &report.Findings[er.FindingIndex]
-		f.ExposureScore = er.ExposureScore
-		f.ScoreBreakdown = &er.Breakdown
-	}
 }
 
 func annotateChainMembership(report *evaluation.ComplianceReport) {
@@ -653,7 +600,7 @@ func hasAnyPrefix(s string, prefixes ...string) bool {
 // != nil` but a future reader would silently drop diagnostic output.
 func EnrichReport(report *evaluation.ComplianceReport, controls []policy.ControlDefinition, chainDefs []policy.ChainDefinition, snapshots []asset.Snapshot) {
 	w := &AuditWorkflow{Logger: slog.Default()}
-	w.enrichWithRiskReasoning(report, controls, chainDefs, nil, nil, snapshots)
+	w.enrichWithRiskReasoning(report, controls, chainDefs, nil, snapshots)
 }
 
 // sharedRoleControlIDs lists controls that detect shared execution roles.

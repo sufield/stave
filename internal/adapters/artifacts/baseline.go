@@ -3,7 +3,6 @@ package artifacts
 import (
 	output "github.com/sufield/stave/internal/adapters/output"
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -23,9 +22,8 @@ type BaselineComparisonResult struct {
 func CompareAgainstBaseline(
 	san kernel.Sanitizer,
 	baseEntries []evaluation.BaselineEntry,
-	currentFindings []remediation.Finding,
+	current []evaluation.BaselineEntry,
 ) BaselineComparisonResult {
-	current := remediation.BaselineEntriesFromFindings(currentFindings)
 	if san != nil {
 		current = output.SanitizeBaselineEntries(san, current)
 	}

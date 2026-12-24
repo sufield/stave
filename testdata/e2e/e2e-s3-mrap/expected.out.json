@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c87cacb23d55a1a26041ff28fe16c78edbe08234b832d4cef8854c8018285dca",
@@ -14,13 +13,8 @@
       },
       "overall": "0044dc0b64dd3cab31a58af2c93dd84465fd1f10e9845211813504dc9f755b49"
     },
-    "policy_fingerprint": "6d76b0f2332c6506b338fc2ef568da2cb97c05392bcea2caa1de6e4c5f0b651e",
+    "policy_fingerprint": "97df2b5213e5970fc9e78456f1cf806685c7a576ea0324a4e398273edce9cab3",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -106,24 +100,9 @@
         "target": {
           "asset_id": "mrap-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four PAB flags on the MRAP."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.kind eq \"bucket\"",
@@ -178,8 +157,7 @@
             "has_safe_default": true,
             "description": "Set storage.mrap_public_access_blocked to true"
           }
-        ],
-        "action": "Enable all four PAB flags on the MRAP."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -261,24 +239,9 @@
         "target": {
           "asset_id": "mrap-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove public access from the MRAP policy."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.kind eq \"bucket\"",
@@ -333,8 +296,7 @@
             "has_safe_default": true,
             "description": "Set storage.mrap_policy_is_public to false"
           }
-        ],
-        "action": "Remove public access from the MRAP policy."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -372,9 +334,7 @@
       "headline_finding_id": "sha256:6b8f542fb7375365",
       "member_finding_ids": [
         "sha256:6b8f542fb7375365"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:39a55775082a5c89",
@@ -385,9 +345,7 @@
       "headline_finding_id": "sha256:c7b59aedfe481c1a",
       "member_finding_ids": [
         "sha256:c7b59aedfe481c1a"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -399,13 +357,11 @@
         "target": {
           "asset_id": "mrap-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four PAB flags on the MRAP."
+        }
       },
       "contributing_controls": [
         "CTL.S3.MRAP.PAB.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "mrap-bucket",
@@ -415,54 +371,17 @@
         "target": {
           "asset_id": "mrap-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove public access from the MRAP policy."
+        }
       },
       "contributing_controls": [
         "CTL.S3.MRAP.POLICY.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.MRAP.PAB.001",
-      "asset_id": "mrap-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.MRAP.POLICY.001",
-      "asset_id": "mrap-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -514,8 +433,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -544,7 +462,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

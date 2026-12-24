@@ -9,17 +9,17 @@ import (
 // ControlID identifies a control definition. Aliased from the
 // internal kernel package — library consumers get the same type the
 // evaluation engine uses, with zero conversion cost.
-// Used by: stave-author, stave-utils.
+// Callers: outside this repository, in stave-author, compliance-diff, genassetschemas, remediation, semantic-diff, souffle, validate-universals.
 type ControlID = kernel.ControlID
 
 // AssetID identifies an asset (e.g. an S3 bucket, an IAM policy).
 // Aliased from the internal asset package.
-// Used by: bucket-intent, stave-hackerone-tests.
+// Callers: outside this repository, in bucket-intent, stave-hackerone-tests.
 type AssetID = asset.ID
 
 // AssetType categorizes an asset (e.g. "storage_bucket",
 // "iam_policy"). Aliased from the internal kernel package.
-// Used by: stave-author, stave-utils.
+// Callers: outside this repository, in stave-author, genassetschemas, remediation, semantic-diff, souffle.
 type AssetType = kernel.AssetType
 
 // Vendor identifies the provider of an asset (e.g. "aws", "gcp").
@@ -28,7 +28,7 @@ type Vendor = kernel.Vendor
 
 // ScopeTag labels a control or finding with domain scope (e.g.
 // "aws", "s3"). Aliased from the internal kernel package.
-// Used by: stave-utils.
+// Callers: outside this repository, in compliance-diff, triage.
 type ScopeTag = kernel.ScopeTag
 
 // FindingID is the stable per-(control, asset) fingerprint the
@@ -54,7 +54,7 @@ type Classification = policy.Classification
 // consumers can compare library findings against these names
 // without importing internal packages.
 const (
-	StateAssertion     Classification = policy.ClassificationStateAssertion // Used by: bucket-intent.
+	StateAssertion     Classification = policy.ClassificationStateAssertion // Callers: outside this repository, in bucket-intent.
 	ParameterizedCheck Classification = policy.ClassificationParameterizedCheck
 	AbsenceCheck       Classification = policy.ClassificationAbsenceCheck
 	AggregateCheck     Classification = policy.ClassificationAggregateCheck
@@ -98,26 +98,8 @@ type ExemptionRule = policy.ExemptionRule
 // Aliased from controldef for the same reason as ExemptionConfig.
 type AcknowledgmentConfig = policy.AcknowledgmentConfig
 
+// ExceptionConfig holds time-boxed control/asset exceptions.
+type ExceptionConfig = policy.ExceptionConfig
+
 // AcknowledgmentRule is a single accepted-risk record.
 type AcknowledgmentRule = policy.AcknowledgmentRule
-
-// SLAConfig captures the SLA policy parameters used to flag SLA
-// breaches on findings during evaluation. Mirrored intentionally
-// (rather than aliased to evaluation.SLAConfig) so the public API
-// shape stays stable even if the internal struct gains fields.
-type SLAConfig struct {
-	// ProfileID names the SLA profile (e.g. "default", "hipaa",
-	// "pci_dss_v4"). Surfaced on report metadata.
-	ProfileID string
-
-	// DeadlineBySeverity maps severity to deadline in hours.
-	// A finding whose dwell time exceeds the deadline for its
-	// severity is flagged SLABreached and counted in
-	// Assessment.SLABreaches.
-	DeadlineBySeverity map[policy.Severity]float64
-
-	// EscalationFactor multiplies severity by one tier per
-	// multiple of the deadline elapsed (e.g. 2× the deadline
-	// escalates severity by one tier).
-	EscalationFactor float64
-}

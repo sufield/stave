@@ -6,7 +6,7 @@ import (
 	"io"
 )
 
-// Renderer is the format-dispatch interface for `stave pack`. New formats add a
+// Renderer is the format-dispatch interface for `stave plan --packs`. New formats add a
 // concrete type and a case in NewRenderer.
 type Renderer interface {
 	Render(w io.Writer, payload any) error
@@ -42,7 +42,7 @@ func (textRenderer) Render(w io.Writer, payload any) error {
 	case []listLine:
 		fmt.Fprintln(w, "Available packs:")
 		for _, l := range v {
-			fmt.Fprintf(w, "  %-16s %s (%d controls)\n", l.Name, l.Title, l.Count)
+			fmt.Fprintf(w, "  %-16s %s\n", l.Name, l.Title)
 		}
 	default:
 		return fmt.Errorf("pack text renderer: unsupported payload %T", payload)

@@ -30,7 +30,7 @@ the state is unsafe.
 Now look at the control for our narrative thread:
 
 ```bash
-stave explain CTL.IAM.TRUST.MFA.001 --controls internal/controls
+stave diagnose control CTL.IAM.TRUST.MFA.001 --controls internal/controls
 ```
 
 ```
@@ -65,7 +65,7 @@ auditable.
 
 ## Verify
 
-Run `stave explain CTL.IAM.TRUST.MFA.001 --controls internal/controls` and
+Run `stave diagnose control CTL.IAM.TRUST.MFA.001 --controls internal/controls` and
 identify which rule checks for the MFA condition.
 
 Next: [Lab 04 — Predicates](04-predicates.md)

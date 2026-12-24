@@ -63,9 +63,6 @@ func (a *App) buildPanicErrorInfo(sanitized string) *ui.ErrorInfo {
 	}
 
 	action := "Rerun with -vv and report the error at " + metadata.IssuesRef() + " if it persists."
-	if a.Edition == EditionDev {
-		action = "Rerun with -vv, then run `stave-dev doctor` to diagnose if this error persists."
-	}
 
 	return ui.NewErrorInfo(ui.CodeInternalError, userMsg).
 		WithTitle("Internal error").

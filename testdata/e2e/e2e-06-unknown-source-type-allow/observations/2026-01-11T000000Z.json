@@ -5,6 +5,15 @@
     "tool_version": "1.6.3"
   },
   "captured_at": "2026-01-11T00:00:00Z",
-  "assets": [],
+  "assets": [
+    {
+      "id": "bucket-a",
+      "type": "aws_s3_bucket",
+      "vendor": "aws",
+      "properties": {
+        "public": false
+      }
+    }
+  ],
   "source": "deployed"
 }

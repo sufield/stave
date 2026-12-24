@@ -8,21 +8,15 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/cmd/cmdutil/projconfig"
-	"github.com/sufield/stave/cmd/cmdutil/projctx"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
-// resolveConfigDefaults fills flag values from project config when the user
-// did not set them explicitly on the command line.
+// resolveConfigDefaults fills --max-unsafe from STAVE_MAX_UNSAFE when the
+// user did not set it on the command line.
 func (o *options) resolveConfigDefaults(cmd *cobra.Command) {
-	eval := cmdctx.ResolverFromCmd(cmd)
-	if !cmd.Flags().Changed("max-unsafe") {
-		o.MaxUnsafeDuration = eval.MaxUnsafeDuration()
-	}
+	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
 }
 
 type options struct {
@@ -30,6 +24,7 @@ type options struct {
 	Controls     string
 	Observations string
 	InputPath    string // --in
+	ExemptFile   string // --exempt-file
 
 	// Configuration
 	MaxUnsafeDuration string
@@ -60,7 +55,7 @@ type options struct {
 }
 
 // newOptions initializes defaults with zero values for config-derived fields.
-// Call resolveConfigDefaults after flag parsing to fill in project-config defaults.
+// Call resolveConfigDefaults after flag parsing to fill in env-var defaults.
 func newOptions() *options {
 	return &options{
 		Controls:     "",
@@ -71,16 +66,15 @@ func newOptions() *options {
 
 func (o *options) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
-	f.StringVarP(&o.Controls, "controls", "i", o.Controls, "Path to control definitions (inferred if omitted)")
-	f.StringVarP(&o.Observations, "observations", "o", o.Observations, "Path to observation snapshots (inferred if omitted)")
+	f.StringVarP(&o.Controls, "controls", "i", o.Controls, "Path to control definitions")
+	f.StringVarP(&o.Observations, "observations", "o", o.Observations, "Path to observation snapshots")
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration"))
 	f.StringVar(&o.EvalTimeRaw, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
-	f.StringVar(&o.EvalTimeRaw, "now", "", "Alias for --eval-time")
-	_ = f.MarkDeprecated("now", "please use --eval-time instead")
 	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: text or json")
 	f.BoolVar(&o.Strict, "strict", false, "Treat warnings as errors (exit 2)")
 	f.BoolVar(&o.FixHints, "fix-hints", false, "Print remediation hints after issues")
 	f.StringVar(&o.InputPath, "in", "", "Single input file or '-' for stdin")
+	f.StringVar(&o.ExemptFile, "exempt-file", "", "Lint a risk-acceptance file (stave-acknowledgments.yaml) instead of controls and observations")
 	f.StringVar(&o.SchemaVersion, "schema-version", "", "Contract schema version override")
 	f.StringVar(&o.Kind, "kind", "", "Contract kind: control|observation|finding")
 	f.StringVar(&o.Template, "template", "", "Custom output template")
@@ -100,10 +94,16 @@ func (o *options) Prepare(cmd *cobra.Command) error {
 	)
 }
 
-// normalizeAndValidate cleans user input, applies project-root inference,
-// and validates flag combinations.
+// normalizeAndValidate cleans user input and validates flag combinations.
 func (o *options) normalizeAndValidate(controlsChanged, obsChanged bool) error {
 	o.InputPath = fsutil.CleanUserPath(o.InputPath)
+	if o.ExemptFile != "" {
+		if o.InputPath != "" || controlsChanged || obsChanged {
+			return &ui.UserError{Err: errors.New("--exempt-file lints only the acceptance file; drop --in, --controls and --observations")}
+		}
+		o.ExemptFile = fsutil.CleanUserPath(o.ExemptFile)
+		return nil
+	}
 	o.Kind = strings.TrimSpace(o.Kind)
 	o.SchemaVersion = strings.TrimSpace(o.SchemaVersion)
 
@@ -118,7 +118,7 @@ func (o *options) normalizeAndValidate(controlsChanged, obsChanged bool) error {
 		ObservationsDir:            o.Observations,
 		ControlsChanged:            controlsChanged,
 		ObsChanged:                 obsChanged,
-		SkipPathInference:          singleFileMode,
+		SkipDirChecks:              singleFileMode,
 		SkipControlsValidation:     singleFileMode,
 		SkipObservationsValidation: singleFileMode,
 		SkipMaxUnsafe:              true,
@@ -133,34 +133,12 @@ func (o *options) normalizeAndValidate(controlsChanged, obsChanged bool) error {
 	o.Observations = ec.ObservationsDir
 	o.useBuiltinControls = ec.UseBuiltinControls
 
-	// Validate context resolution (fail-fast if context state is broken).
-	if ec.Resolver != nil {
-		if _, resolveErr := ec.Resolver.ResolveSelected(); resolveErr != nil {
-			return fmt.Errorf("resolve project context: %w", resolveErr)
-		}
-	}
-
 	return nil
 }
 
 // logEnvironment emits debug-level context information for troubleshooting.
 func (o *options) logEnvironment() {
-	resolver, err := projctx.NewResolver()
-	if err != nil {
-		return
-	}
-	_, cfgPath, cfgErr := projconfig.FindProjectConfigWithPath("")
-	if cfgErr != nil {
-		slog.Debug("unexpected error finding project config", "error", cfgErr)
-	}
-
-	ctxName := "none"
-	if sc, scErr := resolver.ResolveSelected(); scErr == nil && sc.Active && strings.TrimSpace(sc.Name) != "" {
-		ctxName = sc.Name
-	}
 	slog.Debug("validate environment",
-		"context", ctxName,
-		"config", compose.EmptyDash(cfgPath),
 		"controls", o.Controls,
 		"observations", o.Observations)
 }

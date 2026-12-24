@@ -17,7 +17,6 @@ func TestRunInfo_OfflineField(t *testing.T) {
 		Offline:           true,
 		EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 		MaxUnsafeDuration: kernel.Duration(168 * time.Hour),
-		Snapshots:         2,
 		EvaluatedState:    "deployed",
 	}
 

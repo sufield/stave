@@ -84,9 +84,6 @@ func TestDiagnoseExecuteAndLoaders(t *testing.T) {
 		if report == nil {
 			t.Fatal("expected report")
 		}
-		if report.Summary.TotalControls != 1 {
-			t.Fatalf("total controls=%d, want 1", report.Summary.TotalControls)
-		}
 	})
 
 	t.Run("evaluates fresh when no previous result", func(t *testing.T) {

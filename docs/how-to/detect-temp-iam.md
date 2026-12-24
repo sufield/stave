@@ -46,19 +46,19 @@ This is your access exception review list. Every item on it is a role or credent
 
 ### 3. Trend across months
 
-Feed a directory of chronological assessment outputs into `stave-grc trend`:
+Query a directory of chronological assessment outputs with DuckDB ([`examples/duckdb-trends`](../../examples/duckdb-trends/)):
 
 ```bash
 # doctest:skip — requires pre-existing assessments directory with historical assessment outputs
-stave-grc trend --history ./assessments/ --format json
+examples/duckdb-trends/run.sh ./assessments/
 ```
 
-Trend computes:
+The queries show:
 
 - **Persisted findings.** Dormant last month, still dormant this month. This is temporary that became permanent.
 - **New findings.** Appeared this month for the first time. Fresh exceptions to investigate.
 - **Resolved findings.** Were in last month's output, gone this month. Somebody cleaned up.
-- **Oscillating findings.** Disappear during review periods, reappear after. The gaming pattern that point-in-time reviews can't catch.
+- **Reopened findings.** The churn query counts findings that close and then open again. The gaming pattern that point-in-time reviews can't catch.
 
 ### 4. Act on what persisted
 
@@ -69,10 +69,10 @@ The review meeting changes from "let's go through the spreadsheet" to "here are 
 | Manual process | Stave equivalent |
 |---|---|
 | Spreadsheet of temporary access grants | `stave apply` findings filtered by dormancy controls |
-| Calendar reminder to review exceptions | `stave-grc trend` run monthly — no reminder needed |
+| Calendar reminder to review exceptions | The DuckDB trend queries run monthly — no reminder needed |
 | Asking managers "is this still needed?" | Finding persisted across two runs — evidence says no |
 | Quarterly access review meeting | Trend output IS the review — items are pre-identified |
-| Hoping someone revokes expired access | Oscillation detection catches re-granted access |
+| Hoping someone revokes expired access | The churn query catches re-granted access |
 
 ## What this doesn't replace
 
@@ -107,7 +107,7 @@ stave apply --observations snapshot.json --format json > assessments/$(date +%Y-
 stave apply --observations snapshot-next.json --format json > assessments/$(date +%Y-%m).json
 
 # Compare — what persisted?
-stave-grc trend --history ./assessments/ --format json
+examples/duckdb-trends/run.sh ./assessments/
 ```
 
 Two runs and a trend. The spreadsheet is retired.

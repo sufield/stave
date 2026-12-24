@@ -232,7 +232,7 @@ func ExtractFacts(doc *sir.Document) []Fact {
 //
 // Kept as a separate boundary pass rather than folded into
 // ExtractFacts so callers that don't surface freshness — e.g.
-// pkg/stave/internal/applycore building fact-id correlations —
+// internal/facade/applycore building fact-id correlations —
 // don't pay the parse cost. The export sir command runs both;
 // applycore runs only ExtractFacts.
 //

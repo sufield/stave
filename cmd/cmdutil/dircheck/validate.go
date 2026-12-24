@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/sufield/stave/cmd/cmdutil/projctx"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -24,18 +23,10 @@ func CheckDir(path string) error {
 
 // ValidateFlagDir is a CLI helper that validates a directory path associated
 // with a flag. If validation fails, it enriches the error with UI-specific
-// hints and any available path-inference diagnostics.
-func ValidateFlagDir(flag, path, inferKey string, hint error, log *projctx.InferenceLog) error {
+// hints.
+func ValidateFlagDir(flag, path string, hint error) error {
 	if err := CheckDir(path); err != nil {
-		err = ui.DirectoryAccessError(flag, path, err, hint)
-
-		if log != nil {
-			if detail := log.Explain(inferKey); detail != "" {
-				return fmt.Errorf("%w\n%s", err, detail)
-			}
-		}
-
-		return err //nolint:wrapcheck // already names the flag and path, and carries the fix (exit 2).
+		return ui.DirectoryAccessError(flag, path, err, hint) //nolint:wrapcheck // already names the flag and path, and carries the fix (exit 2).
 	}
 	return nil
 }

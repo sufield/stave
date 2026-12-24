@@ -2,11 +2,11 @@ package report
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
-	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
 	"github.com/sufield/stave/internal/core/evaluation/diagnosis"
@@ -30,7 +30,6 @@ const (
 // AssessmentRequest bundles inputs for constructing a security assessment.
 type AssessmentRequest struct {
 	Run                   evaluation.RunInfo
-	Summary               evaluation.ComplianceSummary
 	SecurityState         evaluation.SecurityState
 	RiskSignals           findings.ThresholdItems
 	Findings              []remediation.Finding
@@ -40,7 +39,6 @@ type AssessmentRequest struct {
 	ChainFindings         []findings.CompoundFinding
 	NearMissChains        []findings.NearMissChain
 	AttackStageSummary    map[kernel.AttackStage]string
-	TopExposures          []findings.ExposureRank
 	Issues                []evaluation.Issue
 	SkippedControls       []evaluation.SkippedControl
 	ExemptedAssets        []asset.ExemptedAsset
@@ -97,32 +95,6 @@ func (a *Assessment) Before(other *Assessment) bool {
 	return a.Run.EvalTime.Before(other.Run.EvalTime)
 }
 
-// SLASummary returns the (total, breached) pair that summarises the
-// assessment's SLA posture: total counts findings carrying an SLA
-// deadline, breached counts the subset that have lapsed past it.
-// Replaces the manual nil-check + IsOverdue loop duplicated in
-// cmd/collect/cmd.go's posture-score path so callers ask the
-// assessment for its SLA shape directly.
-//
-// Returns (0, 0) on a nil receiver so caller-side branches stay
-// non-panicking.
-func (a *Assessment) SLASummary() (total, breached int) {
-	if a == nil {
-		return 0, 0
-	}
-	for i := range a.Findings {
-		f := &a.Findings[i]
-		if !f.HasSLA() {
-			continue
-		}
-		total++
-		if f.IsOverdue() {
-			breached++
-		}
-	}
-	return total, breached
-}
-
 // SnapshotID returns the deterministic snapshot identifier
 // callers (cmd/score's trend builder) attach to per-assessment
 // rows: "snap-YYYYMMDD" derived from Run.EvalTime, or "" when the
@@ -133,27 +105,6 @@ func (a *Assessment) SnapshotID() string {
 		return ""
 	}
 	return "snap-" + a.Run.EvalTime.Format("20060102")
-}
-
-// CountBySeverity tallies the assessment's findings into the four
-// named severity buckets (critical / high / medium / low). Replaces
-// the open-coded switch loops in
-// internal/app/execreport/builder_helpers.go and
-// internal/app/consolidate/consolidate.go so summary builders ask the
-// assessment for its counts instead of iterating Findings themselves.
-//
-// The total count callers used to track separately is available via
-// SeverityCounts.Total(), or len(a.Findings) when callers want every
-// finding regardless of severity tier.
-func (a *Assessment) CountBySeverity() SeverityCounts {
-	var c SeverityCounts
-	if a == nil {
-		return c
-	}
-	for i := range a.Findings {
-		c.Add(a.Findings[i].ControlSeverity)
-	}
-	return c
 }
 
 // ValidateKind reports an error if the assessment's Kind discriminator
@@ -175,88 +126,21 @@ func (a *Assessment) ValidateKind(expected Kind, source string) error {
 	return nil
 }
 
-// SeverityCounts groups per-severity finding counters used by
-// summary builders. Centralising the shape lets Assessment own the
-// canonical "tally findings by control severity" routine and keeps
-// downstream summaries (FindingsSummary in execreport,
-// AccountSummary in consolidate, TeamSummary in plan/grouper) from
-// each reproducing the same switch-on-BucketName loop.
-type SeverityCounts struct {
-	Critical int `json:"critical"`
-	High     int `json:"high"`
-	Medium   int `json:"medium"`
-	Low      int `json:"low"`
-}
-
-// Total returns the sum of the four named tiers. Convenient for
-// callers that already track a separate "total findings" count and
-// want to assert consistency. Pointer receiver matches Add — keeps
-// the SeverityCounts method set on a single receiver kind.
-func (c *SeverityCounts) Total() int {
-	return c.Critical + c.High + c.Medium + c.Low
-}
-
-// AsMap returns the counts keyed by canonical bucket name
-// (critical / high / medium / low). Buckets with zero count are
-// omitted so the map mirrors the open-coded "if count > 0" hooks
-// trend metrics used. Allows cmd-side renderers to consume the
-// same severity tally as JSON or template output without
-// reproducing the four-field struct unpack.
-func (c *SeverityCounts) AsMap() map[string]int {
-	if c == nil {
-		return nil
-	}
-	out := make(map[string]int, 4)
-	if c.Critical > 0 {
-		out["critical"] = c.Critical
-	}
-	if c.High > 0 {
-		out["high"] = c.High
-	}
-	if c.Medium > 0 {
-		out["medium"] = c.Medium
-	}
-	if c.Low > 0 {
-		out["low"] = c.Low
-	}
-	return out
-}
-
-// Add increments the bucket that matches the given severity by 1.
-// Severity values that don't map to one of the four named tiers
-// (None, Info) are dropped — the counters represent only the
-// reportable severity ladder. Used by Assessment.CountBySeverity
-// and exposed for callers that count from non-Assessment sources
-// (plan/grouper's PlanFinding tally).
-func (c *SeverityCounts) Add(s policy.Severity) {
-	switch s.BucketName() {
-	case "critical":
-		c.Critical++
-	case "high":
-		c.High++
-	case "medium":
-		c.Medium++
-	case "low":
-		c.Low++
-	}
-}
-
 // Assessment is the top-level schema for a security evaluation outcome.
 type Assessment struct {
 	SchemaVersion         kernel.Schema                 `json:"schema_version"`
 	Kind                  Kind                          `json:"kind"`
 	Run                   evaluation.RunInfo            `json:"run"`
-	Summary               evaluation.ComplianceSummary  `json:"summary"`
 	Status                evaluation.SecurityState      `json:"status"`
+	AtomicFindingsOmitted bool                          `json:"atomic_findings_omitted,omitempty"`
 	RiskSignals           findings.ThresholdItems       `json:"risk_signals,omitempty"`
 	Findings              []remediation.Finding         `json:"findings"`
-	IndeterminateFindings []remediation.Finding         `json:"indeterminate_findings,omitempty"`
+	IndeterminateFindings []remediation.Finding         `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
 	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
 	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
-	TopExposures          []findings.ExposureRank       `json:"top_exposures,omitempty"`
 	Issues                []evaluation.Issue            `json:"issues,omitempty"`
 	RemediationGroups     []remediation.Group           `json:"remediation_groups,omitempty"`
 	SkippedControls       []evaluation.SkippedControl   `json:"skipped_controls,omitempty"`
@@ -266,6 +150,61 @@ type Assessment struct {
 	Extensions            *evaluation.Extensions        `json:"extensions,omitempty"`
 }
 
+// ErrAtomicFindingsHidden is returned when an assessment cannot be compared
+// against a baseline or another run: stave apply without --include-atomic
+// left the single-control findings out of the file.
+var ErrAtomicFindingsHidden = errors.New("the evaluation lists only compound findings, so its single-control findings cannot be compared.\nFix: re-run stave apply with --include-atomic")
+
+// HidesAtomicFindings reports whether the file leaves out single-control
+// findings (atomic_findings_omitted).
+func (a *Assessment) HidesAtomicFindings() bool {
+	return a != nil && a.AtomicFindingsOmitted
+}
+
+// ViolationCount is the number of violations a gate must see: the larger
+// of the listed single-control and compound findings. Suppressed
+// (acknowledged or excepted) findings are not violations.
+func (a *Assessment) ViolationCount() int {
+	if a == nil {
+		return 0
+	}
+	return max(len(a.activeFindings()), len(a.ChainFindings))
+}
+
+// activeFindings returns the listed single-control findings that count as
+// violations: suppressed (acknowledged or excepted) ones are left out, as
+// so they are not violations.
+func (a *Assessment) activeFindings() []remediation.Finding {
+	out := make([]remediation.Finding, 0, len(a.Findings))
+	for i := range a.Findings {
+		if !a.Findings[i].IsSuppressed() {
+			out = append(out, a.Findings[i])
+		}
+	}
+	return out
+}
+
+// BaselineEntries returns what a baseline records for this assessment: one
+// entry per single-control finding (control + asset) and one per compound
+// finding (finding_id), so a new attack chain counts as a new finding.
+func (a *Assessment) BaselineEntries() []evaluation.BaselineEntry {
+	if a == nil {
+		return nil
+	}
+	entries := remediation.BaselineEntriesFromFindings(a.activeFindings())
+	seen := make(map[kernel.FindingID]bool, len(a.ChainFindings))
+	for i := range a.ChainFindings {
+		c := &a.ChainFindings[i]
+		if seen[c.FindingID] {
+			continue
+		}
+		seen[c.FindingID] = true
+		entries = append(entries, evaluation.BaselineEntry{FindingID: c.FindingID, ChainID: c.ChainID, AssetID: c.AssetID})
+	}
+	evaluation.SortBaselineEntries(entries)
+	return entries
+}
+
 // NewAssessment constructs an Assessment with normalized slices
 // (nil → [] for stable JSON output).
 func NewAssessment(req AssessmentRequest) *Assessment {
@@ -273,7 +212,6 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		SchemaVersion:         kernel.SchemaOutput,
 		Kind:                  KindAssessment,
 		Run:                   req.Run,
-		Summary:               req.Summary,
 		Status:                req.SecurityState,
 		RiskSignals:           req.RiskSignals,
 		Findings:              emptyIfNil(req.Findings),
@@ -283,7 +221,6 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		ChainFindings:         req.ChainFindings,
 		NearMissChains:        req.NearMissChains,
 		AttackStageSummary:    req.AttackStageSummary,
-		TopExposures:          req.TopExposures,
 		Issues:                req.Issues,
 		SkippedControls:       emptyIfNil(req.SkippedControls),
 		ExemptedAssets:        emptyIfNil(req.ExemptedAssets),

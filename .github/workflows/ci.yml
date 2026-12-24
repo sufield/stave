@@ -226,7 +226,6 @@ jobs:
 
           # -parallel=2 matches the 2-core runner; no -race on PRs
           echo "$pkgs" | xargs go test \
-            -tags stavedev \
             -count=1 \
             -parallel=2 \
             -timeout 15m
@@ -267,7 +266,7 @@ jobs:
           set -euo pipefail
           pkgs=$(go list ./... | grep -vE '/e2e$')
           GORACE="halt_on_error=1 history_size=4" \
-          go test -tags stavedev -race -count=1 -parallel=2 -timeout 30m $pkgs
+          go test -race -count=1 -parallel=2 -timeout 30m $pkgs
 
   lint-bug-patterns:
     name: Bug pattern lint

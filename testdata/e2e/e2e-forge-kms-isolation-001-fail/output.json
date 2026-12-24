@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c4a3fddda3db91dd0b06b2aeda267094f0dee9b9cfc0a3754b2af958763fb2ac",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "482e418f9855df54e54537328a86244507d520538d5f2948b2e03fd33cf8bf68",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -147,39 +141,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.KMS.ISOLATION.001",
-      "asset_id": "arn:aws:s3:::dev-sandbox-logs",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.KMS.ISOLATION.001",
-      "asset_id": "arn:aws:s3:::phi-records-prod",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-kms-isolation-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-kms-isolation-001-fail/observations"

@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6b6a455b273a233f2510657d8d6107753af37725b520ffa24f510466dd2a3c38",
@@ -14,13 +13,8 @@
       },
       "overall": "d696c44738921fed4375a7fbd55e6fc1ef262b9cb67bbdb07b42df2d6cea0cd9"
     },
-    "policy_fingerprint": "784fabcd6e432a6a72ef5c226045b23e4c637b8f499b2662ac6d0bcd70785a32",
+    "policy_fingerprint": "58beb829a643330a6b1584ebadf8185c049b3a6d78f80401b62f2a632e752749",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -46,6 +40,164 @@
     }
   ],
   "findings": [
+    {
+      "finding_id": "sha256:38c6b9bb03eac667",
+      "control_id": "CTL.S3.CONTROLS.001",
+      "control_name": "Public Access Block Must Be Enabled",
+      "control_description": "S3 buckets must have the public access block fully enabled. When disabled, the bucket has no safety net against accidental public exposure from policy or ACL changes. This detects the enabling condition for public access, not the exposure itself.\n",
+      "asset_id": "omise-cdn-2",
+      "asset_type": "aws_s3_bucket",
+      "asset_vendor": "aws",
+      "evidence": {
+        "first_unsafe_at": "2026-01-01T00:00:00Z",
+        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
+        "unsafe_duration_hours": 240,
+        "misconfigurations": [
+          {
+            "property": "storage.controls.public_access_fully_blocked",
+            "actual_value": false,
+            "operator": "eq",
+            "unsafe_value": false
+          },
+          {
+            "property": "storage.kind",
+            "actual_value": "bucket",
+            "operator": "eq",
+            "unsafe_value": "bucket"
+          }
+        ],
+        "root_causes": [
+          "general"
+        ],
+        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+      },
+      "control_severity": "high",
+      "control_compliance": {
+        "cis_aws_v1.4.0": "2.1.5",
+        "cis_aws_v3.0": "2.1.4",
+        "fedramp_moderate": "AC-3",
+        "ffiec": "ISH-4",
+        "gdpr": "Art.32",
+        "iso_27001_2022": "A.8.3",
+        "nist_800_53_r5": "AC-3",
+        "nist_csf_2.0": "PR.PS",
+        "pci_dss_v3.2.1": "1.3.6",
+        "pci_dss_v4.0": "2.2.1",
+        "soc2": "CC6.1"
+      },
+      "control_compliance_ccm_v4": [
+        "DSP-07",
+        "DSP-17"
+      ],
+      "posture_drift": {
+        "pattern": "persistent",
+        "exposure_window_count": 1
+      },
+      "remediation": {
+        "description": "Public Access Block is not fully enabled. The bucket has no safety net against accidental public exposure from policy or ACL changes.",
+        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.",
+        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"controls\": {\n      \"public_access_fully_blocked\": true\n    }\n  }\n}\n"
+      },
+      "fix_plan": {
+        "id": "fix-036969967de51e6b",
+        "target": {
+          "asset_id": "omise-cdn-2",
+          "asset_type": "aws_s3_bucket"
+        }
+      },
+      "exploitability": "reachable",
+      "reasoning_trace": [
+        {
+          "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
+          "observation_key": "storage.controls.public_access_fully_blocked",
+          "operator": "eq",
+          "expected_value": false,
+          "observed_value": false
+        },
+        {
+          "predicate_expr": "storage.kind eq \"bucket\"",
+          "observation_key": "storage.kind",
+          "operator": "eq",
+          "expected_value": "bucket",
+          "observed_value": "bucket"
+        }
+      ],
+      "remediation_context": {
+        "asset": {
+          "id": "omise-cdn-2",
+          "type": "aws_s3_bucket",
+          "vendor": "aws"
+        },
+        "violation": {
+          "control_id": "CTL.S3.CONTROLS.001",
+          "control_name": "Public Access Block Must Be Enabled",
+          "severity": "high",
+          "reasoning": [
+            {
+              "clause": "all four Public Access Block flags are enabled = false",
+              "observation_key": "storage.controls.public_access_fully_blocked",
+              "observed_value": false
+            },
+            {
+              "clause": "storage.kind = \"bucket\"",
+              "observation_key": "storage.kind",
+              "observed_value": "bucket"
+            }
+          ]
+        },
+        "changes": [
+          {
+            "path": "storage.controls.public_access_fully_blocked",
+            "current_value": "false",
+            "required_value": "true",
+            "has_safe_default": true,
+            "description": "Set storage.controls.public_access_fully_blocked to true"
+          },
+          {
+            "path": "storage.kind",
+            "current_value": "bucket",
+            "required_value": "any value other than bucket",
+            "has_safe_default": false,
+            "description": "Change storage.kind away from bucket"
+          }
+        ]
+      },
+      "classification": "state_assertion",
+      "scope_tags": [
+        "aws",
+        "s3"
+      ],
+      "defect": "The bucket's Public Access Block is not fully enabled — at least one of BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets is disabled. The bucket has no catch-all defense against a future ACL or policy change that would expose content publicly.\n",
+      "infection": "PAB is a defense-in-depth control: even if the bucket is currently private, any subsequent change to the bucket policy or ACL can make it public with no intermediate warning. PAB, when fully enabled, rejects the change at configuration time — the AWS API returns an error rather than accepting the unsafe policy. Without PAB, operators performing routine maintenance or automation running at scale can accidentally flip a bucket public. Audit trails attribute the exposure to the operator or script, not to the absent safety net, so investigations often miss that PAB-on-everywhere would have prevented the incident.\n",
+      "failure": "Future accidental exposure through routine bucket changes. The bucket is not currently public, so this control is preventive, not reactive — the failure it describes is whatever would happen if an unrelated configuration change made the bucket public. Enabling PAB eliminates the class entirely for this bucket regardless of which mechanism (ACL, policy, future API surface) would otherwise have opened the exposure.\n",
+      "delta": [
+        {
+          "property_label": "S3 Public Access Block",
+          "property_path": "storage.controls.public_access_fully_blocked",
+          "current_value": "false",
+          "fix_action": "set to true (enable)"
+        }
+      ],
+      "contributing_fact_ids": [
+        "5228bf5c0a50",
+        "e85f643bdb4a",
+        "0a371cbbc689",
+        "cb783a27fec8",
+        "5daa917b877e",
+        "dd5947fd165a",
+        "3ff2b83f7b3c",
+        "28f5f6ebc2f4",
+        "1f41a1e21e4c",
+        "1955902db277",
+        "4452cfb07632",
+        "36633413e994",
+        "3dbb20419133",
+        "a3efb38b35be",
+        "f1becb760959",
+        "a3efb38b35be",
+        "0a631c86331f"
+      ]
+    },
     {
       "finding_id": "sha256:9ee1258e96a942cf",
       "control_id": "CTL.S3.PUBLIC.001",
@@ -133,8 +285,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -175,20 +326,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -224,8 +361,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -241,179 +377,6 @@
           "property_path": "storage.access.public_read",
           "current_value": "true",
           "fix_action": "set to false (disable)"
-        }
-      ],
-      "contributing_fact_ids": [
-        "5228bf5c0a50",
-        "e85f643bdb4a",
-        "0a371cbbc689",
-        "cb783a27fec8",
-        "5daa917b877e",
-        "dd5947fd165a",
-        "3ff2b83f7b3c",
-        "28f5f6ebc2f4",
-        "1f41a1e21e4c",
-        "1955902db277",
-        "4452cfb07632",
-        "36633413e994",
-        "3dbb20419133",
-        "a3efb38b35be",
-        "f1becb760959",
-        "a3efb38b35be",
-        "0a631c86331f"
-      ]
-    },
-    {
-      "finding_id": "sha256:38c6b9bb03eac667",
-      "control_id": "CTL.S3.CONTROLS.001",
-      "control_name": "Public Access Block Must Be Enabled",
-      "control_description": "S3 buckets must have the public access block fully enabled. When disabled, the bucket has no safety net against accidental public exposure from policy or ACL changes. This detects the enabling condition for public access, not the exposure itself.\n",
-      "asset_id": "omise-cdn-2",
-      "asset_type": "aws_s3_bucket",
-      "asset_vendor": "aws",
-      "evidence": {
-        "first_unsafe_at": "2026-01-01T00:00:00Z",
-        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
-        "unsafe_duration_hours": 240,
-        "misconfigurations": [
-          {
-            "property": "storage.controls.public_access_fully_blocked",
-            "actual_value": false,
-            "operator": "eq",
-            "unsafe_value": false
-          },
-          {
-            "property": "storage.kind",
-            "actual_value": "bucket",
-            "operator": "eq",
-            "unsafe_value": "bucket"
-          }
-        ],
-        "root_causes": [
-          "general"
-        ],
-        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
-      },
-      "control_severity": "high",
-      "control_compliance": {
-        "cis_aws_v1.4.0": "2.1.5",
-        "cis_aws_v3.0": "2.1.4",
-        "fedramp_moderate": "AC-3",
-        "ffiec": "ISH-4",
-        "gdpr": "Art.32",
-        "iso_27001_2022": "A.8.3",
-        "nist_800_53_r5": "AC-3",
-        "nist_csf_2.0": "PR.PS",
-        "pci_dss_v3.2.1": "1.3.6",
-        "pci_dss_v4.0": "2.2.1",
-        "soc2": "CC6.1"
-      },
-      "control_compliance_ccm_v4": [
-        "DSP-07",
-        "DSP-17"
-      ],
-      "posture_drift": {
-        "pattern": "persistent",
-        "exposure_window_count": 1
-      },
-      "remediation": {
-        "description": "Public Access Block is not fully enabled. The bucket has no safety net against accidental public exposure from policy or ACL changes.",
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.",
-        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"controls\": {\n      \"public_access_fully_blocked\": true\n    }\n  }\n}\n"
-      },
-      "fix_plan": {
-        "id": "fix-036969967de51e6b",
-        "target": {
-          "asset_id": "omise-cdn-2",
-          "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
-      },
-      "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "reasoning_trace": [
-        {
-          "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
-          "observation_key": "storage.controls.public_access_fully_blocked",
-          "operator": "eq",
-          "expected_value": false,
-          "observed_value": false
-        },
-        {
-          "predicate_expr": "storage.kind eq \"bucket\"",
-          "observation_key": "storage.kind",
-          "operator": "eq",
-          "expected_value": "bucket",
-          "observed_value": "bucket"
-        }
-      ],
-      "remediation_context": {
-        "asset": {
-          "id": "omise-cdn-2",
-          "type": "aws_s3_bucket",
-          "vendor": "aws"
-        },
-        "violation": {
-          "control_id": "CTL.S3.CONTROLS.001",
-          "control_name": "Public Access Block Must Be Enabled",
-          "severity": "high",
-          "reasoning": [
-            {
-              "clause": "all four Public Access Block flags are enabled = false",
-              "observation_key": "storage.controls.public_access_fully_blocked",
-              "observed_value": false
-            },
-            {
-              "clause": "storage.kind = \"bucket\"",
-              "observation_key": "storage.kind",
-              "observed_value": "bucket"
-            }
-          ]
-        },
-        "changes": [
-          {
-            "path": "storage.controls.public_access_fully_blocked",
-            "current_value": "false",
-            "required_value": "true",
-            "has_safe_default": true,
-            "description": "Set storage.controls.public_access_fully_blocked to true"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          }
-        ],
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
-      },
-      "classification": "state_assertion",
-      "scope_tags": [
-        "aws",
-        "s3"
-      ],
-      "defect": "The bucket's Public Access Block is not fully enabled — at least one of BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets is disabled. The bucket has no catch-all defense against a future ACL or policy change that would expose content publicly.\n",
-      "infection": "PAB is a defense-in-depth control: even if the bucket is currently private, any subsequent change to the bucket policy or ACL can make it public with no intermediate warning. PAB, when fully enabled, rejects the change at configuration time — the AWS API returns an error rather than accepting the unsafe policy. Without PAB, operators performing routine maintenance or automation running at scale can accidentally flip a bucket public. Audit trails attribute the exposure to the operator or script, not to the absent safety net, so investigations often miss that PAB-on-everywhere would have prevented the incident.\n",
-      "failure": "Future accidental exposure through routine bucket changes. The bucket is not currently public, so this control is preventive, not reactive — the failure it describes is whatever would happen if an unrelated configuration change made the bucket public. Enabling PAB eliminates the class entirely for this bucket regardless of which mechanism (ACL, policy, future API surface) would otherwise have opened the exposure.\n",
-      "delta": [
-        {
-          "property_label": "S3 Public Access Block",
-          "property_path": "storage.controls.public_access_fully_blocked",
-          "current_value": "false",
-          "fix_action": "set to true (enable)"
         }
       ],
       "contributing_fact_ids": [
@@ -490,9 +453,7 @@
       "headline_finding_id": "sha256:9ee1258e96a942cf",
       "member_finding_ids": [
         "sha256:9ee1258e96a942cf"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:5e3af449113efda5",
@@ -504,9 +465,7 @@
       "headline_finding_id": "sha256:38c6b9bb03eac667",
       "member_finding_ids": [
         "sha256:38c6b9bb03eac667"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -518,13 +477,11 @@
         "target": {
           "asset_id": "omise-cdn-2",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.CONTROLS.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "omise-cdn-2",
@@ -561,54 +518,17 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "omise-cdn-2",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "omise-cdn-2",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -660,8 +580,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -690,7 +609,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

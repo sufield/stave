@@ -4,8 +4,6 @@
 
 # Build outputs
 stave
-stave-mcp
-stave-dev
 /bin
 /dist
 .artifacts/

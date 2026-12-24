@@ -12,6 +12,10 @@ description: |-
       Two evaluation JSON files     Compares the findings of two
                                     `stave apply --format json` outputs, for
                                     example main against a pull request.
+      --drift with two snapshot     Compares the snapshots without evaluating them:
+      files, or with none           assets added, removed and modified, with
+                                    property-level changes. With no arguments it
+                                    compares the latest two in --observations.
 
     Inputs:
       <before>, <after>   Two observation directories, or two evaluation JSON files
@@ -25,12 +29,20 @@ description: |-
       --format, -f        Output format: json or text (default: json)
       --fail-on-new       Return exit code 3 when new findings are detected (default: true)
 
+      --drift only:
+      --observations, -o  Snapshot directory, when no files are given (default: observations)
+      --change-type       Filter: PROVISIONED, DECOMMISSIONED, RECONFIGURED (repeatable)
+      --asset-type        Filter by asset type (repeatable)
+      --asset-id          Filter by asset ID substring
+      --format, -f        Output format: text or json (default: text)
+      --no-pager          Never page output
+
     Outputs:
       stdout              The comparison report
       stderr              Error messages (if any)
 
     Exit Codes:
-      0   - Directories: all findings resolved. Files: no new findings
+      0   - Directories: all findings resolved. Files: no new findings. --drift: report written
       2   - Input error
       3   - Directories: findings remain or were introduced. Files: new findings (with --fail-on-new)
       4   - Internal error
@@ -39,11 +51,24 @@ description: |-
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 usage: stave diff <before> <after> [flags]
 options:
+    - name: asset-id
+      usage: 'With --drift: filter by asset ID substring'
+    - name: asset-type
+      default_value: '[]'
+      usage: 'With --drift: filter by asset type'
+    - name: change-type
+      default_value: '[]'
+      usage: |
+        With --drift: filter changes: PROVISIONED, DECOMMISSIONED, RECONFIGURED
     - name: controls
       shorthand: i
       default_value: controls
       usage: |
         Path to control definitions directory (observation directories only)
+    - name: drift
+      default_value: "false"
+      usage: |
+        Compare snapshots for asset changes (added, removed, modified) without evaluating them
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)
@@ -54,14 +79,23 @@ options:
     - name: format
       shorthand: f
       default_value: json
-      usage: 'Output format: json or text (evaluation files only)'
+      usage: |
+        Output format: json or text (evaluation files: default json; --drift: default text)
     - name: help
       shorthand: h
       default_value: "false"
       usage: help for diff
     - name: max-unsafe
       usage: |
-        Maximum allowed unsafe duration (observation directories only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Maximum allowed unsafe duration (observation directories only) Resolved default may come from STAVE_* env vars, else built-in.
+    - name: no-pager
+      default_value: "false"
+      usage: 'With --drift: never page output, even on a terminal'
+    - name: observations
+      shorthand: o
+      default_value: observations
+      usage: |
+        With --drift and no arguments: compare the latest two snapshots in this directory
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
@@ -91,15 +125,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |
@@ -121,5 +155,11 @@ example: |4-
       # Fail a pull request only on new findings
       stave diff main-evaluation.json pr-evaluation.json
       stave diff main-evaluation.json pr-evaluation.json --format text
+
+      # What changed between the latest two snapshots? (no evaluation)
+      stave diff --drift --observations ./observations
+
+      # Compare two snapshot files
+      stave diff --drift snap-march.json snap-april.json --format json
 see_also:
     - stave - Configuration safety evaluator

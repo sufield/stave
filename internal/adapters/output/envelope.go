@@ -24,7 +24,6 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 
 	out := report.NewAssessment(report.AssessmentRequest{
 		Run:                   enriched.Run,
-		Summary:               enriched.Result.Summary,
 		SecurityState:         enriched.Result.SecurityState,
 		RiskSignals:           enriched.Result.RiskSignals,
 		Findings:              findings,
@@ -37,9 +36,9 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 		NearMissChains:        enriched.Result.NearMissChains,
 		ChainSuggestions:      enriched.Result.ChainSuggestions,
 		AttackStageSummary:    enriched.Result.AttackStageSummary,
-		TopExposures:          enriched.Result.TopExposures,
 		Issues:                enriched.Result.Issues,
 	})
+	out.AtomicFindingsOmitted = enriched.Result.CompoundOnlyMode
 	out.Extensions = enriched.Result.Metadata.ToExtensions()
 	out.CoveragePosture = enriched.CoveragePosture
 	h := crypto.NewHasher()

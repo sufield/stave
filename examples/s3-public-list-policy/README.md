@@ -63,13 +63,13 @@ go run ./examples/s3-public-list-policy after # remediated only
 
 ```
 === before (vulnerable) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.S3.PUBLIC.LIST.001 fired on 1 asset(s):
- - arn:aws:s3:::acme-public-archive severity=high exposure_score=100.00
+ - arn:aws:s3:::acme-public-archive severity=high
  assertion: fires=true (expected) ✓
 
 === after (remediated) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.S3.PUBLIC.LIST.001: no findings
  assertion: fires=false (expected) ✓
 ```

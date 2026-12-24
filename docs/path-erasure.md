@@ -41,10 +41,10 @@ The finding is gone. The path was erased. If the finding persists, the remediati
 
 ```bash
 # doctest:skip — requires assessments/ directory with historical runs
-stave-grc trend --history ./assessments/ --format json
+examples/duckdb-trends/run.sh ./assessments/
 ```
 
-Trend computes the trajectory across runs:
+The DuckDB queries in [`examples/duckdb-trends`](../examples/duckdb-trends/) compute the trajectory across runs:
 
 - **Resolved:** findings present in earlier runs, absent now — paths erased.
 - **Persisted:** findings present across multiple runs — paths not yet addressed.
@@ -82,7 +82,7 @@ stave apply --observations snapshot.json --format json > assessments/2026-07.jso
 
 # Month 2 — verify + measure
 stave apply --observations snapshot.json --format json > assessments/2026-08.json
-stave-grc trend --history ./assessments/ --format json
+examples/duckdb-trends/run.sh ./assessments/
 
 # Read the trend: what was erased, what persisted, what's new
 ```

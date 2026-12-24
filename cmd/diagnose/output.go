@@ -7,8 +7,8 @@ import (
 	"io"
 
 	"github.com/sufield/stave/cmd/cmdutil"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // Presenter handles formatting and writing diagnostic results.
@@ -20,9 +20,9 @@ type Presenter struct {
 }
 
 // RenderReport writes a standard diagnostic report.
-func (p *Presenter) RenderReport(report *stave.DiagnosisReport) error {
+func (p *Presenter) RenderReport(report *diagops.DiagnosisReport) error {
 	if p.Template != "" {
-		if err := ui.ExecuteTemplate(p.W, p.Template, stave.NewDiagnosisReadiness(report)); err != nil {
+		if err := ui.ExecuteTemplate(p.W, p.Template, diagops.NewDiagnosisReadiness(report)); err != nil {
 			return fmt.Errorf("execute template: %w", err)
 		}
 		return nil
@@ -38,7 +38,7 @@ func (p *Presenter) RenderReport(report *stave.DiagnosisReport) error {
 }
 
 // RenderDetail writes a single-finding deep-dive result.
-func (p *Presenter) RenderDetail(detail *stave.FindingDetail) error {
+func (p *Presenter) RenderDetail(detail *diagops.FindingDetail) error {
 	renderer, err := NewDetailRenderer(p.Format)
 	if err != nil {
 		return err
@@ -52,7 +52,7 @@ func (p *Presenter) RenderDetail(detail *stave.FindingDetail) error {
 // jsonTrace implements json.Marshaler for lazy trace rendering.
 // The encoder calls MarshalJSON only when it reaches the field.
 type jsonTrace struct {
-	trace *stave.FindingTrace
+	trace *diagops.FindingTrace
 }
 
 func (jt jsonTrace) MarshalJSON() ([]byte, error) {
@@ -66,15 +66,15 @@ func (jt jsonTrace) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-func writeFindingDetailJSON(w io.Writer, detail *stave.FindingDetail) error {
+func writeFindingDetailJSON(w io.Writer, detail *diagops.FindingDetail) error {
 	type detailOutput struct {
-		Control         stave.FindingControlSummary   `json:"control"`
-		Asset           stave.FindingAssetSummary     `json:"asset"`
-		Evidence        stave.FindingEvidence         `json:"evidence"`
-		Trace           *jsonTrace                    `json:"trace,omitempty"`
-		Remediation     *stave.RemediationSpec        `json:"remediation,omitempty"`
-		RemediationPlan *stave.FindingRemediationPlan `json:"fix_plan,omitempty"`
-		NextSteps       []string                      `json:"next_steps"`
+		Control         diagops.FindingControlSummary   `json:"control"`
+		Asset           diagops.FindingAssetSummary     `json:"asset"`
+		Evidence        diagops.FindingEvidence         `json:"evidence"`
+		Trace           *jsonTrace                      `json:"trace,omitempty"`
+		Remediation     *diagops.RemediationSpec        `json:"remediation,omitempty"`
+		RemediationPlan *diagops.FindingRemediationPlan `json:"fix_plan,omitempty"`
+		NextSteps       []string                        `json:"next_steps"`
 	}
 	out := detailOutput{
 		Control:         detail.Control,

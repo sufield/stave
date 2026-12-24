@@ -58,7 +58,7 @@ func TestDeriveSecurityState(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := DeriveSecurityState(tt.violations, tt.risks)
+			got := DeriveSecurityState(tt.violations > 0, tt.risks)
 			if got != tt.want {
 				t.Fatalf("DeriveSecurityState(%d, %v) = %q, want %q", tt.violations, tt.risks, got, tt.want)
 			}

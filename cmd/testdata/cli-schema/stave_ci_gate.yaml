@@ -9,7 +9,7 @@ description: |-
       - fail_on_overdue_upcoming
 
     Inputs:
-      --policy          CI failure policy mode (default: from project config)
+      --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
       --in              Path to evaluation JSON (required for fail_on_any/new)
       --baseline        Path to baseline JSON (required for fail_on_new_violation)
       --controls, -i    Path to control definitions directory (used by fail_on_overdue_upcoming)
@@ -57,7 +57,7 @@ options:
         Path to evaluation JSON (required for fail_on_any_violation and fail_on_new_violation)
     - name: max-unsafe
       usage: |
-        Maximum allowed unsafe duration (used by fail_on_overdue_upcoming) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Maximum allowed unsafe duration (used by fail_on_overdue_upcoming) Resolved default may come from STAVE_* env vars, else built-in.
     - name: observations
       shorthand: o
       default_value: observations
@@ -65,11 +65,7 @@ options:
         Path to observation snapshots directory (used by fail_on_overdue_upcoming)
     - name: policy
       usage: |
-        CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
-    - name: team
-      usage: Filter gate to findings owned by this team
-    - name: team-manifest
-      usage: Team manifest YAML for ownership routing
+        CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming Resolved default may come from STAVE_* env vars, else built-in.
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
@@ -99,15 +95,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |

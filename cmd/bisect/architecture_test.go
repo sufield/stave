@@ -11,22 +11,23 @@ import (
 )
 
 // TestArchitecture_FacadeOnly enforces the Phase-3 facade bar for
-// `stave bisect`: production code here may import only pkg/stave,
-// cmd/cmdutil, stdlib, third-party CLI deps, and the four exempt CLI
-// helpers. _test.go files are exempt.
+// `stave diagnose bisect`: production code here may import only pkg/stave,
+// cmd/cmdutil, stdlib, third-party CLI deps, and internal/cli/** and three
+// utility packages. _test.go files are exempt.
 //
 // Control loading, snapshot-archive loading, the bisect/scan engine, and
-// both renderers moved into stave.BisectControl (pkg/stave/bisect.go); the
+// both renderers moved into diagops.BisectControl (pkg/stave/bisect.go); the
 // command keeps only flag wiring, the stdout/stderr writes, and the exit-3
-// violation signal. See docs/architecture/pkg-stave-facade.md.
+// violation signal. See docs/architecture/overview.md 'Layer Rules'.
 func TestArchitecture_FacadeOnly(t *testing.T) {
 	exempt := []string{
-		`"github.com/sufield/stave/internal/cli/ui"`,
 		`"github.com/sufield/stave/internal/platform/fsutil"`,
 		`"github.com/sufield/stave/internal/platform/metadata"`,
 		`"github.com/sufield/stave/internal/util/jsonutil"`,
 	}
 	const internalPrefix = `"github.com/sufield/stave/internal/`
+	// The CLI layer (internal/cli/**) is the shell's own code; cmd/ may use it.
+	const cliPrefix = `"github.com/sufield/stave/internal/cli/`
 
 	fset := token.NewFileSet()
 	entries, err := os.ReadDir(".")
@@ -48,6 +49,9 @@ func TestArchitecture_FacadeOnly(t *testing.T) {
 			if !strings.HasPrefix(imp.Path.Value, internalPrefix) {
 				continue
 			}
+			if strings.HasPrefix(imp.Path.Value, cliPrefix) {
+				continue
+			}
 			if slices.Contains(exempt, imp.Path.Value) {
 				continue
 			}
@@ -56,8 +60,8 @@ func TestArchitecture_FacadeOnly(t *testing.T) {
 	}
 
 	if len(offenders) > 0 {
-		t.Errorf("cmd/bisect/ production code may import only pkg/stave, cmd/cmdutil, stdlib, and the four\n"+
-			"exempt CLI helpers (see docs/architecture/pkg-stave-facade.md).\n"+
+		t.Errorf("cmd/bisect/ production code may import only pkg/stave, cmd/cmdutil, internal/cli, stdlib, and the three\n"+
+			"exempt CLI helpers (see docs/architecture/overview.md 'Layer Rules').\n"+
 			"Forbidden internal imports:\n  %s",
 			strings.Join(offenders, "\n  "))
 	}

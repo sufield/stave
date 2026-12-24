@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/sanitize"
 )
@@ -37,7 +36,7 @@ func TestCompareAgainstBaseline_NilSanitizer(t *testing.T) {
 	base := []evaluation.BaselineEntry{
 		{ControlID: "CTL.A", AssetID: "res-1"},
 	}
-	current := []remediation.Finding{
+	current := []evaluation.BaselineEntry{
 		{ControlID: "CTL.A", AssetID: "res-1"},
 	}
 	result := CompareAgainstBaseline(nil, base, current)
@@ -51,7 +50,7 @@ func TestCompareAgainstBaseline_WithSanitizer(t *testing.T) {
 	base := []evaluation.BaselineEntry{
 		{ControlID: "CTL.A", AssetID: "res-1"},
 	}
-	current := []remediation.Finding{
+	current := []evaluation.BaselineEntry{
 		{ControlID: "CTL.B", AssetID: "res-2"},
 	}
 	result := CompareAgainstBaseline(san, base, current)

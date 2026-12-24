@@ -80,9 +80,27 @@ type EvaluateResponse struct {
 	Indeterminate int `json:"indeterminate,omitempty"`
 }
 
-// FindingsCounterPort counts findings in an evaluation artifact.
+// ViolationCounts is what the any-violation policy reads from an evaluation.
+type ViolationCounts struct {
+	// Violations is the larger of summary.violations and the listed
+	// single-control and compound findings.
+	Violations int
+	// Compound is the number of compound (chain) findings.
+	Compound int
+}
+
+// FindingsCounterPort counts violations in an evaluation artifact.
 type FindingsCounterPort interface {
-	CountFindings(ctx context.Context, path string) (int, error)
+	CountViolations(ctx context.Context, path string) (ViolationCounts, error)
+}
+
+// BaselineCounts is the result of comparing an evaluation with a baseline.
+type BaselineCounts struct {
+	Current int
+	New     int
+	// Note is set when compound findings count as new only because the
+	// baseline records none (see evaluation.OldBaselineNote).
+	Note string
 }
 
 // IndeterminateCounterPort counts indeterminate results (controls that
@@ -93,7 +111,7 @@ type IndeterminateCounterPort interface {
 
 // BaselineComparerPort compares evaluation findings against a baseline.
 type BaselineComparerPort interface {
-	CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (currentCount, newCount int, err error)
+	CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (BaselineCounts, error)
 }
 
 // OverdueCounterPort counts overdue upcoming actions.
@@ -145,13 +163,14 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 	if deps.FindingsCounter == nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: %s policy requires %s dependency", req.Policy, "FindingsCounter")
 	}
-	count, err := deps.FindingsCounter.CountFindings(ctx, req.EvaluationPath)
+	counts, err := deps.FindingsCounter.CountViolations(ctx, req.EvaluationPath)
 	if err != nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: load evaluation %s: %w", req.EvaluationPath, err)
 	}
 
-	pass := count == 0
-	reason := fmt.Sprintf("current findings=%d", count)
+	count := counts.Violations
+	pass := count == 0 && counts.Compound == 0
+	reason := fmt.Sprintf("violations=%d, compound findings=%d", count, counts.Compound)
 	if pass {
 		reason = "no current findings"
 	}
@@ -191,15 +210,19 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 	if deps.BaselineComparer == nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: %s policy requires %s dependency", req.Policy, "BaselineComparer")
 	}
-	currentCount, newCount, err := deps.BaselineComparer.CompareAgainstBaseline(ctx, req.EvaluationPath, req.BaselinePath)
+	bc, err := deps.BaselineComparer.CompareAgainstBaseline(ctx, req.EvaluationPath, req.BaselinePath)
 	if err != nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: compare against baseline: %w", err)
 	}
 
+	currentCount, newCount := bc.Current, bc.New
 	pass := newCount == 0
 	reason := fmt.Sprintf("new findings=%d", newCount)
 	if pass {
 		reason = "no new findings compared to baseline"
+	}
+	if bc.Note != "" {
+		reason += "; " + bc.Note
 	}
 
 	resp := EvaluateResponse{

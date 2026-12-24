@@ -40,9 +40,8 @@ const (
 	RuleUnsupportedSchemaVersion RuleID = "UNSUPPORTED_SCHEMA_VERSION"
 
 	// CLI parameter validation.
-	RuleInvalidMaxUnsafe        RuleID = "INVALID_MAX_UNSAFE"
-	RuleInvalidNowTime          RuleID = "INVALID_NOW_TIME"
-	RulePackRegistryLoadFailed  RuleID = "PACK_REGISTRY_LOAD_FAILED"
-	RuleProjectConfigLoadFailed RuleID = "PROJECT_CONFIG_LOAD_FAILED"
-	RuleUnknownControlPack      RuleID = "UNKNOWN_CONTROL_PACK"
+	RuleInvalidMaxUnsafe       RuleID = "INVALID_MAX_UNSAFE"
+	RuleInvalidNowTime         RuleID = "INVALID_NOW_TIME"
+	RulePackRegistryLoadFailed RuleID = "PACK_REGISTRY_LOAD_FAILED"
+	RuleUnknownControlPack     RuleID = "UNKNOWN_CONTROL_PACK"
 )

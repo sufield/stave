@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "15da67cfb382624a877a5719451e92faccbd1522c093de136c94fe52d744048b",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "859d114aab7ea3e09d6f5e61d3071da7a9f562614e028c09501882b4df866a7c",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function:api-handler",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-role-leastpriv-fail/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-role-leastpriv-fail/observations"

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2023-11-24T000000Z.json": "a491eb91501c346d7d8c6c7221a269f7749d111d7a3074a337d23d6220918313",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "47bcd9354a0e2df5bee23360914d671af07337d14ea4cc4c0d2ba9b448552858",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-ibb-rubygems-2262939/controls",
       "observations": "testdata/e2e/e2e-ibb-rubygems-2262939/observations"

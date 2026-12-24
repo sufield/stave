@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6138abc0d721d76ea23092abd6a2c6826cc1e3d74a0ed3dca4c96a239acd7854",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "9273c59706c02b6bd09337c02b4ae6a55a1fc7a0ff652539f48c0e2df21492e4",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -152,29 +146,11 @@
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.006"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.PUBLIC.006",
-      "asset_id": "latent-listable-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-latent-list/controls",
       "observations": "testdata/e2e/e2e-s3-latent-list/observations"

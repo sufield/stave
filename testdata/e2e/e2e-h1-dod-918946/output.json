@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2020-07-01T000000Z.json": "ac60a3bac07e44388b8be1595b559509283ecee325c1406df506964dca29e335",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "3974a542c722c2afbd4b6da8d18b089756733bedb5ea45c4bd260b2fbc56b4b3",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -152,29 +146,11 @@
       },
       "contributing_controls": [
         "CTL.S3.BUCKET.TAKEOVER.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.BUCKET.TAKEOVER.001",
-      "asset_id": "dod-subdomain-s3-ref",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 2020
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-dod-918946/controls",
       "observations": "testdata/e2e/e2e-h1-dod-918946/observations"

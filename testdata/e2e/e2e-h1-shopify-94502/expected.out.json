@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2015-10-18T000000Z.json": "f08af1519139a5931d7158a1698f31c3e552c11a8ea77ff2137dff13de44107b",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "8fe1bf13fd9474ad507aaa47c38f277d3330cb3af595de3b0f0d3ff24a919f86",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 3,
-    "violations": 10,
-    "indeterminate": 27
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -460,25 +453,9 @@
         "target": {
           "asset_id": "shopify-owned-1",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 89376,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
@@ -533,8 +510,7 @@
             "has_safe_default": false,
             "description": "Change storage.kind away from bucket"
           }
-        ],
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -633,25 +609,9 @@
         "target": {
           "asset_id": "shopify-owned-2",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 89376,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
@@ -706,8 +666,7 @@
             "has_safe_default": false,
             "description": "Change storage.kind away from bucket"
           }
-        ],
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -806,25 +765,9 @@
         "target": {
           "asset_id": "shopify-writeable-1",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 89376,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
@@ -879,8 +822,7 @@
             "has_safe_default": false,
             "description": "Change storage.kind away from bucket"
           }
-        ],
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1005,8 +947,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -1119,20 +1060,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 89640,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -1168,8 +1095,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1292,8 +1218,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -1406,20 +1331,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 89640,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -1455,8 +1366,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1579,8 +1489,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -1693,20 +1602,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 89640,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -1742,8 +1637,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1856,24 +1750,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Remove bucket policy statements that grant s3:PutObject or s3:DeleteObject to Principal \"*\". Remove ACL grants that allow WRITE or FULL_CONTROL to AllUsers or AuthenticatedUsers. Enable S3 Public Access Block."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 89640,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_write eq true",
@@ -1909,8 +1788,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_write to false"
           }
-        ],
-        "action": "Remove bucket policy statements that grant s3:PutObject or s3:DeleteObject to Principal \"*\". Remove ACL grants that allow WRITE or FULL_CONTROL to AllUsers or AuthenticatedUsers. Enable S3 Public Access Block."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -2023,25 +1901,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 1440,
-      "sla_breached": true,
-      "sla_overdue_hours": 88272,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.read_via_resource eq true",
@@ -2077,8 +1939,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.read_via_resource to false"
           }
-        ],
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        ]
       },
       "classification": "aggregate_check",
       "scope_tags": [
@@ -2189,25 +2050,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 1440,
-      "sla_breached": true,
-      "sla_overdue_hours": 88272,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.read_via_resource eq true",
@@ -2243,8 +2088,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.read_via_resource to false"
           }
-        ],
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        ]
       },
       "classification": "aggregate_check",
       "scope_tags": [
@@ -2355,25 +2199,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 1440,
-      "sla_breached": true,
-      "sla_overdue_hours": 88272,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.read_via_resource eq true",
@@ -2409,8 +2237,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.read_via_resource to false"
           }
-        ],
-        "action": "Remove or constrain the policy statement granting read actions to Principal \"*\" or AWS: \"*\". If broad read access is genuinely required, add a restricting Condition on aws:PrincipalOrgID, aws:SourceVpc, or a fixed aws:SourceIp CIDR. Enable S3 Public Access Block with BlockPublicPolicy set to true to reject future policies that grant public read."
+        ]
       },
       "classification": "aggregate_check",
       "scope_tags": [
@@ -2902,6 +2729,20 @@
   ],
   "issues": [
     {
+      "issue_id": "sha256:51217ad41d32ff58",
+      "asset_id": "shopify-owned-1",
+      "shared_keys": [
+        "storage.access",
+        "storage.access.public_read",
+        "storage.access.read_via_resource"
+      ],
+      "headline_finding_id": "sha256:d2aba1c371d267b2",
+      "member_finding_ids": [
+        "sha256:102bb228aa52908f",
+        "sha256:d2aba1c371d267b2"
+      ]
+    },
+    {
       "issue_id": "sha256:94beec8e6c7d048b",
       "asset_id": "shopify-owned-1",
       "shared_keys": [
@@ -2911,25 +2752,7 @@
       "headline_finding_id": "sha256:5ff31ca00d60035c",
       "member_finding_ids": [
         "sha256:5ff31ca00d60035c"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
-    },
-    {
-      "issue_id": "sha256:d156e8262cdeeeb6",
-      "asset_id": "shopify-owned-1",
-      "shared_keys": [
-        "storage.access",
-        "storage.access.public_read",
-        "storage.access.read_via_resource"
-      ],
-      "headline_finding_id": "sha256:102bb228aa52908f",
-      "member_finding_ids": [
-        "sha256:102bb228aa52908f",
-        "sha256:d2aba1c371d267b2"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:880179e3a92510df",
@@ -2943,9 +2766,7 @@
       "member_finding_ids": [
         "sha256:3cf4e55c2fb2effc",
         "sha256:c5d34c218d09701a"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:a7cb459e48026ab7",
@@ -2957,12 +2778,10 @@
       "headline_finding_id": "sha256:4208a462c582cb2c",
       "member_finding_ids": [
         "sha256:4208a462c582cb2c"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
-      "issue_id": "sha256:27bef4f13b73d427",
+      "issue_id": "sha256:ecd3d127cd2ae179",
       "asset_id": "shopify-writeable-1",
       "shared_keys": [
         "storage.access",
@@ -2970,14 +2789,12 @@
         "storage.access.public_write",
         "storage.access.read_via_resource"
       ],
-      "headline_finding_id": "sha256:2cc8155fb0e69ce2",
+      "headline_finding_id": "sha256:56fd962fa2dcfc97",
       "member_finding_ids": [
         "sha256:2cc8155fb0e69ce2",
         "sha256:56fd962fa2dcfc97",
         "sha256:74e6f47359fecaf5"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:f91e57a9516de88a",
@@ -2989,9 +2806,7 @@
       "headline_finding_id": "sha256:01ffa42b0dc78777",
       "member_finding_ids": [
         "sha256:01ffa42b0dc78777"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -3030,14 +2845,12 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 2
+      ]
     },
     {
       "asset_id": "shopify-owned-1",
@@ -3047,13 +2860,11 @@
         "target": {
           "asset_id": "shopify-owned-1",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.CONTROLS.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "shopify-owned-2",
@@ -3090,14 +2901,12 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 2
+      ]
     },
     {
       "asset_id": "shopify-owned-2",
@@ -3107,13 +2916,11 @@
         "target": {
           "asset_id": "shopify-owned-2",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.CONTROLS.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "shopify-writeable-1",
@@ -3123,13 +2930,11 @@
         "target": {
           "asset_id": "shopify-writeable-1",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.CONTROLS.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "shopify-writeable-1",
@@ -3166,184 +2971,19 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.003",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 3
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.S3.PUBLIC.003",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 8,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 9,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3738
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -3395,8 +3035,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -3425,7 +3064,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

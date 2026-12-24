@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c0424af536fb39560b7261e0f2ac65c785e5449eaf1ce9096016e7693c6e95a8",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "82a889e39dec970088a77273ce89667a8d6de3792213733e6f7231b8ac0f96a1",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -84,25 +78,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.VPC.FLOWLOG.001",
-      "asset_id": "vpc-test-001",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-vpc-flowlog/controls",
       "observations": "testdata/e2e/e2e-vpc-flowlog/observations"

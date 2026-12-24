@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2015-10-15T000000Z.json": "b170d95f333acf7107e21ca4953869bf4649b4a256426d11febf9a6ec1748b25",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "987b80cce564c67117bc4db9a97e1fa8179d03116d6e3eae80a17336ef35758b",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1,
-    "indeterminate": 9
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -219,25 +212,9 @@
         "target": {
           "asset_id": "shopify-merchant-assets",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 89448,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3741
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identities any_match map[all:[map[field:type op:eq value:app_signer] map[field:id op:contains value:appsigner:s3:] map[any:[map[field:purpose op:contains value:allow_traversal=true] map[field:purpose op:contains value:enforce_prefix=false]]]]]",
@@ -355,8 +332,7 @@
             "has_safe_default": false,
             "description": "Remove storage.tags.tenant_prefix"
           }
-        ],
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -521,9 +497,7 @@
       "headline_finding_id": "sha256:ab9de20a5941ad4a",
       "member_finding_ids": [
         "sha256:ab9de20a5941ad4a"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -535,38 +509,17 @@
         "target": {
           "asset_id": "shopify-merchant-assets",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        }
       },
       "contributing_controls": [
         "CTL.S3.TENANT.ISOLATION.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.TENANT.ISOLATION.001",
-      "asset_id": "shopify-merchant-assets",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3741
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -618,8 +571,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -648,7 +600,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

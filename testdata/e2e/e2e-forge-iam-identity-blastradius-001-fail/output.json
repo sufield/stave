@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "157f2588fa55ffb882be4ac4be7bf55312c905db1c39f0364b7623d8b8880f42",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "d23e7313f6e58ad3cd075370f6a7558236e82eb24ac8c598d29ee28fb4d425ed",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -85,25 +79,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
-      "asset_id": "test-iam-role",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-identity-blastradius-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-identity-blastradius-001-fail/observations"

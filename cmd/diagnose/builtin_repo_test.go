@@ -22,7 +22,7 @@ func explainRoot() *cobra.Command {
 	root.PersistentFlags().String("path-mode", "base", "")
 	root.PersistentFlags().String("log-file", "", "")
 	root.PersistentFlags().CountP("verbose", "v", "")
-	root.AddCommand(NewExplainCmd(BuiltinWhenNoDir(compose.DefaultFactories().NewCtlRepo)))
+	root.AddCommand(NewControlCmd(BuiltinWhenNoDir(compose.DefaultFactories().NewCtlRepo)))
 	return root
 }
 
@@ -32,7 +32,7 @@ func runExplain(t *testing.T, args ...string) (string, error) {
 	buf := new(bytes.Buffer)
 	root.SetOut(buf)
 	root.SetErr(buf)
-	root.SetArgs(append([]string{"explain"}, args...))
+	root.SetArgs(append([]string{"control"}, args...))
 	err := root.Execute()
 	return buf.String(), err
 }

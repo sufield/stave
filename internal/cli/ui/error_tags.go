@@ -26,7 +26,6 @@ var (
 	ErrHintNoSnapshots               = errors.New("hints: no snapshots")
 	ErrHintSchemaValidation          = errors.New("hints: schema validation")
 	ErrHintProjectContext            = errors.New("hints: project context resolution failed")
-	ErrHintProjectConfig             = errors.New("hints: project config invalid")
 )
 
 type hintRule struct {
@@ -92,26 +91,11 @@ var hintRegistry = []hintRule{
 		},
 	},
 	{
-		patterns: []string{"cannot combine explicit --controls with enabled_control_packs"},
-		hint: RemediationHint{
-			Reason:      "Two control sources were selected at once (CLI directory and project packs).",
-			SearchQuery: "enabled_control_packs explicit controls conflict",
-		},
-	},
-	{
 		err:      ErrHintProjectContext,
 		patterns: []string{"resolve project context"},
 		hint: RemediationHint{
 			Reason:      "Could not resolve the project root or working directory.",
 			SearchQuery: "config project context",
-		},
-	},
-	{
-		err:      ErrHintProjectConfig,
-		patterns: []string{"load project config", "parse project config"},
-		hint: RemediationHint{
-			Reason:      "Project configuration (stave.yaml) is missing or invalid.",
-			SearchQuery: "config project stave.yaml",
 		},
 	},
 }

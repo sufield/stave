@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "90184d4d9e64809393f3e1e0a445b988b1411f5ed092045325143bb0cedc2358",
@@ -16,12 +15,6 @@
     },
     "policy_fingerprint": "bf6042a21ac2ea7136db73862c81b1ef7b19f8a8f969453291cbab9630e7ae07",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 8,
-    "indeterminate": 43
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -538,6 +531,322 @@
   ],
   "findings": [
     {
+      "finding_id": "sha256:b451f681d7484b4c",
+      "control_id": "CTL.S3.CONTROLS.001",
+      "control_name": "Public Access Block Must Be Enabled",
+      "control_description": "S3 buckets must have the public access block fully enabled. When disabled, the bucket has no safety net against accidental public exposure from policy or ACL changes. This detects the enabling condition for public access, not the exposure itself.\n",
+      "asset_id": "public-phi-bucket",
+      "asset_type": "aws_s3_bucket",
+      "asset_vendor": "aws",
+      "evidence": {
+        "first_unsafe_at": "2026-01-01T00:00:00Z",
+        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
+        "unsafe_duration_hours": 240,
+        "misconfigurations": [
+          {
+            "property": "storage.controls.public_access_fully_blocked",
+            "actual_value": false,
+            "operator": "eq",
+            "unsafe_value": false
+          },
+          {
+            "property": "storage.kind",
+            "actual_value": "bucket",
+            "operator": "eq",
+            "unsafe_value": "bucket"
+          }
+        ],
+        "root_causes": [
+          "general"
+        ],
+        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+      },
+      "control_severity": "high",
+      "control_compliance": {
+        "cis_aws_v1.4.0": "2.1.5",
+        "cis_aws_v3.0": "2.1.4",
+        "fedramp_moderate": "AC-3",
+        "ffiec": "ISH-4",
+        "gdpr": "Art.32",
+        "iso_27001_2022": "A.8.3",
+        "nist_800_53_r5": "AC-3",
+        "nist_csf_2.0": "PR.PS",
+        "pci_dss_v3.2.1": "1.3.6",
+        "pci_dss_v4.0": "2.2.1",
+        "soc2": "CC6.1"
+      },
+      "control_compliance_ccm_v4": [
+        "DSP-07",
+        "DSP-17"
+      ],
+      "posture_drift": {
+        "pattern": "persistent",
+        "exposure_window_count": 1
+      },
+      "remediation": {
+        "description": "Public Access Block is not fully enabled. The bucket has no safety net against accidental public exposure from policy or ACL changes.",
+        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.",
+        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"controls\": {\n      \"public_access_fully_blocked\": true\n    }\n  }\n}\n"
+      },
+      "fix_plan": {
+        "id": "fix-e80ea979b508da8c",
+        "target": {
+          "asset_id": "public-phi-bucket",
+          "asset_type": "aws_s3_bucket"
+        }
+      },
+      "exploitability": "reachable",
+      "reasoning_trace": [
+        {
+          "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
+          "observation_key": "storage.controls.public_access_fully_blocked",
+          "operator": "eq",
+          "expected_value": false,
+          "observed_value": false
+        },
+        {
+          "predicate_expr": "storage.kind eq \"bucket\"",
+          "observation_key": "storage.kind",
+          "operator": "eq",
+          "expected_value": "bucket",
+          "observed_value": "bucket"
+        }
+      ],
+      "remediation_context": {
+        "asset": {
+          "id": "public-phi-bucket",
+          "type": "aws_s3_bucket",
+          "vendor": "aws"
+        },
+        "violation": {
+          "control_id": "CTL.S3.CONTROLS.001",
+          "control_name": "Public Access Block Must Be Enabled",
+          "severity": "high",
+          "reasoning": [
+            {
+              "clause": "all four Public Access Block flags are enabled = false",
+              "observation_key": "storage.controls.public_access_fully_blocked",
+              "observed_value": false
+            },
+            {
+              "clause": "storage.kind = \"bucket\"",
+              "observation_key": "storage.kind",
+              "observed_value": "bucket"
+            }
+          ]
+        },
+        "changes": [
+          {
+            "path": "storage.controls.public_access_fully_blocked",
+            "current_value": "false",
+            "required_value": "true",
+            "has_safe_default": true,
+            "description": "Set storage.controls.public_access_fully_blocked to true"
+          },
+          {
+            "path": "storage.kind",
+            "current_value": "bucket",
+            "required_value": "any value other than bucket",
+            "has_safe_default": false,
+            "description": "Change storage.kind away from bucket"
+          }
+        ]
+      },
+      "classification": "state_assertion",
+      "scope_tags": [
+        "aws",
+        "s3"
+      ],
+      "defect": "The bucket's Public Access Block is not fully enabled — at least one of BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets is disabled. The bucket has no catch-all defense against a future ACL or policy change that would expose content publicly.\n",
+      "infection": "PAB is a defense-in-depth control: even if the bucket is currently private, any subsequent change to the bucket policy or ACL can make it public with no intermediate warning. PAB, when fully enabled, rejects the change at configuration time — the AWS API returns an error rather than accepting the unsafe policy. Without PAB, operators performing routine maintenance or automation running at scale can accidentally flip a bucket public. Audit trails attribute the exposure to the operator or script, not to the absent safety net, so investigations often miss that PAB-on-everywhere would have prevented the incident.\n",
+      "failure": "Future accidental exposure through routine bucket changes. The bucket is not currently public, so this control is preventive, not reactive — the failure it describes is whatever would happen if an unrelated configuration change made the bucket public. Enabling PAB eliminates the class entirely for this bucket regardless of which mechanism (ACL, policy, future API surface) would otherwise have opened the exposure.\n",
+      "delta": [
+        {
+          "property_label": "S3 Public Access Block",
+          "property_path": "storage.controls.public_access_fully_blocked",
+          "current_value": "false",
+          "fix_action": "set to true (enable)"
+        }
+      ],
+      "contributing_fact_ids": [
+        "f476e0b4489c",
+        "c907a8f19bc1",
+        "7d5b02ad060e",
+        "4982d73c60ce",
+        "b098c5a65f88",
+        "2edee9806cf8",
+        "40bee262fa57",
+        "057c5c18415f",
+        "387b2e9c86d8",
+        "d112d11f5d06",
+        "584fccefe597",
+        "f1c6731e7956",
+        "584fccefe597",
+        "59f7828735ff",
+        "584fccefe597",
+        "0b78c040109e",
+        "584fccefe597",
+        "82452ac8026f",
+        "584fccefe597",
+        "7ba8c251a1de",
+        "584fccefe597",
+        "d75d0a5c7d11",
+        "584fccefe597",
+        "62973eb9ffc3",
+        "584fccefe597",
+        "397b787ee6dd"
+      ]
+    },
+    {
+      "finding_id": "sha256:5036e761f5449f30",
+      "control_id": "CTL.S3.GOVERNANCE.001",
+      "control_name": "Data Classification Tag Required",
+      "control_description": "S3 buckets must have a data-classification tag. Without this tag, tag-conditional controls for PHI, PII, confidential data, backup integrity, and compliance retention cannot evaluate — the bucket silently passes all sensitivity-gated checks regardless of actual content.\n",
+      "asset_id": "private-bucket",
+      "asset_type": "aws_s3_bucket",
+      "asset_vendor": "aws",
+      "evidence": {
+        "first_unsafe_at": "2026-01-01T00:00:00Z",
+        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
+        "unsafe_duration_hours": 240,
+        "misconfigurations": [
+          {
+            "property": "storage.kind",
+            "actual_value": "bucket",
+            "operator": "eq",
+            "unsafe_value": "bucket"
+          },
+          {
+            "property": "storage.tags.data-classification",
+            "actual_value": null,
+            "operator": "missing",
+            "unsafe_value": true
+          }
+        ],
+        "root_causes": [
+          "general"
+        ],
+        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+      },
+      "control_severity": "low",
+      "control_compliance": {
+        "nist_800_53_r5": "CM-8"
+      },
+      "control_compliance_ccm_v4": [
+        "DSP-07",
+        "GRC-05"
+      ],
+      "posture_drift": {
+        "pattern": "persistent",
+        "exposure_window_count": 1
+      },
+      "remediation": {
+        "description": "Bucket is missing the data-classification tag. Without this tag, sensitivity-gated controls cannot evaluate and the bucket silently passes all data-protection checks.",
+        "action": "Add a data-classification tag to the bucket with an appropriate value (e.g., phi, pii, confidential, internal, public, non-sensitive). Update your tagging policy to require this tag on all S3 buckets.",
+        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"tags\": {\n      \"data-classification\": \"internal\"\n    }\n  }\n}\n"
+      },
+      "fix_plan": {
+        "id": "fix-50a3325077dca86e",
+        "target": {
+          "asset_id": "private-bucket",
+          "asset_type": "aws_s3_bucket"
+        }
+      },
+      "exploitability": "one_away",
+      "near_miss_chains": [
+        {
+          "chain_id": "s3_localzone_compliance_fragility",
+          "chain_severity": "critical",
+          "missing_control": "CTL.S3.LOCALZONE.NOREPLICATION.001",
+          "controls_failing": [
+            "CTL.S3.GOVERNANCE.001"
+          ],
+          "description": "S3 bucket in a Local Zone without replication AND missing the data-classification tag. Local Zone storage provides single-AZ durability — a zone failure causes data unavailability. Without the classification tag, compliance controls (encryption tier, retention, access restrictions) cannot evaluate whether the data requires regulatory-grade durability. The combination means potentially regulated data sits in a single-AZ bucket with no backup and no way for automated controls to flag its sensitivity.\n"
+        }
+      ],
+      "reasoning_trace": [
+        {
+          "predicate_expr": "storage.kind eq \"bucket\"",
+          "observation_key": "storage.kind",
+          "operator": "eq",
+          "expected_value": "bucket",
+          "observed_value": "bucket"
+        },
+        {
+          "predicate_expr": "storage.tags.data-classification missing true",
+          "observation_key": "storage.tags.data-classification",
+          "operator": "missing",
+          "expected_value": true
+        }
+      ],
+      "remediation_context": {
+        "asset": {
+          "id": "private-bucket",
+          "type": "aws_s3_bucket",
+          "vendor": "aws"
+        },
+        "violation": {
+          "control_id": "CTL.S3.GOVERNANCE.001",
+          "control_name": "Data Classification Tag Required",
+          "severity": "low",
+          "reasoning": [
+            {
+              "clause": "storage.kind = \"bucket\"",
+              "observation_key": "storage.kind",
+              "observed_value": "bucket"
+            },
+            {
+              "clause": "the bucket's data-classification tag is not set",
+              "observation_key": "storage.tags.data-classification"
+            }
+          ]
+        },
+        "changes": [
+          {
+            "path": "storage.kind",
+            "current_value": "bucket",
+            "required_value": "any value other than bucket",
+            "has_safe_default": false,
+            "description": "Change storage.kind away from bucket"
+          },
+          {
+            "path": "storage.tags.data-classification",
+            "current_value": "",
+            "required_value": "present",
+            "has_safe_default": false,
+            "description": "Ensure storage.tags.data-classification is present"
+          }
+        ]
+      },
+      "classification": "absence_check",
+      "scope_tags": [
+        "aws",
+        "s3"
+      ],
+      "delta": [
+        {
+          "property_label": "data classification tag",
+          "property_path": "storage.tags.data-classification",
+          "current_value": "",
+          "fix_action": "populate this property in the configuration"
+        }
+      ],
+      "contributing_fact_ids": [
+        "1f358b89a30e",
+        "810eca630a78",
+        "5c4ffe908dd0",
+        "ebc6b3b1ff00",
+        "c44adbd467bc",
+        "ac7d4c3a8921",
+        "9df379d01046",
+        "044b9027d84f",
+        "9f24afae98bb",
+        "84ad99d719df",
+        "9f24afae98bb",
+        "3052f250d9e0"
+      ]
+    },
+    {
       "finding_id": "sha256:110e414455e3bc90",
       "control_id": "CTL.S3.PUBLIC.001",
       "control_name": "No Public S3 Bucket Read",
@@ -624,8 +933,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -666,20 +974,6 @@
           "description": "A resource tagged with a high-sensitivity classification (confidential, restricted, PII, PHI, PCI) is stored in or accessed from an unprotected storage resource — one that is publicly accessible, lacks encryption, or lacks access logging. The classification tag declares the data as sensitive; the storage posture contradicts that declaration. Individually the classification and storage controls may pass their own checks; the compound finding is that the two together create a gap.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_read eq true",
@@ -715,8 +1009,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_read to false"
           }
-        ],
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -862,24 +1155,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Immediately enable S3 Public Access Block (all four settings). Remove bucket policy statements granting access to Principal \"*\". Remove ACL grants to AllUsers or AuthenticatedUsers. Audit CloudTrail logs for unauthorized access during the exposure window."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_list eq true",
@@ -991,8 +1269,7 @@
             "has_safe_default": false,
             "description": "Change storage.tags.data-classification away from pii"
           }
-        ],
-        "action": "Immediately enable S3 Public Access Block (all four settings). Remove bucket policy statements granting access to Principal \"*\". Remove ACL grants to AllUsers or AuthenticatedUsers. Audit CloudTrail logs for unauthorized access during the exposure window."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1139,24 +1416,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Identify the identity-based policy statement granting read access and either remove it, scope it to specific bucket/object ARNs, or add conditions restricting the requesting principal. If a widely-trusted role is the root cause, tighten that role's trust policy first."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.read_via_identity eq true",
@@ -1192,8 +1454,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.read_via_identity to false"
           }
-        ],
-        "action": "Identify the identity-based policy statement granting read access and either remove it, scope it to specific bucket/object ARNs, or add conditions restricting the requesting principal. If a widely-trusted role is the root cause, tighten that role's trust policy first."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1312,24 +1573,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Identify the identity-based policy statement granting s3:ListBucket and remove it, scope it to specific bucket ARNs, or add conditions restricting the requesting principal. If a widely-trusted role is the root cause, tighten that role's trust policy first."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.list_via_identity eq true",
@@ -1365,8 +1611,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.list_via_identity to false"
           }
-        ],
-        "action": "Identify the identity-based policy statement granting s3:ListBucket and remove it, scope it to specific bucket ARNs, or add conditions restricting the requesting principal. If a widely-trusted role is the root cause, tighten that role's trust policy first."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1485,23 +1730,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Remove bucket policy statements that grant s3:ListBucket to Principal \"*\". Remove ACL grants that allow READ to AllUsers. Enable S3 Public Access Block."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_list eq true",
@@ -1537,8 +1768,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_list to false"
           }
-        ],
-        "action": "Remove bucket policy statements that grant s3:ListBucket to Principal \"*\". Remove ACL grants that allow READ to AllUsers. Enable S3 Public Access Block."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1675,23 +1905,9 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "If listing is intentional, add the tag public_list_intended=true to the bucket. Otherwise, remove the policy or ACL granting s3:ListBucket to Principal \"*\" or AllUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.public_list eq true",
@@ -1780,8 +1996,7 @@
             "has_safe_default": false,
             "description": "Set storage.tags.public_list_intended to true"
           }
-        ],
-        "action": "If listing is intentional, add the tag public_list_intended=true to the bucket. Otherwise, remove the policy or ACL granting s3:ListBucket to Principal \"*\" or AllUsers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1838,352 +2053,6 @@
         "62973eb9ffc3",
         "584fccefe597",
         "397b787ee6dd"
-      ]
-    },
-    {
-      "finding_id": "sha256:b451f681d7484b4c",
-      "control_id": "CTL.S3.CONTROLS.001",
-      "control_name": "Public Access Block Must Be Enabled",
-      "control_description": "S3 buckets must have the public access block fully enabled. When disabled, the bucket has no safety net against accidental public exposure from policy or ACL changes. This detects the enabling condition for public access, not the exposure itself.\n",
-      "asset_id": "public-phi-bucket",
-      "asset_type": "aws_s3_bucket",
-      "asset_vendor": "aws",
-      "evidence": {
-        "first_unsafe_at": "2026-01-01T00:00:00Z",
-        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
-        "unsafe_duration_hours": 240,
-        "misconfigurations": [
-          {
-            "property": "storage.controls.public_access_fully_blocked",
-            "actual_value": false,
-            "operator": "eq",
-            "unsafe_value": false
-          },
-          {
-            "property": "storage.kind",
-            "actual_value": "bucket",
-            "operator": "eq",
-            "unsafe_value": "bucket"
-          }
-        ],
-        "root_causes": [
-          "general"
-        ],
-        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
-      },
-      "control_severity": "high",
-      "control_compliance": {
-        "cis_aws_v1.4.0": "2.1.5",
-        "cis_aws_v3.0": "2.1.4",
-        "fedramp_moderate": "AC-3",
-        "ffiec": "ISH-4",
-        "gdpr": "Art.32",
-        "iso_27001_2022": "A.8.3",
-        "nist_800_53_r5": "AC-3",
-        "nist_csf_2.0": "PR.PS",
-        "pci_dss_v3.2.1": "1.3.6",
-        "pci_dss_v4.0": "2.2.1",
-        "soc2": "CC6.1"
-      },
-      "control_compliance_ccm_v4": [
-        "DSP-07",
-        "DSP-17"
-      ],
-      "posture_drift": {
-        "pattern": "persistent",
-        "exposure_window_count": 1
-      },
-      "remediation": {
-        "description": "Public Access Block is not fully enabled. The bucket has no safety net against accidental public exposure from policy or ACL changes.",
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets.",
-        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"controls\": {\n      \"public_access_fully_blocked\": true\n    }\n  }\n}\n"
-      },
-      "fix_plan": {
-        "id": "fix-e80ea979b508da8c",
-        "target": {
-          "asset_id": "public-phi-bucket",
-          "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
-      },
-      "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "reasoning_trace": [
-        {
-          "predicate_expr": "storage.controls.public_access_fully_blocked eq false",
-          "observation_key": "storage.controls.public_access_fully_blocked",
-          "operator": "eq",
-          "expected_value": false,
-          "observed_value": false
-        },
-        {
-          "predicate_expr": "storage.kind eq \"bucket\"",
-          "observation_key": "storage.kind",
-          "operator": "eq",
-          "expected_value": "bucket",
-          "observed_value": "bucket"
-        }
-      ],
-      "remediation_context": {
-        "asset": {
-          "id": "public-phi-bucket",
-          "type": "aws_s3_bucket",
-          "vendor": "aws"
-        },
-        "violation": {
-          "control_id": "CTL.S3.CONTROLS.001",
-          "control_name": "Public Access Block Must Be Enabled",
-          "severity": "high",
-          "reasoning": [
-            {
-              "clause": "all four Public Access Block flags are enabled = false",
-              "observation_key": "storage.controls.public_access_fully_blocked",
-              "observed_value": false
-            },
-            {
-              "clause": "storage.kind = \"bucket\"",
-              "observation_key": "storage.kind",
-              "observed_value": "bucket"
-            }
-          ]
-        },
-        "changes": [
-          {
-            "path": "storage.controls.public_access_fully_blocked",
-            "current_value": "false",
-            "required_value": "true",
-            "has_safe_default": true,
-            "description": "Set storage.controls.public_access_fully_blocked to true"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          }
-        ],
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
-      },
-      "classification": "state_assertion",
-      "scope_tags": [
-        "aws",
-        "s3"
-      ],
-      "defect": "The bucket's Public Access Block is not fully enabled — at least one of BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets is disabled. The bucket has no catch-all defense against a future ACL or policy change that would expose content publicly.\n",
-      "infection": "PAB is a defense-in-depth control: even if the bucket is currently private, any subsequent change to the bucket policy or ACL can make it public with no intermediate warning. PAB, when fully enabled, rejects the change at configuration time — the AWS API returns an error rather than accepting the unsafe policy. Without PAB, operators performing routine maintenance or automation running at scale can accidentally flip a bucket public. Audit trails attribute the exposure to the operator or script, not to the absent safety net, so investigations often miss that PAB-on-everywhere would have prevented the incident.\n",
-      "failure": "Future accidental exposure through routine bucket changes. The bucket is not currently public, so this control is preventive, not reactive — the failure it describes is whatever would happen if an unrelated configuration change made the bucket public. Enabling PAB eliminates the class entirely for this bucket regardless of which mechanism (ACL, policy, future API surface) would otherwise have opened the exposure.\n",
-      "delta": [
-        {
-          "property_label": "S3 Public Access Block",
-          "property_path": "storage.controls.public_access_fully_blocked",
-          "current_value": "false",
-          "fix_action": "set to true (enable)"
-        }
-      ],
-      "contributing_fact_ids": [
-        "f476e0b4489c",
-        "c907a8f19bc1",
-        "7d5b02ad060e",
-        "4982d73c60ce",
-        "b098c5a65f88",
-        "2edee9806cf8",
-        "40bee262fa57",
-        "057c5c18415f",
-        "387b2e9c86d8",
-        "d112d11f5d06",
-        "584fccefe597",
-        "f1c6731e7956",
-        "584fccefe597",
-        "59f7828735ff",
-        "584fccefe597",
-        "0b78c040109e",
-        "584fccefe597",
-        "82452ac8026f",
-        "584fccefe597",
-        "7ba8c251a1de",
-        "584fccefe597",
-        "d75d0a5c7d11",
-        "584fccefe597",
-        "62973eb9ffc3",
-        "584fccefe597",
-        "397b787ee6dd"
-      ]
-    },
-    {
-      "finding_id": "sha256:5036e761f5449f30",
-      "control_id": "CTL.S3.GOVERNANCE.001",
-      "control_name": "Data Classification Tag Required",
-      "control_description": "S3 buckets must have a data-classification tag. Without this tag, tag-conditional controls for PHI, PII, confidential data, backup integrity, and compliance retention cannot evaluate — the bucket silently passes all sensitivity-gated checks regardless of actual content.\n",
-      "asset_id": "private-bucket",
-      "asset_type": "aws_s3_bucket",
-      "asset_vendor": "aws",
-      "evidence": {
-        "first_unsafe_at": "2026-01-01T00:00:00Z",
-        "last_seen_unsafe_at": "2026-01-11T00:00:00Z",
-        "unsafe_duration_hours": 240,
-        "misconfigurations": [
-          {
-            "property": "storage.kind",
-            "actual_value": "bucket",
-            "operator": "eq",
-            "unsafe_value": "bucket"
-          },
-          {
-            "property": "storage.tags.data-classification",
-            "actual_value": null,
-            "operator": "missing",
-            "unsafe_value": true
-          }
-        ],
-        "root_causes": [
-          "general"
-        ],
-        "temporal_risk": "Asset non-compliant for 240 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
-      },
-      "control_severity": "low",
-      "control_compliance": {
-        "nist_800_53_r5": "CM-8"
-      },
-      "control_compliance_ccm_v4": [
-        "DSP-07",
-        "GRC-05"
-      ],
-      "posture_drift": {
-        "pattern": "persistent",
-        "exposure_window_count": 1
-      },
-      "remediation": {
-        "description": "Bucket is missing the data-classification tag. Without this tag, sensitivity-gated controls cannot evaluate and the bucket silently passes all data-protection checks.",
-        "action": "Add a data-classification tag to the bucket with an appropriate value (e.g., phi, pii, confidential, internal, public, non-sensitive). Update your tagging policy to require this tag on all S3 buckets.",
-        "example": "{\n  \"storage\": {\n    \"kind\": \"bucket\",\n    \"tags\": {\n      \"data-classification\": \"internal\"\n    }\n  }\n}\n"
-      },
-      "fix_plan": {
-        "id": "fix-50a3325077dca86e",
-        "target": {
-          "asset_id": "private-bucket",
-          "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add a data-classification tag to the bucket with an appropriate value (e.g., phi, pii, confidential, internal, public, non-sensitive). Update your tagging policy to require this tag on all S3 buckets."
-      },
-      "exploitability": "one_away",
-      "near_miss_chains": [
-        {
-          "chain_id": "s3_localzone_compliance_fragility",
-          "chain_severity": "critical",
-          "missing_control": "CTL.S3.LOCALZONE.NOREPLICATION.001",
-          "controls_failing": [
-            "CTL.S3.GOVERNANCE.001"
-          ],
-          "description": "S3 bucket in a Local Zone without replication AND missing the data-classification tag. Local Zone storage provides single-AZ durability — a zone failure causes data unavailability. Without the classification tag, compliance controls (encryption tier, retention, access restrictions) cannot evaluate whether the data requires regulatory-grade durability. The combination means potentially regulated data sits in a single-AZ bucket with no backup and no way for automated controls to flag its sensitivity.\n"
-        }
-      ],
-      "sla_deadline_hours": 4320,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 25.684931506849317,
-      "score_breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "reasoning_trace": [
-        {
-          "predicate_expr": "storage.kind eq \"bucket\"",
-          "observation_key": "storage.kind",
-          "operator": "eq",
-          "expected_value": "bucket",
-          "observed_value": "bucket"
-        },
-        {
-          "predicate_expr": "storage.tags.data-classification missing true",
-          "observation_key": "storage.tags.data-classification",
-          "operator": "missing",
-          "expected_value": true
-        }
-      ],
-      "remediation_context": {
-        "asset": {
-          "id": "private-bucket",
-          "type": "aws_s3_bucket",
-          "vendor": "aws"
-        },
-        "violation": {
-          "control_id": "CTL.S3.GOVERNANCE.001",
-          "control_name": "Data Classification Tag Required",
-          "severity": "low",
-          "reasoning": [
-            {
-              "clause": "storage.kind = \"bucket\"",
-              "observation_key": "storage.kind",
-              "observed_value": "bucket"
-            },
-            {
-              "clause": "the bucket's data-classification tag is not set",
-              "observation_key": "storage.tags.data-classification"
-            }
-          ]
-        },
-        "changes": [
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          },
-          {
-            "path": "storage.tags.data-classification",
-            "current_value": "",
-            "required_value": "present",
-            "has_safe_default": false,
-            "description": "Ensure storage.tags.data-classification is present"
-          }
-        ],
-        "action": "Add a data-classification tag to the bucket with an appropriate value (e.g., phi, pii, confidential, internal, public, non-sensitive). Update your tagging policy to require this tag on all S3 buckets."
-      },
-      "classification": "absence_check",
-      "scope_tags": [
-        "aws",
-        "s3"
-      ],
-      "delta": [
-        {
-          "property_label": "data classification tag",
-          "property_path": "storage.tags.data-classification",
-          "current_value": "",
-          "fix_action": "populate this property in the configuration"
-        }
-      ],
-      "contributing_fact_ids": [
-        "1f358b89a30e",
-        "810eca630a78",
-        "5c4ffe908dd0",
-        "ebc6b3b1ff00",
-        "c44adbd467bc",
-        "ac7d4c3a8921",
-        "9df379d01046",
-        "044b9027d84f",
-        "9f24afae98bb",
-        "84ad99d719df",
-        "9f24afae98bb",
-        "3052f250d9e0"
       ]
     }
   ],
@@ -2777,7 +2646,19 @@
   ],
   "issues": [
     {
-      "issue_id": "sha256:fe2ddd5feb111db3",
+      "issue_id": "sha256:49117554317fd454",
+      "asset_id": "private-bucket",
+      "shared_keys": [
+        "storage.tags",
+        "storage.tags.data-classification"
+      ],
+      "headline_finding_id": "sha256:5036e761f5449f30",
+      "member_finding_ids": [
+        "sha256:5036e761f5449f30"
+      ]
+    },
+    {
+      "issue_id": "sha256:16865eb8ca711f5b",
       "asset_id": "public-phi-bucket",
       "shared_keys": [
         "storage.access",
@@ -2789,7 +2670,7 @@
         "storage.tags.data-classification",
         "storage.tags.public_list_intended"
       ],
-      "headline_finding_id": "sha256:0c7496876a83eab0",
+      "headline_finding_id": "sha256:110e414455e3bc90",
       "member_finding_ids": [
         "sha256:0c7496876a83eab0",
         "sha256:110e414455e3bc90",
@@ -2797,9 +2678,7 @@
         "sha256:57df27170b09b334",
         "sha256:5a873d8eb8cde8b0",
         "sha256:8218589e0925ab34"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:ea4fd3e5dcf1765d",
@@ -2811,23 +2690,7 @@
       "headline_finding_id": "sha256:b451f681d7484b4c",
       "member_finding_ids": [
         "sha256:b451f681d7484b4c"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
-    },
-    {
-      "issue_id": "sha256:49117554317fd454",
-      "asset_id": "private-bucket",
-      "shared_keys": [
-        "storage.tags",
-        "storage.tags.data-classification"
-      ],
-      "headline_finding_id": "sha256:5036e761f5449f30",
-      "member_finding_ids": [
-        "sha256:5036e761f5449f30"
-      ],
-      "consolidated_score": 25.684931506849317,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -2839,13 +2702,11 @@
         "target": {
           "asset_id": "private-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add a data-classification tag to the bucket with an appropriate value (e.g., phi, pii, confidential, internal, public, non-sensitive). Update your tagging policy to require this tag on all S3 buckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.GOVERNANCE.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "public-phi-bucket",
@@ -2882,8 +2743,7 @@
             "value": true
           }
         ],
-        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths.",
-        "action": "Enable S3 Public Access Block (all four settings). Remove any bucket policy statements granting access to Principal \"*\". Remove any ACL grants to AllUsers or AuthenticatedUsers."
+        "expected_effect": "Enforces a hardened security posture by blocking all identity-bound and resource-bound public access paths."
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
@@ -2892,8 +2752,7 @@
         "CTL.S3.PUBLIC.008",
         "CTL.S3.PUBLIC.LIST.001",
         "CTL.S3.PUBLIC.LIST.002"
-      ],
-      "finding_count": 6
+      ]
     },
     {
       "asset_id": "public-phi-bucket",
@@ -2903,150 +2762,17 @@
         "target": {
           "asset_id": "public-phi-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Enable all four Public Access Block settings on the bucket: BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets."
+        }
       },
       "contributing_controls": [
         "CTL.S3.CONTROLS.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.S3.PUBLIC.002",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.S3.PUBLIC.007",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.S3.PUBLIC.008",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.S3.PUBLIC.LIST.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.S3.PUBLIC.LIST.002",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.GOVERNANCE.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 25.684931506849317,
-      "breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -3098,8 +2824,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -3128,7 +2853,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

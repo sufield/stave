@@ -12,7 +12,7 @@ import (
 
 // An acknowledgment that expired, or whose compensating control is
 // failing, does not hide the finding: it stays an active violation, so
-// Summary.Violations stays > 0 and the CLI exits 3, not 0. The
+// the run stays non-compliant and the CLI exits 3, not 0. The
 // suppression note is kept for display.
 func TestAssess_InvalidAcknowledgmentStillCountsAsViolation(t *testing.T) {
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -42,8 +42,8 @@ func TestAssess_InvalidAcknowledgmentStillCountsAsViolation(t *testing.T) {
 			if err != nil {
 				t.Fatalf("Assess: %v", err)
 			}
-			if r.Summary.Violations != 1 {
-				t.Errorf("Summary.Violations = %d, want 1", r.Summary.Violations)
+			if r.SecurityState != evaluation.StateNonCompliant {
+				t.Errorf("SecurityState = %s, want %s", r.SecurityState, evaluation.StateNonCompliant)
 			}
 			if len(r.Findings) != 1 {
 				t.Fatalf("findings = %d, want 1", len(r.Findings))
@@ -75,7 +75,7 @@ func TestAssess_ValidAcknowledgmentSuppresses(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Assess: %v", err)
 	}
-	if r.Summary.Violations != 0 {
-		t.Errorf("Summary.Violations = %d, want 0", r.Summary.Violations)
+	if r.SecurityState == evaluation.StateNonCompliant {
+		t.Errorf("SecurityState = %s, want not %s", r.SecurityState, evaluation.StateNonCompliant)
 	}
 }

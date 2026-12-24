@@ -47,12 +47,16 @@ func NewFindingWriter(indent bool) *FindingWriter {
 // MarshalFindings transforms enriched findings into JSON bytes without performing I/O.
 func (w *FindingWriter) MarshalFindings(enriched *appcontracts.EnrichedResult) ([]byte, error) {
 	envelope := output.BuildAssessmentFromEnriched(enriched)
-	if err := validateEvaluationEnvelope(envelope, w.ValidateContract); err != nil {
-		return nil, err
+	if envelope == nil {
+		return nil, errors.New("json: nil evaluation envelope")
 	}
 	resultDTO, dtoErr := dto.FromEvaluation(envelope)
 	if dtoErr != nil {
 		return nil, fmt.Errorf("project assessment: %w", dtoErr)
+	}
+	// Validate what is written: the core type marshals differently.
+	if err := validateEvaluationEnvelope(resultDTO, envelope, w.ValidateContract); err != nil {
+		return nil, err
 	}
 
 	var buf bytes.Buffer
@@ -70,11 +74,11 @@ func (w *FindingWriter) MarshalFindings(enriched *appcontracts.EnrichedResult) (
 // ValidateAssessment which would dereference it. The earlier shape
 // would have produced a confusing schema-failure error chain instead
 // of the clear "nil envelope" diagnosis.
-func validateEvaluationEnvelope(output *report.Assessment, validateContract bool) error {
+func validateEvaluationEnvelope(wire dto.ResultDTO, output *report.Assessment, validateContract bool) error {
 	if output == nil {
 		return errors.New("json: nil evaluation envelope")
 	}
-	if err := contractvalidator.ValidateAssessment(output); err != nil {
+	if err := contractvalidator.ValidateAssessment(wire); err != nil {
 		return fmt.Errorf("failed to validate output schema: %w", err)
 	}
 	if validateContract {

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "db223c90f73ae2ba957c3148523a93a2c49328cc716dc5fad331f407f076a20e",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "ce2c1dac08554d4e1a246b0ed7c1966cef59b89b42fac65f86c5358945770950",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ec2-ami-currency-pass/controls",
       "observations": "testdata/e2e/e2e-forge-ec2-ami-currency-pass/observations"

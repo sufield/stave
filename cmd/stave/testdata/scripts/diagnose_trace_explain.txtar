@@ -1,11 +1,11 @@
-# Exercise diagnose, trace, and explain commands
+# Exercise diagnose, diagnose trace and diagnose control
 
 # Diagnose produces diagnostic output (may exit 3)
-! exec stave diagnose --controls controls --observations observations --now 2026-01-11T00:00:00Z --format json
+! exec stave diagnose --controls controls --observations observations --eval-time 2026-01-11T00:00:00Z --format json
 stdout '"report"'
 
 # Explain a specific control
-exec stave explain CTL.S3.PUBLIC.001 --controls controls --format json
+exec stave diagnose control CTL.S3.PUBLIC.001 --controls controls --format json
 stdout 'CTL.S3.PUBLIC.001'
 stdout '"matched_fields"'
 

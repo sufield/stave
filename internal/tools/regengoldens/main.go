@@ -51,7 +51,6 @@ import (
 
 const stavePath = "./stave"
 const nowFlag = "2026-01-11T00:00:00Z"
-const profileNow = "2026-01-15T00:00:00Z"
 const maxUnsafe = "168h"
 
 type diffCategory int
@@ -374,8 +373,8 @@ func isGoldenSafe(path string) bool {
 
 // fixtureIntersectsAffected reports whether the fixture references
 // any affected domain. Returns true conservatively when the fixture's
-// control set is not statically inspectable (command.txt-style or
-// profile-style fixtures) so those always re-evaluate.
+// control set is not statically inspectable (command.txt-style
+// fixtures) so those always re-evaluate.
 func fixtureIntersectsAffected(fixDir string, affected map[string]struct{}) bool {
 	loaded := fixtureDomains(fixDir)
 	if loaded == nil {
@@ -455,16 +454,12 @@ func joinSorted(set map[string]struct{}) string {
 	return strings.Join(names, ", ")
 }
 
-// isRunnableFixture reports whether the directory matches one of the three
-// invocation shapes that runStave supports: command.txt, profile-style
-// (observations.json + golden.json), or default apply (controls/ + observations/).
-// Directories that don't match any shape (e.g. graph-ontology's experiment
-// subdirs, or incomplete profile stubs) are skipped silently.
+// isRunnableFixture reports whether the directory matches one of the two
+// invocation shapes that runStave supports: command.txt, or default apply
+// (controls/ + observations/). Directories that don't match either shape
+// (e.g. graph-ontology's experiment subdirs) are skipped silently.
 func isRunnableFixture(fixDir string) bool {
 	if exists(filepath.Join(fixDir, "command.txt")) {
-		return true
-	}
-	if exists(filepath.Join(fixDir, "observations.json")) && exists(filepath.Join(fixDir, "golden.json")) {
 		return true
 	}
 	controlsDir := filepath.Join(fixDir, "controls")
@@ -610,11 +605,9 @@ func validateStdoutJSON(goldens []string, stdout []byte, exitCode int) error {
 }
 
 // runStave picks the invocation shape from the fixture layout (command.txt,
-// profile-style, or default apply with args.txt) and returns stdout + exit.
+// or default apply with args.txt) and returns stdout + exit.
 func runStave(fixDir string) ([]byte, int, error) {
 	cmdFile := filepath.Join(fixDir, "command.txt")
-	obsFile := filepath.Join(fixDir, "observations.json")
-	goldenFile := filepath.Join(fixDir, "golden.json")
 
 	switch {
 	case exists(cmdFile):
@@ -627,23 +620,6 @@ func runStave(fixDir string) ([]byte, int, error) {
 		// don't inherit a stale outdir that flips the exit code.
 		os.RemoveAll(filepath.Join(fixDir, "outdir"))
 		return runCmd(strings.Fields(expanded))
-	case exists(obsFile) && exists(goldenFile):
-		profile := inferProfile(filepath.Base(fixDir))
-		// --format json: the CLI default flipped to text for first-time
-		// human users, but these profile fixtures store JSON goldens.
-		// Without this flag the tool produces text and the
-		// "produced output is not valid JSON" guard rejects every regen.
-		args := []string{
-			"apply",
-			"--profile", profile,
-			"--input", obsFile,
-			"--eval-time", profileNow,
-			"--format", "json",
-		}
-		if profile == "hipaa" {
-			args = append(args, "--include-all")
-		}
-		return runCmd(args)
 	default:
 		// --format json: the CLI default is text (optimized for first-time
 		// human users), but these fixtures store JSON-family goldens
@@ -664,16 +640,6 @@ func runStave(fixDir string) ([]byte, int, error) {
 		}
 		return runCmd(args)
 	}
-}
-
-func inferProfile(dirName string) string {
-	switch {
-	case strings.HasPrefix(dirName, "aws-s3-"):
-		return "aws-s3"
-	case strings.Contains(dirName, "hipaa"):
-		return "hipaa"
-	}
-	return "aws-s3"
 }
 
 func runCmd(args []string) ([]byte, int, error) {

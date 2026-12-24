@@ -39,7 +39,7 @@ Stave is designed with a minimal attack surface:
 - **Read-only inputs** — Observation and control files are never modified.
 - **Air-gapped operation** — Stave is 100% air-gapped and architecturally incapable of networking. Stave is safe to run in air-gapped, network-isolated, and offline-only environments. Build and release processes (CI, signing, SBOM generation) require network access; see [Offline & Air-Gapped Operation](https://www.systeminvariant.dev/docs/explanation/offline-airgapped) for the full inventory.
 - **Air-gapped by default** — Every command is air-gapped with no flag required. Proxy environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`) are ignored.
-- **Runtime offline confirmation** — All JSON output includes `"offline": true` in the `run` metadata, and `stave capabilities` includes `"offline": true` at the top level. These confirm the evaluation engine's architectural guarantee.
+- **Runtime offline confirmation** — All JSON output includes `"offline": true` in the `run` metadata, and `stave version --capabilities` includes `"offline": true` at the top level. These confirm the evaluation engine's architectural guarantee.
 
 ### Transitive `net` package usage
 
@@ -119,7 +119,7 @@ Stave requires no elevated privileges at any stage:
 
 Stave never requires, reads, or processes cloud credentials:
 
-- **Source type validation is local** — The `generated_by.source_type` field is validated against a built-in allowlist. Accepted source types do not imply cloud API access; all inputs are local snapshot files. Run `stave capabilities` to see the current allowlist.
+- **Source type validation is local** — The `generated_by.source_type` field is validated against a built-in allowlist. Accepted source types do not imply cloud API access; all inputs are local snapshot files. Run `stave version --capabilities` to see the current allowlist.
 - **No credential environment variables** — Stave does not read `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_PROFILE`, `GOOGLE_APPLICATION_CREDENTIALS`, or any other credential-related environment variable. The only environment variable Stave reads is `NO_COLOR` (per [no-color.org](https://no-color.org/)).
 - **No credential files** — Stave does not read `~/.aws/credentials`, `~/.aws/config`, service account key files, or any credential store.
 - **No cloud API calls** — Stave never contacts AWS, GCP, Azure, or any other cloud API. All input is local files.
@@ -194,7 +194,7 @@ Use `--path-mode=full` to include absolute paths in errors and logs.
 stave apply --controls ./controls --observations ./obs --sanitize
 
 # Evaluate with sanitized output
-stave apply --profile aws-s3 --input obs.json --sanitize > report.json
+stave apply --services s3 --observations ./obs --sanitize > report.json
 
 # Diagnostics in JSON with sanitization
 stave diagnose --controls ./controls --observations ./obs --format json --sanitize

@@ -1,5 +1,5 @@
 // Package diagnose implements the diagnose command and its subcommands:
-// trace, explain-narrative.
+// finding, trace, control, bisect and fingerprint.
 package diagnose
 
 import (
@@ -19,9 +19,8 @@ func NewDiagnoseCmd(newObsRepo compose.ObsRepoFactory, newCtlRepo compose.CtlRep
 	var opts diagnoseOptions
 
 	cmd := &cobra.Command{
-		Use:     "diagnose",
-		Aliases: []string{"diag"},
-		Short:   "Diagnose evaluation inputs and results",
+		Use:   "diagnose",
+		Short: "Diagnose evaluation inputs and results",
 		Long: `Diagnose evaluation inputs and results to identify likely causes of unexpected findings.
 
 Diagnose analyzes controls, observations, and optional prior output to explain
@@ -44,7 +43,11 @@ What it explains:
   - Configuration mismatches
 
 Subcommands:
-  finding    Deep-dive analysis of a single control/asset violation
+  finding      Deep-dive analysis of a single control/asset violation
+  trace        Trace predicate evaluation for one control against one asset
+  control      Show how a control evaluates and which fields it needs
+  bisect       Find when a control was first violated in a snapshot history
+  fingerprint  Show the policy fingerprint preimage and diagnosis
 
 Exit Codes:
   0   - No diagnostic issues found

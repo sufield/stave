@@ -13,7 +13,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/sufield/stave/cmd/cmdutil/projctx"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -32,22 +31,7 @@ func Execute() {
 	app.execute()
 }
 
-// ExecuteDev runs the root command with the "dev" edition label.
-func ExecuteDev() {
-	app, err := NewApp(WithDevEdition())
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "stave: wire commands: %v\n", err)
-		os.Exit(ui.ExitInternal)
-	}
-	app.execute()
-}
-
 func (a *App) execute() {
-	var args []string
-	if len(os.Args) > 1 {
-		args = os.Args[1:]
-	}
-
 	cleanup := a.installInterruptHandler()
 	a.cleanupInterrupt.Store(&cleanup)
 	defer func() {
@@ -71,7 +55,7 @@ func (a *App) execute() {
 		return
 	}
 
-	a.finalizeExecute(args)
+	a.finalizeExecute()
 	a.printWarningSummary()
 	a.releaseResources(a.Root)
 }
@@ -256,8 +240,7 @@ func (a *App) handleExecutionError(err error) {
 	// the actual finding listing.
 	//
 	// Validation sentinels are emitted only by commands (`stave
-	// validate-controls lint`, `stave apply --dry-run`, ...) that
-	// have already printed their diagnostic listing to stdout —
+	// lint`, ...) that have already printed their diagnostic listing to stdout —
 	// duplicating with a structured stderr banner produced
 	// confusing back-to-back failure messages. The contract: any
 	// command that returns a validation sentinel must have
@@ -346,7 +329,7 @@ func (a *App) cleanupBeforeExit() {
 	})
 }
 
-func (a *App) finalizeExecute(args []string) {
+func (a *App) finalizeExecute() {
 	// Release the bootstrap-allocated context so its goroutine and any
 	// timer associated with WithCancel are reclaimed. Without this, a
 	// normal (non-signal) command exit leaves the cancelCtx pinned for
@@ -358,36 +341,6 @@ func (a *App) finalizeExecute(args []string) {
 		(*cancel)()
 	}
 
-	// Resolver failures are non-fatal during finalization — the rest of
-	// the command already ran successfully; we just lose
-	// session-state persistence and the workflow-handoff hint. Log the
-	// reason at Warn so operators can correlate missing hints with the
-	// underlying cause.
-	resolver, resolverErr := projctx.NewResolver()
-	if resolverErr != nil {
-		// Match handleExecutionError / recoverExecutePanic: a
-		// finalize-time failure that happens before the structured
-		// logger is wired (or after it has been torn down) used
-		// to drop the warning silently. Falling back to
-		// slog.Default ensures the reason still lands somewhere
-		// — silence here masks correlated downstream symptoms
-		// (missing session-state persistence, no workflow hint).
-		logger := a.Logger
-		if logger == nil {
-			logger = slog.Default()
-		}
-		logger.Warn("project resolver init failed during finalize",
-			"error", resolverErr)
-		// Skip both downstream calls when resolver init failed.
-		// persistSessionStateIfApplicable would have to nil-check
-		// resolver internally on every access, and printWorkflowHandoff
-		// reads the resolver-derived project root — both produce
-		// degenerate output when the resolver is nil. Return early so
-		// the operator gets the warning without the secondary noise.
-		return
-	}
-	projectRoot := persistSessionStateIfApplicable(resolver, args)
-	a.printWorkflowHandoff(args, projectRoot)
 	a.releaseResources(a.Root)
 }
 

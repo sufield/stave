@@ -26,10 +26,8 @@ func TestFindingWriter_OmitsCoveragePosture(t *testing.T) {
 			StaveVersion:   "test",
 			Offline:        true,
 			EvalTime:       time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC),
-			Snapshots:      1,
 			EvaluatedState: "deployed",
 		},
-		Summary: evaluation.ComplianceSummary{TotalAssets: 1, ExposedResources: 0, Violations: 0},
 	}
 	enriched, err := appeval.Enrich(enricher, nil, &result)
 	if err != nil {
@@ -38,7 +36,7 @@ func TestFindingWriter_OmitsCoveragePosture(t *testing.T) {
 	// Populate the coverage data that used to render the noisy section.
 	enriched.CoveragePosture = &coverage.CoverageIndex{
 		ByTool: map[string]map[string]coverage.DomainCoverage{
-			"prowler": {"s3": {Covered: 20, Total: 21, NotCoveredChecks: []string{"s3_bucket_event_notifications_enabled"}}},
+			"prowler": {"s3": {NotCoveredChecks: []string{"s3_bucket_event_notifications_enabled"}}},
 		},
 	}
 

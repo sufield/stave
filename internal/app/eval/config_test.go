@@ -9,7 +9,6 @@ import (
 
 func TestNewConfig_SetsExpectedFields(t *testing.T) {
 	plan := EvaluationPlan{
-		ContextName:      "dev",
 		ControlsPath:     "/tmp/ctl",
 		ObservationsPath: "/tmp/obs",
 	}
@@ -30,7 +29,6 @@ func TestNewConfig_SetsExpectedFields(t *testing.T) {
 
 func TestNewConfig_EndToEnd(t *testing.T) {
 	plan := EvaluationPlan{
-		ContextName:      "dev",
 		ControlsPath:     "/ctl",
 		ObservationsPath: "/obs",
 	}

@@ -11,6 +11,7 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
@@ -38,11 +39,11 @@ Use this when you get unexpected evaluation results and want to
 understand exactly why a control did or did not match.
 
 Examples:
-  stave trace --control CTL.S3.PUBLIC.001 \
+  stave diagnose trace --control CTL.S3.PUBLIC.001 \
     --observation observations/2026-01-11T000000Z.json \
     --asset-id res:aws:s3:bucket:public-bucket
 
-  stave trace --control CTL.S3.ENCRYPT.001 \
+  stave diagnose trace --control CTL.S3.ENCRYPT.001 \
     --observation observations/2026-01-11T000000Z.json \
     --asset-id res:aws:s3:bucket:public-bucket \
     --format json
@@ -51,7 +52,7 @@ Exit Codes:
   0    Success
   2    Input error
   4    Internal error` + metadata.OfflineHelpSuffix,
-		Example:       `  stave trace --controls controls/s3 --observation observations/snap.json --control CTL.S3.PUBLIC.001 --asset-id my-bucket`,
+		Example:       `  stave diagnose trace --controls controls/s3 --observation observations/snap.json --control CTL.S3.PUBLIC.001 --asset-id my-bucket`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -63,7 +64,7 @@ Exit Codes:
 			ctx := cmd.Context()
 			cleanCtlDir := fsutil.CleanUserPath(strings.TrimSpace(controlsDir))
 			cleanObsPath := fsutil.CleanUserPath(strings.TrimSpace(observation))
-			ctlID, err := stave.ParseControlID(strings.TrimSpace(controlID))
+			ctlID, err := diagops.ParseControlID(strings.TrimSpace(controlID))
 			if err != nil {
 				return fmt.Errorf("invalid control ID %q: %w", controlID, err)
 			}
@@ -80,7 +81,7 @@ Exit Codes:
 				return err
 			}
 
-			result, err := stave.TracePredicate(&control, snapshot, strings.TrimSpace(assetID), cleanObsPath)
+			result, err := diagops.TracePredicate(&control, snapshot, strings.TrimSpace(assetID), cleanObsPath)
 			if err != nil {
 				return fmt.Errorf("trace predicate: %w", err)
 			}
@@ -118,13 +119,13 @@ func loadTraceControl(ctx context.Context, newCtlRepo compose.CtlRepoFactory, di
 	ctl, err := compose.FindControlByID(ctx, repo, dir, id)
 	if err != nil {
 		return stave.ControlDefinition{}, ui.WithNextCommand(err,
-			fmt.Sprintf("stave explain --controls %s <control-id>", dir))
+			fmt.Sprintf("stave diagnose control --controls %s <control-id>", dir))
 	}
 	return ctl, nil
 }
 
 // loadTraceSnapshot loads a single snapshot file via factory.
-func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepoFactory, path string) (*stave.ObservationSnapshot, error) {
+func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepoFactory, path string) (*diagops.ObservationSnapshot, error) {
 	obsLoader, err := newSnapshotRepo()
 	if err != nil {
 		return nil, fmt.Errorf("create observation loader: %w", err)

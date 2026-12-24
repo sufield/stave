@@ -284,11 +284,13 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 
 	if isJSON {
 		checkSummary(t, caseDir, out)
+		checkListLengths(t, caseDir, out)
 		checkFindingsCount(t, caseDir, out)
 		checkInputHashes(t, caseDir, out)
 		checkSourceEvidence(t, caseDir, out)
 		checkFullOutput(t, caseDir, out)
 		checkSARIF(t, caseDir, out)
+		checkGateAgrees(t, bin, repoRoot, exitCode, out)
 	}
 
 	checkGeneratedFile(t, caseDir)
@@ -306,6 +308,40 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 // prefixed with the fixture's case directory AND the specific
 // expected.* file that drove the assertion so the operator can
 // inspect or regenerate the artifact directly.
+
+// checkGateAgrees runs `stave ci gate --policy fail_on_any_violation` on an
+// assessment that `stave apply` failed (exit 3) and requires the gate to fail
+// too. Compound-only output lists no single-control findings, so a gate that
+// counted only the findings list passed it.
+func checkGateAgrees(t *testing.T, bin, repoRoot string, applyExit int, out []byte) {
+	t.Helper()
+	if applyExit != 3 {
+		return
+	}
+	var head struct {
+		SchemaVersion string `json:"schema_version"`
+		Kind          string `json:"kind"`
+	}
+	if json.Unmarshal(out, &head) != nil || head.SchemaVersion != "out.v0.1" || head.Kind != "ASSESSMENT" {
+		return
+	}
+	in := filepath.Join(t.TempDir(), "assessment.json")
+	if err := os.WriteFile(in, out, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	gate := exec.Command(bin, "ci", "gate", "--policy", "fail_on_any_violation", "--in", in)
+	gate.Dir = repoRoot
+	gateOut, err := gate.CombinedOutput()
+	code := 0
+	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
+		code = exitErr.ExitCode()
+	} else if err != nil {
+		t.Fatalf("run ci gate: %v", err)
+	}
+	if code != 3 {
+		t.Errorf("apply exited 3 but ci gate fail_on_any_violation exited %d:\n%s", code, truncate(gateOut, 2048))
+	}
+}
 
 func checkExitCode(t *testing.T, caseDir string, got int, stdout, stderr []byte) {
 	t.Helper()
@@ -358,6 +394,26 @@ func checkSummary(t *testing.T, caseDir string, stdout []byte) {
 	if expected != actual {
 		t.Fatalf("case %s: summary mismatch against %s\nexpected: %s\nactual:   %s",
 			caseDir, path, expected, actual)
+	}
+}
+
+// checkListLengths compares the length of each named top-level list in the
+// output (indeterminate, unevaluated_assets, ...) with
+// expected.list_lengths.json.
+func checkListLengths(t *testing.T, caseDir string, stdout []byte) {
+	t.Helper()
+	path := filepath.Join(caseDir, "expected.list_lengths.json")
+	if !fileExists(path) {
+		return
+	}
+	var want map[string]int
+	if err := json.Unmarshal(readFileBytes(t, path), &want); err != nil {
+		t.Fatalf("case %s: parse %s: %v", caseDir, path, err)
+	}
+	for key, n := range want {
+		if got := countJSONArrayPath(t, stdout, key); got != n {
+			t.Fatalf("case %s: len(%s) = %d, want %d (from %s)", caseDir, key, got, n, path)
+		}
 	}
 }
 
@@ -519,13 +575,14 @@ func fileExists(path string) bool {
 // expectsJSONStdout reports whether the fixture ships an
 // expected.* file that drives a stdout-JSON validator. The set
 // covers every check that calls extractJSONPath / json.Unmarshal
-// on captured stdout (checkSummary, checkFindingsCount,
+// on captured stdout (checkSummary, checkListLengths, checkFindingsCount,
 // checkInputHashes, checkSourceEvidence, checkFullOutput,
 // checkSARIF). Adding a new JSON-shape expected file later
 // requires extending this list; the gate just below uses the
 // same predicate.
 func expectsJSONStdout(caseDir string) bool {
 	return fileExists(filepath.Join(caseDir, "expected.summary.json")) ||
+		fileExists(filepath.Join(caseDir, "expected.list_lengths.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.findings.count")) ||
 		fileExists(filepath.Join(caseDir, "expected.input_hashes.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.source_evidence.json")) ||

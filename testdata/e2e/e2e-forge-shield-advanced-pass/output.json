@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "1670b0b7a41b8279c05bd6b37cc0fc2a22af3674bb73d72dc2ff6174df9335f5",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "cd47e8f82d45f0752ddc1d3c1528a5f218a5d48dab978d8e87d07459bbd4f527",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-shield-advanced-pass/controls",
       "observations": "testdata/e2e/e2e-forge-shield-advanced-pass/observations"

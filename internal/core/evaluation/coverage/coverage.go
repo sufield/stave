@@ -7,6 +7,7 @@
 package coverage
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/sufield/stave/internal/core/controldef"
@@ -26,8 +27,7 @@ type Alternative struct {
 // output. Total and NotCoveredChecks are zero/nil when no inventory was
 // loaded for the corresponding tool.
 type DomainCoverage struct {
-	Covered          int
-	Total            int
+	CoveredChecks    []string
 	NotCoveredChecks []string
 }
 
@@ -84,10 +84,10 @@ type ToolInventory struct {
 const unmatchedDomain = "_unmatched"
 
 // BuildCoverageIndex aggregates per-control alternatives annotations
-// into per-tool / per-domain coverage counts.
+// into per-tool / per-domain covered and not-covered check lists.
 //
 // inventories is optional: when nil or empty for a given tool, that
-// tool's DomainCoverage entries carry Total=0 and NotCoveredChecks=nil
+// tool's DomainCoverage entries carry NotCoveredChecks=nil
 // (only declared coverage is visible). When inventories are provided,
 // each alternative's (tool, check_id) is resolved to the domain
 // declared by the matching inventory file, and uncovered checks are
@@ -144,14 +144,14 @@ func collectCovered(controls []controldef.ControlDefinition, checkDomain map[che
 
 // assemble materializes the CoverageIndex from collected coverage and
 // the inventory totals. Tools with an inventory but no annotations
-// still appear in the index so apply output communicates "0 of N
-// covered" rather than silently hiding the tool.
+// still appear in the index (with an empty covered list) rather than
+// being silently hidden.
 func assemble(covered map[toolDomain]map[string]struct{}, inventories []ToolInventory) CoverageIndex {
 	idx := CoverageIndex{ByTool: make(map[string]map[string]DomainCoverage)}
 
 	for td, ids := range covered {
 		dc := lookup(idx, td.tool, td.domain)
-		dc.Covered = len(ids)
+		dc.CoveredChecks = slices.Sorted(maps.Keys(ids))
 		store(idx, td.tool, td.domain, dc)
 	}
 
@@ -175,7 +175,6 @@ func assemble(covered map[toolDomain]map[string]struct{}, inventories []ToolInve
 
 	for td, uniqueChecks := range invChecks {
 		dc := lookup(idx, td.tool, td.domain)
-		dc.Total = len(uniqueChecks)
 		dc.NotCoveredChecks = missingChecks(uniqueChecks, covered[td])
 		store(idx, td.tool, td.domain, dc)
 	}

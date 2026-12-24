@@ -25,13 +25,7 @@ func TestFindingWriter_NoViolations(t *testing.T) {
 			Offline:           true,
 			EvalTime:          time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      2,
-			ExposedResources: 0,
-			Violations:       0,
 		},
 	}
 
@@ -67,13 +61,7 @@ func TestFindingWriter_ViolationsWithSections(t *testing.T) {
 			Offline:           true,
 			EvalTime:          now,
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         3,
 			EvaluatedState:    "deployed",
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      3,
-			ExposedResources: 1,
-			Violations:       2,
 		},
 		Findings: []evaluation.Finding{
 			{
@@ -155,13 +143,7 @@ func TestFindingWriter_ViolationDomainSummary(t *testing.T) {
 			Offline:           true,
 			EvalTime:          now,
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      2,
-			ExposedResources: 2,
-			Violations:       2,
 		},
 		Findings: []evaluation.Finding{
 			{

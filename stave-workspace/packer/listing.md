@@ -28,11 +28,6 @@ This droplet is pre-configured for the full evaluation loop:
 
 - **`stave`** — the CLI, evaluates a snapshot directory and prints
   findings in text, JSON, or SARIF.
-- **`stave-mcp`** — the MCP server, exposes 14 tools so an AI
-  assistant (Claude Desktop, VS Code MCP, anything stdio-MCP) can
-  call Stave in conversation. Renders interactive HTML
-  visualizers: posture dashboard, compliance scorecard, risk chain
-  graph.
 - **Steampipe** + AWS plugin — collect AWS state and transform it
   into Stave's `obs.v0.1` snapshot format. The mapping query is in
   the bundled guides.
@@ -52,9 +47,6 @@ ssh root@<droplet-ip>
 # Demo: evaluate a bundled fixture (60 seconds, no AWS access)
 bash ~/examples/demo-ai-security/run.sh
 
-# Visualize: posture dashboard
-stave-mcp --demo-dashboard --observations ~/examples/demo-ai-security/obs
-
 # Your own AWS account (after `aws configure`):
 mkdir -p ~/obs
 steampipe query "select * from aws_s3_bucket" --output json > ~/obs/s3.json
@@ -73,7 +65,6 @@ ls ~/guides/
 | Steampipe | 1.0.0 |
 | AWS plugin | latest at build time |
 | Stave | tagged release (see image notes) |
-| Stave MCP server | same release |
 
 No agents. No daemons. No background phone-home.
 
@@ -101,9 +92,6 @@ AWS-account snapshot.
 - **CI pipeline gate** — `stave apply --format json | stave ci gate
   --policy fail_on_any_violation --in -` returns exit 3 on
   violation, blocking the merge.
-- **AI-assisted security** — point Claude Desktop / VS Code MCP
-  at the running `stave-mcp` and ask in plain English ("explain
-  CTL.S3.PUBLIC.001", "evaluate the snapshot at ~/obs").
 
 ## What this image does NOT do
 

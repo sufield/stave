@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "57dd72f8bd2c7762b6a36ae9e7e69331b6f93a3a0556c67f7a83dba76c7c2cb7",
@@ -14,15 +13,11 @@
       },
       "overall": "dc3259b713e2014edaf6c96f10187ae11c6bfa69c8993a036ce2be5c4625a0b0"
     },
-    "policy_fingerprint": "5efc0206142fcb610062c7606e74d5297493afe10c0cc4b53bb3bed1332c104d",
+    "policy_fingerprint": "f8d6bf64951151336eebd84c5706d241c0243e7cd78fc62c47af28aaf4d31025",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
-  },
   "status": "NON_COMPLIANT",
+  "atomic_findings_omitted": true,
   "risk_signals": [
     {
       "control_id": "CTL.IAM.POLICY.VERSIONS.001",
@@ -49,7 +44,6 @@
         "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001",
         "CTL.IAM.POLICY.VERSIONS.ACCUMULATION.001"
       ],
-      "compound_score": 100,
       "severity": "critical",
       "narrative": "IAM privilege escalation via policy version manipulation. A user has iam:CreatePolicyVersion or iam:SetDefaultPolicyVersion — enabling them to either create a new policy version with broader permissions or roll back to a previous version that already has them. This is a single-API-call escalation path documented in Rhino Security's CloudGoat (iam_privesc_by_rollback) and Bishop Fox's IAM Vulnerable. The escalation is latent: the principal has only the version-manipulation permission today, but one API call activates a broader version. Threshold of 1: either create or set-default alone is sufficient.\n Failing: CTL.IAM.POLICY.VERSIONS.001.",
       "attack_stages": [
@@ -90,39 +84,19 @@
       "headline_finding_id": "sha256:890521bb47370803",
       "member_finding_ids": [
         "sha256:890521bb47370803"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.POLICY.VERSIONS.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "_unmatched": {
-        "covered": 1,
-        "total": 0,
+        "covered_checks": [
+          "iam_policy_no_full_access_to_cloudwatch_logs"
+        ],
         "not_covered_checks": []
       },
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -174,8 +148,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -204,7 +177,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

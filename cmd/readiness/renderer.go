@@ -9,7 +9,7 @@ import (
 )
 
 // Renderer is the polymorphic format-dispatch interface for
-// `stave readiness`. Concrete implementations delegate to
+// `stave plan --observations`. Concrete implementations delegate to
 // writeText (cmd/readiness/output.go) and encoding/json so the
 // rendered bytes are byte-identical to the pre-Renderer-pattern
 // output. The validation-switch + dispatch-switch pair that

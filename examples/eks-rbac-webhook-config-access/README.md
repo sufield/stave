@@ -67,13 +67,13 @@ go run ./examples/eks-rbac-webhook-config-access after # read-only
 
 ```
 === before (webhook write granted) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.K8S.RBAC.WEBHOOK.001 fired on 1 asset(s):
- - acme-platform-controller severity=high exposure_score=76.64
+ - acme-platform-controller severity=high
  assertion: fires=true (expected) ✓
 
 === after (read-only) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.K8S.RBAC.WEBHOOK.001: no findings
  assertion: fires=false (expected) ✓
 ```

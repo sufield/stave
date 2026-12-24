@@ -19,7 +19,6 @@ func AssessReadiness(in validation.AssessmentContext) (validation.ReadinessAsses
 	}
 	report := validation.NewReadinessAssessment(in.ControlSource, in.ObservationSource)
 	recordPrereqIssues(report, in.PreflightChecks)
-	recordControlSourceIssue(report, in)
 	if err := recordValidationIssues(readinessValidationRequest{
 		Report:            report,
 		Input:             in,
@@ -38,20 +37,6 @@ func recordPrereqIssues(report *validation.ReadinessAssessment, checks []validat
 		}
 		report.RecordFinding(checks[i])
 	}
-}
-
-func recordControlSourceIssue(report *validation.ReadinessAssessment, in validation.AssessmentContext) {
-	if !in.HasEnabledControlPacks || !in.ControlFlagsSet {
-		return
-	}
-	// Explicit --controls flag overrides enabled_control_packs.
-	// This is not a conflict — the CLI flag takes precedence.
-	report.RecordFinding(validation.ValidationFinding{
-		Name:        "control-source-selection",
-		Status:      outcome.Pass,
-		Message:     "--controls flag overrides enabled_control_packs from stave.yaml",
-		Remediation: "",
-	})
 }
 
 type readinessValidationRequest struct {

@@ -122,12 +122,7 @@ func runScenario(ctx context.Context, controlsDir string, evalTime time.Time, s 
 	pub := a.FindingsForControl(s3PublicListID)
 
 	fmt.Printf("=== %s ===\n", s.label)
-	fmt.Printf("  status: %s   total_assets=%d   violations=%d",
-		a.Status, a.Summary.TotalAssets, a.Summary.Violations)
-	if a.Summary.Unevaluated > 0 {
-		fmt.Printf("   unevaluated=%d", a.Summary.Unevaluated)
-	}
-	fmt.Println()
+	fmt.Printf("  status: %s\n", a.Status)
 	fmt.Printf("  %s: %d finding(s)\n", staleControlID, len(stale))
 	for _, f := range stale {
 		fmt.Printf("    - %s   severity=%s\n", f.AssetID, f.Severity)

@@ -231,8 +231,12 @@ func TestLargeSnapshotProcessing(t *testing.T) {
 	elapsed := time.Since(start)
 
 	// Verify results
-	if result.Summary.TotalAssets != 1000 {
-		t.Errorf("Expected 1000 resources evaluated, got %d", result.Summary.TotalAssets)
+	evaluated := map[string]bool{}
+	for i := range result.Checks {
+		evaluated[string(result.Checks[i].AssetID)] = true
+	}
+	if len(evaluated) != 1000 {
+		t.Errorf("Expected 1000 resources evaluated, got %d", len(evaluated))
 	}
 
 	// Performance guardrail: 1000 assets should complete in under 5 seconds

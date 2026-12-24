@@ -16,7 +16,6 @@ func NewRunInfoDTO(r evaluation.RunInfo) RunInfoDTO {
 		Offline:           r.Offline,
 		EvalTime:          r.EvalTime,
 		MaxUnsafeDuration: r.MaxUnsafeDuration,
-		Snapshots:         r.Snapshots,
 		PolicyFingerprint: r.PolicyFingerprint,
 		EvaluatedState:    r.EvaluatedState,
 	}
@@ -43,29 +42,6 @@ func NewInputHashesDTO(h *evaluation.InputHashes) *InputHashesDTO {
 	}
 }
 
-// NewSummaryDTO is the DTO-side constructor for the compliance
-// summary's wire shape.
-func NewSummaryDTO(s evaluation.ComplianceSummary) SummaryDTO {
-	return SummaryDTO{
-		TotalAssets:      s.TotalAssets,
-		ExposedResources: s.ExposedResources,
-		Violations:       s.Violations,
-		Indeterminate:    s.Indeterminate,
-		Unevaluated:      s.Unevaluated,
-	}
-}
-
-func packNamesToStrings(packs []kernel.PackName) []string {
-	if packs == nil {
-		return nil
-	}
-	out := make([]string, len(packs))
-	for i, p := range packs {
-		out[i] = string(p)
-	}
-	return out
-}
-
 // NewExtensionsDTO is the DTO-side constructor for the extensions
 // metadata envelope.
 func NewExtensionsDTO(e *evaluation.Extensions) *ExtensionsDTO {
@@ -74,9 +50,7 @@ func NewExtensionsDTO(e *evaluation.Extensions) *ExtensionsDTO {
 	}
 	dto := &ExtensionsDTO{
 		SelectedSource:      e.SelectedSource,
-		ContextName:         e.ContextName,
 		ResolvedPaths:       e.ResolvedPaths,
-		EnabledPacks:        packNamesToStrings(e.EnabledPacks),
 		ResolvedControlIDs:  e.ResolvedControlIDs,
 		PackRegistryVersion: e.PackRegistryVersion,
 		PackRegistryHash:    e.PackRegistryHash,

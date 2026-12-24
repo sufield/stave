@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "72cd45d708fa0a4e330bd057debfe9bc74024a1a7e336f3dfa4e844c48cc4ee2",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "87e3363617da980e34a1f1885ef91d6bf39a50c1be135d523044a7ba925f400b",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -40,7 +34,7 @@
       "finding_id": "sha256:e82abf82e538b128",
       "control_id": "CTL.IAM.SCP.DANGEROUS.ALLOWS.001",
       "control_name": "SCPs Must Not Explicitly Allow Dangerous Administrative Actions",
-      "control_description": "SCPs must not contain Allow statements for actions that undermine the organization's security posture: audit evasion (DeleteTrail, StopLogging, DeleteDetector), data destruction (DeleteBucket, ScheduleKeyDeletion), boundary removal (DeletePolicy, DetachPolicy), or privilege escalation (CreatePolicyVersion, AttachRolePolicy). An Allow for these actions signals that someone has deliberately removed the organizational-level protection. To determine when the Allow was introduced, run stave bisect with this control against the snapshot archive.\n",
+      "control_description": "SCPs must not contain Allow statements for actions that undermine the organization's security posture: audit evasion (DeleteTrail, StopLogging, DeleteDetector), data destruction (DeleteBucket, ScheduleKeyDeletion), boundary removal (DeletePolicy, DetachPolicy), or privilege escalation (CreatePolicyVersion, AttachRolePolicy). An Allow for these actions signals that someone has deliberately removed the organizational-level protection. To determine when the Allow was introduced, run stave diagnose bisect with this control against the snapshot archive.\n",
       "asset_id": "p-abc123",
       "asset_type": "aws_organizations_policy",
       "asset_vendor": "aws",
@@ -76,29 +70,12 @@
       },
       "remediation": {
         "description": "An SCP explicitly allows dangerous administrative actions that undermine audit trails, data protection, or organizational guardrails.",
-        "action": "Remove the Allow statements for dangerous actions from the SCP. If the actions are legitimately needed, scope them to specific resources or conditions rather than blanket Allow. Use stave bisect to determine when the Allow statement was introduced."
+        "action": "Remove the Allow statements for dangerous actions from the SCP. If the actions are legitimately needed, scope them to specific resources or conditions rather than blanket Allow. Use stave diagnose bisect to determine when the Allow statement was introduced."
       }
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.SCP.DANGEROUS.ALLOWS.001",
-      "asset_id": "p-abc123",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-scp-dangerous-fail/controls",
       "observations": "testdata/e2e/e2e-forge-scp-dangerous-fail/observations"

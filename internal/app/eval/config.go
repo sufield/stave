@@ -16,7 +16,6 @@ func NewConfig(plan EvaluationPlan, opts ...Option) AssessmentConfig {
 		ObservationSource: plan.ObservationsPath,
 		Metadata: evaluation.Metadata{
 			ControlSource: evaluation.ControlSourceInfo{Source: evaluation.ControlSourceDir},
-			ContextName:   plan.ContextName,
 			ResolvedPaths: evaluation.ResolvedPaths{
 				Controls:     plan.ControlsPath,
 				Observations: plan.ObservationsPath,

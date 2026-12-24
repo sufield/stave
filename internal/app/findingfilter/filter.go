@@ -30,21 +30,6 @@ const (
 // DwellDays represents the age/dwell time of a finding in fractional calendar days.
 type DwellDays float64
 
-// Float64 returns the raw float64 value of dwell days.
-func (d DwellDays) Float64() float64 {
-	return float64(d)
-}
-
-// Duration converts the dwell days to a time.Duration.
-func (d DwellDays) Duration() time.Duration {
-	return time.Duration(float64(d) * float64(24*time.Hour))
-}
-
-// IsLongStanding reports whether the finding has been active longer than thresholdDays.
-func (d DwellDays) IsLongStanding(thresholdDays float64) bool {
-	return float64(d) >= thresholdDays
-}
-
 // findingKey uniquely identifies a finding across assessments.
 type findingKey struct {
 	ControlID kernel.ControlID
@@ -65,11 +50,6 @@ type ClassifiedFinding struct {
 // ClassifiedFindings represents a collection of ClassifiedFinding items with query methods.
 type ClassifiedFindings []ClassifiedFinding
 
-// Len returns the count of classified findings.
-func (cf ClassifiedFindings) Len() int {
-	return len(cf)
-}
-
 // ResolvedFinding is a finding present in a previous assessment but
 // absent from the current one.
 type ResolvedFinding struct {
@@ -82,22 +62,6 @@ type ResolvedFinding struct {
 // ResolvedFindings represents a collection of ResolvedFinding items with query methods.
 type ResolvedFindings []ResolvedFinding
 
-// Len returns the count of resolved findings.
-func (rf ResolvedFindings) Len() int {
-	return len(rf)
-}
-
-// SeverityLabel returns the canonical severity string for this
-// resolved finding. Mirrors evaluation.Finding.SeverityLabel so the
-// new-only renderer reads severity through the same method on every
-// finding shape it iterates.
-func (r *ResolvedFinding) SeverityLabel() string {
-	if r == nil {
-		return ""
-	}
-	return r.Severity.String()
-}
-
 // Result holds the classified findings after filtering.
 type Result struct {
 	NewFindings      ClassifiedFindings `json:"new_findings"`
@@ -106,34 +70,6 @@ type Result struct {
 	SuppressedCount  int                `json:"suppressed_count"`
 	TotalFindings    int                `json:"total_findings"`
 	SnapshotTime     time.Time          `json:"snapshot_time"`
-}
-
-// HasNewFindings reports whether any new findings were detected in this assessment.
-func (r *Result) HasNewFindings() bool {
-	return r != nil && len(r.NewFindings) > 0
-}
-
-// HasReturnedFindings reports whether any findings returned after absence.
-func (r *Result) HasReturnedFindings() bool {
-	return r != nil && len(r.ReturnedFindings) > 0
-}
-
-// HasResolvedFindings reports whether any previously seen findings were resolved.
-func (r *Result) HasResolvedFindings() bool {
-	return r != nil && len(r.ResolvedFindings) > 0
-}
-
-// HasRecentFindings reports whether there are either new or returned findings.
-func (r *Result) HasRecentFindings() bool {
-	return r.HasNewFindings() || r.HasReturnedFindings()
-}
-
-// TotalRecentCount returns the combined count of new and returned findings.
-func (r *Result) TotalRecentCount() int {
-	if r == nil {
-		return 0
-	}
-	return len(r.NewFindings) + len(r.ReturnedFindings)
 }
 
 // Input configures the classification.

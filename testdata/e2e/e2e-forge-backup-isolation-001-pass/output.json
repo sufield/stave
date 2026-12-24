@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c66c843cb0dc9e6f0818fbedc2d9bdc84315c7f02c6b7e93401d1cdfee2eb8f3",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "93f76b7a2f0a734474995f8887e038b832691a6a9eac5ab1c1eb796d21b02cf2",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-backup-isolation-001-pass/controls",
       "observations": "testdata/e2e/e2e-forge-backup-isolation-001-pass/observations"

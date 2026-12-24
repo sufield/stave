@@ -192,38 +192,6 @@ func TestFindingsBySeverityReturnsDefensiveCopy(t *testing.T) {
 	}
 }
 
-func TestCountBySeverity(t *testing.T) {
-	a := &Assessment{Findings: []Finding{
-		{Severity: SeverityCritical},
-		{Severity: SeverityCritical},
-		{Severity: SeverityHigh},
-		{Severity: SeverityMedium},
-		{Severity: ""}, // skipped
-		{Severity: SeverityLow},
-		{Severity: SeverityInfo},
-	}}
-
-	got := a.CountBySeverity()
-	want := map[Severity]int{
-		SeverityCritical: 2,
-		SeverityHigh:     1,
-		SeverityMedium:   1,
-		SeverityLow:      1,
-		SeverityInfo:     1,
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Errorf("CountBySeverity: got %v, want %v", got, want)
-	}
-
-	// All five severities present even when zero findings fire on them.
-	empty := (&Assessment{}).CountBySeverity()
-	for _, sev := range []Severity{SeverityInfo, SeverityLow, SeverityMedium, SeverityHigh, SeverityCritical} {
-		if _, ok := empty[sev]; !ok {
-			t.Errorf("empty assessment missing severity key %q", sev)
-		}
-	}
-}
-
 func TestFailingFindingsByFramework(t *testing.T) {
 	a := &Assessment{Findings: []Finding{
 		{FindingID: "f1", ControlCompliance: map[string]string{"hipaa": "164.312", "soc2": "CC6.1"}},
@@ -267,9 +235,9 @@ func TestFindingFrameworks(t *testing.T) {
 
 func TestCoverageToolNamesAndDomains(t *testing.T) {
 	c := coverage.CoverageIndex{ByTool: map[string]map[string]coverage.DomainCoverage{
-		"prowler": {"s3": {Covered: 5, Total: 10}, "iam": {Covered: 3, Total: 8}},
-		"checkov": {"s3": {Covered: 4, Total: 10}},
-		"trivy":   {"network": {Covered: 2, Total: 5}},
+		"prowler": {"s3": {}, "iam": {}},
+		"checkov": {"s3": {}},
+		"trivy":   {"network": {}},
 	}}
 
 	tools := c.ToolNames()

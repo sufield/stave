@@ -80,16 +80,6 @@ func (mf MissingFields) HasPrefix(prefix string) bool {
 // ComplianceFrameworks is a domain collection of policy.ComplianceFramework items with query methods.
 type ComplianceFrameworks []policy.ComplianceFramework
 
-// Len returns the count of compliance frameworks in the collection.
-func (cf ComplianceFrameworks) Len() int {
-	return len(cf)
-}
-
-// Contains reports whether the given framework is present in the collection.
-func (cf ComplianceFrameworks) Contains(target policy.ComplianceFramework) bool {
-	return slices.Contains(cf, target)
-}
-
 // ControlResult holds the coverage analysis for a single control.
 type ControlResult struct {
 	ControlID      kernel.ControlID     `json:"control_id"`
@@ -103,11 +93,6 @@ type ControlResult struct {
 
 // ControlResults represents a collection of ControlResult items with query methods.
 type ControlResults []ControlResult
-
-// Len returns the count of control results.
-func (cr ControlResults) Len() int {
-	return len(cr)
-}
 
 // ShoppingItem is a missing field grouped by asset type.
 type ShoppingItem struct {

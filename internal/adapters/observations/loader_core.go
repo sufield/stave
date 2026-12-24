@@ -2,7 +2,6 @@
 package observations
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -143,10 +142,16 @@ func listObservationFiles(dir string) ([]os.DirEntry, error) {
 // snapshots a bundle expands to. The hash identifies the input
 // artifact, not the snapshot count.
 func (l *ObservationLoader) process(data []byte, source string) ([]asset.Snapshot, string, error) {
+	return l.processShaped(data, source, probeShape(data))
+}
+
+// processShaped is process with the file's top-level shape already probed,
+// so a caller that checked the shape does not decode the file again.
+func (l *ObservationLoader) processShaped(data []byte, source string, shape fileShape) ([]asset.Snapshot, string, error) {
 	hash := string(platformcrypto.HashBytes(data))
 
-	if isBundleFormat(data) {
-		snaps, err := ParseBundle(data)
+	if shape.isBundle() {
+		snaps, err := l.parseBundle(data)
 		if err != nil {
 			return nil, "", err
 		}
@@ -182,23 +187,6 @@ func (l *ObservationLoader) process(data []byte, source string) ([]asset.Snapsho
 	}
 
 	return []asset.Snapshot{snap}, hash, nil
-}
-
-// isBundleFormat reports whether data is the multi-snapshot bundle
-// shape — i.e. a JSON object with a top-level `snapshots` array.
-// Unmarshal into a probe struct rather than parsing the full document;
-// cheap enough to run unconditionally on every loaded file. Returns
-// false for malformed JSON so the per-file schema validator can emit
-// the canonical parse-error message instead.
-func isBundleFormat(data []byte) bool {
-	var probe struct {
-		Snapshots json.RawMessage `json:"snapshots"`
-		Assets    json.RawMessage `json:"assets"`
-	}
-	if err := json.Unmarshal(data, &probe); err != nil {
-		return false
-	}
-	return len(probe.Snapshots) > 0 && !bytes.Equal(bytes.TrimSpace(probe.Snapshots), []byte("null")) && len(probe.Assets) == 0
 }
 
 func buildInputHashes(fileHashes map[string]string) *evaluation.InputHashes {

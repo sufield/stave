@@ -109,27 +109,13 @@ func main() {
 		fmt.Println()
 	}
 
-	// ── Step 4: Score ────────────────────────────────────────────
-	//
-	// Compute a 0–100 posture score from the assessment. The score
-	// weights findings by severity and control classification.
-
-	fmt.Println("Step 4: Score")
-	sr, err := stave.Score(ctx, stave.ScoreConfig{Assessment: assessment})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "score: %v\n", err)
-		os.Exit(1)
-	}
-	fmt.Printf("  posture: %.0f/100 (%s)\n", sr.Score, sr.RubricBand)
-	fmt.Println()
-
 	// ── Done ─────────────────────────────────────────────────────
 	//
 	// From here the caller owns the data. Send findings to Slack,
 	// write a Confluence page, update a dashboard, gate a deploy —
 	// whatever your workflow needs. Stave's job is done.
 
-	fmt.Println("Done. The Assessment, Findings, and Score are typed Go values.")
+	fmt.Println("Done. The Assessment and Findings are typed Go values.")
 	fmt.Println("Route them to your own side effects — no CLI or JSON involved.")
 
 	if assessment.Status != stave.StatusCompliant {

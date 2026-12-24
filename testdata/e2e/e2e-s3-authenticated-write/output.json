@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f68b6bf40f2c9b22b6ec0e323dd8bfbd5d7e486d6807ce56bc70ff9d12e86287",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "d07640d03991aa4c7023bafdc39c712065048bab8b0a7295f16f659e08b4814f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.AUTH.WRITE.001",
-      "asset_id": "auth-write-bucket",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-authenticated-write/controls",
       "observations": "testdata/e2e/e2e-s3-authenticated-write/observations"

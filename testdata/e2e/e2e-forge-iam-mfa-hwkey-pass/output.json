@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "a35290eeb51e8fc675e1367f21066d4a09476541cae4ad3430f592f0afde82cd",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "f06065e54279cc663f326ff73345d75759656f063e239db78fd60eaba5871720",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-mfa-hwkey-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-mfa-hwkey-pass/observations"

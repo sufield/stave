@@ -20,8 +20,7 @@ contains YAML mappings from framework requirements to Stave control IDs.
 [`data/frameworks/`](../../data/README.md) holds checklists: each lists
 a framework's checkable items and the Stave controls that cover them.
 `stave-author catalog gaps <file>` reads one and reports which items the
-catalog covers. `stave-grc compare` and `stave-grc compliance` don't read these
-files.
+catalog covers. `stave-grc compliance` doesn't read these files.
 
 | Checklist | File | Items |
 |-----------|------|-------|
@@ -51,12 +50,9 @@ stave-author catalog gaps data/frameworks/cis-aws-v3.yaml
 # Verify framework mapping integrity (no snapshot needed)
 stave-grc compliance --verify-mapping
 
-# doctest:skip — compare and export require assessment JSON from stave apply
+# doctest:skip — compliance and export require an observation snapshot
 # Check posture against a framework
 stave-grc compliance --framework aicm-v1.1 --snapshot observations.json
-
-# Compare two frameworks
-stave-grc compare --from hipaa --to fedramp_moderate --assessment findings.json
 
 # Export compliance evidence
 stave-grc export compliance --snapshot observations.json --profile hipaa

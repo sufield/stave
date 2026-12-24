@@ -29,18 +29,14 @@ type Insight struct {
 	AssetID  asset.ID `json:"asset_id,omitempty"`
 }
 
-// Summary contains aggregate metrics about the diagnostic input.
+// Summary records the time frame of the diagnostic input. Counts are
+// left to consumers of the lists.
 type Summary struct {
-	TotalSnapshots     int             `json:"total_snapshots"`
-	TotalAssets        int             `json:"total_assets"`
-	TotalControls      int             `json:"total_controls"`
 	TimeSpan           kernel.Duration `json:"time_span"`
 	MinCapturedAt      time.Time       `json:"min_captured_at"`
 	MaxCapturedAt      time.Time       `json:"max_captured_at"`
 	EvaluationTime     time.Time       `json:"evaluation_time"`
 	MaxUnsafeThreshold kernel.Duration `json:"max_unsafe_threshold"`
-	ViolationsFound    int             `json:"violations_found"`
-	AttackSurface      int             `json:"attack_surface"`
 }
 
 // Report is the top-level container for a diagnostic run.
@@ -76,8 +72,6 @@ type Input struct {
 	Snapshots         asset.Snapshots
 	Controls          []policy.ControlDefinition
 	Findings          []DiagnosticFinding
-	ViolationsFound   int
-	AttackSurface     int
 	MaxUnsafeDuration time.Duration
 	EvalTime          time.Time
 	PredicateEval     policy.PredicateEval
@@ -103,8 +97,6 @@ func (i *Input) Summarize() Summary {
 
 func (i *Input) buildSummary() Summary {
 	s := Summary{
-		TotalSnapshots:     len(i.Snapshots),
-		TotalControls:      len(i.Controls),
 		MaxUnsafeThreshold: kernel.Duration(i.MaxUnsafeDuration),
 		EvaluationTime:     i.EvalTime,
 	}
@@ -115,10 +107,6 @@ func (i *Input) buildSummary() Summary {
 
 	s.MinCapturedAt, s.MaxCapturedAt = i.Snapshots.TemporalBounds()
 	s.TimeSpan = kernel.Duration(s.MaxCapturedAt.Sub(s.MinCapturedAt))
-	s.TotalAssets = i.Snapshots.UniqueAssetCount()
-
-	s.ViolationsFound = i.ViolationsFound
-	s.AttackSurface = i.AttackSurface
 
 	return s
 }

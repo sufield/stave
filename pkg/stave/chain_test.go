@@ -32,18 +32,13 @@ func TestApply_WithoutChainsDir(t *testing.T) {
 			t.Errorf("Finding %d ChainMembership: want empty, got %d entries",
 				i, len(a.Findings[i].ChainMembership))
 		}
-		// ChainBonus defaults to 1.0 when no chain matches.
-		if a.Findings[i].ChainBonus != 1.0 {
-			t.Errorf("Finding %d ChainBonus without chains: want 1.0, got %v",
-				i, a.Findings[i].ChainBonus)
-		}
 	}
 }
 
 // TestApply_WithMatchingChain is the end-to-end surfacing test:
 // when a chain definition matches the active catalog, the library
 // surface populates Assessment.ChainFindings, per-finding
-// ChainMembership, and ChainBonus. Uses a tmp chain directory with
+// and ChainMembership. Uses a tmp chain directory with
 // a hand-authored chain referencing CTL.S3.PUBLIC.001 + a synthetic
 // second control so the escalation_threshold of 1 is trivially met.
 //
@@ -93,8 +88,7 @@ postconditions:
 		t.Errorf("Severity: got %q, want critical", cf.Severity)
 	}
 
-	// All matching findings must have ChainMembership populated and
-	// ChainBonus = 1.5x (one chain).
+	// All matching findings must have ChainMembership populated.
 	chainMemberCount := 0
 	for i := range a.Findings {
 		f := &a.Findings[i]
@@ -102,9 +96,6 @@ postconditions:
 			continue
 		}
 		chainMemberCount++
-		if f.ChainBonus != 1.5 {
-			t.Errorf("Finding %s ChainBonus: got %v, want 1.5", f.FindingID, f.ChainBonus)
-		}
 		// The ChainMembership entry's ChainID matches the ChainFinding's.
 		if f.ChainMembership[0].ChainID != cf.ChainID {
 			t.Errorf("ChainMembership mismatch: %q vs %q",

@@ -88,6 +88,12 @@ func (i *IntentEvaluation) LoadArtifacts(ctx context.Context, cfg IntentEvaluati
 	if obsErr == nil && !cfg.OptionalSnapshots && len(loadResult.Snapshots) == 0 {
 		obsErr = fmt.Errorf("%w: no snapshots in %s (expected .json files with schema_version: obs.v0.1)", ErrNoSnapshots, cfg.ObservationsDir)
 	}
+	// With no asset anywhere there is nothing to evaluate, and reporting
+	// COMPLIANT would claim a pass for an empty export. One empty snapshot
+	// in a series is fine: the assets may have been deleted.
+	if obsErr == nil && len(loadResult.Snapshots) > 0 && asset.Snapshots(loadResult.Snapshots).UniqueAssetCount() == 0 {
+		obsErr = fmt.Errorf("%w: no assets in any snapshot in %s (an empty export cannot be evaluated)", ErrNoSnapshots, cfg.ObservationsDir)
+	}
 
 	return IntentEvaluationResult{
 		Controls:       controls,

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "ffd300298dcb881e8e02d2073c2aa3113be1e5ec8dfc54726e344a7789ae309c",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "5247bab481314b55e75b925862e02e44f19ee7c4e24bac094dd9f477ad64231a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.OPENSEARCH.VPC.001",
-      "asset_id": "test-opensearch-domain",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-opensearch-vpc-fail/controls",
       "observations": "testdata/e2e/e2e-forge-opensearch-vpc-fail/observations"

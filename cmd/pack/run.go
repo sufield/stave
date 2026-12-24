@@ -3,17 +3,16 @@ package pack
 import (
 	"context"
 	"fmt"
+	"io"
 
-	"github.com/spf13/cobra"
-
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 	"github.com/sufield/stave/pkg/stave/pack"
 )
 
 // catalogMeta loads the active catalog as pack.ControlMeta for resolution.
-func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, error) {
-	sums, err := stave.CatalogControlSummaries(ctx, o.controls, !o.controlsSet)
+func catalogMeta(ctx context.Context, controlsDir string, builtin bool) ([]pack.ControlMeta, error) {
+	sums, err := applyops.CatalogControlSummaries(ctx, controlsDir, builtin)
 	if err != nil {
 		return nil, fmt.Errorf("load control catalog: %w", err)
 	}
@@ -26,30 +25,32 @@ func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, error) {
 
 // listLine is one row of `pack list`.
 type listLine struct {
-	Name  string `json:"name"`
-	Title string `json:"title"`
-	Count int    `json:"control_count"`
+	Name     string   `json:"name"`
+	Title    string   `json:"title"`
+	Controls []string `json:"controls"`
 }
 
-func runList(cmd *cobra.Command, o *options) error {
+// List writes the available packs and the controls each resolves to. An
+// empty controlsDir resolves against the built-in catalog.
+func List(ctx context.Context, w io.Writer, controlsDir, format string) error {
+	r, err := NewRenderer(format)
+	if err != nil {
+		return &ui.UserError{Err: err}
+	}
 	all, err := pack.LoadAll()
 	if err != nil {
 		return fmt.Errorf("load packs: %w", err)
 	}
-	metas, err := catalogMeta(cmd.Context(), o)
+	metas, err := catalogMeta(ctx, controlsDir, controlsDir == "")
 	if err != nil {
 		return err
 	}
 	lines := make([]listLine, 0, len(all))
 	for _, name := range pack.Names(all) {
 		p := all[name]
-		lines = append(lines, listLine{Name: p.Name, Title: p.Title, Count: len(p.Resolve(metas))})
+		lines = append(lines, listLine{Name: p.Name, Title: p.Title, Controls: p.Resolve(metas)})
 	}
-	r, err := NewRenderer(o.format)
-	if err != nil {
-		return &ui.UserError{Err: err}
-	}
-	if err := r.Render(cmd.OutOrStdout(), lines); err != nil {
+	if err := r.Render(w, lines); err != nil {
 		return fmt.Errorf("render pack list: %w", err)
 	}
 	return nil

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "dd0e0c1914312f4218450ce1bc749ce290b0f8c6d3c749564a569511d93056ca",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "972e7a06329213a7baa451f4aec2241238306ae2647d1e3913075edc7e66a839",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -82,25 +76,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ACCOUNT.INACTIVE.001",
-      "asset_id": "test-iam-user",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-account-inactive-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-account-inactive-fail/observations"

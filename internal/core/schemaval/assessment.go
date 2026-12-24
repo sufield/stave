@@ -132,12 +132,10 @@ type EvaluationState struct {
 
 // AssessmentContext provides the parameters required to evaluate configuration safety.
 type AssessmentContext struct {
-	ControlSource          string
-	ObservationSource      string
-	SLAThreshold           time.Duration
-	CurrentTime            time.Time
-	ControlFlagsSet        bool
-	HasEnabledControlPacks bool
-	PreflightChecks        []ValidationFinding
-	RunEvaluation          func(sla time.Duration, now time.Time) (EvaluationState, error)
+	ControlSource     string
+	ObservationSource string
+	SLAThreshold      time.Duration
+	CurrentTime       time.Time
+	PreflightChecks   []ValidationFinding
+	RunEvaluation     func(sla time.Duration, now time.Time) (EvaluationState, error)
 }

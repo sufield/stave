@@ -61,13 +61,13 @@ go run ./examples/cloudtrail-stop-logging after # trail running only
 
 ```
 === before (trail stopped) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.CLOUDTRAIL.STOP.DETECT.001 fired on 1 asset(s):
- - arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail severity=critical exposure_score=100.00
+ - arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail severity=critical
  assertion: fires=true (expected) ✓
 
 === after (trail re-started) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.CLOUDTRAIL.STOP.DETECT.001: no findings
  assertion: fires=false (expected) ✓
 ```

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "e20b2482832c3d27d75749501f2bff3e446ecb74e1221e7cffaa875903f0d0a9",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "49159b77e4ee2b3069bd7873cfb2978b7bb90938182e8870352667d68f10df1f",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-kms-concentration-001-pass/controls",
       "observations": "testdata/e2e/e2e-forge-kms-concentration-001-pass/observations"

@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "85020600750bf8b5e63bd605e60ee962e00df2cb68a9f455f01e9e34847716bd",
@@ -14,13 +13,8 @@
       },
       "overall": "3db3b19901cd27366ab26d9635fdf5eb4ad0b4256523880673b635e3d9ea0d55"
     },
-    "policy_fingerprint": "d4f033e53e36c6de30e8bba87b15f778aca1ef1942706e6af402d9bfc18d1d9a",
+    "policy_fingerprint": "1ce0516a93e36c97747ca978832b1304a1ebf9bf958de93af364181051d0d92f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 8,
-    "exposed_resources": 8,
-    "violations": 9
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -165,24 +159,9 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
           "asset_type": "aws_iam_role"
-        },
-        "action": "Review the identity-based policies granting admin-equivalent actions. Apply an SCP or permission boundary to constrain the effective permissions. If the principal requires admin access, tag it with stave/role-type: administrative to document the intent."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.nep.is_admin eq true",
@@ -219,8 +198,7 @@
             "has_safe_default": true,
             "description": "Set identity.nep.is_admin to false"
           }
-        ],
-        "action": "Review the identity-based policies granting admin-equivalent actions. Apply an SCP or permission boundary to constrain the effective permissions. If the principal requires admin access, tag it with stave/role-type: administrative to document the intent."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -300,24 +278,9 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-CloudFrontConfigVersionCo-rAgdktzDTPRh",
           "asset_type": "aws_iam_role"
-        },
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.nep.has_escalation_path eq true",
@@ -354,8 +317,7 @@
             "has_safe_default": true,
             "description": "Set identity.nep.has_escalation_path to false"
           }
-        ],
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -433,24 +395,9 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
           "asset_type": "aws_iam_role"
-        },
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.nep.has_escalation_path eq true",
@@ -487,8 +434,7 @@
             "has_safe_default": true,
             "description": "Set identity.nep.has_escalation_path to false"
           }
-        ],
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -575,8 +521,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -941,19 +886,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -1010,8 +942,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1095,8 +1026,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -1461,19 +1391,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -1530,8 +1447,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -1615,8 +1531,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -1981,19 +1896,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -2050,8 +1952,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -2135,8 +2036,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -2501,19 +2401,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -2570,8 +2457,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -2655,8 +2541,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -3021,19 +2906,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -3090,8 +2962,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -3175,8 +3046,7 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -3541,19 +3411,6 @@
           "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.execution_role.is_overprivileged eq true",
@@ -3610,8 +3467,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from function"
           }
-        ],
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -4052,9 +3908,7 @@
       "headline_finding_id": "sha256:f7a465294db267e6",
       "member_finding_ids": [
         "sha256:f7a465294db267e6"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:db3f569e4feb2748",
@@ -4068,9 +3922,7 @@
       "member_finding_ids": [
         "sha256:4b0d58ab67a9a658",
         "sha256:fd3a86f1e3250ba0"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:3e761a78df744dab",
@@ -4082,9 +3934,7 @@
       "headline_finding_id": "sha256:4b423e6e9933438a",
       "member_finding_ids": [
         "sha256:4b423e6e9933438a"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     },
     {
       "issue_id": "sha256:d7cf389df915c25e",
@@ -4096,9 +3946,7 @@
       "headline_finding_id": "sha256:7eed0d1a5f640038",
       "member_finding_ids": [
         "sha256:7eed0d1a5f640038"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     },
     {
       "issue_id": "sha256:29b5866644ba2911",
@@ -4110,9 +3958,7 @@
       "headline_finding_id": "sha256:1e6db8c71dfed17e",
       "member_finding_ids": [
         "sha256:1e6db8c71dfed17e"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     },
     {
       "issue_id": "sha256:028b78346c294eb7",
@@ -4124,9 +3970,7 @@
       "headline_finding_id": "sha256:929886d410c5d116",
       "member_finding_ids": [
         "sha256:929886d410c5d116"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     },
     {
       "issue_id": "sha256:050eef4e3c6600a5",
@@ -4138,9 +3982,7 @@
       "headline_finding_id": "sha256:d6eb6fcda8c4aeff",
       "member_finding_ids": [
         "sha256:d6eb6fcda8c4aeff"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     },
     {
       "issue_id": "sha256:2b665c2345f74c79",
@@ -4152,9 +3994,7 @@
       "headline_finding_id": "sha256:7d92311055f29761",
       "member_finding_ids": [
         "sha256:7d92311055f29761"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1.5
+      ]
     }
   ],
   "remediation_groups": [
@@ -4166,13 +4006,11 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-CloudFrontConfigVersionCo-rAgdktzDTPRh",
           "asset_type": "aws_iam_role"
-        },
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.NEP.ESCALATION.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
@@ -4182,13 +4020,11 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
           "asset_type": "aws_iam_role"
-        },
-        "action": "Review the identity-based policies granting admin-equivalent actions. Apply an SCP or permission boundary to constrain the effective permissions. If the principal requires admin access, tag it with stave/role-type: administrative to document the intent."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.NEP.ADMIN.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
@@ -4198,13 +4034,11 @@
         "target": {
           "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
           "asset_type": "aws_iam_role"
-        },
-        "action": "For direct primitives: remove or scope the escalation action to specific resource ARNs. For transitive chains: remove the sts:AssumeRole grant that enables the chain, or scope it to specific non-admin role ARNs."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.NEP.ESCALATION.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter",
@@ -4214,13 +4048,11 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager",
@@ -4230,13 +4062,11 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql",
@@ -4246,13 +4076,11 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S",
@@ -4262,13 +4090,11 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr",
@@ -4278,13 +4104,11 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq",
@@ -4294,166 +4118,17 @@
         "target": {
           "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq",
           "asset_type": "aws_lambda_function"
-        },
-        "action": "Scope the execution role policy to only the specific actions and resource ARNs the function needs. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific buckets and actions. Use IAM Access Analyzer to identify unused permissions and generate a least-privilege policy from actual function activity."
+        }
       },
       "contributing_controls": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.NEP.ADMIN.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.IAM.NEP.ESCALATION.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-CloudFrontConfigVersionCo-rAgdktzDTPRh",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.IAM.NEP.ESCALATION.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 8,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -4505,8 +4180,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -4535,7 +4209,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

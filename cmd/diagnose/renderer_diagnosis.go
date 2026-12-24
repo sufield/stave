@@ -5,8 +5,8 @@ import (
 	"io"
 
 	"github.com/sufield/stave/cmd/cmdutil"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // `stave diagnose` renders two distinct payloads through the Presenter:
@@ -20,21 +20,21 @@ import (
 
 // ReportRenderer is the polymorphic format-dispatch interface for the
 // standard diagnostic report. Concrete implementations delegate to
-// stave.WriteDiagnosisJSON (JSON) or stave.WriteDiagnosisText (text).
+// diagops.WriteDiagnosisJSON (JSON) or diagops.WriteDiagnosisText (text).
 //
 // The text renderer carries the writer it will render to because the
 // severity-label colorizer closure depends on the destination writer's
 // TTY state.
 type ReportRenderer interface {
-	Render(w io.Writer, report *stave.DiagnosisReport) error
+	Render(w io.Writer, report *diagops.DiagnosisReport) error
 }
 
 // ReportJSONRenderer emits the diagnostic report as JSON.
 type ReportJSONRenderer struct{}
 
 // Render implements ReportRenderer.
-func (ReportJSONRenderer) Render(w io.Writer, report *stave.DiagnosisReport) error {
-	if err := stave.WriteDiagnosisJSON(w, report); err != nil {
+func (ReportJSONRenderer) Render(w io.Writer, report *diagops.DiagnosisReport) error {
+	if err := diagops.WriteDiagnosisJSON(w, report); err != nil {
 		return fmt.Errorf("write diagnosis JSON: %w", err)
 	}
 	return nil
@@ -44,8 +44,8 @@ func (ReportJSONRenderer) Render(w io.Writer, report *stave.DiagnosisReport) err
 type ReportTextRenderer struct{}
 
 // Render implements ReportRenderer.
-func (ReportTextRenderer) Render(w io.Writer, report *stave.DiagnosisReport) error {
-	if err := stave.WriteDiagnosisText(w, report, func(level, msg string) string {
+func (ReportTextRenderer) Render(w io.Writer, report *diagops.DiagnosisReport) error {
+	if err := diagops.WriteDiagnosisText(w, report, func(level, msg string) string {
 		return ui.SeverityLabel(level, msg, w)
 	}); err != nil {
 		return fmt.Errorf("write diagnosis text: %w", err)
@@ -71,16 +71,16 @@ func NewReportRenderer(format cmdutil.OutputFormat) (ReportRenderer, error) {
 
 // DetailRenderer is the polymorphic format-dispatch interface for the
 // single-finding deep-dive result. Concrete implementations delegate to
-// writeFindingDetailJSON (JSON) or stave.WriteFindingDetailText (text).
+// writeFindingDetailJSON (JSON) or diagops.WriteFindingDetailText (text).
 type DetailRenderer interface {
-	Render(w io.Writer, detail *stave.FindingDetail) error
+	Render(w io.Writer, detail *diagops.FindingDetail) error
 }
 
 // DetailJSONRenderer emits the finding detail as JSON.
 type DetailJSONRenderer struct{}
 
 // Render implements DetailRenderer.
-func (DetailJSONRenderer) Render(w io.Writer, detail *stave.FindingDetail) error {
+func (DetailJSONRenderer) Render(w io.Writer, detail *diagops.FindingDetail) error {
 	if err := writeFindingDetailJSON(w, detail); err != nil {
 		return fmt.Errorf("write finding detail JSON: %w", err)
 	}
@@ -91,8 +91,8 @@ func (DetailJSONRenderer) Render(w io.Writer, detail *stave.FindingDetail) error
 type DetailTextRenderer struct{}
 
 // Render implements DetailRenderer.
-func (DetailTextRenderer) Render(w io.Writer, detail *stave.FindingDetail) error {
-	if err := stave.WriteFindingDetailText(w, detail); err != nil {
+func (DetailTextRenderer) Render(w io.Writer, detail *diagops.FindingDetail) error {
+	if err := diagops.WriteFindingDetailText(w, detail); err != nil {
 		return fmt.Errorf("write finding detail text: %w", err)
 	}
 	return nil

@@ -23,10 +23,8 @@ func TestLoader_LoadFromFile_ValidJSON(t *testing.T) {
 		Run: evaluation.RunInfo{
 			StaveVersion:      "test",
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
-		Summary: evaluation.ComplianceSummary{TotalAssets: 1},
 	}
 	data, err := json.Marshal(result)
 	if err != nil {
@@ -42,14 +40,14 @@ func TestLoader_LoadFromFile_ValidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadFromFile() error = %v", err)
 	}
-	if got.Summary.TotalAssets != 1 {
-		t.Errorf("AssetsEvaluated = %d, want 1", got.Summary.TotalAssets)
+	if got.Run.StaveVersion != "test" {
+		t.Errorf("StaveVersion = %q, want test", got.Run.StaveVersion)
 	}
 }
 
 func TestLoader_LoadFromReader_ValidJSON(t *testing.T) {
 	result := evaluation.ComplianceReport{
-		Summary: evaluation.ComplianceSummary{Violations: 3},
+		Findings: []evaluation.Finding{{ControlID: "CTL.A.001", AssetID: "a"}, {ControlID: "CTL.B.001", AssetID: "a"}, {ControlID: "CTL.C.001", AssetID: "a"}},
 	}
 	data, _ := json.Marshal(result)
 
@@ -58,8 +56,8 @@ func TestLoader_LoadFromReader_ValidJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("LoadFromReader() error = %v", err)
 	}
-	if got.Summary.Violations != 3 {
-		t.Errorf("Violations = %d, want 3", got.Summary.Violations)
+	if len(got.Findings) != 3 {
+		t.Errorf("Findings = %d, want 3", len(got.Findings))
 	}
 }
 
@@ -70,10 +68,8 @@ func TestLoader_LoadEnvelopeFromFile_ValidEnvelope(t *testing.T) {
 			StaveVersion:      "test",
 			EvalTime:          time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(24 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
-		Summary:       evaluation.ComplianceSummary{TotalAssets: 1},
 		SecurityState: evaluation.StateCompliant,
 		Findings:      []remediation.Finding{},
 	})

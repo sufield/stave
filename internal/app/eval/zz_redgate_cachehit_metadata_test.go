@@ -52,7 +52,7 @@ func (h *hitCounterHandler) WithGroup(string) slog.Handler      { return h }
 // Metadata is left at its zero value. ToExtensions() then returns nil
 // when ControlSource.Source == "" (extensions_dto.go:25), so the
 // warm-hit output silently omits the entire extensions block
-// (selected_controls_source, context_name, resolved_paths, ...).
+// (selected_controls_source, resolved_paths, ...).
 func Test_RedGate_CacheHitMetadata(t *testing.T) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -125,7 +125,6 @@ func Test_RedGate_CacheHitMetadata(t *testing.T) {
 	// Provenance the cold run records and that the warm hit must
 	// preserve byte-for-byte in its output extensions block.
 	meta := evaluation.Metadata{
-		ContextName: "foo",
 		ControlSource: evaluation.ControlSourceInfo{
 			Source: evaluation.ControlSourceDir,
 		},
@@ -178,10 +177,9 @@ func Test_RedGate_CacheHitMetadata(t *testing.T) {
 	got := report2.Metadata.ToExtensions()
 	if got == nil {
 		t.Fatalf("cache-hit report dropped extensions metadata: ToExtensions()==nil; "+
-			"cold run had Source=%q ContextName=%q ResolvedPaths=%+v. "+
+			"cold run had Source=%q ResolvedPaths=%+v. "+
 			"Metadata is json:\"-\" and is not re-attached on a cache hit.",
 			report1.Metadata.ControlSource.Source,
-			report1.Metadata.ContextName,
 			report1.Metadata.ResolvedPaths)
 	}
 	want := report1.Metadata.ToExtensions()

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "411aafca50969d22b0f32c4e67c05a98c95ad7fe21b22c4aafc2f27001bf2fae",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "21e52556c120e8ceac348acc32f2c0e91dce963f4dfb344af00c24f28b30d291",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -79,25 +73,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.GUARDDUTY.SUPPRESSION.001",
-      "asset_id": "arn:aws:guardduty::123:detector/abc",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-guardduty-suppression-fail/controls",
       "observations": "testdata/e2e/e2e-forge-guardduty-suppression-fail/observations"

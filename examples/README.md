@@ -198,8 +198,8 @@ an AWS account.
 | [agents](agents/) | Agent-driven Steampipe integration — collapses capture-to-finding pipeline to minutes |
 | [compliance-evidence](compliance-evidence/) | Proof-to-evidence translator for auditor-facing compliance packets |
 | [counterfactual-simulate](counterfactual-simulate/) | "What if I fixed these controls?" posture-score simulator |
-| [forecast](forecast/) | Posture-score trend forecaster via linear extrapolation |
-| [external-forecast](external-forecast/) | External Python reproduction of the forecast math |
+| [lib/lab-metrics](lib/lab-metrics/) | Load a CloudGoat lab's findings and display detection metrics using only `pkg/stave` |
+| [duckdb-trends](duckdb-trends/) | Posture trends, churn and a 30-day forecast from `stave apply` JSON, in DuckDB SQL |
 | [perturbation-analysis](perturbation-analysis/) | Before/after snapshot diff with impact analysis |
 | [compatibility-check](compatibility-check/) | Contradiction detection in requirements via SMT |
 | [reasoning-trace](reasoning-trace/) | Unified linker connecting CEL findings to SIR facts with provenance |
@@ -208,9 +208,7 @@ an AWS account.
 
 | Example | What It Demonstrates |
 |---------|---------------------|
-| [lib/graph-export](lib/graph-export/) | Project an assessment into a cross-service relationship graph (assets, findings, chains, edges) |
 | [lib/in-process](lib/in-process/) | Run the full pipeline — validate, evaluate, score — in-process without shelling out to the CLI |
-| [lib/lab-metrics](lib/lab-metrics/) | Load a CloudGoat lab's findings and display detection metrics using only `pkg/stave` |
 
 ---
 

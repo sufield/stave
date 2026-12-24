@@ -17,15 +17,6 @@ const DefaultMaxValidationErrors = 3
 // maxReportErrors controls how many errors are shown before truncating.
 var maxReportErrors = DefaultMaxValidationErrors
 
-// SetMaxValidationErrors overrides the validation error display cap.
-// Must be called during process initialization (e.g., bootstrap), not
-// concurrently with validation calls.
-func SetMaxValidationErrors(n int) {
-	if n > 0 {
-		maxReportErrors = n
-	}
-}
-
 // ValidateAssessment marshals the payload and checks it against the output schema.
 func ValidateAssessment(payload any) error {
 	return validatePayload(string(schemas.KindOutput), kernel.RegistryLayoutStandard, payload)

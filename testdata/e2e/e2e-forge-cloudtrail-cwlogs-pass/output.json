@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "5291f92bed49b0258e223f4d9934a24fd36bd1fc7b8fbdbc3cbe8340c46b7d44",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "82c5b3f73c2b44702e98252411d4787de89c3d67bcbf0de92f08c26b7ce4d5cc",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cloudtrail-cwlogs-pass/controls",
       "observations": "testdata/e2e/e2e-forge-cloudtrail-cwlogs-pass/observations"

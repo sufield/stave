@@ -1,7 +1,6 @@
 package risk
 
 import (
-	"math"
 	"slices"
 	"strings"
 
@@ -65,17 +64,6 @@ func (idx SharedRoleIndex) SharingCount(assetID asset.ID, snapshots []asset.Snap
 		}
 	}
 	return 0, "", nil
-}
-
-// BlastMultiplier returns a blast-radius multiplier derived from
-// the sharing count: log2(count) clamped to [1.0, 5.0].
-// 1 function = 1.0, 2 = 1.0, 4 = 2.0, 8 = 3.0, 16 = 4.0, 32+ = 5.0.
-func SharedRoleBlastMultiplier(count int) float64 {
-	if count <= 1 {
-		return 1.0
-	}
-	m := math.Log2(float64(count))
-	return min(m, 5.0)
 }
 
 func indexLambdaRole(a *asset.Asset, roleToAssets map[string][]asset.ID, seen map[string]map[asset.ID]bool) {

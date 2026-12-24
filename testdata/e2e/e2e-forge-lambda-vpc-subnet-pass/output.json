@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "0e01e6833836c60a008030411de57b2501771b4837ee073b4ada6b0d28b1dbc7",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "3f07c628c598ffb0e3a667624ec3f18cdb77c85f68f805ae5c9dc8f4bf2dcbb2",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-vpc-subnet-pass/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-vpc-subnet-pass/observations"

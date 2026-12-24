@@ -3,23 +3,29 @@ package stave
 import (
 	"context"
 	"errors"
+	"fmt"
 
+	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/app/readiness"
+	"github.com/sufield/stave/internal/chaindata"
+	"github.com/sufield/stave/internal/core/capabilities"
+	policy "github.com/sufield/stave/internal/core/controldef"
 )
 
-// ReadinessReport forecasts what the catalog can and cannot evaluate
-// against a snapshot: observed vs. catalog asset types, per-control
-// fire/blocked counts, a readiness score, and a ranked action plan
-// of the fields that would unblock the most controls. Renderers that
-// iterate ObservedTypes/CatalogTypes can use [AssetType] (already
-// aliased in ids.go) for the map keys.
+// ReadinessReport lists the observed asset types and, per control and
+// per chain, whether it can fire against the snapshot. Rows only: no
+// counts, shares or ranking.
 type ReadinessReport = readiness.Report
 
-// ObservedAssetTypes maps observed asset types to occurrence counts.
-type ObservedAssetTypes = readiness.ObservedAssetTypes
+// ReadinessStatus is a control's or chain's readiness status.
+type ReadinessStatus = readiness.Status
 
-// CatalogAssetTypes tracks asset types declared by the control catalog.
-type CatalogAssetTypes = readiness.CatalogAssetTypes
+// Readiness statuses.
+const (
+	ReadinessCanFire       = readiness.StatusCanFire
+	ReadinessBlocked       = readiness.StatusBlocked
+	ReadinessIndeterminate = readiness.StatusIndeterminate
+)
 
 // ReadinessOptions configures [Readiness]. SnapshotsDir is required;
 // the rest have sensible defaults.
@@ -31,19 +37,15 @@ type CatalogAssetTypes = readiness.CatalogAssetTypes
 // still runs. Set it to load chain YAML and populate the chain
 // effectiveness block; a missing directory is non-fatal and reduces
 // to the no-chains case.
-//
-// TopN <= 0 applies the analyzer default for the action-plan rollup.
 type ReadinessOptions struct {
 	SnapshotsDir string
 	ControlsDir  string
 	ChainsDir    string
-	TopN         int
 }
 
-// Readiness reports how much of the catalog can fire against the
-// snapshots in opts.SnapshotsDir — which asset types are present,
-// how many controls/chains are evaluable vs. blocked, and what to
-// collect next. See [ReadinessOptions] for the knobs.
+// Readiness reports, for the snapshots in opts.SnapshotsDir, which
+// asset types are present and whether each control and chain can fire.
+// See [ReadinessOptions] for the knobs.
 //
 // Framework-scoped readiness belongs to [Compliance].
 func Readiness(ctx context.Context, opts ReadinessOptions) (*ReadinessReport, error) {
@@ -62,6 +64,51 @@ func Readiness(ctx context.Context, opts ReadinessOptions) (*ReadinessReport, er
 	if err != nil {
 		return nil, err
 	}
-	report := readiness.Analyze(controls, chains, snaps, opts.TopN)
+	report := readiness.Analyze(controls, chains, snaps)
 	return &report, nil
+}
+
+// loadControlsOrBuiltin mirrors [resolveControls]'s dispatch but
+// returns fully-loaded controls (no ControlRepository needed because
+// there is no overdue/SLA path here). Empty dir → builtin; set dir
+// → YAML loader. Shared by [Gaps] and [Readiness].
+func loadControlsOrBuiltin(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
+	if dir == "" {
+		return builtinControls()
+	}
+	preloaded, loader, err := resolveControls(dir)
+	if err != nil {
+		return nil, err
+	}
+	if preloaded != nil {
+		return preloaded, nil
+	}
+	controls, err := loader.LoadControls(ctx, dir)
+	if err != nil {
+		return nil, fmt.Errorf("load controls from %s: %w", dir, err)
+	}
+	return controls, nil
+}
+
+// loadChainsOptional loads chain YAML from dir using the builtin
+// capability registry. Empty dir loads the embedded chain catalog, so
+// every command sees all chains without a flag. A directory-not-found
+// error returns no chains (a missing fork dir is non-fatal).
+func loadChainsOptional(dir string) ([]policy.ChainDefinition, error) {
+	if dir == "" {
+		chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
+		if err != nil {
+			return nil, fmt.Errorf("load embedded chains: %w", err)
+		}
+		return chains, nil
+	}
+	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
+	if err != nil {
+		var notFound interface{ NotFound() bool }
+		if errors.As(err, &notFound) && notFound.NotFound() {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("load chains from %s: %w", dir, err)
+	}
+	return chains, nil
 }

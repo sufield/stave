@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "795041113f924a097ef1b041cdf2e6b85f4c942ccca2c43361118b5e5a3acae2",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "dc859d9929451ea9ecc95a86ebd82aba641e43fde808487c8de4bbb2125fe859",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.RDS.ENGINE.EOL.001",
-      "asset_id": "arn:aws:rds:us-east-1:123456789012:db:prod-database",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-rds-engine-eol-fail/controls",
       "observations": "testdata/e2e/e2e-forge-rds-engine-eol-fail/observations"

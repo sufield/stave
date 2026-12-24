@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f9b9591aa60ce8485342d97500c5b2a501f8259f992189c3e34fc230c4f80da0",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "a7fecd84d22f28b186ad37aa4a073f0878c19518b5daede829c1f72fcfa5e2ae",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EKS.VERSION.001",
-      "asset_id": "arn:aws:eks:us-east-1:123456789012:cluster/prod-cluster",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-eks-version-fail/controls",
       "observations": "testdata/e2e/e2e-forge-eks-version-fail/observations"

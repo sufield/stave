@@ -1,4 +1,4 @@
 === after  (exact-mode) ===
-  status: COMPLIANT   total_assets=1   violations=0   unevaluated=1
+  status: COMPLIANT
   CTL.S3.WRITE.SCOPE.001: no findings
   assertion: fires=false (expected) ✓

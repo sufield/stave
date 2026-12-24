@@ -71,9 +71,6 @@ func TestApply_LordofheavenBuiltinControls(t *testing.T) {
 	if a.Status != stave.StatusNonCompliant {
 		t.Errorf("status: got %q, want %q", a.Status, stave.StatusNonCompliant)
 	}
-	if a.Summary.Violations != wantFindings {
-		t.Errorf("summary.violations: got %d, want %d", a.Summary.Violations, wantFindings)
-	}
 
 	// Bucket-intent's exit condition: CTL.S3.PUBLIC.001 must be
 	// present with Classification == StateAssertion on the

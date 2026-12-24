@@ -42,7 +42,6 @@ func fromCompoundFinding(c *findings.CompoundFinding, idx map[findingKey]*remedi
 		Description:           c.Description,
 		ControlsFailing:       c.ControlsFailing,
 		MissingSafeguards:     c.MissingSafeguards,
-		CompoundScore:         c.CompoundScore,
 		Severity:              c.SeverityLabel(),
 		Narrative:             c.Narrative,
 		AttackStages:          c.AttackStages,
@@ -112,38 +111,4 @@ func fromNearMissChains(in []findings.NearMissChain) []NearMissChainDTO {
 		}
 	}
 	return out
-}
-
-func fromExposureRanks(in []findings.ExposureRank) []ExposureRankDTO {
-	if len(in) == 0 {
-		return nil
-	}
-	out := make([]ExposureRankDTO, len(in))
-	for i, r := range in {
-		out[i] = fromExposureRank(r)
-	}
-	return out
-}
-
-func fromExposureRank(r findings.ExposureRank) ExposureRankDTO {
-	return ExposureRankDTO{
-		FindingIndex:  r.FindingIndex,
-		ControlID:     r.ControlID,
-		AssetID:       r.AssetID,
-		ExposureScore: r.ExposureScore,
-		Breakdown:     fromScoreBreakdown(r.Breakdown),
-		SilentKiller:  r.SilentKiller,
-	}
-}
-
-func fromScoreBreakdown(b findings.ScoreBreakdown) ScoreBreakdownDTO {
-	return ScoreBreakdownDTO{
-		BaseScore:          b.BaseScore,
-		DurationFactor:     b.DurationFactor,
-		BlastMultiplier:    b.BlastMultiplier,
-		ExposureMultiplier: b.ExposureMultiplier,
-		ChainBonus:         b.ChainBonus,
-		BlindMultiplier:    b.BlindMultiplier,
-		DaysBlind:          b.DaysBlind,
-	}
 }

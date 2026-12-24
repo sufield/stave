@@ -112,7 +112,6 @@
       "chain": "data_exfiltration_path",
       "description": "Public data store with disabled encryption rotation and audit logging creates a complete exfiltration path.",
       "controls_failing": ["CTL.S3.PUBLIC.001", "CTL.KMS.ROTATION.001", "CTL.CLOUDTRAIL.ENABLED.001"],
-      "compound_score": 0.95,
       "severity": "critical",
       "narrative": "Three co-failing controls form an active data exfiltration chain: public S3 bucket with PHI, non-rotating KMS key, and disabled CloudTrail logging.",
       "attack_stages": ["initial_access", "persistence", "detection_evasion", "exfiltration"]

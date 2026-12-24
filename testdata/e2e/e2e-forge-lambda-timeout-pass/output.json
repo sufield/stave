@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "7c12d9b86728a4dd133f87b6b6ba15e959eac2d4085683bfbc61d5fe09a38b70",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "27496ca6c75d491b47ccb70b0d8a4028c8e43297e9985f51fefb3144685cfeb8",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-timeout-pass/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-timeout-pass/observations"

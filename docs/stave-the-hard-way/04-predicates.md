@@ -52,7 +52,7 @@ Most controls use `eq`, `ne`, `present`, and `missing`.
 Now look at the AuthAge control:
 
 ```bash
-stave explain CTL.IAM.TRUST.MFA.AUTHAGE.001 --controls internal/controls
+stave diagnose control CTL.IAM.TRUST.MFA.AUTHAGE.001 --controls internal/controls
 ```
 
 ```

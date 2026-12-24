@@ -79,11 +79,11 @@ Captured output (`expected/cel-output.txt`):
 
 ```
 === writeup-config (account-root principal, s3:Get*/s3:List* wildcards) ===
- status: COMPLIANT total_assets=4 violations=0
+ status: COMPLIANT
  no findings — Stave's built-in catalogue reports clean
 
 === remediated-config (scoped Principal, AllowRead removed) ===
- status: COMPLIANT total_assets=4 violations=0
+ status: COMPLIANT
  no findings — Stave's built-in catalogue reports clean
 
 note: this CEL run is a foil — the over-permissions live

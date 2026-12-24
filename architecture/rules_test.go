@@ -255,22 +255,6 @@ func TestNoGoReportCardInReadme(t *testing.T) {
 	}
 }
 
-// A12: SLA ladder invariant — severity ordering on finding_sla.go exports.
-// Checks that the HasSLA/IsAnyBreach/IsOverdue API is structurally present.
-func TestSLALadderAPIExists(t *testing.T) {
-	data, err := os.ReadFile("../internal/core/evaluation/finding_sla.go")
-	if err != nil {
-		t.Fatalf("read finding_sla.go: %v", err)
-	}
-	content := string(data)
-	for _, method := range []string{"HasSLA", "IsAnyBreach", "IsOverdue", "RehydrateSLA"} {
-		if !strings.Contains(content, "func (f *Finding) "+method) &&
-			!strings.Contains(content, "func (f Finding) "+method) {
-			t.Errorf("finding_sla.go missing SLA ladder method %s", method)
-		}
-	}
-}
-
 // C23: Stable flag names are centralized in cliflags package.
 func TestStableFlagNamesExist(t *testing.T) {
 	data, err := os.ReadFile("../cmd/cmdutil/cliflags/flags.go")

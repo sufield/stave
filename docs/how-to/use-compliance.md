@@ -25,11 +25,3 @@ stave-grc export compliance --profile aicm-v1.1 --snapshot ./snapshot.json
 
 See [compliance frameworks](../reference/compliance-frameworks.md) for the
 full list with coverage details.
-
-## Scorecard
-
-```bash
-# doctest:skip — requires observation snapshot
-# Posture across several frameworks at once
-stave-grc scorecard --snapshot ./snapshots/
-```

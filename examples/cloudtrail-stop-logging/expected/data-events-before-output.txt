@@ -1,4 +1,4 @@
 === data-events-before (mgmt logging on, data events off) ===
-  status: COMPLIANT   total_assets=1   violations=0   unevaluated=4
+  status: COMPLIANT
   CTL.CLOUDTRAIL.STOP.DETECT.001: no findings
   assertion: fires=false (expected) ✓

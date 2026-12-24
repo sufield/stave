@@ -7,10 +7,9 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/platform/fsutil"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // diagnoseOptions holds the raw CLI flag values before validation.
@@ -35,13 +34,11 @@ type diagnoseOptions struct {
 // BindFlags attaches the options to a Cobra command.
 func (o *diagnoseOptions) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
-	f.StringVarP(&o.ControlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory (inferred from project root if omitted)")
-	f.StringVarP(&o.ObservationsDir, "observations", "o", "observations", "Path to observation snapshots directory (inferred from project root if omitted)")
+	f.StringVarP(&o.ControlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	f.StringVarP(&o.ObservationsDir, "observations", "o", "observations", "Path to observation snapshots directory")
 	f.StringVarP(&o.PreviousOutput, "previous-output", "p", "", "Path to existing apply output JSON (optional; if omitted, runs apply internally)")
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (e.g., 24h, 7d)"))
 	f.StringVar(&o.EvalTimeRaw, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
-	f.StringVar(&o.EvalTimeRaw, "now", "", "Alias for --eval-time")
-	_ = f.MarkDeprecated("now", "please use --eval-time instead")
 	f.StringVarP(&o.Format, "format", "f", "text", "Output format: text or json")
 	f.BoolVar(&o.NoPager, "no-pager", false, "never page output, even on a terminal")
 	f.StringSliceVar(&o.Cases, "case", nil, "Filter to one or more diagnostic case values")
@@ -49,9 +46,9 @@ func (o *diagnoseOptions) BindFlags(cmd *cobra.Command) {
 	f.StringVar(&o.Template, "template", "", "Template string for custom output formatting (supports {{.Field}}, {{range}}, {{json}})")
 	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSON...))
 	_ = cmd.RegisterFlagCompletionFunc("case", cliflags.CompleteFixed(
-		string(stave.DiagnosisScenarioExpectedNone),
-		string(stave.DiagnosisScenarioViolationEvidence),
-		string(stave.DiagnosisScenarioEmptyFindings),
+		string(diagops.DiagnosisScenarioExpectedNone),
+		string(diagops.DiagnosisScenarioViolationEvidence),
+		string(diagops.DiagnosisScenarioEmptyFindings),
 	))
 }
 
@@ -61,16 +58,7 @@ func (o *diagnoseOptions) Prepare(cmd *cobra.Command) error {
 	o.controlsSet = cmd.Flags().Changed("controls")
 	o.obsSet = cmd.Flags().Changed("observations")
 	o.formatSet = cmd.Flags().Changed("format")
-	eval := cmdctx.ResolverFromCmd(cmd)
-	// ResolverFromCmd returns nil when no governance resolver was injected
-	// (test harnesses / commands driven without bootstrap). Skip config-default
-	// resolution rather than dereferencing nil.
-	if eval == nil {
-		return nil
-	}
-	if !cmd.Flags().Changed("max-unsafe") {
-		o.MaxUnsafeDuration = eval.MaxUnsafeDuration()
-	}
+	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
 	return nil
 }
 

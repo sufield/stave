@@ -4,8 +4,6 @@ run:
   timeout: 5m
   go: "1.27"
   tests: false
-  build-tags:
-    - stavedev
 
 linters:
   enable:
@@ -156,9 +154,8 @@ linters:
       lines: 210
       statements: 90
     gocyclo:
-      # Production max cyclomatic complexity is 31 (mergeEdgeProperties
-      # in internal/adapters/graph/builder.go). Ceiling at 32 catches
-      # new code above that bar without forcing immediate refactoring.
+      # Ceiling at 32 catches new code above the production maximum
+      # without forcing immediate refactoring.
       min-complexity: 32
     gocognit:
       # Production max cognitive complexity is 84 (stringifiedPolicyFacts
@@ -219,10 +216,9 @@ linters:
       - internal/tools/
     rules:
       # wrapcheck is enforced everywhere except generated code,
-      # internal/tools/ (code-gen utilities), and cmd/mcp/
-      # (SDK-free MCP server with its own conventions).
+      # and internal/tools/ (code-gen utilities).
       - linters: [wrapcheck]
-        path: ^(internal/tools/|cmd/mcp/)
+        path: ^internal/tools/
       - path: _test\.go
         linters:
           - forcetypeassert

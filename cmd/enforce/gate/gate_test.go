@@ -3,22 +3,22 @@ package gate
 import (
 	"testing"
 
-	appconfig "github.com/sufield/stave/internal/app/config"
+	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 )
 
 func TestParseEnforcementGate(t *testing.T) {
 	tests := []struct {
 		in      string
-		want    appconfig.EnforcementGate
+		want    ciops.EnforcementGate
 		wantErr bool
 	}{
-		{in: string(appconfig.GateStrict), want: appconfig.GateStrict},
-		{in: "  FAIL_ON_NEW_VIOLATION  ", want: appconfig.GateRegression},
-		{in: string(appconfig.GateSLA), want: appconfig.GateSLA},
+		{in: string(ciops.GateStrict), want: ciops.GateStrict},
+		{in: "  FAIL_ON_NEW_VIOLATION  ", want: ciops.GateRegression},
+		{in: string(ciops.GateSLA), want: ciops.GateSLA},
 		{in: "unknown", wantErr: true},
 	}
 	for _, tc := range tests {
-		got, err := appconfig.ParseEnforcementGate(tc.in)
+		got, err := ciops.ParseEnforcementGate(tc.in)
 		if tc.wantErr {
 			if err == nil {
 				t.Fatalf("ParseEnforcementGate(%q): expected error", tc.in)

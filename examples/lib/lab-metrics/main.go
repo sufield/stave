@@ -1,5 +1,6 @@
 // Command lab-metrics loads a CloudGoat lab's findings and displays
 // detection metrics using only pkg/stave — no CLI, no JSON parsing.
+// Walkthrough: the stave-guide tutorial labs/lab-metrics.md.
 //
 // Usage:
 //
@@ -41,11 +42,6 @@ func main() {
 	printChains(assessment)
 	printSeverityBreakdown(assessment)
 	printAttackSurface(assessment)
-
-	score, err := stave.Score(ctx, stave.ScoreConfig{Assessment: assessment})
-	if err == nil {
-		printScore(score)
-	}
 
 	if *prevPath != "" {
 		prev, err := stave.LoadAssessment(ctx, *prevPath)
@@ -135,14 +131,6 @@ func printAttackSurface(a *stave.Assessment) {
 	for id := range assets {
 		fmt.Printf("    %s\n", truncate(string(id), 50))
 	}
-	fmt.Println()
-}
-
-func printScore(s *stave.ScoreResult) {
-	fmt.Println("Posture Score")
-	fmt.Println(strings.Repeat("─", 40))
-	fmt.Printf("  Score: %.0f / 100\n", s.Score)
-	fmt.Printf("  Band:  %s\n", s.RubricBand)
 	fmt.Println()
 }
 

@@ -90,12 +90,12 @@ Captured output (`expected/cel-output.txt`):
 
 ```
 === writeup-config (DataScientist + EMR + DenyPrivEscs) ===
- status: NON_COMPLIANT total_assets=2 violations=1
+ status: NON_COMPLIANT
  CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001 fired on 1 asset(s):
  - arn:aws:iam::111122223333:user/demo-DataScientist severity=high
 
 === remediated-config (deny expanded to all known compute-launch vectors) ===
- status: COMPLIANT total_assets=2 violations=0
+ status: COMPLIANT
  CTL.IAM.ESCALATE.PASSROLE.AUTOSCALING.001: no findings
 ```
 

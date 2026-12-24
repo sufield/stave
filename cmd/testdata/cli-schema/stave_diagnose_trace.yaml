@@ -10,11 +10,11 @@ description: |-
     understand exactly why a control did or did not match.
 
     Examples:
-      stave trace --control CTL.S3.PUBLIC.001 \
+      stave diagnose trace --control CTL.S3.PUBLIC.001 \
         --observation observations/2026-01-11T000000Z.json \
         --asset-id res:aws:s3:bucket:public-bucket
 
-      stave trace --control CTL.S3.ENCRYPT.001 \
+      stave diagnose trace --control CTL.S3.ENCRYPT.001 \
         --observation observations/2026-01-11T000000Z.json \
         --asset-id res:aws:s3:bucket:public-bucket \
         --format json
@@ -73,15 +73,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |
@@ -95,6 +95,6 @@ inherited_options:
       default_value: "false"
       usage: |
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
-example: '  stave trace --controls controls/s3 --observation observations/snap.json --control CTL.S3.PUBLIC.001 --asset-id my-bucket'
+example: '  stave diagnose trace --controls controls/s3 --observation observations/snap.json --control CTL.S3.PUBLIC.001 --asset-id my-bucket'
 see_also:
     - stave diagnose - Diagnose evaluation inputs and results

@@ -22,7 +22,7 @@ import (
 // uncovered; see sbom-test.md for the iteration plan.
 func TestWriteSBOM_CycloneDXSchemaValid(t *testing.T) {
 	var buf bytes.Buffer
-	if err := writeSBOM(&buf, EditionProd); err != nil {
+	if err := writeSBOM(&buf); err != nil {
 		t.Fatalf("writeSBOM: %v", err)
 	}
 	if buf.Len() == 0 {

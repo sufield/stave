@@ -6,7 +6,6 @@ import (
 
 // EvaluationPlan holds resolved paths and content hashes for an evaluation run.
 type EvaluationPlan struct {
-	ContextName      string        `json:"context_name"`
 	ProjectRoot      string        `json:"-"`
 	ControlsPath     string        `json:"controls_path"`
 	ControlsHash     kernel.Digest `json:"controls_hash,omitempty"`

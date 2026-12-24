@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "45663a8fb2d97e2fc80d36c9b44e8cbc9a94052be29b3ef09cea724f9876ec52",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "0e33a83ebae1c8a995e4d8c5beb7b93bfbe3122a4bf0f07bd6b2e373db1b70ae",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-elasticache-auth-pass/controls",
       "observations": "testdata/e2e/e2e-forge-elasticache-auth-pass/observations"

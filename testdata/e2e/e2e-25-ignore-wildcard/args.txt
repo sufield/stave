@@ -1,1 +1,1 @@
---exemption-file $CASE_DIR/ignore.yaml 
+--acknowledgment-file $CASE_DIR/ignore.yaml 

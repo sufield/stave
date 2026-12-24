@@ -24,7 +24,6 @@ func TestDomainLayerBoundary(t *testing.T) {
 		"/internal/pruner/",
 		"/internal/sanitize/",
 		"/internal/trace/",
-		"/internal/config",
 		"/internal/builtin/",
 		"/internal/compliance/",
 		"/internal/doctor/",

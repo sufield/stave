@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "a3b3ad416f6f5742a8dd0e1a2ccd72620998309884dd62f18a7207674c2c0735",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "dda2804f3432ca5be680e06c320a652137b56b374e003afe84ed9c9771babfb6",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -88,25 +82,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ORG.REGION.SCP.001",
-      "asset_id": "o-abc123def4",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-org-region-scp-fail/controls",
       "observations": "testdata/e2e/e2e-forge-org-region-scp-fail/observations"

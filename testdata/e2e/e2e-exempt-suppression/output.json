@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 3,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "eae53aa203d95e647c02bc7eb482a66c489e5bb6b0f1373ed19273c1dfb34218",
@@ -17,11 +16,6 @@
     },
     "policy_fingerprint": "807bc624bc509c82b585db5bb3f4a5511e0b22a7bba9849edec64665aacc9e45",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
   },
   "status": "AT_RISK",
   "risk_signals": [
@@ -46,7 +40,6 @@
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-exempt-suppression/controls",
       "observations": "testdata/e2e/e2e-exempt-suppression/observations"

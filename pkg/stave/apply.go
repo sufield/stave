@@ -13,19 +13,19 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/pkg/stave/internal/applycore"
+	"github.com/sufield/stave/internal/facade/applycore"
 )
 
 // Apply runs Stave's control evaluation against the snapshots in
 // cfg.SnapshotsDir and returns the typed assessment. Equivalent to
 // `./stave apply` on the command line, minus CLI concerns
-// (formatting, team manifests, SLA overlays, output paths).
+// (formatting, output paths).
 //
 // CLI callers that need the full *evaluation.ComplianceReport (for
 // rendering SARIF / JSON / text output) should use
 // pkg/stave/cliapi.Apply instead — that path returns both the
 // trimmed public Assessment and the raw internal report.
-// Used by: bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, stave-utils.
+// Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, semantic-diff.
 func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
 		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")
@@ -44,75 +44,38 @@ func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 	if err != nil {
 		return nil, fmt.Errorf("run: %w", err)
 	}
-	a := BuildAssessment(r.Report, r.Controls)
+	a := buildAssessment(r.Report, r.Controls)
 	a.SilentRiskControls = convertSilentRisks(r.SilentRiskControls)
 	return a, nil
 }
 
 // applyInputs maps the public Config to the applycore.Inputs shape.
-// SLAConfig conversion happens here so the internal pipeline only
-// sees the engine form (evaluation.SLAConfig); the public type
-// stays decoupled from the engine struct.
 //
-// ProjectConfig and Tracer are aliased types — they pass through
-// unchanged. Library callers leave them nil; CLI callers populate
-// them so the library run produces the same output as the direct
-// cmd/apply path.
+// The rule configs and Tracer are aliased types — they pass through
+// unchanged. Library callers may leave them nil.
 func applyInputs(cfg Config) applycore.Inputs {
 	return applycore.Inputs{
 		SnapshotsDir:        cfg.SnapshotsDir,
 		ControlsDir:         cfg.ControlsDir,
 		ChainsDir:           cfg.ChainsDir,
-		GraphFindingsDir:    cfg.GraphFindingsDir,
 		IntegrityManifest:   cfg.IntegrityManifest,
 		IntegrityPublicKey:  cfg.IntegrityPublicKey,
 		MaxUnsafe:           cfg.MaxUnsafe,
 		EvalTime:            cfg.EvalTime,
 		ExemptionRules:      cfg.ExemptionRules,
 		AcknowledgmentRules: cfg.AcknowledgmentRules,
-		SLAConfig:           toEvalSLAConfig(cfg.SLAConfig),
-		ProjectConfig:       cfg.ProjectConfig,
+		ExceptionRules:      cfg.ExceptionRules,
 		Tracer:              cfg.Tracer,
-		ContextName:         cfg.ContextName,
 		SkipChains:          cfg.SkipChains,
 		ControlIDPrefix:     cfg.ControlIDPrefix,
 	}
 }
 
-// ApplyInputsFromConfig is the package-internal hook used by
-// pkg/stave/cliapi.Apply to build the same applycore.Inputs the
-// public Apply uses. Exported so cliapi (a sibling sub-package)
-// can call it without re-implementing the SLAConfig conversion.
-//
-// Not part of the public stable API — intended for cliapi only.
-// External callers should use [Apply] and the public [Config] /
-// [Assessment] surface.
-func ApplyInputsFromConfig(cfg Config) applycore.Inputs {
-	return applyInputs(cfg)
-}
-
-// toEvalSLAConfig converts the public SLAConfig into the internal
-// evaluation form expected by AssessmentConfig. nil maps to nil so
-// the engine's "no SLA evaluation" path activates correctly.
-func toEvalSLAConfig(c *SLAConfig) *evaluation.SLAConfig {
-	if c == nil {
-		return nil
-	}
-	return &evaluation.SLAConfig{
-		ProfileID:          c.ProfileID,
-		DeadlineBySeverity: c.DeadlineBySeverity,
-		EscalationFactor:   c.EscalationFactor,
-	}
-}
-
-// BuildAssessment converts a *evaluation.ComplianceReport plus its
+// buildAssessment converts a *evaluation.ComplianceReport plus its
 // active controls into the public *Assessment shape. Exported
 // because pkg/stave/cliapi.Apply uses it after running its own
 // orchestration; library consumers building Assessments from
 // arbitrary reports may also call it directly.
-//
-// SLABreaches is computed by counting findings with SLABreached set.
-// FrameworkReadiness is mirrored from the report's summary.
 //
 // Each Finding's [Finding.ContributingFactIDs] is copied from the
 // internal evaluation.Finding when present. applycore.Run stamps
@@ -121,15 +84,9 @@ func toEvalSLAConfig(c *SLAConfig) *evaluation.SLAConfig {
 // that construct a ComplianceReport themselves may leave the
 // internal field empty (the public Finding's slice will be nil)
 // without breaking the call.
-func BuildAssessment(report *evaluation.ComplianceReport, controls []policy.ControlDefinition) *Assessment {
+func buildAssessment(report *evaluation.ComplianceReport, controls []policy.ControlDefinition) *Assessment {
 	if report == nil {
 		return nil
-	}
-	slaBreaches := 0
-	for i := range report.Findings {
-		if report.Findings[i].IsAnyBreach() {
-			slaBreaches++
-		}
 	}
 	return &Assessment{
 		SchemaVersion: string(kernel.SchemaOutput),
@@ -138,14 +95,6 @@ func BuildAssessment(report *evaluation.ComplianceReport, controls []policy.Cont
 			StaveVersion: report.Run.StaveVersion,
 			EvalTime:     report.Run.EvalTime,
 			MaxUnsafe:    time.Duration(report.Run.MaxUnsafeDuration),
-			Snapshots:    report.Run.Snapshots,
-		},
-		Summary: Summary{
-			TotalAssets:        report.Summary.TotalAssets,
-			ExposedResources:   report.Summary.ExposedResources,
-			Violations:         report.Summary.Violations,
-			Unevaluated:        report.Summary.Unevaluated,
-			FrameworkReadiness: convertFrameworkReadiness(report.Summary.FrameworkReadiness),
 		},
 		UnevaluatedAssets: convertUnevaluatedAssets(report.UnevaluatedAssets),
 		Findings:          convertFindings(report.Findings),
@@ -154,26 +103,7 @@ func BuildAssessment(report *evaluation.ComplianceReport, controls []policy.Cont
 		Coverage:          buildCoverage(controls),
 		ChainFindings:     convertChainFindings(report.ChainFindings),
 		Indeterminate:     convertFindings(report.IndeterminateFindings),
-		SLABreaches:       slaBreaches,
 	}
-}
-
-// convertFrameworkReadiness mirrors evaluation.FrameworkReadiness
-// into the public [FrameworkReadiness] shape.
-func convertFrameworkReadiness(rs []evaluation.FrameworkReadiness) []FrameworkReadiness {
-	if len(rs) == 0 {
-		return nil
-	}
-	out := make([]FrameworkReadiness, len(rs))
-	for i := range rs {
-		out[i] = FrameworkReadiness{
-			Framework:        rs[i].Framework,
-			TotalControls:    rs[i].TotalControls,
-			PassingControls:  rs[i].PassingControls,
-			ReadinessPercent: rs[i].ReadinessPercent,
-		}
-	}
-	return out
 }
 
 // convertChainFindings copies compound-finding records from the
@@ -203,6 +133,10 @@ func convertFinding(f *evaluation.Finding) Finding {
 		FindingID:                  f.FindingID,
 		ControlID:                  f.ControlID,
 		ControlName:                f.ControlName,
+		ControlDescription:         f.ControlDescription,
+		Exploitability:             string(f.Exploitability),
+		DecidingLayer:              string(f.DecidingLayer),
+		ControlCCMV4:               f.ControlCCMV4,
 		AssetID:                    f.AssetID,
 		AssetType:                  f.AssetType,
 		Severity:                   Severity(f.SeverityLabel()),
@@ -212,18 +146,12 @@ func convertFinding(f *evaluation.Finding) Finding {
 		Remediation:                convertRemediation(f),
 		ReasoningTrace:             f.ReasoningTrace,
 		ChainMembership:            convertChainMembership(f.ChainMembership),
-		ChainBonus:                 f.ChainBonus(),
-		ExposureScore:              f.ExposureScore.Value(),
 		Defect:                     f.Defect,
 		Infection:                  f.Infection,
 		Failure:                    f.Failure,
 		ControlScope:               f.Scope,
 		CorpusReference:            f.CorpusReference,
 		Delta:                      convertDelta(f.Delta),
-		SLABreached:                f.SLABreachedFlag(),
-		SLADeadlineHours:           f.SLADeadlinePtr(),
-		SLAOverdueHours:            f.SLAOverduePtr(),
-		SLAEscalatedSeverity:       Severity(f.SLAEscalatedSeverityValue().String()),
 		LifecycleEscalatedSeverity: Severity(f.LifecycleEscalatedSeverityValue().String()),
 		FirstUnsafeAt:              f.Evidence.FirstUnsafeAt,
 		LastSeenUnsafeAt:           f.Evidence.LastSeenUnsafeAt,
@@ -242,7 +170,6 @@ func convertFinding(f *evaluation.Finding) Finding {
 			PrivilegedPrincipalCount:   f.Reachability.PrivilegedPrincipalCount,
 			HighestPrivilegePrincipal:  f.Reachability.HighestPrivilegePrincipal.String(),
 			ExternalPrincipalReachable: f.Reachability.ExternalPrincipalReachable,
-			BlastRadiusScore:           f.Reachability.BlastRadiusScore.Value(),
 		}
 	}
 	return out
@@ -280,12 +207,25 @@ func convertCompliance(m policy.ComplianceMapping) map[string]string {
 // first, class-based default as fallback. Consumers get a
 // non-empty Remediation whenever the engine can produce one.
 func convertRemediation(f *evaluation.Finding) Remediation {
-	spec := remediationSpecFor(f)
-	return Remediation{
+	return remediationFromSpec(remediationSpecFor(f))
+}
+
+func remediationFromSpec(spec policy.RemediationSpec) Remediation {
+	r := Remediation{
 		Description: spec.Description,
 		Action:      spec.Action,
 		Example:     spec.Example,
+		Confidence:  spec.Confidence,
 	}
+	for _, c := range spec.Changes {
+		r.Changes = append(r.Changes, PropertyChange{
+			PropertyPath:   c.PropertyPath,
+			CurrentValue:   c.CurrentValue,
+			RequiredValue:  c.RequiredValue,
+			HasSafeDefault: c.HasSafeDefault,
+		})
+	}
+	return r
 }
 
 func remediationSpecFor(f *evaluation.Finding) policy.RemediationSpec {

@@ -11,6 +11,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/pkg/stave"
@@ -24,19 +25,19 @@ type ExplainRequest struct {
 
 // Explainer analyzes a control and explains its predicate structure.
 type Explainer struct {
-	Finder stave.ControlFinder
+	Finder diagops.ControlFinder
 }
 
 // Run executes the explain workflow and returns the result.
 // Presentation is handled by the caller.
-func (e *Explainer) Run(ctx context.Context, req ExplainRequest) (stave.ExplainResult, error) {
+func (e *Explainer) Run(ctx context.Context, req ExplainRequest) (diagops.ExplainResult, error) {
 	if req.ControlID == "" {
-		return stave.ExplainResult{}, &ui.UserError{Err: errors.New("control id cannot be empty")}
+		return diagops.ExplainResult{}, &ui.UserError{Err: errors.New("control id cannot be empty")}
 	}
 
-	result, err := stave.ExplainControlWith(ctx, e.Finder, req.ControlID, req.ControlsDir)
+	result, err := diagops.ExplainControlWith(ctx, e.Finder, req.ControlID, req.ControlsDir)
 	if err != nil {
-		return stave.ExplainResult{}, fmt.Errorf("explain control %s: %w", req.ControlID, err)
+		return diagops.ExplainResult{}, fmt.Errorf("explain control %s: %w", req.ControlID, err)
 	}
 	return result, nil
 }
@@ -47,7 +48,7 @@ func NewExplainerWithFinder(repo stave.ControlRepository) *Explainer {
 }
 
 // WriteExplainResult renders an ExplainResult to the writer in the given format.
-func WriteExplainResult(w io.Writer, result stave.ExplainResult, format cmdutil.OutputFormat) error {
+func WriteExplainResult(w io.Writer, result diagops.ExplainResult, format cmdutil.OutputFormat) error {
 	renderer, err := NewExplainResultRenderer(format)
 	if err != nil {
 		return err
@@ -58,7 +59,7 @@ func WriteExplainResult(w io.Writer, result stave.ExplainResult, format cmdutil.
 	return nil
 }
 
-// repoFinder implements stave.ControlFinder using an initialized repo.
+// repoFinder implements diagops.ControlFinder using an initialized repo.
 // The repo is created once in the CLI layer and reused for all lookups.
 type repoFinder struct {
 	repo stave.ControlRepository
@@ -73,17 +74,17 @@ func (f *repoFinder) FindByID(ctx context.Context, dir string, id stave.ControlI
 	return ctl, nil
 }
 
-// NewExplainCmd constructs the explain command.
-func NewExplainCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
+// NewControlCmd constructs `stave diagnose control`.
+func NewControlCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
 	var (
 		controlsDir string
 		format      string
 	)
 
 	cmd := &cobra.Command{
-		Use:   "explain <control-id>",
+		Use:   "control <control-id>",
 		Short: "Explain how a control evaluates and which fields it needs",
-		Long: `Explain loads a single control and prints:
+		Long: `Control loads a single control and prints:
   - matched field paths used by predicates
   - operator/value expectations
   - a minimal obs.v0.1 snippet you can start from
@@ -94,8 +95,8 @@ Exit Codes:
   0    Success
   2    Input error
   4    Internal error` + metadata.OfflineHelpSuffix,
-		Example: `  stave explain CTL.S3.PUBLIC.001
-  stave explain CTL.S3.PUBLIC.001 --controls controls/s3 --format json`,
+		Example: `  stave diagnose control CTL.S3.PUBLIC.001
+  stave diagnose control CTL.S3.PUBLIC.001 --controls controls/s3 --format json`,
 		Args:          cobra.ExactArgs(1),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -110,7 +111,7 @@ Exit Codes:
 				return fmt.Errorf("create control loader: %w", err)
 			}
 
-			ctlID, err := stave.ParseControlID(args[0])
+			ctlID, err := diagops.ParseControlID(args[0])
 			if err != nil {
 				return fmt.Errorf("invalid control ID %q: %w", args[0], err)
 			}

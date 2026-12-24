@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "2b210ce10c645657e1b956bd8ee0224e02fc94b4716e925fd02dd51becf5bb70",
@@ -14,13 +13,8 @@
       },
       "overall": "951fbbd31ac4e18c55aec3d24ec67956649e78f6bc563c505281f566dc26dff6"
     },
-    "policy_fingerprint": "e439753cecde83a23e4d5c7a53b6dd610c5964175fde7b4f35ab942cec01fe72",
+    "policy_fingerprint": "0dcf8a013723fe67006b14c3f867806f0deb7cd8376ecdecc80051de86b443c5",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -90,23 +84,9 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Review and delete unneeded policy versions to free capacity. If all 5 versions are intentional, verify that none contains broader permissions than the current default. Use aws iam delete-policy-version to remove unnecessary versions."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 4320,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 25.684931506849317,
-      "score_breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.kind eq \"user\"",
@@ -180,8 +160,7 @@
             "has_safe_default": false,
             "description": "Remove identity.policy.version_count"
           }
-        ],
-        "action": "Review and delete unneeded policy versions to free capacity. If all 5 versions are intentional, verify that none contains broader permissions than the current default. Use aws iam delete-policy-version to remove unnecessary versions."
+        ]
       },
       "alternatives": [
         {
@@ -232,9 +211,7 @@
       "headline_finding_id": "sha256:3ae171e52512f696",
       "member_finding_ids": [
         "sha256:3ae171e52512f696"
-      ],
-      "consolidated_score": 25.684931506849317,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -246,43 +223,23 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Review and delete unneeded policy versions to free capacity. If all 5 versions are intentional, verify that none contains broader permissions than the current default. Use aws iam delete-policy-version to remove unnecessary versions."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.POLICY.VERSIONS.ATCAPACITY.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.POLICY.VERSIONS.ATCAPACITY.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 25.684931506849317,
-      "breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "_unmatched": {
-        "covered": 1,
-        "total": 0,
+        "covered_checks": [
+          "iam_policy_no_full_access_to_cloudwatch_logs"
+        ],
         "not_covered_checks": []
       },
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -334,8 +291,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -364,7 +320,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

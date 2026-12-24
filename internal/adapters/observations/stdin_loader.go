@@ -1,19 +1,4 @@
 // Package observations also provides stdin-based snapshot loading.
-//
-// CLI ONE-SHOT USE ONLY. The stdin loaders below spawn a reader
-// goroutine that cannot be interrupted by ctx cancellation — Go's
-// stdlib io.Reader has no portable cross-platform mechanism to
-// unblock a pending Read on os.Stdin (no SetReadDeadline, no
-// shutdown(2) equivalent). When ctx fires, the loader returns
-// promptly but the goroutine stays blocked on the underlying read
-// until the OS produces input or EOF.
-//
-// For a CLI invocation that exits after a single assessment this is
-// fine — process death reaps the goroutine. For a long-running
-// daemon, server, or watch loop the goroutines accumulate per
-// invocation and the process leaks descriptors and memory. Daemon
-// callers must require a file path (load via the file-backed
-// loader) rather than "-" / stdin.
 package observations
 
 import (
@@ -119,54 +104,11 @@ func NewStdinObservationLoader(loader appcontracts.SnapshotReader, r io.Reader) 
 // LoadSnapshots implements contracts.ObservationRepository by reading from stdin.
 // The dir parameter is ignored; data is read from the configured reader.
 // Stdin data is hashed so that integrity verification can proceed normally.
-//
-// Cancellation note: if ctx is cancelled while LimitedReadAll is blocked
-// on a hung reader (most realistically a TTY or hung pipe), the caller
-// returns immediately but the read goroutine continues until the
-// underlying read unblocks or the process exits. The channel write is
-// buffered (capacity 1) so the goroutine never blocks on send — when
-// the read finally completes, the result is silently dropped and the
-// goroutine exits cleanly. There is no permanent goroutine or memory
-// leak; the only resource held is the read syscall itself, which is a
-// caller-side responsibility (this loader does not own the reader and
-// must not close it).
-//
-// Caller-side guidance: if you need bounded shutdown, the caller must
-// either (a) close the underlying *os.File / pipe so the read syscall
-// returns EOF, or (b) accept that the goroutine outlives ctx until the
-// process exits. Without OS-specific tricks (SetReadDeadline on socket
-// readers, signaling a process group on a pipe peer) Go cannot
-// interrupt a blocked read syscall — wrapping a timeout context here
-// is necessary but not sufficient.
 func (s *StdinObservationLoader) LoadSnapshots(ctx context.Context, _ string) (appcontracts.LoadResult, error) {
-	// DAEMON-UNSAFE: see the package doc and ErrDaemonUnsafe. The
-	// reader goroutine below cannot be interrupted on ctx
-	// cancellation, so a daemon caller invoking LoadSnapshots in a
-	// loop would accumulate leaked goroutines. Reject the call up
-	// front when the context was tagged via DaemonContext.
-	if isDaemonContext(ctx) {
-		return appcontracts.LoadResult{}, ErrDaemonUnsafe
-	}
-	// Read stdin with context cancellation support — if the upstream
-	// process hangs, the context deadline will unblock the caller.
-	//
-	// LEAK NOTE: this goroutine outlives the LoadSnapshots call when
-	// ctx is cancelled before the read completes. Go's runtime cannot
-	// interrupt a blocked read on a non-deadline-capable file
-	// descriptor (the os.Stdin path here), so the goroutine remains
-	// parked on the syscall until the OS returns control — typically
-	// at process exit, or when an upstream pipe peer closes. The
-	// channel send is buffered (capacity 1) so the goroutine's
-	// eventual write does not panic, but the goroutine itself is
-	// genuinely leaked for the remainder of the LoadSnapshots
-	// caller's lifetime.
-	//
-	// This is acceptable for a one-shot CLI invocation. Long-lived
-	// daemons reusing this loader should: (a) wrap the underlying
-	// reader in something that supports SetReadDeadline (a *net.Conn
-	// adapter, for example), (b) close the reader from a sibling
-	// goroutine on ctx cancellation, or (c) accept the leak as a
-	// known cost of stdin-style ingestion.
+	// Read in a goroutine so Ctrl-C (ctx cancellation) returns at once while
+	// Stave waits on stdin. Go cannot interrupt a blocked read on os.Stdin, so
+	// on cancel the goroutine stays parked until input, EOF or process exit;
+	// Stave is a one-shot CLI, so the process exit reaps it.
 	type readResult struct {
 		data []byte
 		err  error
@@ -174,13 +116,6 @@ func (s *StdinObservationLoader) LoadSnapshots(ctx context.Context, _ string) (a
 	// Buffered so the goroutine's send always succeeds even if the
 	// caller has already returned via the ctx.Done() branch.
 	ch := make(chan readResult, 1)
-	// KNOWN GO LIMITATION: this goroutine blocks in
-	// fsutil.LimitedReadAll until the OS delivers input or EOF on
-	// stdin. ctx cancellation cannot interrupt that read on plain
-	// os.Stdin — no SetReadDeadline. The goroutine leaks for the
-	// remainder of the process when the caller takes the
-	// ctx.Done() branch below. CLI one-shot use only. Daemons
-	// must require a file path.
 	go func() {
 		data, err := fsutil.LimitedReadAll(s.reader, "stdin")
 		ch <- readResult{data, err}
@@ -189,12 +124,6 @@ func (s *StdinObservationLoader) LoadSnapshots(ctx context.Context, _ string) (a
 	var data []byte
 	select {
 	case <-ctx.Done():
-		// Bump the package-level leak counter (see leak_metrics.go)
-		// so daemon operators inspecting LeakedReadGoroutines() see
-		// ctx-cancelled stdin reads in the running total. The read
-		// goroutine itself stays parked on the syscall until stdin
-		// produces input or EOF.
-		recordLeakedReadGoroutine()
 		return appcontracts.LoadResult{}, fmt.Errorf("stdin read cancelled: %w", ctx.Err())
 	case res := <-ch:
 		if res.err != nil {

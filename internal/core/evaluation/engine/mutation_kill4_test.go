@@ -716,8 +716,8 @@ func TestMK4_NewCollector_PerStripeHint(t *testing.T) {
 		if c.stripes[i] == nil {
 			t.Fatalf("stripe %d is nil", i)
 		}
-		if c.stripes[i].seenAssets == nil {
-			t.Fatalf("stripe %d seenAssets not initialized", i)
+		if c.stripes[i].exemptAssets == nil {
+			t.Fatalf("stripe %d exemptAssets not initialized", i)
 		}
 	}
 }
@@ -889,7 +889,7 @@ func TestMK4_AssetRegistry_RegisterIdempotent(t *testing.T) {
 	}
 }
 
-// --- RecordExemption, RecordSeenAsset, RecordNonCompliantAsset ---
+// --- RecordExemption ---
 
 func TestMK4_RecordExemption_FirstIsNew(t *testing.T) {
 	c := NewCollector(10)
@@ -898,16 +898,6 @@ func TestMK4_RecordExemption_FirstIsNew(t *testing.T) {
 	}
 	if c.RecordExemption("a-1") {
 		t.Fatal("second exemption should return false")
-	}
-}
-
-func TestMK4_RecordSeenAsset_Counts(t *testing.T) {
-	c := NewCollector(10)
-	c.RecordSeenAsset("a-1")
-	c.RecordSeenAsset("a-2")
-	c.RecordSeenAsset("a-1") // duplicate
-	if got := c.SeenAssetCount(); got != 2 {
-		t.Fatalf("expected 2 unique seen assets, got %d", got)
 	}
 }
 

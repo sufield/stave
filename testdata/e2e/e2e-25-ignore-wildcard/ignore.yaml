@@ -1,4 +1,3 @@
-version: ignore.v0.1
-assets:
-  - pattern: "k8s:ClusterRoleBinding/system-*"
+exemptions:
+  - asset_pattern: "k8s:ClusterRoleBinding/system-*"
     reason: "System-managed cluster admin bindings"

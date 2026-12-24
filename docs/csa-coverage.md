@@ -32,7 +32,7 @@ How Stave addresses the 7 cloud security lessons from the Cloud Security Allianc
 
 **How Stave helps:** Stave maintains configuration baselines via snapshots. `snapshot diff` shows exactly what changed between two points in time. `ci baseline` + `diff` detect new findings introduced by configuration drift. If an attacker weakens a security control, the next evaluation catches it.
 
-**Workflow:** `stave snapshot diff --before snap-01.json --after snap-02.json` reveals field-level changes. `stave diff baseline.json evaluation.json` reports new, resolved, and unchanged findings.
+**Workflow:** `stave diff --drift snap-01.json snap-02.json` reveals field-level changes. `stave diff baseline.json evaluation.json` reports new, resolved, and unchanged findings.
 
 ## Lesson 5: Legitimate services enable malicious purposes
 

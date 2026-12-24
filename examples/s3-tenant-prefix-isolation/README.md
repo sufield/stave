@@ -80,13 +80,13 @@ Captured output:
 
 ```
 === before (signer permissive) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.S3.TENANT.ISOLATION.001 fired on 1 asset(s):
- - acme-tenant-data severity=high exposure_score=76.64
+ - acme-tenant-data severity=high
  assertion: fires=true (expected) ✓
 
 === after (signer enforced) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.S3.TENANT.ISOLATION.001: no findings
  assertion: fires=false (expected) ✓
 ```

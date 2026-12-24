@@ -33,7 +33,7 @@ func TestBuildGroups_EmptyFingerprintDoesNotWarn(t *testing.T) {
 	groups := BuildGroups([]Finding{f})
 
 	// Functional behavior is preserved: the finding still forms its own group.
-	if len(groups) != 1 || groups[0].FindingCount != 1 {
+	if len(groups) != 1 || len(groups[0].ContributingControls) != 1 {
 		t.Fatalf("expected 1 group with 1 finding, got %d groups", len(groups))
 	}
 

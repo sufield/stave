@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "4e2c790cf122626ace3afa16401b64dc97869f2c5dd91b69b146095840bf8629",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "cfb335b8abfe5c9a7ee8110a2b8846e43c36616d852b828f1f0ecb0432d294c6",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-rds-monitoring-pass/controls",
       "observations": "testdata/e2e/e2e-forge-rds-monitoring-pass/observations"

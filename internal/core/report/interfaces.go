@@ -7,7 +7,6 @@ type ReportReader interface {
 	HasFindings() bool
 	HasTimestamp() bool
 	SnapshotID() string
-	CountBySeverity() SeverityCounts
 }
 
 var _ ReportReader = (*Assessment)(nil)

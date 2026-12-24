@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -17,22 +18,11 @@ type options struct {
 	Format      string
 }
 
-// NewCmd constructs the fingerprint command tree.
+// NewCmd constructs `stave diagnose fingerprint`.
 func NewCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "fingerprint",
-		Short: "Policy fingerprint diagnostics",
-		Long:  "Inspect and diagnose the policy fingerprint that certifies reproducibility.",
-		Args:  cobra.NoArgs,
-	}
-	cmd.AddCommand(newExplainCmd())
-	return cmd
-}
-
-func newExplainCmd() *cobra.Command {
 	opts := &options{}
 	cmd := &cobra.Command{
-		Use:   "explain",
+		Use:   "fingerprint",
 		Short: "Show the policy fingerprint preimage and diagnosis",
 		Long: `Print the exact bytes that feed the policy fingerprint SHA256,
 plus diagnostic flags for each component. Use this to verify
@@ -49,8 +39,8 @@ Exit codes:
   0   success
   2   input error (bad flag, missing controls directory)
   4   internal error (control load failure)`,
-		Example: `  stave fingerprint explain
-  stave fingerprint explain --controls ./my-controls --format json`,
+		Example: `  stave diagnose fingerprint
+  stave diagnose fingerprint --controls ./my-controls --format json`,
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -64,11 +54,11 @@ Exit codes:
 }
 
 func runExplain(ctx context.Context, w io.Writer, opts *options) error {
-	result, err := stave.FingerprintExplain(ctx, stave.Config{
+	result, err := diagops.FingerprintExplain(ctx, stave.Config{
 		ControlsDir: opts.ControlsDir,
 	})
 	if err != nil {
-		return fmt.Errorf("fingerprint explain: %w", err)
+		return fmt.Errorf("diagnose fingerprint: %w", err)
 	}
 
 	r, rerr := NewRenderer(opts.Format)

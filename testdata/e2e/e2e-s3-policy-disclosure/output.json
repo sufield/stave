@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "9f65fc99a14f12ed2eda3299b0f3e9796ccf68b31b1ec8fe9936fc6d93c55275",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "353ac5d7b2b53b0e6b86c4640d884d1826a8b1b3c994b41674ac854beb325f32",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -88,25 +82,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.POLICY.DISCLOSURE.001",
-      "asset_id": "reju-policy-disclosed-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-policy-disclosure/controls",
       "observations": "testdata/e2e/e2e-s3-policy-disclosure/observations"

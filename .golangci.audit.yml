@@ -12,8 +12,6 @@ version: "2"
 run:
   timeout: 5m
   tests: false          # prod code is the target; skip _test.go entirely
-  build-tags:
-    - stavedev          # parity with the gating config so tagged files are seen
 
 linters:
   default: none

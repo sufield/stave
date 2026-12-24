@@ -6,7 +6,7 @@ service, standard, or use case. Use them to evaluate just what matters.
 ## List available packs
 
 ```bash
-stave pack list
+stave plan --packs
 stave-collect pack show entropy
 ```
 
@@ -22,4 +22,4 @@ pack reads an asset's configuration, `stave apply` lists the asset under
 `unevaluated_assets` and exits 5 instead of 0, because a clean result would
 say nothing about it.
 
-Use `stave pack list` to see all available packs.
+Use `stave plan --packs` to see all available packs.

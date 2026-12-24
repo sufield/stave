@@ -26,8 +26,8 @@ type mockBaselineLoader struct {
 	err      error
 }
 
-func (m *mockBaselineLoader) LoadBaseline(_ context.Context, _ string) ([]BaselineFinding, error) {
-	return m.findings, m.err
+func (m *mockBaselineLoader) LoadBaseline(_ context.Context, _ string) ([]BaselineFinding, bool, error) {
+	return m.findings, true, m.err
 }
 
 type mockBaselineWriter struct{ err error }

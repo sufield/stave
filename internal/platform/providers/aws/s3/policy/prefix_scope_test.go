@@ -236,3 +236,12 @@ func TestPrefixScopeAnalysisEmptyPolicy(t *testing.T) {
 		t.Error("expected non-nil SourceByScope map")
 	}
 }
+
+func mustParse(t *testing.T, jsonPolicy string) *Document {
+	t.Helper()
+	doc, err := Parse(jsonPolicy)
+	if err != nil {
+		t.Fatalf("Parse failed: %v", err)
+	}
+	return doc
+}

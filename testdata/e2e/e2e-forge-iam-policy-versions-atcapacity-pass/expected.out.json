@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-15T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "b74320b12041326fdb17dff7e397fe2755f89a2f7123f02fc8a3954a75f90f5c",
@@ -17,23 +16,18 @@
     "policy_fingerprint": "e439753cecde83a23e4d5c7a53b6dd610c5964175fde7b4f35ab942cec01fe72",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "coverage_posture": {
     "prowler": {
       "_unmatched": {
-        "covered": 1,
-        "total": 0,
+        "covered_checks": [
+          "iam_policy_no_full_access_to_cloudwatch_logs"
+        ],
         "not_covered_checks": []
       },
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -85,8 +79,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -115,7 +108,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

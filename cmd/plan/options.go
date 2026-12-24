@@ -9,8 +9,8 @@ import (
 )
 
 var (
-	errNoInput   = errors.New("provide --services (e.g. iam,s3) or --pack <name>")
-	errBothInput = errors.New("use --services or --pack, not both")
+	errNoInput   = errors.New("provide --services (e.g. iam,s3), --pack <name>, --observations <dir> or --packs")
+	errBothInput = errors.New("use only one of --services, --pack, --observations and --packs")
 )
 
 type options struct {
@@ -19,6 +19,11 @@ type options struct {
 	format      string
 	controls    string
 	controlsSet bool
+
+	observations string // readiness of collected snapshots
+	chains       string
+	noPager      bool
+	packs        bool // list concern packs
 }
 
 func addFlags(cmd *cobra.Command, o *options) {
@@ -29,15 +34,25 @@ func addFlags(cmd *cobra.Command, o *options) {
 	f.StringVarP(&o.format, "format", "f", "text", "output format: text, json")
 	f.StringVarP(&o.controls, "controls", "i", "",
 		"control definitions directory (default: built-in catalog)")
+	f.StringVarP(&o.observations, "observations", "o", "",
+		"report what the catalog can and cannot evaluate against these snapshots")
+	f.StringVar(&o.chains, "chains", "", "chain catalog directory, with --observations (default: embedded chains)")
+	f.BoolVar(&o.noPager, "no-pager", false, "never page output, even on a terminal")
+	f.BoolVar(&o.packs, "packs", false, "list concern packs and their control counts")
 }
 
 func (o *options) Prepare(cmd *cobra.Command) error {
 	o.controlsSet = cmd.Flags().Changed("controls")
-	hasServices, hasPack := len(o.services) > 0, o.pack != ""
+	modes := 0
+	for _, set := range []bool{len(o.services) > 0, o.pack != "", o.observations != "", o.packs} {
+		if set {
+			modes++
+		}
+	}
 	switch {
-	case !hasServices && !hasPack:
+	case modes == 0:
 		return &ui.UserError{Err: errNoInput}
-	case hasServices && hasPack:
+	case modes > 1:
 		return &ui.UserError{Err: errBothInput}
 	}
 	if _, err := NewRenderer(o.format); err != nil {

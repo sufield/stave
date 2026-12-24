@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "5d57b9b4dfd21c373652904c63382175d64dcd8c6cd70de3f4382c66f9f97528",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "97adc719e65d5f5a28d67f24092a3b1e3bf7070b47e53931ee610ca0728bf66a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -94,25 +88,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ROLE.PERMISSIONDRIFT.001",
-      "asset_id": "arn:aws:iam::123:role/test-role",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-permissiondrift-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-permissiondrift-001-fail/observations"

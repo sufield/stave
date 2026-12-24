@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "ad4ad96932ddf6aa00311e659b443549d49aaaab36718451409ab7ef3802b819",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "dd3eace153de3ae3831416893bc7deed8ea0fe99576d794d7cca0185d474c724",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -172,29 +166,11 @@
       },
       "contributing_controls": [
         "CTL.EXPOSURE.ANON.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EXPOSURE.ANON.001",
-      "asset_id": "arn:aws:s3:::my-phi-bucket",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-exposure-anon-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-exposure-anon-001-fail/observations"

@@ -14,11 +14,8 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
-	"github.com/sufield/stave/cmd/cmdutil/projconfig"
 	predicates "github.com/sufield/stave/internal/adapters/predicate"
-	appconfig "github.com/sufield/stave/internal/app/config"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
 	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/fsutil"
@@ -64,42 +61,15 @@ func (a *App) phaseContext(cmd *cobra.Command) error {
 	return a.validateBuiltins()
 }
 
-// phaseConfig resolves flag defaults from project/user config and env vars.
-//
-// resolveConfigurableLimits intentionally does NOT run here. The
-// limits resolver may emit Warn lines (e.g. "ignoring invalid
-// max_input_file_size"); routing those through the structured
-// logger requires a.Logger to be wired, which only happens in
-// phaseLogging. The earlier shape called resolveConfigurableLimits
-// here and silently routed every warning through slog.Default()
-// because a.Logger was still nil. Moved into phaseLogging below.
+// phaseConfig resolves flag defaults from env vars.
 func (a *App) phaseConfig(cmd *cobra.Command) error {
-	a.configResult = projconfig.BuildResolver()
-	// Surface a config-load failure immediately for commands that
-	// require config. The earlier shape stored the error on
-	// configResult.Err and deferred the check to phaseValidate via
-	// checkConfigHealth — meaning phaseLogging (and any work
-	// scheduled before phaseValidate) ran against a broken config
-	// state. Surfacing here aborts the pipeline at the first
-	// reasonable boundary; phaseValidate's checkConfigHealth call
-	// is now redundant but is retained as a defence-in-depth
-	// catch in case a future refactor reintroduces a path that
-	// skips phaseConfig.
-	if err := a.checkConfigHealth(cmd, a.configResult.Err); err != nil {
-		return err
-	}
-	a.resolveGlobalFlagDefaults(cmd, a.configResult.Resolver)
 	a.resolveEnvVarDefaults(cmd)
 	return nil
 }
 
-// phaseValidate checks config health and rejects --sanitize on commands
-// that don't implement it.
+// phaseValidate rejects --sanitize on commands that don't implement it.
 func (a *App) phaseValidate(cmd *cobra.Command) error {
-	if err := a.checkSanitizeSupported(cmd); err != nil {
-		return err
-	}
-	return a.checkConfigHealth(cmd, a.configResult.Err)
+	return a.checkSanitizeSupported(cmd)
 }
 
 func (a *App) checkSanitizeSupported(cmd *cobra.Command) error {
@@ -114,22 +84,13 @@ func (a *App) checkSanitizeSupported(cmd *cobra.Command) error {
 	}
 }
 
-// phaseLogging initializes the sanitizer, structured logger, and replays config warnings.
+// phaseLogging initializes the sanitizer and structured logger.
 func (a *App) phaseLogging(_ *cobra.Command) error {
 	ui.SetNoColor(a.Flags.NoColor)
 	a.initSanitizer()
 	if err := a.initLogger(); err != nil {
 		return err
 	}
-	for _, w := range a.configResult.Warnings {
-		a.Logger.Warn("config load warning", "error", w)
-	}
-	// Resolve configurable limits AFTER initLogger so any warnings
-	// the resolver emits (invalid max_input_file_size, etc.) flow
-	// through the structured logger rather than slog.Default(). The
-	// limits themselves are pure setters with no dependency on the
-	// logger; only the diagnostic path required this ordering fix.
-	a.resolveConfigurableLimits(a.configResult.Resolver)
 	return nil
 }
 
@@ -140,39 +101,9 @@ func (a *App) phaseEnrich(cmd *cobra.Command) error {
 	return nil
 }
 
-// resolveGlobalFlagDefaults fills global persistent flags with project-config
-// defaults when the user did not set them explicitly on the command line.
-// The resolver is stored in Cobra's context so all downstream commands
-// retrieve it via cmdctx.ResolverFromCmd(cmd).
-func (a *App) resolveGlobalFlagDefaults(cmd *cobra.Command, eval *appconfig.GovernanceResolver) {
-	// Bootstrap can hand a nil resolver when project-config loading
-	// failed and the command is annotated as config-optional.
-	// Calling eval.Quiet() / Sanitize() / PathMode() on nil panics;
-	// in the optional-config case the right behaviour is to fall
-	// back to whatever defaults the persistent flags already carry.
-	//
-	// The early return runs BEFORE cmdctx.WithResolver(ctx, eval) so
-	// downstream commands looking up the resolver via
-	// cmdctx.ResolverFromCmd never observe a typed-nil
-	// (*GovernanceResolver)(nil) stored in the context — that form
-	// of nil produces NPEs at every method call site, hiding the
-	// "no resolver" semantic the caller intended.
-	if eval == nil {
-		slog.Debug("resolveGlobalFlagDefaults: config resolver is nil, skipping")
-		return
-	}
-	ctx := cmdctx.WithResolver(cmd.Context(), eval)
-	cmd.SetContext(ctx)
-
-	p := cmd.Root().PersistentFlags()
-	eval.ApplyUnsetDefaultsTo(&a.Flags, p.Changed)
-}
-
 // resolveEnvVarDefaults fills global persistent flags from STAVE_* environment
 // variables when the user did not set them explicitly on the command line.
-// Precedence: CLI flag > env var > config file > default.
-// This runs after resolveGlobalFlagDefaults so env vars override config-file
-// defaults but not explicit CLI flags.
+// Precedence: CLI flag > env var > default.
 func (a *App) resolveEnvVarDefaults(cmd *cobra.Command) {
 	p := cmd.Root().PersistentFlags()
 
@@ -180,27 +111,6 @@ func (a *App) resolveEnvVarDefaults(cmd *cobra.Command) {
 		if env.Quiet.IsTrue() {
 			a.Flags.Quiet = true
 		}
-	}
-}
-
-// checkConfigHealth enforces config loading errors for commands that need config.
-// Commands annotated with AnnotationConfigOptional tolerate config failures.
-// cfgErr is the error from BuildResolver().
-func (a *App) checkConfigHealth(cmd *cobra.Command, cfgErr error) error {
-	if cfgErr == nil {
-		return nil
-	}
-	if hasAnnotation(cmd, cmdutil.AnnotationConfigOptional) {
-		return nil
-	}
-	// Cobra's built-in help command cannot be annotated at definition time.
-	if cmd.Name() == "help" {
-		return nil
-	}
-	return &contracts.FixableError{
-		Err:    fmt.Errorf("project configuration is invalid: %w", cfgErr),
-		Fix:    "Correct the stave.yaml syntax at the location named above.",
-		Reason: "Stave reads its project settings from stave.yaml before it runs any command.",
 	}
 }
 

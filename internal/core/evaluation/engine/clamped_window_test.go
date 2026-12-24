@@ -34,11 +34,11 @@ func TestAssess_EqualTimestampWindowDoesNotHideLaterExposure(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Assess: %v", err)
 	}
-	if r.Summary.Violations != 1 {
+	if len(r.Findings) != 1 {
 		for _, c := range r.Checks {
 			t.Logf("check verdict=%s reason=%s", c.Verdict, c.Reason)
 		}
-		t.Errorf("Summary.Violations = %d, want 1", r.Summary.Violations)
+		t.Errorf("findings = %d, want 1", len(r.Findings))
 	}
 	for _, c := range r.Checks {
 		if c.Verdict == evaluation.VerdictInconclusive {
@@ -67,7 +67,7 @@ func TestAssess_EqualTimestampWindowAloneIsIndeterminate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Assess: %v", err)
 	}
-	if r.Summary.Indeterminate == 0 {
-		t.Errorf("Summary.Indeterminate = 0, want > 0 so the gate exits 5")
+	if r.IndeterminateCount() == 0 {
+		t.Errorf("IndeterminateCount = 0, want > 0 so the gate exits 5")
 	}
 }

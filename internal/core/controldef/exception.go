@@ -39,7 +39,7 @@ func ParseExpiryDate(s string) (ExpiryDate, error) {
 // UnmarshalText implements encoding.TextUnmarshaler for automatic YAML/JSON parsing.
 func (d *ExpiryDate) UnmarshalText(text []byte) error {
 	s := string(text)
-	if s == "" || s == "null" {
+	if s == "" || s == "null" || s == "never" { // "never" is what MarshalText writes for zero
 		return nil
 	}
 	parsed, err := ParseExpiryDate(s)
@@ -80,7 +80,7 @@ func (d ExpiryDate) IsExpired(now time.Time) bool {
 	return !nowDate.Before(expiryBoundary)
 }
 
-// ExceptionRule defines a single exception entry from stave.yaml.
+// ExceptionRule defines a single exception entry from the acceptance file.
 type ExceptionRule struct {
 	ControlID kernel.ControlID `json:"control_id" yaml:"control_id"`
 	AssetID   asset.ID         `json:"asset_id"   yaml:"asset_id"`

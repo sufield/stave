@@ -9,7 +9,6 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
@@ -85,13 +84,7 @@ Examples:
 			if strings.TrimSpace(controlID) == "" || strings.TrimSpace(assetID) == "" {
 				return errors.New("both --control-id and --asset-id are required")
 			}
-			eval := cmdctx.ResolverFromCmd(cmd)
-			// ResolverFromCmd returns nil when no governance resolver was
-			// injected (test harnesses / commands driven without bootstrap).
-			// Skip config-default resolution rather than dereferencing nil.
-			if eval != nil && !cmd.Flags().Changed("max-unsafe") {
-				maxUnsafe = eval.MaxUnsafeDuration()
-			}
+			maxUnsafe = cliflags.ResolveMaxUnsafeEnv(cmd, maxUnsafe)
 			controlsChanged = cmd.Flags().Changed("controls")
 			obsChanged = cmd.Flags().Changed("observations")
 			formatChanged = cmd.Flags().Changed("format")
@@ -153,8 +146,6 @@ Examples:
 	f.StringVarP(&previousOutput, "previous-output", "p", "", "Path to existing apply output JSON")
 	f.StringVar(&maxUnsafe, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration"))
 	f.StringVar(&evalTimeRaw, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
-	f.StringVar(&evalTimeRaw, "now", "", "Alias for --eval-time")
-	_ = f.MarkDeprecated("now", "please use --eval-time instead")
 	f.StringVarP(&format, "format", "f", "text", "Output format: text or json")
 	f.StringVar(&template, "template", "", "Template string for custom output formatting")
 	_ = cmd.MarkFlagRequired("control-id")

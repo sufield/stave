@@ -17,12 +17,6 @@ func TestPresenter_RenderReport_Template(t *testing.T) {
 		Issues: []diagnosis.Insight{
 			{Case: diagnosis.ScenarioEmptyFindings, Signal: "signal1", Evidence: "ev1", Action: "act1"},
 		},
-		Summary: diagnosis.Summary{
-			TotalSnapshots:  2,
-			TotalAssets:     3,
-			TotalControls:   5,
-			ViolationsFound: 1,
-		},
 	}
 
 	var buf bytes.Buffer

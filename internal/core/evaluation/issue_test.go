@@ -5,21 +5,36 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/internal/core/asset"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
-// mkFinding builds a minimal Finding with the given asset, ID, score,
-// and reasoning-trace observation keys.
+// mkFinding builds a minimal Finding with the given asset, ID, a score
+// standing in for control severity (>=90 critical, >=70 high, >=50
+// medium, else low) and reasoning-trace observation keys.
 func mkFinding(findingID, assetIDStr string, score float64, keys ...string) Finding {
 	mcs := make([]MatchedClause, len(keys))
 	for i, k := range keys {
 		mcs[i] = MatchedClause{ObservationKey: kernel.ObservationKey(k), Operator: "eq"}
 	}
 	return Finding{
-		FindingID:      kernel.FindingID(findingID),
-		AssetID:        asset.ID(assetIDStr),
-		ExposureScore:  kernel.ExposureScore(score),
-		ReasoningTrace: mcs,
+		FindingID:       kernel.FindingID(findingID),
+		AssetID:         asset.ID(assetIDStr),
+		ControlSeverity: severityFor(score),
+		ReasoningTrace:  mcs,
+	}
+}
+
+func severityFor(score float64) policy.Severity {
+	switch {
+	case score >= 90:
+		return policy.SeverityCritical
+	case score >= 70:
+		return policy.SeverityHigh
+	case score >= 50:
+		return policy.SeverityMedium
+	default:
+		return policy.SeverityLow
 	}
 }
 
@@ -42,10 +57,7 @@ func TestBuildIssues_TwoFindingsSharingOneKey(t *testing.T) {
 		t.Errorf("expected 2 members, got %d", len(issues[0].MemberFindingIDs))
 	}
 	if issues[0].HeadlineFindingID != "f1" {
-		t.Errorf("expected headline f1 (higher score), got %s", issues[0].HeadlineFindingID)
-	}
-	if issues[0].ConsolidatedScore != 100 {
-		t.Errorf("expected consolidated score 100 (max), got %v", issues[0].ConsolidatedScore)
+		t.Errorf("expected headline f1 (more severe), got %s", issues[0].HeadlineFindingID)
 	}
 	if !slices.Contains(issues[0].SharedKeys, "storage.access") {
 		t.Errorf("expected shared_keys to include parent namespace 'storage.access', got %v", issues[0].SharedKeys)
@@ -62,12 +74,11 @@ func TestBuildIssues_SharedPlusUnrelated(t *testing.T) {
 	if len(issues) != 2 {
 		t.Fatalf("expected 2 issues (access pair + encryption singleton), got %d", len(issues))
 	}
-	// Sorted by consolidated score desc: access pair (100) first, encryption singleton (50) second.
-	if len(issues[0].MemberFindingIDs) != 2 {
-		t.Errorf("issue[0] should have 2 members, got %d", len(issues[0].MemberFindingIDs))
-	}
-	if len(issues[1].MemberFindingIDs) != 1 {
-		t.Errorf("issue[1] should be singleton, got %d members", len(issues[1].MemberFindingIDs))
+	// Order is (asset, issue_id); check sizes regardless of position.
+	sizes := []int{len(issues[0].MemberFindingIDs), len(issues[1].MemberFindingIDs)}
+	slices.Sort(sizes)
+	if sizes[0] != 1 || sizes[1] != 2 {
+		t.Errorf("want one pair and one singleton, got member counts %v", sizes)
 	}
 }
 
@@ -147,13 +158,13 @@ func TestBuildIssues_IssueIDStability(t *testing.T) {
 }
 
 // TestBuildIssues_TieBreakDeterministic pins the headline-pick fix:
-// when two findings share an asset and have equal ExposureScore,
+// when two findings share an asset and have equal severity,
 // the headline is chosen deterministically by FindingID. The earlier
 // shape iterated cluster members in map-traversal order, so ties
 // broke arbitrarily across runs and the IssueID flapped (it hashes
 // the headline ControlID).
 func TestBuildIssues_TieBreakDeterministic(t *testing.T) {
-	// Two findings on the same asset with the same exposure score
+	// Two findings on the same asset with the same severity
 	// and a shared reasoning-trace key so they cluster.
 	mk := func(fid, ctlID string) Finding {
 		f := mkFinding(fid, "bucket-a", 50, "storage.access.shared")

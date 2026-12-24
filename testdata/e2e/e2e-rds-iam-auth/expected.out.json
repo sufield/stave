@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "d4ff628c4fc9c23d968159329a3b58f143dc9e3cef829eea17773bdd67020780",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "8fd147a7032e3a90fee2d20f6e5a943537233f5b31a3c7c71ce9acb8baa96aeb",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -89,23 +83,9 @@
         "target": {
           "asset_id": "phi-database",
           "asset_type": "aws_rds_instance"
-        },
-        "action": "Enable IAM authentication on the instance. Run: aws rds modify-db-instance --db-instance-identifier xxx --enable-iam-database-authentication --apply-immediately"
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 1440,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 51.369863013698634,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "database.access.iam_authentication_enabled eq false",
@@ -160,8 +140,7 @@
             "has_safe_default": false,
             "description": "Change database.kind away from rds_instance"
           }
-        ],
-        "action": "Enable IAM authentication on the instance. Run: aws rds modify-db-instance --db-instance-identifier xxx --enable-iam-database-authentication --apply-immediately"
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -198,9 +177,7 @@
       "headline_finding_id": "sha256:f238d8a1f8dde254",
       "member_finding_ids": [
         "sha256:f238d8a1f8dde254"
-      ],
-      "consolidated_score": 51.369863013698634,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -212,38 +189,17 @@
         "target": {
           "asset_id": "phi-database",
           "asset_type": "aws_rds_instance"
-        },
-        "action": "Enable IAM authentication on the instance. Run: aws rds modify-db-instance --db-instance-identifier xxx --enable-iam-database-authentication --apply-immediately"
+        }
       },
       "contributing_controls": [
         "CTL.RDS.IAMAUTH.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.RDS.IAMAUTH.001",
-      "asset_id": "phi-database",
-      "exposure_score": 51.369863013698634,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -295,8 +251,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -325,7 +280,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

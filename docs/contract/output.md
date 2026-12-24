@@ -1,0 +1,81 @@
+---
+title: "Output Contract"
+sidebar_label: "Output Contract"
+description: "What the out.v0.1 assessment document means, and what counts as a breaking change."
+---
+
+# Output Contract (`out.v0.1`)
+
+`stave apply --format json` writes one assessment document. Its schema is
+[`internal/schemas/output/v1/output.schema.json`](../../internal/schemas/output/v1/output.schema.json);
+each entry of `findings` and `marker_findings` follows
+[`finding/v1/finding.schema.json`](../../internal/schemas/finding/v1/finding.schema.json)
+(`$ref: urn:stave:schema:finding:v1`). Every field Stave writes is declared
+there with its type; a test fails when Stave emits a field the schema does
+not declare. Build downstream tools (reports, tickets, trends) on these two
+files, not on Stave's Go types.
+
+## Findings: single-control and compound
+
+- `findings` lists single-control findings: one control failing on one asset.
+- `chain_findings` lists compound findings: several failing controls that
+  together form an attack path. Each has a `finding_id` that stays the same
+  across runs and with or without `--include-atomic`.
+- **Without `--include-atomic`**, when any chain fires, `findings` lists only
+  the single-control findings that are not part of a chain, and is often
+  empty. With no chains, every single-control finding is listed.
+- **With `--include-atomic`**, `findings` lists every single-control finding,
+  and each compound finding carries `member_evidence`.
+
+Anything that compares runs (`stave ci baseline`, `stave ci gate --policy
+fail_on_new_violation`, `stave diff`) needs every finding listed: produce its
+input with `--include-atomic`. A compound-only file is refused with exit 2.
+
+## `atomic_findings_omitted`
+
+`true` when `findings` leaves out the single-control findings behind the
+listed compound findings (`stave apply` without `--include-atomic`). Such a
+file can show `findings: []` while chains fired: read `chain_findings` too,
+not only `findings`, to decide whether anything failed.
+
+The output carries no counts. Count the lists yourself, for example with
+`jq '(.findings | length) + (.chain_findings // [] | length)'` or DuckDB's
+`len(findings)`.
+
+## `indeterminate`
+
+Checks that could not be completed because the snapshot lacks fields the
+control reads (`missing_fields`). An indeterminate result is not a pass: if
+there are no violations but some results are indeterminate (or some assets
+were not evaluated), the verdict is "safety not proven".
+
+## Exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | No violations, nothing indeterminate |
+| 2 | Invalid input |
+| 3 | Violations (single-control or compound) |
+| 4 | Internal error |
+| 5 | No violations, but results are indeterminate or assets were not evaluated |
+
+See [Output Formats](../reference/output-formats.md#exit-codes) for the full list.
+
+## Compatibility
+
+Readers must accept fields they do not know: the schema allows them, so a
+document from a newer Stave still validates against an older schema.
+
+These are **not** breaking changes:
+
+- adding a field;
+- adding a value to a field documented as open-ended (for example a new
+  attack stage or `gap_cause`).
+
+These **are** breaking changes, and need a new `schema_version`:
+
+- removing or renaming a field;
+- changing a field's type or meaning;
+- making an optional field required;
+- changing what `findings`, `chain_findings` or `indeterminate` list, or
+  what an exit code means.

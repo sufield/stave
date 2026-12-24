@@ -31,7 +31,6 @@ graph data science library.
 | verdict | string | `PASS` \| `VIOLATION` \| `INCONCLUSIVE` |
 | dwell_hours | float | Hours the asset has been non-compliant |
 | blast_radius | int | Count of downstream reachable assets |
-| sla_breached | bool | Whether the SLA deadline is exceeded |
 | captured_at | datetime | Assessment timestamp |
 
 ### Chain

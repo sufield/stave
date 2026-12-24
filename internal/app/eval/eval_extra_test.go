@@ -9,14 +9,10 @@ func TestNewConfigBasic(t *testing.T) {
 	plan := EvaluationPlan{
 		ControlsPath:     "/controls",
 		ObservationsPath: "/obs",
-		ContextName:      "test",
 	}
 	cfg := NewConfig(plan)
 	if cfg.PolicySource != "/controls" {
 		t.Fatalf("PolicySource = %q", cfg.PolicySource)
-	}
-	if cfg.Metadata.ContextName != "test" {
-		t.Fatalf("ContextName = %q", cfg.Metadata.ContextName)
 	}
 }
 

@@ -182,12 +182,9 @@ func TestAssess_ControlTimeoutEnvOverride(t *testing.T) {
 		at(48*time.Hour, "bucket-1").
 		build()
 
-	result, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	if result.Summary.TotalAssets != 1 {
-		t.Fatalf("expected 1 total asset, got %d", result.Summary.TotalAssets)
 	}
 }
 
@@ -561,16 +558,6 @@ func TestCollector_RecordExemption_FirstCallReturnsTrue(t *testing.T) {
 	}
 }
 
-func TestCollector_SeenAssetCount(t *testing.T) {
-	c := NewCollector(10)
-	c.RecordSeenAsset("a")
-	c.RecordSeenAsset("b")
-	c.RecordSeenAsset("a") // duplicate
-	if got := c.SeenAssetCount(); got != 2 {
-		t.Fatalf("expected 2 unique seen assets, got %d", got)
-	}
-}
-
 // --- EvaluationCoverage ---
 
 func TestEvaluationCoverage_NilMap(t *testing.T) {
@@ -662,12 +649,9 @@ func TestAssess_MultipleSnapshotsDifferentAssetCounts(t *testing.T) {
 		},
 	}
 
-	result, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	if result.Summary.TotalAssets != 3 {
-		t.Fatalf("expected 3 total assets, got %d", result.Summary.TotalAssets)
 	}
 }
 

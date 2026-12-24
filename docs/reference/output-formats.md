@@ -16,7 +16,7 @@ Structured output following the `out.v0.1` schema. Machine-readable, suitable fo
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.indeterminate // [] | length'
 ```
 
-Assets in the latest snapshot that no control evaluated are listed in `unevaluated_assets` (each with `asset_id` and `asset_type`) and counted in `summary.unevaluated`. An asset is unevaluated when no control applies to its type, or when every control that applies reads none of its fields, so it could only pass vacuously:
+Assets in the latest snapshot that no control evaluated are listed in `unevaluated_assets` (each with `asset_id` and `asset_type`). An asset is unevaluated when no control applies to its type, or when every control that applies reads none of its fields, so it could only pass vacuously:
 
 ```bash
 stave apply --controls testdata/e2e/e2e-s3-acl-recon/controls --observations testdata/e2e/e2e-s3-acl-recon/observations --format json | jq '.unevaluated_assets'
@@ -24,7 +24,7 @@ stave apply --controls testdata/e2e/e2e-s3-acl-recon/controls --observations tes
 
 ```bash
 # Count violations
-stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '.summary.violations'
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq '(.findings | length) + (.chain_findings // [] | length)'
 
 # List violated asset IDs
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json | jq -r '.findings[].asset_id'

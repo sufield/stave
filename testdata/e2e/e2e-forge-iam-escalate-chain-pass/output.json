@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "b297d63b980c71494659bf7c800b0e90ca65075b888ead5ce3b07aa5d61b030b",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "e448b8c8bebd72aaf21b2890d39eee906aab504ea6e59341ad688180e98e9966",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-escalate-chain-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-escalate-chain-pass/observations"

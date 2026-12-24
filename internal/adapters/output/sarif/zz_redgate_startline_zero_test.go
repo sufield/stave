@@ -42,7 +42,6 @@ func Test_RedGate_StartLineZero(t *testing.T) {
 			StaveVersion:      "0.2.0",
 			EvalTime:          now,
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{

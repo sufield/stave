@@ -3,7 +3,6 @@ package evaluation
 import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation/risk"
-	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -232,114 +231,6 @@ func (f *Finding) ToFailingControl() risk.FailingControl {
 		ControlID: f.ControlID,
 		AssetID:   f.AssetID,
 	}
-}
-
-// ToRankInput projects the finding to the input shape the exposure
-// ranking consumes. Moving field extraction here keeps the
-// finding-to-rank-input contract on the type that owns the source
-// fields so ranking inputs remain encapsulated in one site.
-func (f *Finding) ToRankInput() risk.RankInput {
-	if f == nil {
-		return risk.RankInput{}
-	}
-	return risk.RankInput{
-		ControlID:            f.ControlID,
-		AssetID:              f.AssetID,
-		ControlSeverity:      f.ControlSeverity,
-		Exposure:             f.Exposure,
-		UnsafeDurationHours:  f.Evidence.UnsafeDurationHours,
-		ChainMembershipCount: f.ChainMembershipCount(),
-		SharedRoleCount:      f.SharedRoleCount(),
-	}
-}
-
-// ComputeBaseScore returns the per-finding base exposure score the
-// remediation roadmap uses when the chain-aware top-N ranker has not
-// produced a precomputed score for this finding (e.g. assets that
-// did not enter the top-N batch). The math mirrors the formula in
-// risk.RankExposures: severity weight × duration factor × blind
-// multiplier. Callers receive the score and the breakdown together
-// so the roadmap entry can populate ScoreBreakdown without a second
-// pass over the same fields.
-func (f *Finding) ComputeBaseScore() (float64, findings.ScoreBreakdown) {
-	if f == nil {
-		return 0, findings.ScoreBreakdown{}
-	}
-	base := f.ControlSeverity.Weight()
-	daysBlind := f.Evidence.UnsafeDurationHours / 24.0
-	durFactor := risk.DurationFactor(f.Evidence.UnsafeDurationHours)
-	blindMult := risk.BlindMultiplier(daysBlind)
-	score := float64(base) * durFactor * blindMult
-	return score, findings.ScoreBreakdown{
-		BaseScore:          base,
-		DurationFactor:     durFactor,
-		BlastMultiplier:    1.0,
-		ExposureMultiplier: 1.0,
-		BlindMultiplier:    blindMult,
-		DaysBlind:          daysBlind,
-	}
-}
-
-// RiskContribution returns the per-finding contribution to an
-// account-level risk score: severity weight × duration factor.
-// Differs from ComputeBaseScore in that it omits the BlindMultiplier
-// — consolidate's per-account roll-up uses the simpler formula so a
-// long-blind finding doesn't dominate the account total. Centralised
-// so consolidate's assessAccount loop stops re-deriving the (base ×
-// dur) product inline.
-func (f *Finding) RiskContribution() float64 {
-	if f == nil {
-		return 0
-	}
-	base := float64(f.ControlSeverity.Weight())
-	dur := risk.DurationFactor(f.Evidence.UnsafeDurationHours)
-	return base * dur
-}
-
-// PriorityAttributes packages the chain-membership + SLA-overdue
-// state the rank renderer needs into a single struct so the priority
-// entry construction site doesn't query four predicates and two
-// accessors separately. Returned values mirror the originating
-// Finding accessors:
-//
-//   - IsChainMember / ChainID / ChainSeverity come from
-//     IsChainMember() and the PrimaryChain* accessors.
-//   - SLABreached / OverdueHours come from IsOverdue() and
-//     OverdueHours().
-//
-// Centralised here so a future enrichment field (e.g. chain
-// confidence, SLA escalation severity) lands on the type, not at
-// every priority-entry construction site.
-type PriorityAttributes struct {
-	IsChainMember bool
-	ChainID       string
-	ChainSeverity string
-	SLABreached   bool
-	OverdueHours  float64
-	HasOverdue    bool
-}
-
-// PriorityAttributes returns the chain-membership and SLA overdue
-// projections for use by the rank renderer. See PriorityAttributes
-// for the contract.
-func (f *Finding) PriorityAttributes() PriorityAttributes {
-	if f == nil {
-		return PriorityAttributes{}
-	}
-	out := PriorityAttributes{}
-	if f.IsChainMember() {
-		out.IsChainMember = true
-		out.ChainID = f.PrimaryChainID()
-		out.ChainSeverity = f.PrimaryChainSeverity()
-	}
-	if f.IsOverdue() {
-		out.SLABreached = true
-		if hours, ok := f.OverdueHours(); ok {
-			out.OverdueHours = hours
-			out.HasOverdue = true
-		}
-	}
-	return out
 }
 
 // MaxSeverityWith returns the higher of this finding's ControlSeverity

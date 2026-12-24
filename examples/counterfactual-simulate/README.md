@@ -108,8 +108,7 @@ takes the user's word for it.
 
 ## Severity weights
 
-For the posture score, the script uses the same per-severity
-weights as `examples/forecast/` to keep them in lockstep.
+For the posture score, the script uses fixed per-severity weights.
 Edit `SEVERITY_WEIGHT` in `simulate.py` to recalibrate:
 
 | Severity | Weight (deducted per finding) |

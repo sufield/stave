@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "dd292b99969bff73c59fb699bff2bc0ce7e9c07c5f04de589d8cd3f97f852fda",
@@ -14,13 +13,8 @@
       },
       "overall": "027507b04f3155208d4e556e97facaf711e197af07f7400e9ee2dada6a0da663"
     },
-    "policy_fingerprint": "003271a93e88094db429257e2c5773d9c1e994be11bc240eb0814b5b5e395d04",
+    "policy_fingerprint": "a236e8559f57460c27ee5d2661a7c1cb9893433c2350c276b74f44d274c6aa7a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -75,24 +69,9 @@
         "target": {
           "asset_id": "k8s:ClusterRoleBinding/user-admin-binding",
           "asset_type": "k8s.clusterrolebinding"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "binds_to_cluster_admin eq true",
@@ -128,8 +107,7 @@
             "has_safe_default": true,
             "description": "Set binds_to_cluster_admin to false"
           }
-        ],
-        "action": "Review the misconfigured properties and revert to compliant values."
+        ]
       },
       "classification": "state_assertion",
       "defect": "A ClusterRoleBinding references the built-in cluster-admin ClusterRole, which grants every verb on every resource across every namespace. The binding's subject (user, group, or service account) holds unconstrained authority over the cluster.\n",
@@ -155,9 +133,7 @@
       "headline_finding_id": "sha256:9ec123aabada6941",
       "member_finding_ids": [
         "sha256:9ec123aabada6941"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -169,13 +145,11 @@
         "target": {
           "asset_id": "k8s:ClusterRoleBinding/user-admin-binding",
           "asset_type": "k8s.clusterrolebinding"
-        },
-        "action": "Review the misconfigured properties and revert to compliant values."
+        }
       },
       "contributing_controls": [
         "CTL.ID.KUBE.001"
-      ],
-      "finding_count": 1
+      ]
     }
   ],
   "exempted_assets": [
@@ -190,29 +164,10 @@
       "reason": "System-managed cluster admin bindings"
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ID.KUBE.001",
-      "asset_id": "k8s:ClusterRoleBinding/user-admin-binding",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -264,8 +219,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -294,7 +248,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

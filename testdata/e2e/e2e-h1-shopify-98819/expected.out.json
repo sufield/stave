@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2015-11-15T000000Z.json": "5db370cc3eb8fee579ddc818cf691cfab7e8b3d835f0d3336ad2a2cee144ab24",
@@ -14,15 +13,11 @@
       },
       "overall": "9bd3ed2f7eeaf671ed42b20b08e373ff36ebcdf3f1048ee487d5a4aa462341a2"
     },
-    "policy_fingerprint": "c5b10dce12a8b12af7526e4e5d1d796d57b8f09e6927ed3a78c0cc70932d0278",
+    "policy_fingerprint": "73bc0890aea56646744aed557125760380d1b7dce2c763108140c46b9fe1e823",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 2
-  },
   "status": "NON_COMPLIANT",
+  "atomic_findings_omitted": true,
   "risk_signals": [
     {
       "control_id": "CTL.S3.AUTH.READ.001",
@@ -58,7 +53,6 @@
       "missing_safeguards": [
         "CTL.S3.POLLUTION.PUBLIC.001"
       ],
-      "compound_score": 90,
       "severity": "critical",
       "narrative": "LA Times incident shape (2018): publicly writable S3 bucket served by a website. Attacker wrote cryptominer JavaScript to the bucket, which was served to all website visitors. The invariant: no S3 bucket permits public write access. This is a supply chain attack via content injection, not a data exfiltration.\n Failing: CTL.S3.POLICY.WRITE.001.",
       "attack_stages": [
@@ -79,50 +73,13 @@
       "member_finding_ids": [
         "sha256:9aaf245c02e36ddd",
         "sha256:af9d35c15e590549"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.AUTH.READ.001",
-      "asset_id": "shopify-internal-assets",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3710
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.POLICY.WRITE.001",
-      "asset_id": "shopify-internal-assets",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 5,
-        "days_blind": 3710
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -174,8 +131,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -204,7 +160,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

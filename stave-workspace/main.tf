@@ -62,13 +62,6 @@ resource "coder_agent" "main" {
       git clone "${data.coder_parameter.git_repo.value}" "$HOME/stave" || true
     fi
 
-    # Background stave-mcp for MCP clients (VS Code MCP extension,
-    # Claude Desktop) to connect to. Stdio-only; the log captures
-    # any startup error a curious adopter wants to inspect.
-    if ! pgrep -x stave-mcp > /dev/null; then
-      stave-mcp > /tmp/stave-mcp.log 2>&1 &
-    fi
-
     # Print the START-HERE banner once. Shells inherit the MOTD
     # from /etc/profile.d/stave-motd.sh on every login.
     cat /opt/stave/guides/START-HERE.md
@@ -94,13 +87,6 @@ resource "coder_agent" "main" {
     timeout      = 5
   }
 
-  metadata {
-    display_name = "MCP server"
-    key          = "mcp_status"
-    script       = "pgrep -x stave-mcp >/dev/null && echo running || echo stopped"
-    interval     = 60
-    timeout      = 5
-  }
 }
 
 # ─── Apps surfaced in the Coder dashboard ────────────────────────────

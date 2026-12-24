@@ -10,12 +10,13 @@ import (
 )
 
 type mockFindingsCounter struct {
-	count int
-	err   error
+	count    int
+	compound int
+	err      error
 }
 
-func (m *mockFindingsCounter) CountFindings(_ context.Context, _ string) (int, error) {
-	return m.count, m.err
+func (m *mockFindingsCounter) CountViolations(_ context.Context, _ string) (ViolationCounts, error) {
+	return ViolationCounts{Violations: m.count, Compound: m.compound}, m.err
 }
 
 type mockBaselineComparer struct {
@@ -23,8 +24,8 @@ type mockBaselineComparer struct {
 	err          error
 }
 
-func (m *mockBaselineComparer) CompareAgainstBaseline(_ context.Context, _, _ string) (int, int, error) {
-	return m.current, m.new, m.err
+func (m *mockBaselineComparer) CompareAgainstBaseline(_ context.Context, _, _ string) (BaselineCounts, error) {
+	return BaselineCounts{Current: m.current, New: m.new}, m.err
 }
 
 type mockOverdueCounter struct {

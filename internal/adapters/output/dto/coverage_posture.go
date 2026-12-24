@@ -9,12 +9,10 @@ import (
 // the domain identifier (e.g., s3, iam) declared by the inventory.
 type CoveragePostureDTO map[string]map[string]DomainCoverageDTO
 
-// DomainCoverageDTO is the per-(tool, domain) entry. Total is 0 when no
-// inventory file is loaded for the tool, in which case NotCoveredChecks
-// is omitted as well.
+// DomainCoverageDTO is the per-(tool, domain) entry. NotCoveredChecks
+// is empty when no inventory file is loaded for the tool.
 type DomainCoverageDTO struct {
-	Covered          int      `json:"covered"`
-	Total            int      `json:"total"`
+	CoveredChecks    []string `json:"covered_checks"`
 	NotCoveredChecks []string `json:"not_covered_checks"`
 }
 
@@ -34,12 +32,18 @@ func FromCoverageIndex(idx *coverage.CoverageIndex) CoveragePostureDTO {
 				notCovered = []string{}
 			}
 			domainsOut[domain] = DomainCoverageDTO{
-				Covered:          dc.Covered,
-				Total:            dc.Total,
+				CoveredChecks:    nonNil(dc.CoveredChecks),
 				NotCoveredChecks: notCovered,
 			}
 		}
 		out[tool] = domainsOut
 	}
 	return out
+}
+
+func nonNil(s []string) []string {
+	if s == nil {
+		return []string{}
+	}
+	return s
 }

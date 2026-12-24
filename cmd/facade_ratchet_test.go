@@ -1,5 +1,5 @@
 // facade_ratchet_test.go — Phase 4 of the pkg/stave facade migration
-// (docs/architecture/pkg-stave-facade.md), started as a RATCHET rather
+// (docs/architecture/overview.md 'Layer Rules'), started as a RATCHET rather
 // than the final flip.
 //
 // The doc's Phase 4 is "scan all of cmd/ and drop the per-command opt-in
@@ -24,8 +24,8 @@
 // per-command architecture_test.go files and the baseline both become
 // redundant and can be deleted.
 //
-// "Facade-clean" here is the exemption bar: a package may import the four
-// CLI-shaped shared helpers (cli/ui, platform/fsutil, platform/metadata,
+// "Facade-clean" here is the exemption bar: a package may import the CLI
+// layer (internal/cli/**) and three shared helpers (platform/fsutil, platform/metadata,
 // util/jsonutil) but no other internal/ package. The cmd/cmdutil subtree
 // is excluded entirely — it is the wrapper layer that legitimately owns
 // the internal helpers.
@@ -53,27 +53,21 @@ var facadeCleanBaseline = map[string]struct{}{
 	"diff":             {},
 	"bisect":           {},
 	"enforce":          {},
-	"enforce/diff":     {},
 	"enforce/gate":     {},
 	"diagnose":         {},
-	"diagnose/report":  {},
 	"enforce/baseline": {},
 	"exempt":           {},
 	"fingerprint":      {},
-	"mcp":              {},
 	"pack":             {},
 	"plan":             {},
 	"readiness":        {},
-	"search":           {},
-	"services":         {},
-	"snapshotdiff":     {},
 	"stave":            {},
-	"stave-dev":        {},
 }
 
 func TestFacadeRatchet(t *testing.T) {
+	// The CLI layer (internal/cli/**) is the shell's own code; cmd/ may use it.
+	const cliLayerPrefix = `"github.com/sufield/stave/internal/cli/`
 	exemptHelpers := []string{
-		`"github.com/sufield/stave/internal/cli/ui"`,
 		`"github.com/sufield/stave/internal/platform/fsutil"`,
 		`"github.com/sufield/stave/internal/platform/metadata"`,
 		`"github.com/sufield/stave/internal/util/jsonutil"`,
@@ -119,7 +113,7 @@ func TestFacadeRatchet(t *testing.T) {
 				return fmt.Errorf("parse %s: %w", filepath.Join(path, name), perr)
 			}
 			for _, imp := range f.Imports {
-				if strings.HasPrefix(imp.Path.Value, internalPrefix) && !slices.Contains(exemptHelpers, imp.Path.Value) {
+				if strings.HasPrefix(imp.Path.Value, internalPrefix) && !strings.HasPrefix(imp.Path.Value, cliLayerPrefix) && !slices.Contains(exemptHelpers, imp.Path.Value) {
 					leaks = true
 				}
 			}
@@ -143,7 +137,7 @@ func TestFacadeRatchet(t *testing.T) {
 	slices.Sort(regressed)
 	if len(regressed) > 0 {
 		t.Errorf("facade regression — these packages were facade-clean and now import a non-exempt internal/ package:\n  cmd/%s\n\n"+
-			"Move the new dependency behind pkg/stave (see docs/architecture/pkg-stave-facade.md); do not import internal/ directly.",
+			"Move the new dependency behind pkg/stave (see docs/architecture/overview.md 'Layer Rules'); do not import internal/ directly.",
 			strings.Join(regressed, "\n  cmd/"))
 	}
 

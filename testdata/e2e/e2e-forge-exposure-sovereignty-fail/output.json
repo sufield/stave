@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "534b28a084cf2b1add1172de9f4ddfeebae5e9566de5cd8fa1f87901330a273c",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "2e7fd3d766a7b24013610ef3bd571c34a832c91175d9412bc6e4f0c774e761d2",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -169,29 +163,11 @@
       },
       "contributing_controls": [
         "CTL.EXPOSURE.SOVEREIGNTY.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EXPOSURE.SOVEREIGNTY.001",
-      "asset_id": "arn:aws:s3:::eu-patient-records",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-exposure-sovereignty-fail/controls",
       "observations": "testdata/e2e/e2e-forge-exposure-sovereignty-fail/observations"

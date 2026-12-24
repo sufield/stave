@@ -59,9 +59,6 @@ func TestResolveApplyOptions(t *testing.T) {
 		if cfg.ControlsDir != filepath.Join(fixture, "controls") {
 			t.Errorf("ControlsDir = %q, want fixture controls", cfg.ControlsDir)
 		}
-		if cfg.IsProfileMode() {
-			t.Error("expected standard mode")
-		}
 	})
 
 	t.Run("valid flags with --eval-time", func(t *testing.T) {
@@ -150,7 +147,7 @@ func TestResolveApplyOptions(t *testing.T) {
 			},
 			wantContain: "integrity-manifest cannot be used with observations - (stdin mode)",
 		},
-		// --max-unsafe and --eval-time are parsed in the facade (stave.EvaluateStandard),
+		// --max-unsafe and --eval-time are parsed in the facade (applyops.EvaluateStandard),
 		// not in Resolve, so bad values no longer surface here. Their validation
 		// is covered by the facade's tests.
 	}

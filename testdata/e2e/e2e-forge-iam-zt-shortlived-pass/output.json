@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "a5f1239765928fad4e3bb7b06173a25fee7c098b50f87fe51ec2037516a96e7d",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "2a66bd32be922134942efb47ac9ef27e005610cde3072950fa5ce15e2478c120",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-zt-shortlived-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-zt-shortlived-pass/observations"

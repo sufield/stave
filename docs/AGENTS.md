@@ -6,7 +6,7 @@ Rules for AI agents working on this codebase. These patterns were established th
 
 If this file disagrees with one of these, the canonical doc wins. Open an issue noting the drift:
 
-- **Architecture:** the facade migration plan. `pkg/stave/` is the stable public API; both `cmd/` and `cmd/mcp/` consume it. `cmd/mcp/architecture_test.go` enforces zero `internal/` imports for the MCP server today; the CLI proper is mid-migration.
+- **Architecture:** `pkg/stave/` is the public library API; `cmd/` uses it and `internal/cli/`. See docs/architecture/overview.md 'Layer Rules'.
 - **Build + testing:** [`TESTING.md`](TESTING.md).
 - **Goldens:** the regen-and-triage workflow at the top of `CLAUDE.md` (`make regenerate-goldens` with categorized diff).
 
@@ -77,7 +77,7 @@ Every CLI command follows this file convention:
 
 - Parse flags in `RunE`. All flag parsing belongs in `PreRunE`.
 - Import domain types in `cmd.go`. The `cmd.go` file constructs the command; `run.go` uses domain types.
-- Create new subcommands when a flag mode suffices (e.g., `apply --dry-run` not `plan`).
+- Create new subcommands when a flag mode suffices (e.g., `diff --format` not a new verb).
 - Skip `Prepare(cmd)` and put validation inline in RunE.
 
 ## Domain Vocabulary
@@ -219,7 +219,7 @@ These terms are final. The renames are done. Use the canonical term.
 ## Build
 
 - `make build` (not bare `go build`) — schemas must be synced first.
-- `make test` runs with `-race` and `-tags stavedev`.
+- `make test` runs with `-race`.
 - `make e2e` runs against the built binary.
 - `make fuzz` runs fuzz tests on security-critical parsers.
 
@@ -230,33 +230,9 @@ After adding or modifying controls, golden files must be regenerated. There are
 
 ### E2E forge fixtures (`testdata/e2e/e2e-*`)
 
-`make regenerate-goldens` regenerates `output.json`, `expected.summary.json`, and
+`make regenerate-goldens` regenerates `output.json`, `expected.summary.json` (attestation cases), and
 `expected.findings.count` for all `e2e-*` directories. These use
 `--controls`/`--observations` flags and `--eval-time 2026-01-11T00:00:00Z`.
-
-### Profile-based golden files (`testdata/e2e/{profile-name}`)
-
-`make regenerate-goldens` does NOT handle profile tests. These must be regenerated manually:
-
-```bash
-# HIPAA profile (if control added to hipaa pack)
-./stave apply --profile hipaa \
-  --input testdata/e2e/e2e-hipaa-cross-domain/observations.json \
-  --eval-time 2026-01-15T00:00:00Z --include-all \
-  > testdata/e2e/e2e-hipaa-cross-domain/golden.json \
-  2> testdata/e2e/e2e-hipaa-cross-domain/err.txt || true
-
-# S3 profile (if control added to s3 pack)
-./stave apply --profile aws-s3 \
-  --input testdata/e2e/aws-s3-obs-public/observations.json \
-  --eval-time 2026-01-15T00:00:00Z \
-  > testdata/e2e/aws-s3-obs-public/golden.json 2>/dev/null || true
-# Same pattern for aws-s3-obs-private
-```
-
-Profile golden files are compared byte-for-byte in `TestApplyProfileE2E`
-(`cmd/apply/profile_e2e_test.go`). If a new control fires on existing
-observations, also update `wantViol` count in the test.
 
 ### Full regeneration sequence after adding controls
 
@@ -360,7 +336,6 @@ Stave's multi-domain capability is a **schema specification**, not code. The obs
 ### Do
 
 - Define new security checks as YAML controls in `controls/` following the ctrl.v1 DSL.
-- Use `make gencontrol` to scaffold new controls with E2E test fixtures.
 - Accompany every new control with at least two observation snapshots: one that triggers the finding and one that confirms evaluation works.
 - Place controls in domain-specific subdirectories: `controls/s3/`, `controls/iam/`, `controls/gcs/`, `controls/dns/`.
 - Controls in `internal/controls/` are embedded in place; a new service directory must also be added to the `go:embed` list in `internal/controls/embed.go` (`make validate-embed` reports a missing one).

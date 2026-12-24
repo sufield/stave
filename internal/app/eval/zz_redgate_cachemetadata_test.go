@@ -49,7 +49,6 @@ func Test_RedGate_CacheMetadata(t *testing.T) {
 		SecurityState: evaluation.StateCompliant,
 		Findings:      []evaluation.Finding{},
 		Metadata: evaluation.Metadata{
-			ContextName: "default",
 			ControlSource: evaluation.ControlSourceInfo{
 				Source: evaluation.ControlSourceDir,
 			},

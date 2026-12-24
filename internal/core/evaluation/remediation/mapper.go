@@ -124,45 +124,6 @@ func (f *Finding) HasRemediationPlan() bool {
 	return f != nil && f.RemediationPlan != nil
 }
 
-// HasRemediationCommand reports whether the finding's plan
-// carries an executable command. The plan pointer is nil when no
-// remediation enricher ran; the Command field is empty for
-// advisory plans. Both branches collapse to a single predicate
-// callers consume.
-func (f *Finding) HasRemediationCommand() bool {
-	return f.HasRemediationPlan() && f.RemediationPlan.HasCommand()
-}
-
-// RemediationCommand returns the plan's Command together with a
-// presence flag. Replaces the (RemediationPlan != nil &&
-// RemediationPlan.Command != "") probe + dereference at the
-// mapper site.
-func (f *Finding) RemediationCommand() (string, bool) {
-	if !f.HasRemediationCommand() {
-		return "", false
-	}
-	return f.RemediationPlan.Command, true
-}
-
-// EffectiveRemediationCommand returns the asset-parameterized
-// fix string the renderer should display: the plan's Command
-// when present (templated against the actual asset), falling
-// back to the spec's raw Action template when no plan was
-// produced. Empty string when neither path is populated.
-//
-// Centralises the SARIF / text-detail / fix-plan fallback chain
-// so renderers stop branching on (Plan != nil && Command != "")
-// at every site.
-func (f *Finding) EffectiveRemediationCommand() string {
-	if cmd, ok := f.RemediationCommand(); ok {
-		return cmd
-	}
-	if f == nil {
-		return ""
-	}
-	return f.RemediationSpec.Action
-}
-
 // resolveSpec returns remediation guidance for a finding.
 // Prioritizes YAML-defined remediation from control metadata,
 // falling back to class-based defaults from the control definition layer.

@@ -55,13 +55,10 @@ description: |-
       # Step 1: Validate inputs
       stave lint --controls ./controls --observations ./obs
 
-      # Step 2: Dry-run readiness checks
-      stave apply --dry-run --controls ./controls --observations ./obs
-
-      # Step 3: Apply with 7-day threshold
+      # Step 2: Apply with 7-day threshold
       stave apply --controls ./controls --observations ./obs --max-unsafe 7d
 
-      # Step 4: Diagnose unexpected results
+      # Step 3: Diagnose unexpected results
       stave diagnose --controls ./controls --observations ./obs
 
       # Verbose mode (INFO level logs to stderr)
@@ -110,15 +107,15 @@ options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |
@@ -134,19 +131,11 @@ options:
         Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 see_also:
     - stave apply - Run control evaluation after plan checks pass
-    - stave bisect - Find when a control was first violated
-    - stave capabilities - Print supported input types and version constraints
     - stave ci - CI/CD policy and baseline commands
     - stave completion - Generate shell completion scripts
     - stave diagnose - Diagnose evaluation inputs and results
     - 'stave diff - Compare a before and an after: resolved, remaining and new findings'
     - stave exempt - Manage risk acceptances (acknowledgments, exceptions, exemptions)
-    - stave explain - Explain how a control evaluates and which fields it needs
-    - stave fingerprint - Policy fingerprint diagnostics
     - stave lint - Lint inputs without evaluation
-    - stave pack - Concern packs — named control groupings and their data requirements
-    - stave plan - Preview which controls will evaluate, by service and severity
-    - stave readiness - Report what Stave can/can't evaluate given the supplied observations
-    - stave search - Find catalog entries matching a free-form intent
-    - stave snapshot - Snapshot inspection commands
+    - 'stave plan - Preview coverage: which controls can evaluate, before or after collection'
     - stave version - Print version and environment state

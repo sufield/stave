@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"encoding/json"
 	"fmt"
-	"log/slog"
 	"strings"
 )
 
@@ -109,33 +108,6 @@ func (s Severity) SARIFLevel() string {
 	}
 }
 
-// NormalizedWeight returns the four-tier (1.0 — 4.0) severity scale
-// the severity-score and execreport top-findings ranker use.
-// Distinct from Weight, which returns the 25/50/75/100 scale used by
-// exposure scoring. Centralised here so callers stop reproducing the
-// local {"critical":4, "high":3, "medium":2, "low":1} map.
-//
-// Severities outside the reportable bucket (None / Info / unknown)
-// floor at 1.0 so every finding contributes positive exposure to the
-// score. This is a domain policy: the loop callers must not
-// "correct" the value with a local `if sw == 0` check — keep the
-// flooring on the type so a future tier change (e.g. Info → 0.5)
-// lands at one site.
-func (s Severity) NormalizedWeight() float64 {
-	switch s {
-	case SeverityCritical:
-		return 4
-	case SeverityHigh:
-		return 3
-	case SeverityMedium:
-		return 2
-	case SeverityLow:
-		return 1
-	default:
-		return 1
-	}
-}
-
 // Centralised on the Severity type so risk and rank packages do not
 // each open-code the same Critical=100/High=75/Medium=50/Low=25
 // switch — see exposure_rank.go, app/rank/identity.go,
@@ -155,30 +127,10 @@ func (s Severity) Weight() int {
 	}
 }
 
-// ScoreWeight returns the exposure-score weight used by the score
-// package's severity and chain weighting. Replaces the package-level
-// severityWeight / chainWeight maps in app/score/compute.go.
-func (s Severity) ScoreWeight() float64 {
-	switch s {
-	case SeverityCritical:
-		return 10.0
-	case SeverityHigh:
-		return 4.0
-	case SeverityMedium:
-		return 2.0
-	case SeverityLow:
-		return 1.0
-	default:
-		return 0.0
-	}
-}
-
 // GraphWeight returns the GDS-friendly numeric weight for graph
 // algorithms (centrality, shortest path, influence propagation).
 // Wider spread (10/7/4/1) than ScoreWeight so shortest-path
 // differences between severities aren't lost in rounding.
-// Replaces the package-level severityWeights map in
-// adapters/graph/export_model.go.
 func (s Severity) GraphWeight() float64 {
 	switch s {
 	case SeverityCritical:
@@ -278,28 +230,6 @@ func ParseSeverity(s string) (Severity, error) {
 	default:
 		return SeverityNone, fmt.Errorf("invalid severity level %q", s)
 	}
-}
-
-// ParseSeverityLax wraps ParseSeverity for boundary code (export
-// adapters, evidence-record loaders) that needs to keep going on
-// an unrecognised severity rather than failing the run. On error
-// it returns SeverityNone and logs at WARN with the supplied
-// context map (control_id, resource_arn, etc.) appended to the
-// log key/value pairs so operators see which row produced the
-// malformed severity.
-//
-// Logger may be nil — in that case the warn is silently dropped,
-// which matches the prior cmd-side fallback behaviour.
-func ParseSeverityLax(val string, logger *slog.Logger, context map[string]string) Severity {
-	sev, err := ParseSeverity(val)
-	if err != nil && logger != nil {
-		args := []any{"severity", val, "error", err}
-		for k, v := range context {
-			args = append(args, k, v)
-		}
-		logger.Warn("unrecognised severity; defaulting to none", args...)
-	}
-	return sev
 }
 
 // --- Serialization Primitives ---

@@ -66,37 +66,3 @@ func TestChainIDs(t *testing.T) {
 		}
 	})
 }
-
-func TestBlastRadius(t *testing.T) {
-	t.Run("present", func(t *testing.T) {
-		d := ControlDefinition{Params: NewParams(map[string]any{
-			"blast_radius": map[string]any{
-				"type":       "detection",
-				"multiplier": float64(2.5),
-			},
-		})}
-		if got := d.BlastRadiusType(); got != "detection" {
-			t.Errorf("BlastRadiusType() = %q, want detection", got)
-		}
-		if got := d.BlastMultiplier(); got != 2.5 {
-			t.Errorf("BlastMultiplier() = %f, want 2.5", got)
-		}
-	})
-	t.Run("missing defaults", func(t *testing.T) {
-		d := ControlDefinition{}
-		if got := d.BlastRadiusType(); got != "" {
-			t.Errorf("BlastRadiusType() = %q, want empty", got)
-		}
-		if got := d.BlastMultiplier(); got != 1.0 {
-			t.Errorf("BlastMultiplier() = %f, want 1.0", got)
-		}
-	})
-	t.Run("multiplier defaults to 1.0 when zero", func(t *testing.T) {
-		d := ControlDefinition{Params: NewParams(map[string]any{
-			"blast_radius": map[string]any{"type": "prevention"},
-		})}
-		if got := d.BlastMultiplier(); got != 1.0 {
-			t.Errorf("BlastMultiplier() = %f, want 1.0", got)
-		}
-	})
-}

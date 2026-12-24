@@ -66,56 +66,6 @@ type ResolvedPermissions struct {
 	HasTransitiveAdmin bool
 }
 
-// PrivilegeBucket returns the canonical lowercase bucket name the
-// nep summary uses for its privilege-tier counters: "admin",
-// "elevated", "standard", "limited", or "none". Replaces the
-// inline switch on PrivilegeLevel that the summary loop used to
-// reproduce.
-func (r *ResolvedPermissions) PrivilegeBucket() string {
-	if r == nil {
-		return "none"
-	}
-	switch r.PrivilegeLevel {
-	case PrivilegeLevelAdmin:
-		return "admin"
-	case PrivilegeLevelElevated:
-		return "elevated"
-	case PrivilegeLevelStandard:
-		return "standard"
-	case PrivilegeLevelLimited:
-		return "limited"
-	case PrivilegeLevelUnknown:
-		return "unknown"
-	default:
-		return "none"
-	}
-}
-
-// HasEffectiveAllows reports whether the principal has any effective allowed actions.
-func (r *ResolvedPermissions) HasEffectiveAllows() bool {
-	return r != nil && len(r.EffectiveAllow) > 0
-}
-
-// HasExplicitDenies reports whether the principal has any explicit deny actions.
-func (r *ResolvedPermissions) HasExplicitDenies() bool {
-	return r != nil && len(r.ExplicitDeny) > 0
-}
-
-// HasSCPBlocked reports whether any actions were blocked by SCP ceiling.
-func (r *ResolvedPermissions) HasSCPBlocked() bool {
-	return r != nil && len(r.SCPBlocked) > 0
-}
-
-// HasBoundaryBlocked reports whether any actions were blocked by permissions boundary ceiling.
-func (r *ResolvedPermissions) HasBoundaryBlocked() bool {
-	return r != nil && len(r.BoundaryBlocked) > 0
-}
-
-// HasRoleChains reports whether any role chains were resolved for this principal.
-func (r *ResolvedPermissions) HasRoleChains() bool {
-	return r != nil && len(r.RoleChains) > 0
-}
-
 // ResolutionInput holds the policy data for a single principal.
 type ResolutionInput struct {
 	PrincipalARN     string

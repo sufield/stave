@@ -50,6 +50,25 @@ dependenciesRules:
       internal:
         - "**.internal.**"
 
+  - package: "**.pkg.stave.**"
+    shouldNotDependsOn:
+      internal:
+        - "**.pkg.cli.**"
+        - "**.internal.cli.**"
+      external:
+        - "github.com/spf13/cobra"
+        - "github.com/spf13/pflag"
+
+  - package: "**.pkg.cli.**"
+    shouldNotDependsOn:
+      internal:
+        - "**.pkg.stave.**"
+        - "**.internal.core.**"
+        - "**.internal.app.**"
+        - "**.internal.adapters.**"
+        - "**.internal.controldata"
+        - "**.internal.chaindata"
+
 functionsRules:
   - package: "**.core.evaluation.engine.**"
     maxLines: 130

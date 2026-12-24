@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "fb75f533e4b2c3c8b99f55806bce4e885dd53e06b6605dc74714c085adc4d237",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "c70915f323c8d39beb4b670140c477a9cf127298781b38a1268ffbed973c7a08",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ECS.INCOMPLETE.001",
-      "asset_id": "arn:aws:ecs:us-east-1:123456789012:task-definition/api-service:1",
-      "exposure_score": 25,
-      "breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecs-incomplete-fail/controls",
       "observations": "testdata/e2e/e2e-forge-ecs-incomplete-fail/observations"

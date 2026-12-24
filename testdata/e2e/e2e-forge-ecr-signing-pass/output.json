@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f39fd0b929293ffccdff93308f37670db9ec910a97401a7be1b51e7443308b0a",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "c1d45c589e486a1fb3381e79206ed849b329e9031698f47e32a1d16420758fa3",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecr-signing-pass/controls",
       "observations": "testdata/e2e/e2e-forge-ecr-signing-pass/observations"

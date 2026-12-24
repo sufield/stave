@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "b5fa6cce40da9509696faf674d27e4d392ff150b2833be55b31b473463bf4ac5",
@@ -14,13 +13,8 @@
       },
       "overall": "45ab54c3ef9787823ca9a23d255bd8b31e0831b79835c91209391fc526c66173"
     },
-    "policy_fingerprint": "de61787679e8829299932765e1bd66d7a543ec504356f72f860c4c14237d92a1",
+    "policy_fingerprint": "fda3360628b00ad83d8ae05634401f4536e330892ad113f8f21115b8a0fa9b07",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 4,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -93,23 +87,9 @@
         "target": {
           "asset_id": "public-no-condition",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.effective_network_scope eq \"public\"",
@@ -145,8 +125,7 @@
             "has_safe_default": false,
             "description": "Change storage.access.effective_network_scope away from public"
           }
-        ],
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -221,23 +200,9 @@
         "target": {
           "asset_id": "securetransport-only",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 77.05479452054796,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.effective_network_scope eq \"public\"",
@@ -273,8 +238,7 @@
             "has_safe_default": false,
             "description": "Change storage.access.effective_network_scope away from public"
           }
-        ],
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -314,9 +278,7 @@
       "headline_finding_id": "sha256:ea9689c4bc53a48c",
       "member_finding_ids": [
         "sha256:ea9689c4bc53a48c"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:006a2f3cc575e818",
@@ -328,9 +290,7 @@
       "headline_finding_id": "sha256:ee4cd939b4bd87d3",
       "member_finding_ids": [
         "sha256:ee4cd939b4bd87d3"
-      ],
-      "consolidated_score": 77.05479452054796,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -342,13 +302,11 @@
         "target": {
           "asset_id": "public-no-condition",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        }
       },
       "contributing_controls": [
         "CTL.S3.NETWORK.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "securetransport-only",
@@ -358,54 +316,17 @@
         "target": {
           "asset_id": "securetransport-only",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Add network-scoping conditions to the bucket policy: aws:SourceIp for IP range restrictions, aws:SourceVpce for VPC endpoint restrictions, aws:SourceVpc for VPC restrictions, or aws:PrincipalOrgID for organization-only access."
+        }
       },
       "contributing_controls": [
         "CTL.S3.NETWORK.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.NETWORK.001",
-      "asset_id": "public-no-condition",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.NETWORK.001",
-      "asset_id": "securetransport-only",
-      "exposure_score": 77.05479452054796,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -457,8 +378,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -487,7 +407,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

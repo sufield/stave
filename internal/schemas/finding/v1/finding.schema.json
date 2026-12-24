@@ -4,7 +4,7 @@
   "title": "Stave Finding Contract v1",
   "description": "Contract schema for individual Stave findings. Each finding represents a single control violation detected for a specific asset. The shape mirrors internal/adapters/output/dto.FindingDTO; consumers can rely on every documented field appearing exactly as named.",
   "type": "object",
-  "additionalProperties": false,
+  "additionalProperties": true,
   "required": [
     "control_id",
     "control_name",
@@ -44,7 +44,7 @@
     "control_compliance": {
       "type": "object",
       "title": "Control Compliance Mapping",
-      "description": "Map from compliance framework name to citation (e.g. \"hipaa\": \"\u00a7164.312(b)\").",
+      "description": "Map from compliance framework name to citation (e.g. \"hipaa\": \"§164.312(b)\").",
       "additionalProperties": {
         "type": "string"
       }
@@ -104,7 +104,7 @@
     },
     "exposure": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Exposure Classification",
       "description": "Classifies who can reach the asset and how.",
       "required": [
@@ -126,16 +126,67 @@
         }
       }
     },
-    "exposure_score": {
-      "type": "number",
-      "title": "Exposure Score",
-      "description": "Derived score factoring asset reachability and audience scope."
+    "status": {
+      "type": "string",
+      "enum": [
+        "SUPPRESSED"
+      ],
+      "title": "Status",
+      "description": "SUPPRESSED when an active acknowledgment or exception covers the finding; absent otherwise. Gates (ci gate, baseline, diff) do not count suppressed findings."
     },
-    "score_breakdown": {
+    "suppression": {
       "type": "object",
-      "title": "Score Breakdown",
-      "description": "Per-component decomposition of the finding's risk score (severity, exposure, dwell, chain bonus, etc.). Shape mirrors risk.ScoreBreakdown.",
-      "additionalProperties": true
+      "additionalProperties": true,
+      "title": "Suppression",
+      "description": "The acknowledgment or exception attached to the finding. Also present on an active finding whose acknowledgment is invalid (expired, or compensating controls failing): valid is false and invalid_reason says why.",
+      "required": [
+        "kind",
+        "expires",
+        "valid"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "acknowledgment",
+            "exemption"
+          ],
+          "description": "Which register the rule came from."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Exception reason."
+        },
+        "expires": {
+          "type": "string",
+          "pattern": "^(never|\\d{4}-\\d{2}-\\d{2})$",
+          "description": "Expiry date (YYYY-MM-DD), or never."
+        },
+        "acknowledged_by": {
+          "type": "string",
+          "description": "Approver of an acknowledgment."
+        },
+        "acknowledged_date": {
+          "type": "string",
+          "description": "Date the acknowledgment was made (YYYY-MM-DD)."
+        },
+        "expiry_date": {
+          "type": "string",
+          "description": "Acknowledgment expiry date as written in the register."
+        },
+        "rationale": {
+          "type": "string",
+          "description": "Acknowledgment rationale."
+        },
+        "valid": {
+          "type": "boolean",
+          "description": "True when the suppression applies; false when it is expired or its compensating controls fail."
+        },
+        "invalid_reason": {
+          "type": "string",
+          "description": "Why an invalid suppression does not apply."
+        }
+      }
     },
     "posture_drift": {
       "$ref": "#/$defs/postureDrift",
@@ -150,44 +201,16 @@
         "$ref": "#/$defs/chainMembership"
       }
     },
-    "sla_breached": {
-      "type": "boolean",
-      "title": "SLA Breached",
-      "description": "True when an SLA deadline applies to this finding and has been crossed."
-    },
-    "sla_deadline_hours": {
-      "type": [
-        "number",
-        "null"
-      ],
-      "title": "SLA Deadline (hours)",
-      "description": "Configured SLA deadline in hours. Null when no SLA policy applies."
-    },
-    "sla_overdue_hours": {
-      "type": [
-        "number",
-        "null"
-      ],
-      "title": "SLA Overdue (hours)",
-      "description": "Hours past the SLA deadline at evaluation time. Null when not overdue or no SLA applies."
-    },
-    "sla_escalated_severity": {
-      "type": "string",
-      "title": "SLA-Escalated Severity",
-      "description": "Severity after SLA-driven escalation, if the policy mandates escalation on breach."
-    },
-    "sla_policy_source": {
-      "type": "string",
-      "title": "SLA Policy Source",
-      "description": "Identifier of the SLA policy file or profile that produced the deadline."
-    },
     "lifecycle_deadline": {
       "type": "string",
       "title": "Lifecycle Deadline",
       "description": "Service deprecation deadline date from the control's lifecycle block (YYYY-MM-DD)."
     },
     "lifecycle_days_remaining": {
-      "type": ["integer", "null"],
+      "type": [
+        "integer",
+        "null"
+      ],
       "title": "Lifecycle Days Remaining",
       "description": "Days until the deprecation deadline, computed at eval time. Negative when past deadline."
     },
@@ -207,8 +230,22 @@
     "remediation_context": {
       "type": "object",
       "title": "Remediation Context",
-      "description": "Asset identity, violation reasoning, structured changes, and parameterised command \u2014 packaged for downstream remediation generators.",
-      "additionalProperties": true
+      "description": "Asset identity, violation reasoning, structured changes, and parameterised command — packaged for downstream remediation generators.",
+      "additionalProperties": true,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/RemediationAsset"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/PropertyChange"
+          },
+          "type": "array"
+        },
+        "violation": {
+          "$ref": "#/$defs/RemediationViolation"
+        }
+      }
     },
     "alternatives": {
       "type": "array",
@@ -254,7 +291,7 @@
     "delta": {
       "type": "array",
       "title": "Fix Paths",
-      "description": "Independent fix paths \u2014 each entry describes one property the operator can change to remediate.",
+      "description": "Independent fix paths — each entry describes one property the operator can change to remediate.",
       "items": {
         "$ref": "#/$defs/deltaPath"
       }
@@ -269,13 +306,25 @@
     },
     "deciding_layer": {
       "type": "string",
-      "enum": ["identity_policy", "trust_policy", "scp_ceiling", "permission_boundary", "resource_control_policy", "credential_management", "federation"],
+      "enum": [
+        "identity_policy",
+        "trust_policy",
+        "scp_ceiling",
+        "permission_boundary",
+        "resource_control_policy",
+        "credential_management",
+        "federation"
+      ],
       "title": "Deciding Policy Layer",
       "description": "Which policy layer the operator should change to remediate this finding. Derived from the reasoning trace property paths."
     },
     "exploitability": {
       "type": "string",
-      "enum": ["exploitable", "one_away", "reachable"],
+      "enum": [
+        "exploitable",
+        "one_away",
+        "reachable"
+      ],
       "title": "Exploitability Classification",
       "description": "Chain-derived exploitability: exploitable (participates in a fired chain), one_away (one control short of firing a chain), reachable (not connected to any attack path)."
     },
@@ -291,7 +340,7 @@
   "$defs": {
     "sourceRef": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Source Reference",
       "description": "Reference to a source file and line for traceability.",
       "properties": {
@@ -310,7 +359,7 @@
     },
     "evidence": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Temporal Evidence",
       "description": "Temporal evidence proving the duration and nature of the unsafe condition. Field names mirror EvidenceDTO JSON tags exactly; legacy first_seen_unsafe is now first_unsafe_at.",
       "properties": {
@@ -330,7 +379,7 @@
           "type": "number",
           "minimum": 0,
           "title": "Unsafe Duration Hours",
-          "description": "Hours the asset has been continuously unsafe, computed first_unsafe_at \u2192 evaluation time."
+          "description": "Hours the asset has been continuously unsafe, computed first_unsafe_at → evaluation time."
         },
         "threshold_hours": {
           "type": "number",
@@ -369,7 +418,7 @@
         "misconfigurations": {
           "type": "array",
           "title": "Misconfigurations",
-          "description": "Per-property mismatch records \u2014 what the predicate examined and what it observed.",
+          "description": "Per-property mismatch records — what the predicate examined and what it observed.",
           "items": {
             "$ref": "#/$defs/misconfiguration"
           }
@@ -395,7 +444,7 @@
     },
     "sourceEvidence": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Source Evidence",
       "description": "Identity-statement and resource-grantee context attached to evidence.",
       "properties": {
@@ -415,7 +464,7 @@
     },
     "misconfiguration": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Misconfiguration",
       "description": "Per-property mismatch record. Mirrors policy.Misconfiguration.",
       "required": [
@@ -433,13 +482,13 @@
         "expected_value": {},
         "unsafe_value": {
           "title": "Unsafe Value",
-          "description": "Value the control treats as unsafe \u2014 type varies by control."
+          "description": "Value the control treats as unsafe — type varies by control."
         }
       }
     },
     "remediation": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Remediation Guidance",
       "description": "Remediation guidance for resolving this violation.",
       "required": [
@@ -466,7 +515,7 @@
     },
     "fixPlan": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "required": [
         "id",
         "target"
@@ -474,11 +523,11 @@
       "properties": {
         "id": {
           "type": "string",
-          "minLength": 1
+          "description": "Empty on marker findings, which are chain ingredients with no fix of their own."
         },
         "target": {
           "type": "object",
-          "additionalProperties": false,
+          "additionalProperties": true,
           "required": [
             "asset_id",
             "asset_type"
@@ -504,7 +553,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "additionalProperties": false,
+            "additionalProperties": true,
             "required": [
               "action_type",
               "path"
@@ -528,17 +577,12 @@
         },
         "expected_effect": {
           "type": "string"
-        },
-        "action": {
-          "type": "string",
-          "title": "Parameterised Action",
-          "description": "RemediationSpec.Action template parameterised to the specific asset (ARN/region/account substituted). Empty when the underlying control has no templated command. Renamed from the legacy 'command' wire name."
         }
       }
     },
     "postureDrift": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Posture Drift",
       "description": "Temporal behaviour pattern derived from the asset timeline. Field name `exposure_window_count` matches the PostureDriftDTO JSON tag exactly (was `episode_count` in the v0 schema).",
       "required": [
@@ -565,7 +609,7 @@
     },
     "chainMembership": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Chain Membership Entry",
       "description": "One chain membership for the finding.",
       "required": [
@@ -596,7 +640,7 @@
     },
     "matchedClause": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Matched Predicate Clause",
       "description": "One predicate clause that contributed to the finding's truthness, with operator and observed/expected values.",
       "properties": {
@@ -615,7 +659,7 @@
     },
     "alternative": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Alternative Tool Coverage Entry",
       "description": "Equivalent check in another detection tool.",
       "required": [
@@ -643,7 +687,7 @@
     },
     "deltaPath": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Delta Fix Path",
       "description": "One independent property change the operator can make to remediate.",
       "required": [
@@ -668,7 +712,7 @@
     },
     "nearMissEntry": {
       "type": "object",
-      "additionalProperties": false,
+      "additionalProperties": true,
       "title": "Near-Miss Chain Entry",
       "description": "One chain this finding is one control short of completing.",
       "required": [
@@ -701,6 +745,421 @@
           "type": "string"
         }
       }
+    },
+    "Alternative": {
+      "additionalProperties": true,
+      "properties": {
+        "check_id": {
+          "type": "string"
+        },
+        "coverage": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ChainMembershipEntry": {
+      "additionalProperties": true,
+      "properties": {
+        "chain_id": {
+          "type": "string"
+        },
+        "chain_severity": {
+          "type": "string"
+        },
+        "narrative": {
+          "type": "string"
+        },
+        "stage_span": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "DeltaPath": {
+      "additionalProperties": true,
+      "properties": {
+        "current_value": {
+          "type": "string"
+        },
+        "fix_action": {
+          "type": "string"
+        },
+        "property_label": {
+          "type": "string"
+        },
+        "property_path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": true,
+      "properties": {
+        "exposure_window_count": {
+          "type": "integer"
+        },
+        "first_exposure_window_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "first_unsafe_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last_exposure_window_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "last_seen_unsafe_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "misconfigurations": {
+          "items": {
+            "$ref": "#/$defs/Misconfiguration"
+          },
+          "type": "array"
+        },
+        "recurrence_threshold": {
+          "type": "integer"
+        },
+        "root_causes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "source_evidence": {
+          "$ref": "#/$defs/SourceEvidence"
+        },
+        "temporal_risk": {
+          "type": "string"
+        },
+        "threshold_hours": {
+          "type": "number"
+        },
+        "unsafe_duration_hours": {
+          "type": "number"
+        },
+        "window_days": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "Exposure": {
+      "additionalProperties": true,
+      "properties": {
+        "principal_scope": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "MatchedClause": {
+      "additionalProperties": true,
+      "properties": {
+        "expected_value": {},
+        "observation_key": {
+          "type": "string"
+        },
+        "observed_value": {},
+        "operator": {
+          "type": "string"
+        },
+        "predicate_expr": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Misconfiguration": {
+      "additionalProperties": true,
+      "properties": {
+        "actual_value": {},
+        "operator": {
+          "type": "string"
+        },
+        "property": {
+          "type": "string"
+        },
+        "unsafe_value": {}
+      },
+      "type": "object"
+    },
+    "NearMissEntry": {
+      "additionalProperties": true,
+      "properties": {
+        "chain_id": {
+          "type": "string"
+        },
+        "chain_severity": {
+          "type": "string"
+        },
+        "controls_failing": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "type": "string"
+        },
+        "missing_control": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PostureDrift": {
+      "additionalProperties": true,
+      "properties": {
+        "exposure_window_count": {
+          "type": "integer"
+        },
+        "pattern": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "PropertyChange": {
+      "additionalProperties": true,
+      "properties": {
+        "current_value": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "has_safe_default": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": "string"
+        },
+        "required_value": {
+          "type": "string"
+        },
+        "required_value_prompt": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationAction": {
+      "additionalProperties": true,
+      "properties": {
+        "action_type": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {}
+      },
+      "type": "object"
+    },
+    "RemediationAsset": {
+      "additionalProperties": true,
+      "properties": {
+        "arn": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "vendor": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationContext": {
+      "additionalProperties": true,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/RemediationAsset"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/PropertyChange"
+          },
+          "type": "array"
+        },
+        "violation": {
+          "$ref": "#/$defs/RemediationViolation"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationPlan": {
+      "additionalProperties": true,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/RemediationAction"
+          },
+          "type": "array"
+        },
+        "expected_effect": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/$defs/RemediationTarget"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationReasoning": {
+      "additionalProperties": true,
+      "properties": {
+        "clause": {
+          "type": "string"
+        },
+        "observation_key": {
+          "type": "string"
+        },
+        "observed_value": {}
+      },
+      "type": "object"
+    },
+    "RemediationSpec": {
+      "additionalProperties": true,
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "example": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationTarget": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationViolation": {
+      "additionalProperties": true,
+      "properties": {
+        "control_id": {
+          "type": "string"
+        },
+        "control_name": {
+          "type": "string"
+        },
+        "reasoning": {
+          "items": {
+            "$ref": "#/$defs/RemediationReasoning"
+          },
+          "type": "array"
+        },
+        "severity": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SourceEvidence": {
+      "additionalProperties": true,
+      "properties": {
+        "identity_statements": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resource_grantees": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "SourceRef": {
+      "additionalProperties": true,
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "findings.ScoreBreakdown": {
+      "additionalProperties": true,
+      "description": "ScoreBreakdown provides the traceable factor decomposition.",
+      "properties": {
+        "base_score": {
+          "type": "integer"
+        },
+        "blast_multiplier": {},
+        "blind_multiplier": {
+          "description": "BlindMultiplier scales the score continuously with how long the finding has been unsafe. DurationFactor steps in coarse buckets (1.0/1.5/2.0/3.0/5.0) for traceability; BlindMultiplier breaks ties within a bucket so a 360-day exposure outranks a 100-day exposure even though both fall in the same DurationFactor bucket.",
+          "type": "number"
+        },
+        "chain_bonus": {
+          "type": "number"
+        },
+        "days_blind": {
+          "type": "number"
+        },
+        "duration_factor": {
+          "type": "number"
+        },
+        "exposure_multiplier": {
+          "type": "number"
+        }
+      },
+      "type": "object"
     }
   }
 }

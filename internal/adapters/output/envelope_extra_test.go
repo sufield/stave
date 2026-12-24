@@ -18,7 +18,6 @@ func TestBuildAssessmentFromEnriched_NilFindings(t *testing.T) {
 			EvaluatedState:    "deployed",
 		},
 		Result: evaluation.ComplianceReport{
-			Summary:       evaluation.ComplianceSummary{TotalAssets: 5},
 			SecurityState: evaluation.StateCompliant,
 		},
 		// Findings is nil
@@ -40,10 +39,6 @@ func TestBuildAssessmentFromEnriched_WithFindings(t *testing.T) {
 			EvaluatedState:    "deployed",
 		},
 		Result: evaluation.ComplianceReport{
-			Summary: evaluation.ComplianceSummary{
-				TotalAssets: 1,
-				Violations:  1,
-			},
 			SecurityState: evaluation.StateNonCompliant,
 		},
 		Findings: []appcontracts.EnrichedFinding{

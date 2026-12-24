@@ -7,80 +7,14 @@ import (
 	"testing"
 
 	appeval "github.com/sufield/stave/internal/app/eval"
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 	"github.com/sufield/stave/internal/cli/ui"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
-	validation "github.com/sufield/stave/internal/core/schemaval"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // --- ParseProfile ---
 
-func TestParseProfile_Valid(t *testing.T) {
-	tests := []struct {
-		input string
-		want  Profile
-	}{
-		{"aws-s3", ProfileAWSS3},
-		{"hipaa", ProfileHIPAA},
-		{"cis-aws-v3.0", ProfileCISv3},
-		{"soc2", ProfileSOC2},
-		{"pci-dss-v4.0", ProfilePCIDSSv4},
-		{"nist-800-53", ProfileNIST},
-		{"fedramp", ProfileFedRAMP},
-		{"gdpr", ProfileGDPR},
-		{"ffiec", ProfileFFIEC},
-		{"iso-27001", ProfileISO27001},
-		{"nist-csf-2.0", ProfileNISTCSF},
-	}
-	for _, tt := range tests {
-		got, err := ParseProfile(tt.input)
-		if err != nil {
-			t.Fatalf("ParseProfile(%q) error: %v", tt.input, err)
-		}
-		if got != tt.want {
-			t.Fatalf("ParseProfile(%q) = %q, want %q", tt.input, got, tt.want)
-		}
-	}
-}
-
-func TestParseProfile_Invalid(t *testing.T) {
-	_, err := ParseProfile("unknown-profile")
-	if err == nil {
-		t.Fatal("expected error for unknown profile")
-	}
-	if !strings.Contains(err.Error(), "unsupported --profile") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
 // --- readinessNextCommand ---
-
-func TestReadinessNextCommand_Ready(t *testing.T) {
-	report := validation.ReadinessAssessment{
-		IsSafe:            true,
-		ControlSource:     "controls/s3",
-		ObservationSource: "observations",
-	}
-	got := report.NextCommand()
-	if !strings.Contains(got, "stave apply") {
-		t.Fatalf("expected apply command, got: %q", got)
-	}
-	if !strings.Contains(got, "controls/s3") {
-		t.Fatalf("expected controls dir, got: %q", got)
-	}
-}
-
-func TestReadinessNextCommand_NotReady(t *testing.T) {
-	report := validation.ReadinessAssessment{
-		IsSafe:            false,
-		ControlSource:     "controls/s3",
-		ObservationSource: "observations",
-	}
-	got := report.NextCommand()
-	if !strings.Contains(got, "stave lint") {
-		t.Fatalf("expected validate command, got: %q", got)
-	}
-}
 
 // --- decorateError ---
 
@@ -129,7 +63,7 @@ func TestReporter_ReportApply_Pass(t *testing.T) {
 		Runtime: ui.NewRuntime(&stdout, &stderr),
 	}
 
-	res := stave.StandardResult{Gate: "ALLOW", SummaryMessage: "No violations found"}
+	res := applyops.StandardResult{Gate: "ALLOW", SummaryMessage: "No violations found"}
 	if err := r.ReportApply(res); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -146,7 +80,7 @@ func TestReporter_ReportApply_Fail(t *testing.T) {
 		Runtime: ui.NewRuntime(&stdout, &stderr),
 	}
 
-	res := stave.StandardResult{Gate: "BLOCK", SecurityState: "NON_COMPLIANT"}
+	res := applyops.StandardResult{Gate: "BLOCK", SecurityState: "NON_COMPLIANT"}
 	if err := r.ReportApply(res); !errors.Is(err, ui.ErrViolationsFound) {
 		t.Fatalf("expected ErrViolationsFound, got: %v", err)
 	}
@@ -161,7 +95,7 @@ func TestReporter_ReportApply_Quiet(t *testing.T) {
 		Quiet:   true,
 	}
 
-	res := stave.StandardResult{Gate: "ALLOW", SummaryMessage: "No violations found"}
+	res := applyops.StandardResult{Gate: "ALLOW", SummaryMessage: "No violations found"}
 	if err := r.ReportApply(res); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -184,7 +118,7 @@ func TestReporter_ReportApply_QuietStillGates(t *testing.T) {
 		Runtime: ui.NewRuntime(&stdout, &stderr),
 		Quiet:   true,
 	}
-	res := stave.StandardResult{Gate: "BLOCK", SecurityState: "NON_COMPLIANT"}
+	res := applyops.StandardResult{Gate: "BLOCK", SecurityState: "NON_COMPLIANT"}
 	if err := r.ReportApply(res); !errors.Is(err, ui.ErrViolationsFound) {
 		t.Fatalf("expected ErrViolationsFound under Quiet=true, got: %v", err)
 	}
@@ -234,176 +168,8 @@ func TestSharedOptions_HasScoping(t *testing.T) {
 	}
 }
 
-func TestOptions_IsUnscopedAuto(t *testing.T) {
-	var nilOpts *Options
-	if nilOpts.isUnscopedAuto() {
-		t.Error("nil options should not be unscoped auto")
-	}
-
-	emptyOpts := &Options{}
-	if emptyOpts.isUnscopedAuto() {
-		t.Error("default options should not be unscoped auto")
-	}
-
-	autoUnscoped := &Options{Auto: true}
-	if !autoUnscoped.isUnscopedAuto() {
-		t.Error("auto mode without packs or services should be unscoped auto")
-	}
-
-	autoWithPacks := &Options{
-		Auto:  true,
-		Packs: []string{"aws-baseline"},
-	}
-	if autoWithPacks.isUnscopedAuto() {
-		t.Error("auto mode with packs should not be unscoped auto")
-	}
-
-	autoWithServices := &Options{
-		Auto:     true,
-		Services: []string{"iam"},
-	}
-	if autoWithServices.isUnscopedAuto() {
-		t.Error("auto mode with services should not be unscoped auto")
-	}
-}
-
 // --- validateDirsWithConfig ---
-
-func TestValidateDirsWithConfig_StdinObservations(t *testing.T) {
-	// stdin mode should skip observations validation
-	tmp := t.TempDir()
-	err := validateDirsWithConfig(tmp, "-", false)
-	if err == nil {
-		// Controls dir is tmp which exists, and obs is stdin, should succeed
-		t.Log("stdin mode passed controls validation")
-	}
-}
 
 // --- ReadinessConfig defaults ---
 
-func TestReadinessConfig_Defaults(t *testing.T) {
-	cfg := ReadinessConfig{}
-	if cfg.Quiet {
-		t.Fatal("default Quiet should be false")
-	}
-	if cfg.Sanitize {
-		t.Fatal("default Sanitize should be false")
-	}
-}
-
 // --- ParseProfiles ---
-
-func TestParseProfiles_Single(t *testing.T) {
-	profiles, err := ParseProfiles("hipaa")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(profiles) != 1 || profiles[0] != ProfileHIPAA {
-		t.Fatalf("expected [hipaa], got %v", profiles)
-	}
-}
-
-func TestParseProfiles_Multiple(t *testing.T) {
-	profiles, err := ParseProfiles("hipaa,soc2,pci-dss-v4.0")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(profiles) != 3 {
-		t.Fatalf("expected 3 profiles, got %d", len(profiles))
-	}
-	if profiles[0] != ProfileHIPAA || profiles[1] != ProfileSOC2 || profiles[2] != ProfilePCIDSSv4 {
-		t.Fatalf("unexpected profiles: %v", profiles)
-	}
-}
-
-func TestParseProfiles_Whitespace(t *testing.T) {
-	profiles, err := ParseProfiles(" hipaa , soc2 ")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(profiles) != 2 {
-		t.Fatalf("expected 2 profiles, got %d", len(profiles))
-	}
-}
-
-func TestParseProfiles_Empty(t *testing.T) {
-	_, err := ParseProfiles("")
-	if err == nil {
-		t.Fatal("expected error for empty string")
-	}
-	if !strings.Contains(err.Error(), "no valid profiles") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-func TestParseProfiles_InvalidInList(t *testing.T) {
-	_, err := ParseProfiles("hipaa,bogus,soc2")
-	if err == nil {
-		t.Fatal("expected error for invalid profile in list")
-	}
-	if !strings.Contains(err.Error(), "unsupported --profile") {
-		t.Fatalf("unexpected error: %v", err)
-	}
-}
-
-func TestParseProfiles_TrailingComma(t *testing.T) {
-	profiles, err := ParseProfiles("hipaa,")
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if len(profiles) != 1 {
-		t.Fatalf("expected 1 profile (trailing comma ignored), got %d", len(profiles))
-	}
-}
-
-// --- checkSLAPolicy ---
-
-func TestCheckSLAPolicy_WarnNeverFails(t *testing.T) {
-	var stderr bytes.Buffer
-	r := &Reporter{Stderr: &stderr}
-	res := stave.StandardResult{HasSLABreach: true, HasCriticalSLABreach: true}
-	err := r.CheckSLAPolicy("warn", res)
-	if err != nil {
-		t.Fatalf("warn should never fail, got: %v", err)
-	}
-}
-
-func TestCheckSLAPolicy_StrictFailsOnAnyBreach(t *testing.T) {
-	var stderr bytes.Buffer
-	r := &Reporter{Stderr: &stderr}
-	res := stave.StandardResult{HasSLABreach: true}
-	err := r.CheckSLAPolicy("strict", res)
-	if !errors.Is(err, ui.ErrViolationsFound) {
-		t.Fatalf("strict should fail on SLA breach, got: %v", err)
-	}
-}
-
-func TestCheckSLAPolicy_StrictPassesWhenNoBreach(t *testing.T) {
-	var stderr bytes.Buffer
-	r := &Reporter{Stderr: &stderr}
-	res := stave.StandardResult{HasSLABreach: false}
-	err := r.CheckSLAPolicy("strict", res)
-	if err != nil {
-		t.Fatalf("strict should pass when no breach, got: %v", err)
-	}
-}
-
-func TestCheckSLAPolicy_CriticalOnlyFailsOnCritical(t *testing.T) {
-	var stderr bytes.Buffer
-	r := &Reporter{Stderr: &stderr}
-	res := stave.StandardResult{HasSLABreach: true, HasCriticalSLABreach: true}
-	err := r.CheckSLAPolicy("critical-only", res)
-	if !errors.Is(err, ui.ErrViolationsFound) {
-		t.Fatalf("critical-only should fail on critical breach, got: %v", err)
-	}
-}
-
-func TestCheckSLAPolicy_CriticalOnlyPassesOnNonCritical(t *testing.T) {
-	var stderr bytes.Buffer
-	r := &Reporter{Stderr: &stderr}
-	res := stave.StandardResult{HasSLABreach: true, HasCriticalSLABreach: false}
-	err := r.CheckSLAPolicy("critical-only", res)
-	if err != nil {
-		t.Fatalf("critical-only should pass on non-critical breach, got: %v", err)
-	}
-}

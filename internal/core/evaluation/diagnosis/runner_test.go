@@ -46,8 +46,6 @@ func TestRun_NoViolations_ThresholdMismatch(t *testing.T) {
 		Snapshots:         snapshots,
 		Controls:          controls,
 		Findings:          nil,
-		ViolationsFound:   0,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 168 * time.Hour,
 		EvalTime:          baseTime.Add(48 * time.Hour),
 		PredicateEval:     mustPredicateEval(),
@@ -108,8 +106,6 @@ func TestRun_NoViolations_TimeSpanTooShort(t *testing.T) {
 		Snapshots:         snapshots,
 		Controls:          controls,
 		Findings:          nil,
-		ViolationsFound:   0,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 168 * time.Hour,
 		EvalTime:          baseTime.Add(24 * time.Hour),
 		PredicateEval:     mustPredicateEval(),
@@ -165,8 +161,6 @@ func TestRun_NoViolations_PredicateMismatch(t *testing.T) {
 		Snapshots:         snapshots,
 		Controls:          controls,
 		Findings:          nil,
-		ViolationsFound:   0,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 168 * time.Hour,
 		EvalTime:          baseTime.Add(200 * time.Hour),
 		PredicateEval:     mustPredicateEval(),
@@ -213,8 +207,6 @@ func TestRun_UnexpectedViolations_EvalTimeSkew(t *testing.T) {
 		Snapshots:         snapshots,
 		Controls:          []policy.ControlDefinition{{ID: "CTL.TEST"}},
 		Findings:          findings,
-		ViolationsFound:   1,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 168 * time.Hour,
 		EvalTime:          baseTime.Add(100 * time.Hour),
 		PredicateEval:     mustPredicateEval(),
@@ -266,8 +258,6 @@ func TestRun_Summary(t *testing.T) {
 		Snapshots:         snapshots,
 		Controls:          controls,
 		Findings:          nil,
-		ViolationsFound:   0,
-		AttackSurface:     0,
 		MaxUnsafeDuration: 168 * time.Hour,
 		EvalTime:          baseTime.Add(240 * time.Hour),
 		PredicateEval:     mustPredicateEval(),
@@ -275,15 +265,6 @@ func TestRun_Summary(t *testing.T) {
 
 	report := Explain(input)
 
-	if report.Summary.TotalSnapshots != 2 {
-		t.Errorf("expected 2 snapshots, got %d", report.Summary.TotalSnapshots)
-	}
-	if report.Summary.TotalAssets != 2 {
-		t.Errorf("expected 2 resources, got %d", report.Summary.TotalAssets)
-	}
-	if report.Summary.TotalControls != 2 {
-		t.Errorf("expected 2 controls, got %d", report.Summary.TotalControls)
-	}
 	if report.Summary.TimeSpan != kernel.Duration(240*time.Hour) {
 		t.Errorf("expected 240h time span, got %v", report.Summary.TimeSpan)
 	}

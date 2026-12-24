@@ -11,7 +11,6 @@ import (
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/adapters/predicate"
-	"github.com/sufield/stave/internal/adapters/sla"
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -42,15 +41,8 @@ type FindingWriterFactory = func(appcontracts.OutputFormat, bool) (appcontracts.
 // ChainLoaderFactory constructs a ChainDefinitionLoader for loading chain YAML.
 type ChainLoaderFactory = func() (appcontracts.ChainDefinitionLoader, error)
 
-// SLALoaderFactory constructs an SLAProvider for resolving SLA policies.
-type SLALoaderFactory = func() (appcontracts.SLAProvider, error)
-
 // ArtifactLoaderFactory constructs an ArtifactLoader for reading prior runs.
 type ArtifactLoaderFactory = func() (appcontracts.ArtifactLoader, error)
-
-// SnapshotBundleLoaderFactory constructs a SnapshotBundleLoader for
-// loading multi-snapshot observation bundles from a single file.
-type SnapshotBundleLoaderFactory = func() (appcontracts.SnapshotBundleLoader, error)
 
 // BuiltinControlStoreFactory loads the embedded built-in control
 // catalog. Returns the full set of control definitions in the
@@ -73,18 +65,16 @@ type ControlLoaderFunc = func(ctx context.Context, dir string) ([]policy.Control
 // WireCommands destructures this into individual variables — no command
 // ever receives the whole struct.
 type Factories struct {
-	NewObsRepo              ObsRepoFactory
-	NewStdinObsRepo         func(io.Reader) (appcontracts.ObservationRepository, error)
-	NewCtlRepo              CtlRepoFactory
-	NewFindingWriter        FindingWriterFactory
-	NewCELEvaluator         CELEvaluatorFactory
-	NewSnapshotRepo         SnapshotRepoFactory
-	NewChainLoader          ChainLoaderFactory
-	NewSLALoader            SLALoaderFactory
-	NewArtifactLoader       ArtifactLoaderFactory
-	NewSnapshotBundleLoader SnapshotBundleLoaderFactory
-	NewBuiltinControlStore  BuiltinControlStoreFactory
-	NewS3Resolver           S3ResolverFactory
+	NewObsRepo             ObsRepoFactory
+	NewStdinObsRepo        func(io.Reader) (appcontracts.ObservationRepository, error)
+	NewCtlRepo             CtlRepoFactory
+	NewFindingWriter       FindingWriterFactory
+	NewCELEvaluator        CELEvaluatorFactory
+	NewSnapshotRepo        SnapshotRepoFactory
+	NewChainLoader         ChainLoaderFactory
+	NewArtifactLoader      ArtifactLoaderFactory
+	NewBuiltinControlStore BuiltinControlStoreFactory
+	NewS3Resolver          S3ResolverFactory
 }
 
 // DefaultFactories returns factory functions configured with standard adapters.
@@ -107,14 +97,8 @@ func DefaultFactories() Factories {
 		NewChainLoader: func() (appcontracts.ChainDefinitionLoader, error) {
 			return ctlyaml.NewChainProvider(), nil
 		},
-		NewSLALoader: func() (appcontracts.SLAProvider, error) {
-			return sla.NewProvider(), nil
-		},
 		NewArtifactLoader: func() (appcontracts.ArtifactLoader, error) {
 			return artifacts.NewLoader(), nil
-		},
-		NewSnapshotBundleLoader: func() (appcontracts.SnapshotBundleLoader, error) {
-			return observations.NewBundleLoader(), nil
 		},
 		NewBuiltinControlStore: func() ([]policy.ControlDefinition, error) {
 			store := ctlbuiltin.NewControlStore(

@@ -8,6 +8,7 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -41,13 +42,13 @@ type Config struct {
 
 // Runner orchestrates the diagnostic analysis.
 type Runner struct {
-	ObsRepo stave.ObservationRepository
+	ObsRepo diagops.ObservationRepository
 	CtlRepo stave.ControlRepository
 	Clock   stave.Clock
 }
 
 // NewRunner initializes a runner with pre-built dependencies.
-func NewRunner(obsRepo stave.ObservationRepository, ctlRepo stave.ControlRepository, clock stave.Clock) *Runner {
+func NewRunner(obsRepo diagops.ObservationRepository, ctlRepo stave.ControlRepository, clock stave.Clock) *Runner {
 	return &Runner{
 		ObsRepo: obsRepo,
 		CtlRepo: ctlRepo,
@@ -73,9 +74,9 @@ func (r *Runner) Run(ctx context.Context, cfg Config) error {
 	}
 
 	if cfg.Sanitizer != nil && report != nil {
-		report = stave.SanitizeDiagnosisReport(cfg.Sanitizer, report)
+		report = diagops.SanitizeDiagnosisReport(cfg.Sanitizer, report)
 	}
-	report = stave.FilterDiagnosisReport(report, cfg.Cases, cfg.SignalContains)
+	report = diagops.FilterDiagnosisReport(report, cfg.Cases, cfg.SignalContains)
 	// Guard before passing to the presenter: Filter.Apply may
 	// return nil when every issue is filtered out (or the input
 	// was nil to begin with), and RenderReport / report.Issues
@@ -105,12 +106,12 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	if err != nil {
 		return err
 	}
-	targetCtlID, err := stave.ParseControlID(cfg.ControlID)
+	targetCtlID, err := diagops.ParseControlID(cfg.ControlID)
 	if err != nil {
 		return fmt.Errorf("invalid control ID %q: %w", cfg.ControlID, err)
 	}
 
-	detail, err := diagnoseRun.InspectViolation(ctx, stave.NewFindingInspectionRequest(baseCfg, targetCtlID, cfg.AssetID))
+	detail, err := diagnoseRun.InspectViolation(ctx, diagops.NewFindingInspectionRequest(baseCfg, targetCtlID, cfg.AssetID))
 
 	if err != nil {
 		return fmt.Errorf("inspect violation: %w", err)
@@ -125,23 +126,23 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	return detailGatingError(cfg.Format)
 }
 
-func (r *Runner) newDiagnosticEngine() (*stave.DiagnosticEngine, error) {
+func (r *Runner) newDiagnosticEngine() (*diagops.DiagnosticEngine, error) {
 	// The facade wires the built-in catalog loader so an absent
 	// --controls falls back to the embedded catalog.
-	engine, err := stave.NewDiagnosticEngine(r.ObsRepo, r.CtlRepo)
+	engine, err := diagops.NewDiagnosticEngine(r.ObsRepo, r.CtlRepo)
 	if err != nil {
 		return nil, fmt.Errorf("create diagnostic engine: %w", err)
 	}
 	return engine, nil
 }
 
-func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (stave.DiagnoseAuditRequest, error) {
-	req, err := stave.NewDiagnoseAuditRequest(cfg.ControlsDir, cfg.ObservationsDir, maxDuration, r.Clock)
+func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (diagops.DiagnoseAuditRequest, error) {
+	req, err := diagops.NewDiagnoseAuditRequest(cfg.ControlsDir, cfg.ObservationsDir, maxDuration, r.Clock)
 	if err != nil {
-		return stave.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
+		return diagops.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
 	}
-	if err := stave.LoadDiagnoseBaseline(&req, cfg.PreviousOutput, cfg.Stdin); err != nil {
-		return stave.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
+	if err := diagops.LoadDiagnoseBaseline(&req, cfg.PreviousOutput, cfg.Stdin); err != nil {
+		return diagops.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
 	}
 	return req, nil
 }

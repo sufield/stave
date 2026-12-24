@@ -20,6 +20,7 @@ What Stave checks and what it outputs.
 - [Schemas](../internal/schemas/README.md) — JSON Schema definitions for all data formats
 - [Compliance frameworks](reference/compliance-frameworks.md) — NIST, CIS, FFIEC, ISO 27001, OWASP NHI, CSA
 - [Output formats](reference/output-formats.md) — JSON, SARIF, text, JSONL, exit codes
+- [Output contract](contract/output.md) — what `out.v0.1` fields mean and what counts as a breaking change
 - [Observation contract](contract/README.md) — required fields per asset type
 - [Snapshot transform specification](reference/snapshot-transform-spec.md) — write your own transform from captures to obs.v0.1
 - [Remediation output](remediation/README.md) — machine-readable property changes
@@ -30,7 +31,6 @@ What Stave checks and what it outputs.
 
 Task-oriented guides.
 
-- [Use assessment templates](how-to/use-templates.md) — pick a template, run an assessment
 - [Use compliance lenses](how-to/use-compliance.md) — HIPAA, SOC2, PCI-DSS, NIST mapping
 - [Use packs](how-to/use-packs.md) — scoped control bundles (IAM, GuardDuty, FedRAMP, …)
 - [Evaluate exploitability](how-to/evaluate-exploitability.md) — compound chains and severity tiers

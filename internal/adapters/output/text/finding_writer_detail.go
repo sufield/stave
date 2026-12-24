@@ -141,7 +141,6 @@ func (w *FindingWriter) writeIssues(d *drawer, result *evaluation.ComplianceRepo
 	for i := range result.Issues {
 		iss := &result.Issues[i]
 		d.f("\n%d. %s  (%d %s)\n", i+1, iss.AssetID, iss.MemberCount(), pluralize(iss.MemberCount(), "finding", "findings"))
-		d.f("   Score: %.1f\n", iss.ConsolidatedScore.Value())
 		d.f("   Root cause: %s\n", strings.Join(iss.SharedKeyStrings(), ", "))
 		d.f("   Members:\n")
 		for _, fid := range iss.MemberFindingIDs {
@@ -289,25 +288,9 @@ func writeFindingRemediation(d *drawer, f *remediation.Finding) {
 	if f.RemediationSpec.Description != "" {
 		d.f("     %s\n", f.RemediationSpec.Description)
 	}
-	// Prefer the parameterized command from RemediationPlan when
-	// available; fall back to the raw Action template. This matches
-	// SARIF's fixes[] rendering and JSON's remediation_context.action
-	// so the three output surfaces agree on which form the reader
-	// sees. parameterizeCommand always populates RemediationPlan.Command
-	// when the Action is non-empty (for prose-only controls it
-	// equals Action by construction), so this branch is the common
-	// path; the fallback covers enrichment flows that skip the
-	// planner.
-	if action := remediationAction(f); action != "" {
-		d.f("     Action: %s\n", action)
+	if f.RemediationSpec.Action != "" {
+		d.f("     Action: %s\n", f.RemediationSpec.Action)
 	}
-}
-
-// remediationAction returns the action text to display, delegating
-// to Finding.EffectiveRemediationCommand which encapsulates the
-// (Plan.Command preferred over Spec.Action) fallback chain.
-func remediationAction(f *remediation.Finding) string {
-	return f.EffectiveRemediationCommand()
 }
 
 // toRemediationFindings converts port-boundary enriched findings to

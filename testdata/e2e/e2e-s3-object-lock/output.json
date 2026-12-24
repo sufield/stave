@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "d4a30d17926fbd5a4615731a9543a70d6d6309c6e44448ca15e14edbc1fea4ce",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "f079f2550fb33fbd27479d99395c9cf4592231a1f11161d21efb4ec09ee8172e",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 5,
-    "exposed_resources": 3,
-    "violations": 3
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -192,53 +186,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.LOCK.001",
-      "asset_id": "compliance-no-lock",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.LOCK.002",
-      "asset_id": "phi-governance-lock",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.LOCK.003",
-      "asset_id": "phi-short-retention",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-object-lock/controls",
       "observations": "testdata/e2e/e2e-s3-object-lock/observations"

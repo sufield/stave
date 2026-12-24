@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "03c397fbd6c124bb53826f7597164c21188c6d92450479bbb5d8edae5b1263d7",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "4b6fd5d5e14835137958ebcd68ff78039c1342d17aed0e92bc97db7fb8551f55",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-codesign-enforce-pass/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-codesign-enforce-pass/observations"

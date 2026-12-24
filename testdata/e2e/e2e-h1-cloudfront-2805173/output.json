@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "85020600750bf8b5e63bd605e60ee962e00df2cb68a9f455f01e9e34847716bd",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "929ce5ef592bae225b208c9e9c1d2ea23ec67b0bfb1a2cf17b22fe0f5b551c6f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 8,
-    "exposed_resources": 8,
-    "violations": 9
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -548,137 +542,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 3,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 8,
-      "control_id": "CTL.LAMBDA.ROLE.LEASTPRIV.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.NEP.ADMIN.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.IAM.NEP.ESCALATION.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-CloudFrontConfigVersionCo-rAgdktzDTPRh",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.IAM.NEP.ESCALATION.001",
-      "asset_id": "arn:aws:iam::123456789012:role/cloudFrontExtensionsConso-RepoConstructExtDeployerR-wBEukYirZfbr",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-cloudfront-2805173/controls",
       "observations": "testdata/e2e/e2e-h1-cloudfront-2805173/observations"

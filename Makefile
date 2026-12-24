@@ -1,4 +1,4 @@
-.PHONY: all build build-dev test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update mcp mcp-test deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals prove-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
+.PHONY: all build test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
 # Binary name
 BINARY=stave
 
@@ -44,22 +44,10 @@ all: lint test build
 build:
 	$(GOBUILD) $(LDFLAGS) -o $(BINARY) ./cmd/stave
 
-## build-dev: Build the dev binary with all commands
-build-dev:
-	$(GOBUILD) $(LDFLAGS) -tags stavedev -o stave-dev ./cmd/stave-dev
-
 ## tools: Build development tools (separate from production binary)
 tools:
 	$(GOBUILD) -o bin/regengoldens ./internal/tools/regengoldens
 	$(GOBUILD) -o bin/gencontroldocs ./internal/tools/gencontroldocs
-
-## mcp: Build the MCP server binary (stave-mcp)
-mcp:
-	$(GOBUILD) $(LDFLAGS) -o stave-mcp ./cmd/mcp
-
-## mcp-test: Run the MCP server's protocol validation tests
-mcp-test:
-	$(GOTEST) -tags=integration ./cmd/mcp/ -count=1
 
 ## Testing pyramid:
 ##
@@ -94,7 +82,7 @@ mcp-test:
 ## per-test latency rather than CPU work. Race-enabled binaries do extra
 ## bookkeeping per goroutine but the I/O wait dominates.
 test:
-	$(GOTEST) -tags 'stavedev integration' -race -v -p $(TEST_P) -timeout 30m -parallel 16 ./...
+	$(GOTEST) -tags integration -race -v -p $(TEST_P) -timeout 30m -parallel 16 ./...
 
 ## test-fast: Sub-minute dev feedback loop.
 ##
@@ -149,7 +137,7 @@ test-changed:
 ## Serializes package execution (-p 1) and caps the Go heap at 2GB.
 ## Use when `make test` freezes or OOM-kills your session.
 test-safe:
-	GOMEMLIMIT=2GiB $(GOTEST) -tags 'stavedev integration' -p 1 -parallel 2 -timeout 45m ./...
+	GOMEMLIMIT=2GiB $(GOTEST) -tags integration -p 1 -parallel 2 -timeout 45m ./...
 
 ## test-run: Run a single test by name.
 ##
@@ -410,7 +398,7 @@ export-for-lean: build stave-utils-present
 
 ## clean: Remove build artifacts
 clean:
-	rm -f $(BINARY) stave-dev
+	rm -f $(BINARY)
 	rm -rf bin/
 	rm -f coverage.out coverage.html
 
@@ -472,13 +460,11 @@ deadcode-check:
 ## to close the symlink/hardlink/TOCTOU redirect window. Scoped by grep because
 ## forbidigo cannot express "forbid in these dirs only" (RE2 has no negative
 ## lookahead) without flagging legitimate writes elsewhere in the tree.
-## Excludes _test.go (test fixtures) and cmd/mcp (writes self-generated
-## os.TempDir() files, not user paths, and is pkg/stave-only by design).
+## Excludes _test.go (test fixtures).
 .PHONY: check-unsafe-writes
 check-unsafe-writes:
 	@hits=$$(grep -rnE 'os\.(Create|WriteFile)\(' cmd/ internal/app/ --include='*.go' \
-		| grep -v '_test\.go' \
-		| grep -v 'cmd/mcp/'); \
+		| grep -v '_test\.go'); \
 	if [ -n "$$hits" ]; then \
 		echo "ERROR: use fsutil.SafeWriteFile/SafeCreateFile (symlink-safe) instead of os.Create/os.WriteFile:"; \
 		echo "$$hits"; \
@@ -652,18 +638,16 @@ golden-fixture:
 e2e: build
 	go test ./e2e/ -run E2E -count=1 -timeout 30m
 
-## determinism: Verify apply --profile aws-s3 output is deterministic (run twice, diff)
+## determinism: Verify apply output is deterministic (run twice, diff)
 determinism: build
-	@echo "Determinism check: running apply --profile aws-s3 twice on golden-path fixture..."
-	@./$(BINARY) apply --profile aws-s3 \
-		--input testdata/e2e/e2e-s3-golden-path/observations.json \
-		--include-all \
-		--now 2026-01-11T00:00:00Z \
+	@echo "Determinism check: running apply twice on golden-path fixture..."
+	@./$(BINARY) apply --services s3 \
+		--observations testdata/e2e/e2e-s3-golden-path/observations \
+		--eval-time 2026-01-11T00:00:00Z --format json \
 		> /tmp/stave-determinism-run1.json 2>/dev/null || true
-	@./$(BINARY) apply --profile aws-s3 \
-		--input testdata/e2e/e2e-s3-golden-path/observations.json \
-		--include-all \
-		--now 2026-01-11T00:00:00Z \
+	@./$(BINARY) apply --services s3 \
+		--observations testdata/e2e/e2e-s3-golden-path/observations \
+		--eval-time 2026-01-11T00:00:00Z --format json \
 		> /tmp/stave-determinism-run2.json 2>/dev/null || true
 	@diff -u /tmp/stave-determinism-run1.json /tmp/stave-determinism-run2.json \
 		|| (echo "FAIL: outputs differ between runs" && exit 1)
@@ -844,13 +828,6 @@ e2e-s3: build
 	go test ./e2e/ -run E2E/e2e-s3 -count=1 -timeout 5m
 
 
-## gencontrol: Scaffold a new control with E2E test fixtures (usage: make gencontrol ID=CTL.S3.NEW.001 NAME="..." FIELD=... REMEDIATION="...")
-gencontrol:
-ifndef ID
-	$(error Usage: make gencontrol ID=CTL.S3.NEW.001 NAME="Control Name" FIELD=properties.storage.access.public_read REMEDIATION="Fix action text")
-endif
-	$(GOCMD) run ./internal/tools/gencontrol --id "$(ID)" --name "$(NAME)" --field "$(FIELD)" --remediation "$(REMEDIATION)" $(if $(DOMAIN),--domain "$(DOMAIN)") $(if $(SEVERITY),--severity "$(SEVERITY)") $(if $(SCOPE_TAGS),--scope-tags "$(SCOPE_TAGS)") $(if $(ASSET_TYPE),--asset-type "$(ASSET_TYPE)") $(if $(OP),--op "$(OP)") $(if $(VALUE),--value "$(VALUE)") $(if $(COMPLIANCE),--compliance "$(COMPLIANCE)") $(if $(OUT),--out "$(OUT)")
-
 ## sync-iamauth: Fetch IAM authorization reference data from the AWS service reference API
 sync-iamauth: stave-utils-present
 	@$(GOCMD) run $(STAVE_UTILS)/geniamdata/main.go -out data/iamauth
@@ -884,13 +861,6 @@ ttc-validate: stave-utils-present
 validate-universals: stave-utils-present
 	@$(MAKE) build >&2
 	@$(GOCMD) run $(STAVE_UTILS)/validate-universals/main.go
-
-## prove-universals: Direction 1 — export the universal checks as SMT-LIB and pipe them into z3 (usage: make prove-universals OBS=<snapshot-dir>)
-prove-universals: build
-ifndef OBS
-	$(error Usage: make prove-universals OBS=<snapshot-dir>  (sat = universal violated, unsat = holds))
-endif
-	@./stave export smt --query universal -o "$(OBS)" | z3 -in
 
 ## validate-bidirectional: Run Direction 2 of Adam's architecture — controls validate formulas
 validate-bidirectional: stave-utils-present
@@ -1133,7 +1103,7 @@ demo-check: build
 			--eval-time 2026-01-15T00:00:00Z \
 			--max-unsafe 168h \
 			--format json --include-atomic 2>/dev/null \
-			| jq '{summary, status, controls: ([.findings[].control_id] | sort | unique), findings_count: (.findings | length)}' > "$$tmp_a"; \
+			| jq '{status, controls: ([.findings[].control_id] | sort | unique), findings_count: (.findings | length)}' > "$$tmp_a"; \
 		if diff -q "$$expected" "$$tmp_a" >/dev/null 2>&1; then \
 			count=$$(jq '.findings_count' "$$tmp_a"); \
 			echo "  OK: $$demo ($$count findings)"; \
@@ -1179,7 +1149,7 @@ verify-encoding-demos: build
 			          s|^examples/([^/]+)/fixtures/([^/]+)/observations$$|\1/\2|'); \
 		./stave export sir --format jsonl \
 			--observations "$$obs_dir" \
-			--now 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
+			--eval-time 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
 			echo "  SKIP: $$label — export sir rc=$$rc"; \
@@ -1222,7 +1192,7 @@ verify-encoding-controls: build
 			| sed -E 's|^internal/controldata/testdata/||; s|/observations$$||'); \
 		./stave export sir --format jsonl \
 			--observations "$$obs_dir" \
-			--now 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
+			--eval-time 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
 			echo "  SKIP: $$label — export sir rc=$$rc"; \
@@ -1263,7 +1233,7 @@ verify-encoding-e2e: build
 		if ! ls "$$obs"/*.json >/dev/null 2>&1; then continue; fi; \
 		./stave export sir --format jsonl \
 			--observations "$$obs" \
-			--now 2026-01-15T00:00:00Z > "$$tmp" 2>/dev/null || continue; \
+			--eval-time 2026-01-15T00:00:00Z > "$$tmp" 2>/dev/null || continue; \
 		[ -s "$$tmp" ] || continue; \
 		out="$$(NO_COLOR=1 python3 examples/explain/verify_encoding.py --strict \
 			"$$tmp" "$$obs" 2>&1)"; \
@@ -1397,7 +1367,6 @@ SYNC_EXCLUDES = \
 	--exclude='catalog-checks/' \
 	--exclude='/catalog/' \
 	--exclude='formal/' \
-	--exclude='internal/app/oscal/export_test.go' \
 	--exclude='visuals/' \
 	--exclude='docs/reasoning-engines/'
 

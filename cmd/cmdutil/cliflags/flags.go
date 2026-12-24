@@ -43,8 +43,8 @@ const (
 )
 
 // DynamicDefaultHelpSuffix is appended to flag help text when the default
-// value may be resolved from environment variables, project config, or user config.
-const DynamicDefaultHelpSuffix = " Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in."
+// value may be resolved from environment variables.
+const DynamicDefaultHelpSuffix = " Resolved default may come from STAVE_* env vars, else built-in."
 
 // GlobalFlags represents the state of persistent flags registered at the root.
 type GlobalFlags struct {
@@ -331,6 +331,26 @@ func ResolveObservationsEnv(cmd *cobra.Command, current string) string {
 func ResolveEvalTimeEnv(cmd *cobra.Command, current string) string {
 	if !cmd.Flags().Changed("eval-time") {
 		if v := env.EvalTime.Value(); v != "" {
+			return v
+		}
+	}
+	return current
+}
+
+// ResolveCIFailurePolicyEnv returns STAVE_CI_FAILURE_POLICY (or its built-in
+// default) for --policy when the flag was not set.
+func ResolveCIFailurePolicyEnv(cmd *cobra.Command, current string) string {
+	if !cmd.Flags().Changed("policy") {
+		return env.CIFailurePolicy.Value()
+	}
+	return current
+}
+
+// ResolveMaxUnsafeEnv returns STAVE_MAX_UNSAFE for --max-unsafe when the
+// flag was not set. Returns the original value if no override applies.
+func ResolveMaxUnsafeEnv(cmd *cobra.Command, current string) string {
+	if !cmd.Flags().Changed("max-unsafe") {
+		if v := env.MaxUnsafe.Value(); v != "" {
 			return v
 		}
 	}

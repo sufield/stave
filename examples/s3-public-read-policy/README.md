@@ -71,13 +71,13 @@ cd examples/s3-public-read-policy
 
 ```
 === before (vulnerable) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.S3.PUBLIC.001 fired on 1 asset(s):
- - arn:aws:s3:::acme-customer-uploads severity=critical exposure_score=100.00
+ - arn:aws:s3:::acme-customer-uploads severity=critical
  assertion: fires=true (expected) ✓
 
 === after (remediated) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.S3.PUBLIC.001: no findings
  assertion: fires=false (expected) ✓
 ```
@@ -116,9 +116,7 @@ not be enough to fire the control.
 ## What the bucket policy looks like
 
 The observation carries the raw policy under
-`properties.storage.policy_json` so `pkg/stave/ExportPolicies`
-can surface it for downstream solver work (this — broad write
-scope — will use this path).
+`properties.storage.policy_json`, where the controls read it.
 
 Before:
 

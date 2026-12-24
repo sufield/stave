@@ -15,13 +15,11 @@ import (
 // of the cloud-security engineer. cmd/testdata/persona-map.md gives
 // the reason for each row and the persona of every other command.
 var coreCommands = []string{
-	"apply", "plan", "lint", "pack", "pack list",
-	"explain", "diagnose", "diagnose explain", "diagnose finding", "diagnose report", "diagnose trace",
-	"readiness", "bisect", "search", "fingerprint", "fingerprint explain",
-	"snapshot", "snapshot compare", "snapshot diff",
+	"apply", "plan", "lint",
+	"diagnose", "diagnose finding", "diagnose trace", "diagnose control", "diagnose bisect", "diagnose fingerprint",
 	"diff", "ci", "ci gate", "ci baseline", "ci baseline save", "ci baseline check",
-	"exempt", "exempt acknowledge", "exempt asset", "exempt except", "exempt lint", "exempt list", "exempt remove",
-	"version", "capabilities",
+	"exempt", "exempt acknowledge", "exempt asset", "exempt except", "exempt list", "exempt remove",
+	"version",
 }
 
 const personaMapPath = "testdata/persona-map.md"

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6fecdd6d0abfdf1805053291608497154470c6560aaf94c1c5237bfb3969a142",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "cfb335b8abfe5c9a7ee8110a2b8846e43c36616d852b828f1f0ecb0432d294c6",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -86,25 +80,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.RDS.MONITORING.001",
-      "asset_id": "test-rds-instance",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-rds-monitoring-fail/controls",
       "observations": "testdata/e2e/e2e-forge-rds-monitoring-fail/observations"

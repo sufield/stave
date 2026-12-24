@@ -8,7 +8,7 @@ All commands ship in the standard `stave` binary. No build tags are
 required. Descriptions are each command's one-line summary; run
 `stave <command> --help` for full usage, flags, and exit codes.
 
-_35 commands across 9 groups._
+_23 commands across 6 groups._
 
 ## Control Engine
 
@@ -16,32 +16,22 @@ _35 commands across 9 groups._
 |---|---|
 | `apply` | Run control evaluation after plan checks pass |
 | `diagnose` | Diagnose evaluation inputs and results |
-| `diagnose explain` | Generate guided remediation playbook for a finding |
+| `diagnose bisect` | Find when a control was first violated |
+| `diagnose control` | Explain how a control evaluates and which fields it needs |
 | `diagnose finding` | Deep-dive analysis of a single finding |
-| `diagnose report` | Generate a plain-text report from evaluation output |
+| `diagnose fingerprint` | Show the policy fingerprint preimage and diagnosis |
 | `diagnose trace` | Trace predicate evaluation for a single control against a single asset |
-| `explain` | Explain how a control evaluates and which fields it needs |
 
 ## Workflow & CI
 
 | Command | Description |
 |---|---|
-| `bisect` | Find when a control was first violated |
 | `ci` | CI/CD policy and baseline commands |
 | `ci baseline` | Manage baseline findings for fail-on-new CI workflows |
 | `ci baseline check` | Compare evaluation findings against baseline and detect new findings |
 | `ci baseline save` | Save evaluation findings as baseline |
 | `ci gate` | Enforce CI failure policy modes from config or flags |
 | `diff` | Compare a before and an after: resolved, remaining and new findings |
-| `snapshot` | Snapshot inspection commands |
-| `snapshot compare` | Compare two explicit snapshot files |
-| `snapshot diff` | Compare the latest two observation snapshots |
-
-## Security Analysis
-
-| Command | Description |
-|---|---|
-| `search` | Find catalog entries matching a free-form intent |
 
 ## Risk Acceptance
 
@@ -51,7 +41,6 @@ _35 commands across 9 groups._
 | `exempt acknowledge` | Add a formal risk acceptance |
 | `exempt asset` | Add a scope exclusion (exemption) |
 | `exempt except` | Add an operational suppression |
-| `exempt lint` | Lint the acceptance file |
 | `exempt list` | List all active risk acceptances |
 | `exempt remove` | Mark an acknowledgment as revoked |
 
@@ -65,23 +54,7 @@ _35 commands across 9 groups._
 
 | Command | Description |
 |---|---|
-| `capabilities` | Print supported input types and version constraints |
-| `plan` | Preview which controls will evaluate, by service and severity |
-| `readiness` | Report what Stave can/can't evaluate given the supplied observations |
-
-## Templates & Packs
-
-| Command | Description |
-|---|---|
-| `pack` | Concern packs — named control groupings and their data requirements |
-| `pack list` | List available concern packs and their control counts |
-
-## Snapshot & Transform
-
-| Command | Description |
-|---|---|
-| `fingerprint` | Policy fingerprint diagnostics |
-| `fingerprint explain` | Show the policy fingerprint preimage and diagnosis |
+| `plan` | Preview coverage: which controls can evaluate, before or after collection |
 
 ## Environment & Config
 

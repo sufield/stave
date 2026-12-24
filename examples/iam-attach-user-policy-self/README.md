@@ -80,13 +80,13 @@ Captured output:
 
 ```
 === before (self-attach allowed) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001 fired on 1 asset(s):
- - arn:aws:iam::111122223333:user/eve severity=critical exposure_score=100.00
+ - arn:aws:iam::111122223333:user/eve severity=critical
  assertion: fires=true (expected) ✓
 
 === after (self-attach removed) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001: no findings
  assertion: fires=false (expected) ✓
 ```

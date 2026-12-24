@@ -5,24 +5,24 @@ import (
 	"io"
 
 	"github.com/sufield/stave/cmd/cmdutil"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/util/jsonutil"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // ExplainResultRenderer is the polymorphic format-dispatch interface
-// for `stave explain`. Concrete implementations delegate to
+// for `stave diagnose control`. Concrete implementations delegate to
 // jsonutil.WriteIndented (JSON) or text.WriteExplainText (text).
 //
 // Two formats: json and text (default).
 type ExplainResultRenderer interface {
-	Render(w io.Writer, result stave.ExplainResult) error
+	Render(w io.Writer, result diagops.ExplainResult) error
 }
 
 // ExplainResultJSONRenderer emits the explain result as indented JSON.
 type ExplainResultJSONRenderer struct{}
 
 // Render implements ExplainResultRenderer.
-func (ExplainResultJSONRenderer) Render(w io.Writer, result stave.ExplainResult) error {
+func (ExplainResultJSONRenderer) Render(w io.Writer, result diagops.ExplainResult) error {
 	if err := jsonutil.WriteIndented(w, result); err != nil {
 		return fmt.Errorf("write explain JSON: %w", err)
 	}
@@ -34,8 +34,8 @@ func (ExplainResultJSONRenderer) Render(w io.Writer, result stave.ExplainResult)
 type ExplainResultTextRenderer struct{}
 
 // Render implements ExplainResultRenderer.
-func (ExplainResultTextRenderer) Render(w io.Writer, result stave.ExplainResult) error {
-	if err := stave.WriteExplainText(w, result); err != nil {
+func (ExplainResultTextRenderer) Render(w io.Writer, result diagops.ExplainResult) error {
+	if err := diagops.WriteExplainText(w, result); err != nil {
 		return fmt.Errorf("write explain text: %w", err)
 	}
 	return nil

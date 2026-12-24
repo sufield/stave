@@ -44,8 +44,7 @@ func (cr CompareResult) HasRegressions() bool {
 }
 
 // Compare runs a baseline/target finding comparison and produces an
-// attestation report. This is the shared logic used by both the
-// fix-loop and verify commands.
+// attestation report, as `stave diff BEFORE AFTER` prints it.
 func Compare(req CompareRequest) (CompareResult, error) {
 	diff := evaluation.CompareVerificationFindings(req.BaselineFindings, req.TargetFindings)
 

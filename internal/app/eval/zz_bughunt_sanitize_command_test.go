@@ -1,10 +1,8 @@
 package eval
 
 import (
-	"strings"
 	"testing"
 
-	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 )
@@ -20,14 +18,12 @@ func (mockSanitizer) ID(s string) string {
 	return s
 }
 
-func TestBugHunt_SanitizeFinding_SanitizesRemediationCommand(t *testing.T) {
+// The fix plan's target names the asset, so sanitization must mask it.
+func TestBugHunt_SanitizeFinding_SanitizesPlanTarget(t *testing.T) {
 	f := remediation.Finding{
 		AssetID: "sensitive-arn",
-		RemediationSpec: policy.RemediationSpec{
-			Action: "aws s3api put-bucket-versioning --bucket <id>",
-		},
 		RemediationPlan: &evaluation.RemediationPlan{
-			Command: "aws s3api put-bucket-versioning --bucket sensitive-arn",
+			Target: evaluation.RemediationTarget{AssetID: "sensitive-arn"},
 		},
 	}
 
@@ -36,14 +32,7 @@ func TestBugHunt_SanitizeFinding_SanitizesRemediationCommand(t *testing.T) {
 	if sanitized.RemediationPlan == nil {
 		t.Fatal("expected RemediationPlan to be present")
 	}
-
-	// Under the buggy code: RemediationPlan.Command is not sanitized,
-	// so it still contains "sensitive-arn".
-	if strings.Contains(sanitized.RemediationPlan.Command, "sensitive-arn") {
-		t.Errorf("sanitization leak: command still contains sensitive asset ID: %q", sanitized.RemediationPlan.Command)
-	}
-
-	if !strings.Contains(sanitized.RemediationPlan.Command, "masked-id") {
-		t.Errorf("expected command to contain masked ID, got: %q", sanitized.RemediationPlan.Command)
+	if got := sanitized.RemediationPlan.Target.AssetID; got != "masked-id" {
+		t.Errorf("plan target = %q, want masked-id", got)
 	}
 }

@@ -1,7 +1,7 @@
 # Verify stdout/stderr separation (clig.dev § Output)
 
 # Data (JSON findings) goes to stdout, not stderr
-exec stave apply --controls controls --observations observations-clean --max-unsafe 168h --now 2026-01-11T00:00:00Z --format json
+exec stave apply --controls controls --observations observations-clean --max-unsafe 168h --eval-time 2026-01-11T00:00:00Z --format json
 stdout '"schema_version"'
 stdout '"status"'
 
@@ -10,7 +10,7 @@ stdout '"status"'
 ! stdout 'error'
 
 # Capabilities data goes to stdout
-exec stave capabilities
+exec stave version --capabilities
 stdout '"version"'
 
 -- controls/CTL.TEST.001.yaml --

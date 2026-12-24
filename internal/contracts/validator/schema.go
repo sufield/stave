@@ -138,14 +138,36 @@ type Validator struct {
 	// Reads under mu.RLock(); writes (only on first compilation
 	// for a given key) under mu.Lock() alongside compiler use.
 	compiled map[string]*jsonschema.Schema
+	// resources records URIs already added to compiler; adding one twice
+	// is an error, and a referenced schema may be added before its own kind.
+	resources map[string]bool
+}
+
+// referencedKinds lists, per kind, the other embedded schemas its $refs
+// name by $id: out.v0.1 findings reuse finding.v1.
+var referencedKinds = map[schemas.Kind][]schemas.Kind{
+	schemas.KindOutput: {schemas.KindFinding},
 }
 
 // New creates an initialized Validator with an empty schema cache.
 func New() *Validator {
 	return &Validator{
-		compiler: jsonschema.NewCompiler(),
-		compiled: make(map[string]*jsonschema.Schema),
+		compiler:  jsonschema.NewCompiler(),
+		compiled:  make(map[string]*jsonschema.Schema),
+		resources: make(map[string]bool),
 	}
+}
+
+// addResource adds doc to the compiler under uri once.
+func (v *Validator) addResource(uri string, doc any) error {
+	if v.resources[uri] {
+		return nil
+	}
+	if err := v.compiler.AddResource(uri, doc); err != nil {
+		return fmt.Errorf("add schema resource %s: %w", uri, err)
+	}
+	v.resources[uri] = true
+	return nil
 }
 
 // Validate executes the appropriate schema check based on the provided request.
@@ -237,13 +259,26 @@ func (v *Validator) getSchema(kind schemas.Kind, version string) (*jsonschema.Sc
 		if unmarshalErr := json.Unmarshal(sub.Bytes, &subDoc); unmarshalErr != nil {
 			return nil, fmt.Errorf("parse sub-schema %s: %w", sub.URI, unmarshalErr)
 		}
-		if addErr := v.compiler.AddResource(sub.URI, subDoc); addErr != nil {
+		if addErr := v.addResource(sub.URI, subDoc); addErr != nil {
 			return nil, fmt.Errorf("add sub-schema resource %s: %w", sub.URI, addErr)
+		}
+	}
+	for _, ref := range referencedKinds[kind] {
+		refRaw, refErr := schemas.LoadSchema(ref, ver)
+		if refErr != nil {
+			return nil, fmt.Errorf("load referenced schema %s/%s: %w", ref, ver, refErr)
+		}
+		var refDoc any
+		if unmarshalErr := json.Unmarshal(refRaw, &refDoc); unmarshalErr != nil {
+			return nil, fmt.Errorf("parse referenced schema %s/%s: %w", ref, ver, unmarshalErr)
+		}
+		if addErr := v.addResource(fmt.Sprintf("urn:stave:schema:%s:%s", ref, ver), refDoc); addErr != nil {
+			return nil, fmt.Errorf("add referenced schema %s/%s: %w", ref, ver, addErr)
 		}
 	}
 
 	schemaID := fmt.Sprintf("urn:stave:schema:%s:%s", kind, ver)
-	if addErr := v.compiler.AddResource(schemaID, doc); addErr != nil {
+	if addErr := v.addResource(schemaID, doc); addErr != nil {
 		return nil, fmt.Errorf("failed to add schema resource: %w", addErr)
 	}
 

@@ -18,19 +18,6 @@ type Group struct {
 	AssetType            kernel.AssetType           `json:"asset_type"`
 	RemediationPlan      evaluation.RemediationPlan `json:"fix_plan"`
 	ContributingControls []kernel.ControlID         `json:"contributing_controls"`
-	FindingCount         int                        `json:"finding_count"`
-}
-
-// GroupStats computes aggregate statistics across remediation groups.
-func GroupStats(groups []Group) (totalFindings int, hasMulti bool) {
-	for i := range groups {
-		g := &groups[i]
-		totalFindings += g.FindingCount
-		if g.FindingCount > 1 {
-			hasMulti = true
-		}
-	}
-	return totalFindings, hasMulti
 }
 
 // PrepareForGrouping computes action fingerprints and stable group IDs
@@ -64,7 +51,6 @@ type groupEntry struct {
 	assetType       kernel.AssetType
 	remediationPlan evaluation.RemediationPlan
 	controlSet      map[kernel.ControlID]struct{}
-	findingCount    int
 }
 
 type accumulator struct {
@@ -99,7 +85,6 @@ func (a *accumulator) add(f *Finding) {
 
 	if g, ok := a.groups[key]; ok {
 		g.controlSet[f.ControlID] = struct{}{}
-		g.findingCount++
 		return
 	}
 
@@ -110,7 +95,6 @@ func (a *accumulator) add(f *Finding) {
 		assetType:       f.AssetType,
 		remediationPlan: plan,
 		controlSet:      map[kernel.ControlID]struct{}{f.ControlID: {}},
-		findingCount:    1,
 	}
 	a.order = append(a.order, key)
 }
@@ -136,7 +120,6 @@ func (a *accumulator) toSortedGroups() []Group {
 			AssetType:            g.assetType,
 			RemediationPlan:      g.remediationPlan,
 			ContributingControls: controls,
-			FindingCount:         g.findingCount,
 		})
 	}
 

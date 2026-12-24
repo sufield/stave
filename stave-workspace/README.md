@@ -1,12 +1,11 @@
 # Stave Coder workspace template
 
 A Coder workspace template that gives adopters a fully-configured
-Stave environment in one click: `stave` and `stave-mcp` pre-built and
+Stave environment in one click: `stave` pre-built and
 on `$PATH`, Steampipe (with the AWS plugin) installed, the full
 control and chain catalogs available at `~/chains` and
-`~/stave/controls`, every bundled example at `~/examples`, every
-workflow guide at `~/guides`, and the MCP server running in the
-background ready for an AI client to connect.
+`~/stave/controls`, every bundled example at `~/examples` and every
+workflow guide at `~/guides`.
 
 **Zero setup.** First evaluation in under 60 seconds:
 
@@ -19,7 +18,6 @@ bash ~/examples/demo-ai-security/run.sh
 | Tool / file | Where | What |
 |---|---|---|
 | `stave` | `/usr/local/bin/stave` | The CLI, built from `cmd/stave` |
-| `stave-mcp` | `/usr/local/bin/stave-mcp` | The MCP server, built from `cmd/mcp` |
 | Control catalog | `/opt/stave/controls` (also `$STAVE_CONTROLS`) | 2,650+ controls |
 | Chain catalog | `/opt/stave/chains` (also `$STAVE_CHAINS`, `~/chains`) | 585+ compound-risk chains |
 | Examples | `/opt/stave/examples` (also `~/examples`) | Demo snapshots + `run.sh` per scenario |
@@ -104,5 +102,3 @@ to minimize surface area for adoption.
 
 - [`Dockerfile`](./Dockerfile) — the workspace image (iteration 1).
 - [`motd.sh`](./motd.sh) — terminal banner shown on every shell.
-- [`cmd/mcp/README.md`](../cmd/mcp/README.md) — MCP
-  server protocol, tool list, hosted-mode details.

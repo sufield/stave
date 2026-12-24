@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "7b206fad5bf4cb9a9435e501d1e14e534a14b098e76b416bafb261976b2de7cd",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "4f5a9b4d2315b926176341e29cf057cfcbf7e3aa524f33ba8a7700f3e65fd112",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cloudfront-headers-pass/controls",
       "observations": "testdata/e2e/e2e-forge-cloudfront-headers-pass/observations"

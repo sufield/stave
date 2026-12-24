@@ -5,7 +5,7 @@ import (
 	"io"
 
 	"github.com/sufield/stave/cmd/cmdutil"
-	"github.com/sufield/stave/pkg/stave"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 )
 
 // TraceRenderer is the polymorphic format-dispatch interface for
@@ -14,14 +14,14 @@ import (
 //
 // Two formats: json and text (default).
 type TraceRenderer interface {
-	Render(w io.Writer, result stave.PredicateTraceResult) error
+	Render(w io.Writer, result diagops.PredicateTraceResult) error
 }
 
 // TraceJSONRenderer emits the trace result as JSON.
 type TraceJSONRenderer struct{}
 
 // Render implements TraceRenderer.
-func (TraceJSONRenderer) Render(w io.Writer, result stave.PredicateTraceResult) error {
+func (TraceJSONRenderer) Render(w io.Writer, result diagops.PredicateTraceResult) error {
 	if err := result.RenderJSON(w); err != nil {
 		return fmt.Errorf("render output: %w", err)
 	}
@@ -32,7 +32,7 @@ func (TraceJSONRenderer) Render(w io.Writer, result stave.PredicateTraceResult) 
 type TraceTextRenderer struct{}
 
 // Render implements TraceRenderer.
-func (TraceTextRenderer) Render(w io.Writer, result stave.PredicateTraceResult) error {
+func (TraceTextRenderer) Render(w io.Writer, result diagops.PredicateTraceResult) error {
 	if err := result.RenderText(w); err != nil {
 		return fmt.Errorf("render output: %w", err)
 	}

@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "4b2eb1175a3f39f2facd9da12c81ee1674336a19f2fecd9eb7cd19fd94745ee9",
@@ -14,13 +13,8 @@
       },
       "overall": "ed5adbd782abc369cbd97dc9275d59480ca01d9bc7e607e62fbc264312afd8fc"
     },
-    "policy_fingerprint": "7ef9140dce59dcf897376794b124bf26382cc3e6b338c587195157607a0b7ce8",
+    "policy_fingerprint": "1cc3b921f9e7896c14a924189eabf6e34409bce563e6f8be0eb7cdb334f27ee5",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -95,8 +89,7 @@
         "target": {
           "asset_id": "i-0a1b2c3d4e5f",
           "asset_type": "aws_ec2_instance"
-        },
-        "action": "Set `HttpPutResponseHopLimit` to 1: `aws ec2 modify-instance-metadata-options --instance-id i-0a1b2c3d4e5f --http-put-response-hop-limit 1 --http-tokens required --http-endpoint enabled`. If the workload requires hop limit 2 (specific bridge- networked containers that need IMDS), document the requirement and pair it with strict per-container network segmentation (e.g., use the EKS pod identity agent so containers do not reach IMDS at all)."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -119,19 +112,6 @@
           "description": "Container-aware IMDS bypass is detected (CTL.EC2.IMDSV2.002 — host-network or bridge+hop\u003e1 containers reach the metadata endpoint) AND either the hop limit alone is excessive or IMDSv2 is not enforced at all. Multiple credential-theft preconditions stack: containers can reach IMDS, the hop allowance is generous, and the basic IMDSv1 protections may not even be in place. A compromised container retrieves the host's IAM role credentials and operates with host-level permissions across the account.\n"
         }
       ],
-      "sla_deadline_hours": 1440,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 51.369863013698634,
-      "score_breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "compute.ec2.imds_hop_limit_excessive eq true",
@@ -186,8 +166,7 @@
             "has_safe_default": false,
             "description": "Change compute.kind away from instance"
           }
-        ],
-        "action": "Set `HttpPutResponseHopLimit` to 1: `aws ec2 modify-instance-metadata-options --instance-id i-0a1b2c3d4e5f --http-put-response-hop-limit 1 --http-tokens required --http-endpoint enabled`. If the workload requires hop limit 2 (specific bridge- networked containers that need IMDS), document the requirement and pair it with strict per-container network segmentation (e.g., use the EKS pod identity agent so containers do not reach IMDS at all)."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -245,9 +224,7 @@
       "headline_finding_id": "sha256:42fcbec31f77259c",
       "member_finding_ids": [
         "sha256:42fcbec31f77259c"
-      ],
-      "consolidated_score": 51.369863013698634,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -259,38 +236,17 @@
         "target": {
           "asset_id": "i-0a1b2c3d4e5f",
           "asset_type": "aws_ec2_instance"
-        },
-        "action": "Set `HttpPutResponseHopLimit` to 1: `aws ec2 modify-instance-metadata-options --instance-id i-0a1b2c3d4e5f --http-put-response-hop-limit 1 --http-tokens required --http-endpoint enabled`. If the workload requires hop limit 2 (specific bridge- networked containers that need IMDS), document the requirement and pair it with strict per-container network segmentation (e.g., use the EKS pod identity agent so containers do not reach IMDS at all)."
+        }
       },
       "contributing_controls": [
         "CTL.EC2.IMDS.HOPLIMIT.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.EC2.IMDS.HOPLIMIT.001",
-      "asset_id": "i-0a1b2c3d4e5f",
-      "exposure_score": 51.369863013698634,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -342,8 +298,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -372,7 +327,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

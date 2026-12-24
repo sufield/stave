@@ -9,7 +9,6 @@ import (
 // Metadata holds typed provenance for an evaluation run: how controls were
 // selected, where they came from, and the state of the source repository.
 type Metadata struct {
-	ContextName   string             `json:"context_name"`
 	ControlSource ControlSourceInfo  `json:"control_source"`
 	ResolvedPaths ResolvedPaths      `json:"resolved_paths"`
 	Integrity     *IntegrityStatus   `json:"integrity,omitempty"`
@@ -53,7 +52,6 @@ const (
 // ControlSourceInfo records which controls were loaded and from where.
 type ControlSourceInfo struct {
 	Source             ControlSourceMode  `json:"source"`
-	EnabledPacks       []kernel.PackName  `json:"enabled_packs,omitempty"`
 	ResolvedControlIDs []kernel.ControlID `json:"resolved_control_ids,omitempty"`
 	RegistryVersion    string             `json:"registry_version,omitempty"`
 	RegistryHash       kernel.Digest      `json:"registry_hash,omitempty"`

@@ -5,11 +5,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"slices"
 
-	"github.com/sufield/stave/cmd/cmdutil/projconfig"
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
+	exemptops "github.com/sufield/stave/internal/cli/ops/exempt"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // Input is the per-run payload for the validate command. All cobra-owned
@@ -33,6 +34,9 @@ func runValidate(ctx context.Context, in Input) error {
 	in.Opts.logEnvironment()
 	in.Rt.Quiet = in.Quiet
 
+	if in.Opts.ExemptFile != "" {
+		return runLintExemptions(in)
+	}
 	if in.Opts.InputPath != "" {
 		return runValidateSingleFile(ctx, in)
 	}
@@ -42,10 +46,8 @@ func runValidate(ctx context.Context, in Input) error {
 // runValidateProject validates the controls/observations project through the
 // pkg/stave facade and applies the result (output, staleness, exit, hint).
 func runValidateProject(ctx context.Context, in Input) error {
-	enabledPacks, packLoadErr := discoverEnabledPacks()
-
 	done := in.Rt.BeginProgress("validate artifacts")
-	res, err := stave.ValidateProject(ctx, stave.ValidateProjectRequest{
+	res, err := applyops.ValidateProject(ctx, applyops.ValidateProjectRequest{
 		ControlsDir:     in.Opts.Controls,
 		ObservationsDir: in.Opts.Observations,
 		MaxUnsafe:       in.Opts.MaxUnsafeDuration,
@@ -58,7 +60,7 @@ func runValidateProject(ctx context.Context, in Input) error {
 		Template:        in.Opts.Template,
 		AssertRecent:    in.Opts.AssertRecent,
 		Check:           in.Opts.Check,
-	}, enabledPacks, packLoadErr, ui.SeverityLabel, ui.ExecuteTemplate)
+	}, ui.SeverityLabel, ui.ExecuteTemplate)
 	done()
 
 	if err != nil {
@@ -102,7 +104,7 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 		kind = canonical
 	}
 
-	res, err := stave.ValidateContent(
+	res, err := applyops.ValidateContent(
 		data, kind, in.Opts.SchemaVersion, in.Opts.Strict,
 		in.Format, in.Opts.Template, in.Opts.FixHints, in.ShowAll,
 		in.Opts.Controls, in.Opts.Observations,
@@ -117,7 +119,7 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 	}
 
 	if slices.Contains(in.Opts.Check, "collector-contract") && isObservationKind(kind) {
-		ccRes, cerr := stave.ValidateContentContract(ctx, data, in.Format, in.Opts.FixHints)
+		ccRes, cerr := applyops.ValidateContentContract(ctx, data, in.Format, in.Opts.FixHints)
 		if cerr != nil {
 			return fmt.Errorf("contract check: %w", cerr)
 		}
@@ -136,17 +138,45 @@ func isObservationKind(kind string) bool {
 	return kind == "observation" || kind == ""
 }
 
-// discoverEnabledPacks reads the project's enabled control packs from
-// stave.yaml (a command-layer concern). It returns the pack names and, when
-// the config could not be read, the load error string — both passed to the
-// validate facade which turns them into pack diagnostics.
-func discoverEnabledPacks() ([]string, string) {
-	cfg, ok, err := projconfig.FindProjectConfig()
+// runLintExemptions checks the risk-acceptance file for required fields,
+// date formats and structure. Overdue reviews are warnings, or errors with
+// --strict.
+func runLintExemptions(in Input) error {
+	// The library reads a missing acceptance file as empty; a file named
+	// for linting must exist.
+	if _, err := os.Stat(in.Opts.ExemptFile); err != nil {
+		return &ui.UserError{Err: fmt.Errorf("--exempt-file: %w", err)}
+	}
+	result, err := exemptops.ValidateAcceptances(in.Opts.ExemptFile)
 	if err != nil {
-		return nil, err.Error()
+		// It only reads and parses the user's file: any failure is an input error.
+		return &ui.UserError{Err: err}
 	}
-	if !ok {
-		return nil, ""
+	w := in.Out
+	if result.HasNoIssues() {
+		if _, werr := fmt.Fprintln(w, "Acceptance file is valid."); werr != nil {
+			return fmt.Errorf("write output: %w", werr)
+		}
+		return nil
 	}
-	return cfg.EnabledControlPacks, ""
+	for _, e := range result.Errors {
+		if _, werr := fmt.Fprintf(w, "  ERROR: %s\n", e); werr != nil {
+			return fmt.Errorf("write output: %w", werr)
+		}
+	}
+	for i, warn := range result.Warnings {
+		if i >= 2 && !in.ShowAll {
+			if _, werr := fmt.Fprintf(w, "  ... %d more warnings (use --all to see all)\n", len(result.Warnings)-2); werr != nil {
+				return fmt.Errorf("write output: %w", werr)
+			}
+			break
+		}
+		if _, werr := fmt.Fprintf(w, "  WARNING: %s\n", warn); werr != nil {
+			return fmt.Errorf("write output: %w", werr)
+		}
+	}
+	if !result.IsValid(in.Opts.Strict) {
+		return &ui.UserError{Err: errors.New("acceptance file failed lint")}
+	}
+	return nil
 }

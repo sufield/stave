@@ -11,7 +11,7 @@ import (
 // view of the internal evaluation report; fields not listed here
 // are omitted by design. Add fields when a consumer demonstrates a
 // concrete need.
-// Used by: bucket-intent, stave-explorer, stave-grc, stave-hackerone-tests, stave-preflight.
+// Callers: outside this repository, in bucket-intent, stave-explorer, stave-grc, stave-hackerone-tests, stave-preflight.
 type Assessment struct {
 	// SchemaVersion identifies the evaluation output schema
 	// version (e.g. "out.v0.1").
@@ -23,9 +23,6 @@ type Assessment struct {
 	// Run records metadata about the evaluation execution.
 	Run RunInfo
 
-	// Summary is the aggregate counts view.
-	Summary Summary
-
 	// UnevaluatedAssets are assets of the latest snapshot that no
 	// control evaluated: no control applies to their type, or every
 	// control that applies reads none of their fields. A clean result
@@ -33,15 +30,15 @@ type Assessment struct {
 	UnevaluatedAssets []UnevaluatedAsset
 
 	// Findings is every per-(control, asset) violation, ordered
-	// by ExposureScore descending with deterministic tiebreakers.
+	// by control ID, asset ID and finding ID.
 	Findings []Finding
 
 	// MarkerFindings are fact-recording findings emitted by
 	// TypeMarker controls (e.g. "this S3 bucket is tagged
 	// data-classification=phi"). They participate in chain
 	// detection so cross-resource compounds can compose them with
-	// violation findings, but never count toward Status,
-	// Summary.Violations, or exit codes. Empty when the catalog
+	// violation findings, but never count toward Status
+	// or exit codes. Empty when the catalog
 	// has no marker controls.
 	MarkerFindings []Finding
 
@@ -81,13 +78,6 @@ type Assessment struct {
 	// neither findings nor passes (the CLI exits 5 when these exist and
 	// there are no findings).
 	Indeterminate []Finding
-
-	// SLABreaches counts the findings whose dwell time exceeded
-	// their severity-specific SLA deadline. Always 0 when
-	// [Config.SLAConfig] is nil. Use this for high-level
-	// dashboards; per-finding breach context lives on
-	// [Finding.SLABreached] / SLAOverdueHours.
-	SLABreaches int
 }
 
 // RunInfo records execution metadata for the evaluation.
@@ -103,44 +93,6 @@ type RunInfo struct {
 	// MaxUnsafe is the maximum-unsafe-duration threshold used
 	// during evaluation.
 	MaxUnsafe time.Duration
-
-	// Snapshots is the number of observation snapshots consumed.
-	Snapshots int
-}
-
-// Summary is the aggregate counts view over an evaluation run.
-type Summary struct {
-	// TotalAssets is the count of distinct assets at least one
-	// control evaluated. Assets in Assessment.UnevaluatedAssets are
-	// not counted.
-	TotalAssets int
-
-	// Unevaluated is len(Assessment.UnevaluatedAssets).
-	Unevaluated int
-
-	// ExposedResources is the count of assets with at least one
-	// finding.
-	ExposedResources int
-
-	// Violations is the total finding count (per-control,
-	// per-asset). Equal to len(Assessment.Findings).
-	Violations int
-
-	// FrameworkReadiness reports per-framework compliance scoring.
-	// Populated when controls in the catalog declare framework
-	// citations; empty otherwise. Used by [Score] for the
-	// coverage component when a Compliance filter is supplied.
-	FrameworkReadiness []FrameworkReadiness
-}
-
-// FrameworkReadiness is the per-framework readiness summary.
-// Mirrored from the internal evaluation type so the public surface
-// stays stable across engine refactors.
-type FrameworkReadiness struct {
-	Framework        string
-	TotalControls    int
-	PassingControls  int
-	ReadinessPercent int
 }
 
 // CoveragePosture is the per-tool, per-domain coverage aggregation.

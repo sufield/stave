@@ -9,11 +9,10 @@ import (
 // Finding is a per-(control, asset) violation record.
 //
 // This is a trimmed view of the engine's internal finding shape.
-// Fields that are CLI-adapter-specific (owner routing, SLA overlay
-// fields, chain membership annotations, reachability context) or
+// Fields that are CLI-adapter-specific (chain membership annotations, reachability context) or
 // not yet earned through consumer evidence are omitted. Add them
 // here when a consumer demonstrates a concrete need.
-// Used by: bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight.
+// Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight.
 type Finding struct {
 	// FindingID is a stable fingerprint over (control, asset).
 	FindingID FindingID
@@ -23,6 +22,20 @@ type Finding struct {
 
 	// ControlName is the control's human-readable name.
 	ControlName string
+
+	// ControlDescription is the control's description from the catalog.
+	ControlDescription string
+
+	// Exploitability is the finding's exploitability assessment
+	// ("reachable", ...); empty when not assessed.
+	Exploitability string
+
+	// DecidingLayer names the analytical layer that decided the
+	// verdict; empty when not recorded.
+	DecidingLayer string
+
+	// ControlCCMV4 lists the CSA CCM v4 control IDs the control maps to.
+	ControlCCMV4 []string
 
 	// AssetID identifies the failing asset.
 	AssetID AssetID
@@ -101,46 +114,11 @@ type Finding struct {
 	// entries referenced by ChainID.
 	ChainMembership []ChainMembershipEntry
 
-	// ChainBonus is the ExposureScore multiplier applied to this
-	// finding by virtue of its chain membership: 1.0× for findings
-	// on 0 chains, 1.5× for 1 chain, 2.0× for 2+ chains. Populated
-	// by the engine's ranking pass. Useful when rendering scores
-	// with provenance (e.g. "ExposureScore: 7.6 (2.0× chain
-	// bonus)"). Defaults to 1.0 for findings not enrolled in any
-	// chain.
-	ChainBonus float64
-
-	// ExposureScore is the priority score the engine assigned
-	// after risk enrichment. Higher scores are more urgent.
-	// Incorporates ChainBonus; sort findings by ExposureScore
-	// descending to surface chain-member findings first.
-	ExposureScore float64
-
 	// Reachability carries IAM-graph context for this finding —
 	// populated when the snapshot includes identity data and the
 	// reachability annotator has run. Nil when no IAM context was
-	// available. Use [Reachability.BlastRadiusScore] to rank
-	// findings by their reachable-principal blast radius.
+	// available.
 	Reachability *Reachability
-
-	// SLABreached marks the finding as past its SLA deadline. Set
-	// only when [Config.SLAConfig] is provided. Use together with
-	// SLAOverdueHours to render breach context.
-	SLABreached bool
-
-	// SLADeadlineHours is the deadline in hours the engine applied
-	// for this finding's severity. Nil when no SLA config was set
-	// or no deadline was defined for the severity.
-	SLADeadlineHours *float64
-
-	// SLAOverdueHours is the dwell-time excess past the deadline.
-	// Nil unless SLABreached.
-	SLAOverdueHours *float64
-
-	// SLAEscalatedSeverity carries the post-escalation severity
-	// when the finding has been overdue for a multiple of its
-	// deadline. Empty when no escalation applied.
-	SLAEscalatedSeverity Severity
 
 	// LifecycleDeadline is the service deprecation date from the
 	// control's lifecycle block (e.g. "2027-01-31"). Empty when
@@ -226,7 +204,6 @@ type Reachability struct {
 	PrivilegedPrincipalCount   int
 	HighestPrivilegePrincipal  string
 	ExternalPrincipalReachable bool
-	BlastRadiusScore           float64
 }
 
 // MatchedClause is one predicate leaf clause evaluated against a
@@ -248,15 +225,27 @@ type Remediation struct {
 	// Description is a brief human-readable summary.
 	Description string
 
-	// Action is the remediation text itself — either a
-	// parameterized CLI command (e.g., "aws s3api put-bucket-acl ...")
-	// when the catalog authored an executable fix, or prose when
-	// the fix is advisory. Consumers detecting "do we have an
-	// actionable command?" check whether this starts with a
-	// known tool prefix.
+	// Action is the control's static remediation guidance, as
+	// written in its YAML. It may quote example CLI commands with
+	// placeholders such as <id>; Stave does not fill them in.
 	Action string
 
 	// Example shows a concrete usage, when the catalog declared
 	// one.
 	Example string
+
+	// Confidence is the catalog's confidence (0-1) that Changes fix
+	// the finding; 0 when not declared.
+	Confidence float64
+
+	// Changes are the property changes that would fix the finding.
+	Changes []PropertyChange
+}
+
+// PropertyChange is one property edit that would fix a finding.
+type PropertyChange struct {
+	PropertyPath   string
+	CurrentValue   string
+	RequiredValue  string
+	HasSafeDefault bool
 }

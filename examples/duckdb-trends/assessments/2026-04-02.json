@@ -1,0 +1,51 @@
+{
+  "schema_version": "out.v0.1",
+  "kind": "ASSESSMENT",
+  "run": {
+    "eval_time": "2026-04-02T00:00:00Z",
+    "evaluated_state": "deployed"
+  },
+  "status": "NON_COMPLIANT",
+  "findings": [
+    {
+      "control_id": "CTL.IAM.POLICY.ADMIN.001",
+      "control_severity": "high",
+      "asset_id": "arn:aws:demo:us-east-1:111122223333:resource/r009",
+      "asset_type": "aws_demo_resource",
+      "evidence": {
+        "first_unsafe_at": "2026-04-07T12:00:00Z",
+        "unsafe_duration_hours": 54
+      }
+    },
+    {
+      "control_id": "CTL.S3.ENCRYPT.001",
+      "control_severity": "high",
+      "asset_id": "arn:aws:demo:us-east-1:111122223333:resource/r010",
+      "asset_type": "aws_demo_resource",
+      "evidence": {
+        "first_unsafe_at": "2026-04-07T12:00:00Z",
+        "unsafe_duration_hours": 54
+      }
+    },
+    {
+      "control_id": "CTL.S3.LOGGING.001",
+      "control_severity": "medium",
+      "asset_id": "arn:aws:demo:us-east-1:111122223333:resource/r009",
+      "asset_type": "aws_demo_resource",
+      "evidence": {
+        "first_unsafe_at": "2026-04-07T12:00:00Z",
+        "unsafe_duration_hours": 54
+      }
+    },
+    {
+      "control_id": "CTL.IAM.POLICY.SHADOW.001",
+      "control_severity": "medium",
+      "asset_id": "arn:aws:demo:us-east-1:111122223333:resource/r010",
+      "asset_type": "aws_demo_resource",
+      "evidence": {
+        "first_unsafe_at": "2026-04-07T12:00:00Z",
+        "unsafe_duration_hours": 54
+      }
+    }
+  ]
+}

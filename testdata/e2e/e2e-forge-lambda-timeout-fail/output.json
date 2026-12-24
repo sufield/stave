@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "f732c25e199db1133f41fcc0476c63440d87b66f4994161974a5d4f78c712f72",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "27496ca6c75d491b47ccb70b0d8a4028c8e43297e9985f51fefb3144685cfeb8",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.LAMBDA.TIMEOUT.001",
-      "asset_id": "test-lambda-function",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-timeout-fail/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-timeout-fail/observations"

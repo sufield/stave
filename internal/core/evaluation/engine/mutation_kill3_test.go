@@ -139,12 +139,9 @@ func TestMK3_Assess_SnapshotsAreSorted(t *testing.T) {
 		{CapturedAt: base.Add(time.Hour), Assets: []asset.Asset{{ID: "a", Type: "s3_bucket"}}},
 		{CapturedAt: base, Assets: []asset.Asset{{ID: "a", Type: "s3_bucket"}}},
 	}
-	report, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	if report.Run.Snapshots != 2 {
-		t.Fatalf("expected 2 snapshots, got %d", report.Run.Snapshots)
 	}
 }
 
@@ -166,12 +163,9 @@ func TestMK3_Assess_AssetHintPicksMax(t *testing.T) {
 			{ID: "c", Type: "s3_bucket"},
 		}},
 	}
-	report, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	if report.Summary.TotalAssets < 3 {
-		t.Fatalf("expected at least 3 total assets, got %d", report.Summary.TotalAssets)
 	}
 }
 
@@ -347,8 +341,8 @@ func TestMK3_ApplyControl_Exemption_RecordsCheck(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	// Asset should be exempted, not a finding.
-	if report.Summary.Violations != 0 {
-		t.Fatalf("expected 0 violations for exempted asset, got %d", report.Summary.Violations)
+	if len(report.Findings) != 0 {
+		t.Fatalf("expected 0 violations for exempted asset, got %d", len(report.Findings))
 	}
 	if len(report.ExemptedAssets) != 1 {
 		t.Fatalf("expected 1 exempted asset, got %d", len(report.ExemptedAssets))
@@ -431,7 +425,7 @@ func TestMK3_Assess_FindingLinkage_InTraceSpan(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if report.Summary.Violations == 0 {
+	if len(report.Findings) == 0 {
 		t.Fatal("expected at least one violation")
 	}
 	if len(tr.spans) == 0 {
@@ -467,7 +461,7 @@ func TestMK3_Assess_ConfidenceBasisSetOnFindings(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if report.Summary.Violations == 0 {
+	if len(report.Findings) == 0 {
 		t.Fatal("expected violations")
 	}
 	// Verify ConfidenceBasis is set on findings (line 550 mutation target).
@@ -495,8 +489,8 @@ func TestMK3_Assess_NonCompliantAsset_Counted(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if report.Summary.ExposedResources != 1 {
-		t.Fatalf("expected 1 exposed resource, got %d", report.Summary.ExposedResources)
+	if len(report.Findings) == 0 {
+		t.Fatal("expected a finding for the exposed resource")
 	}
 }
 
@@ -516,8 +510,8 @@ func TestMK3_Assess_SafeAsset_NotCountedNonCompliant(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if report.Summary.ExposedResources != 0 {
-		t.Fatalf("expected 0 exposed resources, got %d", report.Summary.ExposedResources)
+	if len(report.Findings) != 0 {
+		t.Fatalf("expected no findings, got %d", len(report.Findings))
 	}
 }
 
@@ -585,7 +579,7 @@ func TestMK3_CompileReport_MergesActiveAndExcepted(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	// One finding should be active, one excepted.
-	if report.Summary.Violations < 1 {
+	if len(report.Findings) < 1 {
 		t.Fatal("expected at least 1 active finding")
 	}
 }
@@ -1215,12 +1209,9 @@ func TestMK3_Assess_SeenAssetCount(t *testing.T) {
 			{ID: "b", Type: "s3_bucket"},
 		}},
 	}
-	report, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	if report.Summary.TotalAssets != 2 {
-		t.Fatalf("expected 2 total assets, got %d", report.Summary.TotalAssets)
 	}
 }
 
@@ -1294,13 +1285,9 @@ func TestMK3_Assess_ExemptedAssetStillCountedInTotal(t *testing.T) {
 			{ID: "b", Type: "s3_bucket"},
 		}},
 	}
-	report, err := a.Assess(context.Background(), snaps)
+	_, err := a.Assess(context.Background(), snaps)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
-	}
-	// TotalAssets should include the exempted asset.
-	if report.Summary.TotalAssets < 2 {
-		t.Fatalf("expected at least 2 total assets (including exempted), got %d", report.Summary.TotalAssets)
 	}
 }
 

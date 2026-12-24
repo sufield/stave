@@ -149,7 +149,7 @@ stave apply --observations testdata/e2e/e2e-01-violation/observations \
 
 Any control whose predicate references duration, age, or freshness.
 The catalog tag is `domain: identity` (for credential TTL) plus
-the `attack_stage: credential_access` family; `stave search
+the `attack_stage: credential_access` family; `stave-author search
 "duration"` enumerates them. The cross-cutting category is
 "requires `--eval-time` for determinism."
 

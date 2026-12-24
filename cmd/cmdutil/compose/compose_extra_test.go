@@ -271,7 +271,7 @@ func TestPrepareEvaluationContext_AllSkipped(t *testing.T) {
 	ec, err := PrepareEvaluationContext(EvalContextRequest{
 		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
-		SkipPathInference:          true,
+		SkipDirChecks:              true,
 		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
@@ -297,7 +297,7 @@ func TestPrepareEvaluationContext_FlagParsing(t *testing.T) {
 		EvalTimeRaw:                "2026-01-15T00:00:00Z",
 		Format:                     "json",
 		FormatChanged:              true,
-		SkipPathInference:          true,
+		SkipDirChecks:              true,
 		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 	})
@@ -324,7 +324,7 @@ func TestPrepareEvaluationContext_BadMaxUnsafe(t *testing.T) {
 		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		MaxUnsafeDuration:          "bad",
-		SkipPathInference:          true,
+		SkipDirChecks:              true,
 		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipClock:                  true,
@@ -340,7 +340,7 @@ func TestPrepareEvaluationContext_BadClock(t *testing.T) {
 		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		EvalTimeRaw:                "bad",
-		SkipPathInference:          true,
+		SkipDirChecks:              true,
 		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
@@ -357,7 +357,7 @@ func TestPrepareEvaluationContext_BadFormat(t *testing.T) {
 		ObservationsDir:            "/tmp/obs",
 		Format:                     "xml",
 		FormatChanged:              true,
-		SkipPathInference:          true,
+		SkipDirChecks:              true,
 		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
@@ -375,7 +375,7 @@ func TestEvalContextRequest_Defaults(t *testing.T) {
 	if req.ControlsDir != "" {
 		t.Fatalf("default ControlsDir should be empty, got %q", req.ControlsDir)
 	}
-	if req.SkipPathInference {
-		t.Fatal("default SkipPathInference should be false")
+	if req.SkipDirChecks {
+		t.Fatal("default SkipDirChecks should be false")
 	}
 }

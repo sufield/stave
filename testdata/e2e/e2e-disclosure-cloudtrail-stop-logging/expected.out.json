@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2024-08-01T000000Z.json": "58406591e89da93224b72cb769aaf0e790371e1d0bc00e6f5e28e54123fc864f",
@@ -14,15 +13,11 @@
       },
       "overall": "96dc031b8adf0fa7bbadfd1f8a3145d077aec7a6eef685ffce43766f2f727901"
     },
-    "policy_fingerprint": "2bb67ef593844dc3b9d7590f4ac4372d34dd952032b8f8754ace640a1db0288d",
+    "policy_fingerprint": "05117fbf874d0a1b1b41392762a7227856dd4cc325ea4104b5edfb0f7b0281cb",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
-  },
   "status": "NON_COMPLIANT",
+  "atomic_findings_omitted": true,
   "risk_signals": [
     {
       "control_id": "CTL.CLOUDTRAIL.STOP.DETECT.001",
@@ -49,7 +44,6 @@
         "CTL.CLOUDTRAIL.GHOST.S3BUCKET.001",
         "CTL.CLOUDTRAIL.GHOST.CWLOGS.001"
       ],
-      "compound_score": 90,
       "severity": "critical",
       "narrative": "Any audit blindness — trail S3 bucket deleted, CW Logs group deleted, or trail stopped. Each independently means the audit trail is non-functional. No API calls are recorded (S3 ghost or stopped) or no real-time detection works (CW Logs ghost). The detection infrastructure for every service is blind. Threshold of 1 fires whenever any single audit-layer failure is present.\n Failing: CTL.CLOUDTRAIL.STOP.DETECT.001.",
       "attack_stages": [
@@ -110,34 +104,13 @@
       "headline_finding_id": "sha256:787088d7544b3cd7",
       "member_finding_ids": [
         "sha256:787088d7544b3cd7"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDTRAIL.STOP.DETECT.001",
-      "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 3,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 2.4465753424657537,
-        "days_blind": 528
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -189,8 +162,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -219,7 +191,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

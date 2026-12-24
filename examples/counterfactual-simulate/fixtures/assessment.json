@@ -3,13 +3,7 @@
   "kind": "ASSESSMENT",
   "run": {
     "now": "2026-05-09T00:00:00Z",
-    "snapshots": 1,
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 2,
-    "violations": 7
   },
   "status": "NON_COMPLIANT",
   "findings": [

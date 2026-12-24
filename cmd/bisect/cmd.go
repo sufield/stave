@@ -9,6 +9,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/pkg/stave"
@@ -62,20 +63,20 @@ Exit Codes:
   3   Violation window(s) found
   4   Internal error` + metadata.OfflineHelpSuffix,
 		Example: `  # Find when a bucket became public
-  stave bisect -i controls/s3 -o snapshots/ --control-id CTL.S3.PUBLIC.001
+  stave diagnose bisect -i controls/s3 -o snapshots/ --control-id CTL.S3.PUBLIC.001
 
   # Scan for all violation windows over 12 months
-  stave bisect -i controls/s3 -o snapshots/ --control-id CTL.S3.PUBLIC.001 --mode scan
+  stave diagnose bisect -i controls/s3 -o snapshots/ --control-id CTL.S3.PUBLIC.001 --mode scan
 
   # Scope to a specific resource
-  stave bisect -i controls/ -o snapshots/ --control-id CTL.S3.ENCRYPT.001 --resource arn:aws:s3:::prod-bucket`,
+  stave diagnose bisect -i controls/ -o snapshots/ --control-id CTL.S3.ENCRYPT.001 --resource arn:aws:s3:::prod-bucket`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if opts.ControlID == "" {
 				return &ui.UserError{Err: errors.New("--control-id is required")}
 			}
 
-			out, err := stave.BisectControl(compose.CommandContext(cmd), stave.BisectInput{
+			out, err := diagops.BisectControl(compose.CommandContext(cmd), diagops.BisectInput{
 				ControlsDir: opts.ControlsDir,
 				ObsDir:      opts.ObsDir,
 				ControlID:   stave.ControlID(opts.ControlID),

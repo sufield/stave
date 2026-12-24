@@ -8,7 +8,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"runtime/debug"
 	"slices"
 	"strings"
@@ -17,11 +16,10 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/cmd/cmdutil/projctx"
 	"github.com/sufield/stave/internal/app/capabilities"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/util/jsonutil"
 	staveversion "github.com/sufield/stave/internal/version"
 )
@@ -36,17 +34,12 @@ type VersionRunner struct {
 }
 
 // Run produces version output in text or JSON format.
-func (r *VersionRunner) Run(edition Edition, verbose, verify bool) error {
+func (r *VersionRunner) Run(verbose, verify bool) error {
 	out := versionOutput{
 		Version:           Version(),
-		Edition:           string(edition),
 		SchemaControl:     kernel.SchemaControl,
 		SchemaObservation: kernel.SchemaObservation,
 		SchemaOutput:      kernel.SchemaOutput,
-	}
-
-	if verbose {
-		r.enrichWithProjectInfo(&out)
 	}
 
 	if verify {
@@ -55,53 +48,27 @@ func (r *VersionRunner) Run(edition Edition, verbose, verify bool) error {
 
 	if !verbose && !verify {
 		if staveversion.BuildTime != "" {
-			_, err := fmt.Fprintf(r.Stdout, "%s (%s) built %s\n", out.Version, out.Edition, staveversion.BuildTime)
+			_, err := fmt.Fprintf(r.Stdout, "%s built %s\n", out.Version, staveversion.BuildTime)
 			return err
 		}
-		_, err := fmt.Fprintf(r.Stdout, "%s (%s)\n", out.Version, out.Edition)
+		_, err := fmt.Fprintf(r.Stdout, "%s\n", out.Version)
 		return err
 	}
 
 	var sb strings.Builder
-	fmt.Fprintf(&sb, "Version:      %s\nEdition:      %s\n", out.Version, out.Edition)
+	fmt.Fprintf(&sb, "Version:      %s\n", out.Version)
 	if staveversion.BuildTime != "" {
 		fmt.Fprintf(&sb, "Built:        %s\n", staveversion.BuildTime)
 	}
 	fmt.Fprintf(&sb, "Schemas:      control=%s, observation=%s, output=%s\n",
 		out.SchemaControl, out.SchemaObservation, out.SchemaOutput)
 
-	if verbose {
-		fmt.Fprintf(&sb, "Project root: %s\nLockfile:     %v (%s)\nLock hash:    %s\n",
-			compose.EmptyDash(out.ProjectRoot), out.LockPresent, compose.EmptyDash(out.LockFile), compose.EmptyDash(out.LockHash))
-	}
 	if verify {
 		writeIntegritySection(&sb, &out)
 	}
 
 	_, err := fmt.Fprint(r.Stdout, sb.String())
 	return err
-}
-
-// enrichWithProjectInfo detects the project root and reads lockfile metadata.
-func (r *VersionRunner) enrichWithProjectInfo(out *versionOutput) {
-	resolver, err := projctx.NewResolver()
-	if err != nil {
-		return
-	}
-	root, err := resolver.DetectProjectRoot(".")
-	if err != nil {
-		return
-	}
-	out.ProjectRoot = root
-	lockPath := filepath.Join(root, CLILockfile)
-	if _, statErr := os.Stat(lockPath); statErr == nil {
-		out.LockPresent = true
-		out.LockFile = lockPath
-		if data, readErr := fsutil.ReadFileLimited(lockPath); readErr == nil {
-			sum := sha256.Sum256(data)
-			out.LockHash = hex.EncodeToString(sum[:])
-		}
-	}
 }
 
 func writeIntegritySection(sb *strings.Builder, out *versionOutput) {
@@ -199,15 +166,18 @@ func policyLibraryHash(cfs fs.FS) (string, int, error) {
 // Command constructors
 // ---------------------------------------------------------------------------
 
-func newVersionCmd(edition Edition) *cobra.Command {
-	var verbose, verify, sbom bool
+func newVersionCmd() *cobra.Command {
+	var verbose, verify, sbom, caps bool
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Print version and environment state",
-		Long: `Version prints binary version and, with --verbose, schema and lockfile status.
+		Long: `Version prints binary version and, with --details, schema versions.
 With --verify, prints integrity hashes for the binary, embedded policy library,
 and Go module dependencies. Auditors compare these against known-good values.
 With --sbom, outputs a CycloneDX JSON Software Bill of Materials.
+With --capabilities, prints the protocol metadata consumers parse as JSON:
+observation schemas, control DSL versions, input source types and command
+capability metadata.
 
 Exit Codes:
   0   - Success
@@ -217,76 +187,47 @@ Examples:
   stave version
   stave version --details
   stave version --verify
-  stave version --sbom > stave-sbom.json` + OfflineHelpSuffix,
+  stave version --sbom > stave-sbom.json
+  stave version --capabilities | jq '.observation_support.schemas'` + OfflineHelpSuffix,
 		Example:       `  stave version --verify`,
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			set := 0
+			for _, on := range []bool{caps, sbom, verify, verbose} {
+				if on {
+					set++
+				}
+			}
+			if set > 1 {
+				return &ui.UserError{Err: errors.New("use only one of --capabilities, --sbom, --verify and --details")}
+			}
+			if caps {
+				return jsonutil.WriteIndented(cmd.OutOrStdout(), capabilities.Summarize(Version()))
+			}
 			if sbom {
-				return writeSBOM(cmd.OutOrStdout(), edition)
+				return writeSBOM(cmd.OutOrStdout())
 			}
 			runner := &VersionRunner{
 				Stdout: cmd.OutOrStdout(),
 			}
-			return runner.Run(edition, verbose, verify)
+			return runner.Run(verbose, verify)
 		},
 	}
 	// `--details` rather than `--verbose`: the root command
 	// reserves `--verbose` (CountVar) for log-volume control. A
 	// local BoolVar of the same name silently shadowed the global
 	// here — passing `-vv` to the version command did nothing.
-	cmd.Flags().BoolVar(&verbose, "details", false, "Include schema and lockfile status")
+	cmd.Flags().BoolVar(&verbose, "details", false, "Include schema versions")
 	cmd.Flags().BoolVar(&verify, "verify", false, "Print binary and policy library integrity hashes")
 	cmd.Flags().BoolVar(&sbom, "sbom", false, "Output CycloneDX JSON Software Bill of Materials")
-	return cmd
-}
-
-func newCapabilitiesCmd() *cobra.Command {
-	cmd := &cobra.Command{
-		Use:   "capabilities",
-		Short: "Print supported input types and version constraints",
-		Long: `Capabilities emits a JSON document describing the protocol metadata:
-observation schemas, control DSL versions, input source types, and
-command capability metadata this version of Stave supports. This is the
-stable contract consumers parse.
-
-For the user-facing catalog of detections, compound chains and
-operational features, use ` + "`stave-author catalog`" + `.
-
-Exit Codes:
-  0   - Success
-  4   - Internal error
-
-Examples:
-  # Protocol metadata
-  stave capabilities
-
-  # Supported observation schema versions
-  stave capabilities | jq '.observation_support.schemas'
-
-  # Supported control (policy) DSL versions
-  stave capabilities | jq '.policy_support.schemas'
-
-  # Supported input source types
-  stave capabilities | jq '[.data_ingress.connectors[].type]'
-
-  # Supported compliance / security frameworks
-  stave capabilities | jq '.compliance_support.security_frameworks'` + OfflineHelpSuffix,
-		Example:       `  stave capabilities | jq '.version'`,
-		Args:          cobra.NoArgs,
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			caps := capabilities.Summarize(Version())
-			return jsonutil.WriteIndented(cmd.OutOrStdout(), caps)
-		},
-	}
+	cmd.Flags().BoolVar(&caps, "capabilities", false, "Print supported input types and version constraints as JSON")
 	return cmd
 }
 
 // writeSBOM generates a CycloneDX 1.5 JSON SBOM from Go build info.
-func writeSBOM(w io.Writer, _ Edition) error {
+func writeSBOM(w io.Writer) error {
 	bi, ok := debug.ReadBuildInfo()
 	if !ok {
 		return errors.New("build info unavailable (binary built without module support)")
@@ -364,14 +305,9 @@ func writeSBOM(w io.Writer, _ Edition) error {
 // versionOutput represents the structured metadata for the binary.
 type versionOutput struct {
 	Version           string        `json:"version"`
-	Edition           string        `json:"edition"`
 	SchemaControl     kernel.Schema `json:"schema_control"`
 	SchemaObservation kernel.Schema `json:"schema_observation"`
 	SchemaOutput      kernel.Schema `json:"schema_output"`
-	ProjectRoot       string        `json:"project_root,omitempty"`
-	LockFile          string        `json:"lock_file,omitempty"`
-	LockHash          string        `json:"lock_hash,omitempty"`
-	LockPresent       bool          `json:"lock_present"`
 
 	// Integrity fields (populated by --verify).
 	BinaryHash     string   `json:"binary_hash,omitempty"`

@@ -20,7 +20,6 @@ These terms are enforced. Using the wrong term is a review rejection.
 | finding | violation, alert, issue | A finding is what a control produces |
 | catalog | rule set, rule base | The catalog is the collection of controls |
 | `stave apply` | `stave scan`, `stave evaluate` | The command is `apply` |
-| `make gencontrol` | `make forge` | Scaffolds a new control YAML |
 | `--eval-time` | `--now` | Evaluation reference timestamp flag |
 | observation | snapshot (ambiguous) | An observation is a captured state |
 | domain | service (in control YAML) | 86 domains, not AWS service names |
@@ -86,7 +85,6 @@ internal/
   tools/                Tools the public repo's checks run (not in the binary)
     check-compare/      Compare-baseline check
     gencommanddocs/     CLI command reference generator
-    gencontrol/         Control YAML scaffolder
     gencontroldocs/     Control reference generator
     genmethodologycoverage/ Methodology coverage docs
     regengoldens/       Golden file regenerator
@@ -135,8 +133,6 @@ Boundary tests (import-graph assertions at test time):
 | Target | What It Does |
 |--------|-------------|
 | `make build` | Build production `stave` binary (syncs schemas/controls/alternatives first) |
-| `make build-dev` | Build dev binary with `-tags stavedev` (includes dev-only commands) |
-| `make mcp` | Build `stave-mcp` server binary |
 | `make install` | Install binary to `GOPATH/bin` |
 | `make clean` | Remove build artifacts |
 
@@ -153,7 +149,6 @@ Boundary tests (import-graph assertions at test time):
 | `make test-shard SHARD=N` | Reproduce CI shard 0-3 locally | Varies |
 | `make test-compliance` | Metadata linter + testscript with coverage | Minutes |
 | `make test-coverage` | Full suite with coverage HTML | Minutes |
-| `make mcp-test` | MCP server protocol tests | Seconds |
 | `make script-test` | Testscript behavioral CLI tests | Minutes |
 | `make bench` | Performance benchmarks (engine eval at 10k assets) | Minutes |
 
@@ -242,7 +237,7 @@ Golden diff categories (from `regengoldens`):
 | `make attack-stage-check` | Reject invalid `attack_stage` values |
 | `make domain-check` | Soft-enum check on `domain:` values |
 | `make clig-check` | Verify CLI follows clig.dev guidelines |
-| `make determinism` | Verify `apply --profile` output is deterministic |
+| `make determinism` | Verify `apply` output is deterministic |
 
 ### Encoding Verification
 
@@ -257,7 +252,6 @@ Golden diff categories (from `regengoldens`):
 
 | Target | What It Does |
 |--------|-------------|
-| `make gencontrol ID=... NAME=... FIELD=... REMEDIATION=...` | Scaffold a new control YAML + fixtures |
 
 ### Sync & Release
 
@@ -303,19 +297,15 @@ make consistency-check  # if controls or schemas changed
 ### Adding a new control
 
 ```bash
-# 1. Scaffold
-make gencontrol ID=CTL.S3.NEW.001 NAME="Control Name" \
-  FIELD=properties.storage.access.public_read REMEDIATION="Fix text"
+# 1. Write the control YAML, create fail.json/pass.json fixtures
 
-# 2. Edit the YAML, create fail.json/pass.json fixtures
-
-# 3. Test (controls are embedded in place; no sync step)
+# 2. Test (controls are embedded in place; no sync step)
 make test-pkg PKG=./internal/...  # or make test-fast
 
-# 4. Regenerate goldens
+# 3. Regenerate goldens
 make regenerate-goldens
 
-# 5. Update metrics
+# 4. Update metrics
 make metrics
 
 # 6. Update docs
@@ -380,8 +370,10 @@ Two mechanisms:
 1. **In-process goldens**: test writes output, compares to
    `testdata/<fixture>.golden`. Regenerate with `UPDATE_GOLDEN=1`.
 2. **E2E fixture goldens**: `regengoldens` tool runs the stave binary
-   per fixture. Files: `expected.out.json`, `expected.summary.json`,
-   `expected.findings.count`, `expected.exit`, `golden.json`.
+   per fixture. Files: `expected.out.json`, `expected.summary.json`
+   (attestation cases only), `expected.findings.count`, `expected.exit`,
+   `golden.json`. `expected.list_lengths.json` pins list lengths
+   (`indeterminate`, `unevaluated_assets`) by hand.
 
 ### E2E fixture structure
 
@@ -390,7 +382,7 @@ testdata/e2e/<name>/
   controls/           Control YAML files (optional — uses builtins if absent)
   observations/       Observation JSON snapshots (minimum 2 for duration controls)
   expected.out.json   Golden output
-  expected.summary.json
+  expected.list_lengths.json  Lengths of named output lists (optional)
   expected.findings.count
   expected.exit       Expected exit code
 ```
@@ -439,24 +431,6 @@ remediation:
   action: "How to fix it"
 unsafe_predicate:
   # CEL predicate (any/all + field ops)
-```
-
-### Gencontrol flags
-
-```bash
-make gencontrol \
-  ID=CTL.S3.NEW.001 \
-  NAME="Control Name" \
-  FIELD=properties.storage.access.public_read \
-  REMEDIATION="Fix action text" \
-  DOMAIN=storage \
-  SEVERITY=high \
-  SCOPE_TAGS="s3,access" \
-  ASSET_TYPE=aws_s3_bucket \
-  OP=eq \
-  VALUE=true \
-  COMPLIANCE="cis-aws-v3:2.1.1" \
-  OUT=controls/s3/access/
 ```
 
 ---

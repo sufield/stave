@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2024-08-01T000000Z.json": "b0e94fb41463a64f25ef8d4dc72c6547a5ed30019c6e8e8d55a71581f6dae82d",
@@ -14,13 +13,8 @@
       },
       "overall": "0a22cf8aa31c9ab3ed65658af71e4ce631add5344b00c6b12e7c94f0d6400e71"
     },
-    "policy_fingerprint": "0c5bb25465e3845a4ca8454c56b38e48a9247a34d3149e7cea9fd323c0529e32",
+    "policy_fingerprint": "8d3c2d7fccbd660acce1b273a96ccf4cd305b716cd4f0f9a1342a2c5a153a41a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -83,25 +77,9 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "aws cloudtrail update-trail --name org-audit-trail --enable-log-file-validation"
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 12336,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 3,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 2.4465753424657537,
-        "days_blind": 528
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "trail.log_file_validation_enabled eq false",
@@ -139,8 +117,7 @@
             "has_safe_default": true,
             "description": "Set trail.log_file_validation_enabled to true"
           }
-        ],
-        "action": "aws cloudtrail update-trail --name org-audit-trail --enable-log-file-validation"
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -176,9 +153,7 @@
       "headline_finding_id": "sha256:c7b55217c33dcfa6",
       "member_finding_ids": [
         "sha256:c7b55217c33dcfa6"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -190,38 +165,17 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "aws cloudtrail update-trail --name org-audit-trail --enable-log-file-validation"
+        }
       },
       "contributing_controls": [
         "CTL.CLOUDTRAIL.LOG.VALIDATION.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDTRAIL.LOG.VALIDATION.001",
-      "asset_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 3,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 2.4465753424657537,
-        "days_blind": 528
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -273,8 +227,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -303,7 +256,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

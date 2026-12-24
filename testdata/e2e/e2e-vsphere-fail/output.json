@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "508de87a92a2e977bf597b0f886c18c35e080c664aea88d488133f7078f7fe7d",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "11bb6f0e8d3c8a5d36782f271bca64ae6acaf762cad06876151ee77d8a1faf5a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 5
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -281,81 +275,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.VSPHERE.ESX.LOCKDOWN.001",
-      "asset_id": "esxi-prod-01.acme.local",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.VSPHERE.ESX.SSH.001",
-      "asset_id": "esxi-prod-01.acme.local",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.VSPHERE.VM.ENCRYPT.001",
-      "asset_id": "vm-patient-db.acme.local",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.VSPHERE.VM.COPYPASTE.001",
-      "asset_id": "vm-patient-db.acme.local",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.VSPHERE.VM.SNAPSHOT.AGE.001",
-      "asset_id": "vm-patient-db.acme.local",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-vsphere-fail/controls",
       "observations": "testdata/e2e/e2e-vsphere-fail/observations"

@@ -67,15 +67,12 @@ func TestEnrich_SanitizesReasoningTraceAndDelta(t *testing.T) {
 
 // TestEnrich_SanitizesSidecars verifies that --sanitize masks asset
 // identifiers across the sidecar collections (RiskSignals,
-// TopExposures) plus the resolved-paths metadata.
+// ) plus the resolved-paths metadata.
 func TestEnrich_SanitizesSidecars(t *testing.T) {
 	enricher := &stubEnricher{findings: nil}
 	res := &evaluation.ComplianceReport{
 		RiskSignals: findings.ThresholdItems{
 			{AssetID: asset.ID("arn:aws:s3:::risky"), DueAt: time.Now()},
-		},
-		TopExposures: []findings.ExposureRank{
-			{AssetID: asset.ID("arn:aws:s3:::top"), ExposureScore: 1},
 		},
 		Metadata: evaluation.Metadata{
 			ResolvedPaths: evaluation.ResolvedPaths{
@@ -91,9 +88,6 @@ func TestEnrich_SanitizesSidecars(t *testing.T) {
 
 	if got := string(enriched.Result.RiskSignals[0].AssetID); got != "ID:arn:aws:s3:::risky" {
 		t.Errorf("RiskSignals AssetID = %q, want ID:-prefixed", got)
-	}
-	if got := string(enriched.Result.TopExposures[0].AssetID); got != "ID:arn:aws:s3:::top" {
-		t.Errorf("TopExposures AssetID = %q, want ID:-prefixed", got)
 	}
 	if got := enriched.Result.Metadata.ResolvedPaths.Controls; got != "PATH:/abs/path/controls" {
 		t.Errorf("ResolvedPaths.Controls = %q, want PATH:-prefixed", got)

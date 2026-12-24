@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "c7cab898227cef1656d4dee97b50f8e5d4ec9003edcfcbd8bfd7c5de151f18d5",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "c557f232426e79953578638c36ebe6a0c017d948caf354bc513ca63805f3595f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -88,25 +82,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.VPC.PEERING.ROUTES.001",
-      "asset_id": "rtb-0abc123def456789",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-vpc-peering-routes-fail/controls",
       "observations": "testdata/e2e/e2e-forge-vpc-peering-routes-fail/observations"

@@ -1,7 +1,7 @@
 # Stave adopter workspace image.
 #
 # Multi-stage:
-#   builder  — golang:1.27.5, compiles `stave` and `stave-mcp`
+#   builder  — golang:1.27.5, compiles `stave`
 #   runtime  — ubuntu:24.04, Go toolchain, Steampipe, the binaries,
 #              and the repo content an adopter needs at runtime
 #
@@ -15,7 +15,6 @@
 #
 #   docker run --rm -it stave-workspace:edge bash -lc '
 #       stave version &&
-#       stave-mcp --help 2>&1 | head -1 &&
 #       bash /opt/stave/examples/demo-ai-security/run.sh'
 
 # ─── Stage 1: build the binaries ─────────────────────────────────────
@@ -37,8 +36,7 @@ RUN go mod download
 COPY . .
 
 # Embedded data is embedded in place, so a plain go build is enough.
-RUN go build -trimpath -ldflags="-s -w" -o /out/stave     ./cmd/stave \
- && go build -trimpath -ldflags="-s -w" -o /out/stave-mcp ./cmd/mcp
+RUN go build -trimpath -ldflags="-s -w" -o /out/stave ./cmd/stave
 
 # ─── Stage 2: runtime ────────────────────────────────────────────────
 FROM ubuntu:24.04
@@ -91,7 +89,6 @@ USER root
 
 # Stave binaries from stage 1.
 COPY --from=builder /out/stave     /usr/local/bin/stave
-COPY --from=builder /out/stave-mcp /usr/local/bin/stave-mcp
 
 # Repo content the adopter consumes at runtime. /opt/stave is the
 # single canonical root; the home-dir symlinks below are convenience.

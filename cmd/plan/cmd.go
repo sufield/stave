@@ -1,7 +1,8 @@
-// Package plan implements `stave plan` — a coverage preview of which controls
-// would evaluate for a set of AWS services (or a pack), broken down by service
-// and severity. It is a read-only view over pack resolution; it never evaluates
-// anything and never touches AWS.
+// Package plan implements `stave plan`: a read-only coverage preview. Before
+// collection it shows which controls would evaluate for a set of AWS services
+// or a pack; after collection (--observations) it reports what the catalog
+// can and cannot evaluate; --packs lists the concern packs. It never runs an
+// evaluation and never touches AWS.
 package plan
 
 import (
@@ -13,26 +14,47 @@ func NewCmd() *cobra.Command {
 	opts := &options{}
 	cmd := &cobra.Command{
 		Use:   "plan",
-		Short: "Preview which controls will evaluate, by service and severity",
-		Long: `Preview what Stave will check before you collect anything. Given the AWS
-services you use (or a pack), it shows the controls that would evaluate, broken
-down by service and severity, plus a severity-weighted collection order so you
-start with the highest-impact data first.
+		Short: "Preview coverage: which controls can evaluate, before or after collection",
+		Long: `Plan previews coverage without running an evaluation. Pick one mode:
 
-This is a coverage preview — distinct from "stave apply --dry-run", which checks
-whether an already-collected snapshot is READY to evaluate. Use plan to decide
-what to collect; use apply --dry-run to confirm a collected snapshot is complete.
+  --services iam,s3   Before collecting: one row per control that would
+  --pack <name>       evaluate for these services (or a concern pack), with
+                      its service and severity.
+  --observations DIR  After collecting: the observed asset types and, per
+                      control and per chain, whether it can fire against
+                      them (can_fire, blocked or indeterminate) and what
+                      blocks it. Rows only; aggregate the JSON downstream.
+  --packs             List the concern packs and, in JSON, the controls each
+                      resolves to.
 
-Inputs:  --services (comma-separated) OR --pack <name>; --format, -f (text|json);
-         --controls, -i (catalog to resolve against).
-Outputs: a per-service control/severity table and recommended collection order.
+Plan reports rows only; count or group them downstream (e.g. DuckDB on
+--format json).
 
-Exit codes: 0 = success, 2 = input error, 4 = internal.`,
+Plan is advisory. Distinct from "stave lint", which checks that a
+snapshot is well-formed and ready to evaluate.
+
+Concern packs are named cross-cutting groupings of controls (e.g. "entropy",
+"quick"). "stave apply --pack <name>" scopes an evaluation to one;
+"stave-collect pack show <name>" lists the data it needs.
+
+With --observations, controls without applicable_asset_types are
+"indeterminate": they cannot be classified statically.
+
+Inputs:  --controls, -i (catalog to resolve against; default: built-in);
+         --chains (with --observations); --format, -f (text|json).
+
+Exit codes: 0 = success, 2 = input error, 4 = internal, 130 = SIGINT.`,
 		Example: `  # What will Stave check for these services?
   stave plan --services iam,s3,ec2
 
   # Preview a named pack
-  stave plan --pack entropy --format json`,
+  stave plan --pack entropy --format json
+
+  # What can the catalog evaluate against collected snapshots?
+  stave plan --observations ./my-snapshot --format json
+
+  # List concern packs
+  stave plan --packs`,
 		Args:          cobra.NoArgs,
 		SilenceUsage:  true,
 		SilenceErrors: true,

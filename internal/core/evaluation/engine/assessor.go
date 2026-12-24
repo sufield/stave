@@ -489,13 +489,6 @@ func (s *assessmentSession) applyControl(
 		lifecycle := lifecycles[id]
 		span := s.beginTrace(string(id), ctl.ID.String())
 
-		// Record the asset as seen before any exemption / exception
-		// short-circuit so TotalAssets reflects every asset the control
-		// considered. The previous shape only called RecordSeenAsset
-		// after the exemption branch, so an exempted asset disappeared
-		// from the denominator and inflated the compliance percentage.
-		s.collector.RecordSeenAsset(id)
-
 		if s.applyExemption(ctl, id, lifecycle, span) {
 			continue
 		}
@@ -504,10 +497,6 @@ func (s *assessmentSession) applyControl(
 		//    mutex-protected entry points. The collector itself is
 		//    concurrent-safe; applyControl is currently called
 		//    sequentially from Assess (see assessmentSession type doc).
-		// RecordNonCompliantAsset is called below after strategy.Evaluate
-		// so the counter reflects findings, not raw lifecycle state.
-		// (RecordSeenAsset already fires at the top of the loop so
-		// exempted assets are still counted in TotalAssets.)
 
 		// 3. Evaluate the security strategy against the asset lifecycle.
 		//    The strategy receives the span as a per-call parameter via
@@ -547,14 +536,6 @@ func (s *assessmentSession) applyControl(
 			}
 		}
 		s.collector.RecordFindings(findings)
-		// Increment exposed-resource count only when a violation
-		// verdict actually came back from the strategy. Recording
-		// pre-evaluation on lifecycle.IsExposed inflated the
-		// counter past the violation total because it included
-		// snapshots that no control matched.
-		if check.IsViolation() {
-			s.collector.RecordNonCompliantAsset(id)
-		}
 	}
 	return nil
 }
@@ -664,15 +645,8 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	// finding. An asset whose only results are INDETERMINATE (data
 	// gaps) is not exposed: counting it would report "unknown" as
 	// "exposed".
-	activeCount := 0
-	exposedAssets := map[asset.ID]struct{}{}
-	for i := range confirmedFindings {
-		if confirmedFindings[i].IsActive() {
-			activeCount++
-			exposedAssets[confirmedFindings[i].AssetID] = struct{}{}
-		}
-	}
-	posture := evaluation.DeriveSecurityState(activeCount, riskSignals)
+	hasViolations := slices.ContainsFunc(confirmedFindings, func(f evaluation.Finding) bool { return f.IsActive() })
+	posture := evaluation.DeriveSecurityState(hasViolations, riskSignals)
 	unevaluated := s.unevaluatedAssets(snap.Checks)
 
 	report := evaluation.ComplianceReport{
@@ -681,17 +655,9 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 			Offline:           true,
 			EvalTime:          s.auditTime,
 			MaxUnsafeDuration: kernel.Duration(s.assessor.governance.slaThreshold),
-			Snapshots:         len(s.snapshots),
 			InputHashes:       s.opts.InputHashes,
 			PolicyFingerprint: s.assessor.FingerprintPolicy(),
 			EvaluatedState:    evaluatedState(s.snapshots),
-		},
-		Summary: evaluation.ComplianceSummary{
-			TotalAssets:      s.evaluatedAssetCount(unevaluated),
-			ExposedResources: len(exposedAssets),
-			Violations:       activeCount,
-			Indeterminate:    len(indeterminateFindings) + countUnevaluableChecks(snap.Checks),
-			Unevaluated:      len(unevaluated),
 		},
 		SecurityState:         posture,
 		RiskSignals:           riskSignals,
@@ -741,25 +707,6 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 // because their policy resolution (exception/acknowledgment) takes
 // precedence; routing them to indeterminate would present an
 // already-excepted finding as "needs more data."
-// countUnevaluableChecks counts checks that proved nothing: the
-// predicate errored on every observation, or the exposure timeline was
-// clamped (equal or out-of-order timestamps) with no reliable window
-// after it. They count as indeterminate: with no violations the run
-// exits 5, not 0.
-func countUnevaluableChecks(checks []evaluation.ResourceCheck) int {
-	n := 0
-	for i := range checks {
-		if !checks[i].IsInconclusive() {
-			continue
-		}
-		switch checks[i].Reason {
-		case asset.ReasonInconclusiveEvaluationError, asset.ReasonInconclusiveClampedWindow:
-			n++
-		}
-	}
-	return n
-}
-
 func partitionIndeterminateFindings(findings []evaluation.Finding) (confirmed, indeterminate []evaluation.Finding) {
 	for i := range findings {
 		if findings[i].IsIndeterminate() {
@@ -988,8 +935,10 @@ func applyOneAcknowledgment(
 		}
 	}
 
+	expires, _ := policy.ParseExpiryDate(rule.ExpiryDate) // malformed dates already make IsExpired true
 	out.Suppression = &evaluation.Suppression{
 		Kind:             "acknowledgment",
+		Expires:          expires,
 		Rationale:        rule.Rationale,
 		AcknowledgedBy:   rule.AcknowledgedBy,
 		AcknowledgedDate: rule.AcknowledgedDate,
@@ -1142,17 +1091,4 @@ func (s *assessmentSession) unevaluatedAssets(checks []evaluation.ResourceCheck)
 	}
 	slices.SortFunc(out, func(a, b evaluation.UnevaluatedAsset) int { return cmp.Compare(a.AssetID, b.AssetID) })
 	return out
-}
-
-// evaluatedAssetCount is the number of assets some control evaluated:
-// every asset a control was run on, minus those listed as unevaluated
-// because each control run on them read none of their fields.
-func (s *assessmentSession) evaluatedAssetCount(unevaluated []evaluation.UnevaluatedAsset) int {
-	n := s.collector.SeenAssetCount()
-	for _, u := range unevaluated {
-		if s.collector.HasSeenAsset(u.AssetID) {
-			n--
-		}
-	}
-	return n
 }

@@ -2,39 +2,27 @@
 
 Stave evaluates infrastructure configurations against HIPAA Security Rule
 technical safeguards (§164.312, §164.316) across 20 service domains. The
-HIPAA profile loads all built-in controls and filters to the 64 controls
-with HIPAA compliance mappings covering 100% of §164.312 technical
-safeguard checks.
+built-in controls with HIPAA compliance mappings cover 100% of §164.312
+technical safeguard checks; the embedded `hipaa` pack selects them.
 
 ## Quick Start
 
 ```bash
-# doctest:skip — requires observation bundle file (no bundle fixture in repo)
-# Evaluate observations against the HIPAA profile
-stave apply --profile hipaa --input observations.json --include-all
+# doctest:skip — requires an observations directory
+# Evaluate observations against the HIPAA pack
+stave apply --pack hipaa --observations ./observations
 
 # JSON output for automation
-stave apply --profile hipaa --input observations.json --include-all --format json
+stave apply --pack hipaa --observations ./observations --format json
 
 # CI gating — fail if any violation
-stave apply --profile hipaa --input observations.json --include-all --quiet
+stave apply --pack hipaa --observations ./observations --quiet
 ```
 
 Exit codes:
 - `0` — compliant
 - `2` — input or configuration error
 - `3` — violations found
-
-## HIPAA Profile
-
-The `--profile hipaa` flag loads controls from every domain, then filters
-by `hipaa` compliance tag. Unlike domain-specific profiles (aws-s3,
-aws-iam, gcp-gcs) that load a single directory, the HIPAA profile is
-cross-domain.
-
-**Scope filtering**: By default, the profile applies PHI boundary
-filtering (assets tagged `containsPHI: true` or `DataDomain: health`).
-Use `--include-all` to evaluate all assets regardless of tags.
 
 ## Coverage
 
@@ -157,7 +145,7 @@ Use `--include-all` to evaluate all assets regardless of tags.
 
 ## Service Domains
 
-The HIPAA profile evaluates assets from 20 service domains. Each domain
+The HIPAA pack evaluates assets from 20 service domains. Each domain
 has its own property namespace in the observation contract.
 
 | Domain | Asset Type | Property Namespace | HIPAA Controls |
@@ -202,23 +190,23 @@ any individual finding alone.
 ## Acknowledged Exceptions
 
 Legitimate configurations that intentionally fail controls can be
-declared as acknowledged exceptions:
+recorded as acknowledged risk with `stave exempt acknowledge`, then passed
+to `stave apply --acknowledgment-file`. Acknowledged findings stay in the
+output with status `SUPPRESSED`:
 
-```yaml
-exceptions:
-  - control_id: CTL.S3.PUBLIC.001
-    bucket: my-public-assets-bucket
-    rationale: "CloudFront + OAI pattern — bucket is private to CloudFront"
-    acknowledged_by: bala@example.com
-    acknowledged_date: 2026-03-28
-    requires_passing:
-      - CTL.S3.ENCRYPT.001
-      - CTL.S3.ENCRYPT.002
-      - CTL.S3.LOG.001
+```bash
+# doctest:skip — illustrative
+stave exempt acknowledge \
+  --control-id CTL.S3.PUBLIC.001 \
+  --asset-id my-public-assets-bucket \
+  --reason "CloudFront + OAI pattern — bucket is private to CloudFront" \
+  --approver security-team@example.com \
+  --expires 2027-03-28 \
+  --compensating CTL.S3.ENCRYPT.001,CTL.S3.LOG.001
+
+stave apply --pack hipaa --observations ./observations \
+  --acknowledgment-file stave-acknowledgments.yaml
 ```
-
-Exceptions require compensating controls. If any compensating control
-fails, the original violation stands.
 
 ## Severity Levels
 
@@ -228,64 +216,6 @@ fails, the original violation stands.
 | HIGH | Significant compliance gap | Remediate within the current sprint |
 | MEDIUM | Defense-in-depth gap | Remediate within the current quarter |
 | LOW | Informational finding | Remediate when convenient |
-
-## Architecture
-
-### How the HIPAA Profile Works
-
-```
-stave apply --profile hipaa --input observations.json --include-all
-```
-
-1. Load all controls from every embedded domain (20 directories)
-2. Filter to controls with `hipaa` compliance tag (64 controls)
-3. Load observation bundle (multi-domain asset snapshots)
-4. Evaluate each asset against matching controls (by property namespace)
-5. Detect compound risks across findings
-6. Generate output (text, JSON, or SARIF)
-
-### Profile Routing (cmd/apply/profile.go)
-
-```go
-func profileControlDomain(prof Profile) string {
-    case ProfileHIPAA:
-        return "" // Cross-domain: loads all directories
-}
-
-func profileComplianceFramework(prof Profile) policy.ComplianceFramework {
-    case ProfileHIPAA:
-        return "hipaa" // Filters by compliance tag
-}
-```
-
-Domain-specific profiles (aws-s3, aws-iam, gcp-gcs) return a single
-directory. HIPAA returns empty string (root), loading all domains, then
-`filterByCompliance` keeps only controls with `hipaa:` in their
-compliance mapping.
-
-### Observation Bundle Format
-
-The HIPAA profile uses bundled observations containing assets from
-multiple domains:
-
-```json
-{
-  "schema_version": "obs.v0.1",
-  "snapshots": [
-    {
-      "captured_at": "2026-01-10T00:00:00Z",
-      "assets": [
-        {"id": "phi-bucket", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", ...}}},
-        {"id": "phi-database", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "instance", ...}}},
-        {"id": "main-trail", "type": "aws_cloudtrail_trail", "vendor": "aws", "properties": {"audit_trail": {"kind": "trail", ...}}}
-      ]
-    }
-  ]
-}
-```
-
-Each asset type uses its own property namespace. Controls match assets
-by checking the `kind` discriminator within their namespace.
 
 ## BAA Disclaimer
 

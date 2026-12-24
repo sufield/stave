@@ -47,8 +47,8 @@ func assertEvalErrorInconclusive(t *testing.T, typ policy.ControlType) {
 				c.ControlID, c.AssetID, c.Verdict, c.Confidence, evaluation.VerdictInconclusive)
 		}
 	}
-	if r.Summary.Indeterminate == 0 {
-		t.Errorf("Summary.Indeterminate = 0, want > 0 so the gate exits 5")
+	if r.IndeterminateCount() == 0 {
+		t.Errorf("IndeterminateCount = 0, want > 0 so the gate exits 5")
 	}
 }
 
@@ -77,7 +77,7 @@ func TestAssess_PredicateErrorOnSomeSnapshotsKeepsRealVerdict(t *testing.T) {
 			t.Errorf("check %s/%s verdict = %s, want %s", c.ControlID, c.AssetID, c.Verdict, evaluation.VerdictPass)
 		}
 	}
-	if r.Summary.Indeterminate != 0 {
-		t.Errorf("Summary.Indeterminate = %d, want 0", r.Summary.Indeterminate)
+	if n := r.IndeterminateCount(); n != 0 {
+		t.Errorf("IndeterminateCount = %d, want 0", n)
 	}
 }

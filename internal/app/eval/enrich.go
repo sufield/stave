@@ -73,7 +73,7 @@ func PrepareMarkerFindings(enricher remediation.FindingEnricher, sanitizer kerne
 }
 
 // sanitizeResultSidecars masks asset identifiers across report sidecars
-// (RiskSignals, TopExposures, ChainFindings, Metadata.ResolvedPaths).
+// (RiskSignals, ChainFindings, Metadata.ResolvedPaths).
 // Findings (including suppressed) are sanitized by the main loop.
 func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) {
 	if len(r.RiskSignals) > 0 {
@@ -84,14 +84,6 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 			signals[i] = item
 		}
 		r.RiskSignals = signals
-	}
-	if r.HasTopExposures() {
-		exposures := make([]findings.ExposureRank, len(r.TopExposures))
-		for i, e := range r.TopExposures {
-			e.AssetID = asset.ID(s.ID(string(e.AssetID)))
-			exposures[i] = e
-		}
-		r.TopExposures = exposures
 	}
 	if r.HasChainFindings() {
 		r.ChainFindings = sanitizeChainFindings(s, r.ChainFindings)
@@ -220,14 +212,6 @@ func sanitizeFinding(f *remediation.Finding, s kernel.Sanitizer) remediation.Fin
 	if f.RemediationPlan != nil {
 		plan := *f.RemediationPlan
 		plan.Target.AssetID = asset.ID(s.ID(string(plan.Target.AssetID)))
-		if out.RemediationSpec.Action != "" {
-			syntheticAsset := asset.Asset{
-				ID:     out.AssetID,
-				Type:   out.AssetType,
-				Vendor: out.AssetVendor,
-			}
-			plan.Command = remediation.FormatRemediationAction(out.RemediationSpec.Action, syntheticAsset)
-		}
 		out.RemediationPlan = &plan
 	}
 

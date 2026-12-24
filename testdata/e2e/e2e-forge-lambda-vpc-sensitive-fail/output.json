@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "46dbdc53fd2fab52f4e9324d1d272033e689333eb007ce98a74576a7fe999706",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "26c06e1daece960dcfabd3ddd9e55e6a1bea4bd68b6d12cf017a0c11ced1a1bb",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.LAMBDA.VPC.SENSITIVE.001",
-      "asset_id": "test-lambda-function",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-vpc-sensitive-fail/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-vpc-sensitive-fail/observations"

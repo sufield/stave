@@ -51,15 +51,6 @@ var (
 	cachedTestRootCmdOnce sync.Once
 )
 
-// getDevRootCmd returns a fully-wired root cobra command with all dev commands.
-func getDevRootCmd() *cobra.Command {
-	app, err := NewApp(WithDevEdition())
-	if err != nil {
-		panic("getDevRootCmd: " + err.Error())
-	}
-	return app.Root
-}
-
 func TestResolveNow_Empty(t *testing.T) {
 	before := time.Now().UTC()
 	got, err := compose.ResolveEvalTime("")

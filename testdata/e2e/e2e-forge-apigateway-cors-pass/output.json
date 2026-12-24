@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "29846bb647f3573c6cc5c3b61ec0b166bfdf4ff10f532f4dbd7dbf519e300ea4",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "92bf232d0faafa84d7923a5da41308f69be2c1b6d37891bb5c8a58e10574fd39",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-apigateway-cors-pass/controls",
       "observations": "testdata/e2e/e2e-forge-apigateway-cors-pass/observations"

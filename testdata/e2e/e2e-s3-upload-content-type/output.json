@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "4bedaa7c7538fd37b1af354bb36aafac65879767de7b74e4615683682e9b0fa4",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "1320204a0127ae873d6cbe2925c210b11dabfcb1f7679873e8d1592fe4f6911a",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -85,25 +79,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.WRITE.CONTENT.001",
-      "asset_id": "upload-policy-unrestricted-content",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-upload-content-type/controls",
       "observations": "testdata/e2e/e2e-s3-upload-content-type/observations"

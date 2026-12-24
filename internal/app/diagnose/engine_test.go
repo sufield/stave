@@ -152,7 +152,6 @@ func TestExecute_WithPreviousResult(t *testing.T) {
 		Findings: []evaluation.Finding{
 			{ControlID: "CTL.TEST.001", AssetID: "bucket-1"},
 		},
-		Summary: evaluation.ComplianceSummary{Violations: 1},
 	}
 
 	report, err := run.Analyze(context.Background(), AuditRequest{

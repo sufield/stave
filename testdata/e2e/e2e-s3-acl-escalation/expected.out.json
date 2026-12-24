@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "13d9817f6908e22157616db9adc1cb11b9854e56d7fdf8529455d4838aa49179",
@@ -14,13 +13,8 @@
       },
       "overall": "4218add5be0b6772310b952fcac8259776625cfe50d1cec38e08470970ed6796"
     },
-    "policy_fingerprint": "4011e677bd327582df343433b619bda08f5a4b8ce3cd1fa188060a3d96244ac8",
+    "policy_fingerprint": "02bff495ee2caf6a7fd5413b15cc7ff2e5cb79b91268e3850eee9896da069f20",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -100,23 +94,9 @@
         "target": {
           "asset_id": "auth-acl-writable-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.authenticated_admin eq true",
@@ -171,8 +151,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_admin to true"
           }
-        ],
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -258,23 +237,9 @@
         "target": {
           "asset_id": "public-acl-writable-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.authenticated_admin eq true",
@@ -329,8 +294,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.public_admin to false"
           }
-        ],
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -375,9 +339,7 @@
       "headline_finding_id": "sha256:f2f1698933a6f843",
       "member_finding_ids": [
         "sha256:f2f1698933a6f843"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:e5be23bba08fce9a",
@@ -390,9 +352,7 @@
       "headline_finding_id": "sha256:c66d01e10488bf2d",
       "member_finding_ids": [
         "sha256:c66d01e10488bf2d"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -404,13 +364,11 @@
         "target": {
           "asset_id": "auth-acl-writable-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACL.ESCALATION.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "public-acl-writable-bucket",
@@ -420,54 +378,17 @@
         "target": {
           "asset_id": "public-acl-writable-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Remove WRITE_ACP grants from the bucket ACL and remove policy statements granting s3:PutBucketAcl or s3:PutObjectAcl to public principals. Enable S3 Public Access Block with BlockPublicAcls set to true."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACL.ESCALATION.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.ACL.ESCALATION.001",
-      "asset_id": "auth-acl-writable-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.ACL.ESCALATION.001",
-      "asset_id": "public-acl-writable-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -519,8 +440,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -549,7 +469,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

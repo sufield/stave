@@ -8,7 +8,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/fsutil"
@@ -21,7 +20,12 @@ type mode int
 const (
 	modeObservations mode = iota // two observation directories: evaluate both, compare
 	modeEvaluations              // two evaluation JSON files: compare their findings
+	modeDriftLatest              // --drift: the latest two snapshots in --observations
+	modeDriftFiles               // --drift: two snapshot files
 )
+
+// driftOnly are the flags that only --drift uses.
+var driftOnly = []string{"observations", "change-type", "asset-type", "asset-id", "no-pager"}
 
 // options represents the raw CLI flag inputs.
 type options struct {
@@ -33,25 +37,31 @@ type options struct {
 	FailOnNew         bool
 	Format            string
 	mode              mode
+
+	// --drift: compare raw snapshots, without evaluating them.
+	Drift           bool
+	ObservationsDir string
+	ChangeTypes     []string
+	AssetTypes      []string
+	AssetID         string
+	NoPager         bool
 }
 
 // newOptions initializes options with zero values for config-derived fields.
 // Call resolveConfigDefaults after flag parsing to fill in project-config defaults.
 func newOptions() *options {
 	return &options{
-		ControlsDir: "controls",
-		FailOnNew:   true,
-		Format:      "json",
+		ControlsDir:     "controls",
+		FailOnNew:       true,
+		Format:          "json",
+		ObservationsDir: "observations",
 	}
 }
 
-// resolveConfigDefaults fills flag values from project config when the user
-// did not set them explicitly on the command line.
+// resolveConfigDefaults fills --max-unsafe from STAVE_MAX_UNSAFE when the
+// user did not set it on the command line.
 func (o *options) resolveConfigDefaults(cmd *cobra.Command) {
-	eval := cmdctx.ResolverFromCmd(cmd)
-	if !cmd.Flags().Changed("max-unsafe") {
-		o.MaxUnsafeDuration = eval.MaxUnsafeDuration()
-	}
+	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
 }
 
 func (o *options) BindFlags(cmd *cobra.Command) {
@@ -61,7 +71,38 @@ func (o *options) BindFlags(cmd *cobra.Command) {
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (observation directories only)"))
 	f.StringVar(&o.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)")
 	f.BoolVar(&o.FailOnNew, "fail-on-new", o.FailOnNew, "Return exit code 3 when new findings are detected (evaluation files only)")
-	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: json or text (evaluation files only)")
+	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: json or text (evaluation files: default json; --drift: default text)")
+	f.BoolVar(&o.Drift, "drift", false, "Compare snapshots for asset changes (added, removed, modified) without evaluating them")
+	f.StringVarP(&o.ObservationsDir, "observations", "o", o.ObservationsDir, "With --drift and no arguments: compare the latest two snapshots in this directory")
+	f.StringSliceVar(&o.ChangeTypes, "change-type", nil, "With --drift: filter changes: PROVISIONED, DECOMMISSIONED, RECONFIGURED")
+	f.StringSliceVar(&o.AssetTypes, "asset-type", nil, "With --drift: filter by asset type")
+	f.StringVar(&o.AssetID, "asset-id", "", "With --drift: filter by asset ID substring")
+	f.BoolVar(&o.NoPager, "no-pager", false, "With --drift: never page output, even on a terminal")
+}
+
+// resolveDrift picks the --drift comparison from the argument count: two
+// snapshot files, or none to compare the latest two in --observations.
+func (o *options) resolveDrift(cmd *cobra.Command, args []string) error {
+	if err := rejectFlags(cmd, "snapshots for drift", "controls", "max-unsafe", "eval-time", "fail-on-new"); err != nil {
+		return err
+	}
+	if !cmd.Flags().Changed("format") {
+		o.Format = "text"
+	}
+	if o.Format != "text" && o.Format != "json" {
+		return &ui.UserError{Err: fmt.Errorf("unsupported --format %q with --drift: use text or json", o.Format)}
+	}
+	switch len(args) {
+	case 0:
+		o.mode = modeDriftLatest
+		o.ObservationsDir = fsutil.CleanUserPath(o.ObservationsDir)
+		return nil
+	case 2:
+		o.mode = modeDriftFiles
+		o.Before, o.After = fsutil.CleanUserPath(args[0]), fsutil.CleanUserPath(args[1])
+		return rejectFlags(cmd, "two snapshot files", "observations", "change-type", "asset-type", "asset-id")
+	}
+	return &ui.UserError{Err: fmt.Errorf("--drift takes two snapshot files, or no arguments with --observations; got %d argument(s)", len(args))}
 }
 
 // normalize cleans user-supplied paths.
@@ -135,13 +176,13 @@ func (o *options) validate() error {
 	if o.mode != modeObservations {
 		return nil
 	}
-	if err := dircheck.ValidateFlagDir("<before>", o.Before, "", nil, nil); err != nil {
+	if err := dircheck.ValidateFlagDir("<before>", o.Before, nil); err != nil {
 		return fmt.Errorf("validate before directory: %w", err)
 	}
-	if err := dircheck.ValidateFlagDir("<after>", o.After, "", nil, nil); err != nil {
+	if err := dircheck.ValidateFlagDir("<after>", o.After, nil); err != nil {
 		return fmt.Errorf("validate after directory: %w", err)
 	}
-	if err := dircheck.ValidateFlagDir("--controls", o.ControlsDir, "", ui.ErrHintControlsNotAccessible, nil); err != nil {
+	if err := dircheck.ValidateFlagDir("--controls", o.ControlsDir, ui.ErrHintControlsNotAccessible); err != nil {
 		return fmt.Errorf("validate controls directory: %w", err)
 	}
 	return nil

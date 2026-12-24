@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -14,14 +15,14 @@ import (
 // eval then runs every control, unchanged). An unknown pack surfaces as a
 // UserError → exit 2.
 func resolvePackAllowlist(ctx context.Context, opts *Options, cfg RunConfig) ([]string, error) {
-	packIDs, err := stave.ResolvePackControls(ctx, opts.Packs, cfg.ControlsDir, cfg.UseBuiltinCatalog)
+	packIDs, err := applyops.ResolvePackControls(ctx, opts.Packs, cfg.ControlsDir, cfg.UseBuiltinCatalog)
 	if err != nil {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return nil, &ui.UserError{Err: err}
 		}
 		return nil, &ui.UserError{Err: fmt.Errorf("resolve --pack: %w", err)}
 	}
-	svcIDs, err := stave.ResolveServiceControls(ctx, opts.Services, cfg.ControlsDir, cfg.UseBuiltinCatalog)
+	svcIDs, err := applyops.ResolveServiceControls(ctx, opts.Services, cfg.ControlsDir, cfg.UseBuiltinCatalog)
 	if err != nil {
 		return nil, &ui.UserError{Err: fmt.Errorf("resolve --services: %w", err)}
 	}
@@ -48,14 +49,9 @@ func resolvePackAllowlist(ctx context.Context, opts *Options, cfg RunConfig) ([]
 // runStandardApply executes the standard evaluation through the pkg/stave
 // facade. The command owns flag/path resolution, the progress runtime, the
 // stdout/stderr writes, and exit-code routing; the load → evaluate → enrich →
-// render pipeline (including --new-only and --assert-recent) lives in
-// stave.EvaluateStandard.
+// render pipeline (including --assert-recent) lives in
+// applyops.EvaluateStandard.
 func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio StandardIO, cfg RunConfig) error {
-	pc, pcErr := resolveProjectContext()
-	if pcErr != nil {
-		return decorateError(pcErr)
-	}
-
 	packAllow, packErr := resolvePackAllowlist(ctx, opts, cfg)
 	if packErr != nil {
 		return packErr
@@ -76,7 +72,7 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 	rt.Quiet = sio.Quiet
 
 	done := rt.BeginProgress("apply controls against observations")
-	res, err := stave.EvaluateStandard(ctx, stave.StandardRequest{
+	res, err := applyops.EvaluateStandard(ctx, applyops.StandardRequest{
 		ControlIDAllowlist: packAllow,
 		ControlsDir:        cfg.ControlsDir,
 		ObservationsDir:    cfg.ObservationsDir,
@@ -86,27 +82,15 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 		PathMode:           string(cs.GlobalFlags.PathMode),
 		Format:             reportFormat,
 		Verbose:            opts.Verbose,
-		ExemptionFile:      opts.ExemptionFile,
 		AckFile:            opts.AcknowledgmentFile,
 		IntegrityManifest:  opts.IntegrityManifest,
 		IntegrityPublicKey: opts.IntegrityPublicKey,
-		SLAProfile:         opts.SLAProfile,
-		SLAProfileFile:     opts.SLAProfileFile,
-		TeamManifest:       opts.TeamManifest,
-		OwnerFilter:        opts.OwnerFilter,
 		TracePath:          opts.TracePath,
 		UseBuiltin:         cfg.UseBuiltinCatalog,
-		ContextName:        pc.ContextName,
-		ControlsFlagSet:    opts.controlsSet,
 		AssertRecent:       opts.AssertRecent,
 		FreshnessThreshold: opts.FreshnessThreshold,
 		SkipFreshness:      opts.SkipFreshness,
 		Stdin:              cs.Stdin,
-		ProjectConfigPath:  cfg.projectConfigPath,
-		NewOnly:            opts.IsNewOnlyMode(),
-		NewSince:           opts.NewSince,
-		HistoryDir:         opts.HistoryDir,
-		GraphFindingsDir:   opts.GraphFindingsDir,
 		IncludeAtomic:      opts.IncludeAtomic || opts.AllStaged,
 		FindingsOnly:       opts.FindingsOnly,
 		IndeterminateOnly:  opts.IndeterminateOnly,
@@ -135,10 +119,7 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 		for _, w := range res.Warnings {
 			fmt.Fprintln(sio.Stderr, w)
 		}
-		if gateErr := gateViolations(res); gateErr != nil {
-			return gateErr
-		}
-		return NewReporter(sio, rt).CheckSLAPolicy(SLAPolicy(opts.SLAPolicy), res)
+		return gateViolations(res)
 	}
 
 	if _, werr := sio.Stdout.Write(res.Output); werr != nil {
@@ -155,25 +136,13 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 
 	rep := NewReporter(sio, rt)
 
-	// Signal-filtered (--new-only) view already rendered its own output;
-	// skip the standard summary but keep the violation + SLA gates.
-	if opts.IsNewOnlyMode() {
-		if gateErr := gateViolations(res); gateErr != nil {
-			return gateErr
-		}
-		return rep.CheckSLAPolicy(SLAPolicy(opts.SLAPolicy), res)
-	}
-
-	if reportErr := rep.ReportApply(res); reportErr != nil {
-		return reportErr
-	}
-	return rep.CheckSLAPolicy(SLAPolicy(opts.SLAPolicy), res)
+	return rep.ReportApply(res)
 }
 
 // warnContractViolations runs the collector contract check and prints a
 // warning to stderr if violations exist. Never fails the command.
 func warnContractViolations(ctx context.Context, obsDir string, sio StandardIO) {
-	n := stave.ContractViolationCount(ctx, obsDir)
+	n := applyops.ContractViolationCount(ctx, obsDir)
 	if n > 0 {
 		fmt.Fprintf(sio.Stderr,
 			"warning: %d collector contract violation%s found — run stave lint --check collector-contract for details\n",

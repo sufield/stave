@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2017-07-25T000000Z.json": "6804a978c925049242c36c8b951fc04c02c4e9997678cdd035b31dad46efb751",
@@ -14,13 +13,8 @@
       },
       "overall": "01000bee5669cfba41ce3f3e0803a684ccf865aaa0cc54d7b9d22db732d9d6f7"
     },
-    "policy_fingerprint": "d6526e65c854d9936a6052b2f73c96baaab4a766232629ff204821b186cc6a7f",
+    "policy_fingerprint": "1b511cee98c75ea2aca88075aa481eb598bcbea9bfb39fbc3f9b9c625e053528",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -138,25 +132,9 @@
         "target": {
           "asset_id": "unikrn-files",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 73872,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3092
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identities any_match map[all:[map[field:type op:eq value:app_signer] map[field:id op:contains value:appsigner:s3:] map[any:[map[field:purpose op:contains value:allow_traversal=true] map[field:purpose op:contains value:enforce_prefix=false]]]]]",
@@ -274,8 +252,7 @@
             "has_safe_default": false,
             "description": "Remove storage.tags.tenant_prefix"
           }
-        ],
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -372,25 +349,9 @@
         "target": {
           "asset_id": "upload-api-unikrn-files",
           "asset_type": "s3_upload_policy"
-        },
-        "action": "Change the signed upload policy to use an exact key condition (eq instead of starts-with) that binds each upload to a specific object path. Generate unique object keys server-side."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 336,
-      "sla_breached": true,
-      "sla_overdue_hours": 73872,
-      "sla_escalated_severity": "critical",
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3092
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "s3_upload.allowed_key_mode eq \"prefix\"",
@@ -464,8 +425,7 @@
             "has_safe_default": false,
             "description": "Change type away from s3_upload_policy"
           }
-        ],
-        "action": "Change the signed upload policy to use an exact key condition (eq instead of starts-with) that binds each upload to a specific object path. Generate unique object keys server-side."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -513,9 +473,7 @@
       "headline_finding_id": "sha256:aa1b9f3d7a3af352",
       "member_finding_ids": [
         "sha256:aa1b9f3d7a3af352"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:e41ce43290a6e5bc",
@@ -528,9 +486,7 @@
       "headline_finding_id": "sha256:78ce34e52b74511f",
       "member_finding_ids": [
         "sha256:78ce34e52b74511f"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -542,13 +498,11 @@
         "target": {
           "asset_id": "unikrn-files",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Update the app-signer configuration to enforce tenant prefix restrictions (enforce_prefix=true) and block path traversal (allow_traversal=false) on all presigned URL signers."
+        }
       },
       "contributing_controls": [
         "CTL.S3.TENANT.ISOLATION.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "upload-api-unikrn-files",
@@ -558,54 +512,17 @@
         "target": {
           "asset_id": "upload-api-unikrn-files",
           "asset_type": "s3_upload_policy"
-        },
-        "action": "Change the signed upload policy to use an exact key condition (eq instead of starts-with) that binds each upload to a specific object path. Generate unique object keys server-side."
+        }
       },
       "contributing_controls": [
         "CTL.S3.WRITE.SCOPE.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.TENANT.ISOLATION.001",
-      "asset_id": "unikrn-files",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3092
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.WRITE.SCOPE.001",
-      "asset_id": "upload-api-unikrn-files",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 5,
-        "days_blind": 3092
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -657,8 +574,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -687,7 +603,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

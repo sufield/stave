@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "4400ce7306bce3e614b34bb132e5e6a6ec190e20bb2f1dca78d1325616ae7b0d",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "4b1610b194b029eda324f4139f354a1f88272866b023de38935a89d7e1591929",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-cred-expiry-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-cred-expiry-pass/observations"

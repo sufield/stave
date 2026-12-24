@@ -52,14 +52,19 @@ unsafe_predicate:
 `
 
 // genSnapshots draws a small, valid observation history: 1-3 per-timestamp
-// snapshots, each with 0-6 test_resource assets carrying a boolean exposed
+// snapshots, each with 0-6 test_resource assets (at least one in the first) carrying a boolean exposed
 // property. Asset IDs are unique within a snapshot.
 func genSnapshots(rt *rapid.T) []asset.Snapshot {
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 	n := rapid.IntRange(1, 3).Draw(rt, "snapshots")
 	snaps := make([]asset.Snapshot, n)
 	for i := range snaps {
-		m := rapid.IntRange(0, 6).Draw(rt, "assets_in_snapshot")
+		// The first snapshot holds an asset: input with none is rejected.
+		lo := 0
+		if i == 0 {
+			lo = 1
+		}
+		m := rapid.IntRange(lo, 6).Draw(rt, "assets_in_snapshot")
 		assets := make([]asset.Asset, m)
 		seen := make(map[string]struct{}, m)
 		for j := range assets {

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "ee298aa0c7122be942ba56a2ab50248313c997ad7a45420a99f727eeb848ca0a",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "67f99527607a0f3ed560893fe40889570d5257f79dc84c081f2c59dfac76aca9",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cloudfront-tls-pass/controls",
       "observations": "testdata/e2e/e2e-forge-cloudfront-tls-pass/observations"

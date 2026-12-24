@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "5f749fe58b2b122ce86c7523dfc08dfa4d2e6c1ac89e1727d9886072da436de6",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "b6ae265e6f7120e42cd86eadf33e073ece8d408d649855c29e5f3727b579b8a6",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-password-rotation-pass/controls",
       "observations": "testdata/e2e/e2e-forge-iam-password-rotation-pass/observations"

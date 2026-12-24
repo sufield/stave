@@ -9,28 +9,15 @@ func TestRootHelpGroupsAssigned(t *testing.T) {
 	}
 
 	checks := map[string]string{
-		// Evaluate
-		"apply":    groupEvaluate,
-		"plan":     groupEvaluate,
-		"lint":     groupEvaluate,
-		"diff":     groupEvaluate,
-		"diagnose": groupEvaluate,
-		"explain":  groupEvaluate,
-		"bisect":   groupEvaluate,
-		"exempt":   groupEvaluate,
-		// Data
-		"snapshot":  groupData,
-		"readiness": groupData,
-		// Controls
-		"pack":   groupControls,
-		"search": groupControls,
-		// Analysis
-		"fingerprint": groupAnalysis,
-		// Setup
-		"version":      groupSetup,
-		"ci":           groupSetup,
-		"capabilities": groupSetup,
-		"completion":   groupSetup,
+		"plan":       groupEvaluate,
+		"lint":       groupEvaluate,
+		"apply":      groupEvaluate,
+		"diff":       groupEvaluate,
+		"diagnose":   groupEvaluate,
+		"exempt":     groupEvaluate,
+		"ci":         groupEvaluate,
+		"version":    groupSetup,
+		"completion": groupSetup,
 	}
 
 	for use, wantGroup := range checks {

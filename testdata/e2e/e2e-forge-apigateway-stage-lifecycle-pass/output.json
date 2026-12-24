@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "3053def90eb324755847852c56b6350c877b89162eaaebcd2d73f26d254926fa",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "182e6c60df2987c7966e885ad226f4341e7fc38041b0da0423eff0b28a51812c",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-apigateway-stage-lifecycle-pass/controls",
       "observations": "testdata/e2e/e2e-forge-apigateway-stage-lifecycle-pass/observations"

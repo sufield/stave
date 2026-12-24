@@ -1,13 +1,12 @@
 // Package sarif provides SARIF v2.1.0 output for GitHub Code Scanning integration.
 //
 // TDA in adapters: this writer queries domain predicates
-// (Finding.IsChainMember, HasEnrichedContext, IsOverdue, ...) to
+// (Finding.IsChainMember, HasEnrichedContext, ...) to
 // decide which SARIF properties to emit. That is acceptable Tell-
 // Don't-Ask: the adapter is asking the domain "is this finding in
 // state X?" so it can pick a representation. It is NOT acceptable
-// for the adapter to reproduce domain logic inline (e.g. computing
-// SLA breach from f.SLADeadlineHours and f.Evidence.UnsafeDuration
-// here) — those checks must live on Finding so a single edit on the
+// for the adapter to reproduce domain logic inline — those checks
+// must live on Finding so a single edit on the
 // type updates every output adapter at once.
 package sarif
 
@@ -205,15 +204,8 @@ func buildResults(findings []remediation.Finding, ruleIndex map[kernel.ControlID
 			Locations: buildLocations(f),
 		}
 
-		// Add fix suggestion from remediation. Prefer the asset-
-		// parameterized Command (from RemediationPlan) when present;
-		// fall back to the raw template Action on the spec. See
-		// docs/product/metrics.md § Metric 4 (SARIF fix-object
-		// completeness).
+		// Add the control's static remediation guidance as the fix text.
 		fixText := f.RemediationSpec.Action
-		if cmd, ok := f.RemediationCommand(); ok {
-			fixText = cmd
-		}
 		if fixText != "" {
 			result.Suggestions = []sarifSuggestion{
 				{
@@ -343,9 +335,6 @@ func buildFindingProperties(f *remediation.Finding, alts []map[string]any) map[s
 	}
 	if f.HasDecidingLayer() {
 		props["stave/deciding_layer"] = string(f.DecidingLayer)
-	}
-	if f.HasExposureScore() {
-		props["stave/exposure_score"] = float64(f.ExposureScore)
 	}
 	if f.HasClassification() {
 		props["stave/classification"] = string(f.Classification)
@@ -501,8 +490,7 @@ func buildOneChainResult(cf *findings.CompoundFinding, existingRules map[kernel.
 
 func buildChainProperties(cf *findings.CompoundFinding) map[string]any {
 	props := map[string]any{
-		"stave/severity":       cf.Severity.String(),
-		"stave/compound_score": cf.CompoundScore,
+		"stave/severity": cf.Severity.String(),
 	}
 	if cf.HasControlsFailing() {
 		ids := make([]string, len(cf.ControlsFailing))

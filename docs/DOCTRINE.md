@@ -21,9 +21,8 @@ analysis is the tuple, not the row.
 **In the code:** [`chains/`](../internal/chains/) holds 585+ compound-risk
 chains alongside 3,000+ single-resource controls in
 [`controls/`](../internal/controls/). The same `apply` engine evaluates both, 
-a single-resource control is a chain of size 1. The chain
-visualizer (`stave-mcp --render-chains`) renders each chain's
-co-failing controls flowing into a compound-risk node.
+a single-resource control is a chain of size 1. The `stave.chains` MCP
+tool lists each chain's co-failing controls and affected assets.
 
 ---
 
@@ -82,11 +81,7 @@ accept credentialed access to your cloud.
 
 **In the code:** the [`stave apply`](../cmd/apply/) path makes zero
 network calls, and every command is air-gapped by default: there is
-no flag to turn it on or off. The [MCP
-server's `--hosted` mode](./cmd/mcp/README.md) is the strongest
-form: the snapshot-touching tools are physically absent from the
-tool list and rejected on direct call, so a hosted server can't
-receive snapshot data even if asked. Air-gapped by architecture, not
+no flag to turn it on or off. Air-gapped by architecture, not
 by policy.
 
 ---

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "ecd188789c98cfb9d923d5865e5234c124ad47780bc4d7490d022f7798de2d1b",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "ba73299d162ca62c07e12870305697c62f05b711a3583a98f8dcaf2f4d0f381f",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -92,25 +86,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.WAF.RULES.BLOCKMODE.001",
-      "asset_id": "arn:aws:wafv2::123:webacl/prod-api",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-waf-blockmode-fail/controls",
       "observations": "testdata/e2e/e2e-forge-waf-blockmode-fail/observations"

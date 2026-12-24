@@ -22,9 +22,9 @@ Stave's snapshot-based evaluation produces the point-in-time compliance
 evidence that FFIEC examiners require:
 
 ```bash
-# doctest:skip — requires observation bundle file and creates output files
-stave apply --profile ffiec --input observations.json \
-  --include-all --format json > evidence/ffiec-$(date +%Y%m%d).json
+# doctest:skip — requires an observations directory and creates output files
+stave apply --pack ffiec --observations ./observations \
+  --format json > evidence/ffiec-$(date +%Y%m%d).json
 ```
 
 The JSON output includes control IDs, compliance references, finding

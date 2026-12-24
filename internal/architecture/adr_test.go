@@ -136,19 +136,6 @@ func TestADR005_IntegrityFlagsReachApplycore(t *testing.T) {
 	}
 }
 
-func TestADR006_SignSnapshotRejectsNonAssets(t *testing.T) {
-	root := repoRoot(t)
-	data, err := os.ReadFile(filepath.Join(root, "pkg/stave/attest.go"))
-	if err != nil {
-		t.Fatalf("read attest.go: %v", err)
-	}
-	if !strings.Contains(string(data), "file contains no assets array") {
-		t.Fatalf("ADR-006 violation: SignSnapshot does not reject files without assets.\n"+
-			"  Signing non-observation files succeeds silently, producing unusable attestations.\n"+
-			"  See %s/ADR-006-sign-snapshot-rejects-non-assets.md", adrDir)
-	}
-}
-
 // ADR-007 (attest verify prints why it failed) is enforced by
 // TestVerifyPrintsFailure in projects/stave-grc/internal/attest, where the
 // attest command now lives.

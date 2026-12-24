@@ -53,13 +53,13 @@ go run ./examples/s3-bucket-name-dangling after # claimed only
 
 ```
 === before (dangling) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.S3.BUCKET.TAKEOVER.001 fired on 1 asset(s):
- - acme-cdn-origin-assets severity=critical exposure_score=100.00
+ - acme-cdn-origin-assets severity=critical
  assertion: fires=true (expected) ✓
 
 === after (claimed) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.S3.BUCKET.TAKEOVER.001: no findings
  assertion: fires=false (expected) ✓
 ```

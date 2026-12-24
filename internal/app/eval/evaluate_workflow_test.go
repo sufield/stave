@@ -21,8 +21,8 @@ func TestEvaluate_NoSnapshots(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Evaluate() error = %v", err)
 	}
-	if result.Summary.Violations != 0 {
-		t.Errorf("Violations = %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("Findings = %d", len(result.Findings))
 	}
 }
 
@@ -69,7 +69,7 @@ func TestEvaluate_WithControls(t *testing.T) {
 	// With 2 snapshots 24h apart and max-unsafe 12h, we expect a violation.
 	// If the predicate doesn't match due to evaluation semantics, at least
 	// verify the evaluation ran successfully.
-	if result.Summary.TotalAssets == 0 {
+	if len(result.Checks) == 0 {
 		t.Error("expected at least 1 asset evaluated")
 	}
 }

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "58fa5b96afd1a3f6154b2762cbbcd0a6ec230f1cd946430c8cf65ba4ff4b652d",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "3f07c628c598ffb0e3a667624ec3f18cdb77c85f68f805ae5c9dc8f4bf2dcbb2",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.LAMBDA.VPC.SUBNET.001",
-      "asset_id": "test-lambda-function",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-vpc-subnet-fail/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-vpc-subnet-fail/observations"

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sufield/stave/pkg/stave"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 )
 
 func TestNewRenderer_KnownFormats(t *testing.T) {
@@ -41,7 +41,7 @@ func TestNewRenderer_UnknownFormatErrors(t *testing.T) {
 }
 
 func TestRenderers_NonEmptyOutput(t *testing.T) {
-	result := &stave.FingerprintExplainResult{
+	result := &diagops.FingerprintExplainResult{
 		Preimage:    "eval_version=1\n",
 		Fingerprint: "sha256:deadbeef",
 	}

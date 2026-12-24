@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "9b64382cdcca0eb96b696b61c3d8af7da178c607abd42abba0fe99816a5b4369",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "80b959576b3af80994d53450df459e9fe4029da7cf75321c84e6ccd87b1cd6e6",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-secret-blast-001-pass/controls",
       "observations": "testdata/e2e/e2e-forge-secret-blast-001-pass/observations"

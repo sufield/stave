@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "1bac1845d5e5b7007b37ba8557d84b9a59c5eb2589cfd6c57dc181d642ac0494",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "a6483722e08ff42461df191cd1d69c00c99e0590042576cd637aa6fed30dc4e1",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -86,25 +80,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.WAF.RULES.001",
-      "asset_id": "test-waf-web-acl",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-waf-rules-fail/controls",
       "observations": "testdata/e2e/e2e-forge-waf-rules-fail/observations"

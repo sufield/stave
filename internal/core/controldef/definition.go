@@ -126,7 +126,7 @@ type ControlDefinition struct {
 	// prepared holds pre-calculated values to optimize the evaluation
 	// hot path. Only Prepare() (in this package) writes to it; the
 	// per-attribute accessors below are the read surface for
-	// external callers (HasSLADeadline, MaxUnsafeDuration,
+	// external callers (MaxUnsafeDuration,
 	// HasMaxUnsafeDuration, PrefixExposureParams,
 	// EffectiveMaxUnsafeDuration, ExposurePrefixes).
 	prepared PreparedParams `json:"-"`
@@ -292,7 +292,7 @@ func (ctl *ControlDefinition) AppliesToAssetType(assetType kernel.AssetType) boo
 }
 
 // HasMaxUnsafeDuration reports whether this control has an
-// explicit max_unsafe_duration param. Sibling of HasSLADeadline.
+// explicit max_unsafe_duration param.
 // Replaces the (PreparedParams().HasMaxUnsafeDuration) probe at
 // strategy.go so callers do not have to reach through the
 // PreparedParams aggregate to ask one boolean.
@@ -314,7 +314,7 @@ func (ctl *ControlDefinition) PrefixExposureParams() PrefixExposureParams {
 // Prepare extracts and validates typed parameters from the raw Params map.
 // Idempotent — safe to call multiple times but not concurrently.
 // External callers read prepare state through the per-attribute
-// accessors (HasSLADeadline, MaxUnsafeDuration,
+// accessors (MaxUnsafeDuration,
 // HasMaxUnsafeDuration, PrefixExposureParams) — the full struct
 // is not exposed.
 func (ctl *ControlDefinition) Prepare() error {
@@ -334,15 +334,6 @@ func (ctl *ControlDefinition) Prepare() error {
 		}
 		ctl.prepared.MaxUnsafeDuration = d
 		ctl.prepared.HasMaxUnsafeDuration = true
-	}
-
-	if raw := ctl.Params.paramString("sla_deadline"); raw != "" {
-		d, err := kernel.ParseDuration(raw)
-		if err != nil {
-			return fmt.Errorf("invalid sla_deadline %q: %w", raw, err)
-		}
-		ctl.prepared.SLADeadline = d
-		ctl.prepared.HasSLADeadline = true
 	}
 
 	// Mark Ready only after all parsing succeeds.
@@ -370,18 +361,6 @@ func (ctl *ControlDefinition) RecurrencePolicy() RecurrencePolicy {
 func (ctl *ControlDefinition) MaxUnsafeDuration() time.Duration {
 	ctl.ensurePrepared()
 	return ctl.prepared.MaxUnsafeDuration
-}
-
-// SLADeadline returns the per-control sla_deadline if set, otherwise 0.
-func (ctl *ControlDefinition) SLADeadline() time.Duration {
-	ctl.ensurePrepared()
-	return ctl.prepared.SLADeadline
-}
-
-// HasSLADeadline reports whether this control has an explicit sla_deadline param.
-func (ctl *ControlDefinition) HasSLADeadline() bool {
-	ctl.ensurePrepared()
-	return ctl.prepared.HasSLADeadline
 }
 
 // EffectiveMaxUnsafeDuration returns the per-control max_unsafe_duration if explicitly set,
@@ -541,81 +520,6 @@ func (d *ControlDefinition) ChainIDs() []kernel.ChainID {
 	}
 }
 
-// BlastRadiusType returns the blast radius category (detection, prevention, recovery).
-// Read from params.blast_radius.type. Defaults to "". The vocabulary
-// is open at the type level — see asCatalogBlastRadiusType.
-func (d *ControlDefinition) BlastRadiusType() kernel.BlastRadiusType {
-	raw, ok := d.Params.Get("blast_radius")
-	if !ok {
-		return ""
-	}
-	m, ok := raw.(map[string]any)
-	if !ok {
-		return ""
-	}
-	return asCatalogBlastRadiusType(getParam[string](m, "type"))
-}
-
-// asCatalogBlastRadiusType casts a raw param string into
-// kernel.BlastRadiusType without runtime validation. The catalog
-// ships values beyond the named constants (availability, control,
-// data_exposure, governance) and the closed-set enforcement lives
-// in the catalog linter, not this accessor.
-func asCatalogBlastRadiusType(raw string) kernel.BlastRadiusType {
-	return kernel.BlastRadiusType(raw)
-}
-
-// BlastMultiplier returns the blast radius multiplier.
-// Read from params.blast_radius.multiplier. Defaults to 1.0.
-// Detection controls (e.g., CloudTrail) may have 2.5+ because disabling
-// them makes all other violations invisible.
-func (d *ControlDefinition) BlastMultiplier() float64 {
-	raw, ok := d.Params.Get("blast_radius")
-	if !ok {
-		return 1.0
-	}
-	m, ok := raw.(map[string]any)
-	if !ok {
-		return 1.0
-	}
-	v := getParam[float64](m, "multiplier")
-	if v == 0 {
-		return 1.0
-	}
-	return v
-}
-
-// BlastScope returns the scope of the blast radius (account, network, resource).
-// Read from params.blast_radius.scope. Defaults to "resource".
-// Account scope means disabling this control blinds the entire account.
-// Network scope means it affects resources in the same VPC.
-// Resource scope means it only affects this specific resource.
-// The vocabulary is open at the type level — see asCatalogBlastScope.
-func (d *ControlDefinition) BlastScope() kernel.BlastScope {
-	raw, ok := d.Params.Get("blast_radius")
-	if !ok {
-		return kernel.BlastScopeResource
-	}
-	m, ok := raw.(map[string]any)
-	if !ok {
-		return kernel.BlastScopeResource
-	}
-	s := asCatalogBlastScope(getParam[string](m, "scope"))
-	if s == "" {
-		return kernel.BlastScopeResource
-	}
-	return s
-}
-
-// asCatalogBlastScope casts a raw param string into kernel.BlastScope
-// without runtime validation. The catalog ships values beyond the
-// named constants (cross_account, organization, region) and the
-// closed-set enforcement lives in the catalog linter, not this
-// accessor.
-func asCatalogBlastScope(raw string) kernel.BlastScope {
-	return kernel.BlastScope(raw)
-}
-
 // paramString returns a string parameter or empty string if not found.
 func (p ControlParams) paramString(key string) string {
 	return getParam[string](p.m, key)
@@ -678,8 +582,6 @@ type PreparedParams struct {
 	Ready                bool
 	MaxUnsafeDuration    time.Duration
 	HasMaxUnsafeDuration bool
-	SLADeadline          time.Duration
-	HasSLADeadline       bool
 	Recurrence           RecurrencePolicy
 	PrefixExposure       PrefixExposureParams
 }

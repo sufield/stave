@@ -21,7 +21,6 @@ func TestToExtensions_PacksSource(t *testing.T) {
 	m := Metadata{
 		ControlSource: ControlSourceInfo{
 			Source:             ControlSourcePacks,
-			EnabledPacks:       []kernel.PackName{"hipaa", "s3"},
 			ResolvedControlIDs: []kernel.ControlID{"CTL.A.001", "CTL.B.001"},
 			RegistryVersion:    "v2.0",
 			RegistryHash:       "sha256:xyz",
@@ -34,9 +33,6 @@ func TestToExtensions_PacksSource(t *testing.T) {
 	ext := m.ToExtensions()
 	if ext == nil {
 		t.Fatal("expected non-nil extensions")
-	}
-	if len(ext.EnabledPacks) != 2 {
-		t.Fatalf("EnabledPacks = %v", ext.EnabledPacks)
 	}
 	if len(ext.ResolvedControlIDs) != 2 {
 		t.Fatalf("ResolvedControlIDs = %v", ext.ResolvedControlIDs)

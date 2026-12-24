@@ -7,6 +7,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/ports"
 )
 
@@ -17,7 +18,9 @@ type EvaluationLoaderPort interface {
 
 // BaselineLoaderPort loads a saved baseline from a file.
 type BaselineLoaderPort interface {
-	LoadBaseline(ctx context.Context, path string) ([]BaselineFinding, error)
+	// LoadBaseline returns the baseline's findings and whether the baseline
+	// records compound findings (false for baselines saved before it did).
+	LoadBaseline(ctx context.Context, path string) (findings []BaselineFinding, recordsCompound bool, err error)
 }
 
 // BaselineWriterPort writes a baseline snapshot to a file.
@@ -86,7 +89,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: %w", ctxErr)
 	}
 
-	baseline, err := deps.BaselineLoader.LoadBaseline(ctx, req.BaselinePath)
+	baseline, recordsCompound, err := deps.BaselineLoader.LoadBaseline(ctx, req.BaselinePath)
 	if err != nil {
 		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: load baseline %s: %w", req.BaselinePath, err)
 	}
@@ -94,6 +97,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 	newFindings, resolved, unchanged := compareFindings(baseline, current)
 
 	return BaselineCheckResponse{
+		Note:         OldBaselineNote(baseline, recordsCompound, newFindings),
 		BaselineFile: req.BaselinePath,
 		Evaluation:   req.EvaluationPath,
 		CheckedAt:    deps.Clock.Now().UTC(),
@@ -168,16 +172,23 @@ func compareFindings(baseline, current []BaselineFinding) (newFindings, resolved
 		ControlID string
 		AssetID   string
 		AssetType string
+		FindingID string
+	}
+	keyOf := func(f BaselineFinding) key {
+		if f.FindingID != "" {
+			return key{FindingID: f.FindingID}
+		}
+		return key{f.ControlID, f.AssetID, f.AssetType, ""}
 	}
 
 	baseMap := make(map[key]BaselineFinding, len(baseline))
 	for _, f := range baseline {
-		baseMap[key{f.ControlID, f.AssetID, f.AssetType}] = f
+		baseMap[keyOf(f)] = f
 	}
 
 	curMap := make(map[key]BaselineFinding, len(current))
 	for _, f := range current {
-		curMap[key{f.ControlID, f.AssetID, f.AssetType}] = f
+		curMap[keyOf(f)] = f
 	}
 
 	newFindings = make([]BaselineFinding, 0)
@@ -205,10 +216,11 @@ func compareFindings(baseline, current []BaselineFinding) (newFindings, resolved
 
 // compareBaselineFindings provides deterministic ordering by ControlID then AssetID.
 func compareBaselineFindings(a, b BaselineFinding) int {
-	if c := cmp.Compare(a.ControlID, b.ControlID); c != 0 {
-		return c
-	}
-	return cmp.Compare(a.AssetID, b.AssetID)
+	return cmp.Or(
+		cmp.Compare(a.ControlID, b.ControlID),
+		cmp.Compare(a.AssetID, b.AssetID),
+		cmp.Compare(a.FindingID, b.FindingID),
+	)
 }
 
 // --- Baseline Types ---
@@ -247,6 +259,7 @@ type BaselineCheckResponse struct {
 	ResolvedFindings  []BaselineFinding    `json:"resolved"`
 	UnchangedFindings []BaselineFinding    `json:"unchanged"`
 	HasNew            bool                 `json:"has_new"`
+	Note              string               `json:"note,omitempty"`
 }
 
 // BaselineCheckSummary represents a baselinechecksummary value.
@@ -260,8 +273,24 @@ type BaselineCheckSummary struct {
 
 // BaselineFinding represents a baselinefinding value.
 type BaselineFinding struct {
-	ControlID   string `json:"control_id"`
-	ControlName string `json:"control_name"`
+	ControlID   string `json:"control_id,omitempty"`
+	ControlName string `json:"control_name,omitempty"`
 	AssetID     string `json:"asset_id"`
-	AssetType   string `json:"asset_type"`
+	AssetType   string `json:"asset_type,omitempty"`
+	// FindingID identifies a compound (chain) finding; Chain names its chain.
+	FindingID string `json:"finding_id,omitempty"`
+	Chain     string `json:"chain,omitempty"`
+}
+
+// OldBaselineNote explains why compound findings count as new against a
+// baseline saved before baselines recorded them (see [evaluation.OldBaselineNote]).
+func OldBaselineNote(baseline []BaselineFinding, recordsCompound bool, newFindings []BaselineFinding) string {
+	records := recordsCompound || slices.ContainsFunc(baseline, func(b BaselineFinding) bool { return b.FindingID != "" })
+	newCompound := 0
+	for _, f := range newFindings {
+		if f.FindingID != "" {
+			newCompound++
+		}
+	}
+	return evaluation.OldBaselineNote(records, newCompound)
 }

@@ -58,12 +58,7 @@ func TestAssess_ReportsUnevaluatedAssets(t *testing.T) {
 			t.Errorf("UnevaluatedAssets[%d] = %v, want %v", i, result.UnevaluatedAssets[i], want[i])
 		}
 	}
-	if result.Summary.Unevaluated != 2 {
-		t.Errorf("Summary.Unevaluated = %d, want 2", result.Summary.Unevaluated)
-	}
-	// Only read-bucket was evaluated; bare-bucket was seen by a control
-	// that read none of its fields, and no control applies to dns-1.
-	if result.Summary.TotalAssets != 1 {
-		t.Errorf("Summary.TotalAssets = %d, want 1 (evaluated assets only)", result.Summary.TotalAssets)
+	if n := len(result.UnevaluatedAssets); n != 2 {
+		t.Errorf("UnevaluatedAssets = %d, want 2", n)
 	}
 }

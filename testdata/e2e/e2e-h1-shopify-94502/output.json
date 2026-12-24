@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2015-10-18T000000Z.json": "f08af1519139a5931d7158a1698f31c3e552c11a8ea77ff2137dff13de44107b",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "53ac68c6097978de1a37173c8483e2bee314ca81849e51efba6c5399c7ccbbaa",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 3,
-    "violations": 10
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -789,8 +783,7 @@
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 2
+      ]
     },
     {
       "asset_id": "shopify-owned-2",
@@ -832,8 +825,7 @@
       "contributing_controls": [
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 2
+      ]
     },
     {
       "asset_id": "shopify-writeable-1",
@@ -876,155 +868,11 @@
         "CTL.S3.PUBLIC.001",
         "CTL.S3.PUBLIC.003",
         "CTL.S3.PUBLIC.004"
-      ],
-      "finding_count": 3
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.S3.PUBLIC.003",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-owned-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 8,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-owned-2",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
-    },
-    {
-      "finding_index": 9,
-      "control_id": "CTL.S3.PUBLIC.004",
-      "asset_id": "shopify-writeable-1",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 5,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 3738
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-shopify-94502/controls",
       "observations": "testdata/e2e/e2e-h1-shopify-94502/observations"

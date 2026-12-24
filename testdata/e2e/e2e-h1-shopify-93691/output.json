@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "0ffec16ca6ec8ab708a55f90b1c1a5e187117e0441f74e41bd4f8981beab9d61",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "99903dddb325d3da5b913b2b2fcdae439658c42272a3983f3a2d13eb18d22040",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -84,25 +78,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.WRITE.SCOPE.001",
-      "asset_id": "upload-policy-files-prefix",
-      "exposure_score": 10,
-      "breakdown": {
-        "base_score": 10,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-h1-shopify-93691/controls",
       "observations": "testdata/e2e/e2e-h1-shopify-93691/observations"

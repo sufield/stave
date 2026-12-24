@@ -1,32 +1,26 @@
 package plan
 
 import (
-	"cmp"
 	"context"
 	"fmt"
-	"slices"
+	"io"
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
+	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	packlist "github.com/sufield/stave/cmd/pack"
+	"github.com/sufield/stave/cmd/readiness"
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 	"github.com/sufield/stave/pkg/stave/pack"
 )
 
-// row is one service's preview line.
-type row struct {
-	Service string `json:"service"`
-	pack.SeverityCounts
-}
-
 // preview is the rendered plan.
 type preview struct {
-	Services []string            `json:"services,omitempty"`
-	Pack     string              `json:"pack,omitempty"`
-	Rows     []row               `json:"rows"`
-	Total    pack.SeverityCounts `json:"total"`
-	// CollectionOrder lists services severity-weighted (most critical first).
-	CollectionOrder []string `json:"collection_order"`
+	Services []string              `json:"services,omitempty"`
+	Pack     string                `json:"pack,omitempty"`
+	Controls []pack.ServiceControl `json:"controls"`
 }
 
 // HasPack reports whether the plan targets an explicit pack rather than services.
@@ -34,13 +28,8 @@ func (p preview) HasPack() bool {
 	return p.Pack != ""
 }
 
-// HasCollectionOrder reports whether a recommended collection order is specified.
-func (p preview) HasCollectionOrder() bool {
-	return len(p.CollectionOrder) > 0
-}
-
 func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, error) {
-	sums, err := stave.CatalogControlSummaries(ctx, o.controls, !o.controlsSet)
+	sums, err := applyops.CatalogControlSummaries(ctx, o.controls, !o.controlsSet)
 	if err != nil {
 		return nil, fmt.Errorf("load control catalog: %w", err)
 	}
@@ -52,7 +41,38 @@ func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, error) {
 }
 
 func run(cmd *cobra.Command, o *options) error {
-	metas, err := catalogMeta(cmd.Context(), o)
+	out := cmd.OutOrStdout()
+	if cliflags.GetGlobalFlags(cmd).Quiet {
+		out = io.Discard
+	}
+	controlsDir := ""
+	if o.controlsSet {
+		controlsDir = o.controls
+	}
+	switch {
+	case o.packs:
+		if err := packlist.List(cmd.Context(), out, controlsDir, o.format); err != nil {
+			return fmt.Errorf("list packs: %w", err)
+		}
+		return nil
+	case o.observations != "":
+		pw, closePager := cmdutil.NewPager(cmd.Context(), out, !o.noPager && o.format != "json")
+		err := readiness.Run(cmd.Context(), pw, readiness.Options{
+			ObservationsDir: o.observations,
+			ControlsDir:     controlsDir,
+			ChainsDir:       o.chains,
+			Format:          o.format,
+		})
+		if cerr := closePager(); cerr != nil && err == nil {
+			err = cerr
+		}
+		return err
+	}
+	return runPreview(cmd.Context(), out, o)
+}
+
+func runPreview(ctx context.Context, out io.Writer, o *options) error {
+	metas, err := catalogMeta(ctx, o)
 	if err != nil {
 		return err
 	}
@@ -87,11 +107,7 @@ func run(cmd *cobra.Command, o *options) error {
 		services = o.services
 	}
 
-	counts := pack.CountByService(controlIDs, metas, services)
-	rows, total := buildSeverityRows(counts)
-	collectionOrder := priorityOrder(rows)
-
-	p := preview{Pack: o.pack, Rows: rows, Total: total, CollectionOrder: collectionOrder}
+	p := preview{Pack: o.pack, Controls: pack.ControlsByService(controlIDs, metas, services)}
 	if o.pack == "" {
 		p.Services = o.services
 	}
@@ -100,40 +116,8 @@ func run(cmd *cobra.Command, o *options) error {
 	if err != nil {
 		return &ui.UserError{Err: err}
 	}
-	if err := r.Render(cmd.OutOrStdout(), p); err != nil {
+	if err := r.Render(out, p); err != nil {
 		return fmt.Errorf("render plan: %w", err)
 	}
 	return nil
-}
-
-func buildSeverityRows(counts map[string]pack.SeverityCounts) ([]row, pack.SeverityCounts) {
-	var rows []row
-	var total pack.SeverityCounts
-	for svc, c := range counts {
-		rows = append(rows, row{Service: svc, SeverityCounts: c})
-		total.Critical += c.Critical
-		total.High += c.High
-		total.Medium += c.Medium
-		total.Low += c.Low
-		total.Info += c.Info
-		total.Total += c.Total
-	}
-	slices.SortFunc(rows, func(a, b row) int { return cmp.Compare(a.Service, b.Service) })
-	return rows, total
-}
-
-func priorityOrder(rows []row) []string {
-	order := make([]row, len(rows))
-	copy(order, rows)
-	slices.SortStableFunc(order, func(a, b row) int {
-		if c := cmp.Compare(b.Critical, a.Critical); c != 0 {
-			return c
-		}
-		return cmp.Compare(b.High, a.High)
-	})
-	result := make([]string, len(order))
-	for i, r := range order {
-		result[i] = r.Service
-	}
-	return result
 }

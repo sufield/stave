@@ -6,8 +6,6 @@ import (
 	"testing"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // TestMarshalRemediationFieldPresent pins the regression: when
@@ -35,21 +33,13 @@ func TestMarshalRemediationFieldPresent(t *testing.T) {
 }
 
 // TestRemediationFindingRoundtrip pins symmetric encoding: a
-// finding with SLA state and a remediation spec marshalled and
-// unmarshalled must reproduce both layers.
+// finding's remediation spec survives a marshal/unmarshal round trip.
 func TestRemediationFindingRoundtrip(t *testing.T) {
 	t.Parallel()
-	deadline := 24.0
 	original := Finding{
 		ControlID: "C.1", AssetID: "A.1",
 		RemediationSpec: policy.RemediationSpec{Description: "d", Action: "a"},
 	}
-	original.RehydrateSLA(evaluation.SLAState{
-		Deadline:  &deadline,
-		Breached:  true,
-		Escalated: policy.SeverityHigh,
-		Source:    kernel.SLAPolicySourceControlOverride,
-	})
 
 	raw, err := json.Marshal(&original)
 	if err != nil {
@@ -61,11 +51,5 @@ func TestRemediationFindingRoundtrip(t *testing.T) {
 	}
 	if got.RemediationSpec.Action != "a" || got.RemediationSpec.Description != "d" {
 		t.Errorf("remediation roundtrip lost: %+v", got.RemediationSpec)
-	}
-	if !got.IsAnyBreach() {
-		t.Error("SLA breach state lost in round-trip")
-	}
-	if dl, ok := got.SLADeadlineValue(); !ok || dl != deadline {
-		t.Errorf("deadline = (%v, %v), want (%v, true)", dl, ok, deadline)
 	}
 }

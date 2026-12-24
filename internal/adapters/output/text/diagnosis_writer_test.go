@@ -14,13 +14,8 @@ func plainLabel(_, message string) string { return message }
 
 func TestWriteDiagnosisReport_NoDiagnoses(t *testing.T) {
 	report := &diagnosis.Report{}
-	report.Summary.TotalSnapshots = 2
-	report.Summary.TotalAssets = 1
-	report.Summary.TotalControls = 1
 	report.Summary.TimeSpan = kernel.Duration(time.Hour)
 	report.Summary.MaxUnsafeThreshold = kernel.Duration(30 * time.Minute)
-	report.Summary.ViolationsFound = 0
-	report.Summary.AttackSurface = 0
 
 	var buf bytes.Buffer
 	if err := WriteDiagnosisReport(&buf, report, plainLabel); err != nil {
@@ -37,7 +32,6 @@ func TestWriteDiagnosisReport_NoDiagnoses(t *testing.T) {
 
 func TestWriteDiagnosisReport_WithDiagnoses(t *testing.T) {
 	report := &diagnosis.Report{}
-	report.Summary.TotalSnapshots = 1
 	report.Issues = []diagnosis.Insight{
 		{Case: diagnosis.ScenarioEmptyFindings, Signal: "info", Evidence: "none", Action: "ok"},
 	}

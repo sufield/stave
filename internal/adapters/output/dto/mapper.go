@@ -17,25 +17,24 @@ func FromEvaluation(e *report.Assessment) (ResultDTO, error) {
 		return ResultDTO{}, errors.New("dto: nil assessment")
 	}
 	return ResultDTO{
-		SchemaVersion:     e.SchemaVersion,
-		Kind:              string(e.Kind),
-		Run:               NewRunInfoDTO(e.Run),
-		Summary:           NewSummaryDTO(e.Summary),
-		SecurityState:     e.Status,
-		RiskSignals:       fromAtRiskItems(e.RiskSignals),
-		Findings:          fromFindings(e.Findings),
-		Indeterminate:     fromIndeterminateFindings(e.IndeterminateFindings),
-		UnevaluatedAssets: fromUnevaluatedAssets(e.UnevaluatedAssets),
-		MarkerFindings:    fromFindings(e.MarkerFindings),
-		ChainFindings:     fromCompoundFindings(e.ChainFindings, e.Findings),
-		NearMissChains:    fromNearMissChains(e.NearMissChains),
-		Issues:            fromIssues(e.Issues),
-		RemediationGroups: fromRemediationGroups(e.RemediationGroups),
-		SkippedControls:   fromSkippedControls(e.SkippedControls),
-		ExemptedAssets:    fromExemptedAssets(e.ExemptedAssets),
-		TopExposures:      fromExposureRanks(e.TopExposures),
-		CoveragePosture:   FromCoverageIndex(e.CoveragePosture),
-		Extensions:        NewExtensionsDTO(e.Extensions),
+		SchemaVersion:         e.SchemaVersion,
+		Kind:                  string(e.Kind),
+		Run:                   NewRunInfoDTO(e.Run),
+		SecurityState:         e.Status,
+		AtomicFindingsOmitted: e.AtomicFindingsOmitted,
+		RiskSignals:           fromAtRiskItems(e.RiskSignals),
+		Findings:              fromFindings(e.Findings),
+		Indeterminate:         fromIndeterminateFindings(e.IndeterminateFindings),
+		UnevaluatedAssets:     fromUnevaluatedAssets(e.UnevaluatedAssets),
+		MarkerFindings:        fromFindings(e.MarkerFindings),
+		ChainFindings:         fromCompoundFindings(e.ChainFindings, e.Findings),
+		NearMissChains:        fromNearMissChains(e.NearMissChains),
+		Issues:                fromIssues(e.Issues),
+		RemediationGroups:     fromRemediationGroups(e.RemediationGroups),
+		SkippedControls:       fromSkippedControls(e.SkippedControls),
+		ExemptedAssets:        fromExemptedAssets(e.ExemptedAssets),
+		CoveragePosture:       FromCoverageIndex(e.CoveragePosture),
+		Extensions:            NewExtensionsDTO(e.Extensions),
 	}, nil
 }
 
@@ -93,13 +92,11 @@ func fromIssues(is []evaluation.Issue) []IssueDTO {
 	out := make([]IssueDTO, len(is))
 	for i, iss := range is {
 		out[i] = IssueDTO{
-			IssueID:                 string(iss.IssueID),
-			AssetID:                 string(iss.AssetID),
-			SharedKeys:              iss.SharedKeyStrings(),
-			HeadlineFindingID:       string(iss.HeadlineFindingID),
-			MemberFindingIDs:        iss.MemberFindingIDStrings(),
-			ConsolidatedScore:       iss.ConsolidatedScore.Value(),
-			ConsolidatedBlastRadius: iss.ConsolidatedBlastRadius.Value(),
+			IssueID:           string(iss.IssueID),
+			AssetID:           string(iss.AssetID),
+			SharedKeys:        iss.SharedKeyStrings(),
+			HeadlineFindingID: string(iss.HeadlineFindingID),
+			MemberFindingIDs:  iss.MemberFindingIDStrings(),
 		}
 	}
 	return out

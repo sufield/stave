@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "5cdbd5b07d982c1f21ff1df57506f753da0a553c9f37fb687b44edb483dbcc84",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "5cdaab292bf6a44f9e447141960793b2bca0884b3e181143b5a090755f471e25",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.LAMBDA.RUNTIME.001",
-      "asset_id": "arn:aws:lambda:us-east-1:123456789012:function:api-handler",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-lambda-runtime-fail/controls",
       "observations": "testdata/e2e/e2e-forge-lambda-runtime-fail/observations"

@@ -1,0 +1,23 @@
+# stave lint --exempt-file lints the risk-acceptance file.
+
+exec stave exempt acknowledge --file acks.yaml --control-id CTL.S3.PUBLIC.001 --asset-id arn:aws:s3:::b --reason 'accepted for test' --approver sec-team --expires 2099-01-01
+exec stave lint --exempt-file acks.yaml
+stdout 'Acceptance file is valid.'
+
+# A broken file fails with exit 2 (input error)
+! exec stave lint --exempt-file broken.yaml
+! stdout 'Acceptance file is valid.'
+
+# A missing file is an input error, not an empty file
+! exec stave lint --exempt-file missing.yaml
+
+# --exempt-file does not mix with project inputs
+! exec stave lint --exempt-file acks.yaml --observations obs
+
+# exempt lint is gone
+! exec stave exempt lint --file acks.yaml
+
+-- broken.yaml --
+acknowledgments:
+  - control_id: ""
+    expires: not-a-date

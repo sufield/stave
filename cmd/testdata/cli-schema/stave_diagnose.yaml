@@ -23,7 +23,11 @@ description: |-
       - Configuration mismatches
 
     Subcommands:
-      finding    Deep-dive analysis of a single control/asset violation
+      finding      Deep-dive analysis of a single control/asset violation
+      trace        Trace predicate evaluation for one control against one asset
+      control      Show how a control evaluates and which fields it needs
+      bisect       Find when a control was first violated in a snapshot history
+      fingerprint  Show the policy fingerprint preimage and diagnosis
 
     Exit Codes:
       0   - No diagnostic issues found
@@ -39,8 +43,7 @@ options:
       usage: Filter to one or more diagnostic case values
     - name: controls
       shorthand: i
-      usage: |
-        Path to control definitions directory (inferred from project root if omitted)
+      usage: Path to control definitions directory
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
@@ -54,17 +57,14 @@ options:
       usage: help for diagnose
     - name: max-unsafe
       usage: |
-        Maximum allowed unsafe duration (e.g., 24h, 7d) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Maximum allowed unsafe duration (e.g., 24h, 7d) Resolved default may come from STAVE_* env vars, else built-in.
     - name: no-pager
       default_value: "false"
       usage: never page output, even on a terminal
-    - name: now
-      usage: Alias for --eval-time
     - name: observations
       shorthand: o
       default_value: observations
-      usage: |
-        Path to observation snapshots directory (inferred from project root if omitted)
+      usage: Path to observation snapshots directory
     - name: previous-output
       shorthand: p
       usage: |
@@ -103,15 +103,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |
@@ -149,7 +149,8 @@ example: |4-
         --controls ./controls --observations ./obs
 see_also:
     - stave - Configuration safety evaluator
-    - stave diagnose explain - Generate guided remediation playbook for a finding
+    - stave diagnose bisect - Find when a control was first violated
+    - stave diagnose control - Explain how a control evaluates and which fields it needs
     - stave diagnose finding - Deep-dive analysis of a single finding
-    - stave diagnose report - Generate a plain-text report from evaluation output
+    - stave diagnose fingerprint - Show the policy fingerprint preimage and diagnosis
     - stave diagnose trace - Trace predicate evaluation for a single control against a single asset

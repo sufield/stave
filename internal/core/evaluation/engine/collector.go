@@ -63,13 +63,11 @@ func (s assetRegistry) register(id asset.ID) bool {
 // exemptedAssets, three asset registries); they are split across
 // stripes by asset.ID hash, then merged in Snapshot.
 type collectorStripe struct {
-	mu                 sync.Mutex
-	findings           []evaluation.Finding
-	checks             []evaluation.ResourceCheck
-	exemptedAssets     []asset.ExemptedAsset
-	seenAssets         assetRegistry
-	nonCompliantAssets assetRegistry
-	exemptAssets       assetRegistry
+	mu             sync.Mutex
+	findings       []evaluation.Finding
+	checks         []evaluation.ResourceCheck
+	exemptedAssets []asset.ExemptedAsset
+	exemptAssets   assetRegistry
 }
 
 // AssessmentCollector gathers security findings, resource checks, and
@@ -113,9 +111,7 @@ func NewCollector(assetHint int) *AssessmentCollector {
 	perStripe := (assetHint + stripeCount - 1) / stripeCount
 	for i := range c.stripes {
 		c.stripes[i] = &collectorStripe{
-			seenAssets:         make(assetRegistry, perStripe),
-			nonCompliantAssets: make(assetRegistry, perStripe),
-			exemptAssets:       make(assetRegistry, perStripe),
+			exemptAssets: make(assetRegistry, perStripe),
 		}
 	}
 	return c
@@ -224,48 +220,6 @@ func (c *AssessmentCollector) RecordFindings(findings []*evaluation.Finding) {
 		s.mu.Unlock()
 	}
 	ReturnFindings(findings)
-}
-
-// RecordSeenAsset registers id in the seen-assets set under the
-// collector mutex. Returns true if the asset is new in this run.
-func (c *AssessmentCollector) RecordSeenAsset(id asset.ID) bool {
-	s := c.stripeFor(id)
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.seenAssets.register(id)
-}
-
-// HasSeenAsset reports whether id was registered by RecordSeenAsset.
-func (c *AssessmentCollector) HasSeenAsset(id asset.ID) bool {
-	s := c.stripeFor(id)
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	_, ok := s.seenAssets[id]
-	return ok
-}
-
-// RecordNonCompliantAsset registers id in the non-compliant set under
-// the collector mutex. Returns true if the asset is new in this run.
-func (c *AssessmentCollector) RecordNonCompliantAsset(id asset.ID) bool {
-	s := c.stripeFor(id)
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.nonCompliantAssets.register(id)
-}
-
-// SeenAssetCount returns the number of unique assets seen so far.
-// Sums across all stripes — every asset.ID hashes to exactly one
-// stripe, so the per-stripe count is non-overlapping and the sum
-// is the true total.
-func (c *AssessmentCollector) SeenAssetCount() int {
-	var total int
-	for i := range c.stripes {
-		s := c.stripes[i]
-		s.mu.Lock()
-		total += len(s.seenAssets)
-		s.mu.Unlock()
-	}
-	return total
 }
 
 // CollectorSnapshot is the read-only view compileReport needs.

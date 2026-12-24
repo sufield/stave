@@ -8,8 +8,8 @@ The canonical S3 control set lives in **`s3/`** and its subdirectories. This is
 the recommended `--controls` path for S3 evaluation with `stave apply`.
 
 ```bash
-# Using apply --profile aws-s3 (loads s3/ automatically, recursively)
-stave apply --profile aws-s3 --input observations.json
+# Using the built-in catalog scoped to S3
+stave apply --services s3 --observations ./observations
 
 # Using apply with explicit path
 stave apply --controls controls/s3 --observations ./obs

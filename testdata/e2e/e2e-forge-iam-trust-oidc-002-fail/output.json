@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "ea648a787131f94dd5951ef4326184b53f6a9ad83afb335dc4d0b87017ebd541",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "67728912731379746027b675b78caec7ba7f9ee160b7620f60d37342f33ee112",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -85,25 +79,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.TRUST.OIDC.002",
-      "asset_id": "arn:aws:iam::123456789:role/gitlab-deploy",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-trust-oidc-002-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-trust-oidc-002-fail/observations"

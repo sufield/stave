@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "67356951bb1eedb79be20f1bd36324a071fcc9422551f5ce011e9519cd5de4e8",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "26ea8dbee354a5ef81cdc9cd20e8b6f795c9988d3e001b9a4f81b967ca149327",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -91,25 +85,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-iam-escalate-passrole-runinstances/controls",
       "observations": "testdata/e2e/e2e-iam-escalate-passrole-runinstances/observations"

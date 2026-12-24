@@ -11,22 +11,43 @@ import (
 )
 
 // BaselineEntry represents a single finding captured in a baseline snapshot.
+// A single-control finding is identified by control + asset; a compound
+// (chain) finding by its FindingID, with ChainID for display.
 type BaselineEntry struct {
-	ControlID   kernel.ControlID `json:"control_id"`
-	ControlName string           `json:"control_name"`
+	ControlID   kernel.ControlID `json:"control_id,omitempty"`
+	ControlName string           `json:"control_name,omitempty"`
 	AssetID     asset.ID         `json:"asset_id"`
-	AssetType   kernel.AssetType `json:"asset_type"`
+	AssetType   kernel.AssetType `json:"asset_type,omitempty"`
+	FindingID   kernel.FindingID `json:"finding_id,omitempty"`
+	ChainID     kernel.ChainID   `json:"chain,omitempty"`
 }
 
 // BaselineEntryKey is a composite key for baseline entry comparison and deduplication.
 type BaselineEntryKey struct {
 	ControlID kernel.ControlID
 	AssetID   asset.ID
+	FindingID kernel.FindingID
 }
 
 // Key returns a typed composite key for comparison and deduplication.
 func (e BaselineEntry) Key() BaselineEntryKey {
+	if e.FindingID != "" {
+		return BaselineEntryKey{FindingID: e.FindingID}
+	}
 	return BaselineEntryKey{ControlID: e.ControlID, AssetID: e.AssetID}
+}
+
+// IsCompound reports whether the entry records a compound (chain) finding.
+func (e BaselineEntry) IsCompound() bool { return e.FindingID != "" }
+
+// OldBaselineNote explains why compound findings count as new against a
+// baseline saved before baselines recorded them. Empty when the baseline
+// records compound findings or none are new.
+func OldBaselineNote(recordsCompound bool, newCompound int) string {
+	if recordsCompound || newCompound == 0 {
+		return ""
+	}
+	return fmt.Sprintf("the baseline predates compound findings, so %d compound finding(s) count as new; re-save it from a stave apply --include-atomic run", newCompound)
 }
 
 // Baseline represents the persistent state of known/accepted violations.
@@ -36,6 +57,10 @@ type Baseline struct {
 	CreatedAt        time.Time         `json:"created_at"`
 	SourceEvaluation string            `json:"source_evaluation"`
 	Findings         []BaselineEntry   `json:"findings"`
+	// RecordsCompoundFindings is true for baselines that record compound
+	// findings. Older baselines lack it, so their compound findings were
+	// never recorded and count as new (see OldBaselineNote).
+	RecordsCompoundFindings bool `json:"records_compound_findings,omitempty"`
 }
 
 // ValidateKind reports an error if the baseline's Kind discriminator
@@ -133,12 +158,14 @@ func CompareBaseline(baseEntries, curEntries []BaselineEntry) BaselineComparison
 	}
 }
 
-// SortBaselineEntries sorts entries deterministically by ControlID then AssetID.
+// SortBaselineEntries sorts entries deterministically by ControlID, AssetID,
+// then FindingID (compound entries have no ControlID, so they sort first).
 func SortBaselineEntries(entries []BaselineEntry) {
 	slices.SortFunc(entries, func(a, b BaselineEntry) int {
 		return cmp.Or(
 			cmp.Compare(a.ControlID, b.ControlID),
 			cmp.Compare(a.AssetID, b.AssetID),
+			cmp.Compare(a.FindingID, b.FindingID),
 		)
 	})
 }

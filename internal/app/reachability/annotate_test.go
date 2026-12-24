@@ -92,29 +92,6 @@ func TestAnnotateFindings_ExternalPrincipal(t *testing.T) {
 	}
 }
 
-func TestBlastRadiusScore(t *testing.T) {
-	// 2 privileged (20*2=40) + 5 total (2*5=10) + external (30) = 80
-	idx := access.NewResourceAccessIndex()
-	idx.AddEntry(asset.ID("res"), access.ResourceAccessEntry{PrincipalARN: "a", Actions: []string{"s3:*"}})
-	idx.AddEntry(asset.ID("res"), access.ResourceAccessEntry{PrincipalARN: "b", Actions: []string{"kms:*"}})
-	idx.AddEntry(asset.ID("res"), access.ResourceAccessEntry{PrincipalARN: "c", Actions: []string{"s3:Get"}})
-	idx.AddEntry(asset.ID("res"), access.ResourceAccessEntry{PrincipalARN: "d", Actions: []string{"s3:List"}})
-	idx.AddEntry(asset.ID("res"), access.ResourceAccessEntry{PrincipalARN: "*", Actions: []string{"s3:Get"}, IsPublic: true})
-
-	findings := []remediation.Finding{
-		{AssetID: "res"},
-	}
-	AnnotateFindings(findings, idx)
-
-	r := findings[0].Reachability
-	if r == nil {
-		t.Fatal("expected reachability")
-	}
-	if r.BlastRadiusScore != 80 {
-		t.Errorf("blast_radius = %.0f, want 80 (2priv*20 + 5total*2 + external*30)", r.BlastRadiusScore)
-	}
-}
-
 func TestBuildContext_DeduplicatesPrincipals(t *testing.T) {
 	idx := access.NewResourceAccessIndex()
 	// Same principal granted access via two different statements/entries.

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "154991cebff36ef175a4d5f80ea11873fd50e065d8fa6d3db882c51055b04dbf",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "43ceaea4907e3f0b4e3b138f0f2d44bd7b22f38be5c8e0b1b23708ae94c455a0",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -73,25 +67,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ECS.ROOT.001",
-      "asset_id": "test-ecs-task-definition",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecs-root-fail/controls",
       "observations": "testdata/e2e/e2e-forge-ecs-root-fail/observations"

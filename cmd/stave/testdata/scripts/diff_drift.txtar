@@ -1,0 +1,71 @@
+# stave diff --drift compares snapshots without evaluating them.
+
+# Latest two snapshots in a directory
+exec stave diff --drift --observations observations --format json
+stdout 'start_time'
+
+# Two snapshot files
+exec stave diff --drift observations/2026-01-09T000000Z.json observations/2026-01-11T000000Z.json --format json
+stdout 'before_time'
+
+# One argument is an input error
+! exec stave diff --drift observations/2026-01-09T000000Z.json
+
+# Evaluation flags do not apply to --drift
+! exec stave diff --drift --observations observations --controls controls
+
+# Drift-only flags do not apply to a findings comparison
+! exec stave diff observations observations --change-type PROVISIONED
+
+# The snapshot group is gone; diff --help documents --drift
+! exec stave snapshot diff --observations observations
+exec stave diff --help
+stdout '--drift'
+
+-- controls/CTL.S3.PUBLIC.001.yaml --
+dsl_version: ctrl.v1
+id: CTL.S3.PUBLIC.001
+name: No Public S3 Bucket Read
+description: Test.
+domain: exposure
+severity: critical
+classification: aggregate_check
+type: unsafe_duration
+params:
+  max_unsafe_duration: "168h"
+scope_tags:
+  - aws
+  - s3
+unsafe_predicate:
+  all:
+    - field: properties.storage.access.public_read
+      op: eq
+      value: true
+
+-- observations/2026-01-09T000000Z.json --
+{
+  "schema_version": "obs.v0.1",
+  "source": "deployed",
+  "generated_by": {"source_type": "aws-s3-snapshot", "tool": "stave-extractor"},
+  "captured_at": "2026-01-09T00:00:00Z",
+  "assets": [{
+    "id": "test-bucket",
+    "type": "aws_s3_bucket",
+    "vendor": "aws",
+    "properties": {"storage": {"access": {"public_read": true}}}
+  }]
+}
+
+-- observations/2026-01-11T000000Z.json --
+{
+  "schema_version": "obs.v0.1",
+  "source": "deployed",
+  "generated_by": {"source_type": "aws-s3-snapshot", "tool": "stave-extractor"},
+  "captured_at": "2026-01-11T00:00:00Z",
+  "assets": [{
+    "id": "test-bucket",
+    "type": "aws_s3_bucket",
+    "vendor": "aws",
+    "properties": {"storage": {"access": {"public_read": true}}}
+  }]
+}

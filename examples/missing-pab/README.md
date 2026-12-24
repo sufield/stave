@@ -23,7 +23,7 @@ missing-pab/
 ```bash
 cd stave
 
-./stave apply --dry-run \
+./stave lint \
  --controls examples/missing-pab/controls \
  --observations examples/missing-pab/observations \
  --max-unsafe 12h \

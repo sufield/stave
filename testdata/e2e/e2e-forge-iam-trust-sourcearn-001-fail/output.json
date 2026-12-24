@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "bbff69074c7bc75d90f3a225c5f27c9941201ec275ba360c85b557803e531c70",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "e31b947acdd747753bb0817f2b47f2b7f207635f0d12484ec3f6103408321b28",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -86,25 +80,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.TRUST.SOURCEARN.001",
-      "asset_id": "test-role",
-      "exposure_score": 112.5,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-iam-trust-sourcearn-001-fail/controls",
       "observations": "testdata/e2e/e2e-forge-iam-trust-sourcearn-001-fail/observations"

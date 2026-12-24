@@ -49,13 +49,13 @@ go run ./examples/cognito-no-mfa-advanced-security after # remediated only
 
 ```
 === before (MFA off, advanced security off) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.COGNITO.MFA.001 fired on 1 asset(s):
- - arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_acmeApp severity=high exposure_score=76.64
+ - arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_acmeApp severity=high
  assertion: fires=true (expected) ✓
 
 === after (MFA enforced, advanced security on) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.COGNITO.MFA.001: no findings
  assertion: fires=false (expected) ✓
 ```

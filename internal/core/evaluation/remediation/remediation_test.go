@@ -179,27 +179,6 @@ func TestPublicExposurePlannerPlan(t *testing.T) {
 // GroupStats
 // ---------------------------------------------------------------------------
 
-func TestGroupStats(t *testing.T) {
-	groups := []Group{
-		{FindingCount: 3},
-		{FindingCount: 1},
-		{FindingCount: 2},
-	}
-	total, hasMulti := GroupStats(groups)
-	if total != 6 {
-		t.Fatalf("total = %d", total)
-	}
-	if !hasMulti {
-		t.Fatal("should have multi")
-	}
-
-	single := []Group{{FindingCount: 1}}
-	total, hasMulti = GroupStats(single)
-	if total != 1 || hasMulti {
-		t.Fatalf("total=%d, hasMulti=%v", total, hasMulti)
-	}
-}
-
 // ---------------------------------------------------------------------------
 // BaselineEntriesFromFindings
 // ---------------------------------------------------------------------------

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "577f887ab4354fa528071ca84e90f0c0bdd9322596a013238b93e6ae37530acb",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "e3cd063abc14f34129ed7fd5e85d2cf79d7cd1623e9e3f7a0009bece0cb89fdd",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-cisco-pass/controls",
       "observations": "testdata/e2e/e2e-cisco-pass/observations"

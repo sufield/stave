@@ -5,7 +5,6 @@ import (
 	"time"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
-	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/ports"
 )
 
@@ -45,26 +44,11 @@ func WithPreloadedControls(controls []policy.ControlDefinition) Option {
 	}
 }
 
-// WithSLAConfig sets the SLA policy for deadline enforcement on findings.
-func WithSLAConfig(cfg *evaluation.SLAConfig) Option {
-	return func(acfg *AssessmentConfig) {
-		acfg.SLAConfig = cfg
-	}
-}
-
 // WithChainDefs sets the chain definitions for compound risk detection.
 func WithChainDefs(defs []policy.ChainDefinition) Option {
 	cloned := slices.Clone(defs)
 	return func(cfg *AssessmentConfig) {
 		cfg.ChainDefs = cloned
-	}
-}
-
-// WithGraphFindingsDir sets the directory containing pre-computed Soufflé
-// output (.csv files) for graph-based chain detection.
-func WithGraphFindingsDir(dir string) Option {
-	return func(cfg *AssessmentConfig) {
-		cfg.GraphFindingsDir = dir
 	}
 }
 

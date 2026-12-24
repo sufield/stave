@@ -1,10 +1,13 @@
 name: stave version
 synopsis: Print version and environment state
 description: |-
-    Version prints binary version and, with --verbose, schema and lockfile status.
+    Version prints binary version and, with --details, schema versions.
     With --verify, prints integrity hashes for the binary, embedded policy library,
     and Go module dependencies. Auditors compare these against known-good values.
     With --sbom, outputs a CycloneDX JSON Software Bill of Materials.
+    With --capabilities, prints the protocol metadata consumers parse as JSON:
+    observation schemas, control DSL versions, input source types and command
+    capability metadata.
 
     Exit Codes:
       0   - Success
@@ -15,13 +18,17 @@ description: |-
       stave version --details
       stave version --verify
       stave version --sbom > stave-sbom.json
+      stave version --capabilities | jq '.observation_support.schemas'
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 usage: stave version [flags]
 options:
+    - name: capabilities
+      default_value: "false"
+      usage: Print supported input types and version constraints as JSON
     - name: details
       default_value: "false"
-      usage: Include schema and lockfile status
+      usage: Include schema versions
     - name: help
       shorthand: h
       default_value: "false"
@@ -61,15 +68,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |

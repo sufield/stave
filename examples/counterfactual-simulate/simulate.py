@@ -29,10 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Severity weights for the posture score. Same constants as
-# forecast/forecast.py — keeping them in lockstep so
-# the score the simulator prints matches what the trend
-# reporter would have shown for the same assessment.
+# Severity weights for the posture score (deducted per finding).
 SEVERITY_WEIGHT = {
     "critical": 20.0,
     "high": 10.0,

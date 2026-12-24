@@ -76,13 +76,13 @@ Captured output:
 
 ```
 === before (s3:* on *) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.IAM.POLICY.RESOURCE.WILDCARD.001 fired on 1 asset(s):
- - arn:aws:iam::111122223333:role/DataProcessorLambdaRole severity=high exposure_score=76.64
+ - arn:aws:iam::111122223333:role/DataProcessorLambdaRole severity=high
  assertion: fires=true (expected) ✓
 
 === after (scoped actions + ARNs) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.IAM.POLICY.RESOURCE.WILDCARD.001: no findings
  assertion: fires=false (expected) ✓
 ```

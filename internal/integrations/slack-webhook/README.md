@@ -44,7 +44,7 @@ jobs:
       - name: Notify Slack
         if: always()
         run: |
-          VIOLATIONS=$(jq '.summary.violations' findings.json)
+          VIOLATIONS=$(jq '(.findings | length) + (.chain_findings // [] | length)' findings.json)
           if [ "$VIOLATIONS" -gt 0 ]; then
             COMMIT=$(git rev-parse --short HEAD)
             curl -s -X POST "${{ secrets.SLACK_WEBHOOK }}" \

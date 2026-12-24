@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "4037fe117ac8e14db40742edca8a49d98805b1a824f7b672779325e258421af7",
@@ -17,16 +16,10 @@
     "policy_fingerprint": "21e52556c120e8ceac348acc32f2c0e91dce963f4dfb344af00c24f28b30d291",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 0,
-    "violations": 0
-  },
   "status": "COMPLIANT",
   "findings": [],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-guardduty-suppression-pass/controls",
       "observations": "testdata/e2e/e2e-forge-guardduty-suppression-pass/observations"

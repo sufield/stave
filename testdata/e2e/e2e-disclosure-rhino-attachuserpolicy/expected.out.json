@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2018-05-01T000000Z.json": "0359bff25402d8ac2d7cd74bdc215b7c6fa6c9eef7ecf6706c11dd3f96d0beac",
@@ -17,12 +16,8 @@
     "policy_fingerprint": "8e4ad485acd640f6672e81221ba7515e62e0aba8b7f4c11553635546ad104e1a",
     "evaluated_state": "deployed"
   },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
-  },
   "status": "NON_COMPLIANT",
+  "atomic_findings_omitted": true,
   "risk_signals": [
     {
       "control_id": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
@@ -49,7 +44,6 @@
         "CTL.IAM.ESCALATE.ATTACHROLEPOLICY.001",
         "CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001"
       ],
-      "compound_score": 100,
       "severity": "critical",
       "narrative": "IAM privilege escalation via policy attachment. A user or role has iam:AttachUserPolicy, iam:AttachRolePolicy, or iam:AttachGroupPolicy permission — enabling them to attach an admin-grade managed policy to any principal they can reach, including themselves. This is a single-API-call escalation path documented in Rhino Security's CloudGoat and Bishop Fox's IAM Vulnerable. The escalation is latent: the principal currently has low privileges, but one API call (AttachUserPolicy) grants full admin. No runtime exploit is required — the configuration alone enables the path. Threshold of 1: AttachUserPolicy alone is sufficient for escalation. The inline-policy member is an amplifier — if the account also has roles with inline policies (shadow permissions), the escalation target surface is broader than managed-policy auditing reveals.\n Failing: CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001.",
       "attack_stages": [
@@ -243,34 +237,16 @@
       "headline_finding_id": "sha256:d559f129a8f080ad",
       "member_finding_ids": [
         "sha256:d559f129a8f080ad"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2.5
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
-      "asset_id": "arn:aws:iam::111122223333:user/eve",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 5,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1.5,
-        "blind_multiplier": 5,
-        "days_blind": 2812
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 2,
-        "total": 47,
+        "covered_checks": [
+          "iam_inline_policy_allows_privilege_escalation",
+          "iam_policy_allows_privilege_escalation"
+        ],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -320,8 +296,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -350,7 +325,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

@@ -56,7 +56,6 @@ jobs:
           pkgs="$(go list ./... | grep -vE '/e2e$')"
 
           go test $pkgs \
-            -tags stavedev \
             -covermode=atomic \
             -coverpkg=./... \
             -coverprofile=unit.out \
@@ -67,7 +66,6 @@ jobs:
       - name: Generate testscript integration coverage
         run: |
           go test ./cmd/stave/... -run TestScripts \
-            -tags stavedev \
             -covermode=atomic \
             -coverpkg=./... \
             -coverprofile=testscript.out \

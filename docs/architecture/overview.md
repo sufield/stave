@@ -24,72 +24,49 @@ flowchart TD
 
 ```
 stave/
-├── cmd/stave/              Entry point (main.go)
-│   └── cmd/                Cobra command definitions
-│       ├── root.go         Global flags, --sanitize, --force
-│       ├── apply/          apply command tree (handler, options, deps, validate, verify)
-│       ├── diagnose/       diagnose command tree (artifacts, docs, report)
-│       ├── enforce/        CI commands (baseline, cidiff, diff, fix, gate, graph)
-│       ├── inspect/        inspect command tree (policy, acl, exposure, risk, compliance, aliases)
-│       ├── initcmd/        init command (alias, config, context, env)
-│       ├── bugreport/      bug-report command
-│       └── cmdutil/        Shared CLI utilities
+├── cmd/
+│   ├── stave/              Entry point (main.go)
+│   ├── commands.go         Registers every command (root.go: global flags, --sanitize)
+│   ├── plan/               plan (pack/ and readiness/ are its helpers)
+│   ├── apply/              apply; apply/lint/ is `stave lint`
+│   ├── diff/               diff (snapshot, bundle, drift and assessment diffs)
+│   ├── diagnose/           diagnose, diagnose trace|control|finding
+│   ├── bisect/             diagnose bisect
+│   ├── fingerprint/        diagnose fingerprint
+│   ├── exempt/             exempt acknowledge|except|asset|list|remove
+│   ├── enforce/            ci baseline, ci gate
+│   └── cmdutil/            Shared flag, context and wiring helpers
 │
-├── internal/core/       Core business logic (no I/O, importable by adopters)
-│   ├── evaluation/         Evaluation engine (engine, exposure, diagnosis, risk, remediation)
-│   ├── snapshot/           Snapshot retention planning
-│   ├── diag/               Diagnose engine
-│   ├── predicate/          Predicate operators (15 ops)
-│   ├── asset/              Asset model
-│   ├── kernel/             Core domain types
-│   ├── policy/             Policy types
-│   ├── retention/          Retention policies
-│   ├── ports/              Port interfaces
-│   ├── maps/               Map parsing utilities
-│   ├── s3/                 S3-specific analysis (policy, ACL)
-│   └── validation/         Domain validation rules
+├── pkg/stave/              Public Go library API (Apply, Gate, Validate, Explain, ...)
 │
 ├── internal/
-│   ├── app/                Use-case orchestration
-│   │   ├── eval/           Wire inputs → evaluator → output (pipeline)
-│   │   ├── validation/     Wire inputs → schema checks
-│   │   ├── diagnose/       Wire inputs → diagnostics
-│   │   ├── capabilities/   Capabilities query
-│   │   ├── contracts/      Port interfaces (FindingMarshaler, EnrichFunc, SnapshotFile)
-│   │   ├── service/        Shared app services (evaluation, readiness)
-│   │   └── workflow/       Envelope assembly
-│   │
-│   ├── adapters/
-│   │   ├── controls/       Control loaders (builtin embedded, YAML filesystem)
-│   │   ├── observations/   JSON observation snapshot loaders
-│   │   ├── evaluation/     Evaluation result loaders
-│   │   ├── exemption/      Exemption config loaders
-│   │   ├── output/         JSON/text/SARIF output marshalers, DTOs, report rendering
-│   │   └── gitinfo/        Git repository metadata
-│   │
-│   ├── controldata/        Embedded control YAML files (synced from controls/)
-│   ├── contracts/          Schema validation (obs.v0.1, ctrl.v1 via JSON Schema)
-│   ├── cel/                CEL predicate compiler and evaluator
-│   ├── cli/                CLI error types, config, and UI utilities
-│   ├── sanitize/           --sanitize implementation + scrub profiles
-│   ├── safetyenvelope/     Output envelope types and validation
-│   ├── integrity/          Manifest integrity verification
-│   ├── compliance/         Compliance mapping
-│   ├── config/             Configuration loading
-│   ├── builtin/            Embedded control packs and predicate aliases
-│   └── platform/           Platform utilities (crypto, fsutil, logging, state)
+│   ├── core/               Domain logic: evaluation engine, predicates, assets,
+│   │                       IAM/network/access analysis, SIR facts, reports, ports
+│   ├── app/                Use cases wiring core to ports (eval, gate, diagnose,
+│   │                       explain, gaps, readiness, validation, attestation, ...)
+│   ├── adapters/           I/O: control and observation loaders, CEL, output
+│   │                       (JSON/SARIF/text), baselines, exemptions, integrity
+│   ├── cli/                CLI layer: ui/ (errors, output helpers) and ops/ (per-command logic)
+│   ├── facade/             Implementation shared by pkg/stave and internal/cli/ops
+│   ├── controls/           Control YAML catalog (embedded via controldata/)
+│   ├── chains/             Compound chain definitions (embedded via chaindata/)
+│   ├── schemas/            JSON Schemas (embedded by schemas/embed.go)
+│   ├── contracts/          Schema validation (obs.v0.1, ctrl.v1, out.v0.1)
+│   ├── sanitize/           --sanitize implementation and scrub profiles
+│   └── platform/, util/    Crypto, fsutil, logging and small helpers
 │
-├── schemas/                Schema source of truth (JSON Schema files)
-├── controls/s3/            S3 control packs (YAML files)
+├── examples/               Runnable library and DuckDB examples
 └── testdata/               Test fixtures and e2e scenarios
 ```
 
 ### Layer Rules
 
-- **`internal/core/`** contains pure business logic with no file I/O, no CLI dependencies, and no `internal/` imports. Importable by adopters.
+- **`internal/core/`** contains pure business logic with no file I/O and no CLI dependencies. Production code imports only other core packages and the small `platform/` and `util/` helpers.
 - **`internal/app/`** orchestrates use cases by wiring domain logic to adapters. It has no direct dependencies on the adapter layer (enforced by architecture tests).
 - **`internal/adapters/`** handle all I/O: reading files, parsing formats, writing output, filesystem operations.
-- **`cmd/`** handles only CLI concerns: flag parsing, exit codes, error formatting. It wires adapters into the app layer via dependency injection.
+- **`pkg/stave/`** is the public library API. It never imports `cmd/`, `internal/cli/`, `cobra` or `pflag`.
+- **`internal/cli/`** is the CLI layer: `ui/` for errors and output helpers, `ops/<group>/` for per-command logic that is not part of the library API (acceptance files, baselines, gate rendering, diff, diagnose). It may use `pkg/stave`, `internal/facade` and the domain layers, and it never imports `cmd/` (`internal/cli/ops/boundary_test.go`).
+- **`cmd/`** handles only CLI concerns: flag parsing, exit codes, error formatting. Production code in `cmd/` may import `pkg/stave`, `cmd/cmdutil`, `internal/cli/**`, the stdlib, CLI dependencies and three shared utilities (`platform/fsutil`, `platform/metadata`, `util/jsonutil`); `cmd/cmdutil` alone wires adapters. Enforced by `cmd/facade_ratchet_test.go` and the per-command `architecture_test.go` files.
 
 ## Trust Boundaries
 
@@ -133,19 +110,21 @@ All output is written with restricted permissions (`0700` dirs, `0600` files). S
 
 ## Command Map
 
-| Command | Entry Point | App Layer | Domain Layer |
-|---------|-------------|-----------|--------------|
-| `apply` | `cmd/apply/` | `app/eval/` | `internal/core/evaluation/` |
-| `validate` | `cmd/apply/validate/` | `app/validation/` | `contracts/` |
-| `diagnose` | `cmd/diagnose/` | `app/diagnose/` | `internal/core/diag/` |
-| `diff` | `cmd/diff/` | — | Before/after comparison |
-| `inspect *` | `cmd/inspect/` | — | `internal/core/s3/`, `evaluation/exposure/`, `evaluation/risk/` |
-| `capabilities` | `cmd/commands_dev.go` | `app/capabilities/` | — |
-| `graph coverage` | `cmd/enforce/graph/` | — | Predicate matching |
+| Command | Entry Point | CLI logic | App Layer |
+|---------|-------------|-----------|-----------|
+| `plan` | `cmd/plan/` | `internal/cli/ops/apply` | `app/readiness/` |
+| `lint` | `cmd/apply/lint/` | `internal/cli/ops/apply`, `ops/exempt` | `app/validation/`, `app/exempt/` |
+| `apply` | `cmd/apply/` | `internal/cli/ops/apply` | `app/eval/` |
+| `diff` | `cmd/diff/` | `internal/cli/ops/diff` | `app/snapshotdiff/`, `app/attestation/` |
+| `diagnose` | `cmd/diagnose/` | `internal/cli/ops/diagnose` | `app/diagnose/`, `app/explain/`, `app/trace/` |
+| `diagnose bisect` | `cmd/bisect/` | `internal/cli/ops/diagnose` | `app/bisect/` |
+| `diagnose fingerprint` | `cmd/fingerprint/` | `internal/cli/ops/diagnose` | — |
+| `exempt` | `cmd/exempt/` | `internal/cli/ops/exempt` | `app/exempt/` |
+| `ci baseline`, `ci gate` | `cmd/enforce/` | `internal/cli/ops/ci` | `app/gate/` |
 
 ## Schema Lifecycle
 
-1. Source-of-truth schemas live in `schemas/` (e.g., `obs.v0.1.schema.json`).
+1. Source-of-truth schemas live in `internal/schemas/<kind>/<version>/` (e.g., `observation/`, `control/`, `output/`).
 2. `internal/schemas/embed.go` embeds them in place; `internal/contracts/schema`
    serves them under `embedded/<kind>/<version>/` paths.
 3. A plain `go build` picks up every schema edit; there is no sync step.

@@ -12,7 +12,6 @@ set -uo pipefail
 
 echo "── Sanity-check the binaries before clearing logs ──────────"
 stave version
-stave-mcp --help 2>&1 | head -1 || true
 steampipe --version
 # Evaluate a fixture with a known result: one finding, exit 3. Any other
 # exit means the embedded catalog or the evaluation engine is broken, so
@@ -50,4 +49,4 @@ history -c || true
 
 echo "── Final disk-usage report ─────────────────────────────────"
 df -h /
-du -sh /opt/stave /usr/local/bin/stave /usr/local/bin/stave-mcp /usr/local/go || true
+du -sh /opt/stave /usr/local/bin/stave /usr/local/go || true

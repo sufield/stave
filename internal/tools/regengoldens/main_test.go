@@ -16,14 +16,6 @@ func TestIsRunnableFixture(t *testing.T) {
 			t.Fatal("fixture with command.txt should be runnable")
 		}
 	})
-	t.Run("profile-style", func(t *testing.T) {
-		dir := t.TempDir()
-		os.WriteFile(filepath.Join(dir, "observations.json"), []byte("{}"), 0o644)
-		os.WriteFile(filepath.Join(dir, "golden.json"), []byte("{}"), 0o644)
-		if !isRunnableFixture(dir) {
-			t.Fatal("fixture with observations.json+golden.json should be runnable")
-		}
-	})
 	t.Run("default-apply", func(t *testing.T) {
 		dir := t.TempDir()
 		os.MkdirAll(filepath.Join(dir, "controls"), 0o755)

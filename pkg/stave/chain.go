@@ -33,10 +33,6 @@ type ChainFinding struct {
 	// with 2 fired + 1 holding; MissingSafeguards names the holding one.
 	MissingSafeguards []ControlID
 
-	// CompoundScore is the chain's priority score after escalation
-	// weighting and blast-radius adjustment.
-	CompoundScore float64
-
 	// Severity is the chain's declared compound severity, not
 	// necessarily equal to any individual member's severity.
 	Severity Severity
@@ -49,6 +45,10 @@ type ChainFinding struct {
 	// failing member controls collectively span, sorted by kill-chain
 	// order.
 	AttackStages []string
+
+	// AssetID is one representative contributing asset; empty when the
+	// chain spans several assets with no single anchor.
+	AssetID AssetID
 }
 
 // ChainMembershipEntry records that a specific Finding contributes to
@@ -79,10 +79,10 @@ func convertCompoundFinding(cf *findings.CompoundFinding) ChainFinding {
 		Description:       cf.Description,
 		ControlsFailing:   cloneControlIDs(cf.ControlsFailing),
 		MissingSafeguards: cloneControlIDs(cf.MissingSafeguards),
-		CompoundScore:     cf.CompoundScore,
 		Severity:          Severity(cf.Severity.String()),
 		Narrative:         cf.Narrative,
 		AttackStages:      attackStagesToStrings(cf.AttackStages),
+		AssetID:           cf.AssetID,
 	}
 }
 

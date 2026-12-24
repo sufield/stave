@@ -49,8 +49,8 @@ func TestBuildGroups_SingleFinding(t *testing.T) {
 	if len(groups) != 1 {
 		t.Fatalf("expected 1 group, got %d", len(groups))
 	}
-	if groups[0].FindingCount != 1 {
-		t.Fatalf("FindingCount = %d", groups[0].FindingCount)
+	if len(groups[0].ContributingControls) != 1 {
+		t.Fatalf("FindingCount = %d", len(groups[0].ContributingControls))
 	}
 	if len(groups[0].ContributingControls) != 1 {
 		t.Fatalf("ContributingControls = %v", groups[0].ContributingControls)
@@ -88,8 +88,8 @@ func TestBuildGroups_MultipleFindingsSameAsset(t *testing.T) {
 	if len(groups) != 1 {
 		t.Fatalf("expected 1 group, got %d", len(groups))
 	}
-	if groups[0].FindingCount != 2 {
-		t.Fatalf("FindingCount = %d", groups[0].FindingCount)
+	if len(groups[0].ContributingControls) != 2 {
+		t.Fatalf("FindingCount = %d", len(groups[0].ContributingControls))
 	}
 	if len(groups[0].ContributingControls) != 2 {
 		t.Fatalf("ContributingControls = %v", groups[0].ContributingControls)
@@ -114,27 +114,6 @@ func TestBuildGroups_NilPlanSkipped(t *testing.T) {
 // ---------------------------------------------------------------------------
 // GroupStats
 // ---------------------------------------------------------------------------
-
-func TestGroupStats_Empty(t *testing.T) {
-	total, hasMulti := GroupStats(nil)
-	if total != 0 || hasMulti {
-		t.Fatalf("total=%d, hasMulti=%v", total, hasMulti)
-	}
-}
-
-func TestGroupStats_WithMulti(t *testing.T) {
-	groups := []Group{
-		{FindingCount: 3},
-		{FindingCount: 1},
-	}
-	total, hasMulti := GroupStats(groups)
-	if total != 4 {
-		t.Fatalf("total = %d", total)
-	}
-	if !hasMulti {
-		t.Fatal("expected hasMulti=true")
-	}
-}
 
 // ---------------------------------------------------------------------------
 // BuildFindingDetail

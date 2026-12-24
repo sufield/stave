@@ -54,13 +54,10 @@ Examples:
   # Step 1: Validate inputs
   stave lint --controls ./controls --observations ./obs
 
-  # Step 2: Dry-run readiness checks
-  stave apply --dry-run --controls ./controls --observations ./obs
-
-  # Step 3: Apply with 7-day threshold
+  # Step 2: Apply with 7-day threshold
   stave apply --controls ./controls --observations ./obs --max-unsafe 7d
 
-  # Step 4: Diagnose unexpected results
+  # Step 3: Diagnose unexpected results
   stave diagnose --controls ./controls --observations ./obs
 
   # Verbose mode (INFO level logs to stderr)

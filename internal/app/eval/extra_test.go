@@ -83,7 +83,7 @@ func TestOutputPipeline_Run_Success(t *testing.T) {
 			return appcontracts.EnrichedResult{Result: *result}, nil
 		},
 	}
-	result := evaluation.ComplianceReport{Summary: evaluation.ComplianceSummary{Violations: 0}}
+	result := evaluation.ComplianceReport{}
 	err := pipeline.Run(context.Background(), &buf, &result)
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "90184d4d9e64809393f3e1e0a445b988b1411f5ed092045325143bb0cedc2358",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "ac5bf69fca4000dcaa1824167c9043d82c28443b6d5688ec4928ad3837c444b6",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 2,
-    "exposed_resources": 2,
-    "violations": 16
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -1327,8 +1321,7 @@
       },
       "contributing_controls": [
         "CTL.S3.PUBLIC.PREFIX.001"
-      ],
-      "finding_count": 4
+      ]
     },
     {
       "asset_id": "public-phi-bucket",
@@ -1375,239 +1368,11 @@
         "CTL.S3.PUBLIC.LIST.001",
         "CTL.S3.PUBLIC.LIST.002",
         "CTL.S3.PUBLIC.PREFIX.001"
-      ],
-      "finding_count": 10
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 2,
-      "control_id": "CTL.S3.PUBLIC.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 3,
-      "control_id": "CTL.S3.PUBLIC.002",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 4,
-      "control_id": "CTL.S3.PUBLIC.007",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 5,
-      "control_id": "CTL.S3.PUBLIC.008",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 200,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 6,
-      "control_id": "CTL.S3.PUBLIC.LIST.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 7,
-      "control_id": "CTL.S3.PUBLIC.LIST.002",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 8,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 9,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 10,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 11,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 12,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 13,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 14,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 15,
-      "control_id": "CTL.S3.PUBLIC.PREFIX.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 150,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "days_blind": 0
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.CONTROLS.001",
-      "asset_id": "public-phi-bucket",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.GOVERNANCE.001",
-      "asset_id": "private-bucket",
-      "exposure_score": 25,
-      "breakdown": {
-        "base_score": 25,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-s3-golden-path/controls",
       "observations": "testdata/e2e/e2e-s3-golden-path/observations"

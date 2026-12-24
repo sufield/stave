@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "000d824b8b7fc4c146034bc823bfdc632c4e8c378203c8f3579c7efeb1d3ae22",
@@ -14,13 +13,8 @@
       },
       "overall": "bac65af6d2fea562488a7e1e3fb529b0d61bd2418c6e70303aa3e00866b3037b"
     },
-    "policy_fingerprint": "43411659e55853710590d0b3a05f982d2b92c81395437deb4b16b787bfd637a0",
+    "policy_fingerprint": "47313b25a9f5cb7c27af1a7156a758c567541063c3e9fcda92667f280e0b9c18",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -95,8 +89,7 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Remove `iam:PutUserPolicy` from the principal. If the principal must manage inline policies for service accounts, scope the Resource field to specific user ARNs that do not include the principal itself. Deny at the organization boundary with an SCP."
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -110,19 +103,6 @@
           "description": "PutUserPolicy self-escalation to arbitrary permissions. A user has iam:PutUserPolicy (NOCONDITION.001) AND the Resource covers the user's own ARN (PUTUSERPOLICY.001). Together this means the principal can write any inline policy document onto itself — including {\"Action\": \"*\", \"Resource\": \"*\"} — with a single API call. Unlike AttachUserPolicy (limited to existing managed policies) or AddUserToGroup (requires a pre-existing privileged group), PutUserPolicy lets the attacker author the payload directly. There is no IAM Condition key that restricts inline policy content, so the Resource restriction is the only defense. Threshold 2: both must fire to confirm the self-escalation path is open. A Resource-scoped PutUserPolicy (partial case — user can put policies on service accounts but not on self) fires only the capability control, not this chain.\n"
         }
       ],
-      "sla_deadline_hours": 336,
-      "sla_breached": false,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "identity.escalation.put_user_policy.present eq true",
@@ -178,8 +158,7 @@
             "has_safe_default": false,
             "description": "Change identity.kind away from user"
           }
-        ],
-        "action": "Remove `iam:PutUserPolicy` from the principal. If the principal must manage inline policies for service accounts, scope the Resource field to specific user ARNs that do not include the principal itself. Deny at the organization boundary with an SCP."
+        ]
       },
       "alternatives": [
         {
@@ -244,9 +223,7 @@
       "headline_finding_id": "sha256:f4cd2d45b8d789e1",
       "member_finding_ids": [
         "sha256:f4cd2d45b8d789e1"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2
+      ]
     }
   ],
   "remediation_groups": [
@@ -258,38 +235,20 @@
         "target": {
           "asset_id": "arn:aws:iam::111122223333:user/mallory",
           "asset_type": "aws_iam_user"
-        },
-        "action": "Remove `iam:PutUserPolicy` from the principal. If the principal must manage inline policies for service accounts, scope the Resource field to specific user ARNs that do not include the principal itself. Deny at the organization boundary with an SCP."
+        }
       },
       "contributing_controls": [
         "CTL.IAM.ESCALATE.PUTUSERPOLICY.NOCONDITION.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.IAM.ESCALATE.PUTUSERPOLICY.NOCONDITION.001",
-      "asset_id": "arn:aws:iam::111122223333:user/mallory",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 2,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 2,
-        "total": 47,
+        "covered_checks": [
+          "iam_inline_policy_allows_privilege_escalation",
+          "iam_policy_allows_privilege_escalation"
+        ],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -339,8 +298,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -369,7 +327,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

@@ -22,7 +22,6 @@ type ChainFindingDTO struct {
 	Description        string               `json:"description,omitempty"`
 	ControlsFailing    []kernel.ControlID   `json:"controls_failing"`
 	MissingSafeguards  []kernel.ControlID   `json:"missing_safeguards,omitempty"`
-	CompoundScore      float64              `json:"compound_score"`
 	Severity           string               `json:"severity"`
 	Narrative          string               `json:"narrative"`
 	AttackStages       []kernel.AttackStage `json:"attack_stages,omitempty"`
@@ -54,25 +53,4 @@ type NearMissChainDTO struct {
 	MissingControl  kernel.ControlID   `json:"missing_control"`
 	Severity        string             `json:"severity"`
 	ScopeID         string             `json:"scope_id,omitempty"`
-}
-
-// ExposureRankDTO mirrors findings.ExposureRank for wire output.
-type ExposureRankDTO struct {
-	FindingIndex  int                  `json:"finding_index"`
-	ControlID     kernel.ControlID     `json:"control_id"`
-	AssetID       asset.ID             `json:"asset_id"`
-	ExposureScore kernel.ExposureScore `json:"exposure_score"`
-	Breakdown     ScoreBreakdownDTO    `json:"breakdown"`
-	SilentKiller  bool                 `json:"silent_killer"`
-}
-
-// ScoreBreakdownDTO mirrors findings.ScoreBreakdown for wire output.
-type ScoreBreakdownDTO struct {
-	BaseScore          int                `json:"base_score"`
-	DurationFactor     float64            `json:"duration_factor"`
-	BlastMultiplier    kernel.BlastRadius `json:"blast_multiplier"`
-	ExposureMultiplier float64            `json:"exposure_multiplier"`
-	ChainBonus         float64            `json:"chain_bonus"`
-	BlindMultiplier    float64            `json:"blind_multiplier"`
-	DaysBlind          float64            `json:"days_blind"`
 }

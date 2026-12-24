@@ -23,7 +23,6 @@ func TestWriteFindings_EmptyFindings(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 	}
@@ -70,7 +69,6 @@ func TestWriteFindings_SARIFStructure(t *testing.T) {
 			StaveVersion:      "0.2.0",
 			EvalTime:          now,
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{
@@ -188,7 +186,6 @@ func TestWriteFindings_RuleDeduplication(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{
@@ -272,7 +269,6 @@ func TestWriteFindings_ChainMemberProperties(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{
@@ -361,7 +357,6 @@ func TestWriteFindings_ChainFindingsInSARIF(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		ChainFindings: []findings.CompoundFinding{
@@ -374,16 +369,14 @@ func TestWriteFindings_ChainFindingsInSARIF(t *testing.T) {
 				ControlsFailing:   []kernel.ControlID{"CTL.S3.001", "CTL.IAM.002"},
 				MissingSafeguards: []kernel.ControlID{"CTL.SCP.001"},
 				AttackStages:      []kernel.AttackStage{"initial_access", "impact"},
-				CompoundScore:     95.0,
 			},
 			{
-				ChainID:       kernel.ChainID("CHAIN.TRUST.CYCLE.001"),
-				AssetID:       "arn:aws:iam::123:role/admin",
-				Severity:      policy.SeverityHigh,
-				Narrative:     "Trust cycle: A ↔ B (2 hops)",
-				Description:   "Trust cycle detected",
-				AttackStages:  []kernel.AttackStage{"lateral_movement"},
-				CompoundScore: 70.0,
+				ChainID:      kernel.ChainID("CHAIN.TRUST.CYCLE.001"),
+				AssetID:      "arn:aws:iam::123:role/admin",
+				Severity:     policy.SeverityHigh,
+				Narrative:    "Trust cycle: A ↔ B (2 hops)",
+				Description:  "Trust cycle detected",
+				AttackStages: []kernel.AttackStage{"lateral_movement"},
 			},
 		},
 	}
@@ -443,7 +436,6 @@ func TestWriteFindings_ExploitabilityInProperties(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{
@@ -499,7 +491,6 @@ func TestWriteFindings_LogicalLocation(t *testing.T) {
 			StaveVersion:      "0.1.0",
 			EvalTime:          time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 			MaxUnsafeDuration: kernel.Duration(12 * time.Hour),
-			Snapshots:         2,
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{

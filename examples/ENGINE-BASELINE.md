@@ -18,7 +18,7 @@ audit and the repo disagree, the repo wins.**
 
 | Original item | Verified state | Evidence |
 |---|---|---|
-| Deprecate `internal/app/forecast/` | **LIVE — not a removal target** | Backs `stave-grc trend forecast`; one consumer `cmd/trend/forecast.go`; correctly placed in the application layer. |
+| Deprecate `internal/app/forecast/` | **REMOVED** | Deleted with `stave-grc trend` in the cut-bloat refactor; forecasting is a DuckDB query in [`duckdb-trends`](duckdb-trends/). |
 | Chain engine removal (`DetectChains`) | **LIVE — producer of compound detection** | Called at `internal/app/eval/workflow.go:357`; `ChainFindings` consumed by ~20 production files. The "untangle" relocated the data *types* to `internal/core/findings/`; the producer was intentionally retained. |
 | Cognito gap closure | **COMPLETE** | 104 control YAMLs across 20 subdomains; all 10 planned iterations shipped with passing end-to-end examples; `cognito-iteration10` README states "Closes the gap-closure plan." |
 | SMT-query fixtures (18/20 → 20/20) | **DONE 2026-05-28** | `s3-tenant-prefix-isolation` closed by PR 3.6; `staging-stale-endpoint` closed via explicit fixture selection. See `SMT-QUERY-GAPS.md` / `CATALOG.md`. |

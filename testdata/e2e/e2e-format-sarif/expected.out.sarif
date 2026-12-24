@@ -6,7 +6,7 @@
       "tool": {
         "driver": {
           "name": "stave",
-          "version": "edge",
+          "version": "edge-20261223T220244Z-202a01f-dirty",
           "rules": [
             {
               "id": "CTL.EXP.DURATION.001",
@@ -82,8 +82,7 @@
               }
             ],
             "stave/classification": "aggregate_check",
-            "stave/exploitability": "reachable",
-            "stave/exposure_score": 10.273972602739727
+            "stave/exploitability": "reachable"
           }
         }
       ]

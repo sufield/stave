@@ -25,7 +25,7 @@ func ServiceForControlID(id string) string {
 
 // ServicesForPack returns the distinct, sorted AWS services the pack's resolved
 // controls touch.
-// Used by: stave-collect.
+// Callers: outside this repository, in stave-collect.
 func ServicesForPack(p *Pack, catalog []ControlMeta) []string {
 	seen := map[string]bool{}
 	for _, id := range p.Resolve(catalog) {
@@ -38,7 +38,7 @@ func ServicesForPack(p *Pack, catalog []ControlMeta) []string {
 
 // PacksForServices returns the names of packs covering any of the given services
 // (sorted). Service names are matched case-insensitively against control domains.
-// Used by: stave-collect.
+// Callers: outside this repository, in stave-collect.
 func PacksForServices(services []string, all map[string]*Pack, catalog []ControlMeta) []string {
 	want := map[string]bool{}
 	for _, s := range services {
@@ -60,7 +60,7 @@ func PacksForServices(services []string, all map[string]*Pack, catalog []Control
 // grouped by service (calls deduped), observation signals deduped, and minimum
 // permissions concatenated line-wise (deduped). This is the combined collection
 // manifest for `stave discover`.
-// Used by: stave-collect.
+// Callers: outside this repository, in stave-collect.
 func MergeRequirements(packs []*Pack) Requirements {
 	callsByService := map[string][]string{}
 	notesByService := map[string]string{}

@@ -49,7 +49,10 @@ const (
 	// hit lost the `any`-block grouping, so a finding whose absent field
 	// sat in a satisfied OR block was reported as indeterminate with that
 	// field missing, and a second run disagreed with the first.
-	cacheFormatVersion = 3
+	//
+	// Version 4: acknowledgment suppressions now carry their expiry in
+	// Suppression.Expires, so older bodies would replay "never".
+	cacheFormatVersion = 4
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 
@@ -111,7 +114,6 @@ type Key struct {
 	ConfigDigest    string
 	SourcePaths     string // SHA-256 of controls-dir|observations-dir
 	EvalTime        string // evaluation clock, RFC 3339 with nanoseconds, UTC
-	GraphFindings   string // digest of the --graph-findings directory, "" when unused
 }
 
 // Hex returns the hex-encoded composite key. Used as the cache
@@ -127,7 +129,6 @@ func (k Key) Hex() string {
 		k.ConfigDigest,
 		k.SourcePaths,
 		k.EvalTime,
-		k.GraphFindings,
 	} {
 		h.Write([]byte(field))
 		h.Write([]byte{0})

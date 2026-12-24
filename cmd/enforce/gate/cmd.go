@@ -8,6 +8,7 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/pkg/stave"
@@ -28,7 +29,7 @@ Supported policies:
   - fail_on_overdue_upcoming
 
 Inputs:
-  --policy          CI failure policy mode (default: from project config)
+  --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
   --in              Path to evaluation JSON (required for fail_on_any/new)
   --baseline        Path to baseline JSON (required for fail_on_new_violation)
   --controls, -i    Path to control definitions directory (used by fail_on_overdue_upcoming)
@@ -63,7 +64,7 @@ Exit Codes:
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			gf := cliflags.GetGlobalFlags(cmd)
 
-			out, warnings, result, err := stave.RunGateResult(cmd.Context(), stave.GateRunConfig{
+			out, warnings, result, err := ciops.RunGateResult(cmd.Context(), ciops.GateRunConfig{
 				Policy:          opts.Policy,
 				InPath:          opts.InPath,
 				BaselinePath:    opts.BaselinePath,
@@ -73,8 +74,6 @@ Exit Codes:
 				EvalTime:        opts.EvalTime,
 				Format:          opts.Format,
 				Quiet:           gf.Quiet,
-				Team:            opts.Team,
-				TeamManifest:    opts.TeamManifest,
 			})
 			if err != nil {
 				if errors.Is(err, stave.ErrInvalidInput) {
@@ -106,6 +105,6 @@ Exit Codes:
 }
 
 func registerCompletions(cmd *cobra.Command) {
-	_ = cmd.RegisterFlagCompletionFunc("policy", cliflags.CompleteFixed(stave.EnforcementGatePolicies()...))
+	_ = cmd.RegisterFlagCompletionFunc("policy", cliflags.CompleteFixed(ciops.EnforcementGatePolicies()...))
 	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSON...))
 }

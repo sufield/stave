@@ -3,12 +3,12 @@
 package exempt
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	exemptops "github.com/sufield/stave/internal/cli/ops/exempt"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -27,7 +27,6 @@ Subcommands:
   exempt        Add a scope exclusion
   list          List all active entries
   remove        Mark an acknowledgment as revoked
-  lint          Lint the acceptance file
 
 The audit commands (history, upcoming, export, suggest) are in stave-grc.`,
 		Args: cobra.NoArgs,
@@ -38,7 +37,6 @@ The audit commands (history, upcoming, export, suggest) are in stave-grc.`,
 	cmd.AddCommand(newExemptSubCmd())
 	cmd.AddCommand(newListCmd())
 	cmd.AddCommand(newRemoveCmd())
-	cmd.AddCommand(newValidateCmd())
 
 	return cmd
 }
@@ -79,7 +77,7 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if err := stave.AddAcknowledgment(opts.File, stave.AcknowledgmentInput{
+			if err := exemptops.AddAcknowledgment(opts.File, exemptops.AcknowledgmentInput{
 				ControlID:     stave.ControlID(opts.ControlID),
 				AssetID:       opts.AssetID,
 				Reason:        opts.Reason,
@@ -141,7 +139,7 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			return stave.AddException(opts.File, stave.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+			return exemptops.AddException(opts.File, exemptops.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 				ControlID: stave.ControlID(opts.ControlID),
 				AssetID:   opts.AssetID,
 				Expires:   opts.Expires,
@@ -187,7 +185,7 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			return stave.AddAssetExemption(opts.File, opts.Pattern, opts.Reason) //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+			return exemptops.AddAssetExemption(opts.File, opts.Pattern, opts.Reason) //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 		},
 	}
 
@@ -225,7 +223,7 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, err := stave.ListAcceptances(opts.File, opts.Format, opts.ListType, opts.ShowExpired)
+			out, err := exemptops.ListAcceptances(opts.File, opts.Format, opts.ListType, opts.ShowExpired)
 			if err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
 			}
@@ -265,7 +263,7 @@ Exit Codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if err := stave.RemoveAcceptance(opts.File, opts.ID); err != nil {
+			if err := exemptops.RemoveAcceptance(opts.File, opts.ID); err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
 			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Revoked: %s\n", opts.ID); err != nil {
@@ -279,70 +277,6 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
 
 	cliflags.MustMarkRequired(cmd, "id")
-
-	return cmd
-}
-
-// --- validate ---
-
-type validateOptions struct {
-	File   string
-	Strict bool
-}
-
-func newValidateCmd() *cobra.Command {
-	opts := validateOptions{File: defaultFile}
-
-	cmd := &cobra.Command{
-		Use:   "lint",
-		Short: "Lint the acceptance file",
-		Long: `Lint the acceptance file for required fields, date formats, and structural correctness.
-
-Overdue exemption reviews are surfaced as warnings by default.
-With --strict, overdue reviews are treated as errors.
-
-Exit Codes:
-  0   Lint passed
-  2   Invalid input
-  4   Internal error`,
-		Example:       "  stave exempt lint --file ./stave-acknowledgments.yaml",
-		SilenceUsage:  true,
-		SilenceErrors: true,
-		RunE: func(cmd *cobra.Command, _ []string) error {
-			result, err := stave.ValidateAcceptances(opts.File)
-			if err != nil {
-				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
-			}
-			w := cmd.OutOrStdout()
-			if result.HasNoIssues() {
-				if _, werr := fmt.Fprintln(w, "Acceptance file is valid."); werr != nil {
-					return fmt.Errorf("write output: %w", werr)
-				}
-				return nil
-			}
-			for _, e := range result.Errors {
-				if _, werr := fmt.Fprintf(w, "  ERROR: %s\n", e); werr != nil {
-					return werr
-				}
-			}
-			for i, warn := range result.Warnings {
-				if i >= 2 {
-					fmt.Fprintf(w, "  ... %d more warnings (use --verbose to see all)\n", len(result.Warnings)-2)
-					break
-				}
-				if _, werr := fmt.Fprintf(w, "  WARNING: %s\n", warn); werr != nil {
-					return werr
-				}
-			}
-			if !result.IsValid(opts.Strict) {
-				return errors.New("validation failed")
-			}
-			return nil
-		},
-	}
-
-	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
-	cmd.Flags().BoolVar(&opts.Strict, "strict", false, "treat overdue reviews as errors")
 
 	return cmd
 }

@@ -466,3 +466,35 @@ func (zeroReader) Read(p []byte) (int, error) {
 	clear(p)
 	return len(p), nil
 }
+
+// TestSafeCreateFile_OverwriteNarrowsPermissions: overwriting a 0644 file
+// with Perm 0600 (a private key) must leave it 0600, and must never widen a
+// stricter existing file.
+func TestSafeCreateFile_OverwriteNarrowsPermissions(t *testing.T) {
+	for _, tc := range []struct {
+		existing, perm, want os.FileMode
+	}{
+		{0o644, 0o600, 0o600},
+		{0o600, 0o644, 0o600},
+	} {
+		path := filepath.Join(t.TempDir(), "signing.pem")
+		if err := os.WriteFile(path, []byte("old"), tc.existing); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(path, tc.existing); err != nil { // WriteFile's perm is masked by umask
+			t.Fatal(err)
+		}
+		f, err := SafeCreateFile(path, WriteOptions{Perm: tc.perm, Overwrite: true})
+		if err != nil {
+			t.Fatalf("SafeCreateFile: %v", err)
+		}
+		f.Close()
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != tc.want {
+			t.Errorf("existing %o, perm %o: mode = %o, want %o", tc.existing, tc.perm, got, tc.want)
+		}
+	}
+}

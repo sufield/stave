@@ -12,19 +12,20 @@
         "schema_version",
         "kind",
         "run",
-        "summary",
         "findings"
       ],
       "properties": {
         "schema_version": {
           "const": "out.v0.1",
           "title": "Schema Version",
-          "description": "Output schema version identifier."
+          "description": "Output schema version identifier.",
+          "type": "string"
         },
         "kind": {
           "const": "ASSESSMENT",
           "title": "Output Kind",
-          "description": "Output kind discriminator. Value 'ASSESSMENT' indicates this is a standard security assessment."
+          "description": "Output kind discriminator. Value 'ASSESSMENT' indicates this is a standard security assessment.",
+          "type": "string"
         },
         "run": {
           "type": "object",
@@ -34,8 +35,7 @@
             "tool_version",
             "offline",
             "eval_time",
-            "sla_threshold",
-            "snapshots"
+            "sla_threshold"
           ],
           "properties": {
             "tool_version": {
@@ -58,12 +58,6 @@
               "type": "string",
               "title": "SLA Threshold",
               "description": "Maximum unsafe duration threshold used for this evaluation (e.g., 12h, 7d)."
-            },
-            "snapshots": {
-              "type": "integer",
-              "minimum": 0,
-              "title": "Snapshot Count",
-              "description": "Number of observation snapshots loaded for this evaluation."
             },
             "evaluated_state": {
               "type": "string",
@@ -108,167 +102,12 @@
           },
           "additionalProperties": true
         },
-        "summary": {
-          "type": "object",
-          "title": "Evaluation Summary",
-          "description": "Aggregate counts summarizing the evaluation results.",
-          "required": [
-            "total_assets",
-            "exposed_resources",
-            "violations"
-          ],
-          "properties": {
-            "total_assets": {
-              "type": "integer",
-              "minimum": 0,
-              "title": "Assets Evaluated Count",
-              "description": "Number of assets at least one control evaluated. Assets listed in unevaluated_assets are not counted."
-            },
-            "exposed_resources": {
-              "type": "integer",
-              "minimum": 0,
-              "title": "Currently Unsafe Count",
-              "description": "Number of assets currently in an unsafe state."
-            },
-            "violations": {
-              "type": "integer",
-              "minimum": 0,
-              "title": "Violation Count",
-              "description": "Number of findings that exceeded the max-unsafe threshold."
-            },
-            "unevaluated": {
-              "type": "integer",
-              "minimum": 0,
-              "title": "Unevaluated Asset Count",
-              "description": "Assets in the latest snapshot that no control evaluated: no control applies to their type, or every control that applies reads none of their fields. A run with unevaluated assets and no violations exits 5."
-            }
-          },
-          "additionalProperties": true
-        },
         "findings": {
           "type": "array",
           "title": "Evaluation Findings",
           "description": "List of control violations detected during evaluation.",
           "items": {
-            "type": "object",
-            "title": "Violation Finding",
-            "description": "A single finding representing a control violation for a specific asset.",
-            "required": [
-              "control_id",
-              "control_name",
-              "control_description",
-              "asset_id",
-              "asset_type",
-              "asset_vendor",
-              "evidence",
-              "remediation"
-            ],
-            "properties": {
-              "control_id": {
-                "type": "string",
-                "title": "Control Identifier",
-                "description": "Unique identifier of the violated control."
-              },
-              "control_name": {
-                "type": "string",
-                "title": "Control Name",
-                "description": "Human-readable name of the violated control."
-              },
-              "control_description": {
-                "type": "string",
-                "title": "Control Description",
-                "description": "Description of the unsafe condition detected by the control."
-              },
-              "asset_id": {
-                "type": "string",
-                "title": "Asset Identifier",
-                "description": "Unique identifier of the violating asset."
-              },
-              "asset_type": {
-                "type": "string",
-                "title": "Asset Type",
-                "description": "Type of the violating asset."
-              },
-              "asset_vendor": {
-                "type": "string",
-                "title": "Asset Vendor",
-                "description": "Cloud vendor of the violating asset."
-              },
-              "source": {
-                "type": "object",
-                "title": "Source File Reference",
-                "description": "Source file reference for the asset definition.",
-                "required": [
-                  "file",
-                  "line"
-                ],
-                "properties": {
-                  "file": {
-                    "type": "string",
-                    "title": "Source File Path",
-                    "description": "Path to the source file."
-                  },
-                  "line": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "title": "Source Line Number",
-                    "description": "Line number in the source file."
-                  }
-                },
-                "additionalProperties": true
-              },
-              "evidence": {
-                "type": "object",
-                "title": "Violation Evidence",
-                "description": "Temporal and causal evidence supporting this finding."
-              },
-              "control_compliance": {
-                "type": "object",
-                "title": "Control Compliance Mappings",
-                "description": "Single-string compliance framework mappings attached to the originating control (e.g., hipaa, pci_dss_v4.0, nist_800_53_r5).",
-                "additionalProperties": {
-                  "type": "string"
-                }
-              },
-              "control_compliance_ccm_v4": {
-                "type": "array",
-                "title": "CCM v4 Mappings",
-                "description": "CSA CCM v4 control identifiers in DOMAIN-NN form, inherited from the originating control's compliance.ccm_v4 list.",
-                "items": {
-                  "type": "string",
-                  "pattern": "^(AIS|A&A|BCR|CCC|CEK|DCS|DSP|GRC|HRS|IAM|IPY|IVS|LOG|SEF|STA|TVM|UEM)-[0-9]{2}$"
-                },
-                "uniqueItems": true
-              },
-              "remediation": {
-                "type": "object",
-                "title": "Remediation Guidance",
-                "description": "Remediation guidance for resolving this violation.",
-                "required": [
-                  "description",
-                  "action"
-                ],
-                "properties": {
-                  "description": {
-                    "type": "string",
-                    "title": "Remediation Description",
-                    "description": "Human-readable explanation of the remediation."
-                  },
-                  "action": {
-                    "type": "string",
-                    "title": "Remediation Action",
-                    "description": "Concrete remediation action."
-                  },
-                  "example": {
-                    "type": "string",
-                    "title": "Remediation Example",
-                    "description": "Optional example of the remediation applied."
-                  }
-                },
-                "additionalProperties": true
-              }
-            },
-            "additionalProperties": true
+            "$ref": "urn:stave:schema:finding:v1"
           }
         },
         "exempted_assets": {
@@ -315,8 +154,7 @@
               "asset_id",
               "asset_type",
               "fix_plan",
-              "contributing_controls",
-              "finding_count"
+              "contributing_controls"
             ],
             "properties": {
               "asset_id": {
@@ -330,9 +168,9 @@
                 "description": "Type of the asset targeted by this remediation group."
               },
               "fix_plan": {
-                "type": "object",
                 "title": "Fix Plan",
-                "description": "The shared fix plan for all findings in this group."
+                "description": "The shared fix plan for all findings in this group.",
+                "$ref": "#/$defs/RemediationPlan"
               },
               "contributing_controls": {
                 "type": "array",
@@ -342,12 +180,6 @@
                   "type": "string"
                 },
                 "minItems": 1
-              },
-              "finding_count": {
-                "type": "integer",
-                "minimum": 1,
-                "title": "Finding Count",
-                "description": "Total number of findings in this group (may exceed contributing_controls length when one control produces multiple findings)."
               }
             },
             "additionalProperties": true
@@ -363,20 +195,17 @@
             "additionalProperties": {
               "type": "object",
               "required": [
-                "covered",
-                "total",
+                "covered_checks",
                 "not_covered_checks"
               ],
               "properties": {
-                "covered": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "description": "Number of distinct check IDs from the alternative tool that at least one Stave control covers (covered or partial)."
-                },
-                "total": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "description": "Total checks declared by the alternative tool's inventory for this domain. Zero when no inventory is loaded for the tool."
+                "covered_checks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "title": "Covered Checks",
+                  "description": "Sorted check identifiers of this tool and domain that some control's alternatives annotation covers."
                 },
                 "not_covered_checks": {
                   "type": "array",
@@ -397,18 +226,9 @@
             "selected_controls_source": {
               "type": "string"
             },
-            "context_name": {
-              "type": "string"
-            },
             "resolved_paths": {
               "type": "object",
               "additionalProperties": {
-                "type": "string"
-              }
-            },
-            "enabled_control_packs": {
-              "type": "array",
-              "items": {
                 "type": "string"
               }
             },
@@ -423,6 +243,9 @@
             },
             "pack_registry_hash": {
               "type": "string"
+            },
+            "attestation": {
+              "$ref": "#/$defs/AttestationStatus"
             }
           }
         },
@@ -462,22 +285,27 @@
         "status": {
           "type": "string",
           "title": "Security State",
-          "description": "Overall posture verdict \u2014 typically COMPLIANT, AT_RISK, or NON_COMPLIANT. Empty string permitted for envelopes the engine emits before posture classification."
+          "description": "Overall posture verdict — typically COMPLIANT, AT_RISK, or NON_COMPLIANT. Empty string permitted for envelopes the engine emits before posture classification."
+        },
+        "atomic_findings_omitted": {
+          "type": "boolean",
+          "title": "Atomic Findings Omitted",
+          "description": "True when findings lists no single-control findings because compound findings were reported instead (stave apply without --include-atomic). Baseline and gate comparisons reject such a file."
         },
         "risk_signals": {
           "type": "array",
           "title": "Risk Signals",
           "description": "Items that have not yet violated their threshold but are approaching it (warning surface).",
           "items": {
-            "type": "object"
+            "$ref": "#/$defs/AtRiskItem"
           }
         },
         "chain_findings": {
           "type": "array",
           "title": "Chain Findings",
-          "description": "Compound risk chains \u2014 combinations of single-control findings that together represent a higher-severity attack path.",
+          "description": "Compound findings: combinations of failing controls that together form an attack path. Without --include-atomic, stave apply lists only these when any chain fires and leaves findings empty; summary.violations still counts every violation.",
           "items": {
-            "type": "object"
+            "$ref": "#/$defs/ChainFinding"
           }
         },
         "issues": {
@@ -485,15 +313,7 @@
           "title": "Issues",
           "description": "Non-fatal engine issues encountered during evaluation (e.g. unresolved alias, missing observation field).",
           "items": {
-            "type": "object"
-          }
-        },
-        "top_exposures": {
-          "type": "array",
-          "title": "Top Exposures",
-          "description": "Ranked summary of the highest-exposure findings/assets for prioritisation surfaces.",
-          "items": {
-            "type": "object"
+            "$ref": "#/$defs/Issue"
           }
         },
         "unevaluated_assets": {
@@ -516,6 +336,27 @@
             },
             "additionalProperties": false
           }
+        },
+        "marker_findings": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:stave:schema:finding:v1"
+          },
+          "description": "Findings from marker controls: facts that chains use as ingredients, not violations on their own. Not counted in summary.violations."
+        },
+        "indeterminate": {
+          "items": {
+            "$ref": "#/$defs/Indeterminate"
+          },
+          "type": "array",
+          "description": "Checks that could not be completed because the snapshot lacks fields the control reads. Any entry means safety is not proven: stave apply exits 5 when there are no violations but some results are indeterminate."
+        },
+        "near_miss_chains": {
+          "items": {
+            "$ref": "#/$defs/NearMissChain"
+          },
+          "type": "array",
+          "description": "Compound chains one control short of firing: every listed control fails except missing_control. Informational; they do not affect the verdict."
         }
       },
       "additionalProperties": true
@@ -700,6 +541,573 @@
         }
       },
       "additionalProperties": true
+    },
+    "AtRiskItem": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        },
+        "control_id": {
+          "type": "string"
+        },
+        "due_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "first_unsafe_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "remaining_hours": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string"
+        },
+        "threshold_hours": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "AttestationStatus": {
+      "additionalProperties": true,
+      "properties": {
+        "key_fingerprint": {
+          "type": "string"
+        },
+        "signed_at": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ChainFinding": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "description": "One representative contributing asset (the lowest asset ID among those that fed the chain)."
+        },
+        "attack_stages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Attack stages the chain covers."
+        },
+        "chain": {
+          "type": "string",
+          "description": "ID of the chain definition that fired."
+        },
+        "contributing_assets": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Every asset that fed the chain."
+        },
+        "controls_failing": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Controls whose failures make up the chain. Empty for chains found by the graph engine (Soufflé), which have no member controls."
+        },
+        "dependency_diagnostics": {
+          "description": "Problems with an implicit dependency of the chain, such as a Soufflé relation that did not run or produced nothing.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "description": {
+          "type": "string",
+          "description": "What the chain detects."
+        },
+        "finding_id": {
+          "type": "string",
+          "description": "Stable identifier of this compound finding: the same chain on the same assets gives the same ID across runs and with or without --include-atomic. Baselines match compound findings by it."
+        },
+        "member_evidence": {
+          "items": {
+            "$ref": "#/$defs/ChainMemberEvidence"
+          },
+          "type": "array",
+          "description": "Per-member evidence (control, asset, failing properties and fixes). Present with --include-atomic."
+        },
+        "missing_safeguards": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Controls that would break the chain if they passed."
+        },
+        "narrative": {
+          "type": "string",
+          "description": "Plain-language account of the attack path."
+        },
+        "scope_field": {
+          "type": "string",
+          "description": "Property path whose value grouped the contributing assets; empty when the chain works on a single asset."
+        },
+        "scope_id": {
+          "type": "string",
+          "description": "Shared scope value when the chain groups assets by a property (scope_field); empty otherwise."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Severity of the compound finding (critical, high, medium, low or info)."
+        }
+      },
+      "type": "object",
+      "required": [
+        "finding_id",
+        "chain",
+        "controls_failing",
+        "severity",
+        "narrative"
+      ],
+      "description": "One compound (chain) finding."
+    },
+    "ChainMemberEvidence": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "control_id": {
+          "type": "string"
+        },
+        "delta": {
+          "items": {
+            "$ref": "#/$defs/DeltaPath"
+          },
+          "type": "array"
+        },
+        "misconfigurations": {
+          "items": {
+            "$ref": "#/$defs/controldef.Misconfiguration"
+          },
+          "type": "array"
+        },
+        "reasoning_trace": {
+          "items": {
+            "$ref": "#/$defs/MatchedClause"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "DeltaPath": {
+      "additionalProperties": true,
+      "properties": {
+        "current_value": {
+          "type": "string"
+        },
+        "fix_action": {
+          "type": "string"
+        },
+        "property_label": {
+          "type": "string"
+        },
+        "property_path": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "DomainCoverage": {
+      "additionalProperties": true,
+      "properties": {
+        "covered_checks": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "not_covered_checks": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ExemptedAsset": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "matched_pattern": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Extensions": {
+      "additionalProperties": true,
+      "properties": {
+        "attestation": {
+          "$ref": "#/$defs/AttestationStatus"
+        },
+        "pack_registry_hash": {
+          "type": "string"
+        },
+        "pack_registry_version": {
+          "type": "string"
+        },
+        "resolved_control_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "resolved_paths": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "selected_controls_source": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Indeterminate": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "description": "Asset the check applied to."
+        },
+        "asset_type": {
+          "type": "string",
+          "description": "Asset type."
+        },
+        "control_id": {
+          "type": "string",
+          "description": "Control that could not be evaluated."
+        },
+        "control_name": {
+          "type": "string",
+          "description": "Control name."
+        },
+        "gap_cause": {
+          "type": "string",
+          "description": "Likely reason the data is missing: tag_gap, api_gap, collector_gap or derived_gap.",
+          "enum": [
+            "tag_gap",
+            "api_gap",
+            "collector_gap",
+            "derived_gap"
+          ]
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Property paths the control reads that the snapshot lacks."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Control severity."
+        },
+        "verdict": {
+          "type": "string",
+          "description": "Always INDETERMINATE.",
+          "enum": [
+            "INDETERMINATE"
+          ]
+        }
+      },
+      "type": "object",
+      "description": "A control check that could not be completed because fields it reads are missing from the snapshot."
+    },
+    "InputHashes": {
+      "additionalProperties": true,
+      "properties": {
+        "files": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "overall": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "headline_finding_id": {
+          "type": "string"
+        },
+        "issue_id": {
+          "type": "string"
+        },
+        "member_finding_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "shared_keys": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "MatchedClause": {
+      "additionalProperties": true,
+      "properties": {
+        "expected_value": {},
+        "observation_key": {
+          "type": "string"
+        },
+        "observed_value": {},
+        "operator": {
+          "type": "string"
+        },
+        "predicate_expr": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "NearMissChain": {
+      "additionalProperties": true,
+      "properties": {
+        "chain": {
+          "type": "string",
+          "description": "ID of the chain definition."
+        },
+        "controls_failing": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "Member controls that fail."
+        },
+        "description": {
+          "type": "string",
+          "description": "What the chain detects."
+        },
+        "missing_control": {
+          "type": "string",
+          "description": "The one member control that passes; if it failed, the chain would fire."
+        },
+        "scope_id": {
+          "type": "string",
+          "description": "Shared scope value when the chain groups assets by a property."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Severity the chain would have."
+        }
+      },
+      "type": "object",
+      "description": "A chain exactly one control short of firing."
+    },
+    "RemediationAction": {
+      "additionalProperties": true,
+      "properties": {
+        "action_type": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "value": {}
+      },
+      "type": "object"
+    },
+    "RemediationGroup": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        },
+        "contributing_controls": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "fix_plan": {
+          "$ref": "#/$defs/RemediationPlan"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationPlan": {
+      "additionalProperties": true,
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/RemediationAction"
+          },
+          "type": "array"
+        },
+        "expected_effect": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "preconditions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "target": {
+          "$ref": "#/$defs/RemediationTarget"
+        }
+      },
+      "type": "object"
+    },
+    "RemediationTarget": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "RunInfo": {
+      "additionalProperties": true,
+      "properties": {
+        "eval_time": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "evaluated_state": {
+          "type": "string"
+        },
+        "input_hashes": {
+          "$ref": "#/$defs/InputHashes"
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "policy_fingerprint": {
+          "type": "string"
+        },
+        "sla_threshold": {},
+        "tool_version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SkippedControl": {
+      "additionalProperties": true,
+      "properties": {
+        "control_id": {
+          "type": "string"
+        },
+        "control_name": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "UnevaluatedAsset": {
+      "additionalProperties": true,
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "asset_type": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "controldef.Misconfiguration": {
+      "additionalProperties": true,
+      "description": "Misconfiguration provides the \"Logic Proof\" for a security violation. It captures the specific field, the observed state, and the failed logic gate.",
+      "properties": {
+        "actual_value": {
+          "description": "ActualValue is the state observed during evaluation. nil with FieldAbsent=true signals \"field not present in the asset properties\"; nil with FieldAbsent=false signals \"field present with a literal nil value\" (a meaningfully different evidence state)."
+        },
+        "field_absent": {
+          "description": "FieldAbsent is true when the predicate's field was not found in the asset properties at evaluation time. Renderers use this to distinguish \"<absent>\" from \"(null)\" so operators can tell \"field never set\" from \"field cleared to nil\".",
+          "type": "boolean"
+        },
+        "operator": {
+          "description": "Operator is the failed logic gate (e.g., \"eq\", \"missing\").",
+          "type": "string"
+        },
+        "property": {
+          "description": "Property is the field path (e.g., \"properties.public_access_block.block_public_acls\")."
+        },
+        "unsafe_value": {
+          "description": "UnsafeValue is the threshold or value defined in the policy."
+        }
+      },
+      "type": "object"
     }
   }
 }

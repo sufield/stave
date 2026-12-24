@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "da7ff01e3ef30d19faf2d0b3bcd8e06904a185dfb4b80042fdc79f0b3f68e7d7",
@@ -14,13 +13,8 @@
       },
       "overall": "8ae17da88604bdd06559481696a4ccf58d1ef2c00de5413d1f6d6c11d40db617"
     },
-    "policy_fingerprint": "fc6325f0fab245ebd860af54ad4df44686362fa4568edd5e2dc594539147d08b",
+    "policy_fingerprint": "eee508f846fb0f699e51ad5bad14a75bd5d0945e614f09106556e2a8c406d068",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 3,
-    "exposed_resources": 2,
-    "violations": 2
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -103,24 +97,9 @@
         "target": {
           "asset_id": "fullcontrol-auth-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.has_full_control_authenticated eq true",
@@ -175,8 +154,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.has_full_control_public to true"
           }
-        ],
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -264,24 +242,9 @@
         "target": {
           "asset_id": "fullcontrol-public-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        }
       },
       "exploitability": "reachable",
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 168,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "storage.access.has_full_control_authenticated eq true",
@@ -336,8 +299,7 @@
             "has_safe_default": true,
             "description": "Set storage.access.has_full_control_public to false"
           }
-        ],
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -381,9 +343,7 @@
       "headline_finding_id": "sha256:74dc161b537011bf",
       "member_finding_ids": [
         "sha256:74dc161b537011bf"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     },
     {
       "issue_id": "sha256:0908f7e2406f214f",
@@ -396,9 +356,7 @@
       "headline_finding_id": "sha256:5cad7e06b5a14aae",
       "member_finding_ids": [
         "sha256:5cad7e06b5a14aae"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 1
+      ]
     }
   ],
   "remediation_groups": [
@@ -410,13 +368,11 @@
         "target": {
           "asset_id": "fullcontrol-auth-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACL.FULLCONTROL.001"
-      ],
-      "finding_count": 1
+      ]
     },
     {
       "asset_id": "fullcontrol-public-bucket",
@@ -426,54 +382,17 @@
         "target": {
           "asset_id": "fullcontrol-public-bucket",
           "asset_type": "aws_s3_bucket"
-        },
-        "action": "Replace the bucket ACL with \"BucketOwnerFullControl\" or remove the FULL_CONTROL grant to public groups. Enable S3 Public Access Block with BlockPublicAcls and IgnorePublicAcls set to true."
+        }
       },
       "contributing_controls": [
         "CTL.S3.ACL.FULLCONTROL.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.S3.ACL.FULLCONTROL.001",
-      "asset_id": "fullcontrol-auth-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    },
-    {
-      "finding_index": 1,
-      "control_id": "CTL.S3.ACL.FULLCONTROL.001",
-      "asset_id": "fullcontrol-public-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 2,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.0273972602739727,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -525,8 +444,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -555,7 +473,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

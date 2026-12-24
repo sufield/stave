@@ -13,12 +13,6 @@ type RemediationPlanDTO struct {
 	Preconditions  []string               `json:"preconditions,omitempty"`
 	Actions        []RemediationActionDTO `json:"actions,omitempty"`
 	ExpectedEffect string                 `json:"expected_effect,omitempty"`
-	// Action carries the same content as the underlying
-	// RemediationPlan.Command — parameterized when the control
-	// author wrote a templated CLI, prose otherwise. Renamed from
-	// the previous "command" wire name to match what the field
-	// actually carries; the domain type field remains .Command.
-	Action string `json:"action,omitempty"`
 }
 
 // RemediationTargetDTO mirrors evaluation.RemediationTarget.
@@ -40,5 +34,4 @@ type RemediationGroupDTO struct {
 	AssetType            kernel.AssetType   `json:"asset_type"`
 	RemediationPlan      RemediationPlanDTO `json:"fix_plan"`
 	ContributingControls []kernel.ControlID `json:"contributing_controls"`
-	FindingCount         int                `json:"finding_count"`
 }

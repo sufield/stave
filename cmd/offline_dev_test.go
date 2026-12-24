@@ -8,10 +8,10 @@ import (
 // TestOfflineHelpSuffix_DevCommands verifies dev-only commands that should
 // display the offline guarantee.
 func TestOfflineHelpSuffix_DevCommands(t *testing.T) {
-	root := getDevRootCmd()
+	root := getRootCmd()
 
 	required := [][]string{
-		{"capabilities"},
+		{"version"},
 	}
 
 	for _, path := range required {

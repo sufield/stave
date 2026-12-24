@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "8142a373fdcc621640e7d16c75438f3d1c02b19ede9f6f4e349cfed3ddeaf8c1",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "14dc5c78599a323a896cada1a0094e42a5219f9ad2eb7705dbbd9239ef90c466",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -85,25 +79,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.BACKUP.RECOVERY.ISOLATION.002",
-      "asset_id": "arn:aws:backup:us-east-1:123:vault/prod",
-      "exposure_score": 250,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-backup-isolation-002-fail/controls",
       "observations": "testdata/e2e/e2e-forge-backup-isolation-002-fail/observations"

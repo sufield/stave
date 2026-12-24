@@ -9,7 +9,7 @@ import (
 
 // NewPager is a thin pass-through to ui.NewPager for command packages that may
 // not import internal/* directly (the pkg/stave facade rule — see
-// docs/architecture/pkg-stave-facade.md, enforced by their architecture_test).
+// docs/architecture/overview.md 'Layer Rules', enforced by their architecture_test).
 // cmd/cmdutil is on those packages' allow-list, so they page their human output
 // through here.
 //

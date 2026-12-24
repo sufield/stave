@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "53b179eacab9e617252cf263dd9499136dec60033a4870b40b7e6e1f6b335d20",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "ce8ab6758e14b46f91dcce4a519f8c93874bd9ad23f07788fc4ee99039a78bc0",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -87,25 +81,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.COGNITO.PASSWORD.001",
-      "asset_id": "arn:aws:cognito-idp:us-east-1:123456789012:userpool/us-east-1_abc123",
-      "exposure_score": 50,
-      "breakdown": {
-        "base_score": 50,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cognito-password-fail/controls",
       "observations": "testdata/e2e/e2e-forge-cognito-password-fail/observations"

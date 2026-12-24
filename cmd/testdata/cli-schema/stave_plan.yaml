@@ -1,23 +1,41 @@
 name: stave plan
 synopsis: |
-    Preview which controls will evaluate, by service and severity
+    Preview coverage: which controls can evaluate, before or after collection
 description: |-
-    Preview what Stave will check before you collect anything. Given the AWS
-    services you use (or a pack), it shows the controls that would evaluate, broken
-    down by service and severity, plus a severity-weighted collection order so you
-    start with the highest-impact data first.
+    Plan previews coverage without running an evaluation. Pick one mode:
 
-    This is a coverage preview — distinct from "stave apply --dry-run", which checks
-    whether an already-collected snapshot is READY to evaluate. Use plan to decide
-    what to collect; use apply --dry-run to confirm a collected snapshot is complete.
+      --services iam,s3   Before collecting: one row per control that would
+      --pack <name>       evaluate for these services (or a concern pack), with
+                          its service and severity.
+      --observations DIR  After collecting: the observed asset types and, per
+                          control and per chain, whether it can fire against
+                          them (can_fire, blocked or indeterminate) and what
+                          blocks it. Rows only; aggregate the JSON downstream.
+      --packs             List the concern packs and, in JSON, the controls each
+                          resolves to.
 
-    Inputs:  --services (comma-separated) OR --pack <name>; --format, -f (text|json);
-             --controls, -i (catalog to resolve against).
-    Outputs: a per-service control/severity table and recommended collection order.
+    Plan reports rows only; count or group them downstream (e.g. DuckDB on
+    --format json).
 
-    Exit codes: 0 = success, 2 = input error, 4 = internal.
+    Plan is advisory. Distinct from "stave lint", which checks that a
+    snapshot is well-formed and ready to evaluate.
+
+    Concern packs are named cross-cutting groupings of controls (e.g. "entropy",
+    "quick"). "stave apply --pack <name>" scopes an evaluation to one;
+    "stave-collect pack show <name>" lists the data it needs.
+
+    With --observations, controls without applicable_asset_types are
+    "indeterminate": they cannot be classified statically.
+
+    Inputs:  --controls, -i (catalog to resolve against; default: built-in);
+             --chains (with --observations); --format, -f (text|json).
+
+    Exit codes: 0 = success, 2 = input error, 4 = internal, 130 = SIGINT.
 usage: stave plan [flags]
 options:
+    - name: chains
+      usage: |
+        chain catalog directory, with --observations (default: embedded chains)
     - name: controls
       shorthand: i
       usage: 'control definitions directory (default: built-in catalog)'
@@ -29,8 +47,18 @@ options:
       shorthand: h
       default_value: "false"
       usage: help for plan
+    - name: no-pager
+      default_value: "false"
+      usage: never page output, even on a terminal
+    - name: observations
+      shorthand: o
+      usage: |
+        report what the catalog can and cannot evaluate against these snapshots
     - name: pack
       usage: preview a named pack instead of services
+    - name: packs
+      default_value: "false"
+      usage: list concern packs and their control counts
     - name: services
       default_value: '[]'
       usage: AWS services to preview (comma-separated), e.g. iam,s3,ec2
@@ -63,15 +91,15 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, stave.yaml, user config, or built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
     - name: strict
       default_value: "false"
       usage: |
@@ -91,5 +119,11 @@ example: |4-
 
       # Preview a named pack
       stave plan --pack entropy --format json
+
+      # What can the catalog evaluate against collected snapshots?
+      stave plan --observations ./my-snapshot --format json
+
+      # List concern packs
+      stave plan --packs
 see_also:
     - stave - Configuration safety evaluator

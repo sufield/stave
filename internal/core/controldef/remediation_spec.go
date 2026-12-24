@@ -29,8 +29,7 @@ type RemediationSpec struct {
 	// consumer (AI prompt, ticket system, human) can use to elicit the
 	// correct value from the user when HasSafeDefault is false. Empty
 	// means the control author didn't provide a prompt — downstream
-	// consumers handle absence by asking the user directly. See
-	// docs/product/metrics.md § Metric 4.
+	// consumers handle absence by asking the user directly.
 	RequiredValuePrompt string `json:"required_value_prompt,omitempty" yaml:"required_value_prompt"`
 
 	// FindingID is the stable fingerprint for the (control, asset) pair.

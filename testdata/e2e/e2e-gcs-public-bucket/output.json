@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "6aaa82b42de7bbeabdc4d577f94e71853ecd4db9885b211caebb6031267b61e6",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "3fb502fbe9aa6378105faf3e345b7e0e5b2aad6ec82f3e401b5e80cf41cea51c",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -157,29 +151,11 @@
       },
       "contributing_controls": [
         "CTL.GCS.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.GCS.PUBLIC.001",
-      "asset_id": "my-project-public-bucket",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-gcs-public-bucket/controls",
       "observations": "testdata/e2e/e2e-gcs-public-bucket/observations"

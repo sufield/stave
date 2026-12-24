@@ -18,7 +18,7 @@ import (
 //
 //	return fmt.Errorf("--format must be json (got %q): %w", format, stave.ErrInvalidInput)
 //
-// Used by: stave-author, stave-collect, stave-forge, stave-grc, stave-reason, stave-utils.
+// Callers: outside this repository, in stave-author, stave-collect, stave-forge, stave-grc, stave-reason, remediation.
 var ErrInvalidInput = appcontracts.ErrInvalidInput
 
 // ErrAttestationFailed marks an attestation verification failure —
@@ -27,31 +27,7 @@ var ErrInvalidInput = appcontracts.ErrInvalidInput
 // (ExitAttestationFailed).
 var ErrAttestationFailed = appcontracts.ErrAttestationFailed
 
-// asInvalidInput tags err as a user-input error so the CLI exit-code shim maps
-// it to exit 2, WITHOUT appending redundant "invalid input" text. The engine
-// errors it wraps already carry an internal input sentinel in their message
-// (e.g. applycmd.ErrInvalidInput); a plain `fmt.Errorf("%w: %w", err,
-// ErrInvalidInput)` would render "...: invalid input: invalid input". This
-// joins ErrInvalidInput into the errors.Is chain only, preserving the original
-// message verbatim.
-func asInvalidInput(err error) error {
-	return invalidInputError{err: err}
-}
-
-type invalidInputError struct{ err error }
-
-func (e invalidInputError) Error() string { return e.err.Error() }
-
-func (e invalidInputError) Unwrap() error { return e.err }
-
-func (e invalidInputError) Is(target error) bool { return target == ErrInvalidInput }
-
 // FixableError is an input problem the user can resolve: Fix says what to
 // do and Reason why. The CLI exits 2 and prints both.
-// Used by: stave-author, stave-forge.
+// Callers: outside this repository, in stave-author, stave-forge.
 type FixableError = appcontracts.FixableError
-
-// NewFixableError wraps err with the user's fix and the reason for it.
-func NewFixableError(err error, fix, reason string) *FixableError {
-	return appcontracts.NewFixableError(err, fix, reason)
-}

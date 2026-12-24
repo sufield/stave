@@ -44,7 +44,7 @@ Files are named `<domain>_<scenario>.yaml`. The domain prefix groups chains by s
 
 ## Usage
 
-Chains are auto-discovered by `stave apply` from the `./chains` directory alongside the control catalog. They can also be rendered as graphs by `stave-mcp --render-chains`.
+Chains are auto-discovered by `stave apply` from the `./chains` directory alongside the control catalog.
 
 ```bash
 stave apply --observations obs/

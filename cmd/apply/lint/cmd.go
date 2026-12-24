@@ -31,9 +31,11 @@ Inputs:
   --observations, -o   Path to observation snapshots (default: observations)
   --in                 Single input file or '-' for stdin
   --kind               Contract kind: control|observation|finding (requires --in)
+  --exempt-file        Lint a risk-acceptance file instead (overdue reviews warn;
+                       errors with --strict)
   --schema-version     Contract schema version override
   --max-unsafe         Maximum allowed unsafe duration
-  --eval-time                Evaluation reference timestamp (RFC3339) for deterministic output
+  --eval-time          Evaluation reference timestamp (RFC3339) for deterministic output
   --format, -f         Output format: text or json (default: text)
   --strict             Treat warnings as errors (exit 2)
   --fix-hints          Print remediation hints after issues
@@ -56,6 +58,9 @@ Examples:
 
   # Lint with JSON output
   stave lint --format json
+
+  # Lint the risk-acceptance file
+  stave lint --exempt-file ./stave-acknowledgments.yaml
 
   # Lint a single file from stdin
   cat control.yaml | stave lint --in - --kind control

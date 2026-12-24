@@ -14,11 +14,6 @@ const (
 
 	// OfflineHelpSuffix is appended to command Long descriptions to reinforce the offline guarantee.
 	OfflineHelpSuffix = "\n\nOffline-only: reads local files; makes zero network connections; no cloud credentials."
-
-	// CLIProjectConfig is the default project configuration file name.
-	CLIProjectConfig = "stave.yaml"
-	// CLILockfile is the lock file name used for project integrity.
-	CLILockfile = "stave.lock"
 )
 
 // IssuesRef returns the issue tracker URL, respecting STAVE_ISSUES_URL

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "a767bca4810eb3dbe4f6583d7b62c21fac09211e6ec33fef17d3ec82e7d12fef",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "7f0c6130c85932b78d44e61a11a03cfedbacbdec017f9086fb94a32bee623077",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -159,29 +153,11 @@
       },
       "contributing_controls": [
         "CTL.ECR.PUBLIC.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.ECR.PUBLIC.001",
-      "asset_id": "test-ecr-repository",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
+      ]
     }
   ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-ecr-public-fail/controls",
       "observations": "testdata/e2e/e2e-forge-ecr-public-fail/observations"

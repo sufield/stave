@@ -1,6 +1,6 @@
 package stave
 
-import "github.com/sufield/stave/pkg/stave/internal/applycore"
+import "github.com/sufield/stave/internal/facade/applycore"
 
 // SilentRiskControl identifies a control that may have produced a
 // false PASS verdict because required observation fields were absent

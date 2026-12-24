@@ -46,13 +46,13 @@ go run ./examples/s3-dotgit-readable after # remediated only
 
 ```
 === before (.git/ exposed) ===
- status: NON_COMPLIANT total_assets=1 violations=1
+ status: NON_COMPLIANT
  CTL.S3.REPO.ARTIFACT.001 fired on 1 asset(s):
- - arn:aws:s3:::acme-marketing-site severity=medium exposure_score=51.10
+ - arn:aws:s3:::acme-marketing-site severity=medium
  assertion: fires=true (expected) ✓
 
 === after (artefacts removed) ===
- status: COMPLIANT total_assets=1 violations=0
+ status: COMPLIANT
  CTL.S3.REPO.ARTIFACT.001: no findings
  assertion: fires=false (expected) ✓
 ```

@@ -16,8 +16,9 @@ func TestCapabilitiesJSONContract(t *testing.T) {
 	})
 
 	var out bytes.Buffer
-	cmd := newCapabilitiesCmd()
+	cmd := newVersionCmd()
 	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"--capabilities"})
 
 	if err := cmd.Execute(); err != nil {
 		t.Fatalf("capabilities command error: %v", err)

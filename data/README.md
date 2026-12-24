@@ -46,7 +46,7 @@ Used by: `stave-author catalog gaps --checklist <file>`.
 
 Stave's explicit AWS service universe. Each entry has an `id`, `name`, `short_name`, `category`, and implicit status (`active`, `known_not_covered`, `out_of_scope`, `retired`, `preview`). Control counts are derived at runtime by joining against the catalog — never duplicated here.
 
-Used by: `stave services` command.
+Used by: `stave-author services` command.
 
 ## deprecation-calendar.yaml
 

@@ -6,7 +6,6 @@
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2026-01-01T000000Z.json": "2b6f18561213837d3c08b230251c640d538c79bd14217d5fc1dd30d3cd5480a8",
@@ -16,11 +15,6 @@
     },
     "policy_fingerprint": "82c5b3f73c2b44702e98252411d4787de89c3d67bcbf0de92f08c26b7ce4d5cc",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -88,25 +82,8 @@
       }
     }
   ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDTRAIL.CWLOGS.001",
-      "asset_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/main-trail",
-      "exposure_score": 75,
-      "breakdown": {
-        "base_score": 75,
-        "duration_factor": 1,
-        "blast_multiplier": 1,
-        "exposure_multiplier": 1,
-        "days_blind": 10
-      },
-      "silent_killer": false
-    }
-  ],
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "testdata/e2e/e2e-forge-cloudtrail-cwlogs-fail/controls",
       "observations": "testdata/e2e/e2e-forge-cloudtrail-cwlogs-fail/observations"

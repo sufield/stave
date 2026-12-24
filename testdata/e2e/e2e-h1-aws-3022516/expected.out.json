@@ -2,11 +2,10 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
-    "snapshots": 2,
     "input_hashes": {
       "files": {
         "2025-03-04T000000Z.json": "4bd17e533d0d1d7c8afe82b7a6d10bee6ef4345aa1aeee45cf0e22cbd9a397cf",
@@ -14,13 +13,8 @@
       },
       "overall": "96cc4081531724cdbae76e58a5b24fad596f1e979a3b9e493a3e343f18965c14"
     },
-    "policy_fingerprint": "d06bb99f2c65e50b7427e3706eb8d81f6366f8ff10f5020281b49086480d9b7d",
+    "policy_fingerprint": "5cb03bc7fe819b422e0dc240e9078972d06f857e536e4227f3e4f2977bb21cc6",
     "evaluated_state": "deployed"
-  },
-  "summary": {
-    "total_assets": 1,
-    "exposed_resources": 1,
-    "violations": 1
   },
   "status": "NON_COMPLIANT",
   "risk_signals": [
@@ -99,8 +93,7 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "Update the trail to enable multi-region logging. Run: aws cloudtrail update-trail --name xxx --is-multi-region-trail"
+        }
       },
       "exploitability": "one_away",
       "near_miss_chains": [
@@ -159,20 +152,6 @@
           "description": "An AWS account where all four governance pillars are absent: no CloudTrail (no API audit trail), no Config recording (no configuration change history), no tag policy enforcement (no resource classification), and not a member of an organization (no SCP guardrails). Any two missing creates a meaningful blind spot. All four missing is a completely ungoverned account where any resource can be created, any action can be taken, and nobody will know.\n"
         }
       ],
-      "sla_deadline_hours": 72,
-      "sla_breached": true,
-      "sla_overdue_hours": 7440,
-      "sla_policy_source": "profile:default",
-      "exposure_score": 100,
-      "score_breakdown": {
-        "base_score": 100,
-        "duration_factor": 2,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.8575342465753426,
-        "days_blind": 313
-      },
       "reasoning_trace": [
         {
           "predicate_expr": "audit_trail.kind eq \"trail\"",
@@ -229,8 +208,7 @@
             "has_safe_default": true,
             "description": "Set audit_trail.multi_region_enabled to true"
           }
-        ],
-        "action": "Update the trail to enable multi-region logging. Run: aws cloudtrail update-trail --name xxx --is-multi-region-trail"
+        ]
       },
       "classification": "state_assertion",
       "scope_tags": [
@@ -328,9 +306,7 @@
       "headline_finding_id": "sha256:b67b590df41dc3f9",
       "member_finding_ids": [
         "sha256:b67b590df41dc3f9"
-      ],
-      "consolidated_score": 100,
-      "consolidated_blast_radius": 2.5
+      ]
     }
   ],
   "remediation_groups": [
@@ -342,38 +318,17 @@
         "target": {
           "asset_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail",
           "asset_type": "aws_cloudtrail_trail"
-        },
-        "action": "Update the trail to enable multi-region logging. Run: aws cloudtrail update-trail --name xxx --is-multi-region-trail"
+        }
       },
       "contributing_controls": [
         "CTL.CLOUDTRAIL.ENABLED.001"
-      ],
-      "finding_count": 1
-    }
-  ],
-  "top_exposures": [
-    {
-      "finding_index": 0,
-      "control_id": "CTL.CLOUDTRAIL.ENABLED.001",
-      "asset_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail",
-      "exposure_score": 100,
-      "breakdown": {
-        "base_score": 100,
-        "duration_factor": 2,
-        "blast_multiplier": 2.5,
-        "exposure_multiplier": 1,
-        "chain_bonus": 1,
-        "blind_multiplier": 1.8575342465753426,
-        "days_blind": 313
-      },
-      "silent_killer": true
+      ]
     }
   ],
   "coverage_posture": {
     "prowler": {
       "iam": {
-        "covered": 0,
-        "total": 47,
+        "covered_checks": [],
         "not_covered_checks": [
           "iam_administrator_access_with_mfa",
           "iam_avoid_root_usage",
@@ -425,8 +380,7 @@
         ]
       },
       "s3": {
-        "covered": 0,
-        "total": 21,
+        "covered_checks": [],
         "not_covered_checks": [
           "s3_access_point_public_access_block",
           "s3_account_level_public_access_blocks",
@@ -455,7 +409,6 @@
   },
   "extensions": {
     "selected_controls_source": "dir",
-    "context_name": "stave",
     "resolved_paths": {
       "controls": "controls",
       "observations": "observations"

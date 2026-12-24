@@ -281,8 +281,8 @@ func TestACL_MultipleViolations_PABOverridesAll(t *testing.T) {
 
 	result := ev.Evaluate(aclSnapshot(bucket))
 
-	if result.Summary.Violations != 0 {
-		t.Errorf("PAB-enabled bucket should have 0 violations, got %d", result.Summary.Violations)
+	if len(result.Findings) != 0 {
+		t.Errorf("PAB-enabled bucket should have 0 violations, got %d", len(result.Findings))
 	}
 }
 
