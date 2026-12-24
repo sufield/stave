@@ -2,7 +2,7 @@
 # SWI-Prolog proof-tree reasoning across the engine fixtures.
 #
 # Pipeline per fixture:
-#   stave export sir --format jsonl  →  facts.jsonl
+#   stave-reason export sir --format jsonl  →  facts.jsonl
 #   transform-to-pl.sh               →  facts.pl (Prolog)
 #   swipl reasoning.pl               →  proof trees printed
 #
@@ -18,6 +18,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 reasoning="$script_dir/reasoning.pl"
 transform="$script_dir/transform-to-pl.sh"
 work_dir=$(mktemp -d)
@@ -40,11 +45,11 @@ run_one() {
 
     local jsonl="$work_dir/$label.jsonl"
     local facts="$work_dir/$label.pl"
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format jsonl > "$jsonl" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     bash "$transform" "$jsonl" "$facts"
 

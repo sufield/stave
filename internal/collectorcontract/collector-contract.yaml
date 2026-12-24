@@ -139,6 +139,8 @@ contracts:
 
   - field: account.kind
     type: string
+    postcondition: >
+      Which kind of account resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: shield_subscription, account_summary, ai_service_inventory, deprecated_service_inventory. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACCOUNT.AI.UNSANCTIONED.001
       - CTL.ACCOUNT.DEPRECATED.SERVICE.001
@@ -470,6 +472,8 @@ contracts:
 
   - field: ai.kind
     type: string
+    postcondition: >
+      Which kind of ai resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: bedrock_agentcore_runtime, bedrock_agent, bedrock_knowledge_base, bedrock_access, bedrock_agentcore_gateway, bedrock_guardrail, bedrock_logging_config, bedrock_agentcore_memory, bedrock_custom_model, bedrock_vpc_config, comprehend_document_classifier, comprehend_entity_recognizer, comprehend_flywheel, kendra_index, qbusiness_application, rekognition_project_version, rekognition_stream_processor, textract_adapter_version. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BEDROCK.ACCESS.ADMIN.001
       - CTL.BEDROCK.ACCESS.FULLACCESS.001
@@ -596,6 +600,8 @@ contracts:
 
   - field: ai.model_artifact.kind
     type: string
+    postcondition: >
+      Which kind of ai model artifact resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: model_artifact. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.MODEL.FORMAT.INSECURE.001
 
@@ -611,6 +617,8 @@ contracts:
 
   - field: ai.model_store.kind
     type: string
+    postcondition: >
+      Which kind of ai model store resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: model_store. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.MODEL.INTEGRITY.CONFIG.001
 
@@ -745,6 +753,8 @@ contracts:
 
   - field: analytics.kind
     type: string
+    postcondition: >
+      Which kind of analytics resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: athena_workgroup, quicksight_datasource. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ATHENA.CONNECTOR.NOVPC.001
       - CTL.ATHENA.CONNECTOR.VULNERABLE.001
@@ -1102,6 +1112,8 @@ contracts:
 
   - field: api.kind
     type: string
+    postcondition: >
+      Which kind of api resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: apigateway_stage, rest_api, apigateway_method, apigateway_integration, apigateway_rest_api, apigateway_authorizer, apigateway_custom_domain, http_api, apigateway_usage_plan, apigateway_vpc_link, apigateway_account, websocket_api, apigateway_websocket_api, graphql_api, apigateway_api, apigateway_api_key, apigateway_http_api, apigateway_http_route, gateway. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.APIGATEWAY.ACCESSLOG.CMK.001
       - CTL.APIGATEWAY.ACCESSLOG.FORMAT.INCOMPLETE.001
@@ -1547,6 +1559,8 @@ contracts:
 
   - field: apigateway.kind
     type: string
+    postcondition: >
+      Which kind of apigateway resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: rest_api. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.APIGATEWAY.STAGE.LIFECYCLE.001
       - CTL.APIGATEWAY.THROTTLE.001
@@ -1679,6 +1693,8 @@ contracts:
 
   - field: archive.kind
     type: string
+    postcondition: >
+      Which kind of archive resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: vault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GLACIER.POLICY.CROSSACCOUNT.001
       - CTL.GLACIER.VAULT.POLICY.PUBLIC.001
@@ -1894,6 +1910,8 @@ contracts:
 
   - field: audit.kind
     type: string
+    postcondition: >
+      Which kind of audit resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: trail, cluster. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDTRAIL.ACCESS.LOGREAD.BROAD.001
       - CTL.CLOUDTRAIL.ACCESS.STOPLOGGING.IAM.001
@@ -2010,6 +2028,8 @@ contracts:
 
   - field: audit_trail.kind
     type: string
+    postcondition: >
+      Which kind of audit trail resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: trail. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDTRAIL.AMPLIFY.BLIND.001
       - CTL.CLOUDTRAIL.APPRUNNER.BLIND.001
@@ -2103,6 +2123,8 @@ contracts:
 
   - field: auth.kind
     type: string
+    postcondition: >
+      Which kind of auth resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cluster, policy_store. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.K8S.AUTH.ACCESSKEYMAP.001
       - CTL.VERIFIEDPERMISSIONS.DELETION.PROTECTION.001
@@ -2139,6 +2161,8 @@ contracts:
 
   - field: authz.kind
     type: string
+    postcondition: >
+      Which kind of authz resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: verified_permissions_policy_store, policy_store. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.VERIFIEDPERMISSIONS.ENCRYPT.CMK.001
       - CTL.VERIFIEDPERMISSIONS.IDENTITYSOURCE.GHOST.001
@@ -2199,6 +2223,8 @@ contracts:
 
   - field: availability.kind
     type: string
+    postcondition: >
+      Which kind of availability resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: resource. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BACKUP.MULTIAZ.001
 
@@ -2224,6 +2250,8 @@ contracts:
 
   - field: azure.api.kind
     type: string
+    postcondition: >
+      Which kind of azure api resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: apim_service. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.APIM.HTTPS.001
       - CTL.AZURE.APIM.IDENTITY.001
@@ -2381,6 +2409,8 @@ contracts:
 
   - field: azure.compute.kind
     type: string
+    postcondition: >
+      Which kind of azure compute resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: app_service, virtual_machine, container_registry, aks_cluster, databricks_workspace, function_app, unattached_disk. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.ACR.ADMIN.001
       - CTL.AZURE.ACR.ANON.001
@@ -2472,6 +2502,8 @@ contracts:
 
   - field: azure.database.kind
     type: string
+    postcondition: >
+      Which kind of azure database resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: sql_server, mysql_server, postgresql_server, cosmosdb_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.COSMOS.ENCRYPT.001
       - CTL.AZURE.COSMOS.NETWORK.001
@@ -2630,6 +2662,8 @@ contracts:
 
   - field: azure.governance.kind
     type: string
+    postcondition: >
+      Which kind of azure governance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: recovery_vault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.RECOVERY.ENCRYPT.001
       - CTL.AZURE.RECOVERY.SOFTDELETE.001
@@ -2681,6 +2715,8 @@ contracts:
 
   - field: azure.identity.kind
     type: string
+    postcondition: >
+      Which kind of azure identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: entra_user, risk_policy, service_principal, tenant_policy, conditional_access_config, entra_role_assignment, entra_tenant, managed_identity, password_policy. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.ENTRA.APPREG.001
       - CTL.AZURE.ENTRA.PASSWORDBAN.001
@@ -2822,6 +2858,8 @@ contracts:
 
   - field: azure.monitoring.kind
     type: string
+    postcondition: >
+      Which kind of azure monitoring resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: defender_setting, activity_log, alert_rule, log_analytics, alert_config, app_insights, diagnostic_setting, policy_assignment. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.ACTIVITYLOG.EXPORT.001
       - CTL.AZURE.ACTIVITYLOG.RETENTION.001
@@ -2887,6 +2925,8 @@ contracts:
 
   - field: azure.network.kind
     type: string
+    postcondition: >
+      Which kind of azure network resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: nsg, application_gateway, azure_firewall, vnet. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.DDOS.001
       - CTL.AZURE.FIREWALL.LOG.001
@@ -2946,6 +2986,8 @@ contracts:
 
   - field: azure.rbac.kind
     type: string
+    postcondition: >
+      Which kind of azure rbac resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: role_assignment, custom_role. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.RBAC.CUSTOM.001
       - CTL.AZURE.RBAC.GHOST.001
@@ -2959,6 +3001,8 @@ contracts:
 
   - field: azure.search.kind
     type: string
+    postcondition: >
+      Which kind of azure search resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: ai_search. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.AISEARCH.IDENTITY.001
       - CTL.AZURE.AISEARCH.NETWORK.001
@@ -3025,6 +3069,8 @@ contracts:
 
   - field: azure.security.kind
     type: string
+    postcondition: >
+      Which kind of azure security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: keyvault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.KEYVAULT.GHOST.001
       - CTL.AZURE.KEYVAULT.KEY.EXPIRY.001
@@ -3079,6 +3125,8 @@ contracts:
 
   - field: azure.storage.kind
     type: string
+    postcondition: >
+      Which kind of azure storage resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: azure_blob_storage, storage_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AZURE.STORAGE.ENCRYPT.001
       - CTL.AZURE.STORAGE.GHOST.001
@@ -3147,6 +3195,8 @@ contracts:
 
   - field: backup.kind
     type: string
+    postcondition: >
+      Which kind of backup resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: resource, vault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BACKUP.ENCRYPT.001
       - CTL.BACKUP.ENCRYPT.CMK.001
@@ -3205,6 +3255,8 @@ contracts:
 
   - field: batch.kind
     type: string
+    postcondition: >
+      Which kind of batch resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: compute_environment, job_definition. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BATCH.ESCALATION.CHAIN.001
       - CTL.BATCH.IMDS.JOBACCESS.001
@@ -3311,6 +3363,8 @@ contracts:
 
   - field: cache.kind
     type: string
+    postcondition: >
+      Which kind of cache resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cluster, memorydb_cluster, dax_cluster, elasticache_cluster, elasticache_replication_group. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.DAX.AUTH.REQUIRED.001
       - CTL.DAX.LOG.CLOUDWATCH.001
@@ -3708,6 +3762,8 @@ contracts:
 
   - field: cdn.kind
     type: string
+    postcondition: >
+      Which kind of cdn resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: distribution, response_headers_policy, cache_policy, cloudfront_function, cloudfront_key_group, lambda_edge_function, origin_access_control, origin_endpoint. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDFRONT.ACCESS.GEORESTRICTION.BLOCKLIST.001
       - CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001
@@ -3869,6 +3925,8 @@ contracts:
 
   - field: certificate.kind
     type: string
+    postcondition: >
+      Which kind of certificate resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: imported, acm_certificate, amazon_issued. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACM.CERT.EXPIRY.001
       - CTL.ACM.CERT.VALIDATION.001
@@ -3902,6 +3960,8 @@ contracts:
 
   - field: cfn.template_source.kind
     type: string
+    postcondition: >
+      Which kind of cfn template source resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: s3_bucket. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001
 
@@ -3922,6 +3982,8 @@ contracts:
 
   - field: cloudflare.dns.kind
     type: string
+    postcondition: >
+      Which kind of cloudflare dns resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: dns_record. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDFLARE.DNS.DANGLING.001
       - CTL.CLOUDFLARE.DNS.GHOST.001
@@ -4021,6 +4083,8 @@ contracts:
 
   - field: cloudflare.zone.kind
     type: string
+    postcondition: >
+      Which kind of cloudflare zone resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: zone_config. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDFLARE.ZONE.ALWAYSONLINE.001
       - CTL.CLOUDFLARE.ZONE.BOT.001
@@ -4371,6 +4435,8 @@ contracts:
 
   - field: compliance.kind
     type: string
+    postcondition: >
+      Which kind of compliance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: config_account, config_delivery_channel, config_recorder, config_rule, config_org, config_remediation, config_aggregator, config_conformance_pack, config_organization, recorder. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001
       - CTL.CONFIG.ACCESS.DELETERULE.BROAD.001
@@ -6296,6 +6362,8 @@ contracts:
 
   - field: compute.kind
     type: string
+    postcondition: >
+      Which kind of compute resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: state_machine, function, instance, elb, sagemaker_notebook, codebuild_project, ebs_snapshot, ec2_account, sagemaker_training, sagemaker_endpoint_config, emr_cluster, launch_template, glue_job, lightsail_instance, ami, dlm_policy, ebs_volume, glue_dev_endpoint, apprunner_service, elb_target_group, beanstalk_environment, codepipeline_pipeline, lambda_function, key_pair, sagemaker_pipeline, security_group, appstream_fleet, autoscaling_group, pipeline, sagemaker_domain, sagemaker_mlflow_app, sagemaker_model, workspace, amplify_app, appstream_image, asg, batch_job, batch_job_definition, beanstalk_env, cloud9_env, cloud9_environment, codebuild_report_group, datasync_task, dms_replication, ebs_attachment, elastic_ip, elb_account, emr_account_config, firehose_stream, glue_connection, glue_ml_transform, lambda_layer_version, mwaa_env, mwaa_environment, sagemaker_endpoint, sagemaker_space, sagemaker_user_profile, serverlessrepo_application, snapshot. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AMPLIFY.ROLE.OVERBROAD.001
       - CTL.APPRUNNER.AUTH.REQUIRED.001
@@ -7580,6 +7648,8 @@ contracts:
 
   - field: container.kind
     type: string
+    postcondition: >
+      Which kind of container resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: task_definition, ecs_service, ecs_cluster, eks_cluster, ecs_container, ecs_task, ecs_task_definition, service, task_definition_family. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ECS.ALARM.FAILEDLAUNCH.001
       - CTL.ECS.ALARM.TASKCOUNT.001
@@ -7878,6 +7948,8 @@ contracts:
 
   - field: container_registry.kind
     type: string
+    postcondition: >
+      Which kind of container registry resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: repository. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ECR.ENCRYPT.CMK.001
       - CTL.ECR.ENHANCED.SCANNING.001
@@ -8145,6 +8217,8 @@ contracts:
 
   - field: cryptography.kind
     type: string
+    postcondition: >
+      Which kind of cryptography resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: key, alias, grant, kms_key. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.KMS.ALARM.CREATEGRANT.001
       - CTL.KMS.ALARM.CROSSACCOUNT.001
@@ -8343,6 +8417,8 @@ contracts:
 
   - field: data.kind
     type: string
+    postcondition: >
+      Which kind of data resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: bucket. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.S3.REPLICATION.GHOST.DEST.001
 
@@ -8363,6 +8439,8 @@ contracts:
 
   - field: data_movement.kind
     type: string
+    postcondition: >
+      Which kind of data movement resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: datasync_task, transfer_server. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.DATASYNC.EXTERNAL.DESTINATION.001
       - CTL.TRANSFER.EXTERNAL.DESTINATION.001
@@ -8972,6 +9050,8 @@ contracts:
 
   - field: database.kind
     type: string
+    postcondition: >
+      Which kind of database resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: rds_instance, redshift_cluster, table, neptune_cluster, documentdb_cluster, dynamodb_dax_cluster, rds_snapshot, rds_cluster, keyspace, rds_proxy, athena_workgroup, dms_replication_instance, dms_replication_task, timestream_database, qldb_ledger, rds_subnet_group, dms_endpoint, lightsail_database, rds_event_subscription. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ATHENA.ENCRYPT.001
       - CTL.ATHENA.ENCRYPT.CMK.001
@@ -9628,6 +9708,8 @@ contracts:
 
   - field: detection.kind
     type: string
+    postcondition: >
+      Which kind of detection resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: detective, access_analyzer, config_recorder, fms, fms_admin, guardduty, inspector, macie, securityhub, securitylake, waf_acl. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACCESSANALYZER.ENABLED.001
       - CTL.CONFIG.DELIVERY.HEALTH.001
@@ -9669,6 +9751,8 @@ contracts:
 
   - field: directory.kind
     type: string
+    postcondition: >
+      Which kind of directory resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: managed_ad. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.DIRECTORYSERVICE.ENABLED.001
       - CTL.DIRECTORYSERVICE.LOGGING.001
@@ -9782,6 +9866,8 @@ contracts:
 
   - field: dns_service.kind
     type: string
+    postcondition: >
+      Which kind of dns service resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: hosted_zone, route53_healthcheck, route53_resolver_endpoint, route53_resolver_rule. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001
       - CTL.ROUTE53.HEALTHCHECK.GHOST.001
@@ -9846,6 +9932,8 @@ contracts:
 
   - field: email.kind
     type: string
+    postcondition: >
+      Which kind of email resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: ses_identity, ses_receipt_rule. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.SES.IDENTITY.DKIM.001
       - CTL.SES.RECEIPT.ENCRYPT.CMK.001
@@ -10068,6 +10156,8 @@ contracts:
 
   - field: filesystem.kind
     type: string
+    postcondition: >
+      Which kind of filesystem resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: efs, efs_filesystem. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.EFS.AP.POSIX.001
       - CTL.EFS.AP.ROOT.001
@@ -10112,6 +10202,8 @@ contracts:
 
   - field: gcp.ai.kind
     type: string
+    postcondition: >
+      Which kind of gcp ai resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: gemini_config. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.GEMINI.LOG.001
 
@@ -10212,6 +10304,8 @@ contracts:
 
   - field: gcp.compute.kind
     type: string
+    postcondition: >
+      Which kind of gcp compute resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: compute_instance, firewall_rule, gke_cluster, subnet, artifact_registry, container_registry, dataproc_cluster, ssl_policy, vpc_network. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.ARTIFACT.SCAN.001
       - CTL.GCP.COMPUTE.DEFAULTSA.001
@@ -10272,6 +10366,8 @@ contracts:
 
   - field: gcp.data.kind
     type: string
+    postcondition: >
+      Which kind of gcp data resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: bigquery_dataset. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.BIGQUERY.ENCRYPT.001
       - CTL.GCP.BIGQUERY.LOG.001
@@ -10348,6 +10444,8 @@ contracts:
 
   - field: gcp.database.kind
     type: string
+    postcondition: >
+      Which kind of gcp database resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cloudsql_instance. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.CLOUDSQL.BACKUP.001
       - CTL.GCP.CLOUDSQL.ENCRYPT.001
@@ -10399,6 +10497,8 @@ contracts:
 
   - field: gcp.identity.kind
     type: string
+    postcondition: >
+      Which kind of gcp identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: service_account, iam_binding, api_key, org_policy. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.IAM.APIKEY.APP.001
       - CTL.GCP.IAM.APIKEY.RESTRICT.001
@@ -10482,6 +10582,8 @@ contracts:
 
   - field: gcp.monitoring.kind
     type: string
+    postcondition: >
+      Which kind of gcp monitoring resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: alert_policy, log_bucket, audit_log_config, log_metric, log_sink. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.ALERT.GHOST.001
       - CTL.GCP.LOGGING.AUDIT.001
@@ -10520,6 +10622,8 @@ contracts:
 
   - field: gcp.network.kind
     type: string
+    postcondition: >
+      Which kind of gcp network resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: dns_managed_zone. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.DNS.ALGORITHM.001
       - CTL.GCP.DNS.DNSSEC.001
@@ -10532,6 +10636,8 @@ contracts:
 
   - field: gcp.security.kind
     type: string
+    postcondition: >
+      Which kind of gcp security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: kms_key, access_context. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.ACCESSCONTEXT.PERIMETER.001
       - CTL.GCP.KMS.GHOST.001
@@ -10565,6 +10671,8 @@ contracts:
 
   - field: gcp.storage.kind
     type: string
+    postcondition: >
+      Which kind of gcp storage resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: storage_bucket. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GCP.STORAGE.ENCRYPT.001
       - CTL.GCP.STORAGE.GHOST.001
@@ -10611,6 +10719,8 @@ contracts:
 
   - field: github.org.kind
     type: string
+    postcondition: >
+      Which kind of github org resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: organization. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GITHUB.ORG.MFA.001
       - CTL.GITHUB.ORG.PERMISSION.001
@@ -10715,6 +10825,8 @@ contracts:
 
   - field: github.repo.kind
     type: string
+    postcondition: >
+      Which kind of github repo resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: repository. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GITHUB.REPO.ADMINENFORCE.001
       - CTL.GITHUB.REPO.APPROVALS.001
@@ -11522,6 +11634,8 @@ contracts:
 
   - field: governance.kind
     type: string
+    postcondition: >
+      Which kind of governance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: eventbridge_bus, eventbridge_rule, eventbridge_pipe, eventbridge_rule_target, eventbridge_schedule, eventbridge_archive, acm_acme_endpoint, eventbridge_connection, eventbridge_apidestination, eventbridge_replay, glue_catalog, cloudformation_stack, eventbridge_global_endpoint, eventbridge_partner_source, inspector_config, macie_config, acm_certificate, control_tower, eventbridge_discoverer, lakeformation_grant, lakeformation_settings, ssm_document, ssm_session_preferences, audit_manager, auditmanager_settings, backup_vault, config_recorder, config_remediation_summary, eventbridge_schedule_group, eventbridge_schema_registry, fms_config, fms_policy, iam_account, inspector2_account, macie_organization, maintenance_window, service_catalog_portfolio, ssm_managed_instance, ssm_patch_baseline, temporal_analysis. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACM.ACME.EAB.NOEXPIRY.001
       - CTL.ACM.ACME.EAB.PLAINTEXT.001
@@ -11870,6 +11984,8 @@ contracts:
 
   - field: iac.kind
     type: string
+    postcondition: >
+      Which kind of iac resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: stack, terraform_backend. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDFORMATION.ROLLBACK.001
       - CTL.CLOUDFORMATION.STATE.001
@@ -13065,6 +13181,8 @@ contracts:
 
   - field: identity.kind
     type: string
+    postcondition: >
+      Which kind of identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: user_pool, organization, role, user, cognito_app_client, policy, cognito_identity_pool, iam_role, cognito_account, iam_user, account, sso_config, password_policy, saml_provider, federated_role, oidc_provider, roles_anywhere_trust_anchor, access_analyzer_summary, cognito_resource_server, sso_application, sso_instance, sso_permission_set, access_analyzer, account_summary, cognito_user_pool_client, delegated_admin, resource_access, resource_policy, service_identity. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDTRAIL.ORG.TRAIL.001
       - CTL.COGNITO.ADAPTIVE.AUTH.001
@@ -14898,6 +15016,8 @@ contracts:
 
   - field: integration.kind
     type: string
+    postcondition: >
+      Which kind of integration resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: appflow_flow. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.APPFLOW.FLOW.ENCRYPT.CMK.001
 
@@ -14920,6 +15040,8 @@ contracts:
 
   - field: iot.kind
     type: string
+    postcondition: >
+      Which kind of iot resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: account_settings, policy, role_alias, topic_rule, iot_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.IOT.AUTH.ENDPOINT.001
       - CTL.IOT.ENCRYPT.CMK.001
@@ -15394,6 +15516,8 @@ contracts:
 
   - field: k8s.kind
     type: string
+    postcondition: >
+      Which kind of k8s resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: pod, cluster, cluster_role. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.EKS.VERSION.001
       - CTL.K8S.POD.HOSTIPC.001
@@ -15889,6 +16013,8 @@ contracts:
 
   - field: k8s.webhook.kind
     type: string
+    postcondition: >
+      Which kind of k8s webhook resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: MutatingWebhookConfiguration. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.EKS.WEBHOOK.MUTATING.FAILUREPOLICY.001
       - CTL.EKS.WEBHOOK.MUTATING.INEFFECTIVE.001
@@ -16032,6 +16158,8 @@ contracts:
 
   - field: lattice.kind
     type: string
+    postcondition: >
+      Which kind of lattice resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: service, service_network. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.VPCLATTICE.NETWORK.CROSSACCOUNT.001
       - CTL.VPCLATTICE.NETWORK.NOAUTH.001
@@ -16097,6 +16225,8 @@ contracts:
 
   - field: loadbalancer.kind
     type: string
+    postcondition: >
+      Which kind of loadbalancer resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: application. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ELB.WAF.001
 
@@ -16123,6 +16253,8 @@ contracts:
 
   - field: log_group.kind
     type: string
+    postcondition: >
+      Which kind of log group resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: log_group. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDWATCH.INCOMPLETE.001
       - CTL.CLOUDWATCH.LOG.RETENTION365.001
@@ -16157,6 +16289,8 @@ contracts:
 
   - field: logging.kind
     type: string
+    postcondition: >
+      Which kind of logging resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: security_lake, cloudtrail_lake_eds, log_group, security_lake_organization. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDTRAIL.LAKE.ENCRYPT.001
       - CTL.CLOUDTRAIL.LAKE.RETENTION.001
@@ -16231,6 +16365,8 @@ contracts:
 
   - field: m365.admin.kind
     type: string
+    postcondition: >
+      Which kind of m365 admin resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: admincenter_config, intune_config, purview_config. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.M365.ADMIN.CALENDAR.001
       - CTL.M365.ADMIN.GLOBALADMIN.001
@@ -16252,6 +16388,8 @@ contracts:
 
   - field: m365.collaboration.kind
     type: string
+    postcondition: >
+      Which kind of m365 collaboration resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: teams_config, sharepoint_config. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.M365.SHAREPOINT.GUEST.001
       - CTL.M365.SHAREPOINT.MODERNAUTH.001
@@ -16361,6 +16499,8 @@ contracts:
 
   - field: m365.exchange.kind
     type: string
+    postcondition: >
+      Which kind of m365 exchange resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: exchange_org. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.M365.EXCHANGE.ADDINS.001
       - CTL.M365.EXCHANGE.AUDIT.001
@@ -16520,6 +16660,8 @@ contracts:
 
   - field: m365.identity.kind
     type: string
+    postcondition: >
+      Which kind of m365 identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: entra_config, conditional_access_policy. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.M365.ENTRA.ADMIN.CLOUDONLY.001
       - CTL.M365.ENTRA.ADMIN.MFA.001
@@ -16643,6 +16785,8 @@ contracts:
 
   - field: m365.security.kind
     type: string
+    postcondition: >
+      Which kind of m365 security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: defender_config, defender_identity, defender_xdr. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.M365.DEFENDER.ANTIPHISHING.001
       - CTL.M365.DEFENDER.ANTISPAM.BYPASS.001
@@ -16760,6 +16904,8 @@ contracts:
 
   - field: media.kind
     type: string
+    postcondition: >
+      Which kind of media resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: mediastore_container. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.MEDIASTORE.POLICY.PUBLIC.001
 
@@ -16815,6 +16961,8 @@ contracts:
 
   - field: messaging.kind
     type: string
+    postcondition: >
+      Which kind of messaging resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: queue, topic, sns_subscription, broker, mq_broker, sns_topic, cloudwatch_alarm, ses_identity, sqs_queue. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.MQ.ACTIVEMQ.EOL.001
       - CTL.MQ.BACKUP.CONFIGURED.001
@@ -17349,6 +17497,8 @@ contracts:
 
   - field: meta.kind
     type: string
+    postcondition: >
+      Which kind of meta resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: observation_meta. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.META.OBSERVATION.STALE.001
 
@@ -17400,6 +17550,8 @@ contracts:
 
   - field: microvm.kind
     type: string
+    postcondition: >
+      Which kind of microvm resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: microvm. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.LAMBDA.MICROVM.DATAEVENTS.001
       - CTL.LAMBDA.MICROVM.ENTROPY.001
@@ -17437,6 +17589,8 @@ contracts:
 
   - field: microvm_image.kind
     type: string
+    postcondition: >
+      Which kind of microvm image resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: microvm_image. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.LAMBDA.MICROVM.BASEIMAGE.001
       - CTL.LAMBDA.MICROVM.SNAPSHOTSECRET.001
@@ -17661,6 +17815,8 @@ contracts:
 
   - field: monitoring.kind
     type: string
+    postcondition: >
+      Which kind of monitoring resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: account, alarm, log_group, subscription_filter, metric_filter, composite_alarm, alarm_topic_aggregate, cloudwatch_alarm, crossaccount_aggregation, dashboard, log_destination, org_logging. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CLOUDWATCH.ALARM.COMPOSITE.NOACTION.001
       - CTL.CLOUDWATCH.ALARM.DECOMMISSIONED.001
@@ -18761,6 +18917,8 @@ contracts:
 
   - field: network.kind
     type: string
+    postcondition: >
+      Which kind of network resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: route53_record, vpc_endpoint, load_balancer, security_group, vpc, network_firewall, route53_zone, network_acl, target_group, subnet, flow_log, route_table, listener, nat_gateway, peering_connection, transit_gateway, vpn_connection, clientvpn_endpoint, listener_rule, route53_domain, transit_gateway_route_table, elastic_ip, vpc_bpa_settings, accelerator, directconnect_connection, directconnect_gateway, dx_account_summary, dx_virtual_interface, elb_listener, global_accelerator, instance_connect_endpoint, lambda_function, network_access_analyzer, network_firewall_rule_group, network_interface, route53_health_check, route53_hosted_zone, transit_gateway_attachment, vpc_bpa_exclusion. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.DYNAMODB.VPC.ENDPOINT.001
       - CTL.EC2.EICE.UNRESTRICTED.001
@@ -19001,6 +19159,8 @@ contracts:
 
   - field: network.load_balancer.kind
     type: string
+    postcondition: >
+      Which kind of network load balancer resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: nlb. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.NLB.LISTENER.NOCONDITION.001
       - CTL.NLB.MTLS.001
@@ -19524,6 +19684,8 @@ contracts:
 
   - field: network.vpc_endpoint.kind
     type: string
+    postcondition: >
+      Which kind of network vpc endpoint resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: Interface, Gateway. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.VPC.ENDPOINT.GATEWAY.DEFAULTPOLICY.001
       - CTL.VPC.ENDPOINT.GATEWAY.NOROUTE.001
@@ -19591,6 +19753,8 @@ contracts:
 
   - field: network_connector.kind
     type: string
+    postcondition: >
+      Which kind of network connector resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: network_connector. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.LAMBDA.MICROVM.CONNORIGIN.001
       - CTL.LAMBDA.MICROVM.SG.001
@@ -19624,6 +19788,8 @@ contracts:
 
   - field: network_policy.kind
     type: string
+    postcondition: >
+      Which kind of network policy resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: namespace. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.K8S.NETPOL.001
       - CTL.K8S.NETPOL.DENY.001
@@ -19675,6 +19841,8 @@ contracts:
 
   - field: observability.kind
     type: string
+    postcondition: >
+      Which kind of observability resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: grafana_workspace, xray_encryption_config, xray_group. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GRAFANA.AUTH.001
       - CTL.GRAFANA.ENCRYPT.CMK.001
@@ -19693,6 +19861,8 @@ contracts:
 
   - field: operations.kind
     type: string
+    postcondition: >
+      Which kind of operations resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: ssm_opscenter. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.SSM.OPSCENTER.001
 
@@ -19763,6 +19933,8 @@ contracts:
 
   - field: organization.kind
     type: string
+    postcondition: >
+      Which kind of organization resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: scp_policy_set, rcp_policy_set, org_config, declarative_policy_set, mcp_policy_set, org_trusted_access. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.IAM.RCP.DENY.EXTERNAL.001
       - CTL.ORG.ALLFEATURES.001
@@ -20105,6 +20277,8 @@ contracts:
 
   - field: rbac.kind
     type: string
+    postcondition: >
+      Which kind of rbac resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cluster_role, service_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.K8S.EXEC.RESTRICT.001
       - CTL.K8S.RBAC.SERVICEACCOUNT.001
@@ -20174,6 +20348,8 @@ contracts:
 
   - field: reachability.kind
     type: string
+    postcondition: >
+      Which kind of reachability resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: anonymous_path, exfiltration_path, cross_border. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.EXPOSURE.ANON.001
       - CTL.EXPOSURE.ANON.002
@@ -20210,6 +20386,8 @@ contracts:
 
   - field: replication.kind
     type: string
+    postcondition: >
+      Which kind of replication resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: resource. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BACKUP.REPLICATION.001
 
@@ -20225,6 +20403,8 @@ contracts:
 
   - field: repository.kind
     type: string
+    postcondition: >
+      Which kind of repository resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: codecommit. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CODECOMMIT.ACCESS.001
       - CTL.CODECOMMIT.APPROVAL.001
@@ -20236,6 +20416,8 @@ contracts:
 
   - field: resilience.kind
     type: string
+    postcondition: >
+      Which kind of resilience resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: backup_plan. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.BACKUP.GHOST.VAULT.S3.001
 
@@ -20264,6 +20446,8 @@ contracts:
 
   - field: role.kind
     type: string
+    postcondition: >
+      Which kind of role resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: iam_role. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.LAMBDA.MICROVM.AUTHTOKEN.EXPIRY.001
       - CTL.LAMBDA.MICROVM.AUTHTOKEN.PORTSCOPE.001
@@ -20427,6 +20611,8 @@ contracts:
 
   - field: scaling.kind
     type: string
+    postcondition: >
+      Which kind of scaling resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: autoscaling_group. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.AUTOSCALING.ELB.HEALTH.001
 
@@ -20462,6 +20648,8 @@ contracts:
 
   - field: search.kind
     type: string
+    postcondition: >
+      Which kind of search resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: domain. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.OPENSEARCH.AUDIT.LOG.001
 
@@ -21195,6 +21383,8 @@ contracts:
 
   - field: search_service.kind
     type: string
+    postcondition: >
+      Which kind of search service resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: domain, collection, pipeline. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.OPENSEARCH.ACCESS.POLICY.001
       - CTL.OPENSEARCH.ALARM.5XX.001
@@ -21444,6 +21634,8 @@ contracts:
 
   - field: secret.kind
     type: string
+    postcondition: >
+      Which kind of secret resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: secret. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.SECRET.BLAST.001
       - CTL.SECRET.BLAST.002
@@ -21687,6 +21879,8 @@ contracts:
 
   - field: secrets.kind
     type: string
+    postcondition: >
+      Which kind of secrets resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cluster, pod, secret. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.K8S.SECRETS.ENCRYPT.001
       - CTL.K8S.SECRETS.PLAINTEXT.001
@@ -21734,6 +21928,8 @@ contracts:
 
   - field: security.kind
     type: string
+    postcondition: >
+      Which kind of security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: certificate_authority, incident_response. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACMPCA.CRL.001
       - CTL.ACMPCA.CROSSACCOUNT.001
@@ -21772,6 +21968,8 @@ contracts:
 
   - field: security_hub.kind
     type: string
+    postcondition: >
+      Which kind of security hub resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: hub, hub_organization. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.SECURITYHUB.AUTOENABLE.001
       - CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001
@@ -22481,6 +22679,8 @@ contracts:
 
   - field: storage.kind
     type: string
+    postcondition: >
+      Which kind of storage resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: bucket, access_point, directory_bucket, vector_bucket, msk_cluster, s3_bucket, table_bucket, dms_replication, file_system, fsx_filesystem, memorydb_cluster, mq_broker, codeartifact_domain, dax_cluster, firehose_stream, glacier_vault, keyspaces_table, lightsail_bucket, media_container, qldb_ledger, timestream_database. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.CODEARTIFACT.ENCRYPT.CMK.001
       - CTL.DMS.ENCRYPT.CMK.001
@@ -22753,6 +22953,8 @@ contracts:
 
   - field: storage.mrap.kind
     type: string
+    postcondition: >
+      Which kind of storage mrap resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: multi_region_access_point. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.S3.MRAP.POLICY.BROADGRANT.001
       - CTL.S3.MRAP.POLICY.MIGRATION.RESIDUE.001
@@ -23131,6 +23333,8 @@ contracts:
 
   - field: streaming.kind
     type: string
+    postcondition: >
+      Which kind of streaming resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: msk_cluster, kinesis_stream, delivery_stream, msk_connector. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.FIREHOSE.GHOST.ICEBERG.001
       - CTL.FIREHOSE.GHOST.S3.001
@@ -23271,6 +23475,8 @@ contracts:
 
   - field: threat_detection.kind
     type: string
+    postcondition: >
+      Which kind of threat detection resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: detector, guardduty_organization. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.GUARDDUTY.ECS.RUNTIME.001
       - CTL.GUARDDUTY.EKSPROTECTION.001
@@ -23346,6 +23552,8 @@ contracts:
 
   - field: transfer.kind
     type: string
+    postcondition: >
+      Which kind of transfer resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: transfer_server, server. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.TRANSFER.ENCRYPT.REST.001
       - CTL.TRANSFER.LOG.STRUCTURED.001
@@ -23383,6 +23591,8 @@ contracts:
 
   - field: type
     type: string
+    postcondition: >
+      The asset's own top-level type, not a property. These controls match it exactly (eq) to pick the assets they apply to; the values they test are: k8s_apiserver, k8s_kubelet, k8s_controller_manager, k8s_etcd, k8s_pod, k8s_cluster, s3_upload_policy, k8s_scheduler, app_signer.
     consumers:
       - CTL.K8S.APISERVER.ADM.CTRL.001
       - CTL.K8S.APISERVER.ADM.CTRL.002
@@ -23473,6 +23683,8 @@ contracts:
 
   - field: verified_access.kind
     type: string
+    postcondition: >
+      Which kind of verified access resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: instance, endpoint, group. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.VERIFIEDACCESS.ENDPOINT.NOENCRYPT.001
       - CTL.VERIFIEDACCESS.ENDPOINT.NOLOGGING.001
@@ -23589,6 +23801,8 @@ contracts:
 
   - field: waf.kind
     type: string
+    postcondition: >
+      Which kind of waf resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: web_acl, rule_group, ip_set. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.WAF.AIML.NORULES.001
       - CTL.WAF.API.NORULES.001

@@ -62,9 +62,9 @@ resource "coder_agent" "main" {
       git clone "${data.coder_parameter.git_repo.value}" "$HOME/stave" || true
     fi
 
-    # Print the START-HERE banner once. Shells inherit the MOTD
-    # from /etc/profile.d/stave-motd.sh on every login.
-    cat /opt/stave/guides/START-HERE.md
+    # Shells print the quick-start banner from
+    # /etc/profile.d/stave-motd.sh on every login.
+    true
   EOT
 
   # Sidebar metadata. Each script runs inside the workspace and
@@ -80,9 +80,9 @@ resource "coder_agent" "main" {
   metadata {
     display_name = "Controls"
     key          = "control_count"
-    # `stave catalog stats --format json` reports the embedded
-    # catalog's control count; the tile shows it as "N controls".
-    script       = "stave catalog stats --format json 2>/dev/null | jq -r '\"\\(.controls) controls\"'"
+    # The control YAML shipped beside the binary; the tile shows it as
+    # "N controls".
+    script       = "echo \"$(find /opt/stave/controls -path '*/_*' -prune -o -name 'CTL.*.yaml' -print | wc -l) controls\""
     interval     = 86400
     timeout      = 5
   }
@@ -142,7 +142,7 @@ resource "docker_image" "stave" {
     dockerfile   = filemd5("${path.module}/Dockerfile")
     dockerignore = filemd5("${path.module}/.dockerignore")
     motd         = filemd5("${path.module}/motd.sh")
-    start_here   = filemd5("${path.module}/../docs/workflows/START-HERE.md")
+    workflow     = filemd5("${path.module}/../docs/WORKFLOW.md")
   }
 
   keep_locally = true

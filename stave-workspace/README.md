@@ -2,10 +2,9 @@
 
 A Coder workspace template that gives adopters a fully-configured
 Stave environment in one click: `stave` pre-built and
-on `$PATH`, Steampipe (with the AWS plugin) installed, the full
-control and chain catalogs available at `~/chains` and
-`~/stave/controls`, every bundled example at `~/examples` and every
-workflow guide at `~/guides`.
+on `$PATH`, Steampipe (with the AWS plugin) installed, the control and
+chain YAML at `/opt/stave/controls` and `~/chains`, every bundled
+example at `~/examples` and the workflow guide at `~/guides`.
 
 **Zero setup.** First evaluation in under 60 seconds:
 
@@ -18,10 +17,10 @@ bash ~/examples/demo-ai-security/run.sh
 | Tool / file | Where | What |
 |---|---|---|
 | `stave` | `/usr/local/bin/stave` | The CLI, built from `cmd/stave` |
-| Control catalog | `/opt/stave/controls` (also `$STAVE_CONTROLS`) | 2,650+ controls |
-| Chain catalog | `/opt/stave/chains` (also `$STAVE_CHAINS`, `~/chains`) | 585+ compound-risk chains |
+| Control catalog | `/opt/stave/controls` | The control YAML (the binary embeds the same catalog) |
+| Chain catalog | `/opt/stave/chains` (also `~/chains`) | The compound-risk chain YAML |
 | Examples | `/opt/stave/examples` (also `~/examples`) | Demo snapshots + `run.sh` per scenario |
-| Workflow guides | `/opt/stave/guides` (also `~/guides`) | `START-HERE.md` + the six numbered guides |
+| Workflow guide | `/opt/stave/guides` (also `~/guides`) | `WORKFLOW.md` |
 | Steampipe | `/usr/local/bin/steampipe` | With the AWS plugin pre-installed |
 | Go toolchain | `/usr/local/go` | For rebuilding from source or custom tooling |
 
@@ -87,10 +86,9 @@ read-only `/opt/stave/` tree), edit the agent `startup_script` in
 ## A note on what's verified vs. what depends on your Coder install
 
 The Dockerfile's commands, flags, and paths are all verified against
-the live Stave CLI (build path, every `--render-*` / `--demo-*`
-flag, the `stave-author catalog stats` control count used by the sidebar
-metadata, the example `obs/` symlink that makes the START-HERE
-commands short). The Coder template itself follows Coder's
+the live Stave CLI (build path, the control count the sidebar metadata
+reads from `/opt/stave/controls`, the example `obs/` symlink that keeps
+the demo commands short). The Coder template itself follows Coder's
 documented Docker-provider pattern, but the first `coder templates
 push` on a fresh Coder instance is where you'll find any
 environment-specific edges (Docker socket access, host networking,

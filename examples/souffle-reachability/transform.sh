@@ -16,7 +16,7 @@ mkdir -p "$OUT"
 # Split each predicate into its own TSV.
 for pred in $(jq -r '.predicate' "$JSONL" | sort -u); do
     jq -r --arg P "$pred" \
-        'select(.predicate == $P) | [.subject, .object] | @tsv' \
+        'select(.predicate == $P and .object != null) | [.subject, .object] | @tsv' \
         "$JSONL" > "$OUT/${pred}.facts"
 done
 

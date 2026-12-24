@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Demonstrate the encoding-report pipeline: stave export sir
+# Demonstrate the encoding-report pipeline: stave-reason export sir
 # produces JSONL, format_facts.py renders it as a per-asset
 # human-readable summary in cloud-security language.
 #
@@ -17,6 +17,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 default_fixture="$stave_root/examples/cognito-iteration2-unauth/fixtures/cross-resource-config/observations"
 obs_dir=${1:-$default_fixture}
 
@@ -39,8 +44,8 @@ echo ""
 facts_jsonl=$(mktemp)
 trap 'rm -f "$facts_jsonl"' EXIT
 
-"$stave_bin" export sir --format jsonl --observations "$obs_dir" \
-    --eval-time 2026-05-09T12:00:00Z > "$facts_jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+"$reason_bin" export sir --format jsonl --observations "$obs_dir" \
+    --eval-time 2026-05-09T12:00:00Z > "$facts_jsonl" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
 python3 "$script_dir/format_facts.py" "$facts_jsonl"
 

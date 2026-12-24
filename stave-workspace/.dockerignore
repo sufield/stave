@@ -23,10 +23,10 @@ testdata/golden-tmp/
 .idea/
 
 # Documentation that lives outside the workspace image. The image
-# ships docs/workflows/ explicitly via COPY in the Dockerfile; the
+# ships docs/WORKFLOW.md explicitly via COPY in the Dockerfile; the
 # rest of docs/ is left out to keep the image lean.
 docs/
-!docs/workflows/
+!docs/WORKFLOW.md
 
 # Channel content, business docs, experiments
 channels/

@@ -1,7 +1,7 @@
 # Stave Examples Catalog
 
-**115 fixture pairs** across
-**48 example scenarios**, each tested
+**113 fixture pairs** across
+**47 example scenarios**, each tested
 against every available reasoning engine.
 
 Every scenario ships a vulnerable fixture and a remediated
@@ -86,7 +86,6 @@ Pick the scenario closest to your environment and adapt it.
 - **[shadow-admin-detection](shadow-admin-detection/multi-engine-results.md)** — 2 fixture(s): remediated-config, writeup-config.
 - **[shadow-ec2-lateral-movement](shadow-ec2-lateral-movement/multi-engine-results.md)** — 2 fixture(s): remediated-config, writeup-config.
 - **[vpc-peering-exfiltration](vpc-peering-exfiltration/multi-engine-results.md)** — 2 fixture(s): remediated-config, writeup-config.
-- **[z3-forbidden-state](z3-forbidden-state/multi-engine-results.md)** — 2 fixture(s): remediated-config, writeup-config.
 
 ## By Engine — "I want to …"
 
@@ -158,7 +157,6 @@ through for full per-fixture detail.
 | [sns-secrets-compound-chain](sns-secrets-compound-chain/multi-engine-results.md) | 0 | sat | 0 anon, 10 total | P=0% | no-path |
 | [staging-stale-endpoint](staging-stale-endpoint/multi-engine-results.md) | 2 | — | 0 anon, 0 total | P=0% | no-path |
 | [vpc-peering-exfiltration](vpc-peering-exfiltration/multi-engine-results.md) | 2 | — | 0 anon, 0 total | P=0% | no-path |
-| [z3-forbidden-state](z3-forbidden-state/multi-engine-results.md) | 3 | — | 0 anon, 0 total | P=0% | no-path |
 
 ## Quick Start for Your Own Environment
 

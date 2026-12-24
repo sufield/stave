@@ -26,14 +26,11 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"io"
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
-	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // factID returns a deterministic 12-hex-character correlation ID
@@ -104,31 +101,34 @@ type Fact struct {
 	Object     string      `json:"object"`
 	Source     string      `json:"source"`
 	Evidence   string      `json:"evidence"`
-	Freshness  *Freshness  `json:"freshness,omitempty"`
 	Provenance *Provenance `json:"provenance,omitempty"`
+	// Kind is the JSON type of Object. Projectors that emit non-strings
+	// set it; the zero value is KindString.
+	Kind Kind `json:"-"`
 }
 
-// Freshness annotates a fact with the snapshot timestamp it was
-// projected from and the elapsed time since that snapshot was
-// captured. Surfaces what is buried in Provenance.CapturedAt as
-// a top-level, sortable field so consumers can filter by recency
-// without parsing the provenance object:
-//
-//	jq 'select(.freshness.age_seconds < 86400)' facts.jsonl
-//	jq -s 'sort_by(.freshness.age_seconds) | .[]' facts.jsonl
-//
-// AgeSeconds is computed against an export-time `now` supplied
-// by the caller (export sir's --eval-time flag, falling back to the
-// system clock). Pinning --eval-time produces byte-stable freshness
-// fields across runs — required for golden tests and CI diffs.
-//
-// Negative ages (captured_at after now — clock skew between the
-// snapshot collector and the export host) clamp to zero rather
-// than reporting a negative duration; the field is informational,
-// not a clock-correctness assertion.
-type Freshness struct {
-	CapturedAt time.Time `json:"captured_at"`
-	AgeSeconds int64     `json:"age_seconds"`
+// Kind is the JSON type of a fact's value.
+type Kind uint8
+
+const (
+	KindString Kind = iota
+	KindBool
+	KindNumber
+	// KindNull marks a property whose value is JSON null; its Object is "".
+	KindNull
+)
+
+// kindOf reports the Kind of a scalar decoded from JSON.
+func kindOf(v any) Kind {
+	switch v.(type) {
+	case bool:
+		return KindBool
+	case float64, int, int64:
+		return KindNumber
+	case nil:
+		return KindNull
+	}
+	return KindString
 }
 
 // stripIndexPrefix turns a SIR-relative path like
@@ -223,43 +223,6 @@ func ExtractFacts(doc *sir.Document) []Fact {
 	return facts
 }
 
-// AnnotateFreshness stamps a Freshness block on every fact whose
-// Provenance.CapturedAt is non-empty. The captured_at string in
-// Provenance is RFC3339 (formatted at annotateProvenance time
-// from the asset's Lifecycle.LastSeen); this pass parses it back
-// into a time.Time and computes age = now - captured_at,
-// clamping negative ages (clock skew) to zero.
-//
-// Kept as a separate boundary pass rather than folded into
-// ExtractFacts so callers that don't surface freshness — e.g.
-// internal/facade/applycore building fact-id correlations —
-// don't pay the parse cost. The export sir command runs both;
-// applycore runs only ExtractFacts.
-//
-// Determinism: when --eval-time is pinned, all facts produce
-// byte-stable AgeSeconds across runs. Without --eval-time the
-// system clock supplies `now` and AgeSeconds drifts by the
-// elapsed wall-clock time between exports, but CapturedAt
-// stays stable.
-func AnnotateFreshness(facts []Fact, now time.Time) {
-	nowUTC := now.UTC()
-	for i := range facts {
-		p := facts[i].Provenance
-		if p == nil || p.CapturedAt == "" {
-			continue
-		}
-		captured, err := time.Parse(time.RFC3339, p.CapturedAt)
-		if err != nil {
-			continue
-		}
-		age := max(nowUTC.Sub(captured), 0)
-		facts[i].Freshness = &Freshness{
-			CapturedAt: captured.UTC(),
-			AgeSeconds: int64(age.Seconds()),
-		}
-	}
-}
-
 func controlFacts(controls []sir.ControlFact) []Fact {
 	out := make([]Fact, 0, len(controls)*3)
 	for i := range controls {
@@ -272,10 +235,10 @@ func controlFacts(controls []sir.ControlFact) []Fact {
 			out = append(out, Fact{Subject: c.ID, Predicate: "has_type", Object: c.Type, Source: "control", Evidence: evid + ".type"})
 		}
 		if strings.TrimSpace(c.IntentRationale) != "" {
-			out = append(out, Fact{Subject: c.ID, Predicate: "has_intent_rationale", Object: "true", Source: "control", Evidence: evid + ".intent_rationale"})
+			out = append(out, Fact{Subject: c.ID, Predicate: "has_intent_rationale", Object: "true", Kind: KindBool, Source: "control", Evidence: evid + ".intent_rationale"})
 		}
 		if c.ForbiddenState != nil && len(c.ForbiddenState.Rules) > 0 {
-			out = append(out, Fact{Subject: c.ID, Predicate: "has_forbidden_state", Object: "true", Source: "control", Evidence: evid + ".forbidden_state"})
+			out = append(out, Fact{Subject: c.ID, Predicate: "has_forbidden_state", Object: "true", Kind: KindBool, Source: "control", Evidence: evid + ".forbidden_state"})
 		}
 	}
 	return out
@@ -308,10 +271,10 @@ func lifecycleFacts(id string, lc *sir.AssetLifecycleFact, evid string) []Fact {
 		out = append(out, Fact{Subject: id, Predicate: "last_seen_at", Object: lc.LastSeen.UTC().Format("2006-01-02T15:04:05Z"), Source: "lifecycle", Evidence: evid + ".lifecycle.last_seen"})
 	}
 	if lc.Provisioned {
-		out = append(out, Fact{Subject: id, Predicate: "is_provisioned", Object: "true", Source: "lifecycle", Evidence: evid + ".lifecycle.provisioned"})
+		out = append(out, Fact{Subject: id, Predicate: "is_provisioned", Object: "true", Kind: KindBool, Source: "lifecycle", Evidence: evid + ".lifecycle.provisioned"})
 	}
 	if lc.Decommissioned {
-		out = append(out, Fact{Subject: id, Predicate: "is_decommissioned", Object: "true", Source: "lifecycle", Evidence: evid + ".lifecycle.decommissioned"})
+		out = append(out, Fact{Subject: id, Predicate: "is_decommissioned", Object: "true", Kind: KindBool, Source: "lifecycle", Evidence: evid + ".lifecycle.decommissioned"})
 	}
 	return out
 }
@@ -398,7 +361,7 @@ func cognitoMappingFacts(assets []sir.AssetFact) []Fact {
 		evid := fmt.Sprintf("assets[%d].properties.identity.identity_pool", i)
 		if v, ok := ip["allow_unauthenticated_identities"].(bool); ok && v {
 			out = append(out, Fact{
-				Subject: a.ID, Predicate: "allows_unauthenticated", Object: "true",
+				Subject: a.ID, Predicate: "allows_unauthenticated", Object: "true", Kind: KindBool,
 				Source: "cognito", Evidence: evid + ".allow_unauthenticated_identities",
 			})
 		}
@@ -454,7 +417,7 @@ func cognitoUserPoolFacts(assets []sir.AssetFact) []Fact {
 			continue
 		}
 		out = append(out, Fact{
-			Subject: a.ID, Predicate: "self_registration_unrestricted", Object: "true",
+			Subject: a.ID, Predicate: "self_registration_unrestricted", Object: "true", Kind: KindBool,
 			Source: "cognito", Evidence: fmt.Sprintf("assets[%d].properties.identity.governance.self_registration_restricted", i),
 		})
 	}
@@ -566,8 +529,9 @@ type propertyPath struct {
 // projectors below).
 //
 // To add a new entry, populate the four fields and append to the
-// slice; remember to register the predicate name in
-// baselineSMT2Predicates so the closed-world axiom is emitted.
+// slice; also add the predicate name to stave-reason's SMT baseline
+// list (internal/encode/baseline.go) so queries can name it on any
+// fixture (reasoning-spec.md §12).
 var propertyAllowlist = []propertyPath{
 	// S3 bucket access booleans (public-read, public-list policy fixtures)
 	{blockKey: "storage", keys: []string{"access", "public_read"}, predicateName: "has_public_read", assetTypes: []string{"aws_s3_bucket"}},
@@ -724,7 +688,7 @@ func matchPropertyRule(a *sir.AssetFact, rule propertyPath, assetIndex int) (Fac
 	}
 	evid := fmt.Sprintf("assets[%d].properties.%s.%s", assetIndex, rule.blockKey, strings.Join(rule.keys, "."))
 	return Fact{
-		Subject: a.ID, Predicate: rule.predicateName, Object: obj,
+		Subject: a.ID, Predicate: rule.predicateName, Object: obj, Kind: kindOf(value),
 		Source: "property", Evidence: evid,
 	}, true
 }
@@ -1140,7 +1104,7 @@ func collectDataResourceFacts(dr []any, assetIndex, ei int, out []Fact) []Fact {
 			}
 			bucketARN = strings.TrimSuffix(bucketARN, "/")
 			out = append(out, Fact{
-				Subject: bucketARN, Predicate: "has_data_event_logging", Object: "true",
+				Subject: bucketARN, Predicate: "has_data_event_logging", Object: "true", Kind: KindBool,
 				Source: "cloudtrail", Evidence: evid,
 			})
 		}
@@ -1886,328 +1850,20 @@ func exposureFacts(windows []sir.ExposureWindow) []Fact {
 			continue
 		}
 		evid := fmt.Sprintf("temporal.windows[%d]", i)
-		out = append(out, Fact{Subject: w.AssetID, Predicate: "has_exposure_window", Object: "true", Source: "exposure", Evidence: evid})
+		out = append(out, Fact{Subject: w.AssetID, Predicate: "has_exposure_window", Object: "true", Kind: KindBool, Source: "exposure", Evidence: evid})
 		// The exposure occurred (has_exposure_window above), but a clamped /
 		// zero-dwell window carries no trustworthy duration. Surface the SIR's
 		// DurationUnreliable signal as its own triple so a dwell/SLA query can
 		// exclude these windows (decline to grade) rather than reading them as
 		// a 0-second exposure within any threshold.
 		if w.DurationUnreliable {
-			out = append(out, Fact{Subject: w.AssetID, Predicate: "has_unreliable_exposure_duration", Object: "true", Source: "exposure", Evidence: evid + ".duration_unreliable"})
+			out = append(out, Fact{Subject: w.AssetID, Predicate: "has_unreliable_exposure_duration", Object: "true", Kind: KindBool, Source: "exposure", Evidence: evid + ".duration_unreliable"})
 		}
 		for _, ctrl := range w.ContributingControls {
 			out = append(out, Fact{Subject: w.AssetID, Predicate: "contributed_by", Object: ctrl, Source: "exposure", Evidence: evid + ".contributing_controls"})
 		}
 	}
 	return out
-}
-
-// SerializeJSONL writes one JSON object per line. The order
-// reflects ExtractFacts' deterministic walk of the SIR document.
-func SerializeJSONL(facts []Fact, w io.Writer) error {
-	enc := json.NewEncoder(w)
-	for i := range facts {
-		if err := enc.Encode(&facts[i]); err != nil {
-			return fmt.Errorf("encode fact %d: %w", i, err)
-		}
-	}
-	return nil
-}
-
-// baselineSMT2Predicates is the stable set of binary predicates
-// the projection may emit. The SMT-LIB serializer ALWAYS declares
-// every baseline predicate, regardless of whether the current
-// fact set populates it, so query files can reference any of them
-// portably. Without this baseline, a query that mentions
-// `has_exposure_window` against a fixture where no exposure
-// window fired would error with "unknown function" before
-// reasoning ever started.
-//
-// Adding a new predicate to ExtractFacts means adding it here.
-// The compile-time list is intentional: the SMT contract is
-// stable, not implicit.
-var baselineSMT2Predicates = []string{
-	"allows_unauthenticated",
-	"can_assume",
-	"contributed_by",
-	"cross_account_assumes",
-	"first_seen_at",
-	"has_access_advisor_available",
-	"has_action",
-	"has_advanced_security_enabled",
-	"has_advanced_security_mode",
-	"has_agent_action_group_count",
-	"has_agent_guardrail",
-	"has_agent_iac_managed",
-	"has_agent_invocation_logging",
-	"has_agent_lambda_scope_broad",
-	"has_agent_s3_scope_broad",
-	"has_bucket_exists",
-	"has_bucket_owned",
-	"has_condition",
-	"has_condition_value",
-	"has_customer_can_revoke",
-	"has_data_event_logging",
-	"has_declared_role_type",
-	"has_delegated_principal",
-	"has_delegation_external_principals",
-	"has_delegation_review_expired",
-	"has_delegation_scope_exceeded",
-	"has_delegation_scope_exceeded_for",
-	"has_deny_action",
-	"has_deny_resource",
-	"has_exposed_repo_artifacts",
-	"has_exposure_window",
-	"has_forbidden_category",
-	"has_forbidden_state",
-	"has_ghost_trigger",
-	"has_incompatible_categories",
-	"has_incompatible_pair",
-	"has_instance_dual_homed",
-	"has_instance_profile_arn",
-	"has_instance_profile_overprivileged",
-	"has_instance_state",
-	"has_instance_stopped_age_days",
-	"has_instance_stopped_aged",
-	"has_instance_vpc",
-	"has_intent_mismatch",
-	"has_intent_rationale",
-	"has_kb_source_encrypted",
-	"has_kb_target_bucket",
-	"has_list_via_resource",
-	"has_logging_enabled",
-	"has_mfa_enforced",
-	"has_peering_dns_resolution",
-	"has_peering_id",
-	"has_peering_peer_account",
-	"has_peering_peer_in_org",
-	"has_peering_peer_vpc",
-	"has_peering_route_broad",
-	"has_peering_route_target",
-	"has_peering_status",
-	"has_permission_action",
-	"has_permission_drift_threshold_exceeded",
-	"has_permission_resource",
-	"has_privilege_level",
-	"has_public_access_blocked",
-	"has_public_list",
-	"has_public_read",
-	"has_purpose_flag",
-	"has_read_via_resource",
-	"has_resource",
-	"has_role_age_days",
-	"has_severity",
-	"has_tag",
-	"has_total_services_accessible",
-	"has_trigger_lambda_exists",
-	"has_trigger_type",
-	"has_type",
-	"has_unknown_delegated_principal",
-	"has_unknown_delegation",
-	"has_unreliable_exposure_duration",
-	"has_unused_service",
-	"has_unused_service_ratio",
-	"has_upload_key_mode",
-	"has_uses_access_key_id",
-	"has_vendor",
-	"has_vendor_can_make_public",
-	"has_vendor_put_bucket_policy",
-	"has_webhook_config_access",
-	"is_decommissioned",
-	"is_provisioned",
-	"last_seen_at",
-	"maps_auth_to",
-	"maps_unauth_to",
-	"resource_policy_action",
-	"resource_policy_principal",
-	"self_registration_unrestricted",
-	"trusts_service",
-}
-
-// SerializeSMT2 writes SMT-LIB v2 declarations, fact assertions,
-// and per-predicate closed-world axioms.
-//
-// Predicates are declared as binary Bool functions over String
-// args. Each fact becomes an assertion using string literals for
-// subject and object. After the positive facts, one closed-world
-// axiom per predicate restricts the predicate to be true ONLY
-// for the asserted tuples — for all other (s, o) inputs, the
-// predicate is false.
-//
-// Why closed-world: SMT-LIB's open-world default makes
-// uninstantiated predicates trivially satisfiable, which would
-// make every existential query SAT regardless of fixture
-// content. The closed-world axiom is what gives the fact base
-// the "Datalog-like" semantics solver consumers expect: queries
-// asking "does X hold?" return SAT iff the configuration
-// actually exhibits X.
-//
-// The output contains NO (check-sat), NO (get-model), NO
-// query-specific assertions — only declarations, facts, and
-// per-predicate closed-world axioms. Reasoning programs append
-// their own queries.
-//
-// SMT-LIB symbols are restricted to a printable charset; predicate
-// names are pre-validated by the SIR schema (snake_case ASCII)
-// so no escaping is needed for predicate symbols. String literals
-// follow SMT-LIB v2.6 string theory: surrounded by ", embedded "
-// escaped as "" (per the standard).
-// SMT2Options controls SMT-LIB v2 serialization behavior. It has no
-// fields today: the export is always closed-world (see SerializeSMT2).
-type SMT2Options struct{}
-
-// SerializeSMT2 writes facts as SMT-LIB v2.
-//
-// Closed-world by construction: every predicate is a define-fun whose
-// body is the finite disjunction of its asserted (subject, object)
-// tuples, or false when it has none. A query asking "does X hold?" is
-// SAT iff the configuration exhibits X, so UNSAT is a sound negative
-// proof. The definitions are quantifier-free, so solvers do not need
-// to instantiate forall axioms (the old opt-in --closed-world mode
-// emitted forall axioms, which timed out on large fact sets, and the
-// open-world default let solvers invent facts, so a remediated
-// configuration came back SAT).
-//
-// Each fact is listed as a ";; fact:" comment with its fact_id and
-// projector comments for traceability; the definitions are what the
-// solver reads.
-func SerializeSMT2(facts []Fact, w io.Writer, _ SMT2Options) error {
-	bw := newBufferedWriter(w)
-	bw.writeLine("; Stave SIR facts export — SMT-LIB v2")
-	bw.writeLine("; Closed world: each predicate is defined as true ONLY for the")
-	bw.writeLine("; (subject, object) pairs listed below and false for every other input.")
-	bw.writeLine("; This file contains FACTS ONLY. Append your query (check-sat / get-model / etc.) before invoking the solver.")
-	bw.writeLine("(set-logic ALL)")
-	bw.writeLine("")
-
-	predicates := allDeclaredPredicates(facts)
-	// Fail loud before emitting anything: a predicate that cannot be rendered
-	// as a valid SMT-LIB symbol (one carrying '|' or '\') would otherwise be
-	// written as malformed |...| text, silently corrupting the S-expression
-	// structure handed to the solver. Refuse rather than emit injectable SMT.
-	for _, p := range predicates {
-		if !smtlib.SymbolRepresentable(p) {
-			return fmt.Errorf("predicate %q cannot be represented as an SMT-LIB symbol (contains '|' or '\\'); refusing to emit malformed SMT-LIB", p)
-		}
-	}
-	bw.writeLine(fmt.Sprintf("; total_facts: %d", len(facts)))
-	bw.writeLine(fmt.Sprintf("; total_predicates: %d", len(predicates)))
-	bw.writeLine("; mode: closed-world (quantifier-free predicate definitions)")
-	bw.writeLine("")
-	bw.writeLine("; --- Predicate definitions ---")
-	for _, p := range predicates {
-		bw.writeLine(closedWorldDefinition(p, factsByPredicate(facts, p)))
-	}
-	bw.writeLine("")
-
-	bw.writeLine("; --- Facts ---")
-	for _, f := range facts {
-		writeSMT2Fact(bw, &f)
-	}
-	return bw.err
-}
-
-func writeSMT2Fact(bw *bufferedWriter, f *Fact) {
-	if f.FactID != "" {
-		bw.writeLine(";; fact_id: " + f.FactID)
-	}
-	if f.Provenance != nil {
-		bw.writeLine(";; projector: " + f.Provenance.Projector)
-		if f.Provenance.PropertyPath != "" {
-			bw.writeLine(";; path: " + f.Provenance.PropertyPath)
-		}
-		if f.Provenance.CapturedAt != "" {
-			bw.writeLine(";; captured: " + f.Provenance.CapturedAt)
-		}
-	}
-	if f.Freshness != nil {
-		days := f.Freshness.AgeSeconds / 86400
-		bw.writeLine(fmt.Sprintf(";; age: %ds (%dd)", f.Freshness.AgeSeconds, days))
-	}
-	// The fact is a comment, not an (assert ...): the predicate's
-	// define-fun already makes it true, and asserting every tuple
-	// against a disjunction of all tuples is quadratic in the fact
-	// count (a full-catalog export would not finish solving).
-	// strconv.Quote keeps the comment on one line even when an ID
-	// contains a newline, so it cannot break out into live SMT-LIB.
-	bw.writeLine(fmt.Sprintf(";; fact: %s %s %s", f.Predicate, strconv.Quote(f.Subject), strconv.Quote(f.Object)))
-}
-
-// allDeclaredPredicates returns the sorted union of the baseline
-// predicates plus any predicate names appearing in the facts
-// slice that aren't already in the baseline. The baseline keeps
-// queries portable across fixtures; the dynamic addition handles
-// future projections that introduce predicates the baseline
-// hasn't been updated for.
-func allDeclaredPredicates(facts []Fact) []string {
-	seen := make(map[string]struct{}, len(baselineSMT2Predicates)+len(facts))
-	for _, p := range baselineSMT2Predicates {
-		seen[p] = struct{}{}
-	}
-	for _, f := range facts {
-		seen[f.Predicate] = struct{}{}
-	}
-	out := make([]string, 0, len(seen))
-	for p := range seen {
-		out = append(out, p)
-	}
-	slices.Sort(out)
-	return out
-}
-
-// factsByPredicate filters the slice to the facts whose predicate
-// matches. Order is preserved from the input slice.
-func factsByPredicate(facts []Fact, predicate string) []Fact {
-	var out []Fact
-	for _, f := range facts {
-		if f.Predicate == predicate {
-			out = append(out, f)
-		}
-	}
-	return out
-}
-
-// closedWorldDefinition defines a binary predicate as true exactly
-// for its asserted tuples:
-//
-//	No tuples → (define-fun P ((x String) (y String)) Bool false)
-//	One tuple → (define-fun P (...) Bool (and (= x A) (= y B)))
-//	N tuples  → (define-fun P (...) Bool (or (and ...) ...))
-func closedWorldDefinition(predicate string, tuples []Fact) string {
-	sym := smtlib.Symbol(predicate)
-	body := "false"
-	if len(tuples) > 0 {
-		disjuncts := make([]string, 0, len(tuples))
-		for _, t := range tuples {
-			disjuncts = append(disjuncts,
-				fmt.Sprintf("(and (= x %s) (= y %s))", smtlib.Quote(t.Subject), smtlib.Quote(t.Object)))
-		}
-		body = disjuncts[0]
-		if len(disjuncts) > 1 {
-			body = "(or " + strings.Join(disjuncts, " ") + ")"
-		}
-	}
-	return fmt.Sprintf("(define-fun %s ((x String) (y String)) Bool %s)", sym, body)
-}
-
-// bufferedWriter is a minimal error-sticky line writer so the
-// serialiser can emit many lines without checking err on each
-// call. The first error halts subsequent writes; the final
-// err is returned by SerializeSMT2.
-type bufferedWriter struct {
-	w   io.Writer
-	err error
-}
-
-func newBufferedWriter(w io.Writer) *bufferedWriter { return &bufferedWriter{w: w} }
-
-func (b *bufferedWriter) writeLine(s string) {
-	if b.err != nil {
-		return
-	}
-	if _, err := io.WriteString(b.w, s+"\n"); err != nil {
-		b.err = err
-	}
 }
 
 func toLowerTrim(str string) string {

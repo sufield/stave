@@ -86,7 +86,7 @@ steampipe query --output json \
   | jq '{
       schema_version: "obs.v0.1",
       captured_at: (now | todate),
-      assets: [.[] | {
+      assets: [.rows[] | {
         id: .name,
         type: "aws_s3_bucket",
         vendor: "aws",

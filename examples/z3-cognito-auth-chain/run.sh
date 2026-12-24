@@ -29,6 +29,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 fixture_root="$example_root/cognito-self-register-to-aws-creds"
 control_dir="$fixture_root/controls"
 work_dir=$(mktemp -d)
@@ -52,11 +57,11 @@ fi
 write_facts() {
     local fixture=$1
     local out_file=$2
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$control_dir" \
         --observations "$fixture_root/fixtures/$fixture/observations" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format smt2 > "$out_file" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format smt2 > "$out_file" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 }
 
 solve_with_z3() {

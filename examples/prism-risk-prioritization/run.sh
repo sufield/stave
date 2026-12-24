@@ -2,7 +2,7 @@
 # Probabilistic risk prioritisation across the harness fixtures.
 #
 # Pipeline per fixture:
-#   stave export sir --format jsonl  →  facts.jsonl
+#   stave-reason export sir --format jsonl  →  facts.jsonl
 #   risk_model.py                    →  P(exploitation) + per-shape breakdown
 #
 # Z3 says "this path exists" (yes/no). The risk model assigns
@@ -23,6 +23,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 runner="$script_dir/risk_model.py"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
@@ -39,11 +44,11 @@ run_one() {
     local obs_dir=$3
 
     local facts="$work_dir/$label.jsonl"
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format jsonl > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     python3 "$runner" "$label" "$facts"
 }

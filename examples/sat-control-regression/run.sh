@@ -2,7 +2,7 @@
 # Boolean compound-of-finding regression check via pysat.
 #
 # Pipeline per fixture:
-#   stave export sir --format jsonl  →  facts.jsonl
+#   stave-reason export sir --format jsonl  →  facts.jsonl
 #   facts.jsonl + compound_rules.py  →  pysat (Glucose3)
 #   prints SAFE / UNSAFE per fixture, listing fired compounds
 #
@@ -19,6 +19,11 @@ example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 repo_root=$(cd "$stave_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 runner="$script_dir/run.py"
 venv_python=${PYSAT_VENV:-$repo_root/.tools-venv}/bin/python3
 work_dir=$(mktemp -d)
@@ -63,11 +68,11 @@ run_one() {
     # stave rejects an --eval-time earlier than any captured_at.
     local eval_time
     eval_time=$(latest_capture "$obs_dir") || exit 1
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time "$eval_time" \
-        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format jsonl > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     "$venv_python" "$runner" "$label" "$facts" "$mode"
 }

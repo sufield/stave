@@ -3,7 +3,7 @@
 #
 # Pipeline per (fixture, framework) pair:
 #   stave apply       → findings.json
-#   stave export sir  → facts.jsonl
+#   stave-reason export sir  → facts.jsonl
 #   generate_evidence → evidence-packet.md + control-matrix.csv
 #                        + executive-summary.md
 
@@ -14,6 +14,11 @@ example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 repo_root=$(cd "$stave_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 catalog="$stave_root/internal/controls"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
@@ -52,11 +57,11 @@ run_one() {
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
         --format json > "$findings" || true
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format jsonl > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     echo "=== $label / $framework ==="
     python3 "$script_dir/generate_evidence.py" \

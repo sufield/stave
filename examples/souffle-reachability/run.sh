@@ -2,7 +2,7 @@
 # Soufflé blast-radius reachability across the SMT-paired fixtures.
 #
 # Pipeline per fixture:
-#   stave export sir --format jsonl   →  facts.jsonl
+#   stave-reason export sir --format jsonl   →  facts.jsonl
 #   transform.sh                      →  per-predicate .facts TSVs
 #   souffle -F facts/ -D out/ reach.dl → per-relation .csv outputs
 #
@@ -18,6 +18,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 program="$script_dir/reachability.dl"
 transform="$script_dir/transform.sh"
 work_dir=$(mktemp -d)
@@ -47,11 +52,11 @@ run_one() {
     local out_dir="$work_dir/$label-out"
     mkdir -p "$out_dir"
 
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$controls" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format jsonl > "$facts_jsonl" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format jsonl > "$facts_jsonl" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     bash "$transform" "$facts_jsonl" "$facts_dir"
     souffle -F "$facts_dir" -D "$out_dir" "$program" >/dev/null 2>&1

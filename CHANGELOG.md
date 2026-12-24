@@ -7,7 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`stave.ExtractFacts`: the facts of an evaluation, for reasoning tools.**
+  It evaluates a `Config` as `Apply` does and returns typed facts
+  (`Value` with kind string, bool, number or null), sorted, with fact IDs
+  and provenance. It knows no output format: `stave-reason export sir`
+  writes them as JSONL or SMT-LIB. A JSON null in a snapshot is now one
+  null fact, never dropped and never `false`. Contract: reasoning-spec.md.
+
 ### Changed
+
+- **Reasoning examples call `stave-reason export sir`.** The 36 example
+  scripts that export facts find `stave-reason` on `PATH` or in
+  `STAVE_REASON_BIN`. Solver calls use the solvers' own time limits instead
+  of `timeout`, which macOS lacks. `perturbation-analysis` and
+  `z3-forbidden-state` moved to `examples/archive/`: they need the removed
+  `export controls`.
+
+### Removed
+
+- **The network proof code** (`internal/core/network`,
+  `stave.NetworkEnumerateConfig`, `stave.NetworkProveConfig`,
+  `stave.DefaultSSHPort`): nothing called it since its commands left.
+- **The fact encoders and `smtlib` package** moved out of Stave into
+  `stave-reason`, with the reference page for graph export and its
+  integrations (GraphML, Cytoscape, Neptune), whose command no longer
+  exists.
 
 - **No message points at a removed tool.** `stave plan`'s closing line, the
   capabilities catalog (gaps and contract now use `stave plan`) and the

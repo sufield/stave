@@ -320,17 +320,13 @@ func annotateContributingFactIDs(
 	celEval policy.PredicateEval,
 ) *sir.Document {
 	// The SIR is built unconditionally — even with zero findings
-	// there are consumers (Result.SIRDocument → cmd/exportsir,
-	// pkg/stave.ExportGraph) that need the document. Skipping when
+	// pkg/stave.ExtractFacts needs the document. Skipping when
 	// findings is empty would silently break `stave-reason export sir`
 	// on a fixture that has nothing to flag (a remediated-config
 	// snapshot, for example).
 	//
-	// The CoverageSource matches cmd/exportsir's expectations
-	// (same DefaultContinuityLimit thresholds) so applycore's
-	// Result.SIRDocument and `stave-reason export sir --format json`
-	// are byte-identical for the same (controls, snapshots, now)
-	// triple. Coverage source has no effect on fact extraction —
+	// The CoverageSource uses the DefaultContinuityLimit thresholds.
+	// Coverage source has no effect on fact extraction —
 	// facts don't include the coverage report — but having both
 	// callers see identical SIR documents matters for the
 	// "library and CLI route through one builder" invariant.

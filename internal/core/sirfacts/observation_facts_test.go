@@ -1,13 +1,11 @@
 package sirfacts
 
 import (
-	"bytes"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
-	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // iam002Assets mirrors the Datadog iam-002-to-admin lab snapshot:
@@ -101,13 +99,43 @@ func TestObservationFacts_EmitsScalarLeavesAsDottedPaths(t *testing.T) {
 	}
 }
 
-func TestObservationFacts_SkipsSlicesAndNulls(t *testing.T) {
+func TestObservationFacts_SkipsSlicesKeepsNulls(t *testing.T) {
+	nulls := 0
 	for _, f := range ObservationFacts(iam002Assets()) {
 		if strings.Contains(f.Predicate, "permission_delta") {
 			t.Errorf("slice leaf projected: %s", f.Predicate)
 		}
 		if strings.HasSuffix(f.Predicate, ".note") {
-			t.Errorf("null leaf projected: %s", f.Predicate)
+			nulls++
+			if f.Kind != KindNull || f.Object != "" {
+				t.Errorf("null leaf %s: kind %d object %q, want KindNull and empty", f.Predicate, f.Kind, f.Object)
+			}
+		}
+	}
+	if nulls != 1 {
+		t.Errorf("null leaf facts = %d, want 1 (null is not absent)", nulls)
+	}
+}
+
+func TestObservationFacts_KindsFromJSON(t *testing.T) {
+	assets := []sir.AssetFact{{ID: "a", Properties: map[string]any{
+		"b": true, "n": float64(3600), "f": 1.5, "s": "x", "z": nil, "e": "",
+	}}}
+	want := map[string]struct {
+		kind Kind
+		obj  string
+	}{
+		"b": {KindBool, "true"}, "n": {KindNumber, "3600"}, "f": {KindNumber, "1.5"},
+		"s": {KindString, "x"}, "z": {KindNull, ""},
+	}
+	got := ObservationFacts(assets)
+	if len(got) != len(want) {
+		t.Fatalf("got %d facts, want %d (empty string gives none): %+v", len(got), len(want), got)
+	}
+	for _, f := range got {
+		w := want[f.Predicate]
+		if f.Kind != w.kind || f.Object != w.obj {
+			t.Errorf("%s: kind %d object %q, want kind %d object %q", f.Predicate, f.Kind, f.Object, w.kind, w.obj)
 		}
 	}
 }
@@ -149,46 +177,4 @@ func TestObservationFacts_Deterministic(t *testing.T) {
 	}
 }
 
-// TestSMT2Symbol verifies the symbol-safety helper leaves valid
-// SMT-LIB simple symbols bare (no golden churn for has_* / dotted
-// paths) and pipe-quotes names carrying characters outside the
-// simple-symbol charset (IAM condition keys like "iam:PassedToService").
-func TestSMT2Symbol(t *testing.T) {
-	cases := map[string]string{
-		"has_severity":                   "has_severity",
-		"can_assume":                     "can_assume",
-		"auto_prop_identity_kind":        "auto_prop_identity_kind",
-		"identity.escalation.present":    "identity.escalation.present",
-		"identity.condition.iam:Service": "|identity.condition.iam:Service|",
-		"1leading":                       "|1leading|", // simple symbols cannot start with a digit
-	}
-	for in, want := range cases {
-		if got := smtlib.Symbol(in); got != want {
-			t.Errorf("smtlib.Symbol(%q) = %q, want %q", in, got, want)
-		}
-	}
-}
 
-// TestSerializeSMT2_QuotesUnsafeObservationPredicate confirms a
-// colon-bearing observation predicate flows through declaration,
-// assertion, and closed-world axiom as a single pipe-quoted symbol,
-// and that parentheses stay balanced.
-func TestSerializeSMT2_QuotesUnsafeObservationPredicate(t *testing.T) {
-	facts := []Fact{
-		{Subject: "asset-1", Predicate: "identity.condition.iam:PassedToService", Object: "ec2.amazonaws.com", Source: "observation"},
-	}
-	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
-		t.Fatalf("SerializeSMT2: %v", err)
-	}
-	out := buf.String()
-	if !strings.Contains(out, "(define-fun |identity.condition.iam:PassedToService| ((x String) (y String)) Bool ") {
-		t.Errorf("missing pipe-quoted declaration:\n%s", out)
-	}
-	if !strings.Contains(out, "(define-fun |identity.condition.iam:PassedToService| ((x String) (y String)) Bool (and (= x \"asset-1\") (= y \"ec2.amazonaws.com\")))") {
-		t.Errorf("missing pipe-quoted definition body:\n%s", out)
-	}
-	if o, c := strings.Count(out, "("), strings.Count(out, ")"); o != c {
-		t.Errorf("unbalanced parentheses: %d open, %d close", o, c)
-	}
-}

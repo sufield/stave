@@ -36,6 +36,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 fixture_root="$example_root/iam-overpermission-wildcard"
 query="$script_dir/query.smt2"
 control_dir="$fixture_root/controls"
@@ -81,11 +86,11 @@ run_one() {
     local expected=$3
 
     local facts="$work_dir/$label.smt2"
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$control_dir" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format smt2 > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format smt2 > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     local z3_verdict cvc5_verdict
     z3_verdict=$(solve_with_z3 "$facts")

@@ -78,7 +78,7 @@ make build
 # 0
 
 # SMT-LIB surface — feeds Z3 / Datalog
-./stave export sir \
+stave-reason export sir \
     --observations examples/cognito-presignup-ghost/fixtures/writeup-config/observations \
     --eval-time 2026-05-09T12:00:00Z \
     --format smt2 | grep -E 'has_ghost_trigger|has_trigger_'

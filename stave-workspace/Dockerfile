@@ -48,9 +48,7 @@ ARG STEAMPIPE_VERSION=1.0.0
 ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     PATH="/usr/local/go/bin:/home/coder/go/bin:/usr/local/bin:${PATH}" \
-    GOPATH=/home/coder/go \
-    STAVE_CONTROLS=/opt/stave/controls \
-    STAVE_CHAINS=/opt/stave/chains
+    GOPATH=/home/coder/go
 
 # System packages adopters reach for: curl/wget for ad-hoc downloads,
 # jq for JSON wrangling (the Steampipe→obs.v0.1 mapping needs it),
@@ -74,41 +72,44 @@ RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go
 # so the plugin lands under that user's $HOME (~/.steampipe/).
 # GCP / other plugins are NOT installed by default — adopters can add
 # them later (`steampipe plugin install gcp`) to keep the image lean.
-RUN useradd -m -s /bin/bash -u 1000 coder \
+# ubuntu:24.04 ships an `ubuntu` user with UID 1000; free the UID first.
+RUN userdel -r ubuntu 2>/dev/null || true \
+ && useradd -m -s /bin/bash -u 1000 coder \
  && echo 'coder ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/coder
 
 RUN curl -fsSL "https://github.com/turbot/steampipe/releases/download/v${STEAMPIPE_VERSION}/steampipe_linux_amd64.tar.gz" \
         -o /tmp/steampipe.tar.gz \
  && tar -xzf /tmp/steampipe.tar.gz -C /usr/local/bin steampipe \
- && rm /tmp/steampipe.tar.gz \
- && steampipe --version
+ && rm /tmp/steampipe.tar.gz
 
+# Steampipe refuses to run as root, even for --version.
 USER coder
-RUN steampipe plugin install aws
+RUN steampipe --version && steampipe plugin install aws
 USER root
 
 # Stave binaries from stage 1.
 COPY --from=builder /out/stave     /usr/local/bin/stave
 
-# Repo content the adopter consumes at runtime. /opt/stave is the
-# single canonical root; the home-dir symlinks below are convenience.
-COPY --chown=root:root controls/        /opt/stave/controls/
-COPY --chown=root:root chains/          /opt/stave/chains/
-COPY --chown=root:root schemas/         /opt/stave/schemas/
-COPY --chown=root:root examples/        /opt/stave/examples/
-COPY --chown=root:root docs/workflows/  /opt/stave/guides/
-COPY --chown=root:root TERMINOLOGY.md   /opt/stave/TERMINOLOGY.md
+# Repo content the adopter reads at runtime. The binary embeds the
+# catalog; these copies are for browsing. /opt/stave is the single
+# canonical root; the home-dir symlinks below are convenience.
+COPY --chown=root:root internal/controls/ /opt/stave/controls/
+COPY --chown=root:root internal/chains/   /opt/stave/chains/
+COPY --chown=root:root internal/schemas/  /opt/stave/schemas/
+COPY --chown=root:root examples/          /opt/stave/examples/
+COPY --chown=root:root docs/WORKFLOW.md   /opt/stave/guides/WORKFLOW.md
 
 # Convenience symlinks: adopters' shortest paths reach for ~/examples,
 # ~/guides, ~/chains. Each demo dir also gets an `obs` symlink that
-# points at fixtures/writeup-config/observations so the START-HERE
+# points at fixtures/writeup-config/observations so the demo
 # commands stay short ("--observations ~/examples/demo-ai-security/obs").
 RUN ln -s /opt/stave/examples /home/coder/examples \
  && ln -s /opt/stave/guides   /home/coder/guides \
  && ln -s /opt/stave/chains   /home/coder/chains \
  && for d in /opt/stave/examples/demo-*; do \
-        [ -d "$d/fixtures/writeup-config/observations" ] && \
-        ln -s fixtures/writeup-config/observations "$d/obs"; \
+        if [ -d "$d/fixtures/writeup-config/observations" ] && [ ! -e "$d/obs" ]; then \
+            ln -s fixtures/writeup-config/observations "$d/obs"; \
+        fi; \
     done
 
 # Terminal MOTD shown on every interactive shell — quick-start
@@ -121,9 +122,9 @@ RUN chmod 0644 /etc/profile.d/stave-motd.sh
 USER coder
 WORKDIR /home/coder
 
-# Healthcheck: a fast, pure-catalog command (no observations) that
-# proves stave is on the PATH and the embedded catalog is intact.
+# Healthcheck: a fast command (no observations) that proves stave is
+# on the PATH and runs.
 HEALTHCHECK --interval=60s --timeout=5s --start-period=15s --retries=3 \
-    CMD stave catalog stats >/dev/null 2>&1 || exit 1
+    CMD stave version >/dev/null 2>&1 || exit 1
 
 CMD ["bash", "-l"]

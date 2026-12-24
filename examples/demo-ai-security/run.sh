@@ -12,6 +12,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 STAVE=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 # Workspace fallback: when the script lives outside a built
 # repo (e.g. the Coder image installs the binary at
 # /usr/local/bin/stave), fall back to the one on PATH.
@@ -98,7 +103,7 @@ divider
 printf '%sACT 3: Engines independently confirm the encoding.%s\n' "$BOLD" "$NC"
 divider
 
-"$STAVE" export sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" > /tmp/demo-ai-facts.jsonl || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+"$reason_bin" export sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" > /tmp/demo-ai-facts.jsonl || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 FACT_COUNT=$(wc -l < /tmp/demo-ai-facts.jsonl | tr -d ' ')
 printf 'Facts exported: %s\n\n' "$FACT_COUNT"
 
@@ -117,17 +122,11 @@ if command -v z3 >/dev/null 2>&1; then
         printf '  cvc5:  %s\n' "$(cvc5 --version 2>&1 | head -1)"
     fi
     printf '\n'
-    printf '  Stave exports SMT-LIB v2 facts ready for these solvers.\n'
-    printf '  Per-control forbidden_state queries live under\n'
-    printf '  examples/z3-forbidden-state/ — for controls that define them,\n'
-    printf '  Z3 + cvc5 + Yices independently verify the unsafe state is\n'
-    printf '  reachable or impossible. The Iteration 2–6 AI controls do not\n'
-    printf '  yet declare forbidden_state (they are CEL predicates on\n'
-    printf '  pre-computed collector facts) — the SMT layer is the natural\n'
-    printf '  Iteration 7 extension.\n'
+    printf '  stave-reason exports the same facts as SMT-LIB v2 for these\n'
+    printf '  solvers (--format smt2); the examples/z3-* scripts append a\n'
+    printf '  query and prove the unsafe state reachable or impossible.\n'
 else
-    printf 'SMT solvers (Z3 + cvc5) ship in the Codespaces devcontainer\n'
-    printf '— available for examples/z3-forbidden-state/ controls.\n'
+    printf 'SMT solvers (Z3 + cvc5) ship in the Codespaces devcontainer.\n'
 fi
 
 divider
@@ -192,15 +191,8 @@ divider
 rm -f /tmp/demo-ai-facts.jsonl
 
 printf '%sDemo complete.%s\n\n' "$BOLD" "$NC"
-CATALOG_JSON=$("$STAVE" controls list --format json) || {
-  printf 'stave controls list failed; see the error above\n' >&2
-  exit 1
-}
-CATALOG_COUNT=$(jq 'length' <<<"$CATALOG_JSON")
-SERVICE_COUNT=$(jq '[.[].domain] | unique | length' <<<"$CATALOG_JSON")
 printf '  AI findings: %s on writeup  →  %s on remediated\n' "$AI_TOTAL" "$REM_AI"
 printf '  Chains:      %s on writeup  →  %s on remediated\n' "$CHAIN_COUNT" "$REM_CHAINS"
-printf '  Catalog:     %s controls across %s risk domains\n' "$CATALOG_COUNT" "$SERVICE_COUNT"
 printf '  Source:      github.com/sufield/stave\n'
 
 exit 0

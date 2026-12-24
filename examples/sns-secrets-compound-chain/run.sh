@@ -11,6 +11,11 @@ script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root="$script_dir"
 stave_root=$(cd "$example_root/../.." && pwd)
 stave_bin=${STAVE_BIN:-$stave_root/stave}
+reason_bin=${STAVE_REASON_BIN:-stave-reason}
+if ! command -v "$reason_bin" >/dev/null 2>&1; then
+    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
+    exit 1
+fi
 control_dir="$example_root/controls"
 query="$script_dir/query.smt2"
 work_dir=$(mktemp -d)
@@ -28,11 +33,11 @@ fi
 have_cvc5=0;  command -v cvc5      >/dev/null 2>&1 && have_cvc5=1
 have_yices=0; command -v yices-smt2 >/dev/null 2>&1 && have_yices=1
 
-solve_z3()    { local out; out=$(timeout 30 z3 -in 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
-solve_cvc5()  { local out; out=$(timeout 30 cvc5 --lang smt2 --finite-model-find --produce-models 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
+solve_z3()    { local out; out=$(z3 -T:30 -in 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
+solve_cvc5()  { local out; out=$(cvc5 --tlimit=30000 --lang smt2 --finite-model-find --produce-models 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
 # Yices has no String theory: translate string names to distinct
 # uninterpreted constants first (examples/lib/smt2_to_uf.py).
-solve_yices() { local out; out=$(python3 "$script_dir/../lib/smt2_to_uf.py" | timeout 30 yices-smt2 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
+solve_yices() { local out; out=$(python3 "$script_dir/../lib/smt2_to_uf.py" | yices-smt2 --timeout=30 2>&1 || true); printf '%s' "${out%%$'\n'*}" | tr -d '[:space:]'; }
 
 run_one() {
     local label=$1
@@ -40,16 +45,16 @@ run_one() {
     local expected=$3
     local facts="$work_dir/$label.smt2"
 
-    "$stave_bin" export sir \
+    "$reason_bin" export sir \
         --controls "$control_dir" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
-        --format smt2 > "$facts" || { echo "error: stave export sir failed; see the error above" >&2; exit 1; }
+        --format smt2 > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
 
     local z3_v cvc5_v yices_v
     z3_v=$(cat "$facts" "$query" | solve_z3)
-    cvc5_v=$(( have_cvc5 ))   && cvc5_v=$(cat "$facts" "$query" | solve_cvc5)   || cvc5_v="(skipped)"
-    yices_v=$(( have_yices )) && yices_v=$(cat "$facts" "$query" | solve_yices) || yices_v="(skipped)"
+    cvc5_v="(skipped)";  (( have_cvc5 ))  && cvc5_v=$(cat "$facts" "$query" | solve_cvc5)
+    yices_v="(skipped)"; (( have_yices )) && yices_v=$(cat "$facts" "$query" | solve_yices)
 
     printf '%-20s  expected=%-5s  z3=%-5s  cvc5=%-9s  yices=%-9s' \
         "$label" "$expected" "$z3_v" "$cvc5_v" "$yices_v"

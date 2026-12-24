@@ -69,12 +69,12 @@ doctl compute droplet create stave-test \
     --region nyc3 \
     --ssh-keys $(doctl compute ssh-key list --format ID --no-header | head -1)
 
-# SSH in and walk the START-HERE workflow
+# SSH in and walk the workflow (~/WORKFLOW.md)
 ssh root@<droplet-ip>
 # (MOTD prints the quick-start commands)
 
 bash ~/examples/demo-ai-security/run.sh
-stave-author catalog stats
+stave version
 ```
 
 The full sanity-check set the Packer cleanup runs is in

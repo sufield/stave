@@ -228,7 +228,7 @@ Encoding mismatch: 2 of 3 verifiable fact(s) do NOT match the observations they 
 What this catches | What this does NOT catch
 ---|---
 Wrong property path | Predicate naming errors (semantic, not data — is `has_public_read` the right name for this property?)
-Wrong value at path | Missing facts (`stave-reason export sir --validate` covers projection gaps)
+Wrong value at path | Missing facts (projection gaps)
 Type coercion bugs (`true` vs `True`) | Wrong observation file (the observation itself is wrong — upstream of Stave)
 Stale projector (path moved) |
 Tag-path key mismatch (path drift) |
@@ -320,7 +320,6 @@ Three layers of defense, each catching a different bug class:
 
 | Layer | What it catches | When |
 |---|---|---|
-| `stave-reason export sir --validate` | Missing projections (CEL evaluates a property, no SIR fact) | Developer runs manually |
 | `verify_encoding.py` | Wrong values, stale paths, missing subjects, tag-path drift | Every demo / e2e run via Makefile |
 | `regenerate-goldens-strict` | Regen that produces drifted encoding | Every CI golden-update step |
 

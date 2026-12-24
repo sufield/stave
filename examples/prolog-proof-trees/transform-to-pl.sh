@@ -64,6 +64,7 @@ OUTPUT_FILE=$2
     echo ":- discontiguous identity_kind/2."
     echo ":- discontiguous identity_name/2."
     echo ""
-    jq -r '.predicate |= (gsub("\\."; "_")) | "\(.predicate)(\"\(.subject | gsub("\\\\"; "\\\\\\\\") | gsub("\""; "\\\""))\", \"\(.object | gsub("\\\\"; "\\\\\\\\") | gsub("\""; "\\\""))\")."' \
+    # Null values (kind "null") are not Prolog facts: skip them.
+    jq -r 'select(.object != null) | .predicate |= (gsub("\\."; "_")) | "\(.predicate)(\"\(.subject | gsub("\\\\"; "\\\\\\\\") | gsub("\""; "\\\""))\", \"\(.object | gsub("\\\\"; "\\\\\\\\") | gsub("\""; "\\\""))\")."' \
         "$JSONL_FILE"
 } > "$OUTPUT_FILE"

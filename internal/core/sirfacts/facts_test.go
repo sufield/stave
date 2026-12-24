@@ -1,14 +1,11 @@
 package sirfacts
 
 import (
-	"bytes"
-	"encoding/json"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/sufield/stave/internal/core/sir"
-	"github.com/sufield/stave/internal/core/smtlib"
 )
 
 // fixtureDoc returns a small SIR document covering each fact
@@ -115,170 +112,14 @@ func TestExtractFacts_EmitsCrossAccountTriple(t *testing.T) {
 	t.Errorf("cross_account_assumes triple missing; facts=%v", facts)
 }
 
-// TestSerializeJSONL_OneFactPerLine confirms the JSONL format:
-// every line decodes to a Fact and the count matches the slice.
-func TestSerializeJSONL_OneFactPerLine(t *testing.T) {
-	t.Parallel()
-	facts := ExtractFacts(fixtureDoc())
-	var buf bytes.Buffer
-	if err := SerializeJSONL(facts, &buf); err != nil {
-		t.Fatalf("SerializeJSONL: %v", err)
-	}
-	lines := strings.Split(strings.TrimRight(buf.String(), "\n"), "\n")
-	if len(lines) != len(facts) {
-		t.Fatalf("line count = %d, fact count = %d", len(lines), len(facts))
-	}
-	for i, line := range lines {
-		var f Fact
-		if err := json.Unmarshal([]byte(line), &f); err != nil {
-			t.Errorf("line %d not valid JSON: %v (line=%q)", i, err, line)
-		}
-		if f.Subject == "" || f.Predicate == "" || f.Object == "" {
-			t.Errorf("line %d missing required field: %+v", i, f)
-		}
-	}
-}
 
-// TestSerializeJSONL_Deterministic asserts the same SIR yields
-// byte-identical JSONL across runs. Triple consumers diff
-// outputs across snapshots; non-determinism breaks that.
-func TestSerializeJSONL_Deterministic(t *testing.T) {
-	t.Parallel()
-	a := ExtractFacts(fixtureDoc())
-	b := ExtractFacts(fixtureDoc())
-	var bufA, bufB bytes.Buffer
-	if err := SerializeJSONL(a, &bufA); err != nil {
-		t.Fatalf("a: %v", err)
-	}
-	if err := SerializeJSONL(b, &bufB); err != nil {
-		t.Fatalf("b: %v", err)
-	}
-	if bufA.String() != bufB.String() {
-		t.Errorf("JSONL output differs across runs:\nA=%q\nB=%q", bufA.String(), bufB.String())
-	}
-}
 
-// TestSerializeSMT2_FactsOnlyNoQueries asserts the spec's hard
-// rule: the file emits declarations + assertions but never
-// (check-sat), (get-model), or query-shape constructs.
-// Reasoning programs append those; the facts file stays
-// solver-agnostic.
-func TestSerializeSMT2_FactsOnlyNoQueries(t *testing.T) {
-	t.Parallel()
-	facts := ExtractFacts(fixtureDoc())
-	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
-		t.Fatalf("SerializeSMT2: %v", err)
-	}
-	body := buf.String()
-	for _, banned := range []string{"(check-sat)", "(get-model)", "(get-unsat-core)", "(get-proof)"} {
-		if strings.Contains(body, banned) {
-			t.Errorf("SMT-LIB output contains %q — facts file must carry no queries", banned)
-		}
-	}
-}
 
-// TestSerializeSMT2_DeclaresEachPredicate confirms every
-// predicate appearing in facts is also declared upstream as a
-// (define-fun ... Bool ...). SMT solvers reject undeclared symbols.
-func TestSerializeSMT2_DeclaresEachPredicate(t *testing.T) {
-	t.Parallel()
-	facts := ExtractFacts(fixtureDoc())
-	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
-		t.Fatalf("SerializeSMT2: %v", err)
-	}
-	body := buf.String()
-	for _, p := range uniquePredicates(facts) {
-		decl := "(define-fun " + p + " ((x String) (y String)) Bool "
-		if !strings.Contains(body, decl) {
-			t.Errorf("missing declaration for predicate %q", p)
-		}
-	}
-}
 
-// TestSerializeSMT2_QuotesEmbeddedDoubles asserts the SMT-LIB
-// v2.6 string-escape rule: embedded " characters double up.
-// ARNs don't carry quotes today but the rule applies to any
-// future asset whose ID is allowed to contain them.
-func TestSerializeSMT2_QuotesEmbeddedDoubles(t *testing.T) {
-	t.Parallel()
-	got := smtlib.Quote(`weird"name`)
-	want := `"weird""name"`
-	if got != want {
-		t.Errorf("smt2Quote escape: got %q, want %q", got, want)
-	}
-}
 
-// TestSerializeSMT2_DeclaresBaselinePredicates asserts that every
-// baseline predicate is declared in the output even when no fact
-// of that type appears in this fixture. This is what makes
-// queries portable across fixtures: the after-fixture (where the
-// overpermission control did not fire) still has
-// has_exposure_window declared so a query referencing it parses
-// correctly.
-func TestSerializeSMT2_DeclaresBaselinePredicates(t *testing.T) {
-	t.Parallel()
-	// Use an empty fact set deliberately: zero facts produced by
-	// the projection should still yield a complete declaration
-	// header.
-	var buf bytes.Buffer
-	if err := SerializeSMT2(nil, &buf, SMT2Options{}); err != nil {
-		t.Fatalf("SerializeSMT2: %v", err)
-	}
-	body := buf.String()
-	for _, p := range baselineSMT2Predicates {
-		decl := "(define-fun " + p + " ((x String) (y String)) Bool "
-		if !strings.Contains(body, decl) {
-			t.Errorf("baseline predicate %q not declared on empty fact set", p)
-		}
-	}
-}
 
-// TestSerializeSMT2_ClosedWorldDefinitions confirms the export is
-// closed-world with no forall quantifiers: every predicate is a
-// define-fun over its asserted tuples. Under the old open-world
-// default, queries were trivially SAT and UNSAT proofs impossible.
-func TestSerializeSMT2_ClosedWorldDefinitions(t *testing.T) {
-	t.Parallel()
-	facts := ExtractFacts(fixtureDoc())
-	var buf bytes.Buffer
-	if err := SerializeSMT2(facts, &buf, SMT2Options{}); err != nil {
-		t.Fatalf("SerializeSMT2: %v", err)
-	}
-	body := buf.String()
-	if strings.Contains(body, "forall") || strings.Contains(body, "declare-fun") {
-		t.Fatalf("closed-world export must be quantifier-free define-funs; got forall/declare-fun")
-	}
-	for _, p := range baselineSMT2Predicates {
-		if !strings.Contains(body, "(define-fun "+p+" ((x String) (y String)) Bool ") {
-			t.Errorf("predicate %q has no closed-world definition", p)
-		}
-	}
-}
 
-// TestClosedWorldDefinition_EmptyTuples confirms a predicate with no
-// facts is defined false everywhere.
-func TestClosedWorldDefinition_EmptyTuples(t *testing.T) {
-	t.Parallel()
-	got := closedWorldDefinition("has_exposure_window", nil)
-	want := "(define-fun has_exposure_window ((x String) (y String)) Bool false)"
-	if got != want {
-		t.Errorf("empty definition mismatch:\ngot:  %q\nwant: %q", got, want)
-	}
-}
 
-// TestClosedWorldDefinition_SingleTuple confirms the single-disjunct
-// form has no surrounding (or ...) wrapper.
-func TestClosedWorldDefinition_SingleTuple(t *testing.T) {
-	t.Parallel()
-	tuples := []Fact{{Subject: "ARN", Predicate: "has_severity", Object: "high"}}
-	got := closedWorldDefinition("has_severity", tuples)
-	want := `(define-fun has_severity ((x String) (y String)) Bool (and (= x "ARN") (= y "high")))`
-	if got != want {
-		t.Errorf("single-tuple definition mismatch:\ngot:  %q\nwant: %q", got, want)
-	}
-}
 
 // cognitoFixture returns a synthetic SIR document that exercises
 // the new chain-edge extractors: a Cognito identity pool
@@ -1621,129 +1462,7 @@ func TestStringifiedPolicyFacts_EmitsActionAndPrincipalWithoutCondition(t *testi
 	}
 }
 
-// TestFreshness_PopulatedFromProvenance confirms AnnotateFreshness
-// reads Provenance.CapturedAt (RFC3339 string), parses it back to
-// a time.Time, and computes age_seconds against the supplied now.
-// Facts without a CapturedAt receive no Freshness — preserving
-// the omitempty contract on the field.
-func TestFreshness_PopulatedFromProvenance(t *testing.T) {
-	t.Parallel()
-	facts := []Fact{
-		{
-			Subject:   "asset/with-time",
-			Predicate: "has_type",
-			Object:    "x",
-			Provenance: &Provenance{
-				CapturedAt: "2026-01-08T00:00:00Z",
-				Projector:  "assetFacts",
-			},
-		},
-		{
-			Subject:    "asset/no-time",
-			Predicate:  "has_severity",
-			Object:     "high",
-			Provenance: &Provenance{Projector: "controlFacts"},
-		},
-	}
-	now, _ := time.Parse(time.RFC3339, "2026-05-06T00:00:00Z")
-	AnnotateFreshness(facts, now)
 
-	if facts[0].Freshness == nil {
-		t.Fatalf("first fact should have freshness")
-	}
-	want := int64(10195200) // 118 days * 86400
-	if got := facts[0].Freshness.AgeSeconds; got != want {
-		t.Errorf("AgeSeconds = %d, want %d", got, want)
-	}
-	if facts[1].Freshness != nil {
-		t.Errorf("second fact has no CapturedAt; Freshness should be nil, got %+v", facts[1].Freshness)
-	}
-}
 
-// TestFreshness_ClampsNegativeAgeToZero confirms a CapturedAt
-// after `now` (clock skew between collector and export host)
-// reports age 0 rather than a negative duration.
-func TestFreshness_ClampsNegativeAgeToZero(t *testing.T) {
-	t.Parallel()
-	facts := []Fact{{
-		Subject: "asset/future",
-		Provenance: &Provenance{
-			CapturedAt: "2026-12-01T00:00:00Z",
-		},
-	}}
-	now, _ := time.Parse(time.RFC3339, "2026-05-06T00:00:00Z")
-	AnnotateFreshness(facts, now)
 
-	if facts[0].Freshness == nil {
-		t.Fatal("freshness should still be populated even when clamped")
-	}
-	if got := facts[0].Freshness.AgeSeconds; got != 0 {
-		t.Errorf("negative age should clamp to 0, got %d", got)
-	}
-	// CapturedAt must still reflect the parsed value, not be zeroed.
-	if facts[0].Freshness.CapturedAt.Year() != 2026 {
-		t.Errorf("CapturedAt should preserve original time, got %v", facts[0].Freshness.CapturedAt)
-	}
-}
 
-// TestFreshness_SilentOnInvalidCapturedAt — a malformed timestamp
-// in Provenance.CapturedAt produces no Freshness rather than an
-// error. The provenance field is informational; a parse failure
-// shouldn't fail the export.
-func TestFreshness_SilentOnInvalidCapturedAt(t *testing.T) {
-	t.Parallel()
-	facts := []Fact{{
-		Provenance: &Provenance{CapturedAt: "not-a-timestamp"},
-	}}
-	now := time.Now()
-	AnnotateFreshness(facts, now)
-	if facts[0].Freshness != nil {
-		t.Errorf("invalid CapturedAt produced freshness: %+v", facts[0].Freshness)
-	}
-}
-
-// TestFreshness_DeterministicAcrossRuns — same (facts, now)
-// input produces byte-identical Freshness values. The function
-// has no internal map iteration or wall-clock read after `now`
-// is captured, so this is a safety net against future drift.
-func TestFreshness_DeterministicAcrossRuns(t *testing.T) {
-	t.Parallel()
-	now, _ := time.Parse(time.RFC3339, "2026-05-06T00:00:00Z")
-	mk := func() []Fact {
-		return []Fact{
-			{Provenance: &Provenance{CapturedAt: "2026-01-08T00:00:00Z"}},
-			{Provenance: &Provenance{CapturedAt: "2026-04-30T12:30:00Z"}},
-			{Provenance: &Provenance{CapturedAt: "2026-05-05T23:59:59Z"}},
-		}
-	}
-	first := mk()
-	AnnotateFreshness(first, now)
-	for run := range 5 {
-		next := mk()
-		AnnotateFreshness(next, now)
-		for i := range first {
-			if first[i].Freshness.AgeSeconds != next[i].Freshness.AgeSeconds {
-				t.Errorf("run %d: facts[%d].AgeSeconds = %d, first run = %d",
-					run, i, next[i].Freshness.AgeSeconds, first[i].Freshness.AgeSeconds)
-			}
-			if !first[i].Freshness.CapturedAt.Equal(next[i].Freshness.CapturedAt) {
-				t.Errorf("run %d: facts[%d].CapturedAt drifts", run, i)
-			}
-		}
-	}
-}
-
-// TestFreshness_SkipsFactsWithoutProvenance — facts with nil
-// Provenance produce no Freshness. Rare in practice (every
-// projector goes through annotateProvenance), but the API contract
-// holds for ad-hoc callers building Fact slices manually.
-func TestFreshness_SkipsFactsWithoutProvenance(t *testing.T) {
-	t.Parallel()
-	facts := []Fact{
-		{Subject: "x", Predicate: "y", Object: "z"},
-	}
-	AnnotateFreshness(facts, time.Now())
-	if facts[0].Freshness != nil {
-		t.Errorf("nil provenance produced freshness: %+v", facts[0].Freshness)
-	}
-}

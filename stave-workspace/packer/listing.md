@@ -106,6 +106,6 @@ AWS-account snapshot.
 
 ## Support
 
-- Documentation: <https://github.com/sufield/stave/tree/main/docs/workflows>
+- Documentation: <https://github.com/sufield/stave/blob/main/docs/WORKFLOW.md>
 - Issues: <https://github.com/sufield/stave/issues>
 - License: Apache-2.0

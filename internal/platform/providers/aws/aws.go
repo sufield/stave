@@ -17,7 +17,6 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/derive"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/core/network"
 )
 
 // AlgorithmAWSKMS is the AWS KMS-managed encryption algorithm.
@@ -75,14 +74,6 @@ func register() {
 	derive.VPCCIDRTypes.NetworkACL = "aws_vpc_network_acl"
 	derive.BucketAPTypes.Bucket = "aws_s3_bucket"
 	derive.BucketAPTypes.AccessPoint = "aws_s3_access_point"
-
-	network.GraphTypes.Instance = "aws_ec2_instance"
-	network.GraphTypes.SecurityGroup = "aws_ec2_security_group"
-	network.GraphTypes.PeeringConnection = "aws_vpc_peering_connection"
-	network.GraphTypes.Subnet = "aws_ec2_subnet"
-	network.GraphTypes.RouteTable = "aws_ec2_route_table"
-	network.GraphTypes.Firewall = "aws_networkfirewall_firewall"
-	network.GraphTypes.TransitGateway = "aws_ec2_transit_gateway_attachment"
 
 	remediation.TypeTokens["aws_s3_bucket"] = []remediation.TokenDef{
 		{Placeholder: "<bucket>"},

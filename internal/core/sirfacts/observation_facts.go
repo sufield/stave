@@ -70,8 +70,9 @@ func scalarString(val any) string {
 //
 // Scalars only: nested maps are descended; slice and map leaves are
 // skipped (closed-world axioms over non-scalar values are ill-defined,
-// the same rule lookupScalar and propertyFacts apply). Null leaves and
-// empty-string scalars are skipped. Map keys are visited in sorted
+// the same rule lookupScalar and propertyFacts apply). Empty-string
+// scalars are skipped. A null leaf gives one fact with Kind KindNull and
+// an empty Object, so a reader can tell null from absent and from false. Map keys are visited in sorted
 // order at every level so the output is deterministic regardless of
 // Go's randomized map iteration.
 //
@@ -87,12 +88,11 @@ func scalarString(val any) string {
 // # Layering
 //
 // ObservationFacts is NOT part of ExtractFacts. ExtractFacts feeds both
-// `stave-reason export sir` and applycore's per-finding ContributingFactIDs
+// pkg/stave.ExtractFacts and applycore's per-finding ContributingFactIDs
 // trace; folding raw observation facts in there would silently expand
-// every finding's fact-id list and churn the apply goldens. Instead the
-// export sir command appends ObservationFacts unconditionally (both
-// allowlist modes), keeping `stave apply` output byte-identical while
-// the reasoning-engine export gains the primitives.
+// every finding's fact-id list and churn the apply goldens. Instead
+// pkg/stave.ExtractFacts appends ObservationFacts, keeping `stave apply`
+// output byte-identical while the reasoning export gains the primitives.
 func ObservationFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
@@ -124,20 +124,22 @@ func appendObservationLeaves(out []Fact, assetID, prefix string, node map[string
 		switch val := node[k].(type) {
 		case map[string]any:
 			out = appendObservationLeaves(out, assetID, path, val, capturedAt)
-		case []any, nil:
-			// Slices and nulls are skipped: scalars-only, matching
-			// lookupScalar and propertyFacts.
+		case []any:
+			// Slices are skipped: closed-world facts over lists are ill-defined.
 			continue
 		default:
-			obj := scalarString(val)
-			if obj == "" {
-				continue
+			var obj string // a JSON null keeps an empty Object and KindNull
+			if val != nil {
+				if obj = scalarString(val); obj == "" {
+					continue
+				}
 			}
 			out = append(out, Fact{
 				FactID:    factID(assetID, path, obj),
 				Subject:   assetID,
 				Predicate: path,
 				Object:    obj,
+				Kind:      kindOf(val),
 				Source:    "observation",
 				Evidence:  "assets." + assetID + ".properties." + path,
 				Provenance: &Provenance{

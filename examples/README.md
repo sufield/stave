@@ -10,8 +10,10 @@ cd stave && make build
 ```
 
 Most examples run with `./stave apply`. Reasoning engine examples
-need external tools (Z3, Soufflé, etc.) — each README lists what
-to install.
+also need `stave-reason`, which exports Stave's facts (`stave-reason
+export sir`), on `PATH` or in `STAVE_REASON_BIN`, plus the engine
+itself (Z3, Soufflé, etc.) — each README lists what to install.
+Examples that no longer run are in [archive](archive/).
 
 ---
 
@@ -147,7 +149,6 @@ an attack path exists, enumerate reachability, or quantify risk.
 | Example | Engine | What It Demonstrates |
 |---------|--------|---------------------|
 | [z3-public-exposure](z3-public-exposure/) | Z3 | Go program using Stave library, piping SMT-LIB into z3 |
-| [z3-forbidden-state](z3-forbidden-state/) | Z3 | User-defined invariants in YAML — auto-generated SMT-LIB |
 | [z3-overpermission-fixture](z3-overpermission-fixture/) | Z3 | First end-to-end SMT consumer proving export round-trips |
 | [z3-compound-overperm-assumable](z3-compound-overperm-assumable/) | Z3 | First compound query: overpermission + assumable role |
 | [z3-multi-hop-can-assume](z3-multi-hop-can-assume/) | Z3 | 1-to-3 hop sts:AssumeRole reachability with reciprocal trust |
@@ -200,7 +201,6 @@ an AWS account.
 | [counterfactual-simulate](counterfactual-simulate/) | "What if I fixed these controls?" posture-score simulator |
 | [lib/lab-metrics](lib/lab-metrics/) | Load a CloudGoat lab's findings and display detection metrics using only `pkg/stave` |
 | [duckdb-trends](duckdb-trends/) | Posture trends, churn and a 30-day forecast from `stave apply` JSON, in DuckDB SQL |
-| [perturbation-analysis](perturbation-analysis/) | Before/after snapshot diff with impact analysis |
 | [compatibility-check](compatibility-check/) | Contradiction detection in requirements via SMT |
 | [reasoning-trace](reasoning-trace/) | Unified linker connecting CEL findings to SIR facts with provenance |
 

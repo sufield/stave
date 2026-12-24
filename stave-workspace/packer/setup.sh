@@ -71,24 +71,17 @@ cd /opt/stave
 go build -trimpath -ldflags="-s -w" -o /usr/local/bin/stave     ./cmd/stave
 stave version
 
-echo "── Environment + symlinks ──────────────────────────────────"
-cat >/etc/profile.d/stave.sh <<'EOF'
-export STAVE_CONTROLS=/opt/stave/controls
-export STAVE_CHAINS=/opt/stave/chains
-EOF
-chmod 0644 /etc/profile.d/stave.sh
-
+echo "── Symlinks ────────────────────────────────────────────────"
 # Convenience home symlinks for the default `root` user — mirror
-# the Coder workspace layout so the START-HERE commands are
-# identical across both distribution channels.
-ln -sfn /opt/stave/examples       /root/examples
-ln -sfn /opt/stave/chains         /root/chains
-ln -sfn /opt/stave/docs/workflows /root/guides
-cp /opt/stave/docs/workflows/START-HERE.md /root/START-HERE.md
+# the Coder workspace layout so the demo commands are identical
+# across both distribution channels. The binary embeds the catalog.
+ln -sfn /opt/stave/examples        /root/examples
+ln -sfn /opt/stave/internal/chains /root/chains
+cp /opt/stave/docs/WORKFLOW.md /root/WORKFLOW.md
 
 # Per-demo `obs` symlink → fixtures/writeup-config/observations,
-# so the short path `~/examples/demo-*/obs` in START-HERE and the
-# MOTD actually resolves to a real observations directory.
+# so the short path `~/examples/demo-*/obs` in the MOTD actually
+# resolves to a real observations directory.
 for d in /opt/stave/examples/demo-*; do
     if [ -d "$d/fixtures/writeup-config/observations" ]; then
         ln -sfn fixtures/writeup-config/observations "$d/obs"
@@ -108,11 +101,10 @@ printf '\n'
 printf '  Quick start:\n'
 printf '    bash ~/examples/demo-ai-security/run.sh\n'
 printf '\n'
-printf '  Your own AWS (configure `aws configure` first):\n'
-printf '    mkdir -p ~/obs && steampipe query "select * from aws_s3_bucket" --output json > ~/obs/s3.json\n'
-printf '    stave apply --observations ~/obs/\n'
+printf '  Your own AWS: capture with your tools, convert to obs.v0.1,\n'
+printf '  then: stave apply --observations ~/obs/\n'
 printf '\n'
-printf '  Guides:    ls ~/guides/        (start: cat ~/START-HERE.md)\n'
+printf '  Workflow:  cat ~/WORKFLOW.md\n'
 printf '\n'
 MOTD
 chmod +x /etc/update-motd.d/99-stave

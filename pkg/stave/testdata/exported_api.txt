@@ -38,7 +38,6 @@ stave.ControlID
 stave.ControlRepository
 stave.ControlSchemaVersion
 stave.CoveragePosture
-stave.DefaultSSHPort
 stave.DeltaPath
 stave.DiffAssessments
 stave.DomainCoverage
@@ -55,6 +54,8 @@ stave.EvidenceVerdict
 stave.ExceptionConfig
 stave.ExemptionConfig
 stave.ExemptionRule
+stave.ExtractFacts
+stave.Fact
 stave.FieldPath
 stave.Finding
 stave.Finding.Frameworks
@@ -73,15 +74,13 @@ stave.GateResult
 stave.GateResult.IsIndeterminate
 stave.GateResult.PassLabel
 stave.Issue
+stave.KindBool
+stave.KindNull
+stave.KindNumber
+stave.KindString
 stave.LoadAssessment
 stave.LoadSnapshots
 stave.MatchedClause
-stave.NetworkEnumerateConfig
-stave.NetworkEnumerateConfig.NormalizedPort
-stave.NetworkEnumerateConfig.Validate
-stave.NetworkProveConfig
-stave.NetworkProveConfig.NormalizedPort
-stave.NetworkProveConfig.Validate
 stave.ObservationProperty
 stave.ObservationSchemaVersion
 stave.OpAnyIdentityMatch
@@ -107,6 +106,7 @@ stave.PassThreshold
 stave.PredicateRule
 stave.ProfileAssessment
 stave.PropertyChange
+stave.Provenance
 stave.Reachability
 stave.Readiness
 stave.ReadinessBlocked
@@ -153,6 +153,10 @@ stave.Validate
 stave.ValidateConfig
 stave.ValidationFinding
 stave.ValidationResult
+stave.Value
+stave.Value.Text
+stave.ValueKind
+stave.ValueKind.String
 stave.Vendor
 stave.VerdictFail
 stave.VerdictIncomplete
