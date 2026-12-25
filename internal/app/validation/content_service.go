@@ -25,6 +25,13 @@ type ExplicitRequest struct {
 
 // Validate resolves the schema for the given kind and validates the data against it.
 func (r ExplicitRequest) Validate(v contractvalidator.SchemaValidator) (*Report, error) {
+	if r.Kind == schemas.KindControl {
+		// The schema checks only the dsl_version shape; the supported-version gate is in ValidateControlYAML.
+		if issues, err := v.ValidateControlYAML(r.Data); err == nil && issues != nil && issues.Failed() &&
+			issues.Findings[0].RuleID == diag.RuleUnsupportedSchemaVersion {
+			return &Report{Diagnostics: issues}, nil
+		}
+	}
 	version, err := schemas.ResolveVersion(r.Kind, r.SchemaVersion)
 	if err != nil {
 		return nil, fmt.Errorf("resolve version: %w", err)

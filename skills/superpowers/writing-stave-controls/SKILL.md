@@ -97,8 +97,13 @@ stave validate --in fixtures/remediated/observations/*.obs.json --kind observati
 Use the template at `control-template.yaml` next to this skill. Minimal
 required fields:
 
+`ctrl.v1.1.0` makes `stave lint` report the 1.1.0 rules (test verdicts,
+type mismatches, contradictions) as errors, not warnings. Stave releases
+before 1.1.0 reject it; the built-in catalog gate applies every rule
+whatever the control declares. Policy: `internal/controls/MIGRATION.md`.
+
 ```yaml
-dsl_version: ctrl.v1
+dsl_version: ctrl.v1.1.0
 id: CTL.<SERVICE>.<CATEGORY>.<SHORTNAME>.001
 name: Human-readable name
 description: >
@@ -160,14 +165,15 @@ tests:
           access: {public_read: false}
 ```
 
-Run the embedded tests:
+Run the embedded tests (lint evaluates each one the way `stave apply` does,
+along with the other checks that need no observations):
 
 ```bash
-stave test --control path/to/your/control.yaml
+stave lint --in path/to/your/control.yaml --kind control
 ```
 
-**Checkpoint 2: both tests pass.** Run output reads
-`All N tests passed.`
+**Checkpoint 2: both tests pass.** Lint exits 0 and reports no
+`CONTROL_TEST_VERDICT_MISMATCH` or `CONTROL_TEST_NOT_APPLICABLE`.
 
 ### Phase 6 — End-to-end against the fixtures
 
@@ -313,8 +319,8 @@ Empty directory for future scanner comparison results.
 Run the same checkpoints as Phase 5–7 of the standard workflow:
 
 ```bash
-# Embedded tests
-stave test --control controls/<service>/<category>/<ID>.yaml
+# Embedded tests and the other control checks
+stave lint --in controls/<service>/<category>/<ID>.yaml --kind control
 
 # E2E: fires on writeup
 stave apply --controls controls/<service>/<category>/ \

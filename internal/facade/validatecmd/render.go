@@ -166,6 +166,11 @@ func printIssue(w io.Writer, issue diag.Finding, label LabelFunc) error {
 	if _, err := fmt.Fprintln(w, label(issue.SeverityLabel(), string(issue.RuleID), w)); err != nil {
 		return fmt.Errorf("write output: %w", err)
 	}
+	if issue.Message != "" {
+		if _, err := fmt.Fprintf(w, "  %s\n", issue.Message); err != nil {
+			return fmt.Errorf("write output: %w", err)
+		}
+	}
 
 	for _, key := range issue.Resource.Keys() {
 		if _, err := fmt.Fprintf(w, "  %s=%s\n", key, issue.Resource.Sanitized(key)); err != nil {

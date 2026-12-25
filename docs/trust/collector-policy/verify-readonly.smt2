@@ -26,7 +26,7 @@
   (str.substr action (+ (str.indexof action ":" 0) 1)
               (- (str.len action) (+ (str.indexof action ":" 0) 1))))
 
-; Every action in the collector policy (51 actions)
+; Every action in the collector policy (53 actions)
 ; Assert: there exists an action that is NOT read-only
 (declare-const violation Bool)
 (assert (= violation
@@ -67,11 +67,17 @@
     (is-read-only (verb "kms:ListKeys"))
     (is-read-only (verb "organizations:DescribeOrganization"))
     (is-read-only (verb "organizations:ListAccounts"))
+    (is-read-only (verb "s3:GetBucketAcl"))
+    (is-read-only (verb "s3:GetBucketCORS"))
     (is-read-only (verb "s3:GetBucketEncryption"))
     (is-read-only (verb "s3:GetBucketLogging"))
+    (is-read-only (verb "s3:GetBucketObjectLockConfiguration"))
+    (is-read-only (verb "s3:GetBucketOwnershipControls"))
     (is-read-only (verb "s3:GetBucketPolicy"))
     (is-read-only (verb "s3:GetBucketTagging"))
     (is-read-only (verb "s3:GetBucketVersioning"))
+    (is-read-only (verb "s3:GetBucketWebsite"))
+    (is-read-only (verb "s3:GetLifecycleConfiguration"))
     (is-read-only (verb "s3:GetPublicAccessBlock"))
     (is-read-only (verb "s3:ListAllMyBuckets"))
     (is-read-only (verb "ses:GetIdentityDkimAttributes"))

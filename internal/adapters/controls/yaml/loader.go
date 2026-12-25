@@ -130,6 +130,14 @@ func (l *ControlLoader) LoadControls(ctx context.Context, dir string) ([]policy.
 	return controls, nil
 }
 
+// ControlPaths lists the control files LoadControls would read from dir.
+func ControlPaths(ctx context.Context, dir string) ([]string, error) {
+	if isCwdEquivalent(strings.TrimSpace(dir)) {
+		return nil, fmt.Errorf("%q resolves to the current working directory; set --controls or pass an explicit non-cwd path", dir)
+	}
+	return resolveControlPaths(ctx, dir)
+}
+
 // isCwdEquivalent reports whether the trimmed input would resolve to
 // the current working directory if passed to filepath.Walk. The set
 // covers the empty string, ".", "./", and the canonical form
@@ -188,65 +196,70 @@ func (l *ControlLoader) loadOne(path string) (policy.ControlDefinition, error) {
 	return ctl, nil
 }
 
-// enrichAndPrepare resolves predicate aliases, prepares the control, and
-// validates it. Validation runs at load time so user-authored controls
-// fail fast with clear errors instead of silently producing wrong results.
-//
-// Errors abort the load with a descriptive message; SeverityWarning
-// issues are emitted via slog at warn level so operators can see
-// non-fatal problems (e.g. a deprecated field, a control marked for
-// removal) without losing the affected control. The earlier shape
-// dropped warning-level issues silently, which left authoring
-// problems invisible until they escalated.
+// enrichAndPrepare runs PrepareControl and turns its first error into a
+// load error. Warnings are logged at debug level: they fire on shipped
+// controls the user did not author, so apply does not print them.
 func (l *ControlLoader) enrichAndPrepare(ctl *policy.ControlDefinition) error {
-	if err := l.resolveAlias(ctl); err != nil {
-		return fmt.Errorf("semantic error: %w", err)
+	return FirstError(ctl, PrepareControl(ctl, l.aliasResolver))
+}
+
+// PrepareControl runs the checks every control gets after the schema, in
+// both the directory loader and the built-in catalog: alias expansion,
+// lifecycle, archetype, compound attribution, Prepare and Validate. It
+// stops at the first failing step; error findings mean the control must
+// not be loaded.
+func PrepareControl(ctl *policy.ControlDefinition, resolve policy.AliasResolver) []diag.Finding {
+	steps := []func(*policy.ControlDefinition) error{
+		func(c *policy.ControlDefinition) error { return resolveAlias(c, resolve) },
+		validateLifecycle,
+		validateArchetype,
+		validateScopeCorpus,
+		func(c *policy.ControlDefinition) error { return c.Prepare() },
 	}
-	if err := validateLifecycle(ctl); err != nil {
-		return err
-	}
-	if err := validateArchetype(ctl); err != nil {
-		return err
-	}
-	if err := validateScopeCorpus(ctl); err != nil {
-		return err
-	}
-	if err := ctl.Prepare(); err != nil {
-		return fmt.Errorf("semantic error: %w", err)
-	}
-	if issues := ctl.Validate(); len(issues) > 0 {
-		for _, issue := range issues {
-			switch issue.Severity {
-			case diag.SeverityError:
-				return fmt.Errorf("control %s: %s", ctl.ID, issue.Message)
-			case diag.SeverityWarn:
-				// Demoted from slog.Warn → slog.Debug. These fire on
-				// SHIPPED controls (the embedded catalog), not on
-				// user-authored YAML. End users can't act on
-				// "CTL.X has a malformed severity field" because they
-				// didn't author CTL.X. Surfaced at DEBUG so the
-				// developer running -vv during catalog work still
-				// sees them, but `stave apply` no longer prints a
-				// wall of warnings about controls the user didn't
-				// touch. The remediation field is included so the
-				// developer sees what's wrong without re-deriving
-				// it from the rule ID.
-				slog.Debug("control validation warning",
-					"control_id", ctl.ID,
-					"rule", string(issue.RuleID),
-					"message", issue.Message,
-					"remediation", issue.Remediation)
-			default:
-				// An unknown Severity value almost always means
-				// someone added a new severity tier upstream and
-				// didn't update this switch. Log so the gap is
-				// visible instead of silently dropped.
-				slog.Warn("control validation: unknown severity level",
-					"control_id", ctl.ID,
-					"severity", string(issue.Severity),
-					"message", issue.Message)
-			}
+	for _, step := range steps {
+		if err := step(ctl); err != nil {
+			return []diag.Finding{diag.NewFinding(diag.RuleControlLoadFailed).Error().
+				Message(err.Error()).
+				Remediation("Correct the control definition, then rerun").
+				Attribute("control_id", ctl.ID.String()).
+				Build()}
 		}
+	}
+	var out []diag.Finding
+	for _, issue := range ctl.Validate() {
+		switch issue.Severity {
+		case diag.SeverityError:
+			out = append(out, issue)
+		case diag.SeverityWarn:
+			slog.Debug("control validation warning",
+				"control_id", ctl.ID,
+				"rule", string(issue.RuleID),
+				"message", issue.Message,
+				"remediation", issue.Remediation)
+		default:
+			slog.Warn("control validation: unknown severity level",
+				"control_id", ctl.ID,
+				"severity", string(issue.Severity),
+				"message", issue.Message)
+		}
+	}
+	return out
+}
+
+// FirstError returns the first error finding as a load error.
+func FirstError(ctl *policy.ControlDefinition, findings []diag.Finding) error {
+	for _, f := range findings {
+		if !f.IsError() {
+			continue
+		}
+		msg := f.Message
+		if msg == "" {
+			msg = f.Remediation
+		}
+		if f.RuleID == diag.RuleControlLoadFailed {
+			return errors.New(msg)
+		}
+		return fmt.Errorf("control %s: %s: %s", ctl.ID, f.RuleID, msg)
 	}
 	return nil
 }
@@ -343,18 +356,18 @@ func autoClassify(controls []policy.ControlDefinition) {
 }
 
 // resolveAlias expands a predicate alias if set on the control definition.
-func (l *ControlLoader) resolveAlias(ctl *policy.ControlDefinition) error {
+func resolveAlias(ctl *policy.ControlDefinition, resolver policy.AliasResolver) error {
 	alias := strings.TrimSpace(ctl.UnsafePredicateAlias)
 	if alias == "" {
 		return nil
 	}
-	if l.aliasResolver == nil {
+	if resolver == nil {
 		return fmt.Errorf("unsafe_predicate_alias %q requires an alias resolver", alias)
 	}
 	if len(ctl.UnsafePredicate.Any) > 0 || len(ctl.UnsafePredicate.All) > 0 {
 		return errors.New("cannot set both unsafe_predicate and unsafe_predicate_alias")
 	}
-	expanded, ok := l.aliasResolver(alias)
+	expanded, ok := resolver(alias)
 	if !ok {
 		return fmt.Errorf("unknown unsafe_predicate_alias %q", alias)
 	}

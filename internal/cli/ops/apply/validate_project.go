@@ -36,9 +36,10 @@ func ValidateProject(
 
 // ValidateContent validates a single document (the `stave lint --in`
 // path). kind is the canonical kind string resolved command-side, or "" for
-// auto-detection.
+// auto-detection. source names the input in findings.
 func ValidateContent(
 	data []byte,
+	source string,
 	kind, schemaVersion string,
 	strict bool,
 	format, template string,
@@ -47,5 +48,5 @@ func ValidateContent(
 	label LabelFunc,
 	tmpl TemplateFunc,
 ) (ValidateProjectResult, error) {
-	return validatecmd.ValidateContent(data, kind, schemaVersion, strict, format, template, fixHints, showAll, controlsDir, observationsDir, label, tmpl) //nolint:wrapcheck // engine already wraps; preserve exit-code sentinels.
+	return validatecmd.ValidateContent(data, source, kind, schemaVersion, strict, format, template, fixHints, showAll, controlsDir, observationsDir, label, tmpl) //nolint:wrapcheck // engine already wraps; preserve exit-code sentinels.
 }

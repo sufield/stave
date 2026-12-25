@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Control spec versions: `dsl_version: ctrl.v1.MINOR.PATCH`.** `ctrl.v1`
+  stays valid and means 1.0.0. Controls may declare `ctrl.v1.1.0`, and
+  for them `stave lint` makes the six 1.1.0 rules errors
+  (`CONTROL_TEST_NOT_APPLICABLE`, `CONTROL_TEST_VERDICT_MISMATCH`,
+  `CONTROL_TYPE_MISMATCH`, `CONTROL_CONTRADICTION`, `CONTROL_TAUTOLOGY`,
+  `CONTROL_VALUE_AND_PARAM`); for `ctrl.v1` they are warnings. A newer
+  minor (`ctrl.v1.2.0`) is rejected with a fix to upgrade Stave. Older
+  Stave releases reject `ctrl.v1.1.0`. Policy:
+  `internal/controls/MIGRATION.md`.
+
 - **`stave.ExtractFacts`: the facts of an evaluation, for reasoning tools.**
   It evaluates a `Config` as `Apply` does and returns typed facts
   (`Value` with kind string, bool, number or null), sorted, with fact IDs

@@ -105,7 +105,7 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 	}
 
 	res, err := applyops.ValidateContent(
-		data, kind, in.Opts.SchemaVersion, in.Opts.Strict,
+		data, source, kind, in.Opts.SchemaVersion, in.Opts.Strict,
 		in.Format, in.Opts.Template, in.Opts.FixHints, in.ShowAll,
 		in.Opts.Controls, in.Opts.Observations,
 		ui.SeverityLabel, ui.ExecuteTemplate,

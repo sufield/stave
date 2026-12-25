@@ -9,7 +9,7 @@ action is Get, List, or Describe — no write, no modify, no delete.
 
 [View the full policy document](collector-policy/collector-policy.json)
 
-47 actions across 11 AWS services. Every action is listed. Read it.
+53 actions across 11 AWS services. Every action is listed. Read it.
 
 | Service | Actions | What It Reads |
 |---|---|---|
@@ -21,7 +21,7 @@ action is Get, List, or Describe — no write, no modify, no delete.
 | KMS | GetKeyPolicy, GetKeyRotationStatus, ListKeys | Key configs, rotation status |
 | OpenSearch | DescribeDomain, ListDomainNames | Domain configs |
 | Organizations | DescribeOrganization, ListAccounts | Org structure |
-| S3 | GetBucketEncryption, GetBucketLogging, GetBucketPolicy, GetBucketTagging, GetBucketVersioning, GetPublicAccessBlock, ListAllMyBuckets | Bucket configs, access settings |
+| S3 | GetBucketAcl, GetBucketCORS, GetBucketEncryption, GetBucketLogging, GetBucketObjectLockConfiguration, GetBucketOwnershipControls, GetBucketPolicy, GetBucketTagging, GetBucketVersioning, GetBucketWebsite, GetLifecycleConfiguration, GetPublicAccessBlock, ListAllMyBuckets | Bucket configs, access settings |
 | SES | GetIdentityDkimAttributes, ListIdentities, ListIdentityPolicies | Email identity configs |
 | STS | GetCallerIdentity | Caller identity (own account ID) |
 

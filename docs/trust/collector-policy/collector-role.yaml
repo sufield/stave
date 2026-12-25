@@ -47,11 +47,11 @@ Resources:
                   - iam:GetAccountAuthorizationDetails
                   - iam:GetAccountPasswordPolicy
                   - iam:GetAccountSummary
+                  - iam:GetGroupPolicy
                   - iam:GetPolicy
                   - iam:GetPolicyVersion
                   - iam:GetRolePolicy
                   - iam:GetUserPolicy
-                  - iam:GetGroupPolicy
                   - iam:ListAccountAliases
                   - iam:ListAttachedGroupPolicies
                   - iam:ListAttachedRolePolicies
@@ -60,8 +60,8 @@ Resources:
                   - iam:ListGroups
                   - iam:ListGroupsForUser
                   - iam:ListRolePolicies
-                  - iam:ListRoles
                   - iam:ListRoleTags
+                  - iam:ListRoles
                   - iam:ListUserPolicies
                   - iam:ListUsers
                   - kms:GetKeyPolicy
@@ -69,11 +69,17 @@ Resources:
                   - kms:ListKeys
                   - organizations:DescribeOrganization
                   - organizations:ListAccounts
+                  - s3:GetBucketAcl
+                  - s3:GetBucketCORS
                   - s3:GetBucketEncryption
                   - s3:GetBucketLogging
+                  - s3:GetBucketObjectLockConfiguration
+                  - s3:GetBucketOwnershipControls
                   - s3:GetBucketPolicy
                   - s3:GetBucketTagging
                   - s3:GetBucketVersioning
+                  - s3:GetBucketWebsite
+                  - s3:GetLifecycleConfiguration
                   - s3:GetPublicAccessBlock
                   - s3:ListAllMyBuckets
                   - ses:GetIdentityDkimAttributes

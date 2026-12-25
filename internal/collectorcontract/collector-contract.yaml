@@ -684,6 +684,8 @@ contracts:
 
   - field: ai.runtime.policy_attached
     type: boolean
+    postcondition: >
+      True if a Bedrock AgentCore policy is attached to the AgentCore runtime. Derived from the AgentCore control-plane runtime and policy APIs. The coverage, forbid-rule, rate-limit and temporal controls use true as a guard.
     consumers:
       - CTL.BEDROCK.AGENTCORE.POLICY.001
       - CTL.BEDROCK.AGENTCORE.POLICY.COVERAGE.001
@@ -779,6 +781,8 @@ contracts:
 
   - field: api.access_log.destination_type
     type: string
+    postcondition: >
+      Where the API Gateway stage sends access logs, from the destination ARN in apigateway:GetStage accessLogSettings (or the stage's AccessLogSettings in apigatewayv2): "cloudwatch" for a CloudWatch Logs group, "s3" for a bucket (through Firehose). Absent when access logging is off.
     consumers:
       - CTL.APIGATEWAY.ACCESSLOG.CMK.001
       - CTL.APIGATEWAY.ACCESSLOG.RETENTION.001
@@ -901,6 +905,8 @@ contracts:
 
   - field: api.authorizer.type
     type: string
+    postcondition: >
+      The API Gateway authorizer's type as the API returns it: "TOKEN", "REQUEST" or "COGNITO_USER_POOLS" (apigateway:GetAuthorizers, REST APIs) or "JWT" / "REQUEST" (apigatewayv2:GetAuthorizers, HTTP APIs).
     consumers:
       - CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001
       - CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001
@@ -1099,6 +1105,8 @@ contracts:
 
   - field: api.integration.type
     type: string
+    postcondition: >
+      The method integration's type as API Gateway returns it: "AWS", "AWS_PROXY", "HTTP", "HTTP_PROXY" or "MOCK". Derived from apigateway:GetIntegration.
     consumers:
       - CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001
       - CTL.APIGATEWAY.INTEGRATION.HTTP.SENSITIVE.HEADERS.001
@@ -1263,6 +1271,8 @@ contracts:
 
   - field: api.method.authorization_type
     type: string
+    postcondition: >
+      The method's authorizationType as apigateway:GetMethod returns it: "NONE", "AWS_IAM", "CUSTOM" or "COGNITO_USER_POOLS".
     consumers:
       - CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001
       - CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001
@@ -1275,6 +1285,8 @@ contracts:
 
   - field: api.method.has_validator
     type: boolean
+    postcondition: >
+      True if the REST API method has a request validator attached (apigateway:GetMethod requestValidatorId set). The body, path and query controls use true as a guard before checking what the validator validates.
     consumers:
       - CTL.APIGATEWAY.VALIDATION.BODYONLY.001
       - CTL.APIGATEWAY.VALIDATION.MISSING.001
@@ -2081,6 +2093,8 @@ contracts:
 
   - field: audit_trail.network_activity_events.enabled
     type: boolean
+    postcondition: >
+      True if the trail logs network activity events for VPC endpoints: cloudtrail:GetEventSelectors has an advanced selector with eventCategory NetworkActivity. The VpceAccessDenied and identity-filter controls use true as a guard.
     consumers:
       - CTL.CLOUDTRAIL.NETWORK.ACCESSDENIED.001
       - CTL.CLOUDTRAIL.NETWORK.ACTIVITY.001
@@ -3187,6 +3201,8 @@ contracts:
 
   - field: backup.has_backup
     type: boolean
+    postcondition: >
+      True if AWS Backup holds at least one recovery point for the resource. Derived from backup:ListRecoveryPointsByResource. The encryption and recency controls use true as a guard.
     consumers:
       - CTL.BACKUP.ENCRYPT.001
       - CTL.BACKUP.ENCRYPT.CMK.001
@@ -3655,6 +3671,8 @@ contracts:
 
   - field: cdn.cloudfront.origin_type
     type: string
+    postcondition: >
+      Kind of resource behind a CloudFront origin, from its domain name in cloudfront:GetDistributionConfig: "s3" (an S3 REST endpoint), "alb", "apigateway", "ec2" or "http" (any other custom origin).
     consumers:
       - CTL.CLOUDFRONT.ORIGIN.NOCUSTOMHEADER.001
       - CTL.CLOUDFRONT.ORIGIN.S3.DUALACCESS.001
@@ -4281,6 +4299,8 @@ contracts:
 
   - field: compliance.config.has_org_rules
     type: boolean
+    postcondition: >
+      True if at least one AWS Config organization rule is deployed (config:DescribeOrganizationConfigRules returns one). The override and remediation controls use true as a guard.
     consumers:
       - CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001
       - CTL.CONFIG.ORG.NORULES.001
@@ -5762,6 +5782,8 @@ contracts:
 
   - field: compute.encryption.kms_key_managed_by
     type: string
+    postcondition: >
+      Who manages the KMS key the SageMaker resource uses: "aws" when no key is set or the key is AWS managed, "customer" for a customer managed key. Derived from the resource's KmsKeyId and kms:DescribeKey KeyManager.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.ENCRYPT.CMK.001
       - CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001
@@ -5806,6 +5828,8 @@ contracts:
 
   - field: compute.encryption.uses_customer_kms
     type: boolean
+    postcondition: >
+      True if the SageMaker resource is encrypted with a customer managed KMS key: its KmsKeyId is set and kms:DescribeKey KeyManager is CUSTOMER.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.ENCRYPT.001
       - CTL.SAGEMAKER.MLFLOW.ENCRYPT.001
@@ -5814,6 +5838,8 @@ contracts:
 
   - field: compute.encryption.volume_encrypted
     type: boolean
+    postcondition: >
+      True if the storage volume attached to the SageMaker notebook, training job or endpoint is encrypted (a VolumeKmsKeyId or KmsKeyId is set, or the instance type encrypts its volume by default). The customer-key controls use true as a guard.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.ENCRYPT.CMK.001
       - CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001
@@ -6193,6 +6219,8 @@ contracts:
 
   - field: compute.identity.execution_role.has_broad_s3_access
     type: boolean
+    postcondition: >
+      True if the SageMaker resource's execution role is allowed s3:* or S3 actions on Resource "*" (for example AmazonS3FullAccess). Derived from the role's attached and inline policies.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.OVERPERM.S3.001
       - CTL.SAGEMAKER.NOTEBOOK.OVERPERM.S3.001
@@ -6944,6 +6972,8 @@ contracts:
 
   - field: compute.logging.enabled
     type: boolean
+    postcondition: >
+      True if the resource sends its logs somewhere: CodeBuild logsConfig with CloudWatch or S3 enabled, an EMR cluster LogUri, a Lambda function able to write to its log group, or a Step Functions loggingConfiguration level other than OFF.
     consumers:
       - CTL.CODEBUILD.LOG.001
       - CTL.EMR.LOG.001
@@ -6967,6 +6997,8 @@ contracts:
 
   - field: compute.logging.log_group_exists
     type: boolean
+    postcondition: >
+      True if the Lambda function's CloudWatch log group (/aws/lambda/<name>, or its LoggingConfig LogGroup) exists: logs:DescribeLogGroups returns it. The encryption and retention controls use true as a guard.
     consumers:
       - CTL.LAMBDA.LOG.ENCRYPT.001
       - CTL.LAMBDA.LOG.MISSING.001
@@ -7014,6 +7046,8 @@ contracts:
 
   - field: compute.metadata.imdsv2_enforced
     type: boolean
+    postcondition: >
+      True if the instances the service launches require IMDSv2 session tokens (HttpTokens required, or the service's equivalent setting). False or absent means IMDSv1 is still accepted.
     consumers:
       - CTL.APPSTREAM.IMDS.V1.001
       - CTL.BEANSTALK.IMDS.V1.001
@@ -7070,6 +7104,8 @@ contracts:
 
   - field: compute.network.has_public_ip
     type: boolean
+    postcondition: >
+      True if the EC2 instance has a public IPv4 address: PublicIpAddress set in ec2:DescribeInstances.
     consumers:
       - CTL.EC2.NETWORK.DIRECT.001
       - CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001
@@ -7098,6 +7134,8 @@ contracts:
 
   - field: compute.network.in_vpc
     type: boolean
+    postcondition: >
+      True if the SageMaker resource runs inside a customer VPC: a VpcConfig (or SubnetId for notebooks) is set in its Describe* response.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.VPC.001
       - CTL.SAGEMAKER.MODEL.VPC.001
@@ -7118,6 +7156,8 @@ contracts:
 
   - field: compute.network.network_isolation_enabled
     type: boolean
+    postcondition: >
+      True if the SageMaker model, endpoint configuration's model or training job has EnableNetworkIsolation true in its Describe* response.
     consumers:
       - CTL.SAGEMAKER.ENDPOINT.ISOLATION.001
       - CTL.SAGEMAKER.MODEL.ISOLATION.001
@@ -7211,6 +7251,8 @@ contracts:
 
   - field: compute.policy.public_invoke
     type: boolean
+    postcondition: >
+      True if the Lambda function's resource policy (lambda:GetPolicy) allows lambda:InvokeFunction to Principal "*". The source-condition control uses true as a guard.
     consumers:
       - CTL.LAMBDA.INCOMPLETE.001
       - CTL.LAMBDA.INVOKE.PUBLIC.001
@@ -7330,6 +7372,8 @@ contracts:
 
   - field: compute.secrets.env_contains_plaintext
     type: boolean
+    postcondition: >
+      True if an environment variable of the App Runner service, Batch job definition or SageMaker notebook looks like a secret by name or value (password, token, key patterns) and is set inline rather than from Secrets Manager or Parameter Store.
     consumers:
       - CTL.APPRUNNER.SECRET.ENV.001
       - CTL.BATCH.SECRET.ENV.001
@@ -7392,6 +7436,8 @@ contracts:
 
   - field: compute.state
     type: string
+    postcondition: >
+      The EC2 instance's State.Name from ec2:DescribeInstances: "pending", "running", "stopping", "stopped", "shutting-down" or "terminated". The status-check, placement and SSM controls apply only to "running".
     consumers:
       - CTL.EC2.APPSTATUSCHECK.CONFIGURED.001
       - CTL.EC2.PLACEMENTGROUP.CONFIGURED.001
@@ -8302,6 +8348,8 @@ contracts:
 
   - field: cryptography.lifecycle.pending_deletion
     type: boolean
+    postcondition: >
+      True if the KMS key is scheduled for deletion: kms:DescribeKey KeyState "PendingDeletion".
     consumers:
       - CTL.KMS.DELETION.MINWAIT.001
       - CTL.KMS.PENDING.DELETION.001
@@ -8324,6 +8372,8 @@ contracts:
 
   - field: cryptography.multi_region.is_multi_region
     type: boolean
+    postcondition: >
+      True if the KMS key is a multi-Region key (kms:DescribeKey MultiRegion). The replica, region and key-policy controls use true as a guard.
     consumers:
       - CTL.KMS.MULTIREGION.NONCOMPLIANT.REGION.001
       - CTL.KMS.MULTIREGION.NOREPLICA.001
@@ -8467,6 +8517,8 @@ contracts:
 
   - field: database.access.publicly_accessible
     type: boolean
+    postcondition: >
+      True if the database or replication instance is reachable from the internet by address: PubliclyAccessible true in rds:DescribeDBInstances, redshift:DescribeClusters or dms:DescribeReplicationInstances, or publicAccessEnabled for a Lightsail database.
     consumers:
       - CTL.DMS.PUBLIC.001
       - CTL.LIGHTSAIL.DB.PUBLIC.001
@@ -8516,6 +8568,8 @@ contracts:
 
   - field: database.availability.multi_az
     type: boolean
+    postcondition: >
+      True if the database runs in more than one Availability Zone: MultiAZ in dms:DescribeReplicationInstances, or a DocumentDB or Neptune cluster whose members span two or more zones (DescribeDBClusters MultiAZ).
     consumers:
       - CTL.DMS.MULTIAZ.001
       - CTL.DOCUMENTDB.MULTIAZ.001
@@ -8664,6 +8718,8 @@ contracts:
 
   - field: database.credentials.uses_secrets_manager
     type: boolean
+    postcondition: >
+      True if the master credentials are managed by Secrets Manager: MasterUserSecret set in docdb or redshift Describe* responses; for Keyspaces, the connecting credentials are read from a secret.
     consumers:
       - CTL.DOCUMENTDB.SECRET.PLAIN.001
       - CTL.KEYSPACES.SECRET.PLAIN.001
@@ -8681,6 +8737,8 @@ contracts:
 
   - field: database.deletion_protection
     type: boolean
+    postcondition: >
+      True if deletion protection is on: DeletionProtection in rds:DescribeDBInstances / DescribeDBClusters, or DeletionProtectionEnabled in dynamodb:DescribeTable.
     consumers:
       - CTL.DYNAMODB.DELETEPROT.001
       - CTL.RDS.CLUSTER.DELETION.PROTECT.001
@@ -8715,6 +8773,8 @@ contracts:
 
   - field: database.dynamodb.capacity_mode
     type: string
+    postcondition: >
+      The table's billing mode: "PROVISIONED" or "PAY_PER_REQUEST", from dynamodb:DescribeTable BillingModeSummary (PROVISIONED when absent). The alarm and auto-scaling controls apply only to PROVISIONED.
     consumers:
       - CTL.DYNAMODB.ALARM.READCAPACITY.001
       - CTL.DYNAMODB.ALARM.WRITECAPACITY.001
@@ -8852,6 +8912,8 @@ contracts:
 
   - field: database.dynamodb.is_global_table
     type: boolean
+    postcondition: >
+      True if the DynamoDB table is a global table: dynamodb:DescribeTable lists Replicas, or GlobalTableVersion is set. The replica, region and version controls use true as a guard.
     consumers:
       - CTL.DYNAMODB.GLOBAL.ENCRYPT.MISMATCH.001
       - CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001
@@ -8875,6 +8937,8 @@ contracts:
 
   - field: database.dynamodb.stream_enabled
     type: boolean
+    postcondition: >
+      True if DynamoDB Streams is on for the table: dynamodb:DescribeTable StreamSpecification.StreamEnabled. The consumer and view-type controls use true as a guard.
     consumers:
       - CTL.DYNAMODB.LIFECYCLE.STREAM.ORPHAN.001
       - CTL.DYNAMODB.STREAM.MAXEXPOSURE.001
@@ -8929,6 +8993,8 @@ contracts:
 
   - field: database.encryption.kms_key_crossaccount_decrypt
     type: boolean
+    postcondition: >
+      True if the key policy of the cluster's KMS key allows kms:Decrypt to a principal outside the organization. Derived from kms:GetKeyPolicy on the cluster's KmsKeyId.
     consumers:
       - CTL.DOCUMENTDB.ENCRYPT.KMS.CROSSACCOUNT.001
       - CTL.NEPTUNE.ENCRYPT.KMS.CROSSACCOUNT.001
@@ -8936,6 +9002,8 @@ contracts:
 
   - field: database.encryption.kms_key_managed_by
     type: string
+    postcondition: >
+      Who manages the KMS key the DocumentDB, Neptune or Redshift cluster is encrypted with: "aws" (aws/rds, aws/redshift) or "customer". Derived from kms:DescribeKey KeyManager.
     consumers:
       - CTL.DOCUMENTDB.ENCRYPT.KMS.AWSMANAGED.001
       - CTL.NEPTUNE.ENCRYPT.KMS.AWSMANAGED.001
@@ -9272,6 +9340,8 @@ contracts:
 
   - field: database.logging.audit_log_enabled
     type: boolean
+    postcondition: >
+      True if the database's audit log is on: an RDS instance exporting its audit log type to CloudWatch (EnabledCloudwatchLogsExports, or the engine's audit parameter), or Keyspaces and Timestream data-plane events logged by a CloudTrail trail.
     consumers:
       - CTL.KEYSPACES.LOG.AUDIT.001
       - CTL.RDS.LOG.001
@@ -9407,6 +9477,8 @@ contracts:
 
   - field: database.network.security_group_open_to_world
     type: boolean
+    postcondition: >
+      True if a security group attached to the cluster has an ingress rule from 0.0.0.0/0 or ::/0. Derived from the cluster's VpcSecurityGroups and ec2:DescribeSecurityGroups.
     consumers:
       - CTL.DOCUMENTDB.SG.OPEN.001
       - CTL.NEPTUNE.SG.OPEN.001
@@ -9515,6 +9587,8 @@ contracts:
 
   - field: database.replica.is_read_replica
     type: boolean
+    postcondition: >
+      True if the RDS instance is a read replica: rds:DescribeDBInstances ReadReplicaSourceDBInstanceIdentifier is set.
     consumers:
       - CTL.RDS.HA.REPLICA.CONFIG.001
       - CTL.RDS.HA.REPLICA.SAMEAZ.001
@@ -9543,6 +9617,8 @@ contracts:
 
   - field: database.snapshot.is_public
     type: boolean
+    postcondition: >
+      True if the manual snapshot can be restored by any AWS account: rds:DescribeDBSnapshotAttributes (or DescribeDBClusterSnapshotAttributes) restore attribute contains "all".
     consumers:
       - CTL.DOCUMENTDB.SNAPSHOT.PUBLIC.001
       - CTL.NEPTUNE.SNAPSHOT.PUBLIC.001
@@ -9596,6 +9672,8 @@ contracts:
 
   - field: database.snapshot_sharing.shared_with_external_accounts
     type: boolean
+    postcondition: >
+      True if the manual snapshot is shared with an account outside the organization: the restore attribute (RDS-family) or redshift:DescribeClusterSnapshots AccountsWithRestoreAccess lists such an account.
     consumers:
       - CTL.DOCUMENTDB.SNAPSHOT.SHARED.CROSSACCOUNT.001
       - CTL.NEPTUNE.SNAPSHOT.SHARED.CROSSACCOUNT.001
@@ -9698,6 +9776,8 @@ contracts:
 
   - field: detection.enabled
     type: boolean
+    postcondition: >
+      True if the account-level detection service is on in the region: an IAM Access Analyzer analyzer exists (access-analyzer:ListAnalyzers), a Detective behavior graph exists (detective:ListGraphs), or a Firewall Manager administrator is set (fms:GetAdminAccount).
     consumers:
       - CTL.ACCESSANALYZER.ENABLED.001
       - CTL.DETECTIVE.ENABLED.001
@@ -9805,6 +9885,8 @@ contracts:
 
   - field: dns.target_exists
     type: boolean
+    postcondition: >
+      True if the resource the DNS record points to (an S3 website, CloudFront distribution, Elastic Beanstalk environment, IP or other cloud endpoint) still exists. False means the record dangles and the name can be taken over.
     consumers:
       - CTL.DNS.DANGLING.001
       - CTL.DNS.DANGLING.002
@@ -9812,6 +9894,8 @@ contracts:
 
   - field: dns.target_owned
     type: boolean
+    postcondition: >
+      True if the resource the DNS record points to belongs to one of the organization's accounts. False means someone else may have claimed the target.
     consumers:
       - CTL.DNS.DANGLING.001
       - CTL.DNS.DANGLING.002
@@ -9865,6 +9949,8 @@ contracts:
 
   - field: dns_service.is_private_zone
     type: boolean
+    postcondition: >
+      True if the Route 53 hosted zone is private (route53:GetHostedZone Config.PrivateZone). The VPC association and query-logging controls use true as a guard.
     consumers:
       - CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001
       - CTL.ROUTE53.PRIVATE.NOVPC.001
@@ -9910,6 +9996,8 @@ contracts:
 
   - field: dns_service.query_logging_enabled
     type: boolean
+    postcondition: >
+      True if DNS query logging is configured for the hosted zone: route53:ListQueryLoggingConfigs returns a config for it. The encryption and retention controls use true as a guard.
     consumers:
       - CTL.ROUTE53.QUERYLOG.ENCRYPT.001
       - CTL.ROUTE53.QUERYLOG.PUBLIC.001
@@ -10402,6 +10490,8 @@ contracts:
 
   - field: gcp.database.cloudsql.engine
     type: string
+    postcondition: >
+      Database engine family of the Cloud SQL instance: "MYSQL", "POSTGRES" or "SQLSERVER", the prefix of databaseVersion in the Cloud SQL Admin API instances.get.
     consumers:
       - CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001
       - CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001
@@ -11019,6 +11109,8 @@ contracts:
 
   - field: governance.data_classification
     type: string
+    postcondition: >
+      Value of the resource's data classification tag, lowercased; the approved values are public, internal, confidential, restricted, pii, phi and pci. Absent when the resource has no such tag, which several controls treat as the finding.
     consumers:
       - CTL.DATACLASS.PROD.UNTAGGED.001
       - CTL.DATACLASS.TAG.INVERTED.001
@@ -11131,6 +11223,8 @@ contracts:
 
   - field: governance.events.auth_type
     type: string
+    postcondition: >
+      The EventBridge connection's AuthorizationType as events:DescribeConnection returns it: "API_KEY", "BASIC" or "OAUTH_CLIENT_CREDENTIALS".
     consumers:
       - CTL.EVENTBRIDGE.CONNECTION.APIKEY.PLAINTEXT.001
       - CTL.EVENTBRIDGE.CONNECTION.BASIC.PLAINTEXT.001
@@ -11158,6 +11252,8 @@ contracts:
 
   - field: governance.events.credentials_via_secret
     type: boolean
+    postcondition: >
+      True if the EventBridge connection's credentials are referenced from a customer Secrets Manager secret rather than given inline in the connection definition.
     consumers:
       - CTL.EVENTBRIDGE.CONNECTION.APIKEY.PLAINTEXT.001
       - CTL.EVENTBRIDGE.CONNECTION.BASIC.PLAINTEXT.001
@@ -11236,6 +11332,8 @@ contracts:
 
   - field: governance.events.has_dlq
     type: boolean
+    postcondition: >
+      True if every target of the EventBridge rule (events:ListTargetsByRule) or the Scheduler schedule (scheduler:GetSchedule) has a DeadLetterConfig. The DLQ-alarm control uses true as a guard.
     consumers:
       - CTL.EVENTBRIDGE.ALARM.DEADLETTER.001
       - CTL.EVENTBRIDGE.RULE.NODLQ.001
@@ -11640,6 +11738,8 @@ contracts:
 
   - field: governance.is_data_bearing
     type: boolean
+    postcondition: >
+      True if the resource holds customer data: its type is a data store (bucket, database, table, file system, queue, stream, secret, volume, snapshot and the like). The classification-tag controls apply only when it is true.
     consumers:
       - CTL.DATACLASS.PROD.UNTAGGED.001
       - CTL.DATACLASS.TAG.MISSING.001
@@ -12068,6 +12168,8 @@ contracts:
 
   - field: identity.access_advisor.available
     type: boolean
+    postcondition: >
+      True if IAM Access Advisor service-last-accessed data was retrieved for the principal (iam:GenerateServiceLastAccessedDetails then GetServiceLastAccessedDetails succeeded). The unused-permission controls use true as a guard.
     consumers:
       - CTL.IAM.ROLE.ENTROPY.INCOMPLETE.001
       - CTL.IAM.ROLE.PERMISSIONDRIFT.001
@@ -12143,6 +12245,8 @@ contracts:
 
   - field: identity.auth.mfa_enforced
     type: boolean
+    postcondition: >
+      True if the Cognito user pool requires MFA: cognito-idp:DescribeUserPool MfaConfiguration "ON" ("OPTIONAL" or "OFF" is false).
     consumers:
       - CTL.COGNITO.INCOMPLETE.001
       - CTL.COGNITO.MFA.001
@@ -12714,6 +12818,8 @@ contracts:
 
   - field: identity.console_access.mfa_enabled
     type: boolean
+    postcondition: >
+      True if the IAM user with a console password has at least one MFA device (iam:ListMFADevices, or mfa_active in the credential report).
     consumers:
       - CTL.IAM.CONSOLE.MFA.001
       - CTL.IAM.CROSSCLOUD.MFA.001
@@ -13808,6 +13914,8 @@ contracts:
 
   - field: identity.policies.has_admin_access
     type: boolean
+    postcondition: >
+      True if the principal's effective identity policies allow Action "*" on Resource "*" (AdministratorAccess or an equivalent inline or customer managed policy). Derived from its attached and inline policies, including those of its groups.
     consumers:
       - CTL.IAM.MFA.HWKEY.001
       - CTL.IAM.OAUTH.DELEGATIONBLAST.001
@@ -14190,6 +14298,8 @@ contracts:
 
   - field: identity.role.cross_account_trust_without_external_id
     type: boolean
+    postcondition: >
+      True if the role's trust policy lets a principal in another account assume it without an sts:ExternalId condition. Derived from iam:GetRole AssumeRolePolicyDocument.
     consumers:
       - CTL.IAM.IDENTITY.BLASTRADIUS.002
       - CTL.IAM.TRUST.EXTERNALID.001
@@ -14289,6 +14399,8 @@ contracts:
 
   - field: identity.role.workload_type
     type: string
+    postcondition: >
+      The kind of workload that assumes the IAM role, declared by tag or inferred from its trust policy: "agent" for an AI agent or non-human identity, "cicd" for a pipeline, or another value. The agent controls apply only to "agent".
     consumers:
       - CTL.IAM.AGENT.CHAIN.SENSITIVE.001
       - CTL.IAM.AGENT.LONGLIVEDKEYS.001
@@ -14359,6 +14471,8 @@ contracts:
 
   - field: identity.root.mfa_enabled
     type: boolean
+    postcondition: >
+      True if the root user has MFA: iam:GetAccountSummary AccountMFAEnabled is 1. The hardware-MFA control uses true as a guard.
     consumers:
       - CTL.IAM.INCOMPLETE.001
       - CTL.IAM.ROOT.HWMFA.001
@@ -14866,6 +14980,8 @@ contracts:
 
   - field: identity.trust.oidc.sub_claim_scoped
     type: boolean
+    postcondition: >
+      True if the OIDC trust policy restricts the token's sub claim (a StringEquals or StringLike condition on <provider>:sub) to specific repositories or workloads. False or absent when any subject from the provider can assume the role.
     consumers:
       - CTL.IAM.TRUST.OIDC.001
       - CTL.IAM.TRUST.OIDC.MUTABLE.SUBJECT.001
@@ -14913,6 +15029,8 @@ contracts:
 
   - field: identity.trust_policy.has_cross_account_trust
     type: boolean
+    postcondition: >
+      True if the role's trust policy names a principal in another AWS account. Derived from iam:GetRole AssumeRolePolicyDocument. The MFA, organization and session controls use true as a guard.
     consumers:
       - CTL.IAM.TRUST.MFA.001
       - CTL.IAM.TRUST.ORGBOUNDARY.001
@@ -15141,6 +15259,8 @@ contracts:
 
   - field: k8s.addon.addon_name
     type: string
+    postcondition: >
+      Name of the EKS add-on as eks:DescribeAddon returns it, for example "coredns", "vpc-cni", "aws-ebs-csi-driver" or "aws-efs-csi-driver".
     consumers:
       - CTL.EKS.COREDNS.AUTOSCALE.001
       - CTL.EKS.CSI.EBS.NOIRSA.001
@@ -16966,6 +17086,8 @@ contracts:
 
   - field: messaging.encryption.encrypted
     type: boolean
+    postcondition: >
+      True if the SNS topic or SQS queue is encrypted at rest: KmsMasterKeyId set (sns:GetTopicAttributes, sqs:GetQueueAttributes) or SqsManagedSseEnabled true.
     consumers:
       - CTL.SNS.ENCRYPT.001
       - CTL.SNS.INCOMPLETE.001
@@ -17162,6 +17284,8 @@ contracts:
 
   - field: messaging.sns.has_any_delivery_logging
     type: boolean
+    postcondition: >
+      True if the SNS topic has delivery status logging for at least one protocol (a <Protocol>SuccessFeedbackRoleArn or FailureFeedbackRoleArn attribute in sns:GetTopicAttributes).
     consumers:
       - CTL.SNS.DELIVERY.LOG.RETENTION.001
       - CTL.SNS.DELIVERY.STATUS.DISABLED.001
@@ -17710,6 +17834,8 @@ contracts:
 
   - field: monitoring.cloudwatch.has_ghost_subscription_dest
     type: boolean
+    postcondition: >
+      True if the log group's subscription filter (logs:DescribeSubscriptionFilters) sends to a Kinesis stream, Firehose delivery stream or Lambda function that no longer exists.
     consumers:
       - CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001
       - CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001
@@ -17818,6 +17944,8 @@ contracts:
 
   - field: monitoring.cloudwatch.subscription_destination_type
     type: string
+    postcondition: >
+      Kind of resource the subscription filter's destinationArn names: "kinesis", "firehose" or "lambda".
     consumers:
       - CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001
       - CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001
@@ -18204,6 +18332,8 @@ contracts:
 
   - field: network.dns.has_dmarc
     type: boolean
+    postcondition: >
+      True if the zone has a TXT record at _dmarc.<zone> starting with v=DMARC1. Derived from route53:ListResourceRecordSets. The enforcement and subdomain-policy controls use true as a guard.
     consumers:
       - CTL.ROUTE53.EMAIL.DMARC.MISSING.001
       - CTL.ROUTE53.EMAIL.DMARC.NOENFORCE.001
@@ -18300,6 +18430,8 @@ contracts:
 
   - field: network.dns.routing_policy
     type: string
+    postcondition: >
+      Routing policy of the Route 53 record set, lowercased: "simple", "failover", "weighted", "latency", "geolocation", "geoproximity" or "multivalue". Derived from route53:ListResourceRecordSets (Failover, Weight, Region, GeoLocation, MultiValueAnswer).
     consumers:
       - CTL.ROUTE53.FAILOVER.NOSECONDARY.001
       - CTL.ROUTE53.FAILOVER.SECONDARYNOHEALTH.001
@@ -18560,6 +18692,8 @@ contracts:
 
   - field: network.elb.is_classic
     type: boolean
+    postcondition: >
+      True if the load balancer is a Classic Load Balancer (listed by elasticloadbalancing:DescribeLoadBalancers in the 2012-06-01 API) rather than an Application, Network or Gateway Load Balancer.
     consumers:
       - CTL.ELB.CLB.DRAINING.001
       - CTL.ELB.CLB.HEALTHCHECK.MISSING.001
@@ -18637,6 +18771,8 @@ contracts:
 
   - field: network.elb.waf_associated
     type: boolean
+    postcondition: >
+      True if a WAF web ACL is associated with the load balancer (wafv2:GetWebACLForResource returns one). The rule, logging and deleted-ACL controls use true as a guard.
     consumers:
       - CTL.ELB.GHOST.WAF.001
       - CTL.ELB.WAF.COUNTONLY.001
@@ -18661,6 +18797,8 @@ contracts:
 
   - field: network.elb.waf_web_acl_exists
     type: boolean
+    postcondition: >
+      True if the WAF web ACL associated with the load balancer still exists (wafv2:GetWebACL succeeds for the associated ARN).
     consumers:
       - CTL.ELB.WAF.COUNTONLY.001
       - CTL.ELB.WAF.NOLOG.001
@@ -18829,6 +18967,8 @@ contracts:
 
   - field: network.flow_log.enabled
     type: boolean
+    postcondition: >
+      True if the VPC has at least one active flow log: ec2:DescribeFlowLogs with ResourceId the VPC and FlowLogStatus ACTIVE. The encryption control uses true as a guard.
     consumers:
       - CTL.VPC.FLOWLOG.001
       - CTL.VPC.FLOWLOG.ENCRYPT.001
@@ -19281,6 +19421,8 @@ contracts:
 
   - field: network.nacl.is_custom
     type: boolean
+    postcondition: >
+      True if the network ACL is not its VPC's default ACL (ec2:DescribeNetworkAcls IsDefault false).
     consumers:
       - CTL.VPC.NACL.EPHEMERAL.OVERBROAD.001
       - CTL.VPC.NACL.UNRESTRICTED.001
@@ -19438,6 +19580,8 @@ contracts:
 
   - field: network.security_group.has_unrestricted_ingress
     type: boolean
+    postcondition: >
+      True if the security group has an ingress rule from 0.0.0.0/0 or ::/0 (ec2:DescribeSecurityGroups IpPermissions).
     consumers:
       - CTL.VPC.POLLUTION.ORPHANEDSG.OPEN.001
       - CTL.VPC.SG.RECUR.001
@@ -19656,6 +19800,8 @@ contracts:
 
   - field: network.vpc.isolation_intent
     type: string
+    postcondition: >
+      The isolation the VPC's owner declared for it, from a VPC tag: "airgapped", "egress-restricted" or "internet-facing". Absent when the VPC carries no such tag; any other value is a finding.
     consumers:
       - CTL.VPC.EGRESS.ENDPOINT.ONLY.001
       - CTL.VPC.ISOLATION.INTENT.VALID.001
@@ -20376,6 +20522,8 @@ contracts:
 
   - field: reachability.exfiltration.path_to_internet_exists
     type: boolean
+    postcondition: >
+      True if the compute resource can send traffic to the internet: its subnet has a route to an internet or NAT gateway and its security groups and NACLs allow the egress. Derived from route tables, gateways, security groups and NACLs across the snapshot.
     consumers:
       - CTL.EXPOSURE.EXFIL.001
       - CTL.EXPOSURE.EXFIL.002
@@ -20535,6 +20683,8 @@ contracts:
 
   - field: role.over_privileged
     type: boolean
+    postcondition: >
+      True if the Lambda MicroVM role (build, connector or execution) is allowed actions beyond what its purpose needs, such as wildcard actions or resources. Derived from the role's attached and inline policies.
     consumers:
       - CTL.LAMBDA.MICROVM.BUILDROLE.001
       - CTL.LAMBDA.MICROVM.CONNROLE.001
@@ -20542,6 +20692,8 @@ contracts:
 
   - field: role.purpose
     type: string
+    postcondition: >
+      Which Lambda MicroVM role this is: "build", "connector" or "execution", from the MicroVM configuration that names the role.
     consumers:
       - CTL.LAMBDA.MICROVM.BUILDROLE.001
       - CTL.LAMBDA.MICROVM.CONNROLE.001
@@ -20561,6 +20713,8 @@ contracts:
 
   - field: role.workload_type
     type: string
+    postcondition: >
+      The kind of workload that assumes the role, declared by tag or inferred from its trust policy: "agent" (an AI agent), "cicd" (a CI/CD pipeline) or another value for human and break-glass roles.
     consumers:
       - CTL.LAMBDA.MICROVM.SHELLAUTH.001
       - CTL.LAMBDA.MICROVM.SHELLAUTH.ELEVATED.001
@@ -20705,6 +20859,8 @@ contracts:
 
   - field: search_service.access.custom_endpoint_enabled
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain has a custom endpoint: DomainEndpointOptions.CustomEndpointEnabled in opensearch:DescribeDomain. The certificate and public-target controls use true as a guard.
     consumers:
       - CTL.OPENSEARCH.CUSTOM.CERT.EXPIRY.001
       - CTL.OPENSEARCH.CUSTOM.CERT.UNTRUSTED.001
@@ -20732,6 +20888,8 @@ contracts:
 
   - field: search_service.access.fgac_enabled
     type: boolean
+    postcondition: >
+      True if fine-grained access control is enabled on the OpenSearch domain: opensearch:DescribeDomain AdvancedSecurityOptions.Enabled.
     consumers:
       - CTL.OPENSEARCH.AUTH.BASIC.OVER.FGAC.001
       - CTL.OPENSEARCH.FGAC.001
@@ -20848,6 +21006,8 @@ contracts:
 
   - field: search_service.access.publicly_accessible
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain has a public endpoint: opensearch:DescribeDomain returns Endpoint with no VPCOptions, or a public endpoint is still enabled after VPC migration.
     consumers:
       - CTL.OPENSEARCH.INCOMPLETE.001
       - CTL.OPENSEARCH.PUBLIC.001
@@ -20891,6 +21051,8 @@ contracts:
 
   - field: search_service.access.vpc_enabled
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain is deployed in a VPC: opensearch:DescribeDomain VPCOptions has subnets.
     consumers:
       - CTL.OPENSEARCH.CUSTOM.ENDPOINT.PUBLIC.001
       - CTL.OPENSEARCH.PUBLIC.AFTER.VPC.001
@@ -21008,6 +21170,8 @@ contracts:
 
   - field: search_service.audit.enabled
     type: boolean
+    postcondition: >
+      True if audit logging is enabled on the OpenSearch domain: LogPublishingOptions.AUDIT_LOGS.Enabled in opensearch:DescribeDomain. The category, log-group and capture controls use true as a guard.
     consumers:
       - CTL.OPENSEARCH.AUDIT.CATEGORIES.INCOMPLETE.001
       - CTL.OPENSEARCH.AUDIT.LOGGROUP.MISSING.001
@@ -21046,6 +21210,8 @@ contracts:
 
   - field: search_service.backup.manual_repo_registered
     type: boolean
+    postcondition: >
+      True if a manual snapshot repository (an S3 bucket) is registered on the OpenSearch domain, read through the domain's _snapshot API.
     consumers:
       - CTL.OPENSEARCH.SNAPSHOT.KEY.DRIFT.001
       - CTL.OPENSEARCH.SNAPSHOT.NOCROSSREGION.001
@@ -21109,6 +21275,8 @@ contracts:
 
   - field: search_service.capacity.dedicated_master_enabled
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain uses dedicated master nodes: ClusterConfig.DedicatedMasterEnabled in opensearch:DescribeDomain. The quorum and instance-type controls use true as a guard.
     consumers:
       - CTL.OPENSEARCH.MASTER.COUNT.NONQUORUM.001
       - CTL.OPENSEARCH.MASTER.NODEDICATED.001
@@ -21126,6 +21294,8 @@ contracts:
 
   - field: search_service.capacity.is_production
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain is tagged or named as production. The availability controls (zones, data nodes, dedicated masters, replicas) apply only when it is true.
     consumers:
       - CTL.OPENSEARCH.AZ.SINGLE.001
       - CTL.OPENSEARCH.DATA.NODE.SINGLE.001
@@ -21239,6 +21409,8 @@ contracts:
 
   - field: search_service.crosscluster.has_connections
     type: boolean
+    postcondition: >
+      True if the OpenSearch domain has at least one outbound or inbound cross-cluster connection (opensearch:DescribeOutboundConnections / DescribeInboundConnections).
     consumers:
       - CTL.OPENSEARCH.CCS.NOTLSVERIFY.001
       - CTL.OPENSEARCH.CCS.PUBLIC.001
@@ -21635,7 +21807,9 @@ contracts:
       - CTL.SECRET.BLAST.001
 
   - field: secret.blast_radius.target_sensitivity
-    type: boolean
+    type: string
+    postcondition: >
+      Classification of the most sensitive resource the secret grants access to, lowercased: for example "phi", "pii", "confidential" or "public". Taken from that resource's data classification tag; absent when it cannot be determined, which the incomplete-data control reports.
     consumers:
       - CTL.SECRET.BLAST.001
       - CTL.SECRET.BLAST.002
@@ -21881,6 +22055,8 @@ contracts:
 
   - field: secret.rotation.rotation_enabled
     type: boolean
+    postcondition: >
+      True if rotation is enabled for the secret: secretsmanager:DescribeSecret RotationEnabled. The interval, staleness and rotation-Lambda controls use true as a guard.
     consumers:
       - CTL.SECRETS.GHOST.ROTATIONLAMBDA.001
       - CTL.SECRETS.ROTATION.INTERVAL.LONG.001
@@ -22185,7 +22361,9 @@ contracts:
       - CTL.S3.POLICY.DISCLOSURE.001
 
   - field: storage.access.external_account_ids
-    type: boolean
+    type: list
+    postcondition: >
+      AWS account IDs outside the bucket's own account that its bucket policy (or, for directory, table and vector buckets, its resource policy) grants access to. An empty list when there are none. Derived from s3:GetBucketPolicy Principal values; CTL.S3.ACCESS.001 flags any ID not in its allowed_accounts parameter.
     consumers:
       - CTL.S3.ACCESS.001
       - CTL.S3.ACCESS.EXTERNAL.ORG.001
@@ -22303,6 +22481,8 @@ contracts:
 
   - field: storage.access.policy_has_scoping_condition
     type: boolean
+    postcondition: >
+      True if every Allow statement in the bucket policy that grants access beyond the bucket's own principals carries a scoping condition (aws:SourceAccount, aws:SourceArn, aws:PrincipalOrgID, aws:SourceVpce or similar). Derived from s3:GetBucketPolicy.
     consumers:
       - CTL.S3.POLICY.SCOPING.001
       - CTL.S3EXPRESS.POLICY.CROSSACCOUNT.001
@@ -22332,6 +22512,8 @@ contracts:
 
   - field: storage.access.public_list
     type: boolean
+    postcondition: >
+      True if anonymous principals can list the bucket's objects: a policy or ACL grants s3:ListBucket (or READ on the bucket) to everyone and Block Public Access does not neutralize it (GCS: storage.objects.list for allUsers or allAuthenticatedUsers).
     consumers:
       - CTL.GCS.PUBLIC.002
       - CTL.S3.PUBLIC.002
@@ -22548,6 +22730,8 @@ contracts:
 
   - field: storage.controls.public_access_fully_blocked
     type: boolean
+    postcondition: >
+      True if all four S3 Block Public Access settings (BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, RestrictPublicBuckets) are on for the bucket, or at account level (s3:GetPublicAccessBlock, s3control:GetPublicAccessBlock).
     consumers:
       - CTL.S3.AP.BYPASS.001
       - CTL.S3.CDN.EXPOSURE.001
@@ -22575,6 +22759,8 @@ contracts:
 
   - field: storage.encryption.algorithm
     type: string
+    postcondition: >
+      The bucket's default SSEAlgorithm from s3:GetBucketEncryption: "AES256", "aws:kms" or "aws:kms:dsse".
     consumers:
       - CTL.S3.ENCRYPT.003
       - CTL.S3.ENCRYPT.004
@@ -23071,6 +23257,8 @@ contracts:
 
   - field: storage.object_lock.enabled
     type: boolean
+    postcondition: >
+      True if Object Lock is enabled on the bucket: s3:GetObjectLockConfiguration ObjectLockEnabled "Enabled". The mode and retention controls use true as a guard.
     consumers:
       - CTL.S3.LOCK.001
       - CTL.S3.LOCK.002
@@ -23293,6 +23481,8 @@ contracts:
 
   - field: storage.versioning.enabled
     type: boolean
+    postcondition: >
+      True if object versioning is on: s3:GetBucketVersioning Status "Enabled" ("Suspended" or unset is false), or versioning.enabled on a GCS bucket.
     consumers:
       - CTL.GCS.VERSION.001
       - CTL.S3.MFADELETE.001
@@ -23485,6 +23675,8 @@ contracts:
 
   - field: threat_detection.enabled
     type: boolean
+    postcondition: >
+      True if Amazon GuardDuty has an enabled detector in the account and region: guardduty:ListDetectors returns one and GetDetector Status is ENABLED.
     consumers:
       - CTL.GUARDDUTY.ENABLED.001
       - CTL.GUARDDUTY.INCOMPLETE.001

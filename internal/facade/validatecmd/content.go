@@ -20,9 +20,11 @@ var canonicalKinds = map[string]schemas.Kind{
 // ValidateContent validates a single input document (the --in path) and
 // renders the report. kind is the canonical kind string ("control",
 // "observation", or "finding") resolved command-side, or "" for
-// auto-detection. controlsDir/observationsDir feed fix-hint generation.
+// auto-detection. source names the input in findings. controlsDir and
+// observationsDir feed fix-hint generation.
 func ValidateContent(
 	data []byte,
+	source string,
 	kind, schemaVersion string,
 	strict bool,
 	format, template string,
@@ -51,6 +53,19 @@ func ValidateContent(
 	result, err := service.Validate(req)
 	if err != nil {
 		return Result{}, fmt.Errorf("validation failed: %w", err)
+	}
+	// A control that passed the schema gets every check that needs no
+	// observations: the loader's post-schema checks and internal/core/controlcheck.
+	isControl := kind == "control" || (kind == "" && result.Summary.ControlsLoaded == 1)
+	if isControl && result.Diagnostics != nil && !result.Diagnostics.Failed() {
+		findings, lerr := LintControl(data, source)
+		if lerr != nil {
+			return Result{}, lerr
+		}
+		result.Diagnostics.RecordAll(findings)
+		if result.Diagnostics.Failed() {
+			result.Summary.ControlsLoaded = 0
+		}
 	}
 
 	var buf bytes.Buffer

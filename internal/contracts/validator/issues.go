@@ -2,6 +2,7 @@ package validator
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -86,7 +87,7 @@ func (v *Validator) ValidateControlYAML(raw []byte, opts ...Option) (*diag.Asses
 		Unmarshal:     yaml.Unmarshal,
 		FormatName:    "YAML",
 		VersionField:  "dsl_version",
-		Accepted:      []string{string(kernel.SchemaControl)},
+		Accepted:      []string{string(kernel.SchemaControl), "ctrl.v1.MINOR.PATCH (MINOR <= 1)"},
 		Kind:          string(schemas.KindControl),
 		IsYAML:        true,
 		DefaultAction: "Fix control to match DSL schema",
@@ -161,7 +162,15 @@ func (v *Validator) validateDocument(raw []byte, cfg docConfig, opts ...Option) 
 		return missingFieldResult(cfg.VersionField, fmt.Sprintf("Add %q field to %s", cfg.VersionField, cfg.FormatName)), nil
 	}
 
-	if !slices.Contains(cfg.Accepted, actual) {
+	if cfg.VersionField == "dsl_version" {
+		if _, err := kernel.ParseControlVersion(actual); err != nil {
+			fix := "Use a supported schema version"
+			if errors.Is(err, kernel.ErrControlVersionNewer) {
+				fix = "Upgrade Stave: this release supports control spec up to " + kernel.ControlSpecVersion + " and cannot know what a newer spec requires"
+			}
+			return unsupportedVersionResult(actual, cfg.Accepted, fix), nil
+		}
+	} else if !slices.Contains(cfg.Accepted, actual) {
 		return unsupportedVersionResult(actual, cfg.Accepted, "Use a supported schema version"), nil
 	}
 

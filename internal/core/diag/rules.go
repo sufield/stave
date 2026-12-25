@@ -44,4 +44,18 @@ const (
 	RuleInvalidNowTime         RuleID = "INVALID_NOW_TIME"
 	RulePackRegistryLoadFailed RuleID = "PACK_REGISTRY_LOAD_FAILED"
 	RuleUnknownControlPack     RuleID = "UNKNOWN_CONTROL_PACK"
+
+	// Control checks that need no observations (internal/core/controlcheck),
+	// run by stave lint and by the built-in catalog gate.
+	RuleControlTestNotApplicable RuleID = "CONTROL_TEST_NOT_APPLICABLE"
+	RuleControlTestVerdict       RuleID = "CONTROL_TEST_VERDICT_MISMATCH"
+	RuleContractTypeConflict     RuleID = "CONTRACT_TYPE_CONFLICT"
+	RuleControlTypeMismatch      RuleID = "CONTROL_TYPE_MISMATCH"
+	RuleControlOrderOnString     RuleID = "CONTROL_ORDER_ON_STRING"
+	RuleControlUndeclaredField   RuleID = "CONTROL_UNDECLARED_FIELD"
+	RuleControlUnknownAssetType  RuleID = "CONTROL_UNKNOWN_ASSET_TYPE"
+	RuleControlContradiction     RuleID = "CONTROL_CONTRADICTION"
+	RuleControlTautology         RuleID = "CONTROL_TAUTOLOGY"
+	RuleControlValueAndParam     RuleID = "CONTROL_VALUE_AND_PARAM"
+	RuleControlShadowsBuiltin    RuleID = "CONTROL_SHADOWS_BUILTIN"
 )

@@ -1,7 +1,6 @@
 package schemas_test
 
 import (
-	"encoding/json"
 	"io/fs"
 	"slices"
 	"strings"
@@ -30,22 +29,6 @@ func TestControlFieldsAreDeclared(t *testing.T) {
 // undeclaredControlFields returns sorted "asset_type<TAB>field<TAB>control" lines.
 func undeclaredControlFields(t *testing.T) []string {
 	t.Helper()
-	schemaFor := map[string]map[string]any{}
-	loadSchema := func(assetType string) map[string]any {
-		if s, ok := schemaFor[assetType]; ok {
-			return s
-		}
-		raw, err := fs.ReadFile(schemas.FS, "observation/v1/asset-types/"+assetType+".schema.json")
-		var s map[string]any
-		if err == nil {
-			if err := json.Unmarshal(raw, &s); err != nil {
-				t.Fatalf("%s schema: %v", assetType, err)
-			}
-		}
-		schemaFor[assetType] = s
-		return s
-	}
-
 	var out []string
 	err := fs.WalkDir(controls.FS, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".yaml") {
@@ -65,13 +48,12 @@ func undeclaredControlFields(t *testing.T) []string {
 		}
 		fields := predicateFields(c.Predicate, nil)
 		for _, at := range c.AssetTypes {
-			s := loadSchema(at)
-			if s == nil {
+			if _, _, known := schemas.AssetField(at, ""); !known {
 				out = append(out, at+"\t(no asset-type schema)\t"+c.ID)
 				continue
 			}
 			for _, f := range fields {
-				if !declared(s, s, strings.Split(f, ".")) {
+				if _, declared, _ := schemas.AssetField(at, f); !declared {
 					out = append(out, at+"\t"+f+"\t"+c.ID)
 				}
 			}
@@ -101,45 +83,4 @@ func predicateFields(n any, acc []string) []string {
 		}
 	}
 	return acc
-}
-
-// declared reports whether path is declared under node's properties,
-// following local $refs and any allOf/anyOf/oneOf branch.
-func declared(root, node map[string]any, path []string) bool {
-	if len(path) == 0 {
-		return true
-	}
-	if ref, ok := node["$ref"].(string); ok && strings.HasPrefix(ref, "#/") {
-		if target := resolve(root, ref); target != nil {
-			return declared(root, target, path)
-		}
-	}
-	for _, k := range []string{"allOf", "anyOf", "oneOf"} {
-		if list, ok := node[k].([]any); ok {
-			for _, b := range list {
-				if m, ok := b.(map[string]any); ok && declared(root, m, path) {
-					return true
-				}
-			}
-		}
-	}
-	if items, ok := node["items"].(map[string]any); ok && declared(root, items, path) {
-		return true
-	}
-	props, _ := node["properties"].(map[string]any)
-	child, ok := props[path[0]].(map[string]any)
-	return ok && declared(root, child, path[1:])
-}
-
-func resolve(root map[string]any, ref string) map[string]any {
-	var cur any = root
-	for _, p := range strings.Split(strings.TrimPrefix(ref, "#/"), "/") {
-		m, ok := cur.(map[string]any)
-		if !ok {
-			return nil
-		}
-		cur = m[p]
-	}
-	m, _ := cur.(map[string]any)
-	return m
 }

@@ -201,6 +201,18 @@ func parseParams(req Request) validateParams {
 // executeValidateRun, but self-constructs the repositories (matching
 // stave.Validate) instead of receiving cmd/cmdutil/compose factories.
 func executeValidateRun(ctx context.Context, req Request, params validateParams) (*appvalidation.Report, error) {
+	// Lint every control file first, so one run reports the problems in
+	// all of them; a listing error is left for the loader below to report.
+	var controlFindings []diag.Finding
+	if req.ControlsDir != "" {
+		if fs, err := lintControlsDir(ctx, req.ControlsDir); err == nil {
+			controlFindings = fs
+		}
+		lint := &diag.Assessment{Findings: controlFindings}
+		if lint.Failed() {
+			return &appvalidation.Report{Diagnostics: lint}, nil
+		}
+	}
 	obsLoader := observations.NewObservationLoader()
 	ctlLoader := ctlyaml.NewControlLoader(
 		ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()),
@@ -227,6 +239,12 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	result, err := runner.Execute(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("execute validation: %w", err)
+	}
+	if len(controlFindings) > 0 {
+		if result.Diagnostics == nil {
+			result.Diagnostics = diag.NewAssessment()
+		}
+		result.Diagnostics.RecordAll(controlFindings)
 	}
 	return result, nil
 }

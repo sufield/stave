@@ -213,30 +213,10 @@ func (r *ControlStore) unmarshal(path string, data []byte) (policy.ControlDefini
 	if err != nil {
 		return policy.ControlDefinition{}, fmt.Errorf("parsing YAML in %q: %w", path, err)
 	}
-	if err := r.resolveAlias(&ctl); err != nil {
-		return policy.ControlDefinition{}, fmt.Errorf("resolving alias in %q: %w", path, err)
-	}
-	if err := ctl.Prepare(); err != nil {
-		return policy.ControlDefinition{}, fmt.Errorf("preparing %q: %w", path, err)
+	if err := controlyaml.FirstError(&ctl, controlyaml.PrepareControl(&ctl, r.aliasResolver)); err != nil {
+		return policy.ControlDefinition{}, fmt.Errorf("loading %q: %w", path, err)
 	}
 	return ctl, nil
-}
-
-// resolveAlias expands unsafe_predicate_alias into unsafe_predicate.
-func (r *ControlStore) resolveAlias(ctl *policy.ControlDefinition) error {
-	alias := strings.TrimSpace(ctl.UnsafePredicateAlias)
-	if alias == "" {
-		return nil
-	}
-	if r.aliasResolver == nil {
-		return fmt.Errorf("unsafe_predicate_alias %q requires an alias resolver", alias)
-	}
-	expanded, ok := r.aliasResolver(alias)
-	if !ok {
-		return fmt.Errorf("unknown unsafe_predicate_alias %q", alias)
-	}
-	ctl.UnsafePredicate = expanded
-	return nil
 }
 
 func autoClassify(controls []policy.ControlDefinition) {

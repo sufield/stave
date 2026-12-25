@@ -1,10 +1,10 @@
-# Stave Control Template (ctrl.v1)
+# Stave Control Template (ctrl.v1.1.0)
 #
 # Fill in every field marked TODO. Remove the TODO comment when done.
-# Run `stave test --control this-file.yaml` to exercise the embedded
-# tests block as you author.
+# Run `stave lint --in this-file.yaml --kind control` to exercise the
+# embedded tests block as you author.
 
-dsl_version: ctrl.v1
+dsl_version: ctrl.v1.1.0
 
 # Naming convention: CTL.<SERVICE>.<CATEGORY>.<SHORTNAME>.<NNN>
 # Service slug matches asset-type prefix (S3, IAM, COGNITO, ...).
@@ -105,7 +105,7 @@ failure: >
   TODO Short statement of what the operator's posture looks like at the
   moment the misconfiguration is triggered.
 
-# Embedded test cases. Stave runs these via `stave test --control <file>`.
+# Embedded test cases. `stave lint --in <file> --kind control` runs them.
 # Each case must have a verdict (VIOLATION or PASS) and a fully-shaped
 # asset. Use exactly two cases minimum: one VIOLATION (the writeup) and
 # one PASS (the remediated state).

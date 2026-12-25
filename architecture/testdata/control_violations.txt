@@ -1,0 +1,700 @@
+CONTRACT_TYPE_CONFLICT	accounts.des_only_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	accounts.inactive_admin_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	accounts.password_not_required_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	accounts.reversible_encryption_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	accounts.unconstrained_delegation_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	ai.payment.payment_session_expiry_seconds	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	ai.runtime.policy_tool_coverage	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.access_log.log_group_retention_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.apikey.usage_plan_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.deployment.count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.domain.base_path_mapping_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.domain.custom_domain_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.models.open_schema_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.models.unassociated_model_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.tags.environment	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	api.usage_plan.stage_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	api.vpc_link.integration_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	apiserver.insecure_port	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	azure.compute.app.tls_min_version	contract integer; literal string
+CONTRACT_TYPE_CONFLICT	azure.database.mysql.tls_min_version	contract integer; literal string
+CONTRACT_TYPE_CONFLICT	azure.database.sql.tls_minimum_version	contract integer; literal string
+CONTRACT_TYPE_CONFLICT	backup.plans_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cdn.cloudfront.custom_error_response_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cdn.cloudfront.origin_bucket_distribution_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cdn.function.association_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cdn.key_group.distribution_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cdn.lambda_edge.association_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cloudflare.zone.min_tls_version	contract integer; literal string
+CONTRACT_TYPE_CONFLICT	compliance.config.conformance_pack_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compliance.config.noncompliant_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compliance.config.org_conformance_pack_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.catch_states_all_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.choice_without_default_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.dm_no_itembatcher_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.dm_no_resultwriter_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.dm_no_tolerance_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.dm_s3_no_prefix_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.heartbeat_gt_timeout_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.inline_map_large_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.lambda_crossregion_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.lambda_resource_latest_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.lambda_timeout_gt_task_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.lambda_unpinned_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.map_maxconcurrency_zero_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.map_no_maxconcurrency_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.map_without_catch_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.parallel_without_catch_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.resultpath_null_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.retry_no_backoff_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.retry_states_all_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.retry_zero_attempts_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.sync_no_catch_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.sync_no_retry_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.sync_unsupported_resource_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.tasks_without_catch	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.wait_hardcoded_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.waitforcallback_no_timeout_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.asl.waitfortoken_no_heartbeat_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.concurrency.reserved_value	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.ec2.inspector_findings_stale_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.network.imds_hop_limit	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.network.vpc_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.operational.zombie_activity_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	compute.os.pending_security_patches	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	container.deployment.min_healthy_percent	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	container.revision_history.stale_credential_revision_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	container.scaling.min_capacity	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	container.task_role.s3_write_scope	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	controller_manager.terminated_pod_gc_threshold	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cryptography.dependent_resource_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	cryptography.multi_region.replica_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	database.dynamodb.global_replica_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	database.encryption.sse_type	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	filesystem.lifecycle_policy.transition_to_ia_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	gcp.compute.ssl.min_tls_version	contract integer; literal string
+CONTRACT_TYPE_CONFLICT	governance.events.consuming_rule_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	governance.events.retention_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	governance.events.rule_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	governance.events.secondary_rule_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	governance.events.target_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	identity.access_keys.active_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	identity.cognito.external_idp_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	identity.org.tag_policy_enforced_key_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	identity.password_policy.max_password_age	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.addon.eniconfig_cr_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.cluster.access_entry_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.cluster.aws_auth_mapping_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.cluster.warm_workload_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.image_pull_secret.namespace_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.egress_policy_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.ingress_policy_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.limit_range_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.resource_quota_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.tenant_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.namespace.workload_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.network_policy.peer_match_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.nodegroup.imds_hop_limit	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.nodegroup.instance_profile_shared_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	k8s.service.endpoint_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	kubelet.event_record_qps	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	kubelet.read_only_port	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	monitoring.cloudwatch.action_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	monitoring.cloudwatch.alarm_severity	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	monitoring.retention_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	network.elb.healthy_target_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	network.elb.total_target_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	network.vpc_bpa.exclusion_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	password_policy.lockout_threshold	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	password_policy.min_age_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	reachability.anonymous_path.target_data_classification	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	reachability.sovereignty.target_sensitivity	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	scaling.availability_zone_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	search_service.access.fgac_internal_user_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	search_service.access.role_mapping_dangling_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	search_service.access.saml_role_mappings_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	search_service.capacity.indices_with_zero_replicas	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	secret.lifecycle.dependent_resource_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	storage.access.public_read_scope	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	storage.access_keys.count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	storage.logging_destination.lifecycle_expiration_days	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	storage.object_ownership.rule	contract boolean; literal string
+CONTRACT_TYPE_CONFLICT	transformation.lambda_role_reach_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	waf.ip_set.address_count	contract boolean; literal number
+CONTRACT_TYPE_CONFLICT	waf.rules.rule_count	contract boolean; literal number
+CONTROL_ORDER_ON_STRING	CTL.AZURE.APP.TLS.001	properties.azure.compute.app.tls_min_version lt
+CONTROL_ORDER_ON_STRING	CTL.AZURE.MYSQL.TLS.001	properties.azure.database.mysql.tls_min_version lt
+CONTROL_ORDER_ON_STRING	CTL.AZURE.SQL.TLS.001	properties.azure.database.sql.tls_minimum_version lt
+CONTROL_ORDER_ON_STRING	CTL.CLOUDFLARE.ZONE.TLS.001	properties.cloudflare.zone.min_tls_version lt
+CONTROL_ORDER_ON_STRING	CTL.GCP.COMPUTE.SSL.001	properties.gcp.compute.ssl.min_tls_version lt
+CONTROL_TEST_NOT_APPLICABLE	CTL.AUDITMANAGER.ENABLED.001	tests[0] Audit Manager not enabled fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.AUDITMANAGER.ENABLED.001	tests[1] Audit Manager enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.BACKUP.GHOST.VAULT.S3.001	tests[0] backup export to deleted S3 fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.BACKUP.GHOST.VAULT.S3.001	tests[1] backup export to live S3 passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.BEDROCK.AGENT.CLASSIC.DEPRECATED.001	tests[1] AgentCore runtime passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001	tests[0] template bucket with untrusted write access fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001	tests[1] template bucket with restricted write access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.FUNCTION.001	tests[0] orphan function fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.FUNCTION.001	tests[1] associated function passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.KEYGROUP.001	tests[0] orphan key group fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.KEYGROUP.001	tests[1] used key group passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001	tests[0] orphan Lambda@Edge fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001	tests[1] associated Lambda@Edge passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.MULTIDIST.SAMEORIGIN.001	tests[0] inconsistent distributions fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDFRONT.MULTIDIST.SAMEORIGIN.001	tests[1] consistent distributions pass
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDTRAIL.LAKE.ENCRYPT.001	tests[0] Event data store without CMK fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDTRAIL.LAKE.ENCRYPT.001	tests[1] Event data store with CMK passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDTRAIL.LAKE.RETENTION.001	tests[0] Event data store with 90 day retention fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDTRAIL.LAKE.RETENTION.001	tests[1] Event data store with 365 day retention passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ALARM.COMPOSITE.NOACTION.001	tests[0] composite without actions fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ALARM.COMPOSITE.NOACTION.001	tests[1] composite with action passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ALARM.SAMETOPIC.BLAST.001	tests[0] ten critical alarms on one topic fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ALARM.SAMETOPIC.BLAST.001	tests[1] alarms split across topics passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.DESTINATION.OPEN.001	tests[0] open destination policy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.DESTINATION.OPEN.001	tests[1] org-restricted destination passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.NOCENTRALIZED.001	tests[0] org without centralized logging fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.NOCENTRALIZED.001	tests[1] org with centralized logging passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.NOCENTRALIZED.001	tests[2] standalone account does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.RETENTION.INCONSISTENT.001	tests[0] destination retains less than source fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.RETENTION.INCONSISTENT.001	tests[1] matching retention passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.CROSSACCOUNT.RETENTION.INCONSISTENT.001	tests[2] destination retains longer than source fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.COMPOSITE.CHILD.001	tests[0] composite alarm with deleted child fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.COMPOSITE.CHILD.001	tests[1] composite alarm with all children present passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.METRICFILTER.LOGGROUP.001	tests[0] metric filter on deleted log group fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.METRICFILTER.LOGGROUP.001	tests[1] metric filter on active log group passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.METRICFILTER.LOGGROUP.001	tests[2] filter on deleted CloudTrail log group fires (compound — every CT alarm is dead)
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001	tests[0] subscription with deleted Kinesis stream fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001	tests[1] subscription with active Kinesis stream passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001	tests[0] subscription with deleted Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001	tests[1] subscription with active Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOG.DATAPROTECTION.001	tests[0] Log group without data protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOG.DATAPROTECTION.001	tests[1] Log group with data protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.ENCRYPT.CMK.001	tests[0] log group without CMK fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.ENCRYPT.CMK.001	tests[1] log group with CMK passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.ORPHAN.001	tests[0] log group with no events for 120 days fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.ORPHAN.001	tests[1] log group with recent events passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001	tests[0] cross-account without OrgID fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001	tests[1] cross-account with OrgID passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001	tests[2] same-account log group does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.PUBLIC.001	tests[0] log group with public policy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.PUBLIC.001	tests[1] log group with service principal and source ARN passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.POLICY.PUBLIC.001	tests[2] log group without resource policy passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.RETENTION.SHORT.001	tests[0] 30-day retention with 365-day requirement fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.RETENTION.SHORT.001	tests[1] 365-day retention meeting requirement passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.LOGGROUP.RETENTION.SHORT.001	tests[2] log group without retention does not fire (NORETENTION catches that)
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.DECOMMISSIONED.001	tests[0] filter on decommissioned service fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.DECOMMISSIONED.001	tests[1] filter on active service passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.NOALARM.001	tests[0] metric filter without alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.NOALARM.001	tests[1] metric filter with alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.NODEFAULT.001	tests[0] metric filter without default value fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.METRICFILTER.NODEFAULT.001	tests[1] metric filter with default value 0 passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ORPHAN.DASHBOARD.001	tests[0] dashboard not viewed for 120 days fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ORPHAN.DASHBOARD.001	tests[1] actively viewed dashboard passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ORPHAN.LOGGROUP.SERVICE.001	tests[0] log group for deleted Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.ORPHAN.LOGGROUP.SERVICE.001	tests[1] log group for live Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001	tests[0] cross-account unencrypted destination fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001	tests[1] cross-account encrypted destination passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001	tests[2] same-account subscription does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOORG.001	tests[0] cross-account destination without OrgID fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOORG.001	tests[1] cross-account destination with OrgID passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOORG.001	tests[2] same-account subscription does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.FILTER.NOALARM.001	tests[0] destination with no monitoring fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.FILTER.NOALARM.001	tests[1] destination with monitoring passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.GHOST.FIREHOSE.001	tests[0] subscription filter on deleted Firehose fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CLOUDWATCH.SUBSCRIPTION.GHOST.FIREHOSE.001	tests[1] subscription filter on live Firehose passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ACCESSTTL.001	tests[0] 24-hour access token fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ACCESSTTL.001	tests[1] 1-hour access token passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ALLFLOWS.001	tests[0] all flows enabled fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ALLFLOWS.001	tests[1] single flow passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ALLSCOPES.001	tests[0] all scopes enabled fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ALLSCOPES.001	tests[1] scoped client passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ATTRRW.001	tests[0] client with all attributes RW fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.ATTRRW.001	tests[1] scoped attribute access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.CLIENTCREDS.001	tests[0] client mixing flows fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.CLIENTCREDS.001	tests[1] user-only client passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.HTTPCALLBACK.001	tests[0] http callback fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.HTTPCALLBACK.001	tests[1] https-only callbacks pass
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.IDTTL.001	tests[0] 24-hour ID token fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.IDTTL.001	tests[1] 1-hour ID token passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.IMPLICITFLOW.001	tests[0] implicit flow enabled fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.IMPLICITFLOW.001	tests[1] code-only flow passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.LOCALHOST.001	tests[0] localhost in callback list fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.LOCALHOST.001	tests[1] production-only callbacks pass
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.NOLOGOUT.001	tests[0] no logout URL fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.NOLOGOUT.001	tests[1] logout URL configured passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.NOSECRET.001	tests[0] confidential client without secret fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.NOSECRET.001	tests[1] confidential client with secret passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.NOSECRET.001	tests[2] public client without secret passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.REFRESHTTL.001	tests[0] 365-day refresh token fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.REFRESHTTL.001	tests[1] 30-day refresh token passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.USERPASSWORDAUTH.001	tests[2] non-app-client asset passes (wrong kind)
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.WILDCARDCB.001	tests[0] wildcard callback fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.CLIENT.WILDCARDCB.001	tests[1] explicit callbacks pass
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.ORPHAN.CLIENT.001	tests[0] dormant app client fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.ORPHAN.CLIENT.001	tests[1] active app client passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.TOKEN.REFRESHNOROT.001	tests[0] rotation disabled fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.COGNITO.TOKEN.REFRESHNOROT.001	tests[1] rotation enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001	tests[0] broad DeleteRecorder access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001	tests[1] scoped DeleteRecorder access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.DELETERULE.BROAD.001	tests[0] broad DeleteRule access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.DELETERULE.BROAD.001	tests[1] scoped DeleteRule access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.NOSCP.001	tests[0] org without Config SCP fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.NOSCP.001	tests[1] org with Config SCP passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.PUTRECORDER.BROAD.001	tests[0] broad PutRecorder access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.PUTRECORDER.BROAD.001	tests[1] scoped PutRecorder access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.PUTREMEDIATION.BROAD.001	tests[0] broad PutRemediation access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.PUTREMEDIATION.BROAD.001	tests[1] scoped PutRemediation access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.STOPRECORDER.BROAD.001	tests[0] broad StopRecorder access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ACCESS.STOPRECORDER.BROAD.001	tests[1] scoped StopRecorder access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.AGGREGATOR.NONE.001	tests[0] org without aggregator fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.AGGREGATOR.NONE.001	tests[1] org with aggregator passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.AGGREGATOR.NONE.001	tests[2] standalone account does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.NONE.001	tests[0] zero conformance packs fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.NONE.001	tests[1] conformance pack deployed passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.PARAMS.WEAKENED.001	tests[0] pack with weakened params fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.PARAMS.WEAKENED.001	tests[1] pack with default params passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.RULES.DISABLED.001	tests[0] pack with disabled rules fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.RULES.DISABLED.001	tests[1] pack with all rules active passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.SCORE.UNMONITORED.001	tests[0] pack without score alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.CONFORMANCE.SCORE.UNMONITORED.001	tests[1] pack with score alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.FAILURES.UNMONITORED.001	tests[0] account without delivery alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.FAILURES.UNMONITORED.001	tests[1] account with delivery alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.NOSNS.001	tests[0] delivery channel without SNS fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.NOSNS.001	tests[1] delivery channel with SNS passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.NOTCHANNEL.001	tests[0] recorder without delivery channel fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.NOTCHANNEL.001	tests[1] recorder with delivery channel passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.S3.NODELETE.001	tests[0] delivery bucket without delete-deny fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.DELIVERY.S3.NODELETE.001	tests[1] delivery bucket with delete-deny passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.GHOST.DELIVERY.S3.001	tests[0] delivery to deleted bucket fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.GHOST.DELIVERY.S3.001	tests[1] delivery to live bucket passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.GHOST.DELIVERY.SNS.001	tests[0] delivery channel with deleted SNS fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.GHOST.DELIVERY.SNS.001	tests[1] delivery channel with live SNS passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001	tests[0] remediation never executed with noncompliance fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001	tests[1] remediation with execution history passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001	tests[2] remediation never executed but no noncompliance does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001	tests[0] rule with zero evaluations and 90 days old fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001	tests[1] rule with evaluations passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001	tests[2] new rule under 30 days does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.SNAPSHOT.STALE.001	tests[0] 45-day stale snapshot fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.LIFECYCLE.SNAPSHOT.STALE.001	tests[1] recent snapshot passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.AGGREGATOR.UNENCRYPTED.001	tests[0] aggregator without CMK fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.AGGREGATOR.UNENCRYPTED.001	tests[1] aggregator with CMK passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.AUDIT.COLOCATED.001	tests[0] delivery to management account fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.AUDIT.COLOCATED.001	tests[1] delivery to dedicated audit account passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001	tests[0] org rules unprotected fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001	tests[1] org rules protected passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001	tests[2] standalone account does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NOCONFORMANCE.001	tests[0] org without org conformance pack fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NOCONFORMANCE.001	tests[1] org with org conformance pack passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NODELEGATED.001	tests[0] org without delegated admin fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NODELEGATED.001	tests[1] org with delegated admin passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NORULES.001	tests[0] org without org rules fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NORULES.001	tests[1] org with org rules passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NOTALLACCOUNTS.001	tests[0] org with accounts missing Config fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.NOTALLACCOUNTS.001	tests[1] org with full Config coverage passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001	tests[0] org with rules but no central remediation fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001	tests[1] org with central remediation passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RECORDER.NOTALLREGIONS.001	tests[0] recorder missing regions fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RECORDER.NOTALLREGIONS.001	tests[1] recorder in all regions passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RECORDER.ROLE.TRUST.BROAD.001	tests[0] recorder role trust beyond config service fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RECORDER.ROLE.TRUST.BROAD.001	tests[1] recorder role trust scoped to config passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.GHOST.ROLE.001	tests[0] remediation with deleted role fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.GHOST.ROLE.001	tests[1] remediation with valid role passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.GHOST.SSM.001	tests[0] remediation with deleted SSM doc fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.GHOST.SSM.001	tests[1] remediation with valid SSM doc passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.RETRIES.EXHAUSTED.001	tests[0] remediation with exhausted retries fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.REMEDIATION.RETRIES.EXHAUSTED.001	tests[1] succeeding remediation passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.DISABLED.001	tests[0] disabled rule fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.DISABLED.001	tests[1] active rule passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.GHOST.LAMBDA.001	tests[0] custom rule with deleted Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.GHOST.LAMBDA.001	tests[1] custom rule with live Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.LAMBDA.ERROR.001	tests[0] custom rule with all-errors Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.LAMBDA.ERROR.001	tests[1] custom rule with healthy Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001	tests[0] rule with noncompliant + no remediation fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001	tests[1] rule with remediation passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001	tests[2] rule with no noncompliant does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.NOTALLREGIONS.001	tests[0] rules in 4 of 16 regions fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.CONFIG.RULE.NOTALLREGIONS.001	tests[1] rules in all recorder regions passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001	tests[2] non-sensitive service resource without classification passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.DMS.GHOST.TARGET.S3.001	tests[0] replication to deleted S3 fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.DMS.GHOST.TARGET.S3.001	tests[1] replication to live S3 passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.EC2.IMDSV2.001	tests[0] instance with IMDSv2 required passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.EC2.IMDSV2.001	tests[1] instance with IMDSv2 not required fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.EC2.IMDSV2.001	tests[2] non-instance asset passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.EC2.PUBLIC.001	tests[0] instance with public IP fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.EC2.PUBLIC.001	tests[1] instance without public IP passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ECS.TASKROLE.SELFDEPLOY.001	tests[2] non-ECS task passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ACCESSLOG.PERMISSION.001	tests[0] ELB with bucket but no write permission fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ACCESSLOG.PERMISSION.001	tests[1] ELB with writable bucket passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.5XX.001	tests[0] ALB without 5xx alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.5XX.001	tests[1] ALB with 5xx alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.5XX.001	tests[2] NLB without 5xx alarm does not fire (NLB has no HTTP errors)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.REJECTEDCONNECTION.001	tests[0] ELB without rejected-connection alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.REJECTEDCONNECTION.001	tests[1] ELB with rejected-connection alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.RESPONSETIME.001	tests[0] ELB without response-time alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.RESPONSETIME.001	tests[1] ELB with response-time alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.TLSERROR.001	tests[0] ELB without TLS error alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.TLSERROR.001	tests[1] ELB with TLS error alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.UNHEALTHYHOST.001	tests[0] ELB without unhealthy host alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALARM.UNHEALTHYHOST.001	tests[1] ELB with unhealthy host alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001	tests[0] app cookie without secure flag fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001	tests[1] app cookie with secure flag passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.COGNITO.GHOST.001	tests[0] ghost Cognito pool fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.COGNITO.GHOST.001	tests[1] active Cognito pool passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.COGNITO.GHOST.001	tests[2] ghost Cognito + OnUnauthenticated=allow fires (silent bypass)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001	tests[0] rule with OnUnauthenticated=allow fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001	tests[1] rule with OnUnauthenticated=authenticate passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001	tests[2] rule with OnUnauthenticated=deny passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.BACKEND.DIRECT.ACCESS.001	tests[0] backend with broad SG fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.BACKEND.DIRECT.ACCESS.001	tests[1] backend behind ALB SG passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.CHAIN.INCOMPLETE.001	tests[0] incomplete chain fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.CHAIN.INCOMPLETE.001	tests[1] complete chain passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.EXPIRY.WARN.001	tests[0] 15-day expiry fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.EXPIRY.WARN.001	tests[1] 90-day expiry passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.MISMATCH.001	tests[0] SAN mismatch fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.MISMATCH.001	tests[1] SAN matches passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.NOTACM.001	tests[0] IAM-uploaded certificate fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.NOTACM.001	tests[1] ACM certificate passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.RENEWAL.FAILING.001	tests[0] ACM renewal FAILED with 30 days to expiry fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.RENEWAL.FAILING.001	tests[1] ACM renewal SUCCESS passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.RENEWAL.FAILING.001	tests[2] imminent expiry with renewal failing fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.SELFSIGNED.001	tests[0] self-signed cert fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.SELFSIGNED.001	tests[1] CA-issued cert passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.STALE.001	tests[0] stale certs present fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.STALE.001	tests[1] clean listener passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.WEAKKEY.001	tests[0] RSA-1024 cert fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CERT.WEAKKEY.001	tests[1] RSA-2048 cert passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CLB.DRAINING.001	tests[0] CLB without connection draining fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CLB.DRAINING.001	tests[1] CLB with connection draining passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CLB.HEALTHCHECK.MISSING.001	tests[0] CLB without health check fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CLB.HEALTHCHECK.MISSING.001	tests[1] CLB with health check passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CROSSACCOUNT.PRIVATELINK.OPEN.001	tests[0] endpoint service allowing all fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CROSSACCOUNT.PRIVATELINK.OPEN.001	tests[1] endpoint service with restricted principals passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CROSSACCOUNT.SHARED.BLASTRADIUS.001	tests[0] ALB with 8 services fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.CROSSACCOUNT.SHARED.BLASTRADIUS.001	tests[1] ALB with 2 target groups for one service passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.ACCESSLOG.001	tests[0] ELB with deleted access log bucket fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.ACCESSLOG.001	tests[1] ELB with active access log bucket passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.TARGET.LAMBDA.001	tests[0] target group with deleted Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.TARGET.LAMBDA.001	tests[1] target group with active Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.WAF.001	tests[0] ALB with deleted web ACL fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.WAF.001	tests[1] ALB with active web ACL passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.GHOST.WAF.001	tests[2] internet-facing ALB with ghost WAF fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.CLB.MIGRATION.001	tests[0] CLB fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.CLB.MIGRATION.001	tests[1] ALB passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.DORMANT.001	tests[0] 120-day dormant internet-facing ALB fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.DORMANT.001	tests[1] 5-day-active ALB passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.DORMANT.001	tests[2] dormant internal ALB fires (less severe but still latent)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.ORPHAN.TARGETGROUP.001	tests[0] orphan target group with 3 targets fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LIFECYCLE.ORPHAN.TARGETGROUP.001	tests[1] associated target group passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LISTENER.DEFAULTFORWARD.001	tests[0] listener with auth rules + unauthenticated default fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LISTENER.DEFAULTFORWARD.001	tests[1] listener with auth on default action passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LISTENER.DEFAULTFORWARD.001	tests[2] listener with no auth rules at all does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.LISTENER.DEFAULTFORWARD.001	tests[3] default forwards to a different target group sharing instances with an auth target fires (false-negative trap — instance-level overlap)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.INTERNAL.PUBLICSUBNET.001	tests[0] internal LB in public subnets fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.INTERNAL.PUBLICSUBNET.001	tests[1] internal LB in private subnets passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.INTERNETFACING.PRIVATESUBNET.001	tests[0] internet-facing LB in private subnets fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.INTERNETFACING.PRIVATESUBNET.001	tests[1] internet-facing LB in public subnets passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.SINGLEAZ.001	tests[0] 2 subnets both in us-east-1a fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.SINGLEAZ.001	tests[1] subnets in 2 unique AZs passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.NETWORK.SINGLEAZ.001	tests[2] 3 subnets all in same AZ fires (count doesn't help)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.REDIRECT.TARGET.HTTP.001	tests[0] HTTP redirect target fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.REDIRECT.TARGET.HTTP.001	tests[1] HTTPS redirect target passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.NLBBYPASS.001	tests[0] NLB targeting the same instances as a gated ALB fires (vulnerable)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.NLBBYPASS.001	tests[1] NLB targeting disjoint instances passes (false-positive trap)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.NLBBYPASS.001	tests[2] NLB IP target resolving to a gated ALB instance fires (false-negative trap — IP-to-instance)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.PATHEQUIV.001	tests[0] backend reachable via gated ALB-1 and ungated ALB-2 fires (vulnerable)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.PATHEQUIV.001	tests[1] every path carries equivalent controls passes (false-positive trap)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.PATHEQUIV.001	tests[2] instance shared across two target groups (auth rule vs default rule) fires (false-negative trap — instance-level overlap)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.RULESHADOW.001	tests[0] broad /* no-auth rule before /admin auth rule fires (vulnerable)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.RULESHADOW.001	tests[1] disjoint path prefixes — auth rule reachable passes (false-positive trap)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.ROUTING.RULESHADOW.001	tests[2] host-wildcard no-path-condition rule shadows auth rule fires (false-negative trap — no path = /*)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.EMPTY.001	tests[0] associated target group with zero targets fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.EMPTY.001	tests[1] target group with 3 targets passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.EMPTY.001	tests[2] orphan target group (no listener) does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.NOHEALTHY.001	tests[0] target group with all targets unhealthy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.NOHEALTHY.001	tests[1] target group with all targets healthy passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.NOHEALTHY.001	tests[2] empty target group does not fire (separate concern)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.SINGLEAZ.001	tests[0] targets all in single AZ fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TARGET.SINGLEAZ.001	tests[1] targets across 2 AZs passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.BACKEND.PLAINTEXT.001	tests[0] HTTP target group with HTTPS backend fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.BACKEND.PLAINTEXT.001	tests[1] HTTPS target group passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.HEALTHCHECK.PROTOCOL.001	tests[0] protocol mismatch fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.HEALTHCHECK.PROTOCOL.001	tests[1] matching protocol passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.HEALTHCHECK.TIMEOUT.001	tests[0] overlapping timeout fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TG.HEALTHCHECK.TIMEOUT.001	tests[1] well-sized timeout passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TLS.CUSTOM.WEAKCIPHER.001	tests[0] weak ciphers in policy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.TLS.CUSTOM.WEAKCIPHER.001	tests[1] modern cipher list passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.BYPASS.DIRECT.001	tests[0] target SG allowing 0.0.0.0/0 fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.BYPASS.DIRECT.001	tests[1] target SG only allowing ALB SG passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.BYPASS.DIRECT.001	tests[2] WAF associated + direct access bypass fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.CONSISTENCY.001	tests[0] inconsistent WAF coverage fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.CONSISTENCY.001	tests[1] uniform WAF coverage passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.COUNTONLY.001	tests[0] ALB with all-COUNT rules fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.COUNTONLY.001	tests[1] ALB with at least one BLOCK rule passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.NOLOG.001	tests[0] ALB with WAF but no logging fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.NOLOG.001	tests[1] ALB with WAF logging passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.NORULES.001	tests[0] ALB with empty web ACL fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.NORULES.001	tests[1] ALB with 5-rule web ACL passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ELB.WAF.NORULES.001	tests[2] ALB with single rate-based rule passes (minimal but not zero)
+CONTROL_TEST_NOT_APPLICABLE	CTL.FIREHOSE.GHOST.S3.001	tests[0] delivery to deleted S3 bucket fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.FIREHOSE.GHOST.S3.001	tests[1] delivery to live S3 bucket passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.FMS.ADMIN.001	tests[0] FMS without admin account fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.FMS.ADMIN.001	tests[1] FMS with admin account passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.IPSET.UNRESTRICTED.001	tests[0] organization without IPSet restriction fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.IPSET.UNRESTRICTED.001	tests[1] organization with IPSet restriction passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.ORG.AUTOENABLE.001	tests[0] GuardDuty without auto-enable fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.ORG.AUTOENABLE.001	tests[1] GuardDuty with auto-enable passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.ORG.NODELEGATED.001	tests[0] GuardDuty org without delegated admin fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.ORG.NODELEGATED.001	tests[1] GuardDuty org with delegated admin passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.REGION.COVERAGE.001	tests[0] detector in all active regions passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.REGION.COVERAGE.001	tests[1] missing regions fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.GUARDDUTY.REGION.COVERAGE.001	tests[2] no detector anywhere fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ANALYZER.UNUSEDACCESS.001	tests[0] No unused access analyzer fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ANALYZER.UNUSEDACCESS.001	tests[1] Unused access analyzer exists passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CFN.001	tests[0] stack with embedded credentials fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CFN.001	tests[1] stack without embedded credentials passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CICD.001	tests[0] CI/CD with long-lived keys fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CICD.001	tests[1] CI/CD with OIDC federation passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CICD.AI.001	tests[0] pipeline with long-lived AI provider key fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CICD.AI.001	tests[1] pipeline with rotated AI provider key passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.CICD.AI.001	tests[2] pipeline with no AI provider key passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.USERDATA.001	tests[0] instance with credentials in user data fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.CREDENTIAL.USERDATA.001	tests[1] instance without credentials in user data passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.ROLEMAPPING.001	tests[0] Federated role trust not scoped to specific groups
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.ROLEMAPPING.001	tests[1] Federated role trust scoped to specific groups
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.SESSION.DURATION.001	tests[0] Federated role session exceeds 4-hour threshold
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.SESSION.DURATION.001	tests[1] Federated role session within 4-hour threshold
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.SESSIONTAG.001	tests[0] Federated role does not require session tags
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.FEDERATION.SESSIONTAG.001	tests[1] Federated role requires session tags
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.GROUP.EMPTY.001	tests[0] group with policies but no members fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.GROUP.EMPTY.001	tests[1] group with policies and members passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.IDENTITY.ROOTACCOUNT.001	tests[0] management account with users fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.IDENTITY.ROOTACCOUNT.001	tests[1] management account without users passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.IDENTITY.USERS.EXCESSIVE.001	tests[0] account with excessive users fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.IDENTITY.USERS.EXCESSIVE.001	tests[1] account with few users passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.CATEGORYMIX.001	tests[0] role with clean categories passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.CATEGORYMIX.001	tests[1] role with mixed categories fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.ENTROPY.INCOMPLETE.001	tests[0] role with access advisor passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.ENTROPY.INCOMPLETE.001	tests[1] role missing access advisor fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.INTENTMISMATCH.001	tests[0] role matching intent passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.INTENTMISMATCH.001	tests[1] role with intent mismatch fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.INTENTTAG.001	tests[0] role with intent tag passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.INTENTTAG.001	tests[1] role without intent tag fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.PERMISSIONDRIFT.001	tests[0] role with low drift passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.PERMISSIONDRIFT.001	tests[1] role with high drift fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.PERMISSIONDRIFT.001	tests[2] young role with high drift passes (age guard)
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLE.PERMISSIONDRIFT.001	tests[3] role with override above ratio passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLESANYWHERE.CRL.001	tests[0] Trust anchor without CRL fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLESANYWHERE.CRL.001	tests[1] Trust anchor with CRL passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLESANYWHERE.SELFSIGNED.001	tests[0] Self-signed trust anchor fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.ROLESANYWHERE.SELFSIGNED.001	tests[1] AWS Private CA trust anchor passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ACCESSANALYZER.001	tests[0] organization without Access Analyzer protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ACCESSANALYZER.001	tests[1] organization with Access Analyzer protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ACTION.INVALID.001	tests[0] SCP with invalid actions fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ACTION.INVALID.001	tests[1] SCP with all valid actions passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CLOSEACCOUNT.001	tests[0] organization without close-account denial fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CLOSEACCOUNT.001	tests[1] organization with close-account denial passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CLOUDTRAIL.001	tests[0] organization without CloudTrail protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CLOUDTRAIL.001	tests[1] organization with CloudTrail protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CONFIG.001	tests[0] organization without Config protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.CONFIG.001	tests[1] organization with Config protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.DATAPERIMETER.S3.001	tests[0] organization without S3 data perimeter fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.DATAPERIMETER.S3.001	tests[1] organization with S3 data perimeter passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.EBSENCRYPT.001	tests[0] organization without EBS encryption protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.EBSENCRYPT.001	tests[1] organization with EBS encryption protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.EVENTBRIDGE.001	tests[0] organization without EventBridge protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.EVENTBRIDGE.001	tests[1] organization with EventBridge protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.GUARDDUTY.001	tests[0] organization without GuardDuty protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.GUARDDUTY.001	tests[1] organization with GuardDuty protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IAM.001	tests[0] organization without IAM escalation denial fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IAM.001	tests[1] organization with IAM escalation denial passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IGW.001	tests[0] organization without IGW SCP fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IGW.001	tests[1] organization with IGW SCP passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IMDSV2.001	tests[0] organization without IMDSv2 SCP fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.IMDSV2.001	tests[1] organization with IMDSv2 SCP passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.LEAVEORG.001	tests[0] organization without leave-org denial fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.LEAVEORG.001	tests[1] organization with leave-org denial passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.REGIONS.001	tests[0] organization without region restriction fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.REGIONS.001	tests[1] organization with region restriction passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.RESERVEDINSTANCE.001	tests[0] organization without RI purchase protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.RESERVEDINSTANCE.001	tests[1] organization with RI purchase protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ROOT.001	tests[0] organization without root access key denial fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.ROOT.001	tests[1] organization with root access key denial passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.SAVINGSPLAN.001	tests[0] organization without Savings Plan protection fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.SAVINGSPLAN.001	tests[1] organization with Savings Plan protection passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.STRATEGY.001	tests[0] deny-list strategy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SCP.STRATEGY.001	tests[1] allow-list strategy passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SSO.LEGACY.001	tests[0] SSO configured with legacy IAM console users
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SSO.LEGACY.001	tests[1] SSO configured without legacy IAM console users
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SSO.MFA.001	tests[0] SSO MFA not enforced at Identity Center level
+CONTROL_TEST_NOT_APPLICABLE	CTL.IAM.SSO.MFA.001	tests[1] SSO MFA enforced at Identity Center level
+CONTROL_TEST_NOT_APPLICABLE	CTL.INSPECTOR.COVERAGE.001	tests[0] partial scan coverage fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.INSPECTOR.COVERAGE.001	tests[1] full scan coverage passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.MACIE.ORG.NODELEGATED.001	tests[0] Macie org without delegated admin fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.MACIE.ORG.NODELEGATED.001	tests[1] Macie org with delegated admin passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.CONTROLTOWER.DRIFT.001	tests[0] Landing zone with drift fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.CONTROLTOWER.DRIFT.001	tests[1] Landing zone without drift passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.CONTROLTOWER.ENABLED.001	tests[0] Control Tower not enabled fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.CONTROLTOWER.ENABLED.001	tests[1] Control Tower enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.TRUSTEDACCESS.001	tests[0] unreviewed trusted access fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.ORG.TRUSTEDACCESS.001	tests[1] reviewed trusted access passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.RAM.EXTERNAL.001	tests[0] share with external accounts fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.RAM.EXTERNAL.001	tests[1] share within organization passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.RAM.PERMISSION.001	tests[0] default permission fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.RAM.PERMISSION.001	tests[1] custom permission passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.S3.ACCESSPOINT.BROAD.001	tests[0] access point broader than bucket fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.S3.ACCESSPOINT.BROAD.001	tests[1] access point scoped narrower passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SAGEMAKER.GHOST.OUTPUT.S3.001	tests[0] training output to deleted S3 fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SAGEMAKER.GHOST.OUTPUT.S3.001	tests[1] training output to live S3 passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ACCESS.FAILURE.001	tests[0] secret without access-failure alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ACCESS.FAILURE.001	tests[1] secret with access-failure alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ACCESS.VOLUME.001	tests[0] secret without access-volume alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ACCESS.VOLUME.001	tests[1] secret with access-volume alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ACCESS.VOLUME.001	tests[2] cross-account secret without volume alarm fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.DELETE.001	tests[0] secret without delete alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.DELETE.001	tests[1] secret with delete alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.DELETE.001	tests[2] pending-deletion secret without delete alarm fires (compound)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.POLICYCHANGE.001	tests[0] secret without policy-change alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.POLICYCHANGE.001	tests[1] secret with policy-change alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.PUTVALUE.001	tests[0] secret without put-value alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.PUTVALUE.001	tests[1] secret with put-value alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ROTATION.APPROACHING.001	tests[0] secret without approaching-deadline monitoring fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ROTATION.APPROACHING.001	tests[1] secret with approaching-deadline monitoring passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ROTATION.FAILURE.001	tests[0] secret without rotation failure alarm fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ROTATION.FAILURE.001	tests[1] secret with rotation failure alarm passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ALARM.ROTATION.FAILURE.001	tests[2] ghost rotation Lambda + no failure alarm fires (compound)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.AUDIT.DATAEVENTS.001	tests[0] secret without data events fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.AUDIT.DATAEVENTS.001	tests[1] secret with data events passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.BLASTRADIUS.001	tests[0] secret shared with 8 accounts fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.BLASTRADIUS.001	tests[1] secret shared with 2 accounts passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.BLASTRADIUS.001	tests[2] secret shared with 5 accounts (at threshold) passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.NOKMS.001	tests[0] secret with cross-account SM grant but no KMS share fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.NOKMS.001	tests[1] secret with cross-account SM grant and matching KMS share passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.VALUECOPIED.001	tests[0] duplicated credential value across accounts fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.VALUECOPIED.001	tests[1] cross-account access via policy passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.CROSSACCOUNT.VALUECOPIED.001	tests[2] stale duplicate (rotated 30 days ago, copy unchanged) fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.DELETION.REFERENCED.001	tests[0] secret scheduled for deletion with dependents fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.DELETION.REFERENCED.001	tests[1] active secret passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.DELETION.REFERENCED.001	tests[2] imminent deletion (1 day) with dependents fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.POLICY.PRINCIPAL.001	tests[0] secret with ghost principal fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.POLICY.PRINCIPAL.001	tests[1] secret with active principals passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.ROTATIONLAMBDA.001	tests[0] secret with ghost rotation Lambda fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.ROTATIONLAMBDA.001	tests[1] secret with active rotation Lambda passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.GHOST.ROTATIONLAMBDA.001	tests[2] long-standing ghost (180 days since LastRotatedDate) fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.INTEGRATION.RDS.NOSECRET.001	tests[0] RDS without SM-managed credential fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.INTEGRATION.RDS.NOSECRET.001	tests[1] RDS with SM-managed credential passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.INTEGRATION.RDS.NOSECRET.001	tests[2] RDS with IAM auth does not fire (no password in use)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.DELETION.MINWAIT.001	tests[0] 7-day recovery window fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.DELETION.MINWAIT.001	tests[1] 30-day recovery window passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.DORMANT.001	tests[0] 120-day dormant secret fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.DORMANT.001	tests[1] 5-day-active secret passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.DORMANT.001	tests[2] 365-day dormant secret with cross-account policy fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.NEVERACCESSED.001	tests[0] secret never accessed, 180 days old fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.NEVERACCESSED.001	tests[1] secret accessed at least once passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.NEVERACCESSED.001	tests[2] recently created (10 days) never-accessed secret does not fire (grace period)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.ORPHAN.DATABASE.001	tests[0] secret with deleted RDS target fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.ORPHAN.DATABASE.001	tests[1] secret with active RDS target passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.ORPHAN.DATABASE.001	tests[2] orphan database with rotation still configured fires (compound)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.PREVIOUSOLD.001	tests[0] 200-day-old AWSPREVIOUS fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.PREVIOUSOLD.001	tests[1] 30-day-old AWSPREVIOUS passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.LIFECYCLE.PREVIOUSOLD.001	tests[2] year-old AWSPREVIOUS fires (severe)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.CROSSACCOUNT.001	tests[0] cross-account policy without OrgID fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.CROSSACCOUNT.001	tests[1] cross-account policy with PrincipalOrgID passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.READWRITE.001	tests[0] app role with GetSecretValue + PutSecretValue fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.READWRITE.001	tests[1] separated read/write principals passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.READWRITE.001	tests[2] rotation Lambda with write-only does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.SPRAWL.001	tests[0] 15-statement policy fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.POLICY.SPRAWL.001	tests[1] 3-statement policy passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.NONCOMPLIANT.REGION.001	tests[0] replica in non-compliant region fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.NONCOMPLIANT.REGION.001	tests[1] replicas all in compliant regions passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.ORPHAN.001	tests[0] orphan replica fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.ORPHAN.001	tests[1] replica with active primary passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.ORPHAN.001	tests[2] orphan replica holding RDS credential fires (frozen rotation)
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.POLICY.MISMATCH.001	tests[0] replica policy mismatch fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.POLICY.MISMATCH.001	tests[1] consistent replica policies passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.REPLICA.POLICY.MISMATCH.001	tests[2] 3-replica partial mismatch (2 match, 1 differs) fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.INTERVAL.LONG.001	tests[0] 365-day interval fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.INTERVAL.LONG.001	tests[1] 30-day interval passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.NEVER.001	tests[0] rotation enabled but never rotated fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.NEVER.001	tests[1] rotation has completed at least once passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.SINGLEUSER.PROD.001	tests[0] production secret with single-user rotation fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.SINGLEUSER.PROD.001	tests[1] production secret with multi-user rotation passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.SINGLEUSER.PROD.001	tests[2] dev secret with single-user rotation does not fire
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.STALE.001	tests[0] rotation overdue (95 days, interval 30) fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.STALE.001	tests[1] recent rotation (5 days, interval 30) passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECRETS.ROTATION.STALE.001	tests[2] severely stuck rotation (300 days, interval 30 — 10x overdue) fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYHUB.ORG.AGGREGATION.001	tests[0] No cross-region aggregation fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYHUB.ORG.AGGREGATION.001	tests[1] Cross-region aggregation enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYHUB.ORG.NODELEGATED.001	tests[0] Security Hub without delegated admin fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYHUB.ORG.NODELEGATED.001	tests[1] Security Hub with delegated admin passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.ENABLED.001	tests[0] Security Lake not enabled fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.ENABLED.001	tests[1] Security Lake enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.ORG.NODELEGATED.001	tests[0] Security Lake org without delegated admin fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.ORG.NODELEGATED.001	tests[1] Security Lake org with delegated admin passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.SOURCES.001	tests[0] Security Lake missing sources fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SECURITYLAKE.SOURCES.001	tests[1] Security Lake with all sources passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SERVICECATALOG.CONSTRAINT.001	tests[0] Portfolio without launch constraints fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SERVICECATALOG.CONSTRAINT.001	tests[1] Portfolio with launch constraints passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.SSM.OPSCENTER.001	tests[0] OpsCenter not enabled fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.SSM.OPSCENTER.001	tests[1] OpsCenter enabled passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.FLOWLOG.GHOST.S3.001	tests[0] flow log to deleted S3 bucket fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.FLOWLOG.GHOST.S3.001	tests[1] flow log to live S3 bucket passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.NETWORKACCESS.ANALYZER.001	tests[0] No access scopes configured fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.NETWORKACCESS.ANALYZER.001	tests[1] Access scopes configured passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.CIDR.BROAD.001	tests[0] SG with broad CIDR fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.CIDR.BROAD.001	tests[1] SG with specific CIDR passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.DEFAULT.INUSE.001	tests[0] default SG with attached resources fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.DEFAULT.INUSE.001	tests[1] default SG with no attached resources passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.EGRESS.DNS.001	tests[0] SG with DNS egress to internet fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.EGRESS.DNS.001	tests[1] SG with DNS to VPC resolver passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.HIGHPORTS.001	tests[0] SG with high-risk ports exposed fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.HIGHPORTS.001	tests[1] SG without high-risk ports passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.ICMP.001	tests[0] SG with all ICMP types fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.ICMP.001	tests[1] SG with ping only passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.IPV6.EGRESS.001	tests[0] SG with unrestricted IPv6 egress fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.IPV6.EGRESS.001	tests[1] SG with restricted IPv6 egress passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.IPV6.PARITY.001	tests[0] SG without IPv6 parity fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.IPV6.PARITY.001	tests[1] SG with IPv6 parity passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.PORTRANGE.001	tests[0] SG with broad port range fires
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.SG.PORTRANGE.001	tests[1] SG with specific ports passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.TRAFFICMIRROR.UNRESTRICTED.001	tests[0] organization without traffic mirror restriction fails
+CONTROL_TEST_NOT_APPLICABLE	CTL.VPC.TRAFFICMIRROR.UNRESTRICTED.001	tests[1] organization with traffic mirror restriction passes
+CONTROL_TEST_NOT_APPLICABLE	CTL.WAF.CLASSIC.DEPRECATED.001	tests[1] WAFv2 WebACL passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.ACCOUNT.ANOMALY.MONITOR.001	tests[2] monitor without subscription fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.APPRUNNER.ENCRYPT.CMK.001	tests[2] service with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.ATHENA.ENCRYPT.CMK.001	tests[2] workgroup with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDFORMATION.STACKSETS.EXECROLE.001	tests[2] null execution role passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDFORMATION.STACKSETS.TARGET.001	tests[2] null target restriction passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDTRAIL.AMPLIFY.BLIND.001	tests[2] trail missing Amplify logging field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDTRAIL.CLOUD9.BLIND.001	tests[2] trail missing Cloud9 logging field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDTRAIL.ELASTICACHE.ENDPOINT.BLIND.001	tests[2] trail missing ElastiCache endpoint coverage field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDTRAIL.EVS.BLIND.001	tests[2] trail missing EVS logging field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CLOUDTRAIL.MWAA.BLIND.001	tests[2] trail missing MWAA logging field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CODEARTIFACT.ENCRYPT.CMK.001	tests[2] domain with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.CONFIG.DELIVERY.ENCRYPT.CMK.001	tests[2] delivery channel with absent delivery_s3_kms_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.DMS.ENCRYPT.CMK.001	tests[2] instance with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.EMR.ENCRYPT.CMK.001	tests[2] cluster with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.FSX.ENCRYPT.CMK.001	tests[2] filesystem with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.GRAFANA.ENCRYPT.CMK.001	tests[2] workspace with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.POLICY.VERSIONS.ACCUMULATION.001	tests[2] user without version_count passes (absent field)
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.PRINCIPAL.MARKETPLACE.SUBSCRIBE.001	tests[2] user with absent field passes (not-evaluable)
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.RECON.VICTIM.SELECTION.001	tests[0] full recon capability fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.RECON.VICTIM.SELECTION.001	tests[1] partial recon capability fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.ROLE.DANGEROUS.MANAGED.001	tests[2] role with null dangerous flag passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.SECRETSMANAGER.GETSECRETVALUE.NOCONDITION.001	tests[2] role without GetSecretValue grant passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.TRUST.OIDC.AUDIENCE.001	tests[2] non-OIDC role passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.TRUST.OIDC.MUTABLE.SUBJECT.001	tests[3] non-OIDC role passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IAM.TRUST.OIDC.UNSCOPED.001	tests[4] non-OIDC role passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.INSPECTOR.ENCRYPT.CMK.001	tests[2] account with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.IOT.ENCRYPT.CMK.001	tests[2] account with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.KMS.POLICY.ENCLAVE.NOPCR.001	tests[2] non-enclave key without PCR condition passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.MEMORYDB.ENCRYPT.CMK.001	tests[2] cluster with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.MQ.ENCRYPT.CMK.001	tests[2] broker with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.ORG.SCP.EVS.DENY.001	tests[2] organization missing SCP deny field fires
+CONTROL_TEST_VERDICT_MISMATCH	CTL.RDS.REPLICA.DELETEPROT.001	tests[2] primary without replica flag does not fire (separate control)
+CONTROL_TEST_VERDICT_MISMATCH	CTL.SECURITYLAKE.ENCRYPT.CMK.001	tests[2] data lake with absent uses_cmk passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.SNS.POLICY.CLOUDWATCH.NOSOURCE.001	tests[2] CloudWatch principal with sourceArn passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.VPC.ISOLATION.INTENT.VALID.001	tests[6] missing intent passes
+CONTROL_TEST_VERDICT_MISMATCH	CTL.VPC.NACL.CIDR.COVERAGE.001	tests[2] NACL with no CIDR rules is safe
+CONTROL_TEST_VERDICT_MISMATCH	CTL.VPC.SG.CIDR.SUBNET.COVERAGE.001	tests[2] SG with no CIDR rules is safe
+CONTROL_TEST_VERDICT_MISMATCH	CTL.WORKSPACES.ENCRYPT.CMK.001	tests[2] workspace with absent uses_cmk passes
