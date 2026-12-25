@@ -27,9 +27,11 @@ func WriteText(w io.Writer, r *Report, fixHints bool) error {
 	fmt.Fprintf(w, "Fields checked:  %d\n", r.FieldsChecked)
 	fmt.Fprintf(w, "  Pass:          %d\n", r.Pass)
 	fmt.Fprintf(w, "  Not evaluated: %d\n", r.Null)
-	fmt.Fprintf(w, "  Missing:       %d\n", r.Missing)
+	fmt.Fprintf(w, "  Not collected: %d\n", r.Missing)
 	fmt.Fprintf(w, "  Wrong type:    %d\n", r.WrongType)
-	fmt.Fprintf(w, "  Coverage:      %d%%\n", r.CoveragePercent())
+	fmt.Fprintf(w, "  Disputed type: %d\n", r.Disputed)
+	fmt.Fprintf(w, "  Not applicable: %d\n", r.NotApplicable)
+	fmt.Fprintf(w, "  Coverage:      %d%% of applicable fields\n", r.CoveragePercent())
 
 	if fixHints && len(r.Violations) > 0 {
 		writeFixHints(w, r.Violations)
@@ -79,11 +81,13 @@ func writeFixHints(w io.Writer, violations []FieldResult) {
 		statusLabel := "unknown"
 		switch g.status {
 		case StatusMissing:
-			statusLabel = "missing"
+			statusLabel = "not collected"
 		case StatusWrongType:
 			statusLabel = "wrong type"
 		case StatusNull:
 			statusLabel = "null (not_evaluated)"
+		case StatusDisputed:
+			statusLabel = "disputed type"
 		}
 		fmt.Fprintf(w, "  %s — %s on %d observation%s\n", g.field, statusLabel, g.count, plural(g.count))
 		if len(g.consumers) > 0 {
@@ -118,6 +122,8 @@ func WriteJSON(w io.Writer, r *Report) error {
 		NotEvaluated    int             `json:"not_evaluated"`
 		Missing         int             `json:"missing"`
 		WrongType       int             `json:"wrong_type"`
+		Disputed        int             `json:"disputed"`
+		NotApplicable   int             `json:"not_applicable"`
 		CoveragePercent int             `json:"coverage_percent"`
 		Violations      []jsonViolation `json:"violations,omitempty"`
 	}
@@ -128,6 +134,8 @@ func WriteJSON(w io.Writer, r *Report) error {
 		NotEvaluated:    r.Null,
 		Missing:         r.Missing,
 		WrongType:       r.WrongType,
+		Disputed:        r.Disputed,
+		NotApplicable:   r.NotApplicable,
 		CoveragePercent: r.CoveragePercent(),
 	}
 	for _, v := range r.Violations {
@@ -139,6 +147,8 @@ func WriteJSON(w io.Writer, r *Report) error {
 			statusStr = "wrong_type"
 		case StatusNull:
 			statusStr = "not_evaluated"
+		case StatusDisputed:
+			statusStr = "disputed"
 		}
 		jc.Violations = append(jc.Violations, jsonViolation{
 			Field:     v.Field,

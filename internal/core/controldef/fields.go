@@ -1,5 +1,13 @@
 package controldef
 
+import "strings"
+
+// LookupProperty looks up a dotted path ("storage.encryption.enabled") in
+// asset properties, the way predicates read fields.
+func LookupProperty(props map[string]any, path string) (any, bool) {
+	return resolvePropertyValue(props, strings.Split(path, "."))
+}
+
 // resolvePropertyValue looks up a field path in asset properties.
 // If the path starts with "properties", the prefix is stripped.
 // A path of just ["properties"] returns the entire property map.

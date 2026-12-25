@@ -15,4 +15,4 @@ package engine
 // The value retains the historical "stave-cel/" prefix so
 // existing fingerprint goldens stay stable — the migration is
 // import-path-only.
-const EvalVersion = "stave-cel/1.8" // 1.5: a pass on absent or null data is INDETERMINATE; 1.6: INCONCLUSIVE status; 1.7: inconclusive checks are reported; 1.8: an absent any_in_field list is unknown
+const EvalVersion = "stave-cel/1.10" // 1.10: identity.reconnaissance only from collected policies; 1.9: an any block over all branches is confirmed only by a whole branch; 1.5: a pass on absent or null data is INDETERMINATE; 1.6: INCONCLUSIVE status; 1.7: inconclusive checks are reported; 1.8: an absent any_in_field list is unknown

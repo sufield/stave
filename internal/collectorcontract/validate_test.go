@@ -7,6 +7,8 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
+var everyField = Lookups{Applies: func(string, string) bool { return true }}
+
 func TestLoad(t *testing.T) {
 	c, err := Load()
 	if err != nil {
@@ -44,7 +46,7 @@ func TestValidateSnapshots_PassBoolean(t *testing.T) {
 			},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
+	r := ValidateSnapshots(snaps, c, everyField)
 	if r.Pass != 1 {
 		t.Errorf("expected 1 pass, got %d", r.Pass)
 	}
@@ -66,7 +68,7 @@ func TestValidateSnapshots_WrongType(t *testing.T) {
 			},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
+	r := ValidateSnapshots(snaps, c, everyField)
 	if r.WrongType != 1 {
 		t.Errorf("expected 1 wrong type, got %d", r.WrongType)
 	}
@@ -92,7 +94,7 @@ func TestValidateSnapshots_NullField(t *testing.T) {
 			},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
+	r := ValidateSnapshots(snaps, c, everyField)
 	if r.Null != 1 {
 		t.Errorf("expected 1 null, got %d", r.Null)
 	}
@@ -115,7 +117,7 @@ func TestValidateSnapshots_MissingApplicable(t *testing.T) {
 			Properties: map[string]any{},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
+	r := ValidateSnapshots(snaps, c, everyField)
 	if r.Missing != 1 {
 		t.Errorf("expected 1 missing, got %d", r.Missing)
 	}
@@ -132,12 +134,55 @@ func TestValidateSnapshots_MissingNotApplicable(t *testing.T) {
 			Properties: map[string]any{},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
-	if r.Missing != 0 {
-		t.Errorf("has_public_ip should not apply to s3_bucket, got %d missing", r.Missing)
+	r := ValidateSnapshots(snaps, c, Lookups{Applies: func(string, string) bool { return false }})
+	if r.Missing != 0 || r.Pass != 0 {
+		t.Errorf("a field the schema does not declare is neither missing nor passed: missing %d, pass %d", r.Missing, r.Pass)
 	}
-	if r.Pass != 1 {
-		t.Errorf("expected 1 pass (not applicable = pass), got %d", r.Pass)
+	if r.NotApplicable != 1 {
+		t.Errorf("expected 1 not applicable, got %d", r.NotApplicable)
+	}
+	if r.CoveragePercent() != 0 {
+		t.Errorf("coverage counts only applicable fields, got %d%%", r.CoveragePercent())
+	}
+}
+
+// Contract fields are dotted paths into nested properties.
+func TestValidateSnapshots_NestedPath(t *testing.T) {
+	c := &Contract{Entries: []Entry{
+		{Field: "storage.encryption.at_rest_enabled", Type: "boolean"},
+		{Field: "storage.access.public_read", Type: "boolean"},
+		{Field: "storage.versioning.enabled", Type: "boolean"},
+	}}
+	snaps := []asset.Snapshot{{Assets: []asset.Asset{{
+		ID: "bucket-1", Type: kernel.AssetType("aws_s3_bucket"),
+		Properties: map[string]any{"storage": map[string]any{
+			"encryption": map[string]any{"at_rest_enabled": "true"},
+			"access":     map[string]any{"public_read": false},
+		}},
+	}}}}
+	r := ValidateSnapshots(snaps, c, everyField)
+	if r.Pass != 1 || r.WrongType != 1 || r.Missing != 1 {
+		t.Errorf("want pass 1, wrong type 1, not collected 1; got pass %d, wrong type %d, not collected %d", r.Pass, r.WrongType, r.Missing)
+	}
+	if r.CoveragePercent() != 33 {
+		t.Errorf("coverage = %d%%, want 33%%", r.CoveragePercent())
+	}
+}
+
+// A wrong type on a field whose contract type the catalog disputes is
+// reported as disputed, not as the collector's error.
+func TestValidateSnapshots_DisputedType(t *testing.T) {
+	c := &Contract{Entries: []Entry{{Field: "reachability.sovereignty.target_sensitivity", Type: "boolean"}}}
+	snaps := []asset.Snapshot{{Assets: []asset.Asset{{
+		ID: "x", Type: kernel.AssetType("aws_s3_bucket"),
+		Properties: map[string]any{"reachability": map[string]any{"sovereignty": map[string]any{"target_sensitivity": "phi"}}},
+	}}}}
+	r := ValidateSnapshots(snaps, c, Lookups{
+		Applies:  everyField.Applies,
+		Disputed: func(f string) bool { return f == "reachability.sovereignty.target_sensitivity" },
+	})
+	if r.Disputed != 1 || r.WrongType != 0 || r.HasViolations() {
+		t.Errorf("want 1 disputed and no violation; got disputed %d, wrong type %d", r.Disputed, r.WrongType)
 	}
 }
 
@@ -154,7 +199,7 @@ func TestValidateSnapshots_NumberInsteadOfBool(t *testing.T) {
 			},
 		}},
 	}}
-	r := ValidateSnapshots(snaps, c)
+	r := ValidateSnapshots(snaps, c, everyField)
 	if r.WrongType != 1 {
 		t.Errorf("expected 1 wrong type for number-as-bool, got %d", r.WrongType)
 	}

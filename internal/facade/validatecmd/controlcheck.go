@@ -329,3 +329,34 @@ func lineOf(doc *yaml.Node, path string) int {
 	}
 	return line
 }
+
+// contractLookups wires the collector contract check: a field applies to
+// an asset when its type's schema declares it, and a field's type is
+// disputed when the catalog gate reports a CONTRACT_TYPE_CONFLICT for it.
+func contractLookups() collectorcontract.Lookups {
+	return collectorcontract.Lookups{
+		Applies: func(assetType, field string) bool {
+			_, declared, _ := schemas.AssetField(assetType, field)
+			return declared
+		},
+		Disputed: func(field string) bool { return disputedFields()[field] },
+	}
+}
+
+var disputedFields = sync.OnceValue(func() map[string]bool {
+	out := map[string]bool{}
+	lk, err := checkLookups()
+	if err != nil {
+		return out
+	}
+	ctls, err := builtinCatalog()
+	if err != nil {
+		return out
+	}
+	for _, f := range controlcheck.ContractConflicts(ctls, lk.ContractType) {
+		if field, ok := f.Resource.Get(controlcheck.AttrSubject); ok {
+			out[field] = true
+		}
+	}
+	return out
+})

@@ -53,6 +53,10 @@ type ResolvedPermissions struct {
 	BoundaryEffective bool // true if boundary meaningfully constrains
 	Incomplete        bool
 	IncompleteReasons []string
+	// PoliciesCollected is true when the snapshot holds the principal's
+	// identity policies (identity.policies_json, parsed). Projections
+	// derived from the policies are written only then.
+	PoliciesCollected bool
 
 	// Risk profile from sensitive action registry.
 	RiskProfile RiskProfile
@@ -99,7 +103,8 @@ type ResolutionInput struct {
 // This is a pure function with no side effects.
 func Resolve(input ResolutionInput) ResolvedPermissions {
 	result := ResolvedPermissions{
-		PrincipalARN: input.PrincipalARN,
+		PrincipalARN:      input.PrincipalARN,
+		PoliciesCollected: len(input.IdentityPolicies) > 0,
 	}
 
 	if checkInputCompleteness(input, &result) {

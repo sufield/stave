@@ -50,11 +50,11 @@ func ExtractMisconfigurations(p *UnsafePredicate, ctx *EvalContext) []Misconfigu
 		disjunctionSeq++
 		topID := disjunctionSeq
 		for i := range p.Any {
-			misconfigurations = p.Any[i].collect(ctx, misconfigurations, &disjunctionSeq, topID)
+			misconfigurations = p.Any[i].collect(ctx, misconfigurations, &disjunctionSeq, topID, branchBit(i))
 		}
 	}
 	for i := range p.All {
-		misconfigurations = p.All[i].collect(ctx, misconfigurations, &disjunctionSeq, 0)
+		misconfigurations = p.All[i].collect(ctx, misconfigurations, &disjunctionSeq, 0, 0)
 	}
 
 	if len(misconfigurations) == 0 {
@@ -74,26 +74,44 @@ func ExtractMisconfigurations(p *UnsafePredicate, ctx *EvalContext) []Misconfigu
 
 	// Remove adjacent duplicates (same property checked multiple times in a logic tree).
 	// Uses fmt.Sprint for UnsafeValue since it is type any and may not be comparable with ==.
-	return slices.CompactFunc(misconfigurations, func(a, b Misconfiguration) bool {
-		return a.Property.String() == b.Property.String() &&
-			a.Operator == b.Operator &&
-			fmt.Sprint(a.UnsafeValue) == fmt.Sprint(b.UnsafeValue)
-	})
+	// A duplicate from another branch of the same any block keeps its
+	// branch: the shared kind leaf belongs to every branch it appears in.
+	out := misconfigurations[:1]
+	for _, m := range misconfigurations[1:] {
+		last := &out[len(out)-1]
+		if last.Property.String() == m.Property.String() &&
+			last.Operator == m.Operator &&
+			fmt.Sprint(last.UnsafeValue) == fmt.Sprint(m.UnsafeValue) {
+			if last.DisjunctionID == m.DisjunctionID {
+				last.Branches |= m.Branches
+			}
+			continue
+		}
+		out = append(out, m)
+	}
+	return out
 }
+
+// branchBit identifies branch i of an any block.
+// shortcut: blocks with more than 64 branches share bits, which makes those
+// branches harder to confirm (more inconclusive, never a false violation);
+// widen the mask if a control ever needs that many.
+func branchBit(i int) uint64 { return 1 << (uint(i) % 64) }
 
 // collect appends discovered misconfigurations and returns the updated slice.
 // disjunctionSeq is a monotonic counter; parentDisjunction is the ID of the
 // enclosing `any` block (0 = no enclosing disjunction).
-func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfiguration, disjunctionSeq *int, parentDisjunction int) []Misconfiguration {
+// parentBranches is the branch of that block the rule sits in.
+func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfiguration, disjunctionSeq *int, parentDisjunction int, parentBranches uint64) []Misconfiguration {
 	if len(r.Any) > 0 {
 		*disjunctionSeq++
 		id := *disjunctionSeq
 		for i := range r.Any {
-			misconfigurations = r.Any[i].collect(ctx, misconfigurations, disjunctionSeq, id)
+			misconfigurations = r.Any[i].collect(ctx, misconfigurations, disjunctionSeq, id, branchBit(i))
 		}
 	}
 	for i := range r.All {
-		misconfigurations = r.All[i].collect(ctx, misconfigurations, disjunctionSeq, parentDisjunction)
+		misconfigurations = r.All[i].collect(ctx, misconfigurations, disjunctionSeq, parentDisjunction, parentBranches)
 	}
 
 	if r.Field.IsZero() {
@@ -121,5 +139,6 @@ func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfigu
 		UnsafeValue:   unsafeVal,
 		Category:      classifyProperty(r.Field.String()),
 		DisjunctionID: parentDisjunction,
+		Branches:      parentBranches,
 	})
 }

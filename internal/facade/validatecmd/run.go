@@ -288,7 +288,7 @@ func runContractCheck(ctx context.Context, req Request, buf *bytes.Buffer, rep *
 		return nil, fmt.Errorf("load observations for contract check: %w", err)
 	}
 
-	report := collectorcontract.ValidateSnapshots(loaded.Snapshots, contract)
+	report := collectorcontract.ValidateSnapshots(loaded.Snapshots, contract, contractLookups())
 
 	if err := writeContractReport(buf, report, rep.Format, req.FixHints); err != nil {
 		return nil, err
@@ -319,7 +319,7 @@ func ValidateContentContract(ctx context.Context, data []byte, format string, fi
 		return Result{}, fmt.Errorf("load collector contract: %w", err)
 	}
 
-	report := collectorcontract.ValidateSnapshots([]asset.Snapshot{snap}, contract)
+	report := collectorcontract.ValidateSnapshots([]asset.Snapshot{snap}, contract, contractLookups())
 
 	var buf bytes.Buffer
 	if err := writeContractReport(&buf, report, format, fixHints); err != nil {
@@ -345,7 +345,7 @@ func ContractViolationCount(ctx context.Context, obsDir string) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("load observations for contract check: %w", err)
 	}
-	report := collectorcontract.ValidateSnapshots(loaded.Snapshots, contract)
+	report := collectorcontract.ValidateSnapshots(loaded.Snapshots, contract, contractLookups())
 	return report.ViolationCount(), nil
 }
 

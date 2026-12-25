@@ -229,14 +229,9 @@ func (f *Finding) IsIndeterminate() bool {
 	if f.InconclusiveReason != "" {
 		return true
 	}
-	// First pass: find disjunction groups that have at least one
-	// confirmed branch (present field or op=missing).
-	confirmed := map[int]bool{}
-	for _, mc := range f.Evidence.Misconfigurations {
-		if mc.ConfirmsDisjunction() {
-			confirmed[mc.DisjunctionID] = true
-		}
-	}
+	// First pass: find disjunction groups with a branch whose every
+	// clause is confirmed (present and holding, or op=missing).
+	confirmed := policy.ConfirmedDisjunctions(f.Evidence.Misconfigurations)
 
 	for _, mc := range f.Evidence.Misconfigurations {
 		if !mc.FieldAbsent {
@@ -266,12 +261,7 @@ func isAbsenceOperator(op predicate.Operator) bool {
 // properties when this finding was produced. Only meaningful when
 // IsIndeterminate returns true.
 func (f *Finding) MissingFields() []string {
-	confirmed := map[int]bool{}
-	for _, mc := range f.Evidence.Misconfigurations {
-		if mc.ConfirmsDisjunction() {
-			confirmed[mc.DisjunctionID] = true
-		}
-	}
+	confirmed := policy.ConfirmedDisjunctions(f.Evidence.Misconfigurations)
 
 	var fields []string
 	for _, mc := range f.Evidence.Misconfigurations {

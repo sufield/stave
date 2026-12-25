@@ -37,7 +37,9 @@ func ProjectChainProperties(snap *asset.Snapshot) {
 		id := &snap.Identities[i]
 		chains := chainsByPrincipal[string(id.ID)]
 		writeChainProjections(id, chains)
-		if perms := resolved[string(id.ID)]; perms != nil {
+		// Without collected policies "none" would be a guess: keep the
+		// collector's value, or leave the field absent.
+		if perms := resolved[string(id.ID)]; perms != nil && perms.PoliciesCollected {
 			writeReconProjections(id, perms)
 		}
 	}
@@ -46,7 +48,7 @@ func ProjectChainProperties(snap *asset.Snapshot) {
 		if !a.IsIdentityAsset() {
 			continue
 		}
-		if perms := resolved[string(a.ID)]; perms != nil {
+		if perms := resolved[string(a.ID)]; perms != nil && perms.PoliciesCollected {
 			writeReconProjectionsOnAsset(a, perms)
 		}
 	}

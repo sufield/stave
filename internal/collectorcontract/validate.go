@@ -2,10 +2,10 @@ package collectorcontract
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	policy "github.com/sufield/stave/internal/core/controldef"
 )
 
 // Status classifies the outcome of a single field check.
@@ -14,9 +14,10 @@ type Status int
 const (
 	StatusPass        Status = iota
 	StatusNull               // field null/absent, null semantics = not_evaluated
-	StatusMissing            // field absent from properties entirely
+	StatusMissing            // field the asset type declares, not collected
 	StatusWrongType          // e.g. string "true" instead of bool true
 	StatusNullNotSafe        // field null where it should be explicit (strict mode)
+	StatusDisputed           // wrong type on a field whose contract type the catalog disputes
 )
 
 // FieldResult is the outcome of checking one contracted field on one asset.
@@ -31,14 +32,29 @@ type FieldResult struct {
 }
 
 // Report aggregates contract validation results across all observations.
+// Every checked field is counted in exactly one of Pass, Null, Missing,
+// WrongType, Disputed and NotApplicable.
 type Report struct {
 	FieldsChecked int
 	Pass          int
 	Null          int
 	Missing       int
 	WrongType     int
+	Disputed      int
+	NotApplicable int
 
 	Violations []FieldResult
+}
+
+// Lookups tells the check which fields an asset type has and which
+// contract types are in dispute.
+type Lookups struct {
+	// Applies reports whether the asset type's schema declares the field.
+	// Nil means every field applies.
+	Applies func(assetType, field string) bool
+	// Disputed reports whether the field's contract type disagrees with
+	// how the catalog's controls compare it (CONTRACT_TYPE_CONFLICT).
+	Disputed func(field string) bool
 }
 
 // HasViolations returns true if any field is missing or wrong-typed.
@@ -65,88 +81,111 @@ func (r *Report) ViolationCount() int {
 	return r.Missing + r.WrongType
 }
 
-// CoveragePercent returns the percentage of checked fields that passed.
+// CoveragePercent returns the percentage of applicable fields that passed.
 func (r *Report) CoveragePercent() int {
-	if r == nil || r.FieldsChecked == 0 {
+	if r == nil {
 		return 0
 	}
-	return r.Pass * 100 / r.FieldsChecked
+	applicable := r.FieldsChecked - r.NotApplicable
+	if applicable == 0 {
+		return 0
+	}
+	return r.Pass * 100 / applicable
 }
 
-// ValidateSnapshots checks all assets in the provided snapshots against the
-// contract. Only checks fields that actually appear in each asset's properties
-// or are expected based on the field name pattern.
-func ValidateSnapshots(snapshots []asset.Snapshot, contract *Contract) *Report {
+// ValidateSnapshots checks every contracted field on every asset. A field
+// applies to an asset when its type's schema declares it (lk.Applies);
+// the rest are counted as not applicable.
+func ValidateSnapshots(snapshots []asset.Snapshot, contract *Contract, lk Lookups) *Report {
 	idx := contract.FieldIndex()
 	r := &Report{}
 
 	for _, snap := range snapshots {
 		for _, a := range snap.Assets {
-			checkAsset(a, idx, r)
+			checkAsset(a, idx, lk, r)
 		}
 	}
 
 	return r
 }
 
-func checkAsset(a asset.Asset, idx map[string]*Entry, r *Report) {
-	for field, entry := range idx {
-		val, exists := a.Properties[field]
-		r.FieldsChecked++
+// lookup reads a contract field: a flat key first, then the dotted path.
+func lookup(props map[string]any, field string) (any, bool) {
+	if v, ok := props[field]; ok {
+		return v, true
+	}
+	return policy.LookupProperty(props, field)
+}
 
-		if !exists {
-			// Only report missing if this asset type could plausibly have
-			// the field. Use prefix matching: denies_* fields apply to
-			// org/scp/policy asset types, has_public_ip to ec2/rds, etc.
-			if !fieldAppliesTo(field, string(a.Type)) {
+func checkAsset(a asset.Asset, idx map[string]*Entry, lk Lookups, r *Report) {
+	for field, entry := range idx {
+		r.FieldsChecked++
+		if lk.Applies != nil && !lk.Applies(string(a.Type), field) {
+			r.NotApplicable++
+			continue
+		}
+		result := FieldResult{
+			Field:     field,
+			AssetID:   string(a.ID),
+			AssetType: string(a.Type),
+			Consumers: entry.Consumers,
+		}
+
+		val, exists := lookup(a.Properties, field)
+		switch {
+		case !exists:
+			r.Missing++
+			result.Status, result.Detail, result.FixHint = StatusMissing, "field not collected", entry.Postcondition
+		case val == nil:
+			r.Null++
+			result.Status, result.Detail, result.FixHint = StatusNull, "field is null (not_evaluated)", nullHint(entry)
+		default:
+			status, detail := checkType(entry.Type, val)
+			if status == StatusPass {
 				r.Pass++
 				continue
 			}
-			r.Missing++
-			r.Violations = append(r.Violations, FieldResult{
-				Field:     field,
-				AssetID:   string(a.ID),
-				AssetType: string(a.Type),
-				Status:    StatusMissing,
-				Detail:    "field absent from observation properties",
-				FixHint:   entry.Postcondition,
-				Consumers: entry.Consumers,
-			})
-			continue
-		}
-
-		if val == nil {
-			r.Null++
-			r.Violations = append(r.Violations, FieldResult{
-				Field:     field,
-				AssetID:   string(a.ID),
-				AssetType: string(a.Type),
-				Status:    StatusNull,
-				Detail:    "field is null (not_evaluated)",
-				FixHint:   nullHint(entry),
-				Consumers: entry.Consumers,
-			})
-			continue
-		}
-
-		if entry.Type == "boolean" {
-			if status, detail := checkBoolean(val); status != StatusPass {
+			if lk.Disputed != nil && lk.Disputed(field) {
+				r.Disputed++
+				result.Status, result.Detail = StatusDisputed, detail
+				result.FixHint = fmt.Sprintf("the contract's %s type for this field is disputed by the catalog's controls; got %s", entry.Type, detail)
+			} else {
 				r.WrongType++
-				r.Violations = append(r.Violations, FieldResult{
-					Field:     field,
-					AssetID:   string(a.ID),
-					AssetType: string(a.Type),
-					Status:    status,
-					Detail:    detail,
-					FixHint:   fmt.Sprintf("emit boolean, got %s. %s", detail, entry.Postcondition),
-					Consumers: entry.Consumers,
-				})
-				continue
+				result.Status, result.Detail = status, detail
+				result.FixHint = fmt.Sprintf("emit %s, got %s. %s", entry.Type, detail, entry.Postcondition)
 			}
 		}
-
-		r.Pass++
+		r.Violations = append(r.Violations, result)
 	}
+}
+
+// checkType reports whether val has the contract type typ. Types the
+// contract does not name a JSON shape for pass.
+func checkType(typ string, val any) (Status, string) {
+	switch typ {
+	case "boolean":
+		return checkBoolean(val)
+	case "string":
+		if _, ok := val.(string); ok {
+			return StatusPass, ""
+		}
+	case "integer", "number":
+		switch val.(type) {
+		case float64, float32, int, int64:
+			return StatusPass, ""
+		}
+	case "list":
+		if _, ok := val.([]any); ok {
+			return StatusPass, ""
+		}
+	case "object":
+		if _, ok := val.(map[string]any); ok {
+			return StatusPass, ""
+		}
+	default:
+		return StatusPass, ""
+	}
+	return StatusWrongType, fmt.Sprintf("%T %v", val, val)
 }
 
 func checkBoolean(val any) (Status, string) {
@@ -172,68 +211,4 @@ func nullHint(entry *Entry) string {
 		"field is null (not_evaluated). Controls %s will produce SILENT_RISK findings.",
 		strings.Join(entry.Consumers, ", "),
 	)
-}
-
-// fieldAppliesTo determines whether a contracted field is expected on a given
-// asset type. Conservative: only flags missing fields when the asset type
-// clearly should have them.
-//
-// shortcut: table-driven matching, kept in step with the contract by hand.
-// Upgrade: contract-declared resource_types when the contract YAML grows
-// that field.
-func fieldAppliesTo(field, assetType string) bool {
-	at := strings.ToLower(assetType)
-	for _, rule := range fieldRules {
-		if rule.match(field) {
-			return rule.applies(at)
-		}
-	}
-	return false
-}
-
-type fieldRule struct {
-	match   func(string) bool
-	applies func(string) bool
-}
-
-var fieldRules = []fieldRule{
-	{prefix("denies_"), anyOf("organization", "scp", "account", "iam_account")},
-	{exact("has_public_ip"), anyOf("ec2_instance", "rds", "elbv2", "elb_")},
-	{exact("is_encrypted"), anyOf("ebs", "s3_bucket", "rds", "dynamodb", "sqs", "sns", "kinesis")},
-	{anyExact("imdsv2_enforced", "imdsv2_required"), anyOf("ec2_instance", "launch_template")},
-	{anyExact("public_read", "account_public_access_fully_blocked"), anyOf("s3")},
-	{anyPrefix("has_data_access", "has_credential"), anyOf("iam_policy", "iam_role")},
-	{prefix("has_admin"), anyOf("iam")},
-	{exact("is_effectively_public"), anyOf("s3", "ec2", "rds")},
-	{exact("is_dormant"), anyOf("iam", "ec2", "lambda")},
-	{exact("is_orphan"), anyOf("iam", "ec2", "ebs", "lambda")},
-	{anyPrefix("ssl_enforced", "tls_enforced", "https_enforced"), anyOf("elb", "cloudfront", "apigateway", "rds")},
-}
-
-func prefix(p string) func(string) bool {
-	return func(f string) bool { return strings.HasPrefix(f, p) }
-}
-func exact(s string) func(string) bool { return func(f string) bool { return f == s } }
-func anyExact(ss ...string) func(string) bool {
-	return func(f string) bool { return slices.Contains(ss, f) }
-}
-func anyPrefix(ps ...string) func(string) bool {
-	return func(f string) bool {
-		for _, p := range ps {
-			if strings.HasPrefix(f, p) {
-				return true
-			}
-		}
-		return false
-	}
-}
-func anyOf(subs ...string) func(string) bool {
-	return func(at string) bool {
-		for _, s := range subs {
-			if strings.Contains(at, s) {
-				return true
-			}
-		}
-		return false
-	}
 }

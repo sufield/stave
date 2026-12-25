@@ -8,7 +8,7 @@ description: >
   accessible through Identity Center becomes unreachable until
   the primary Region recovers. Multi-Region instances replicate
   to a secondary Region for resilient authentication.
-domain: availability
+domain: resilience
 severity: medium
 compliance:
   nist_800_53_r5: CP-7

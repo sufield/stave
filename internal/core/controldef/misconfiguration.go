@@ -72,6 +72,12 @@ type Misconfiguration struct {
 	// means it shares a disjunction group with other clauses that
 	// have the same ID — only ONE branch needs to match.
 	DisjunctionID int `json:"-"`
+
+	// Branches marks the branches of that any block the clause belongs
+	// to, one bit per branch. A branch is an all group (or a single
+	// rule); the block is confirmed only when every clause of one branch
+	// confirms. Zero means the clause is its own branch.
+	Branches uint64 `json:"-"`
 }
 
 // DisplayProperty strips the internal "properties." prefix for human-friendly reporting.
@@ -180,6 +186,42 @@ func toFloat(v any) (float64, bool) {
 		return float64(n), true
 	}
 	return 0, false
+}
+
+// ConfirmedDisjunctions returns the any blocks that have a confirmed
+// branch: one whose every clause confirms (ConfirmsDisjunction). A single
+// clause that holds, such as a kind shared by all branches, confirms
+// nothing on its own.
+func ConfirmedDisjunctions(ms []Misconfiguration) map[int]bool {
+	type key struct {
+		group  int
+		branch uint64
+	}
+	ok := map[key]bool{}
+	for i, m := range ms {
+		if !m.IsInDisjunction() {
+			continue
+		}
+		if m.Branches == 0 { // its own branch
+			ok[key{m.DisjunctionID, 1<<63 | uint64(i)}] = m.ConfirmsDisjunction()
+			continue
+		}
+		for b := uint64(1); b != 0; b <<= 1 {
+			if m.Branches&b == 0 {
+				continue
+			}
+			k := key{m.DisjunctionID, b}
+			prev, seen := ok[k]
+			ok[k] = (!seen || prev) && m.ConfirmsDisjunction()
+		}
+	}
+	confirmed := map[int]bool{}
+	for k, v := range ok {
+		if v {
+			confirmed[k.group] = true
+		}
+	}
+	return confirmed
 }
 
 // IsDisjunctionConfirmed reports whether this misconfiguration belongs to an `any` (OR)

@@ -52,7 +52,11 @@ const (
 	//
 	// Version 4: acknowledgment suppressions now carry their expiry in
 	// Suppression.Expires, so older bodies would replay "never".
-	cacheFormatVersion = 4
+	//
+	// Version 5 adds each misconfiguration's Branches: an any block is
+	// confirmed only by a whole branch, so older entries hold verdicts
+	// that confirmed it on a single clause.
+	cacheFormatVersion = 5
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 
@@ -543,6 +547,7 @@ func decode(data []byte, report *evaluation.ComplianceReport) (string, bool) {
 type misconfigExtra struct {
 	Group    int             `json:"g,omitempty"`
 	Category policy.Category `json:"c,omitempty"`
+	Branches uint64          `json:"b,omitempty"`
 }
 
 // reportFindings lists every finding slice whose evidence carries
@@ -551,7 +556,7 @@ func reportFindings(r *evaluation.ComplianceReport) [][]evaluation.Finding {
 	return [][]evaluation.Finding{r.Findings, r.IndeterminateFindings, r.MarkerFindings}
 }
 
-// misconfigExtras returns, per finding, the DisjunctionID and Category
+// misconfigExtras returns, per finding, the DisjunctionID, Category and Branches
 // of each misconfiguration.
 func misconfigExtras(r *evaluation.ComplianceReport) [][]misconfigExtra {
 	var out [][]misconfigExtra
@@ -560,7 +565,7 @@ func misconfigExtras(r *evaluation.ComplianceReport) [][]misconfigExtra {
 			ms := list[i].Evidence.Misconfigurations
 			row := make([]misconfigExtra, len(ms))
 			for j := range ms {
-				row[j] = misconfigExtra{Group: ms[j].DisjunctionID, Category: ms[j].Category}
+				row[j] = misconfigExtra{Group: ms[j].DisjunctionID, Category: ms[j].Category, Branches: ms[j].Branches}
 			}
 			out = append(out, row)
 		}
@@ -584,6 +589,7 @@ func applyMisconfigExtras(r *evaluation.ComplianceReport, extras [][]misconfigEx
 			for j := range ms {
 				ms[j].DisjunctionID = extras[n][j].Group
 				ms[j].Category = extras[n][j].Category
+				ms[j].Branches = extras[n][j].Branches
 			}
 			n++
 		}
