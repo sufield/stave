@@ -745,7 +745,7 @@ func iamDenyStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 			if effect, _ := stmt["Effect"].(string); effect != "Deny" {
 				continue
 			}
-			evid := fmt.Sprintf("assets[%d].policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
+			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_deny_action")...)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_deny_resource")...)
 		}
@@ -811,7 +811,7 @@ func iamConditionFacts(a *sir.AssetFact, assetIndex int) []Fact {
 			if !ok || len(cond) == 0 {
 				continue
 			}
-			evid := fmt.Sprintf("assets[%d].policies.attached_policies[%d].statements[%d].Condition", assetIndex, pi, si)
+			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d].Condition", assetIndex, pi, si)
 			out = append(out, conditionBlockFacts(a.ID, "iam_policy", evid, cond, coerceConditionValueList)...)
 		}
 	}
@@ -1549,7 +1549,7 @@ func scanAssumeStatement(assetIdx, policyIdx, stmtIdx int, assumerID string, raw
 		out = append(out, assumeRequest{
 			assumer: assumerID,
 			target:  target,
-			evid:    fmt.Sprintf("assets[%d].policies.attached_policies[%d].statements[%d]", assetIdx, policyIdx, stmtIdx),
+			evid:    fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIdx, policyIdx, stmtIdx),
 		})
 	}
 	return out

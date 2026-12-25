@@ -5,6 +5,7 @@ below automatically (read-only), then convert with the `transform` program from
 [iam-lean](https://github.com/sufield/iam-lean):
 
 ```bash
+# doctest:skip — needs AWS credentials and a capture
 bash scripts/aws-snapshot.sh ./my-snapshot        # -> ./my-snapshot/raw/
 git clone https://github.com/sufield/iam-lean && (cd iam-lean && lake build transform)
 iam-lean/.lake/build/bin/transform ./my-snapshot/raw ./my-snapshot/observations \

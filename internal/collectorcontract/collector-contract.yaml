@@ -2816,6 +2816,8 @@ contracts:
 
   - field: azure.monitoring.defender.enabled
     type: boolean
+    postcondition: >
+      True if the Microsoft Defender for Cloud plan named by azure.monitoring.defender.plan is on the Standard tier for the subscription. Derived from Microsoft.Security/pricings (pricingTier == Standard).
     consumers:
       - CTL.AZURE.DEFENDER.ARM.001
       - CTL.AZURE.DEFENDER.CONTAINERS.001
@@ -2832,6 +2834,8 @@ contracts:
 
   - field: azure.monitoring.defender.plan
     type: string
+    postcondition: >
+      Name of the Defender for Cloud plan this asset describes, as Microsoft.Security/pricings names it: "Arm", "Containers", "KeyVaults", "Servers", "SqlServers", "StorageAccounts", ...
     consumers:
       - CTL.AZURE.DEFENDER.ARM.001
       - CTL.AZURE.DEFENDER.CONTAINERS.001
@@ -2842,6 +2846,8 @@ contracts:
 
   - field: azure.monitoring.defender.pricing_tier
     type: string
+    postcondition: >
+      pricingTier of the Defender plan as returned by Microsoft.Security/pricings: "Free" or "Standard".
     consumers:
       - CTL.AZURE.DEFENDER.ARM.001
       - CTL.AZURE.DEFENDER.CONTAINERS.001
@@ -4307,6 +4313,8 @@ contracts:
 
   - field: compliance.config.is_org_account
     type: boolean
+    postcondition: >
+      True if the account belongs to an AWS Organization, so the organization-level AWS Config controls apply. Derived from organizations:DescribeOrganization succeeding.
     consumers:
       - CTL.CONFIG.ACCESS.NOSCP.001
       - CTL.CONFIG.AGGREGATOR.NONE.001
@@ -5515,6 +5523,8 @@ contracts:
 
   - field: compute.elb.lb_type
     type: string
+    postcondition: >
+      Load balancer generation: "application", "network", "gateway" (elbv2:DescribeLoadBalancers Type) or "classic" (elb:DescribeLoadBalancers).
     consumers:
       - CTL.ELB.ALB.DESYNC.MODE.001
       - CTL.ELB.ALB.DROP.INVALID.HEADERS.001
@@ -8892,6 +8902,8 @@ contracts:
 
   - field: database.encryption.at_rest_enabled
     type: boolean
+    postcondition: >
+      True if the cluster's storage is encrypted at rest. Derived from StorageEncrypted (docdb/neptune:DescribeDBClusters) or Encrypted (redshift:DescribeClusters). The customer-managed-key controls use true as a guard.
     consumers:
       - CTL.DOCUMENTDB.ENCRYPT.KMS.AWSMANAGED.001
       - CTL.DOCUMENTDB.ENCRYPT.REST.001
@@ -11262,6 +11274,8 @@ contracts:
 
   - field: governance.events.has_ghost_target
     type: boolean
+    postcondition: >
+      True if an EventBridge rule has a target whose resource (named by governance.events.target_type) no longer exists in the account. Derived from events:ListTargetsByRule joined with the target service's describe/list call.
     consumers:
       - CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001
       - CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001
@@ -11524,6 +11538,8 @@ contracts:
 
   - field: governance.events.state
     type: string
+    postcondition: >
+      The resource's State as its EventBridge API returns it, unchanged: connections (DEAUTHORIZED, AUTHORIZED, ...), schema discoverers (STARTED, STOPPED), partner event sources (PENDING, ACTIVE, DELETED), pipes (RUNNING, STOPPED, CREATE_FAILED, UPDATE_FAILED, ...), replays (RUNNING, COMPLETED, ...) and scheduler schedules (ENABLED, DISABLED).
     consumers:
       - CTL.EVENTBRIDGE.CONNECTION.DEAUTHORIZED.001
       - CTL.EVENTBRIDGE.DISCOVERER.SENSITIVE.BUS.001
@@ -11556,6 +11572,8 @@ contracts:
 
   - field: governance.events.target_type
     type: string
+    postcondition: >
+      Kind of resource an EventBridge rule target points at: s3_bucket, kinesis_stream, firehose_stream, cloudwatch_log_group, ecs_task, batch_job_queue, codepipeline, sagemaker_pipeline or federation_spoke_bus. Derived from the target ARN in events:ListTargetsByRule.
     consumers:
       - CTL.EVENTBRIDGE.FEDERATION.GHOST.SPOKE.001
       - CTL.EVENTBRIDGE.GHOST.TARGET.BATCH.001
@@ -12032,6 +12050,8 @@ contracts:
 
   - field: identity.access.allow_unauthenticated
     type: boolean
+    postcondition: >
+      True if the Cognito identity pool allows unauthenticated (guest) identities. Derived from cognito-identity:DescribeIdentityPool AllowUnauthenticatedIdentities.
     consumers:
       - CTL.COGNITO.IDENTITY.GUEST.001
       - CTL.COGNITO.IDPOOL.UNAUTH.BROAD.001
@@ -12076,6 +12096,8 @@ contracts:
 
   - field: identity.account.is_management
     type: boolean
+    postcondition: >
+      True if the account is the organization's management (payer) account: organizations:DescribeOrganization MasterAccountId equals the account's ID.
     consumers:
       - CTL.IAM.BOUNDARY.PAYER.ASSUMEROOT.001
       - CTL.IAM.BOUNDARY.PAYER.CONTROLTOWER.001
@@ -12385,6 +12407,8 @@ contracts:
 
   - field: identity.cognito.has_ghost_trigger
     type: boolean
+    postcondition: >
+      True if the user pool's Lambda trigger named by identity.cognito.trigger_type references a function that no longer exists. Derived from cognito-idp:DescribeUserPool (LambdaConfig) joined with lambda:GetFunction.
     consumers:
       - CTL.COGNITO.GHOST.CREATEAUTH.001
       - CTL.COGNITO.GHOST.CUSTOMMSG.001
@@ -12629,6 +12653,8 @@ contracts:
 
   - field: identity.cognito.trigger_type
     type: string
+    postcondition: >
+      Which user pool Lambda trigger this asset describes, in snake case: pre_sign_up, pre_authentication, post_authentication, post_confirmation, pre_token_generation, custom_message, user_migration, define_auth_challenge, create_auth_challenge or verify_auth_challenge_response. Derived from the LambdaConfig key in cognito-idp:DescribeUserPool.
     consumers:
       - CTL.COGNITO.GHOST.CREATEAUTH.001
       - CTL.COGNITO.GHOST.CUSTOMMSG.001
@@ -14187,6 +14213,8 @@ contracts:
 
   - field: identity.role.has_boundary
     type: boolean
+    postcondition: >
+      True if the role has a permissions boundary attached. Derived from iam:GetRole PermissionsBoundary. The payer-boundary controls use true as a guard before checking what the boundary denies.
     consumers:
       - CTL.IAM.BOUNDARY.PAYER.ASSUMEROOT.001
       - CTL.IAM.BOUNDARY.PAYER.CONTROLTOWER.001
@@ -14804,6 +14832,8 @@ contracts:
 
   - field: identity.trust.oidc.has_oidc_trust
     type: boolean
+    postcondition: >
+      True if the role's trust policy allows sts:AssumeRoleWithWebIdentity for a Federated OIDC provider principal. Derived from iam:GetRole AssumeRolePolicyDocument.
     consumers:
       - CTL.IAM.TRUST.OIDC.001
       - CTL.IAM.TRUST.OIDC.002
@@ -17396,6 +17426,8 @@ contracts:
 
   - field: messaging.sqs.is_dlq
     type: boolean
+    postcondition: >
+      True if the queue is the dead-letter queue of at least one other queue: another queue's RedrivePolicy names its ARN, or sqs:ListDeadLetterSourceQueues returns sources for it.
     consumers:
       - CTL.SQS.ALARM.AGE.001
       - CTL.SQS.ALARM.DEPTH.001
@@ -18676,6 +18708,8 @@ contracts:
 
   - field: network.endpoint_policy.restricts_to_org_resources
     type: boolean
+    postcondition: >
+      True if the VPC endpoint policy limits the resources it allows to the organization, with aws:ResourceOrgID or aws:ResourceOrgPaths in every Allow statement. False for the default full-access policy. Derived from ec2:DescribeVpcEndpoints (PolicyDocument).
     consumers:
       - CTL.VPC.ENDPOINT.BEDROCK.EGRESS.001
       - CTL.VPC.ENDPOINT.DYNAMODB.EGRESS.001
@@ -19630,6 +19664,8 @@ contracts:
 
   - field: network.vpc_bpa.enabled
     type: boolean
+    postcondition: >
+      True if VPC Block Public Access is on for the account in this region: ec2:DescribeVpcBlockPublicAccessOptions InternetGatewayBlockMode is block-bidirectional or block-ingress. Several controls use true as a guard before checking the mode and exclusions.
     consumers:
       - CTL.VPC.BPA.ACCOUNT.001
       - CTL.VPC.BPA.BIDIRECTIONAL.001
@@ -19710,6 +19746,8 @@ contracts:
 
   - field: network.vpc_endpoint.service_name
     type: string
+    postcondition: >
+      The endpoint's ServiceName as returned by ec2:DescribeVpcEndpoints, for example com.amazonaws.us-east-1.s3 or com.amazonaws.signin. Controls match on the service segment (".s3", ".kms", ...).
     consumers:
       - CTL.VPC.ENDPOINT.BEDROCK.EGRESS.001
       - CTL.VPC.ENDPOINT.DYNAMODB.EGRESS.001
@@ -20316,6 +20354,8 @@ contracts:
 
   - field: reachability.anonymous_path.reachable
     type: boolean
+    postcondition: >
+      True if a path exists from an unauthenticated (anonymous) principal to the resource, through public endpoints, resource policies and assumable roles. Computed by the transform's reachability analysis over the captured resources, not read from one API.
     consumers:
       - CTL.EXPOSURE.ANON.001
       - CTL.EXPOSURE.ANON.002
@@ -22301,6 +22341,8 @@ contracts:
 
   - field: storage.access.public_read
     type: boolean
+    postcondition: >
+      True if anonymous principals can read objects in the bucket: a bucket policy or ACL grants read to everyone (Principal "*" without restricting conditions, or the AllUsers/AuthenticatedUsers grantee) and Block Public Access does not neutralize it. Derived from s3:GetBucketPolicy, s3:GetBucketAcl and s3:GetPublicAccessBlock (GCS: allUsers or allAuthenticatedUsers in the IAM policy).
     consumers:
       - CTL.GCS.INCOMPLETE.001
       - CTL.GCS.PUBLIC.001
@@ -22608,6 +22650,8 @@ contracts:
 
   - field: storage.encryption.kms_key_origin
     type: string
+    postcondition: >
+      Who owns the key that encrypts the resource: "AWS_OWNED" (service-owned, not in the account), "AWS_MANAGED" (aws/<service> key) or "CUSTOMER_MANAGED". Derived from the resource's KMS key ARN or encryption type, with kms:DescribeKey KeyManager for keys in the account.
     consumers:
       - CTL.DYNAMODB.DAX.ENCRYPT.CMK.001
       - CTL.GLACIER.ENCRYPT.CMK.001
@@ -22887,6 +22931,8 @@ contracts:
 
   - field: storage.logging.enabled
     type: boolean
+    postcondition: >
+      True if server access logging is configured for the bucket: s3:GetBucketLogging returns LoggingEnabled (S3), or the bucket has a logging configuration (GCS). False when it is not configured. Controls on the log destination use true as a guard.
     consumers:
       - CTL.GCS.LOG.001
       - CTL.S3.ACCESSLOG.DESTINATION.001
@@ -23162,6 +23208,8 @@ contracts:
 
   - field: storage.replication.enabled
     type: boolean
+    postcondition: >
+      True if the bucket has a replication configuration with at least one Enabled rule. Derived from s3:GetBucketReplication; false when it returns ReplicationConfigurationNotFoundError. Several controls use true as a guard before checking the destination.
     consumers:
       - CTL.S3.LOCALZONE.NOREPLICATION.001
       - CTL.S3.REPLICATION.001
@@ -23194,7 +23242,9 @@ contracts:
       - CTL.S3.CORS.001
 
   - field: storage.tags.data-classification
-    type: boolean
+    type: string
+    postcondition: >
+      Value of the bucket's data-classification tag, lowercased: "phi", "pii", "confidential", "internal", "public" or "non-sensitive". Absent when the bucket has no such tag (CTL.S3.GOVERNANCE.001 fires on absence). Derived from s3:GetBucketTagging.
     consumers:
       - CTL.S3.ACCESS.EXTERNAL.ORG.001
       - CTL.S3.ACCESS.PHI.001
