@@ -17,8 +17,14 @@ description: |-
 usage: stave diagnose control <control-id> [flags]
 options:
     - name: controls
+      shorthand: i
+      default_value: '[]'
       usage: |
-        Path to control definitions directory (default: the built-in catalog)
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: format
       shorthand: f
       default_value: text

@@ -9,7 +9,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil"
-	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
@@ -75,10 +74,10 @@ func (f *repoFinder) FindByID(ctx context.Context, dir string, id stave.ControlI
 }
 
 // NewControlCmd constructs `stave diagnose control`.
-func NewControlCmd(newCtlRepo compose.CtlRepoFactory) *cobra.Command {
+func NewControlCmd() *cobra.Command {
 	var (
-		controlsDir string
-		format      string
+		controls compose.ControlFlags
+		format   string
 	)
 
 	cmd := &cobra.Command{
@@ -106,10 +105,11 @@ Exit Codes:
 				return fmt.Errorf("resolve format: %w", err)
 			}
 
-			repo, err := newCtlRepo()
+			spec, err := controls.Spec(cmd)
 			if err != nil {
-				return fmt.Errorf("create control loader: %w", err)
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 			}
+			repo := spec.Repository(nil)
 
 			ctlID, err := diagops.ParseControlID(args[0])
 			if err != nil {
@@ -119,7 +119,7 @@ Exit Codes:
 			explainer := &Explainer{Finder: &repoFinder{repo: repo}}
 			result, err := explainer.Run(cmd.Context(), ExplainRequest{
 				ControlID:   ctlID,
-				ControlsDir: controlsDir,
+				ControlsDir: spec.String(),
 			})
 			if err != nil {
 				return err
@@ -128,7 +128,7 @@ Exit Codes:
 		},
 	}
 
-	cmd.Flags().StringVar(&controlsDir, "controls", cliflags.DefaultControlsDir, "Path to control definitions directory (default: the built-in catalog)")
+	controls.Register(cmd, true)
 	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
 
 	return cmd

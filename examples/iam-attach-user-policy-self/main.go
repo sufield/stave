@@ -57,7 +57,6 @@ func main() {
 		ok := runScenario(ctx, scenario{
 			label:       "before (self-attach allowed)",
 			dir:         filepath.Join(root, "fixtures/before/observations"),
-			controlsDir: filepath.Join(root, "controls"),
 			evalTime:    evalTime,
 			expectFires: true,
 		})
@@ -70,7 +69,6 @@ func main() {
 		ok := runScenario(ctx, scenario{
 			label:       "after  (self-attach removed)",
 			dir:         filepath.Join(root, "fixtures/after/observations"),
-			controlsDir: filepath.Join(root, "controls"),
 			evalTime:    evalTime,
 			expectFires: false,
 		})
@@ -85,7 +83,6 @@ func main() {
 type scenario struct {
 	label       string
 	dir         string
-	controlsDir string
 	evalTime    time.Time
 	expectFires bool
 }
@@ -93,9 +90,11 @@ type scenario struct {
 func runScenario(ctx context.Context, s scenario) bool {
 	cfg := stave.Config{
 		SnapshotsDir: s.dir,
-		ControlsDir:  s.controlsDir,
-		MaxUnsafe:    maxUnsafe,
-		EvalTime:     s.evalTime,
+		// Only this control, from the built-in catalog: the fixtures hold
+		// too little for the rest of the catalog to decide.
+		ControlIDPrefix: string(invariantID),
+		MaxUnsafe:       maxUnsafe,
+		EvalTime:        s.evalTime,
 	}
 	a, err := stave.Apply(ctx, cfg)
 	if err != nil {

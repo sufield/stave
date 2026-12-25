@@ -195,11 +195,6 @@ func CompleteFixed(values ...string) func(*cobra.Command, []string, string) ([]s
 	}
 }
 
-// RegisterControlsFlag adds the standard --controls (-i) flag to a command.
-func RegisterControlsFlag(cmd *cobra.Command, p *string, defaultVal, usage string) {
-	cmd.Flags().StringVarP(p, FlagControls, FlagControlsShort, defaultVal, usage)
-}
-
 // ControlsFlagChanged reports whether --controls was explicitly set.
 func ControlsFlagChanged(cmd *cobra.Command) bool {
 	return cmd.Flags().Changed(FlagControls)
@@ -302,18 +297,6 @@ func ResolveFormatEnv(cmd *cobra.Command, current string) string {
 	return current
 }
 
-// ResolveControlsEnv returns the env-var override for --controls if the flag was
-// not explicitly set by the user. Returns the original value if no override applies.
-func ResolveControlsEnv(cmd *cobra.Command, current string) string {
-	if cmd.Flags().Changed(FlagControls) {
-		return current
-	}
-	if v := env.Controls.Value(); v != "" {
-		return v
-	}
-	return current
-}
-
 // ResolveObservationsEnv returns the env-var override for --observations if the
 // flag was not explicitly set by the user. Returns the original value if no
 // override applies.
@@ -356,8 +339,3 @@ func ResolveMaxUnsafeEnv(cmd *cobra.Command, current string) string {
 	}
 	return current
 }
-
-// DefaultControlsDir is the conventional default path for control definitions.
-// Used as the flag default across all commands that accept --controls.
-// Empty string triggers the embedded catalog via resolveControls.
-const DefaultControlsDir = ""

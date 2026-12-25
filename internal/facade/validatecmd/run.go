@@ -13,6 +13,8 @@ import (
 	"slices"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
 	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
@@ -39,7 +41,7 @@ type TemplateFunc = func(w io.Writer, templatePath string, data any) error
 // Request is the parsed input for project validation. Every field is a
 // primitive so the command constructs it without touching internal packages.
 type Request struct {
-	ControlsDir     string
+	Controls        controlset.Spec
 	ObservationsDir string
 	MaxUnsafe       string
 	EvalTime        string
@@ -89,7 +91,7 @@ func Run(ctx context.Context, req Request, label LabelFunc, tmpl TemplateFunc) (
 		Label:    label,
 		Template: tmpl,
 	}
-	hc := hintContext{ControlsDir: req.ControlsDir, ObservationsDir: req.ObservationsDir}
+	hc := hintContext{ControlsDir: req.Controls.Path(), ObservationsDir: req.ObservationsDir}
 
 	params := parseParams(req)
 	if len(params.issues) > 0 {
@@ -204,9 +206,11 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	// Lint every control file first, so one run reports the problems in
 	// all of them; a listing error is left for the loader below to report.
 	var controlFindings []diag.Finding
-	if req.ControlsDir != "" {
-		if fs, err := lintControlsDir(ctx, req.ControlsDir); err == nil {
-			controlFindings = fs
+	if dirs := req.Controls.Dirs(); len(dirs) > 0 {
+		for _, dir := range dirs {
+			if fs, err := lintControlsDir(ctx, dir); err == nil {
+				controlFindings = append(controlFindings, fs...)
+			}
 		}
 		lint := &diag.Assessment{Findings: controlFindings}
 		if lint.Failed() {
@@ -214,9 +218,7 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 		}
 	}
 	obsLoader := observations.NewObservationLoader()
-	ctlLoader := ctlyaml.NewControlLoader(
-		ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()),
-	)
+	ctlLoader := controlset.Repository{Spec: req.Controls}
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return nil, fmt.Errorf("failed to init CEL evaluator: %w", err)
@@ -225,7 +227,7 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	runner := appvalidation.NewRun(obsLoader, ctlLoader)
 	runner.BuiltinCatalog = builtinCatalog
 	cfg := appvalidation.Config{
-		ControlsDir:     req.ControlsDir,
+		ControlsDir:     req.Controls.Path(),
 		ObservationsDir: req.ObservationsDir,
 		EvalTimeRaw:     params.nowTime,
 		SanitizePaths:   req.Sanitize,
@@ -234,6 +236,9 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	}
 	if params.maxUnsafe != nil {
 		cfg.MaxUnsafeDuration = *params.maxUnsafe
+	}
+	if !req.Controls.BuiltinOnly() && len(req.Controls.Dirs()) < len(req.Controls.Sources) {
+		cfg.IsBuiltin = func(id kernel.ControlID) bool { _, ok := builtinByID(id); return ok }
 	}
 
 	result, err := runner.Execute(ctx, cfg)
@@ -333,8 +338,10 @@ func ValidateContentContract(ctx context.Context, data []byte, format string, fi
 	return Result{Output: buf.Bytes(), ExitErr: exitErr}, nil
 }
 
-// ContractViolationCount loads observations and returns the count of contract
-// violations. Used by apply's pre-flight warning.
+// ContractViolationCount loads observations and returns the number of fields
+// with the wrong type. Used by apply's pre-flight warning: a wrong type breaks
+// controls silently, while a field not collected already makes the controls
+// that read it inconclusive.
 func ContractViolationCount(ctx context.Context, obsDir string) (int, error) {
 	contract, err := collectorcontract.Load()
 	if err != nil {
@@ -346,7 +353,7 @@ func ContractViolationCount(ctx context.Context, obsDir string) (int, error) {
 		return 0, fmt.Errorf("load observations for contract check: %w", err)
 	}
 	report := collectorcontract.ValidateSnapshots(loaded.Snapshots, contract, contractLookups())
-	return report.ViolationCount(), nil
+	return report.WrongType, nil
 }
 
 // builtinCatalog loads the embedded builtin control catalog with the standard

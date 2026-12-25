@@ -26,9 +26,6 @@ type S3ResolverFactory = func() risk.PermissionResolver
 // ObsRepoFactory creates an observation repository for loading snapshots.
 type ObsRepoFactory = func() (appcontracts.ObservationRepository, error)
 
-// CtlRepoFactory creates a control repository for loading control definitions.
-type CtlRepoFactory = func() (appcontracts.ControlRepository, error)
-
 // SnapshotRepoFactory creates a snapshot reader for loading observations.
 type SnapshotRepoFactory = func() (appcontracts.SnapshotReader, error)
 
@@ -67,7 +64,6 @@ type ControlLoaderFunc = func(ctx context.Context, dir string) ([]policy.Control
 type Factories struct {
 	NewObsRepo             ObsRepoFactory
 	NewStdinObsRepo        func(io.Reader) (appcontracts.ObservationRepository, error)
-	NewCtlRepo             CtlRepoFactory
 	NewFindingWriter       FindingWriterFactory
 	NewCELEvaluator        CELEvaluatorFactory
 	NewSnapshotRepo        SnapshotRepoFactory
@@ -85,9 +81,6 @@ func DefaultFactories() Factories {
 		},
 		NewStdinObsRepo: func(r io.Reader) (appcontracts.ObservationRepository, error) {
 			return observations.NewStdinObservationLoader(observations.NewObservationLoader(), r)
-		},
-		NewCtlRepo: func() (appcontracts.ControlRepository, error) {
-			return ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(predicate.ResolverFunc())), nil
 		},
 		NewFindingWriter: DefaultFindingWriter,
 		NewCELEvaluator:  stavecel.NewPredicateEval,

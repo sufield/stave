@@ -206,6 +206,7 @@ func ExtractFacts(doc *sir.Document) []Fact {
 	facts = append(facts, annotateProvenance(cognitoUserPoolFacts(doc.Assets), "cognitoUserPoolFacts", assetByID)...)
 	facts = append(facts, annotateProvenance(iamPolicyFacts(doc.Assets), "iamPolicyFacts", assetByID)...)
 	facts = append(facts, annotateProvenance(denyPolicyFacts(doc.Assets), "denyPolicyFacts", assetByID)...)
+	facts = append(facts, annotateProvenance(statementMarkerFacts(doc.Assets), "statementMarkerFacts", assetByID)...)
 	facts = append(facts, annotateProvenance(conditionFacts(doc.Assets), "conditionFacts", assetByID)...)
 	facts = append(facts, annotateProvenance(stringifiedPolicyFacts(doc.Assets), "stringifiedPolicyFacts", assetByID)...)
 	facts = append(facts, annotateProvenance(dataEventLoggingFacts(doc.Assets), "dataEventLoggingFacts", assetByID)...)
@@ -452,11 +453,16 @@ func iamPolicyFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
 		a := &assets[i]
-		if a.Type == "aws_iam_role" || a.Type == "aws_iam_user" {
+		if isIAMPrincipal(a) {
 			out = append(out, iamAllowStatementFacts(a, i)...)
 		}
 	}
 	return out
+}
+
+// isIAMPrincipal reports whether a carries identity policies: an IAM role or user.
+func isIAMPrincipal(a *sir.AssetFact) bool {
+	return a.Type == "aws_iam_role" || a.Type == "aws_iam_user"
 }
 
 func iamAllowStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
@@ -489,6 +495,8 @@ func iamAllowStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_action")...)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_resource")...)
+			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_not_action")...)
+			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_not_resource")...)
 		}
 	}
 	return out
@@ -711,7 +719,7 @@ func denyPolicyFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
 		a := &assets[i]
-		if a.Type == "aws_iam_role" || a.Type == "aws_iam_user" {
+		if isIAMPrincipal(a) {
 			out = append(out, iamDenyStatementFacts(a, i)...)
 		}
 	}
@@ -748,9 +756,99 @@ func iamDenyStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_deny_action")...)
 			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_deny_resource")...)
+			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_deny_not_action")...)
+			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_deny_not_resource")...)
 		}
 	}
 	return out
+}
+
+// statementMarkerFacts emits one has_statement fact for every attached
+// policy statement of an IAM role or user, whatever fields it has, so no
+// statement is invisible to a reasoning engine: a statement that uses only
+// NotAction and NotResource, or that cannot be read, still shows up.
+//
+//	has_statement(principal, "Allow" | "Deny" | "unreadable")
+//
+// Evidence is the statement's position
+// (assets[i].properties.identity.policies.attached_policies[j].statements[k]).
+// "unreadable" means the statement is not an object, its Effect is not
+// exactly "Allow" or "Deny", or Action, NotAction, Resource, NotResource
+// or Condition has a value of the wrong type. A policy entry or a
+// statements list that cannot be read gets one marker at the policy
+// (…attached_policies[j]); an attached_policies value that is not a list
+// gets one at …attached_policies. An absent attached_policies emits nothing.
+func statementMarkerFacts(assets []sir.AssetFact) []Fact {
+	var out []Fact
+	for i := range assets {
+		a := &assets[i]
+		if !isIAMPrincipal(a) {
+			continue
+		}
+		policies, ok := navMap(a.Properties, "identity", "policies")
+		if !ok {
+			continue
+		}
+		raw, present := policies["attached_policies"]
+		if !present {
+			continue
+		}
+		base := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies", i)
+		marker := func(effect, evid string) {
+			out = append(out, Fact{Subject: a.ID, Predicate: "has_statement", Object: effect, Source: "iam_policy", Evidence: evid})
+		}
+		attached, ok := raw.([]any)
+		if !ok {
+			marker("unreadable", base)
+			continue
+		}
+		for pi, p := range attached {
+			policy, _ := p.(map[string]any)
+			stmts, ok := policy["statements"].([]any)
+			if !ok {
+				marker("unreadable", fmt.Sprintf("%s[%d]", base, pi))
+				continue
+			}
+			for si, s := range stmts {
+				marker(statementEffect(s), fmt.Sprintf("%s[%d].statements[%d]", base, pi, si))
+			}
+		}
+	}
+	return out
+}
+
+// statementEffect is "Allow" or "Deny" for a statement whose fields can
+// all be read, else "unreadable".
+func statementEffect(s any) string {
+	stmt, ok := s.(map[string]any)
+	if !ok {
+		return "unreadable"
+	}
+	effect, _ := stmt["Effect"].(string)
+	if effect != "Allow" && effect != "Deny" {
+		return "unreadable"
+	}
+	for _, key := range []string{"Action", "NotAction", "Resource", "NotResource"} {
+		v, present := stmt[key]
+		if !present {
+			continue
+		}
+		switch t := v.(type) {
+		case string:
+		case []any:
+			if len(coerceStringList(t)) != len(t) {
+				return "unreadable"
+			}
+		default:
+			return "unreadable"
+		}
+	}
+	if c, present := stmt["Condition"]; present {
+		if _, ok := c.(map[string]any); !ok {
+			return "unreadable"
+		}
+	}
+	return effect
 }
 
 // conditionFacts walks IAM policy statements (Allow OR Deny) and
@@ -776,7 +874,7 @@ func conditionFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
 		a := &assets[i]
-		if a.Type == "aws_iam_role" || a.Type == "aws_iam_user" {
+		if isIAMPrincipal(a) {
 			out = append(out, iamConditionFacts(a, i)...)
 		}
 	}
@@ -1608,7 +1706,7 @@ func assumeEdgeFacts(assets []sir.AssetFact) []Fact {
 	trustAdmits := make(map[string]map[string]string, len(assets)) // target → assumer → evid
 	for i := range assets {
 		a := &assets[i]
-		if a.Type != "aws_iam_user" && a.Type != "aws_iam_role" {
+		if !isIAMPrincipal(a) {
 			continue
 		}
 		identity, ok := a.Properties["identity"].(map[string]any)

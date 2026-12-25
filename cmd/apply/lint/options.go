@@ -21,7 +21,7 @@ func (o *options) resolveConfigDefaults(cmd *cobra.Command) {
 
 type options struct {
 	// Paths
-	Controls     string
+	Controls     compose.ControlFlags
 	Observations string
 	InputPath    string // --in
 	ExemptFile   string // --exempt-file
@@ -49,16 +49,14 @@ type options struct {
 	// Display
 	ShowAll bool // --all: show every warning instead of capping at 2
 
-	// useBuiltinControls is set when --controls is absent and no controls
-	// directory exists: validate against the embedded catalog.
-	useBuiltinControls bool
+	// spec is the resolved --controls.
+	spec compose.ControlSpec
 }
 
 // newOptions initializes defaults with zero values for config-derived fields.
 // Call resolveConfigDefaults after flag parsing to fill in env-var defaults.
 func newOptions() *options {
 	return &options{
-		Controls:     "",
 		Observations: "observations",
 		Format:       "text",
 	}
@@ -66,14 +64,14 @@ func newOptions() *options {
 
 func (o *options) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
-	f.StringVarP(&o.Controls, "controls", "i", o.Controls, "Path to control definitions")
+	o.Controls.Register(cmd, false)
 	f.StringVarP(&o.Observations, "observations", "o", o.Observations, "Path to observation snapshots")
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration"))
 	f.StringVar(&o.EvalTimeRaw, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
-	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: text or json")
+	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: text, json or sarif")
 	f.BoolVar(&o.Strict, "strict", false, "Treat warnings as errors (exit 2)")
 	f.BoolVar(&o.FixHints, "fix-hints", false, "Print remediation hints after issues")
-	f.StringVar(&o.InputPath, "in", "", "Single input file or '-' for stdin")
+	f.StringVar(&o.InputPath, "in", "", "Single input file, a folder of controls (with --kind control), or '-' for stdin")
 	f.StringVar(&o.ExemptFile, "exempt-file", "", "Lint a risk-acceptance file (stave-acknowledgments.yaml) instead of controls and observations")
 	f.StringVar(&o.SchemaVersion, "schema-version", "", "Contract schema version override")
 	f.StringVar(&o.Kind, "kind", "", "Contract kind: control|observation|finding")
@@ -88,6 +86,11 @@ func (o *options) BindFlags(cmd *cobra.Command) {
 // from PreRunE.
 func (o *options) Prepare(cmd *cobra.Command) error {
 	o.resolveConfigDefaults(cmd)
+	spec, err := o.Controls.Spec(cmd)
+	if err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	o.spec = spec
 	return o.normalizeAndValidate(
 		cmd.Flags().Changed("controls"),
 		cmd.Flags().Changed("observations"),
@@ -114,24 +117,18 @@ func (o *options) normalizeAndValidate(controlsChanged, obsChanged bool) error {
 	singleFileMode := o.InputPath != ""
 
 	ec, err := compose.PrepareEvaluationContext(compose.EvalContextRequest{
-		ControlsDir:                o.Controls,
 		ObservationsDir:            o.Observations,
-		ControlsChanged:            controlsChanged,
 		ObsChanged:                 obsChanged,
 		SkipDirChecks:              singleFileMode,
-		SkipControlsValidation:     singleFileMode,
 		SkipObservationsValidation: singleFileMode,
 		SkipMaxUnsafe:              true,
 		SkipClock:                  true,
 		SkipFormat:                 true,
-		AllowBuiltinFallback:       !singleFileMode,
 	})
 	if err != nil {
 		return fmt.Errorf("prepare evaluation context: %w", err)
 	}
-	o.Controls = ec.ControlsDir
 	o.Observations = ec.ObservationsDir
-	o.useBuiltinControls = ec.UseBuiltinControls
 
 	return nil
 }
@@ -139,6 +136,6 @@ func (o *options) normalizeAndValidate(controlsChanged, obsChanged bool) error {
 // logEnvironment emits debug-level context information for troubleshooting.
 func (o *options) logEnvironment() {
 	slog.Debug("validate environment",
-		"controls", o.Controls,
+		"controls", o.spec.String(),
 		"observations", o.Observations)
 }

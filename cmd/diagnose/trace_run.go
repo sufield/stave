@@ -19,10 +19,10 @@ import (
 )
 
 // NewTraceCmd constructs the trace command.
-func NewTraceCmd(newCtlRepo compose.CtlRepoFactory, newSnapshotRepo compose.SnapshotRepoFactory) *cobra.Command {
+func NewTraceCmd(newSnapshotRepo compose.SnapshotRepoFactory) *cobra.Command {
 	var (
 		controlID   string
-		controlsDir string
+		controls    compose.ControlFlags
 		observation string
 		assetID     string
 		format      string
@@ -62,7 +62,10 @@ Exit Codes:
 			}
 
 			ctx := cmd.Context()
-			cleanCtlDir := fsutil.CleanUserPath(strings.TrimSpace(controlsDir))
+			spec, err := controls.Spec(cmd)
+			if err != nil {
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+			}
 			cleanObsPath := fsutil.CleanUserPath(strings.TrimSpace(observation))
 			ctlID, err := diagops.ParseControlID(strings.TrimSpace(controlID))
 			if err != nil {
@@ -70,7 +73,7 @@ Exit Codes:
 			}
 
 			// Load control via factory
-			control, err := loadTraceControl(ctx, newCtlRepo, cleanCtlDir, ctlID)
+			control, err := loadTraceControl(ctx, spec, ctlID)
 			if err != nil {
 				return err
 			}
@@ -96,7 +99,7 @@ Exit Codes:
 	}
 
 	cmd.Flags().StringVar(&controlID, "control", "", "Control ID to trace (required)")
-	cmd.Flags().StringVarP(&controlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	controls.Register(cmd, true)
 	cmd.Flags().StringVar(&observation, "observation", "", "Path to single observation JSON file (required)")
 	cmd.Flags().StringVar(&assetID, "asset-id", "", "Asset ID to trace against (required)")
 	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
@@ -111,15 +114,11 @@ Exit Codes:
 }
 
 // loadTraceControl loads a specific control by ID via factory.
-func loadTraceControl(ctx context.Context, newCtlRepo compose.CtlRepoFactory, dir string, id stave.ControlID) (stave.ControlDefinition, error) {
-	repo, err := newCtlRepo()
-	if err != nil {
-		return stave.ControlDefinition{}, err
-	}
-	ctl, err := compose.FindControlByID(ctx, repo, dir, id)
+func loadTraceControl(ctx context.Context, spec compose.ControlSpec, id stave.ControlID) (stave.ControlDefinition, error) {
+	ctl, err := compose.FindControlByID(ctx, spec.Repository(nil), spec.String(), id)
 	if err != nil {
 		return stave.ControlDefinition{}, ui.WithNextCommand(err,
-			fmt.Sprintf("stave diagnose control --controls %s <control-id>", dir))
+			fmt.Sprintf("stave diagnose control --controls %s <control-id>", spec))
 	}
 	return ctl, nil
 }

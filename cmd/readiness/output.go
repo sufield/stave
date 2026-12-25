@@ -40,6 +40,7 @@ func writeText(w io.Writer, r stave.ReadinessReport) error {
 	for _, m := range r.MissingFields {
 		fmt.Fprintf(&b, "  %s  %s  %s\n", m.ControlID, m.AssetType, m.Field)
 	}
+	b.WriteString("\nNext: `stave apply --observations DIR` evaluates the controls that can fire; add the missing fields to your snapshot for the rest.\n")
 	if _, err := io.WriteString(w, b.String()); err != nil {
 		return fmt.Errorf("write readiness: %w", err)
 	}

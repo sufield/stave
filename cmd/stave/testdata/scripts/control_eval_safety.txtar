@@ -1,0 +1,190 @@
+# A defective control must not make an unsafe bucket pass. stave apply runs
+# the four evaluation-safety rules on user controls: a control declaring
+# ctrl.v1 gets a warning on stderr and the same stdout and exit code; a
+# control declaring ctrl.v1.1.0 is refused with exit 2 before evaluation.
+# The snapshot holds one unencrypted bucket, unsafe for 24h.
+
+# Reference: the correct control fires under both versions.
+! exec stave apply --controls correct-v1 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout '"status": "NON_COMPLIANT"'
+! stderr 'CONTROL_'
+! exec stave apply --controls correct-v110 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout '"status": "NON_COMPLIANT"'
+! stderr 'CONTROL_'
+
+# A contradiction can never fire.
+exec stave apply --controls contradiction-v1 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout '"status": "COMPLIANT"'
+stderr 'CTL.ACME.S3.ENCRYPT.002.*CONTROL_CONTRADICTION'
+! exec stave apply --controls contradiction-v110 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+! stdout .
+stderr 'CONTROL_CONTRADICTION'
+stderr 'contradiction-v110/control.yaml:24'
+
+# value_from_param silently overrides value.
+exec stave apply --controls valueparam-v1 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout '"status": "COMPLIANT"'
+stderr 'CTL.ACME.S3.ENCRYPT.003.*CONTROL_VALUE_AND_PARAM'
+! exec stave apply --controls valueparam-v110 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+! stdout .
+stderr 'CONTROL_VALUE_AND_PARAM'
+stderr 'valueparam-v110/control.yaml:22'
+
+-- correct-v1/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- correct-v110/control.yaml --
+dsl_version: ctrl.v1.1.0
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- contradiction-v1/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.002
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: true
+-- contradiction-v110/control.yaml --
+dsl_version: ctrl.v1.1.0
+id: CTL.ACME.S3.ENCRYPT.002
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: true
+-- valueparam-v1/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.003
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+  encrypted: true
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+      value_from_param: encrypted
+-- valueparam-v110/control.yaml --
+dsl_version: ctrl.v1.1.0
+id: CTL.ACME.S3.ENCRYPT.003
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+  encrypted: true
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+      value_from_param: encrypted
+-- obs/2026-01-01T00:00:00Z.json --
+{"schema_version":"obs.v0.1","generated_by":{"source_type":"aws-cli"},"captured_at":"2026-01-01T00:00:00Z","assets":[{"id":"arn:aws:s3:::acme-logs","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","encryption":{"at_rest_enabled":false}}}}]}
+-- obs/2026-01-02T00:00:00Z.json --
+{"schema_version":"obs.v0.1","generated_by":{"source_type":"aws-cli"},"captured_at":"2026-01-02T00:00:00Z","assets":[{"id":"arn:aws:s3:::acme-logs","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","encryption":{"at_rest_enabled":false}}}}]}

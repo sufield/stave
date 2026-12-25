@@ -32,7 +32,9 @@ Inputs:
   --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
   --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
   --baseline        Path to baseline JSON (required for fail_on_new_violation)
-  --controls, -i    Path to control definitions directory (used by fail_on_overdue_upcoming)
+  --controls, -i    Control sources for fail_on_overdue_upcoming: a control
+                    directory or "builtin" (repeatable or comma-separated; default: builtin)
+  --exclude-controls  Control IDs to leave out (comma-separated)
   --observations, -o Path to observation snapshots directory (used by fail_on_overdue_upcoming)
   --max-unsafe      Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)
   --eval-time             Reference time (RFC3339). If omitted, uses wall clock
@@ -72,7 +74,7 @@ Exit Codes:
 				InPath:          opts.InPath,
 				Stdin:           cmd.InOrStdin(),
 				BaselinePath:    opts.BaselinePath,
-				ControlsDir:     opts.ControlsDir,
+				Controls:        opts.spec,
 				ObservationsDir: opts.ObservationsDir,
 				MaxUnsafe:       opts.MaxUnsafeDuration,
 				EvalTime:        opts.EvalTime,

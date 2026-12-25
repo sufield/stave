@@ -5,8 +5,10 @@ import (
 	"io"
 
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
+	"github.com/sufield/stave/internal/adapters/output/sarif"
 	appvalidation "github.com/sufield/stave/internal/app/validation"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
+	"github.com/sufield/stave/internal/version"
 )
 
 // renderPayload carries everything the validation renderers need. The JSON
@@ -35,6 +37,14 @@ func (JSONRenderer) Render(w io.Writer, payload renderPayload) error {
 		return fmt.Errorf("write JSON validation output: %w", err)
 	}
 	return nil
+}
+
+// SARIFRenderer writes the findings as a SARIF 2.1.0 log.
+type SARIFRenderer struct{}
+
+// Render implements Renderer.
+func (SARIFRenderer) Render(w io.Writer, payload renderPayload) error {
+	return sarif.WriteLint(w, diagnosticsOf(payload.result).Findings, version.String) //nolint:wrapcheck // writer wraps
 }
 
 // TemplateRenderer renders the report through a user-supplied template file.
@@ -73,6 +83,8 @@ func NewRenderer(format string, reporter *Reporter) (Renderer, error) {
 	switch {
 	case format == string(appcontracts.FormatJSON):
 		return JSONRenderer{}, nil
+	case format == string(appcontracts.FormatSARIF):
+		return SARIFRenderer{}, nil
 	case format != "" && format != string(appcontracts.FormatText):
 		return TemplateRenderer{template: format, exec: reporter.Template}, nil
 	default:

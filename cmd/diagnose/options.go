@@ -14,7 +14,7 @@ import (
 
 // diagnoseOptions holds the raw CLI flag values before validation.
 type diagnoseOptions struct {
-	ControlsDir       string
+	Controls          compose.ControlFlags
 	ObservationsDir   string
 	PreviousOutput    string
 	MaxUnsafeDuration string
@@ -26,15 +26,15 @@ type diagnoseOptions struct {
 	NoPager           bool
 	// Captured in Prepare from cmd.Flags().Changed() so ToConfig
 	// does not need *cobra.Command.
-	controlsSet bool
-	obsSet      bool
-	formatSet   bool
+	spec      compose.ControlSpec
+	obsSet    bool
+	formatSet bool
 }
 
 // BindFlags attaches the options to a Cobra command.
 func (o *diagnoseOptions) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
-	f.StringVarP(&o.ControlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	o.Controls.Register(cmd, true)
 	f.StringVarP(&o.ObservationsDir, "observations", "o", "observations", "Path to observation snapshots directory")
 	f.StringVarP(&o.PreviousOutput, "previous-output", "p", "", "Path to existing apply output JSON (optional; if omitted, runs apply internally)")
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (e.g., 24h, 7d)"))
@@ -55,7 +55,11 @@ func (o *diagnoseOptions) BindFlags(cmd *cobra.Command) {
 // Prepare captures flag-changed state and resolves config defaults.
 // Called from PreRunE — this is the only place that touches *cobra.Command.
 func (o *diagnoseOptions) Prepare(cmd *cobra.Command) error {
-	o.controlsSet = cmd.Flags().Changed("controls")
+	spec, err := o.Controls.Spec(cmd)
+	if err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	o.spec = spec
 	o.obsSet = cmd.Flags().Changed("observations")
 	o.formatSet = cmd.Flags().Changed("format")
 	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
@@ -66,35 +70,31 @@ func (o *diagnoseOptions) Prepare(cmd *cobra.Command) error {
 // Does not take *cobra.Command — all Cobra state was captured in Prepare.
 func toConfig(o *diagnoseOptions, flags cliflags.GlobalFlags, stdout, stderr io.Writer, stdin io.Reader) (Config, error) {
 	ec, err := compose.PrepareEvaluationContext(compose.EvalContextRequest{
-		ControlsDir:          o.ControlsDir,
-		ObservationsDir:      o.ObservationsDir,
-		ControlsChanged:      o.controlsSet,
-		ObsChanged:           o.obsSet,
-		MaxUnsafeDuration:    o.MaxUnsafeDuration,
-		EvalTimeRaw:          o.EvalTimeRaw,
-		Format:               o.Format,
-		FormatChanged:        o.formatSet,
-		AllowBuiltinFallback: true,
+		ObservationsDir:   o.ObservationsDir,
+		ObsChanged:        o.obsSet,
+		MaxUnsafeDuration: o.MaxUnsafeDuration,
+		EvalTimeRaw:       o.EvalTimeRaw,
+		Format:            o.Format,
+		FormatChanged:     o.formatSet,
 	})
 	if err != nil {
 		return Config{}, fmt.Errorf("prepare evaluation context: %w", err)
 	}
 
 	return Config{
-		ControlsDir:        ec.ControlsDir,
-		UseBuiltinControls: ec.UseBuiltinControls,
-		ObservationsDir:    ec.ObservationsDir,
-		PreviousOutput:     fsutil.CleanUserPath(o.PreviousOutput),
-		MaxUnsafeDuration:  ec.MaxUnsafe,
-		Format:             ec.Format,
-		Quiet:              flags.Quiet,
-		Cases:              o.Cases,
-		SignalContains:     o.SignalContains,
-		Template:           o.Template,
-		Stdout:             stdout,
-		Stderr:             stderr,
-		Stdin:              stdin,
-		Clock:              ec.Clock,
-		Sanitizer:          flags.GetSanitizer(),
+		Controls:          o.spec,
+		ObservationsDir:   ec.ObservationsDir,
+		PreviousOutput:    fsutil.CleanUserPath(o.PreviousOutput),
+		MaxUnsafeDuration: ec.MaxUnsafe,
+		Format:            ec.Format,
+		Quiet:             flags.Quiet,
+		Cases:             o.Cases,
+		SignalContains:    o.SignalContains,
+		Template:          o.Template,
+		Stdout:            stdout,
+		Stderr:            stderr,
+		Stdin:             stdin,
+		Clock:             ec.Clock,
+		Sanitizer:         flags.GetSanitizer(),
 	}, nil
 }

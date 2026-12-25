@@ -27,9 +27,8 @@ import (
 func TestBugHunt_PrepareNilResolver(t *testing.T) {
 	// Factories are not invoked during PreRunE; trivial stubs suffice.
 	newObsRepo := func() (appcontracts.ObservationRepository, error) { return nil, nil }
-	newCtlRepo := func() (appcontracts.ControlRepository, error) { return nil, nil }
 
-	cmd := NewDiagnoseCmd(newObsRepo, newCtlRepo)
+	cmd := NewDiagnoseCmd(newObsRepo)
 
 	// Background context carries no resolver, so cmdctx.ResolverFromCmd
 	// returns nil — the documented "no resolver injected" condition.

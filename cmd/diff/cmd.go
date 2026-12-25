@@ -48,7 +48,9 @@ Inputs:
   <before>, <after>   Two observation directories, or two evaluation JSON files
 
   Observation directories only:
-  --controls, -i      Path to control definitions directory (default: controls)
+  --controls, -i      Control sources: a control directory or "builtin"
+                      (repeatable or comma-separated; default: builtin)
+  --exclude-controls  Control IDs to leave out (comma-separated)
   --max-unsafe        Maximum allowed unsafe duration
   --eval-time         Evaluation reference timestamp (RFC3339) for deterministic output
 
@@ -131,7 +133,7 @@ func runObservations(cmd *cobra.Command, rt *ui.Runtime, opts *options) error {
 	out, hasViolations, err := diffops.VerifyRemediation(cmd.Context(), diffops.VerifyConfig{
 		BeforeDir:   opts.Before,
 		AfterDir:    opts.After,
-		ControlsDir: opts.ControlsDir,
+		Controls:    opts.spec,
 		MaxUnsafe:   opts.MaxUnsafeDuration,
 		EvalTime:    opts.EvalTime,
 		SanitizeIDs: gf.Sanitize,

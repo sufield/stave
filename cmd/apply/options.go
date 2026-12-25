@@ -4,6 +4,8 @@ import (
 	"io"
 	"log/slog"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 )
 
@@ -23,11 +25,6 @@ type cobraState struct {
 // RunConfig holds the resolved execution state. The raw flag strings stay
 // on Options (parsing happens in the facade).
 type RunConfig struct {
-	// Resolved directory paths.
-	ControlsDir     string
+	Controls        compose.ControlSpec
 	ObservationsDir string
-
-	// UseBuiltinCatalog is set when --controls was not given and no
-	// controls/ directory exists: evaluate against the embedded catalog.
-	UseBuiltinCatalog bool
 }

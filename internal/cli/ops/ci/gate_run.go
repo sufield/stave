@@ -7,6 +7,8 @@ import (
 	"io"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/util/jsonutil"
@@ -22,7 +24,7 @@ type GateRunConfig struct {
 	InPath          string    // "-" reads the evaluation from Stdin
 	Stdin           io.Reader // used only when InPath is "-"
 	BaselinePath    string
-	ControlsDir     string
+	Controls        controlset.Spec
 	ObservationsDir string
 	MaxUnsafe       string // raw duration
 	EvalTime        string // RFC3339 reference time for the verdict; empty = wall clock
@@ -76,13 +78,18 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		Policy:          stave.GatePolicy(policy),
 		EvaluationPath:  fsutil.CleanUserPath(cfg.InPath),
 		BaselinePath:    fsutil.CleanUserPath(cfg.BaselinePath),
-		ControlsDir:     fsutil.CleanUserPath(cfg.ControlsDir),
+		ControlsDir:     cfg.Controls.Path(),
 		ObservationsDir: fsutil.CleanUserPath(cfg.ObservationsDir),
 		MaxUnsafe:       maxUnsafe,
 		EvalTime:        evalTime,
 	}
 	if cfg.InPath == "-" {
 		gc.EvaluationPath, gc.Evaluation = "", cfg.Stdin
+	}
+	if stave.GatePolicy(policy) == stave.GateFailOnOverdueUpcoming {
+		if gc.Controls, err = cfg.Controls.Load(ctx, nil); err != nil {
+			return nil, nil, nil, err //nolint:wrapcheck // controlset errors carry the fix
+		}
 	}
 	result, err = stave.Gate(ctx, gc)
 	if err != nil {

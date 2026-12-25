@@ -49,6 +49,10 @@
         "provider_version": {
           "type": "string",
           "description": "Provider plugin or API version."
+        },
+        "collected_by": {
+          "type": "string",
+          "description": "Principal whose credentials collected the observation (e.g., arn:aws:iam::123456789012:role/stave-collector). Stave warns when it is missing, because the collector cannot then be audited."
         }
       }
     },

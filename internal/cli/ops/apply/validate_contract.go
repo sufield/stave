@@ -15,7 +15,7 @@ func ValidateContentContract(ctx context.Context, data []byte, format string, fi
 }
 
 // ContractViolationCount loads observations from obsDir and returns the
-// number of collector contract violations. Returns 0 on any error —
+// number of fields with the wrong type for the collector contract. Returns 0 on any error —
 // callers use this for a non-blocking pre-flight warning.
 func ContractViolationCount(ctx context.Context, obsDir string) int {
 	n, err := validatecmd.ContractViolationCount(ctx, obsDir)

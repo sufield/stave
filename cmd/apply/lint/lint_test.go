@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/cmd/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
@@ -66,7 +68,7 @@ func TestExitCode(t *testing.T) {
 func TestRunValidate_DirectoryMode_ValidatesBothArtifacts(t *testing.T) {
 	fixture := testdataDir(t, "e2e-01-violation")
 	opts := &options{
-		Controls:          filepath.Join(fixture, "controls"),
+		spec:              controlset.Dir(filepath.Join(fixture, "controls")),
 		Observations:      filepath.Join(fixture, "observations"),
 		MaxUnsafeDuration: "168h",
 		EvalTimeRaw:       "2026-01-15T00:00:00Z",
@@ -107,7 +109,7 @@ func TestValidateHelpText(t *testing.T) {
 // TestDiagnoseHelpText verifies diagnose command help contains required sections.
 func TestDiagnoseHelpText(t *testing.T) {
 	df := compose.DefaultFactories()
-	cmd := diagnose.NewDiagnoseCmd(df.NewObsRepo, df.NewCtlRepo)
+	cmd := diagnose.NewDiagnoseCmd(df.NewObsRepo)
 	help := cmd.Long
 	required := []string{"Inputs:", "Outputs:", "Exit Codes:"}
 	for _, section := range required {

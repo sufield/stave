@@ -6,13 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"time"
+
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
 
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
-	"github.com/sufield/stave/internal/adapters/predicate"
 	appattest "github.com/sufield/stave/internal/app/attestation"
 	"github.com/sufield/stave/internal/chaindata"
 	"github.com/sufield/stave/internal/core/capabilities"
@@ -29,7 +31,7 @@ import (
 type VerifyConfig struct {
 	BeforeDir   string
 	AfterDir    string
-	ControlsDir string
+	Controls    controlset.Spec
 	MaxUnsafe   string // raw duration, e.g. "168h", "7d", or ""
 	EvalTime    string // RFC3339 override, or "" for wall clock
 	SanitizeIDs bool
@@ -73,12 +75,8 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 
 	var buf bytes.Buffer
 	perr := appattest.PerformAttestation(ctx, appattest.WorkflowDeps{
-		LoadPolicies: func(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
-			controls, lErr := ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(predicate.ResolverFunc())).LoadControls(ctx, dir)
-			if lErr != nil {
-				return nil, fmt.Errorf("loading controls from %s: %w", dir, lErr)
-			}
-			return controls, nil
+		LoadPolicies: func(ctx context.Context, _ string) ([]policy.ControlDefinition, error) {
+			return cfg.Controls.Load(ctx, os.Stderr) //nolint:wrapcheck // controlset errors carry the fix
 		},
 		NewObservationRepo: func() (appcontracts.ObservationRepository, error) {
 			return observations.NewObservationLoader(), nil
@@ -91,7 +89,7 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 		ChainDefs:      chains,
 		BaselineSource: cfg.BeforeDir,
 		TargetSource:   cfg.AfterDir,
-		PolicySource:   cfg.ControlsDir,
+		PolicySource:   cfg.Controls.String(),
 		SLAThreshold:   maxUnsafe,
 		Clock:          clock,
 		Sanitizer:      sanitizer,

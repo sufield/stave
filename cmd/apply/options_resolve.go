@@ -6,93 +6,26 @@ import (
 	"os"
 	"strings"
 
-	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
-// resolvePaths cleans the controls and observations directories using
-// PrepareEvaluationContext. Dir validation is deferred to validateDirs, after
-// the built-in catalog fallback is decided.
-func resolvePaths(controlsDir, observationsDir string, controlsSet, obsChanged bool) (compose.EvalContext, error) {
-	ec, err := compose.PrepareEvaluationContext(compose.EvalContextRequest{
-		ControlsDir:                controlsDir,
-		ObservationsDir:            observationsDir,
-		ControlsChanged:            controlsSet,
-		ObsChanged:                 obsChanged || observationsDir == "-",
-		SkipControlsValidation:     true,
-		SkipObservationsValidation: true,
-		SkipMaxUnsafe:              true,
-		SkipClock:                  true,
-		SkipFormat:                 true,
-	})
-	if err != nil {
-		return compose.EvalContext{}, fmt.Errorf("resolve paths: %w", err)
-	}
-	return ec, nil
-}
-
-// --- Standard mode resolution ---
-
 // Resolve transforms raw CLI options into a RunConfig.
 // Pure function — reads from o and cs, writes nothing.
-func Resolve(o *Options, cs cobraState) (RunConfig, error) {
-	ec, err := resolvePaths(o.ControlsDir, o.ObservationsDir, o.controlsSet, o.obsSet)
-	if err != nil {
+func Resolve(o *Options, _ cobraState) (RunConfig, error) {
+	observationsDir := o.ObservationsDir
+	// Integrity flag validation: CLI flag checks (public-key needs a
+	// manifest, the manifest is incompatible with stdin, both paths must
+	// exist), validated before the evaluation progress span.
+	if err := validateIntegrityFlags(o.IntegrityManifest, o.IntegrityPublicKey, observationsDir); err != nil {
 		return RunConfig{}, err
 	}
-	controlsDir := ec.ControlsDir
-	observationsDir := ec.ObservationsDir
-
-	// Integrity flag validation, restored from the removed appeval.Validate
-	// path: these are CLI flag checks (public-key needs a manifest, the
-	// manifest is incompatible with stdin, both paths must exist), so they
-	// belong command-side, validated before the evaluation progress span.
-	if err = validateIntegrityFlags(o.IntegrityManifest, o.IntegrityPublicKey, observationsDir); err != nil {
-		return RunConfig{}, err
-	}
-
-	// --max-unsafe and --eval-time are validated + parsed in the facade
-	// (applyops.EvaluateStandard); the command passes the raw flag strings.
-
-	// Built-in catalog fallback: when --controls was not passed AND no
-	// controls/ directory exists, evaluate against the embedded catalog
-	// instead of erroring. An explicit --controls flag (even to a missing
-	// path) takes precedence and is validated normally.
-	// Fall back to the built-in catalog only when the controls path is
-	// genuinely absent. A path that exists but is a file (or otherwise not
-	// a directory) is a misconfiguration and must still surface the normal
-	// "is not a directory" error via validateDirsWithConfig.
-	useBuiltin := !o.controlsSet && !pathExists(controlsDir)
-
-	if !useBuiltin {
-		if err := validateDirs(controlsDir, observationsDir); err != nil {
-			return RunConfig{}, err
-		}
-	} else if observationsDir != "-" {
-		// Still validate observations when controls fall back to builtin.
+	if observationsDir != "-" {
 		if err := dircheck.ValidateFlagDir("--observations", observationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
 			return RunConfig{}, fmt.Errorf("validate observations directory: %w", err)
 		}
 	}
-
-	return RunConfig{
-		ControlsDir:       controlsDir,
-		ObservationsDir:   observationsDir,
-		UseBuiltinCatalog: useBuiltin,
-	}, nil
-}
-
-// pathExists reports whether path exists (file or directory). Used to
-// decide the built-in-catalog fallback: only when the controls path is
-// entirely absent. An existing-but-non-directory path is left to the
-// normal directory validator so its misconfiguration still errors.
-func pathExists(path string) bool {
-	if path == "" || path == "-" {
-		return false
-	}
-	_, err := os.Stat(path)
-	return err == nil
+	return RunConfig{Controls: o.spec, ObservationsDir: observationsDir}, nil
 }
 
 // validateIntegrityFlags reproduces the pre-facade integrity checks that lived
@@ -140,21 +73,5 @@ func validateIntegrityFilePath(path, flag string) error {
 	if fi.IsDir() {
 		return fmt.Errorf("%s must be a file, got directory %q", flag, path)
 	}
-	return nil
-}
-
-// validateDirs ensures the controls directory exists, and the observations
-// directory too unless observations come from stdin.
-func validateDirs(controlsDir, observationsDir string) error {
-	if err := dircheck.ValidateFlagDir("--controls", controlsDir, ui.ErrHintControlsNotAccessible); err != nil {
-		return fmt.Errorf("validate controls directory: %w", err)
-	}
-
-	if observationsDir != "-" {
-		if err := dircheck.ValidateFlagDir("--observations", observationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
-			return fmt.Errorf("validate observations directory: %w", err)
-		}
-	}
-
 	return nil
 }

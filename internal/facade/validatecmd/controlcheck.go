@@ -6,18 +6,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"slices"
-	"strconv"
-	"strings"
 	"sync"
 	"time"
-
-	"go.yaml.in/yaml/v3"
 
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
 	builtinpredicate "github.com/sufield/stave/internal/adapters/predicate"
 	appeval "github.com/sufield/stave/internal/app/eval"
+	appvalidation "github.com/sufield/stave/internal/app/validation"
 	"github.com/sufield/stave/internal/collectorcontract"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
@@ -36,26 +33,20 @@ import (
 // checkLookups wires the control checks to the collector contract, the
 // asset-type schemas, the built-in catalog and the engine.
 var checkLookups = sync.OnceValues(func() (controlcheck.Lookups, error) {
-	contract, err := collectorcontract.Load()
+	contractType, err := ctlyaml.ContractFieldType()
 	if err != nil {
-		return controlcheck.Lookups{}, fmt.Errorf("load collector contract: %w", err)
+		return controlcheck.Lookups{}, fmt.Errorf("control checks: %w", err)
 	}
-	idx := contract.FieldIndex()
 	eval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return controlcheck.Lookups{}, fmt.Errorf("init CEL evaluator: %w", err)
 	}
 	return controlcheck.Lookups{
-		ContractType: func(field string) string {
-			if e := idx[field]; e != nil {
-				return e.Type
-			}
-			return ""
-		},
-		AssetField: schemas.AssetField,
-		FieldPaths: schemas.AssetFieldPaths,
-		Builtin:    builtinByID,
-		Verdict:    testVerdict(eval),
+		ContractType: contractType,
+		AssetField:   schemas.AssetField,
+		FieldPaths:   schemas.AssetFieldPaths,
+		Builtin:      builtinByID,
+		Verdict:      testVerdict(eval),
 	}, nil
 })
 
@@ -158,13 +149,13 @@ func LintControl(data []byte, file string) ([]diag.Finding, error) {
 	if err != nil {
 		f := diag.NewFinding(diag.RuleControlLoadFailed).Error().
 			Message(err.Error()).Remediation("Fix the YAML syntax, then rerun").Build()
-		return locate(data, file, []diag.Finding{f}), nil
+		return ctlyaml.Locate(data, file, []diag.Finding{f}), nil
 	}
 	findings := ctlyaml.PrepareControl(&ctl, builtinpredicate.ResolverFunc())
 	if !hasRule(findings, diag.RuleControlLoadFailed) {
 		findings = append(findings, controlcheck.Check(&ctl, controlcheck.Lint, lk)...)
 	}
-	return locate(data, file, findings), nil
+	return ctlyaml.Locate(data, file, findings), nil
 }
 
 // lintControlsDir lints every control file LoadControls would read from
@@ -177,6 +168,7 @@ func lintControlsDir(ctx context.Context, dir string) ([]diag.Finding, error) {
 	}
 	v := contractvalidator.New()
 	var out []diag.Finding
+	firstFile := map[kernel.ControlID]string{}
 	for _, path := range paths {
 		data, err := fsutil.ReadFileLimited(path)
 		if err != nil {
@@ -187,7 +179,7 @@ func lintControlsDir(ctx context.Context, dir string) ([]diag.Finding, error) {
 			return nil, fmt.Errorf("schema validation: %w", err)
 		}
 		if issues != nil && issues.Failed() {
-			out = append(out, locate(data, path, issues.Findings)...)
+			out = append(out, ctlyaml.Locate(data, path, issues.Findings)...)
 			continue
 		}
 		fs, err := LintControl(data, path)
@@ -195,8 +187,44 @@ func lintControlsDir(ctx context.Context, dir string) ([]diag.Finding, error) {
 			return nil, err
 		}
 		out = append(out, fs...)
+		if ctl, err := ctlyaml.UnmarshalControlDefinition(data); err == nil && ctl.ID != "" {
+			if first, dup := firstFile[ctl.ID]; dup {
+				f := diag.NewFinding(diag.RuleControlDuplicateID).Error().
+					Message(fmt.Sprintf("control ID %s is also used by %s", ctl.ID, first)).
+					Remediation("Give each control its own ID").Build()
+				out = append(out, ctlyaml.Locate(data, path, []diag.Finding{f})...)
+			} else {
+				firstFile[ctl.ID] = path
+			}
+		}
 	}
 	return out, nil
+}
+
+// ValidateControlsDir lints every control file in dir without observations
+// (stave lint --in DIR --kind control).
+func ValidateControlsDir(ctx context.Context, dir string, strict bool, format, template string, fixHints, showAll bool, label LabelFunc, tmpl TemplateFunc) (Result, error) {
+	paths, err := ctlyaml.ControlPaths(ctx, dir)
+	if err != nil {
+		return Result{}, fmt.Errorf("list controls: %w", err)
+	}
+	if len(paths) == 0 {
+		return Result{}, fmt.Errorf("no control files (*.yaml, *.yml) in %s", dir)
+	}
+	findings, err := lintControlsDir(ctx, dir)
+	if err != nil {
+		return Result{}, err
+	}
+	result := &appvalidation.Report{
+		Diagnostics: &diag.Assessment{Findings: findings},
+		Summary:     appvalidation.Summary{ControlsLoaded: len(paths), ControlsOnly: true},
+	}
+	var buf bytes.Buffer
+	rep := &Reporter{Writer: &buf, Format: renderFormatStr(format, template), Strict: strict, FixHints: fixHints, ShowAll: showAll, Label: label, Template: tmpl}
+	if err := rep.Write(result, hintContext{ControlsDir: dir}); err != nil {
+		return Result{}, err
+	}
+	return Result{Output: buf.Bytes(), ExitErr: rep.ExitStatus(result)}, nil
 }
 
 func hasRule(fs []diag.Finding, rule diag.RuleID) bool {
@@ -224,110 +252,6 @@ func CatalogFindings() ([]diag.Finding, error) {
 		out = append(out, controlcheck.Check(&ctls[i], controlcheck.Gate, lk)...)
 	}
 	return append(out, controlcheck.ContractConflicts(ctls, lk.ContractType)...), nil
-}
-
-// locate adds file, line and control_id to each finding. The line comes
-// from re-reading the file as a yaml.Node and following the finding's path.
-func locate(data []byte, file string, findings []diag.Finding) []diag.Finding {
-	var doc yaml.Node
-	_ = yaml.Unmarshal(data, &doc) // an unparsable file leaves every line at 1
-	var id string
-	if root := docRoot(&doc); root != nil {
-		if n := child(root, "id"); n != nil {
-			id = n.Value
-		}
-	}
-	for i := range findings {
-		f := &findings[i]
-		path, ok := f.Resource.Get(controlcheck.AttrPath)
-		if !ok {
-			path = defaultPath[f.RuleID]
-		}
-		f.Resource.Set("file", file)
-		f.Resource.Set("line", strconv.Itoa(lineOf(&doc, path)))
-		if _, ok := f.Resource.Get(controlcheck.AttrControlID); !ok && id != "" {
-			f.Resource.Set(controlcheck.AttrControlID, id)
-		}
-	}
-	return findings
-}
-
-// defaultPath locates findings that carry no path of their own.
-var defaultPath = map[diag.RuleID]string{
-	diag.RuleControlEmptyPredicate:   "unsafe_predicate",
-	diag.RuleControlUndefinedParam:   "params",
-	diag.RuleControlBadDurationParam: "params",
-	diag.RuleControlMissingName:      "name",
-	diag.RuleControlMissingDesc:      "description",
-	diag.RuleControlBadSeverity:      "severity",
-	diag.RuleControlBadType:          "type",
-	diag.RuleControlBadIDFormat:      "id",
-}
-
-func docRoot(doc *yaml.Node) *yaml.Node {
-	if doc.Kind == yaml.DocumentNode && len(doc.Content) > 0 {
-		return doc.Content[0]
-	}
-	return nil
-}
-
-func child(m *yaml.Node, key string) *yaml.Node {
-	if m == nil || m.Kind != yaml.MappingNode {
-		return nil
-	}
-	for i := 0; i+1 < len(m.Content); i += 2 {
-		if m.Content[i].Value == key {
-			return m.Content[i+1]
-		}
-	}
-	return nil
-}
-
-func keyOf(m *yaml.Node, key string) *yaml.Node {
-	for i := 0; i+1 < len(m.Content); i += 2 {
-		if m.Content[i].Value == key {
-			return m.Content[i]
-		}
-	}
-	return m
-}
-
-// lineOf follows a path such as "unsafe_predicate.all[1].any[0]" and
-// returns the line of the deepest node it reaches (1 for an empty path).
-func lineOf(doc *yaml.Node, path string) int {
-	cur := docRoot(doc)
-	if cur == nil {
-		return 1
-	}
-	line := cur.Line
-	for part := range strings.SplitSeq(path, ".") {
-		if part == "" {
-			break
-		}
-		key, rest, _ := strings.Cut(part, "[")
-		next := child(cur, key)
-		keyLine := 0
-		if next != nil && rest == "" {
-			keyLine = keyOf(cur, key).Line
-		}
-		for next != nil && rest != "" {
-			idx, after, _ := strings.Cut(rest, "]")
-			n, err := strconv.Atoi(idx)
-			if err != nil || next.Kind != yaml.SequenceNode || n >= len(next.Content) {
-				break
-			}
-			next = next.Content[n]
-			rest = strings.TrimPrefix(after, "[")
-		}
-		if next == nil {
-			break
-		}
-		cur, line = next, next.Line
-		if keyLine > 0 {
-			line = keyLine // a mapping key: point at the key, not its value
-		}
-	}
-	return line
 }
 
 // contractLookups wires the collector contract check: a field applies to

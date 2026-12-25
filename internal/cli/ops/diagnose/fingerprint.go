@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	"github.com/sufield/stave/internal/core/evaluation/engine"
 	"github.com/sufield/stave/internal/facade/applycore"
 	"github.com/sufield/stave/internal/platform/crypto"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 // FingerprintExplainResult holds the policy fingerprint preimage
@@ -32,8 +33,8 @@ type FingerprintControlEntry struct {
 
 // FingerprintExplain loads the control catalog and returns the
 // policy fingerprint preimage with diagnostic flags.
-func FingerprintExplain(ctx context.Context, cfg stave.Config) (*FingerprintExplainResult, error) {
-	controls, err := applycore.LoadControls(ctx, cfg.ControlsDir)
+func FingerprintExplain(ctx context.Context, spec controlset.Spec) (*FingerprintExplainResult, error) {
+	controls, err := applycore.LoadControls(ctx, spec)
 	if err != nil {
 		return nil, fmt.Errorf("load controls: %w", err)
 	}

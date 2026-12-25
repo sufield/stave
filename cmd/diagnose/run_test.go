@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
@@ -107,12 +109,12 @@ func TestDiagnoseParseHelpers(t *testing.T) {
 func TestRunnerBuildAppConfig(t *testing.T) {
 	f := compose.DefaultFactories()
 	obsRepo, _ := f.NewObsRepo()
-	ctlRepo, _ := f.NewCtlRepo()
+	ctlRepo := controlset.Repository{}
 	runner := NewRunner(obsRepo, ctlRepo, clockadp.RealClock{})
 
 	fakeStdin := strings.NewReader(`{"findings":[]}`)
 	cfg := Config{
-		ControlsDir:     "ctl",
+		Controls:        controlset.Dir("ctl"),
 		ObservationsDir: "obs",
 		PreviousOutput:  "-",
 		Stdin:           fakeStdin,
@@ -126,7 +128,7 @@ func TestRunnerBuildAppConfig(t *testing.T) {
 	}
 
 	cfg = Config{
-		ControlsDir:     "ctl",
+		Controls:        controlset.Dir("ctl"),
 		ObservationsDir: "obs",
 	}
 	appCfg, err = runner.buildAuditRequest(cfg, 24*time.Hour)

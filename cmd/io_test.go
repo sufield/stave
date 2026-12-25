@@ -146,7 +146,7 @@ func TestCommonShortAliasesRegistered(t *testing.T) {
 		{name: "apply observations", shorthand: "o", flags: applyCmd.Flags()},
 		{name: "validate controls", shorthand: "i", flags: validateCmd.Flags()},
 		{name: "validate observations", shorthand: "o", flags: validateCmd.Flags()},
-		{name: "diagnose previous-output", shorthand: "p", flags: diagnose.NewDiagnoseCmd(f.NewObsRepo, f.NewCtlRepo).Flags()},
+		{name: "diagnose previous-output", shorthand: "p", flags: diagnose.NewDiagnoseCmd(f.NewObsRepo).Flags()},
 	}
 
 	for _, tc := range cases {

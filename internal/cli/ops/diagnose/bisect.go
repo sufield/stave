@@ -3,16 +3,16 @@ package diagnose
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
-	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
-	builtinpredicate "github.com/sufield/stave/internal/adapters/predicate"
 	appbisect "github.com/sufield/stave/internal/app/bisect"
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -28,7 +28,7 @@ import (
 // BisectInput carries the inputs for [BisectControl]. Logger receives
 // snapshot-archive load diagnostics.
 type BisectInput struct {
-	ControlsDir string
+	Controls    controlset.Spec
 	ObsDir      string
 	ControlID   stave.ControlID
 	Mode        string
@@ -59,16 +59,15 @@ func BisectControl(ctx context.Context, in BisectInput) (BisectOutput, error) {
 		return BisectOutput{}, err
 	}
 
-	controlsDir := fsutil.CleanUserPath(in.ControlsDir)
-	controls, err := loadControlsFromDir(ctx, controlsDir)
+	controls, err := in.Controls.Load(ctx, os.Stderr)
 	if err != nil {
-		return BisectOutput{}, err
+		return BisectOutput{}, fmt.Errorf("load controls: %w", err)
 	}
 
 	targetID := in.ControlID
 	target, found := appbisect.FindControl(controls, targetID)
 	if !found {
-		return BisectOutput{}, fmt.Errorf("control %s not found in %s", targetID, controlsDir)
+		return BisectOutput{}, fmt.Errorf("control %s not found in --controls %s", targetID, in.Controls)
 	}
 
 	snapshots, err := appbisect.LoadSnapshotDir(fsutil.CleanUserPath(in.ObsDir), fsutil.ReadFileLimited, in.Logger)
@@ -229,25 +228,4 @@ func writeBisectWindow(w io.Writer, win appbisect.ViolationWindow, index, total 
 			win.ExitAfter.Format("2006-01-02T15:04:05Z"))
 	}
 	fmt.Fprintln(w)
-}
-
-// loadControlsFromDir returns the embedded catalog when dir is empty and
-// the YAML controls under dir otherwise.
-func loadControlsFromDir(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
-	if dir == "" {
-		controls, err := stave.BuiltinControls()
-		if err != nil {
-			return nil, fmt.Errorf("load controls: %w", err)
-		}
-		if len(controls) == 0 {
-			return nil, errors.New("no controls available")
-		}
-		return controls, nil
-	}
-	loader := ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()))
-	loaded, err := loader.LoadControls(ctx, dir)
-	if err != nil {
-		return nil, fmt.Errorf("load controls from %q: %w", dir, err)
-	}
-	return loaded, nil
 }

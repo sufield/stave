@@ -7,10 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/sufield/stave/internal/adapters/controls/builtin"
-	predicates "github.com/sufield/stave/internal/adapters/predicate"
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	"github.com/sufield/stave/internal/app/fieldcov"
-	"github.com/sufield/stave/internal/controldata"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/facade/applycore"
 	"github.com/sufield/stave/pkg/stave"
@@ -26,27 +24,13 @@ type ControlSummary struct {
 }
 
 // CatalogControlSummaries returns the id, severity, asset types and read
-// fields of every control in the
-// active catalog — the embedded builtin catalog when useBuiltin is true,
-// otherwise the controls under controlsDir. Sorted by ID.
-// Callers: outside this repository, in stave-collect.
-func CatalogControlSummaries(ctx context.Context, controlsDir string, useBuiltin bool) ([]ControlSummary, error) {
-	var out []ControlSummary
-	if useBuiltin {
-		store := builtin.NewControlStore(controldata.FS, "embedded",
-			builtin.WithAliasResolver(predicates.ResolverFunc()))
-		controls, err := store.All()
-		if err != nil {
-			return nil, fmt.Errorf("load builtin control catalog: %w", err)
-		}
-		out = summarize(controls)
-	} else {
-		controls, err := applycore.LoadControls(ctx, controlsDir)
-		if err != nil {
-			return nil, fmt.Errorf("load controls from %q: %w", controlsDir, err)
-		}
-		out = summarize(controls)
+// fields of every control in spec, sorted by ID.
+func CatalogControlSummaries(ctx context.Context, spec controlset.Spec) ([]ControlSummary, error) {
+	controls, err := applycore.LoadControls(ctx, spec)
+	if err != nil {
+		return nil, fmt.Errorf("load controls from %s: %w", spec, err)
 	}
+	out := summarize(controls)
 	slices.SortFunc(out, func(a, b ControlSummary) int { return cmp.Compare(a.ID, b.ID) })
 	return out, nil
 }
@@ -71,11 +55,11 @@ func summarize(controls []policy.ControlDefinition) []ControlSummary {
 // their control IDs, resolved against the active catalog. Returns nil for an
 // empty packNames (callers then evaluate every control). An unknown pack name
 // is an ErrInvalidInput so the CLI maps it to exit 2.
-func ResolvePackControls(ctx context.Context, packNames []string, controlsDir string, useBuiltin bool) ([]string, error) {
+func ResolvePackControls(ctx context.Context, packNames []string, spec controlset.Spec) ([]string, error) {
 	if len(packNames) == 0 {
 		return nil, nil
 	}
-	sums, err := CatalogControlSummaries(ctx, controlsDir, useBuiltin)
+	sums, err := CatalogControlSummaries(ctx, spec)
 	if err != nil {
 		return nil, err
 	}
@@ -104,11 +88,11 @@ func ResolvePackControls(ctx context.Context, packNames []string, controlsDir st
 // given AWS services (matched by control-ID domain, e.g. CTL.IAM.* -> iam).
 // Empty services returns nil (the caller then evaluates every control). Used by
 // `apply --services` for per-service-group evaluation.
-func ResolveServiceControls(ctx context.Context, services []string, controlsDir string, useBuiltin bool) ([]string, error) {
+func ResolveServiceControls(ctx context.Context, services []string, spec controlset.Spec) ([]string, error) {
 	if len(services) == 0 {
 		return nil, nil
 	}
-	sums, err := CatalogControlSummaries(ctx, controlsDir, useBuiltin)
+	sums, err := CatalogControlSummaries(ctx, spec)
 	if err != nil {
 		return nil, err
 	}

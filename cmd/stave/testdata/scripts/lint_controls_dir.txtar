@@ -1,0 +1,94 @@
+# stave lint --in DIR --kind control lints every control file in a folder
+# without observations.
+
+# A clean folder passes and says observations were not checked.
+exec stave lint --in ok --kind control
+stdout 'Checked: 1 controls'
+stdout 'Observations: not checked'
+
+# Two files with one ID: an error naming the first file.
+! exec stave lint --in dup --kind control
+stdout 'CONTROL_DUPLICATE_ID'
+stdout 'also used by dup/a.yaml'
+
+# A folder holds controls only.
+! exec stave lint --in ok --kind observation
+stderr 'only --kind control can be linted by folder'
+
+# A folder without control files is a usage error.
+mkdir empty
+! exec stave lint --in empty --kind control
+stderr 'no control files'
+
+-- ok/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- dup/a.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- dup/b.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false

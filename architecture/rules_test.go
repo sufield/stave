@@ -6,6 +6,7 @@ package architecture_test
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -276,8 +277,31 @@ func TestStableFlagNamesExist(t *testing.T) {
 		}
 	}
 
-	// Controls has a dedicated registration helper.
-	if !strings.Contains(content, "RegisterControlsFlag") {
-		t.Error("cliflags/flags.go missing RegisterControlsFlag helper")
+}
+
+// controlsFlagRegistration matches a pflag registration of --controls or
+// --exclude-controls, such as f.StringVarP(&dir, "controls", "i", ...).
+var controlsFlagRegistration = regexp.MustCompile(`\.\w*Var\w*\([^,]+,\s*(?:"controls"|cliflags\.FlagControls|"exclude-controls")`)
+
+// --controls and --exclude-controls are registered only by
+// compose.ControlFlags, so every command parses and merges control sources
+// the same way.
+func TestControlsFlagHasOneRegistration(t *testing.T) {
+	const helper = "../cmd/cmdutil/compose/controlflags.go"
+	err := filepath.WalkDir("../cmd", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") || path == helper {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if m := controlsFlagRegistration.Find(data); m != nil {
+			t.Errorf("%s registers %s: use compose.ControlFlags instead", path, m)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

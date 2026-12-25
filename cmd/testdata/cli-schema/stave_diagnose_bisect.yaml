@@ -12,7 +12,8 @@ description: |-
                           the earliest. Correct for non-monotonic histories.
 
     Inputs:
-      --controls, -i      Path to control definitions directory
+      --controls, -i      Control sources: a control directory or "builtin" (default: builtin)
+      --exclude-controls  Control IDs to leave out (comma-separated)
       --observations, -o  Path to snapshot archive directory
       --control-id        ID of the single control to bisect (required)
       --mode              Search strategy: bisect or scan (default: bisect)
@@ -39,11 +40,16 @@ options:
       usage: Control ID to bisect (required)
     - name: controls
       shorthand: i
+      default_value: '[]'
       usage: |
-        Path to control definitions directory (default: embedded catalog)
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: format
       shorthand: f
       default_value: text

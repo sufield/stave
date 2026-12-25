@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
@@ -31,7 +33,8 @@ var driftOnly = []string{"observations", "change-type", "asset-type", "asset-id"
 type options struct {
 	Before            string
 	After             string
-	ControlsDir       string
+	Controls          compose.ControlFlags
+	spec              compose.ControlSpec
 	MaxUnsafeDuration string
 	EvalTime          string
 	FailOnNew         bool
@@ -51,7 +54,6 @@ type options struct {
 // Call resolveConfigDefaults after flag parsing to fill in project-config defaults.
 func newOptions() *options {
 	return &options{
-		ControlsDir:     "controls",
 		FailOnNew:       true,
 		Format:          "json",
 		ObservationsDir: "observations",
@@ -67,7 +69,7 @@ func (o *options) resolveConfigDefaults(cmd *cobra.Command) {
 func (o *options) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
 
-	f.StringVarP(&o.ControlsDir, "controls", "i", o.ControlsDir, "Path to control definitions directory (observation directories only)")
+	o.Controls.Register(cmd, true)
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (observation directories only)"))
 	f.StringVar(&o.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)")
 	f.BoolVar(&o.FailOnNew, "fail-on-new", o.FailOnNew, "Return exit code 3 when new findings are detected (evaluation files only)")
@@ -83,7 +85,7 @@ func (o *options) BindFlags(cmd *cobra.Command) {
 // resolveDrift picks the --drift comparison from the argument count: two
 // snapshot files, or none to compare the latest two in --observations.
 func (o *options) resolveDrift(cmd *cobra.Command, args []string) error {
-	if err := rejectFlags(cmd, "snapshots for drift", "controls", "max-unsafe", "eval-time", "fail-on-new"); err != nil {
+	if err := rejectFlags(cmd, "snapshots for drift", "controls", "exclude-controls", "max-unsafe", "eval-time", "fail-on-new"); err != nil {
 		return err
 	}
 	if !cmd.Flags().Changed("format") {
@@ -109,7 +111,6 @@ func (o *options) resolveDrift(cmd *cobra.Command, args []string) error {
 func (o *options) normalize() {
 	o.Before = fsutil.CleanUserPath(o.Before)
 	o.After = fsutil.CleanUserPath(o.After)
-	o.ControlsDir = fsutil.CleanUserPath(o.ControlsDir)
 }
 
 // resolveMode decides the comparison from the two arguments: both
@@ -127,10 +128,14 @@ func (o *options) resolveMode(cmd *cobra.Command) error {
 	switch {
 	case beforeDir && afterDir:
 		o.mode = modeObservations
-		return rejectFlags(cmd, "two observation directories", "fail-on-new", "format")
+		if err = rejectFlags(cmd, "two observation directories", "fail-on-new", "format"); err != nil {
+			return err
+		}
+		o.spec, err = o.Controls.Spec(cmd)
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 	case !beforeDir && !afterDir:
 		o.mode = modeEvaluations
-		return rejectFlags(cmd, "two evaluation files", "controls", "max-unsafe", "eval-time")
+		return rejectFlags(cmd, "two evaluation files", "controls", "exclude-controls", "max-unsafe", "eval-time")
 	}
 	return &stave.FixableError{
 		Err:    fmt.Errorf("%s and %s: one is a directory and the other a file", o.Before, o.After),
@@ -181,9 +186,6 @@ func (o *options) validate() error {
 	}
 	if err := dircheck.ValidateFlagDir("<after>", o.After, nil); err != nil {
 		return fmt.Errorf("validate after directory: %w", err)
-	}
-	if err := dircheck.ValidateFlagDir("--controls", o.ControlsDir, ui.ErrHintControlsNotAccessible); err != nil {
-		return fmt.Errorf("validate controls directory: %w", err)
 	}
 	return nil
 }

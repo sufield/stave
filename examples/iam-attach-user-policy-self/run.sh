@@ -16,7 +16,6 @@ if ! command -v "$reason_bin" >/dev/null 2>&1; then
     echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
     exit 1
 fi
-control_dir="$example_root/controls"
 query="$script_dir/query.smt2"
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
@@ -46,7 +45,6 @@ run_one() {
     local facts="$work_dir/$label.smt2"
 
     "$reason_bin" export sir \
-        --controls "$control_dir" \
         --observations "$obs_dir" \
         --eval-time 2026-01-09T00:00:00Z \
         --format smt2 > "$facts" || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }

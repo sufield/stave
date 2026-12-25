@@ -28,8 +28,8 @@ func init() {
 	kernel.SetArchetypeIDVocabulary(ids)
 }
 
-// Catalog enumerates the 12 archetypes recognized by Stave. Order is the
-// canonical display order used by `stave-author expand --list`.
+// Catalog enumerates the 12 archetypes recognized by Stave, in canonical
+// display order.
 var Catalog = []Archetype{
 	{
 		ID:   "ghost-reference",

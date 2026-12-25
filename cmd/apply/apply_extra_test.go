@@ -130,14 +130,10 @@ func TestReporter_ReportApply_QuietStillGates(t *testing.T) {
 // --- SharedOptions.normalize ---
 
 func TestSharedOptions_Normalize(t *testing.T) {
-	opts := SharedOptions{
-		ControlsDir:     "controls/s3/./",
-		ObservationsDir: "obs/../obs/",
-	}
+	opts := SharedOptions{ObservationsDir: "obs/../obs/"}
 	opts.normalize()
-	// After normalization, paths should be cleaned
-	if strings.Contains(opts.ControlsDir, "/.") {
-		t.Fatalf("ControlsDir not cleaned: %q", opts.ControlsDir)
+	if opts.ObservationsDir != "obs" {
+		t.Fatalf("ObservationsDir not cleaned: %q", opts.ObservationsDir)
 	}
 }
 

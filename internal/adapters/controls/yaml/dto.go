@@ -49,7 +49,7 @@ type yamlControlDefinition struct {
 
 	// Archetype is the structural defect classification (e.g.
 	// "ghost-reference"). Optional; controls without an archetype are
-	// excluded from `stave-author expand` results. See internal/archetype.
+	// excluded from archetype expansion. See internal/archetype.
 	Archetype string `yaml:"archetype,omitempty"`
 
 	// Scope is "atomic" (single-asset predicate) or "compound"

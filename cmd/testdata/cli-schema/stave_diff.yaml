@@ -24,7 +24,9 @@ description: |-
       <before>, <after>   Two observation directories, or two evaluation JSON files
 
       Observation directories only:
-      --controls, -i      Path to control definitions directory (default: controls)
+      --controls, -i      Control sources: a control directory or "builtin"
+                          (repeatable or comma-separated; default: builtin)
+      --exclude-controls  Control IDs to leave out (comma-separated)
       --max-unsafe        Maximum allowed unsafe duration
       --eval-time         Evaluation reference timestamp (RFC3339) for deterministic output
 
@@ -65,9 +67,9 @@ options:
         With --drift: filter changes: PROVISIONED, DECOMMISSIONED, RECONFIGURED
     - name: controls
       shorthand: i
-      default_value: controls
+      default_value: '[]'
       usage: |
-        Path to control definitions directory (observation directories only)
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
     - name: drift
       default_value: "false"
       usage: |
@@ -75,6 +77,10 @@ options:
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: fail-on-new
       default_value: "true"
       usage: |

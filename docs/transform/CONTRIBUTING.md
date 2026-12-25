@@ -33,5 +33,5 @@ See [capture.md](capture.md) for the exact AWS CLI calls per resource type.
 
 `testdata/transform-conformance/` holds capture files and the snapshots the
 provided transform writes from them, one case per service. Run
-`bash scripts/transform-conformance.sh -- <transform command>` to check any
+`go run ./internal/tools/transformconformance -- <transform command>` to check any
 transform that takes `<raw-dir> <out-dir> --account-id ID --now TIME`.

@@ -5,14 +5,16 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave/pack"
 )
 
 // catalogMeta loads the active catalog as pack.ControlMeta for resolution.
-func catalogMeta(ctx context.Context, controlsDir string, builtin bool) ([]pack.ControlMeta, error) {
-	sums, err := applyops.CatalogControlSummaries(ctx, controlsDir, builtin)
+func catalogMeta(ctx context.Context, spec compose.ControlSpec) ([]pack.ControlMeta, error) {
+	sums, err := applyops.CatalogControlSummaries(ctx, spec)
 	if err != nil {
 		return nil, fmt.Errorf("load control catalog: %w", err)
 	}
@@ -30,9 +32,8 @@ type listLine struct {
 	Controls []string `json:"controls"`
 }
 
-// List writes the available packs and the controls each resolves to. An
-// empty controlsDir resolves against the built-in catalog.
-func List(ctx context.Context, w io.Writer, controlsDir, format string) error {
+// List writes the available packs and the controls each resolves to in spec.
+func List(ctx context.Context, w io.Writer, spec compose.ControlSpec, format string) error {
 	r, err := NewRenderer(format)
 	if err != nil {
 		return &ui.UserError{Err: err}
@@ -41,7 +42,7 @@ func List(ctx context.Context, w io.Writer, controlsDir, format string) error {
 	if err != nil {
 		return fmt.Errorf("load packs: %w", err)
 	}
-	metas, err := catalogMeta(ctx, controlsDir, controlsDir == "")
+	metas, err := catalogMeta(ctx, spec)
 	if err != nil {
 		return err
 	}

@@ -4777,7 +4777,7 @@ IAM Identity Center is configured with an external identity source (SAML IdP, OI
 
 - **Severity:** medium
 - **Type:** unsafe_state
-- **Domain:** availability
+- **Domain:** resilience
 - **Compliance:** nist_800_53_r5: CP-7; soc2: A1.2;
 
 IAM Identity Center is configured as a single-Region instance — a disruption in the primary Region prevents all workforce authentication across the organization. Every AWS account accessible through Identity Center becomes unreachable until the primary Region recovers. Multi-Region instances replicate to a secondary Region for resilient authentication.

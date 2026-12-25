@@ -50,10 +50,16 @@ options:
       usage: Control ID to inspect (required)
     - name: controls
       shorthand: i
-      usage: Path to control definitions directory
+      default_value: '[]'
+      usage: |
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: format
       shorthand: f
       default_value: text

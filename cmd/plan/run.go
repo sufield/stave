@@ -61,7 +61,7 @@ func (p preview) HasPack() bool {
 }
 
 func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, map[string]applyops.ControlSummary, error) {
-	sums, err := applyops.CatalogControlSummaries(ctx, o.controls, !o.controlsSet)
+	sums, err := applyops.CatalogControlSummaries(ctx, o.spec)
 	if err != nil {
 		return nil, nil, fmt.Errorf("load control catalog: %w", err)
 	}
@@ -79,13 +79,9 @@ func run(cmd *cobra.Command, o *options) error {
 	if cliflags.GetGlobalFlags(cmd).Quiet {
 		out = io.Discard
 	}
-	controlsDir := ""
-	if o.controlsSet {
-		controlsDir = o.controls
-	}
 	switch {
 	case o.packs:
-		if err := packlist.List(cmd.Context(), out, controlsDir, o.format); err != nil {
+		if err := packlist.List(cmd.Context(), out, o.spec, o.format); err != nil {
 			return fmt.Errorf("list packs: %w", err)
 		}
 		return nil
@@ -93,7 +89,7 @@ func run(cmd *cobra.Command, o *options) error {
 		pw, closePager := cmdutil.NewPager(cmd.Context(), out, !o.noPager && o.format != "json")
 		err := readiness.Run(cmd.Context(), pw, readiness.Options{
 			ObservationsDir: o.observations,
-			ControlsDir:     controlsDir,
+			Controls:        o.spec,
 			ChainsDir:       o.chains,
 			Format:          o.format,
 		})

@@ -2,7 +2,6 @@ package diagnose
 
 import (
 	"bytes"
-	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,8 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/sufield/stave/cmd/cmdutil/compose"
-	"github.com/sufield/stave/pkg/stave"
+	"github.com/sufield/stave/internal/cli/ui"
 )
 
 func explainRoot() *cobra.Command {
@@ -22,7 +20,7 @@ func explainRoot() *cobra.Command {
 	root.PersistentFlags().String("path-mode", "base", "")
 	root.PersistentFlags().String("log-file", "", "")
 	root.PersistentFlags().CountP("verbose", "v", "")
-	root.AddCommand(NewControlCmd(BuiltinWhenNoDir(compose.DefaultFactories().NewCtlRepo)))
+	root.AddCommand(NewControlCmd())
 	return root
 }
 
@@ -77,15 +75,41 @@ func TestExplainCommandDefaultsToBuiltinCatalog(t *testing.T) {
 	}
 }
 
-// A --controls path that is not a directory is a user input error that
-// names the fix.
-func TestExplainCommandMissingDirIsFixable(t *testing.T) {
+// A --controls path that is not a directory is a user input error
+// (exit 2) that names the flag.
+func TestExplainCommandMissingDirIsInputError(t *testing.T) {
 	_, err := runExplain(t, "CTL.S3.PUBLIC.001", "--controls", filepath.Join(t.TempDir(), "nope"))
-	var fixable *stave.FixableError
-	if !errors.As(err, &fixable) {
-		t.Fatalf("want FixableError, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "--controls") {
+		t.Fatalf("want an error naming --controls, got %v", err)
 	}
-	if !strings.Contains(fixable.Fix, "leave --controls out") {
-		t.Fatalf("fix does not name the remedy: %q", fixable.Fix)
+	if code := ui.ExitCode(err); code != ui.ExitInputError {
+		t.Fatalf("exit code %d, want %d", code, ui.ExitInputError)
+	}
+}
+
+// builtin plus a folder: the folder's control is found next to the
+// built-in ones.
+func TestExplainCommandBuiltinAndDir(t *testing.T) {
+	ctlDir := t.TempDir()
+	ctl := `dsl_version: ctrl.v1
+id: CTL.ACME.S3.PUBLIC.001
+name: Bucket must not be public
+description: Detect public read exposure.
+classification: state_assertion
+type: unsafe_state
+params: {}
+unsafe_predicate:
+  any:
+    - field: properties.storage.access.public_read
+      op: eq
+      value: true
+`
+	if err := os.WriteFile(filepath.Join(ctlDir, "c.yaml"), []byte(ctl), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"CTL.ACME.S3.PUBLIC.001", "CTL.S3.PUBLIC.001"} {
+		if out, err := runExplain(t, id, "--controls", "builtin,"+ctlDir); err != nil || !strings.Contains(out, id) {
+			t.Errorf("%s: err %v, output %s", id, err, out)
+		}
 	}
 }

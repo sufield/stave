@@ -15,7 +15,7 @@ import (
 )
 
 // NewDiagnoseCmd constructs the diagnose command.
-func NewDiagnoseCmd(newObsRepo compose.ObsRepoFactory, newCtlRepo compose.CtlRepoFactory) *cobra.Command {
+func NewDiagnoseCmd(newObsRepo compose.ObsRepoFactory) *cobra.Command {
 	var opts diagnoseOptions
 
 	cmd := &cobra.Command{
@@ -98,17 +98,14 @@ Exit Codes:
 			if err != nil {
 				return fmt.Errorf("create observation loader: %w", err)
 			}
-			ctlRepo, err := newCtlRepo()
-			if err != nil {
-				return fmt.Errorf("create control loader: %w", err)
-			}
+			ctlRepo := cfg.Controls.Repository(cmd.ErrOrStderr())
 			runner := NewRunner(obsRepo, ctlRepo, cfg.Clock)
 			return runner.Run(cmd.Context(), cfg)
 		},
 	}
 
 	opts.BindFlags(cmd)
-	cmd.AddCommand(NewFindingCmd(newObsRepo, newCtlRepo))
+	cmd.AddCommand(NewFindingCmd(newObsRepo))
 
 	return cmd
 }

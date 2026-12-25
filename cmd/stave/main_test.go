@@ -1,7 +1,6 @@
 package main
 
 import (
-	"os"
 	"testing"
 
 	"github.com/rogpeppe/go-internal/testscript"
@@ -15,17 +14,9 @@ func TestMain(m *testing.M) {
 	})
 }
 
-// staveMain runs the stave CLI without calling os.Exit directly.
-// testscript intercepts os.Exit to capture the exit code.
-func staveMain() {
-	app, err := cmd.NewApp()
-	if err != nil {
-		os.Exit(cmd.ExitCode(err))
-	}
-	if err := app.Root.Execute(); err != nil {
-		os.Exit(cmd.ExitCode(err))
-	}
-}
+// staveMain runs the stave CLI as the binary does, error rendering
+// included; testscript runs it in a subprocess and records its exit code.
+func staveMain() { cmd.Execute() }
 
 func TestScripts(t *testing.T) {
 	t.Parallel()

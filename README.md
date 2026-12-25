@@ -52,13 +52,22 @@ For zero-setup options, click **Open in GitHub Codespaces** above, or see [`stav
 
 ## Quick Start
 
-```bash
-# Evaluate a snapshot against the built-in catalog
-stave apply --observations ./my-snapshot/
+Run these from a clone of this repo. No AWS account is needed: the sample
+snapshots in [`examples/public-bucket`](examples/public-bucket) describe a
+bucket that stays publicly readable for 24 hours.
 
-# Try a demo (AWS access is not required)
-bash examples/demo-ai-security/run.sh
+```bash
+# 1. Evaluate the sample against the built-in catalog (exit 3: violations found)
+stave apply --observations examples/public-bucket/observations --max-unsafe 1h
+
+# 2. See which fields the controls read, to plan your own snapshot
+stave plan --observations examples/public-bucket/observations
+
+# 3. Explain the control that fired
+stave diagnose control CTL.S3.PUBLIC.001
 ```
+
+To evaluate your own account, capture a snapshot as shown below.
 
 ## Snapshots
 
@@ -74,7 +83,7 @@ method is your choice based on your risk posture:
 | Pragmatic / local LLMs | LLM maps raw JSON to the contract, then deterministic eval | Local LLM only | [Extractor prompt](docs/extractor-prompt.md) |
 | Stave contributors | LLM writes jq filters, team reviews them | Development tool | [Import methods](docs/getting-started/import-snapshots.md) |
 
-### Quick Start
+### Your own AWS account
 
 **1. Capture.** The bundled script makes read-only AWS CLI calls and writes
 the raw JSON to `./my-snapshot/raw/`:

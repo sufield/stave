@@ -1,7 +1,10 @@
 package validation
 
 import (
+	"slices"
 	"time"
+
+	"github.com/sufield/stave/internal/core/kernel"
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/contracts"
@@ -22,6 +25,9 @@ type Input struct {
 	// spot a wrong predicate path, and against a real snapshot most
 	// built-in controls correctly match nothing.
 	BuiltinControls bool
+	// IsBuiltin, when set, marks the built-in controls of a merged set;
+	// the never-matches check skips them for the same reason.
+	IsBuiltin func(kernel.ControlID) bool
 }
 
 // Summary provides counts over loaded models.
@@ -30,6 +36,7 @@ type Summary struct {
 	SnapshotsLoaded            int
 	AssetObservationsLoaded    int
 	IdentityObservationsLoaded int
+	ControlsOnly               bool // observations were not checked (lint --in DIR)
 }
 
 // Report contains validation issues plus computed summary counts.
@@ -106,7 +113,11 @@ func ValidateLoaded(input Input) Report {
 
 	// 3. Cross-model consistency checks.
 	if len(input.Controls) > 0 && len(input.Snapshots) > 0 && !input.BuiltinControls {
-		issues.RecordAll(policy.CheckEffectiveness(input.Controls, input.Snapshots, input.PredicateEval))
+		checked := input.Controls
+		if input.IsBuiltin != nil {
+			checked = slices.DeleteFunc(slices.Clone(checked), func(c policy.ControlDefinition) bool { return input.IsBuiltin(c.ID) })
+		}
+		issues.RecordAll(policy.CheckEffectiveness(checked, input.Snapshots, input.PredicateEval))
 	}
 
 	return Report{

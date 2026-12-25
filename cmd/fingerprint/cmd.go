@@ -5,17 +5,18 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/pkg/stave"
 )
 
 type options struct {
-	ControlsDir string
-	Format      string
+	Controls compose.ControlFlags
+	Format   string
 }
 
 // NewCmd constructs `stave diagnose fingerprint`.
@@ -45,23 +46,25 @@ Exit codes:
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return runExplain(cmd.Context(), cmd.OutOrStdout(), opts)
+			spec, err := opts.Controls.Spec(cmd)
+			if err != nil {
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+			}
+			return runExplain(cmd.Context(), cmd.OutOrStdout(), spec, opts.Format)
 		},
 	}
-	cmd.Flags().StringVarP(&opts.ControlsDir, cliflags.FlagControls, cliflags.FlagControlsShort, "", "control definitions directory (empty = built-in catalog)")
+	opts.Controls.Register(cmd, true)
 	cmd.Flags().StringVarP(&opts.Format, cliflags.FlagFormat, "f", "text", "output format: text | json")
 	return cmd
 }
 
-func runExplain(ctx context.Context, w io.Writer, opts *options) error {
-	result, err := diagops.FingerprintExplain(ctx, stave.Config{
-		ControlsDir: opts.ControlsDir,
-	})
+func runExplain(ctx context.Context, w io.Writer, spec compose.ControlSpec, format string) error {
+	result, err := diagops.FingerprintExplain(ctx, spec)
 	if err != nil {
 		return fmt.Errorf("diagnose fingerprint: %w", err)
 	}
 
-	r, rerr := NewRenderer(opts.Format)
+	r, rerr := NewRenderer(format)
 	if rerr != nil {
 		return &ui.UserError{Err: rerr}
 	}

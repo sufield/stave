@@ -48,7 +48,7 @@ func runValidate(ctx context.Context, in Input) error {
 func runValidateProject(ctx context.Context, in Input) error {
 	done := in.Rt.BeginProgress("validate artifacts")
 	res, err := applyops.ValidateProject(ctx, applyops.ValidateProjectRequest{
-		ControlsDir:     in.Opts.Controls,
+		Controls:        in.Opts.spec,
 		ObservationsDir: in.Opts.Observations,
 		MaxUnsafe:       in.Opts.MaxUnsafeDuration,
 		EvalTime:        in.Opts.EvalTimeRaw,
@@ -79,9 +79,8 @@ func runValidateProject(ctx context.Context, in Input) error {
 
 	if res.ExitErr == nil && !in.Quiet {
 		hint := "stave apply --observations " + in.Opts.Observations
-		if in.Opts.Controls != "" {
-			hint = fmt.Sprintf("stave apply --controls %s --observations %s",
-				in.Opts.Controls, in.Opts.Observations)
+		if c := in.Opts.spec.Path(); c != "" {
+			hint = fmt.Sprintf("stave apply --controls %s --observations %s", c, in.Opts.Observations)
 		}
 		ui.WriteHint(in.Stderr, hint)
 	}
@@ -90,6 +89,9 @@ func runValidateProject(ctx context.Context, in Input) error {
 
 // runValidateSingleFile validates a single input document (the --in path).
 func runValidateSingleFile(ctx context.Context, in Input) error {
+	if fi, serr := os.Stat(in.Opts.InputPath); serr == nil && fi.IsDir() {
+		return runValidateControlsDir(ctx, in)
+	}
 	data, source, err := ui.ReadInput(in.Stdin, in.Opts.InputPath)
 	if err != nil {
 		return fmt.Errorf("read input %q: %w", source, err)
@@ -107,7 +109,7 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 	res, err := applyops.ValidateContent(
 		data, source, kind, in.Opts.SchemaVersion, in.Opts.Strict,
 		in.Format, in.Opts.Template, in.Opts.FixHints, in.ShowAll,
-		in.Opts.Controls, in.Opts.Observations,
+		in.Opts.spec.Path(), in.Opts.Observations,
 		ui.SeverityLabel, ui.ExecuteTemplate,
 	)
 	if err != nil {
@@ -131,6 +133,24 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 		}
 	}
 
+	return res.ExitErr //nolint:wrapcheck // facade exit-code sentinel; preserve mapping.
+}
+
+// runValidateControlsDir lints every control file in the --in folder.
+func runValidateControlsDir(ctx context.Context, in Input) error {
+	if in.Opts.Kind != "" {
+		if kind, err := normalizeKind(in.Opts.Kind); err != nil || kind != "control" {
+			return &ui.UserError{Err: fmt.Errorf("--in %s is a folder: only --kind control can be linted by folder; pass one file for --kind %s", in.Opts.InputPath, in.Opts.Kind)}
+		}
+	}
+	res, err := applyops.ValidateControlsDir(ctx, in.Opts.InputPath, in.Opts.Strict,
+		in.Format, in.Opts.Template, in.Opts.FixHints, in.ShowAll, ui.SeverityLabel, ui.ExecuteTemplate)
+	if err != nil {
+		return &ui.UserError{Err: err}
+	}
+	if _, werr := in.Out.Write(res.Output); werr != nil {
+		return fmt.Errorf("write validation output: %w", werr)
+	}
 	return res.ExitErr //nolint:wrapcheck // facade exit-code sentinel; preserve mapping.
 }
 

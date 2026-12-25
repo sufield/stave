@@ -172,6 +172,9 @@ along with the other checks that need no observations):
 stave lint --in path/to/your/control.yaml --kind control
 ```
 
+Pass a folder to `--in` to lint every control in it at once; `--format sarif`
+writes the findings for code scanning.
+
 **Checkpoint 2: both tests pass.** Lint exits 0 and reports no
 `CONTROL_TEST_VERDICT_MISMATCH` or `CONTROL_TEST_NOT_APPLICABLE`.
 

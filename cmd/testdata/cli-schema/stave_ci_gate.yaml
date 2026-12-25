@@ -12,7 +12,9 @@ description: |-
       --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
       --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
       --baseline        Path to baseline JSON (required for fail_on_new_violation)
-      --controls, -i    Path to control definitions directory (used by fail_on_overdue_upcoming)
+      --controls, -i    Control sources for fail_on_overdue_upcoming: a control
+                        directory or "builtin" (repeatable or comma-separated; default: builtin)
+      --exclude-controls  Control IDs to leave out (comma-separated)
       --observations, -o Path to observation snapshots directory (used by fail_on_overdue_upcoming)
       --max-unsafe      Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)
       --eval-time             Reference time (RFC3339). If omitted, uses wall clock
@@ -38,11 +40,16 @@ options:
       usage: Path to baseline JSON (required for fail_on_new_violation)
     - name: controls
       shorthand: i
+      default_value: '[]'
       usage: |
-        Path to control definitions directory (used by fail_on_overdue_upcoming)
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: format
       shorthand: f
       default_value: text

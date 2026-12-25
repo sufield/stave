@@ -5,6 +5,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
 )
 
 // fixtureGhostref has three controls (CTL.IAM.POLICY.GHOSTREF.001/002/003) and
@@ -32,7 +34,7 @@ func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
 
 	// Baseline: no allowlist evaluates all three controls in the dir.
 	full, err := Run(context.Background(), Inputs{
-		ControlsDir:  fixtureGhostref + "/controls",
+		Controls:     controlset.Dir(fixtureGhostref + "/controls"),
 		SnapshotsDir: fixtureGhostref + "/observations",
 		EvalTime:     now,
 	})
@@ -47,7 +49,7 @@ func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
 	// zero (the bug) and not all three (filter ignored).
 	want := "CTL.IAM.POLICY.GHOSTREF.002"
 	scoped, err := Run(context.Background(), Inputs{
-		ControlsDir:        fixtureGhostref + "/controls",
+		Controls:           controlset.Dir(fixtureGhostref + "/controls"),
 		SnapshotsDir:       fixtureGhostref + "/observations",
 		EvalTime:           now,
 		ControlIDAllowlist: []string{want},

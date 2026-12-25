@@ -14,9 +14,10 @@ import (
 )
 
 // NewFindingCmd constructs the diagnose finding subcommand for single-finding deep dives.
-func NewFindingCmd(newObsRepo compose.ObsRepoFactory, newCtlRepo compose.CtlRepoFactory) *cobra.Command {
+func NewFindingCmd(newObsRepo compose.ObsRepoFactory) *cobra.Command {
 	var (
-		controlsDir     string
+		controls        compose.ControlFlags
+		spec            compose.ControlSpec
 		observationsDir string
 		previousOutput  string
 		maxUnsafe       string
@@ -27,9 +28,8 @@ func NewFindingCmd(newObsRepo compose.ObsRepoFactory, newCtlRepo compose.CtlRepo
 		assetID         string
 		// Flag-explicitness bits captured in PreRunE so RunE
 		// (and PrepareEvaluationContext) stay off cobra.
-		controlsChanged bool
-		obsChanged      bool
-		formatChanged   bool
+		obsChanged    bool
+		formatChanged bool
 	)
 
 	cmd := &cobra.Command{
@@ -85,7 +85,10 @@ Examples:
 				return errors.New("both --control-id and --asset-id are required")
 			}
 			maxUnsafe = cliflags.ResolveMaxUnsafeEnv(cmd, maxUnsafe)
-			controlsChanged = cmd.Flags().Changed("controls")
+			var err error
+			if spec, err = controls.Spec(cmd); err != nil {
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+			}
 			obsChanged = cmd.Flags().Changed("observations")
 			formatChanged = cmd.Flags().Changed("format")
 			return nil
@@ -94,9 +97,7 @@ Examples:
 			flags := cliflags.GetGlobalFlags(cmd)
 
 			ec, err := compose.PrepareEvaluationContext(compose.EvalContextRequest{
-				ControlsDir:       controlsDir,
 				ObservationsDir:   observationsDir,
-				ControlsChanged:   controlsChanged,
 				ObsChanged:        obsChanged,
 				MaxUnsafeDuration: maxUnsafe,
 				EvalTimeRaw:       evalTimeRaw,
@@ -111,13 +112,10 @@ Examples:
 			if err != nil {
 				return fmt.Errorf("create observation loader: %w", err)
 			}
-			ctlRepo, err := newCtlRepo()
-			if err != nil {
-				return fmt.Errorf("create control loader: %w", err)
-			}
+			ctlRepo := spec.Repository(cmd.ErrOrStderr())
 
 			cfg := Config{
-				ControlsDir:       ec.ControlsDir,
+				Controls:          spec,
 				ObservationsDir:   ec.ObservationsDir,
 				PreviousOutput:    previousOutput,
 				MaxUnsafeDuration: ec.MaxUnsafe,
@@ -141,7 +139,7 @@ Examples:
 	f := cmd.Flags()
 	f.StringVar(&controlID, "control-id", "", "Control ID to inspect (required)")
 	f.StringVar(&assetID, "asset-id", "", "Asset ID to inspect (required)")
-	f.StringVarP(&controlsDir, "controls", "i", cliflags.DefaultControlsDir, "Path to control definitions directory")
+	controls.Register(cmd, true)
 	f.StringVarP(&observationsDir, "observations", "o", "observations", "Path to observation snapshots directory")
 	f.StringVarP(&previousOutput, "previous-output", "p", "", "Path to existing apply output JSON")
 	f.StringVar(&maxUnsafe, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration"))

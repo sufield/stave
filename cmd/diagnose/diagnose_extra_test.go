@@ -157,9 +157,6 @@ func TestExplainRequest_EmptyControlID(t *testing.T) {
 
 func TestDiagnoseOptions_Defaults(t *testing.T) {
 	opts := &diagnoseOptions{}
-	if opts.ControlsDir != "" {
-		t.Fatalf("default ControlsDir should be empty, got %q", opts.ControlsDir)
-	}
 	if opts.Format != "" {
 		t.Fatalf("default Format should be empty, got %q", opts.Format)
 	}

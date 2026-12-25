@@ -58,4 +58,5 @@ const (
 	RuleControlTautology         RuleID = "CONTROL_TAUTOLOGY"
 	RuleControlValueAndParam     RuleID = "CONTROL_VALUE_AND_PARAM"
 	RuleControlShadowsBuiltin    RuleID = "CONTROL_SHADOWS_BUILTIN"
+	RuleControlDuplicateID       RuleID = "CONTROL_DUPLICATE_ID"
 )

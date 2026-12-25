@@ -2,6 +2,7 @@ package gate
 
 import (
 	"github.com/spf13/cobra"
+	"github.com/sufield/stave/cmd/cmdutil/compose"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 )
@@ -11,7 +12,8 @@ type Options struct {
 	Policy            string
 	InPath            string
 	BaselinePath      string
-	ControlsDir       string
+	Controls          compose.ControlFlags
+	spec              compose.ControlSpec
 	ObservationsDir   string
 	MaxUnsafeDuration string
 	EvalTime          string
@@ -25,7 +27,6 @@ func DefaultOptions() Options {
 	return Options{
 		InPath:          "output/evaluation.json",
 		BaselinePath:    "output/baseline.json",
-		ControlsDir:     cliflags.DefaultControlsDir,
 		ObservationsDir: "observations",
 		Format:          "text",
 	}
@@ -35,6 +36,11 @@ func DefaultOptions() Options {
 func (o *Options) Prepare(cmd *cobra.Command) error {
 	o.Policy = cliflags.ResolveCIFailurePolicyEnv(cmd, o.Policy)
 	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
+	spec, err := o.Controls.Spec(cmd)
+	if err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	o.spec = spec
 	return nil
 }
 
@@ -44,7 +50,7 @@ func (o *Options) BindFlags(cmd *cobra.Command) {
 	f.StringVar(&o.Policy, "policy", "", cliflags.WithDynamicDefaultHelp("CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming"))
 	f.StringVar(&o.InPath, "in", o.InPath, "Path to evaluation JSON, or - for stdin (required for fail_on_any_violation and fail_on_new_violation)")
 	f.StringVar(&o.BaselinePath, "baseline", o.BaselinePath, "Path to baseline JSON (required for fail_on_new_violation)")
-	f.StringVarP(&o.ControlsDir, "controls", "i", o.ControlsDir, "Path to control definitions directory (used by fail_on_overdue_upcoming)")
+	o.Controls.Register(cmd, true)
 	f.StringVarP(&o.ObservationsDir, "observations", "o", o.ObservationsDir, "Path to observation snapshots directory (used by fail_on_overdue_upcoming)")
 	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)"))
 	f.StringVar(&o.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")

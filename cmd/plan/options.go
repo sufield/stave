@@ -3,6 +3,8 @@ package plan
 import (
 	"errors"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/internal/cli/ui"
@@ -14,11 +16,11 @@ var (
 )
 
 type options struct {
-	services    []string
-	pack        string
-	format      string
-	controls    string
-	controlsSet bool
+	services []string
+	pack     string
+	format   string
+	controls compose.ControlFlags
+	spec     compose.ControlSpec
 
 	observations string // readiness of collected snapshots
 	chains       string
@@ -32,8 +34,7 @@ func addFlags(cmd *cobra.Command, o *options) {
 		"AWS services to preview (comma-separated), e.g. iam,s3,ec2")
 	f.StringVar(&o.pack, "pack", "", "preview a named pack instead of services")
 	f.StringVarP(&o.format, "format", "f", "text", "output format: text, json")
-	f.StringVarP(&o.controls, "controls", "i", "",
-		"control definitions directory (default: built-in catalog)")
+	o.controls.Register(cmd, true)
 	f.StringVarP(&o.observations, "observations", "o", "",
 		"report what the catalog can and cannot evaluate against these snapshots")
 	f.StringVar(&o.chains, "chains", "", "chain catalog directory, with --observations (default: embedded chains)")
@@ -42,7 +43,11 @@ func addFlags(cmd *cobra.Command, o *options) {
 }
 
 func (o *options) Prepare(cmd *cobra.Command) error {
-	o.controlsSet = cmd.Flags().Changed("controls")
+	spec, err := o.controls.Spec(cmd)
+	if err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	o.spec = spec
 	modes := 0
 	for _, set := range []bool{len(o.services) > 0, o.pack != "", o.observations != "", o.packs} {
 		if set {

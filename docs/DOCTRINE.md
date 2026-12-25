@@ -48,9 +48,9 @@ The catalog is operator-authored. You decide what unsafe means for
 your account. Stave does not ship a vendor opinion that you cannot
 inspect, fork, or contradict.
 
-**In the code:** [`controls/`](../internal/controls/) is plain YAML. The
-separate `stave-forge` CLI, built on the public `pkg/stave` library, authors
-and tests new controls.
+**In the code:** [`controls/`](../internal/controls/) is plain YAML.
+`stave lint --in DIR --kind control` checks new controls and their tests
+([write a control](how-to/write-a-control.md)).
 Every control carries an `intent_rationale` field that the engine
 surfaces verbatim into output — the *why* travels with the *what*.
 `stave apply --controls ./my-controls` evaluates against your fork.

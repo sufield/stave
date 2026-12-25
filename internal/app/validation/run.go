@@ -8,6 +8,7 @@ import (
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // Config holds configuration for the validate use case.
@@ -19,6 +20,9 @@ type Config struct {
 	SanitizePaths     bool // When true, directory/file paths in evidence are marked sensitive.
 	PredicateParser   policy.PredicateParser
 	PredicateEval     policy.PredicateEval
+	// IsBuiltin, when set, marks the built-in controls of a merged
+	// control set; the never-matches check skips them.
+	IsBuiltin func(kernel.ControlID) bool
 }
 
 // Run orchestrates the validation use case.
@@ -80,6 +84,7 @@ func (v *Run) Execute(ctx context.Context, cfg Config) (*Report, error) {
 		PredicateParser:   cfg.PredicateParser,
 		PredicateEval:     cfg.PredicateEval,
 		BuiltinControls:   cfg.ControlsDir == "",
+		IsBuiltin:         cfg.IsBuiltin,
 	})
 	return &serviceResult, nil
 }

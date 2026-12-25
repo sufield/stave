@@ -16,7 +16,7 @@ import (
 )
 
 type options struct {
-	ControlsDir string
+	Controls    compose.ControlFlags
 	ObsDir      string
 	ControlID   string
 	Mode        string
@@ -43,7 +43,8 @@ Modes:
                       the earliest. Correct for non-monotonic histories.
 
 Inputs:
-  --controls, -i      Path to control definitions directory
+  --controls, -i      Control sources: a control directory or "builtin" (default: builtin)
+  --exclude-controls  Control IDs to leave out (comma-separated)
   --observations, -o  Path to snapshot archive directory
   --control-id        ID of the single control to bisect (required)
   --mode              Search strategy: bisect or scan (default: bisect)
@@ -76,8 +77,12 @@ Exit Codes:
 				return &ui.UserError{Err: errors.New("--control-id is required")}
 			}
 
+			spec, err := opts.Controls.Spec(cmd)
+			if err != nil {
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+			}
 			out, err := diagops.BisectControl(compose.CommandContext(cmd), diagops.BisectInput{
-				ControlsDir: opts.ControlsDir,
+				Controls:    spec,
 				ObsDir:      opts.ObsDir,
 				ControlID:   stave.ControlID(opts.ControlID),
 				Mode:        opts.Mode,
@@ -110,7 +115,7 @@ Exit Codes:
 		SilenceErrors: true,
 	}
 
-	cmd.Flags().StringVarP(&opts.ControlsDir, "controls", "i", "", "Path to control definitions directory (default: embedded catalog)")
+	opts.Controls.Register(cmd, true)
 	cmd.Flags().StringVarP(&opts.ObsDir, "observations", "o", "observations", "Path to snapshot archive directory")
 	cmd.Flags().StringVar(&opts.ControlID, "control-id", "", "Control ID to bisect (required)")
 	cmd.Flags().StringVar(&opts.Mode, "mode", "bisect", "Search strategy: bisect or scan")

@@ -15,16 +15,15 @@ import (
 
 // Config holds the inputs for the diagnostic engine.
 type Config struct {
-	ControlsDir        string
-	UseBuiltinControls bool
-	ObservationsDir    string
-	PreviousOutput     string
-	MaxUnsafeDuration  time.Duration
-	Format             cmdutil.OutputFormat
-	Quiet              bool
-	Cases              []string
-	SignalContains     string
-	Template           string
+	Controls          compose.ControlSpec
+	ObservationsDir   string
+	PreviousOutput    string
+	MaxUnsafeDuration time.Duration
+	Format            cmdutil.OutputFormat
+	Quiet             bool
+	Cases             []string
+	SignalContains    string
+	Template          string
 
 	// Detail Mode — used by `diagnose finding` subcommand.
 	ControlID string
@@ -137,7 +136,7 @@ func (r *Runner) newDiagnosticEngine() (*diagops.DiagnosticEngine, error) {
 }
 
 func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (diagops.DiagnoseAuditRequest, error) {
-	req, err := diagops.NewDiagnoseAuditRequest(cfg.ControlsDir, cfg.ObservationsDir, maxDuration, r.Clock)
+	req, err := diagops.NewDiagnoseAuditRequest(cfg.Controls.String(), cfg.ObservationsDir, maxDuration, r.Clock)
 	if err != nil {
 		return diagops.DiagnoseAuditRequest{}, err //nolint:wrapcheck // facade already wraps with context
 	}

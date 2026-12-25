@@ -1,0 +1,93 @@
+# --controls takes control directories and "builtin", repeated or
+# comma-separated, and merges them into one run.
+env STAVE_DISABLE_ASSESSMENT_CACHE=1
+
+# Built-in catalog plus a folder: both fire in one run.
+! exec stave apply --controls builtin --controls acme --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+stdout '"CTL.S3.ENCRYPT.001"'
+
+# The comma form is the same; a repeated source is read once.
+! exec stave apply --controls builtin,acme,./acme --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+! stderr 'is in both'
+
+# A folder alone replaces the built-in catalog.
+! exec stave apply --controls acme --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+! stdout '"CTL.S3.ENCRYPT.001"'
+
+# A custom control that reuses a built-in ID fails loudly.
+! exec stave apply --controls builtin,shadow --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z
+stderr 'control CTL.S3.ENCRYPT.001 is in both builtin and shadow'
+
+# --exclude-controls drops a control; an ID that is not loaded is an error.
+! exec stave apply --controls builtin,acme --exclude-controls CTL.S3.ENCRYPT.001 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+! stdout '"CTL.S3.ENCRYPT.001"'
+! exec stave apply --controls acme --exclude-controls CTL.ACME.TYPO.001 --observations obs --max-unsafe 1h
+stderr 'exclude-controls CTL.ACME.TYPO.001: no such control'
+
+# A missing directory is an input error.
+! exec stave apply --controls builtin,missing --observations obs --max-unsafe 1h
+stderr '--controls'
+
+# plan, lint and diagnose take the same flags.
+exec stave plan --observations obs --controls builtin,acme --format json
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+exec stave lint --controls builtin,acme --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z
+exec stave diagnose control CTL.ACME.S3.ENCRYPT.001 --controls builtin,acme
+stdout 'CTL.ACME.S3.ENCRYPT.001'
+
+-- acme/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.ACME.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- shadow/control.yaml --
+dsl_version: ctrl.v1
+id: CTL.S3.ENCRYPT.001
+name: S3 Bucket Must Be Encrypted At Rest
+description: A bucket without default encryption at rest stores objects in plaintext.
+domain: exposure
+scope_tags:
+  - aws
+  - s3
+classification: state_assertion
+type: unsafe_state
+severity: high
+applicable_asset_types:
+  - aws_s3_bucket
+params:
+  attack_stage: exfiltration
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - field: properties.storage.encryption.at_rest_enabled
+      op: eq
+      value: false
+-- obs/2026-01-01T00:00:00Z.json --
+{"schema_version":"obs.v0.1","generated_by":{"source_type":"aws-cli"},"captured_at":"2026-01-01T00:00:00Z","assets":[{"id":"arn:aws:s3:::acme-logs","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","encryption":{"at_rest_enabled":false}}}}]}
+-- obs/2026-01-02T00:00:00Z.json --
+{"schema_version":"obs.v0.1","generated_by":{"source_type":"aws-cli"},"captured_at":"2026-01-02T00:00:00Z","assets":[{"id":"arn:aws:s3:::acme-logs","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","encryption":{"at_rest_enabled":false}}}}]}

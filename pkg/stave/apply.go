@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	covadapter "github.com/sufield/stave/internal/adapters/coverage"
 	"github.com/sufield/stave/internal/adapters/observations"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -83,7 +85,7 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 func applyInputs(cfg Config) applycore.Inputs {
 	return applycore.Inputs{
 		SnapshotsDir:        cfg.SnapshotsDir,
-		ControlsDir:         cfg.ControlsDir,
+		Controls:            controlset.Dir(cfg.ControlsDir),
 		ChainsDir:           cfg.ChainsDir,
 		IntegrityManifest:   cfg.IntegrityManifest,
 		IntegrityPublicKey:  cfg.IntegrityPublicKey,

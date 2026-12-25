@@ -40,9 +40,9 @@ func WireCommands(app *App) error {
 	root.AddCommand(apply.NewApplyCmd())
 	root.AddCommand(stavediff.NewCmd(ui.DefaultRuntime()))
 
-	diagnoseCmd := diagnose.NewDiagnoseCmd(f.NewObsRepo, f.NewCtlRepo)
-	diagnoseCmd.AddCommand(diagnose.NewTraceCmd(f.NewCtlRepo, f.NewSnapshotRepo))
-	diagnoseCmd.AddCommand(diagnose.NewControlCmd(diagnose.BuiltinWhenNoDir(f.NewCtlRepo)))
+	diagnoseCmd := diagnose.NewDiagnoseCmd(f.NewObsRepo)
+	diagnoseCmd.AddCommand(diagnose.NewTraceCmd(f.NewSnapshotRepo))
+	diagnoseCmd.AddCommand(diagnose.NewControlCmd())
 	diagnoseCmd.AddCommand(stavebisect.NewCmd())
 	diagnoseCmd.AddCommand(stavefingerprint.NewCmd())
 	root.AddCommand(diagnoseCmd)

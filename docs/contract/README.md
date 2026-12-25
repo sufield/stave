@@ -91,6 +91,7 @@ bundle parser, which carries its own shape contract.
 | `tool_version` | string | Semantic version |
 | `provider` | string | Cloud provider (`"aws"`) |
 | `provider_version` | string | Provider API version |
+| `collected_by` | string | Principal that collected the snapshot, e.g. an IAM role ARN (Stave warns when it is missing) |
 
 ---
 
@@ -328,7 +329,7 @@ per category.
 
 - **Envelope / observation structure** (`schema_version`, `captured_at`,
   `assets`, `identities`, `generated_by`, `properties`, `source_type`,
-  `tool`, `tool_version`, `provider`, `provider_version`) — validated
+  `tool`, `tool_version`, `provider`, `provider_version`, `collected_by`) — validated
   by JSON schema, not by predicates.
 - **Asset-type discriminator strings** in the compliance-expansion table
   (`aws_apigateway_stage`, `aws_cloudtrail_trail`, `aws_dynamodb_table`,

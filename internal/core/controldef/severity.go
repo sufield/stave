@@ -33,7 +33,6 @@ var severityCodec = NewEnumCodec(true, map[Severity]string{
 })
 
 // String returns the canonical lowercase name of the severity.
-// Used by: stave-collect.
 func (s Severity) String() string {
 	return severityCodec.Encode(s)
 }

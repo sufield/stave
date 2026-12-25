@@ -37,6 +37,11 @@ func ValidateProject(
 // ValidateContent validates a single document (the `stave lint --in`
 // path). kind is the canonical kind string resolved command-side, or "" for
 // auto-detection. source names the input in findings.
+// ValidateControlsDir lints every control file in dir without observations.
+func ValidateControlsDir(ctx context.Context, dir string, strict bool, format, template string, fixHints, showAll bool, label LabelFunc, tmpl TemplateFunc) (ValidateProjectResult, error) {
+	return validatecmd.ValidateControlsDir(ctx, dir, strict, format, template, fixHints, showAll, label, tmpl) //nolint:wrapcheck // engine already wraps; preserve exit-code sentinels.
+}
+
 func ValidateContent(
 	data []byte,
 	source string,

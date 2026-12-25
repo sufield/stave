@@ -106,6 +106,12 @@ func (r *Reporter) writeText(res *appvalidation.Report, report Report) error {
 }
 
 func writeSummaryFooter(w io.Writer, s appvalidation.Summary) error {
+	if s.ControlsOnly {
+		if _, err := fmt.Fprintf(w, "---\nChecked: %d controls\nObservations: not checked\n", s.ControlsLoaded); err != nil {
+			return fmt.Errorf("write output: %w", err)
+		}
+		return nil
+	}
 	if _, err := fmt.Fprintf(w, "---\nChecked: %d controls, %d snapshots, %d asset observations",
 		s.ControlsLoaded, s.SnapshotsLoaded, s.AssetObservationsLoaded); err != nil {
 		return fmt.Errorf("write output: %w", err)

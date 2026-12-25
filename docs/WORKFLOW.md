@@ -95,8 +95,6 @@ stave apply -o examples/public-bucket/observations
 stave diff testdata/e2e/e2e-01-violation/observations testdata/e2e/e2e-01-violation/observations --controls internal/controls
 ```
 
-`scripts/quickstart.sh` runs steps 1–2 (and 5 if you pass a converted observations directory).
-
 ## Mapping Intent to Command
 
 | Your question | Command |

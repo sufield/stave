@@ -48,8 +48,6 @@ examples.
 examples/iam-attach-user-policy-self/
 ├── README.md
 ├── main.go # CEL: does the unsafe predicate hold?
-├── controls/
-│ └── CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001.yaml
 ├── fixtures/
 │ ├── before/observations/{T1,T2}.json # iam:AttachUserPolicy on self
 │ └── after/observations/{T1,T2}.json # AttachUserPolicy removed

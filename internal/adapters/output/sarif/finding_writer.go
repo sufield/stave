@@ -257,7 +257,7 @@ func buildLocations(f *remediation.Finding) []sarifLocation {
 					ArtifactLocation: sarifArtifactLocation{
 						URI: f.Source.File,
 					},
-					Region: sarifRegion{
+					Region: &sarifRegion{
 						StartLine: f.Source.Line,
 					},
 				},

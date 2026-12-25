@@ -3,6 +3,8 @@ package apply
 import (
 	"errors"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
@@ -17,7 +19,6 @@ import (
 // Precedence: CLI flag > env var > default.
 func (o *SharedOptions) resolveEnvVarDefaults(cmd *cobra.Command) {
 	o.Format = cmdutil.OutputFormat(cliflags.ResolveFormatEnv(cmd, string(o.Format)))
-	o.ControlsDir = cliflags.ResolveControlsEnv(cmd, o.ControlsDir)
 	o.ObservationsDir = cliflags.ResolveObservationsEnv(cmd, o.ObservationsDir)
 	o.EvalTimeRaw = cliflags.ResolveEvalTimeEnv(cmd, o.EvalTimeRaw)
 	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
@@ -25,7 +26,7 @@ func (o *SharedOptions) resolveEnvVarDefaults(cmd *cobra.Command) {
 
 // SharedOptions contains flags common to both plan and apply.
 type SharedOptions struct {
-	ControlsDir       string
+	Controls          compose.ControlFlags
 	ObservationsDir   string
 	MaxUnsafeDuration string
 	EvalTimeRaw       string
@@ -35,18 +36,20 @@ type SharedOptions struct {
 	AllStaged         bool     // --all: evaluate the full catalog, output grouped per service then compound
 	ExcludeLifecycle  []string // --exclude-lifecycle: drop controls with these lifecycle statuses
 
-	// controlsSet / formatSet / obsSet track whether the respective
-	// flag was explicitly set by the user. All three are derived
-	// from Cobra in PreRunE and read thereafter as plain data;
-	// downstream code never calls cmd.Flags().Changed() itself.
-	controlsSet bool
-	formatSet   bool
-	obsSet      bool
+	// formatSet / obsSet track whether the respective flag was explicitly
+	// set by the user. Both are derived from Cobra in PreRunE and read
+	// thereafter as plain data; downstream code never calls
+	// cmd.Flags().Changed() itself.
+	formatSet bool
+	obsSet    bool
+
+	// spec is the resolved --controls / --exclude-controls.
+	spec compose.ControlSpec
 }
 
 func (o *SharedOptions) bindCommon(cmd *cobra.Command, defaultFormat cmdutil.OutputFormat) {
 	f := cmd.Flags()
-	cliflags.RegisterControlsFlag(cmd, &o.ControlsDir, cliflags.DefaultControlsDir, "Path to control definitions directory")
+	o.Controls.Register(cmd, true)
 
 	f.StringVarP(&o.ObservationsDir, "observations", "o", "observations", "Path to observation snapshots directory")
 	f.StringArrayVar(&o.Packs, "pack", nil, "Scope evaluation to a concern pack (repeatable). Example: stave apply --pack entropy -o snapshot/")
@@ -60,7 +63,6 @@ func (o *SharedOptions) bindCommon(cmd *cobra.Command, defaultFormat cmdutil.Out
 }
 
 func (o *SharedOptions) normalize() {
-	o.ControlsDir = fsutil.CleanUserPath(o.ControlsDir)
 	o.ObservationsDir = fsutil.CleanUserPath(o.ObservationsDir)
 }
 
@@ -92,9 +94,13 @@ type Options struct {
 // and validates flags. Called from PreRunE — the single method that
 // connects all Options fields into one cohesive pipeline.
 func (o *Options) Prepare(cmd *cobra.Command) error {
-	o.controlsSet = cliflags.ControlsFlagChanged(cmd)
 	o.formatSet = cmd.Flags().Changed("format")
 	o.obsSet = cmd.Flags().Changed("observations")
+	spec, err := o.Controls.Spec(cmd)
+	if err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	o.spec = spec
 	o.normalize()
 	o.resolveEnvVarDefaults(cmd)
 	return o.validate()
@@ -119,7 +125,9 @@ func NewApplyCmd() *cobra.Command {
 		Long: `Apply executes control evaluation and produces safety findings.
 
 Inputs:
-  --controls, -i            Path to control definitions directory (default: controls/s3)
+  --controls, -i            Control sources: a control directory or "builtin"
+                            (repeatable or comma-separated; default: builtin)
+  --exclude-controls        Control IDs to leave out of the run (comma-separated)
   --observations, -o        Path to observation snapshots directory (default: observations)
   --pack                    Scope evaluation to a concern pack's controls (repeatable;
                             see "stave plan --packs")

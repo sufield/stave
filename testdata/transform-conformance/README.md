@@ -5,12 +5,13 @@ Use them to check a transform you write (or a coding agent writes) for
 `stave apply`.
 
 ```bash
-bash scripts/transform-conformance.sh -- <your transform command>
+go run ./internal/tools/transformconformance -- <your transform command>
 ```
 
-The script runs `<command> <case>/raw <out-dir> --account-id 000000000000
---now 2026-01-01T12:00:00Z` for each case and compares the files it writes
-with `expected/`. Key order and asset order don't matter; every value does.
+The runner runs `<command> <case>/raw <out-dir> --account-id 000000000000
+--now 2026-01-01T12:00:00Z` for each case. The transform must write exactly
+the files in `expected/`, each valid JSON with the same values. Key order and
+asset order don't matter. The transform can be written in any language.
 
 | Case | Asset types | What it covers |
 |---|---|---|

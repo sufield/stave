@@ -7,3 +7,10 @@
   types_or: [yaml, json]
   files: (observations|controls)/
   always_run: false
+- id: stave-lint-controls
+  name: stave lint controls
+  description: Lint a folder of Stave controls (pass --in DIR --kind control)
+  entry: stave lint
+  language: system
+  pass_filenames: false
+  files: \.ya?ml$

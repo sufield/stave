@@ -69,7 +69,9 @@ options:
       usage: 'Additional checks: collector-contract'
     - name: controls
       shorthand: i
-      usage: Path to control definitions
+      default_value: '[]'
+      usage: |
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
     - name: eval-time
       usage: |
         Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
@@ -82,13 +84,14 @@ options:
     - name: format
       shorthand: f
       default_value: text
-      usage: 'Output format: text or json'
+      usage: 'Output format: text, json or sarif'
     - name: help
       shorthand: h
       default_value: "false"
       usage: help for lint
     - name: in
-      usage: Single input file or '-' for stdin
+      usage: |
+        Single input file, a folder of controls (with --kind control), or '-' for stdin
     - name: kind
       usage: 'Contract kind: control|observation|finding'
     - name: max-unsafe

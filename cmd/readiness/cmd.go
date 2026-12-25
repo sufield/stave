@@ -14,13 +14,15 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/sufield/stave/cmd/cmdutil/compose"
+
 	"github.com/sufield/stave/pkg/stave"
 )
 
 // Options selects the inputs and output of a readiness report.
 type Options struct {
 	ObservationsDir string
-	ControlsDir     string // empty: embedded catalog
+	Controls        compose.ControlSpec
 	ChainsDir       string // empty: embedded chains
 	Format          string
 }
@@ -32,9 +34,13 @@ func Run(ctx context.Context, w io.Writer, opts Options) error {
 		return err
 	}
 
+	controls, err := opts.Controls.Load(ctx, nil)
+	if err != nil {
+		return err //nolint:wrapcheck // controlset errors carry the fix
+	}
 	report, err := stave.Readiness(ctx, stave.ReadinessOptions{
 		SnapshotsDir: opts.ObservationsDir,
-		ControlsDir:  opts.ControlsDir,
+		Controls:     controls,
 		ChainsDir:    opts.ChainsDir,
 	})
 	if err != nil {

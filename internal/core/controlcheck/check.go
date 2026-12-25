@@ -18,13 +18,16 @@ import (
 	"golang.org/x/mod/semver"
 )
 
-// Mode selects where the checks run: stave lint on a user's controls, or
-// the gate on the built-in catalog. Some rules run in only one of them.
+// Mode selects where the checks run: stave lint on a user's controls, the
+// gate on the built-in catalog, or the loader before a user's controls are
+// evaluated. Some rules run in only one of them.
 type Mode int
 
 const (
 	Lint Mode = iota
 	Gate
+	// Eval runs only the rules marked eval in the registry.
+	Eval
 )
 
 // Verdicts a test case can declare.
@@ -94,22 +97,32 @@ func Row(f diag.Finding) string {
 	return string(f.RuleID) + "\t" + subject + "\t" + detail
 }
 
-// since is the control spec version each rule takes effect in. A rule not
-// listed is v1.0.0 or a warning at every version. In lint, a control that
-// declares an older version gets these rules as warnings; the gate ignores it.
-var since = map[diag.RuleID]string{
-	diag.RuleControlTestNotApplicable: "v1.1.0",
-	diag.RuleControlTestVerdict:       "v1.1.0",
-	diag.RuleControlTypeMismatch:      "v1.1.0",
-	diag.RuleControlContradiction:     "v1.1.0",
-	diag.RuleControlTautology:         "v1.1.0",
-	diag.RuleControlValueAndParam:     "v1.1.0",
+// rules registers what a rule needs beyond its check. since is the control
+// spec version the rule takes effect in: lint and evaluation report it as a
+// warning for a control that declares an older version, and the gate
+// ignores it. A rule not listed is v1.0.0 or a warning at every version.
+// eval marks the rules that read only the predicate and can change a
+// verdict: the loader runs them on user controls before evaluation.
+var rules = map[diag.RuleID]struct {
+	since string
+	eval  bool
+}{
+	diag.RuleControlTestNotApplicable: {since: "v1.1.0"},
+	diag.RuleControlTestVerdict:       {since: "v1.1.0"},
+	diag.RuleControlTypeMismatch:      {since: "v1.1.0", eval: true},
+	diag.RuleControlContradiction:     {since: "v1.1.0", eval: true},
+	diag.RuleControlTautology:         {since: "v1.1.0", eval: true},
+	diag.RuleControlValueAndParam:     {since: "v1.1.0", eval: true},
 }
 
 func (c *checker) add(rule diag.RuleID, warn bool, path, detail, msg, fix string) {
-	if s, ok := since[rule]; ok && c.mode == Lint {
+	spec := rules[rule]
+	if c.mode == Eval && !spec.eval {
+		return
+	}
+	if spec.since != "" && c.mode != Gate {
 		v, _ := kernel.ParseControlVersion(c.ctl.DSLVersion)
-		warn = warn || semver.Compare(v, s) < 0
+		warn = warn || semver.Compare(v, spec.since) < 0
 	}
 	b := diag.NewFinding(rule).Message(msg).Remediation(fix).
 		Attribute(AttrControlID, c.ctl.ID.String()).

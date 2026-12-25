@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
-	"github.com/sufield/stave/internal/cli/ui"
 )
 
 // testdataDir returns the path to a testdata e2e fixture directory.
@@ -48,7 +47,6 @@ func TestResolveApplyOptions(t *testing.T) {
 	// resolves paths + project config, so these assert the resolved dirs.
 	t.Run("valid flags with defaults", func(t *testing.T) {
 		opts := &Options{
-			ControlsDir:       filepath.Join(fixture, "controls"),
 			ObservationsDir:   filepath.Join(fixture, "observations"),
 			MaxUnsafeDuration: "168h",
 		}
@@ -56,14 +54,13 @@ func TestResolveApplyOptions(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if cfg.ControlsDir != filepath.Join(fixture, "controls") {
-			t.Errorf("ControlsDir = %q, want fixture controls", cfg.ControlsDir)
+		if cfg.ObservationsDir != filepath.Join(fixture, "observations") {
+			t.Errorf("ObservationsDir = %q, want fixture observations", cfg.ObservationsDir)
 		}
 	})
 
 	t.Run("valid flags with --eval-time", func(t *testing.T) {
 		opts := &Options{
-			ControlsDir:       filepath.Join(fixture, "controls"),
 			ObservationsDir:   filepath.Join(fixture, "observations"),
 			MaxUnsafeDuration: "7d",
 			EvalTimeRaw:       "2026-01-15T00:00:00Z",
@@ -75,7 +72,6 @@ func TestResolveApplyOptions(t *testing.T) {
 
 	t.Run("stdin mode", func(t *testing.T) {
 		opts := &Options{
-			ControlsDir:       filepath.Join(fixture, "controls"),
 			ObservationsDir:   "-",
 			MaxUnsafeDuration: "168h",
 		}
@@ -94,25 +90,9 @@ func TestResolveApplyOptions(t *testing.T) {
 		wantContain string
 	}{
 		{
-			// Explicit --controls to a missing path still errors. When
-			// --controls is NOT set and the path is absent, apply instead
-			// falls back to the built-in catalog (verified separately).
-			name: "controls dir not found (explicit flag)",
-			opts: Options{
-				SharedOptions: SharedOptions{
-					ControlsDir:       "/nonexistent/path",
-					ObservationsDir:   filepath.Join(fixture, "observations"),
-					MaxUnsafeDuration: "168h",
-					controlsSet:       true,
-				},
-			},
-			wantContain: "--controls path",
-		},
-		{
 			name: "observations dir not found",
 			opts: Options{
 				SharedOptions: SharedOptions{
-					ControlsDir:       filepath.Join(fixture, "controls"),
 					ObservationsDir:   "/nonexistent/path",
 					MaxUnsafeDuration: "168h",
 				},
@@ -126,7 +106,6 @@ func TestResolveApplyOptions(t *testing.T) {
 			name: "integrity public key without manifest",
 			opts: Options{
 				SharedOptions: SharedOptions{
-					ControlsDir:       filepath.Join(fixture, "controls"),
 					ObservationsDir:   filepath.Join(fixture, "observations"),
 					MaxUnsafeDuration: "168h",
 				},
@@ -139,7 +118,6 @@ func TestResolveApplyOptions(t *testing.T) {
 			name: "integrity manifest with stdin",
 			opts: Options{
 				SharedOptions: SharedOptions{
-					ControlsDir:       filepath.Join(fixture, "controls"),
 					ObservationsDir:   "-",
 					MaxUnsafeDuration: "168h",
 				},
@@ -163,30 +141,4 @@ func TestResolveApplyOptions(t *testing.T) {
 			}
 		})
 	}
-
-	t.Run("controls path is a file", func(t *testing.T) {
-		files, _ := filepath.Glob(filepath.Join(fixture, "controls", "*.yaml"))
-		if len(files) == 0 {
-			t.Fatal("no control YAML files in fixture: e2e-01-violation/controls must contain at least one *.yaml file")
-		}
-		opts := &Options{
-			ControlsDir:       files[0],
-			ObservationsDir:   filepath.Join(fixture, "observations"),
-			MaxUnsafeDuration: "168h",
-		}
-
-		_, err := Resolve(opts, cs)
-		if err == nil {
-			t.Fatal("expected error when controls is a file")
-		}
-		if got := err.Error(); !strings.Contains(got, "is a file, not a directory") {
-			t.Errorf("error = %q, want to contain %q", got, "is a file, not a directory")
-		}
-		if ui.ExitCode(err) != ui.ExitInputError {
-			t.Errorf("exit code = %d, want %d", ui.ExitCode(err), ui.ExitInputError)
-		}
-		if _, _, ok := ui.FixFor(err); !ok {
-			t.Errorf("error %v carries no fix", err)
-		}
-	})
 }

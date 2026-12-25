@@ -13,17 +13,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
-	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
 	"github.com/sufield/stave/internal/adapters/controls/pack"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
-	builtinpredicate "github.com/sufield/stave/internal/adapters/predicate"
 	"github.com/sufield/stave/internal/adapters/sirbridge"
 	appcapabilities "github.com/sufield/stave/internal/app/capabilities"
 	appeval "github.com/sufield/stave/internal/app/eval"
@@ -86,8 +87,12 @@ const DefaultMaxUnsafe = 168 * time.Hour
 // stays identical between
 // the library and direct cmd/apply paths.
 type Inputs struct {
-	SnapshotsDir        string
-	ControlsDir         string
+	SnapshotsDir string
+	Controls     controlset.Spec
+	// ControlWarnings receives the warnings for defects in user controls
+	// that declare a spec version before the rule (one line each). Nil
+	// logs them at debug level.
+	ControlWarnings     io.Writer
 	ChainsDir           string
 	IntegrityManifest   string
 	IntegrityPublicKey  string
@@ -178,15 +183,12 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		return nil, err
 	}
 
-	controls, ctlRepo, err := resolveControls(in.ControlsDir)
+	controls, err := in.Controls.Load(ctx, in.ControlWarnings)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("load controls: %w", err)
 	}
 
-	controls, ctlRepo, exceptionCfg, err := applyControlFilters(ctx, controls, ctlRepo, in)
-	if err != nil {
-		return nil, err
-	}
+	controls, exceptionCfg := applyControlFilters(controls, in)
 
 	maxUnsafe := in.MaxUnsafe
 	if maxUnsafe == 0 {
@@ -209,7 +211,6 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	}
 	wf := &appeval.AuditWorkflow{
 		ObservationRepo:  obsRepo,
-		PolicyRepo:       ctlRepo,
 		SnapshotEnricher: iam.NewChainPropertyEnricher(),
 	}
 
@@ -227,7 +228,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	// output JSON to lose the extensions block
 	// (control_source, resolved_paths) that consumers parse.
 	plan := appeval.EvaluationPlan{
-		ControlsPath:     in.ControlsDir,
+		ControlsPath:     in.Controls.Path(),
 		ObservationsPath: in.SnapshotsDir,
 	}
 	opts := []appeval.Option{
@@ -378,9 +379,9 @@ func filterByLifecycle(controls []policy.ControlDefinition, exclude []string) []
 	return out
 }
 
-// LoadControls loads the control catalog for read-only inspection
-// (e.g. fingerprint explain). Empty dir uses the embedded catalog.
-func LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, error) {
+// LoadControls loads the controls of spec for read-only inspection
+// (e.g. fingerprint explain).
+func LoadControls(ctx context.Context, spec controlset.Spec) ([]policy.ControlDefinition, error) {
 	libraryOnce.Do(func() {
 		aws.Register()
 		lib, err := pack.NewLibrary()
@@ -393,81 +394,24 @@ func LoadControls(ctx context.Context, dir string) ([]policy.ControlDefinition, 
 	if err := isLibraryReady(); err != nil {
 		return nil, err
 	}
-	controls, repo, err := resolveControls(dir)
-	if err != nil {
-		return nil, err
-	}
-	if repo != nil {
-		controls, err = appcontracts.LoadControls(ctx, repo, dir)
-		if err != nil {
-			return nil, fmt.Errorf("load controls from dir: %w", err)
-		}
-	}
-	return controls, nil
+	return spec.Load(ctx, nil) //nolint:wrapcheck // controlset errors carry the fix
 }
 
-// resolveControls loads the control set used by the evaluation.
-// Empty dir uses the embedded builtin catalog. Non-empty dir defers
-// loading to the workflow's PolicyRepo.
-func applyControlFilters(ctx context.Context, controls []policy.ControlDefinition, ctlRepo appcontracts.ControlRepository, in Inputs) ([]policy.ControlDefinition, appcontracts.ControlRepository, *policy.ExceptionConfig, error) {
-	exceptionCfg := in.ExceptionRules
-
+// applyControlFilters narrows the loaded controls to --pack/--services
+// IDs, an ID prefix and the lifecycle exclusions.
+func applyControlFilters(controls []policy.ControlDefinition, in Inputs) ([]policy.ControlDefinition, *policy.ExceptionConfig) {
 	if len(in.ControlIDAllowlist) > 0 {
-		var err error
-		if controls == nil && ctlRepo != nil {
-			controls, err = ctlRepo.LoadControls(ctx, in.ControlsDir)
-			if err != nil {
-				return nil, nil, nil, fmt.Errorf("load controls for --pack scope: %w", err)
-			}
-			ctlRepo = nil
-		}
 		controls = filterControlsByID(controls, in.ControlIDAllowlist)
 	}
-
 	if in.ControlIDPrefix != "" {
-		if controls == nil && ctlRepo != nil {
-			var err error
-			controls, err = ctlRepo.LoadControls(ctx, in.ControlsDir)
-			if err != nil {
-				return nil, nil, nil, fmt.Errorf("load controls for prefix scope: %w", err)
-			}
-			ctlRepo = nil
-		}
 		controls = slices.DeleteFunc(controls, func(c policy.ControlDefinition) bool {
 			return !strings.HasPrefix(string(c.ID), in.ControlIDPrefix)
 		})
 	}
-
 	if len(in.ExcludeLifecycle) > 0 {
-		var err error
-		if controls == nil && ctlRepo != nil {
-			controls, err = ctlRepo.LoadControls(ctx, in.ControlsDir)
-			if err != nil {
-				return nil, nil, nil, fmt.Errorf("load controls for lifecycle filter: %w", err)
-			}
-			ctlRepo = nil
-		}
 		controls = filterByLifecycle(controls, in.ExcludeLifecycle)
 	}
-
-	return controls, ctlRepo, exceptionCfg, nil
-}
-
-func resolveControls(dir string) ([]policy.ControlDefinition, appcontracts.ControlRepository, error) {
-	if dir != "" {
-		loader := ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()))
-		return nil, loader, nil
-	}
-	store := ctlbuiltin.NewControlStore(
-		ctlbuiltin.EmbeddedFS(),
-		"embedded",
-		ctlbuiltin.WithAliasResolver(builtinpredicate.ResolverFunc()),
-	)
-	controls, err := store.All()
-	if err != nil {
-		return nil, nil, fmt.Errorf("load builtin controls: %w", err)
-	}
-	return controls, nil, nil
+	return controls, in.ExceptionRules
 }
 
 // loadChainDefs reads chain definitions from dir. When the dir does

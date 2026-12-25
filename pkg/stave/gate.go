@@ -61,9 +61,12 @@ type GateConfig struct {
 	// Evaluation, when set, is read instead of EvaluationPath: an
 	// evaluation JSON the caller already holds (stdin, a buffer). It is
 	// checked against the same strict schema as a file.
-	Evaluation      io.Reader
-	BaselinePath    string
-	ControlsDir     string
+	Evaluation   io.Reader
+	BaselinePath string
+	ControlsDir  string
+	// Controls, when set, is the control set for the overdue policy and
+	// ControlsDir only names it in the result.
+	Controls        []ControlDefinition
 	ObservationsDir string
 	MaxUnsafe       time.Duration
 	EvalTime        time.Time
@@ -170,7 +173,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	}
 	overdueCounter, err := infragate.NewOverdueCounter(
 		func(ctx context.Context, obsDir, ctlDir string) (infragate.Assets, error) {
-			return loadAssetsForGate(ctx, obsDir, ctlDir)
+			return loadAssetsForGate(ctx, obsDir, ctlDir, cfg.Controls)
 		},
 		stavecel.NewPredicateEval,
 	)
@@ -218,17 +221,13 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 // overdue-counter policy. Wraps the snapshot + control loaders the
 // engine uses so cmd/enforce/gate and pkg/stave.Gate agree on what
 // "loaded assets" means.
-func loadAssetsForGate(ctx context.Context, obsDir, ctlDir string) (infragate.Assets, error) {
-	controls, ctlRepo, err := resolveControls(ctlDir)
-	if err != nil {
-		return infragate.Assets{}, err
-	}
-	if ctlRepo != nil {
-		loaded, loadErr := ctlRepo.LoadControls(ctx, ctlDir)
-		if loadErr != nil {
-			return infragate.Assets{}, fmt.Errorf("load controls: %w", loadErr)
+func loadAssetsForGate(ctx context.Context, obsDir, ctlDir string, preloaded []ControlDefinition) (infragate.Assets, error) {
+	controls := preloaded
+	if controls == nil {
+		var err error
+		if controls, err = loadControlsOrBuiltin(ctx, ctlDir); err != nil {
+			return infragate.Assets{}, fmt.Errorf("load controls: %w", err)
 		}
-		controls = loaded
 	}
 
 	obsLoader := observations.NewObservationLoader()

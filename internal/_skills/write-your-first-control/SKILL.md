@@ -1,13 +1,12 @@
 ---
 name: stave-write-your-first-control
-description: Author, test, and verify a custom Stave control using the forge toolchain
+description: Author, test, and verify a custom Stave control with stave lint and stave apply
 triggers:
   - write a control
   - author a control
   - custom detection
   - add a security policy to Stave
   - new control YAML
-  - forge a control
 requires:
   - a built stave binary (run stave-setup first)
 ---
@@ -15,92 +14,64 @@ requires:
 # stave-write-your-first-control
 
 ## What this skill does
-Walks you through authoring a new control using the `stave-forge` CLI, then
-proves it fires on the positive case and stays quiet on the negative case.
+Walks you through authoring a new control, then proves it fires on the
+positive case and stays quiet on the negative case.
 
 **Time:** ~20 minutes. **No AWS needed.**
 
 Controls are YAML match rules (`unsafe_predicate:` with `all:`/`any:` groups of
 `field`/`op`/`value`). CEL is the internal evaluation engine — you never write it.
-The `stave-forge` commands generate, test, and lint the YAML for you.
+`stave lint` checks the YAML and its tests; `stave apply` runs it on a snapshot.
 
 ## Steps
 
 ### 1. State the property to detect
 e.g. "An S3 bucket must have access logging enabled."
 
-### 2. Discover available fields
-Point `forge paths` at an observation snapshot to see what fields exist:
+### 2. Find the field
+The fields a control can read are declared per asset type in
+`internal/schemas/observation/v1/asset-types/<asset_type>.schema.json`.
+To see what a real snapshot carries:
 ```
-stave-forge paths --snapshot examples/demo-s3-public-read/fixtures/writeup-config/observations/2026-01-10T000000Z.json \
-  --asset-type aws_s3_bucket
-```
-This lists every property path, its type, and values. Find the field for your property.
-
-### 3. Test the predicate before writing anything
-```
-stave-forge preview --snapshot <same-snapshot> \
-  --field properties.storage.logging.enabled --op eq --value false
-```
-`FAIL` means the predicate catches the unsafe state. `PASS` means the asset is safe.
-If nothing fires on a known-unsafe snapshot, revise the predicate before proceeding.
-
-### 4. Generate the control + fixtures
-```
-stave-forge new --non-interactive \
-  --id CTL.S3.LOG.CUSTOM.001 \
-  --name "S3 buckets must have access logging" \
-  --field properties.storage.logging.enabled \
-  --op eq --value false \
-  --severity high \
-  --domain exposure \
-  --remediation "Enable S3 server access logging" \
-  --out ~/my-controls/
-```
-This generates the control YAML AND pass/fail test fixtures in one step.
-
-### 5. Hand-edit the YAML (what forge doesn't cover)
-Open `~/my-controls/.../CTL.S3.LOG.CUSTOM.001.yaml` and add:
-- `classification: state_assertion`
-- `applicable_asset_types: [aws_s3_bucket]`
-- `scope_tags: [aws, s3]`
-- `observation_fields:` listing every field the predicate reads
-- `defect:` / `infection:` / `failure:` narrative (what's wrong / how it spreads / what fails)
-- `tests:` with VIOLATION and PASS inline fixtures
-
-Use an existing control as reference for the shape:
-```
-cat controls/s3/logging/CTL.S3.LOG.001.yaml
+jq '.assets[] | select(.type == "aws_s3_bucket") | .properties' \
+  examples/public-bucket/observations/2026-01-02T000000Z.json
 ```
 
-### 6. TDD — verify pass/fail
+### 3. Copy a similar control
 ```
-stave-forge test \
-  --control ~/my-controls/.../CTL.S3.LOG.CUSTOM.001.yaml \
-  --pass <pass-fixture>.json \
-  --fail <fail-fixture>.json
+mkdir -p my-controls
+cp internal/controls/s3/encrypt/CTL.S3.ENCRYPT.001.yaml my-controls/my-control.yaml
 ```
-The fail fixture must produce VIOLATION. The pass fixture must not fire.
+Change `id` to your own prefix (e.g. `CTL.ACME.S3.LOG.001`); reusing a built-in
+ID is reported as `CONTROL_SHADOWS_BUILTIN`. Edit `name`, `description`,
+`applicable_asset_types` and `unsafe_predicate`.
 
-### 7. Lint
-```
-stave-forge lint --control ~/my-controls/ --semantic --strict
-```
-Must pass with 0 errors, 0 warnings. `--semantic` catches always-firing and never-firing predicates.
+### 4. Write tests
+Add a `tests:` list with at least one `verdict: VIOLATION` asset (unsafe) and one
+`verdict: PASS` asset (safe). See `docs/how-to/write-a-control.md` for the shape.
 
-### 8. End-to-end proof
+### 5. Lint
 ```
-./stave apply --controls ~/my-controls --observations <obs-dir>/ \
-  --eval-time 2026-01-02T00:00:00Z
+stave lint --in my-controls --kind control --strict
 ```
-Your control fires alongside the built-in catalog.
+Must exit 0. It checks the schema, evaluates the tests
+(`CONTROL_TEST_VERDICT_MISMATCH`), and finds predicates that can never or always
+fire (`CONTROL_CONTRADICTION`, `CONTROL_TAUTOLOGY`) and fields no asset schema
+declares (`CONTROL_UNDECLARED_FIELD`).
+
+### 6. End-to-end proof
+```
+stave apply --controls my-controls --observations <obs-dir>/ --max-unsafe 1h
+```
+A folder alone replaces the built-in catalog, so only your controls run. Exit 3
+means a control fired. `--controls builtin,my-controls` runs both; a reused ID
+is exit 2.
 
 ## Success
-You authored a control using the forge pipeline, gave it pass/fail tests, linted it,
-and watched it fire on the positive case only. You can now encode org-specific policy
-in Stave.
+You authored a control, gave it pass/fail tests, linted it, and watched it fire on
+the positive case only. You can now encode org-specific policy in Stave.
 
 ## Advanced: adding to the built-in catalog
-Drop the YAML under `controls/<domain>/<aspect>/` and run `make build` to sync it into
-the embedded catalog. See `docs/https://www.systeminvariant.dev/docs/how-to/control-authoring` for the full convention
-(ID format, compliance mappings, evidence citations, the forge-to-PR pipeline).
+Drop the YAML under `internal/controls/<service>/<aspect>/` and follow
+`docs/CONTRIBUTING.md` (ID format, golden files, the catalog gate in
+`architecture/testdata/control_violations.txt`).

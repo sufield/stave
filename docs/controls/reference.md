@@ -23,7 +23,6 @@ GitHub. Pick a service below.
 |--------|-------|
 | access | 9 |
 | audit | 103 |
-| availability | 1 |
 | capacity | 3 |
 | compute | 1 |
 | config | 2 |
@@ -35,7 +34,7 @@ GitHub. Pick a service below.
 | identity | 699 |
 | lifecycle | 32 |
 | network | 66 |
-| resilience | 50 |
+| resilience | 51 |
 | secrets | 4 |
 | storage | 8 |
 

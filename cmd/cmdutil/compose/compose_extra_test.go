@@ -231,9 +231,6 @@ func TestDefaultFactories_NotNil(t *testing.T) {
 	if f.NewObsRepo == nil {
 		t.Fatal("NewObsRepo should not be nil")
 	}
-	if f.NewCtlRepo == nil {
-		t.Fatal("NewCtlRepo should not be nil")
-	}
 	if f.NewStdinObsRepo == nil {
 		t.Fatal("NewStdinObsRepo should not be nil")
 	}
@@ -254,9 +251,6 @@ func TestDefaultFactories_Callable(t *testing.T) {
 	if _, err := f.NewObsRepo(); err != nil {
 		t.Fatalf("NewObsRepo() error: %v", err)
 	}
-	if _, err := f.NewCtlRepo(); err != nil {
-		t.Fatalf("NewCtlRepo() error: %v", err)
-	}
 	if _, err := f.NewCELEvaluator(); err != nil {
 		t.Fatalf("NewCELEvaluator() error: %v", err)
 	}
@@ -269,10 +263,8 @@ func TestDefaultFactories_Callable(t *testing.T) {
 
 func TestPrepareEvaluationContext_AllSkipped(t *testing.T) {
 	ec, err := PrepareEvaluationContext(EvalContextRequest{
-		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		SkipDirChecks:              true,
-		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
 		SkipClock:                  true,
@@ -281,9 +273,6 @@ func TestPrepareEvaluationContext_AllSkipped(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if ec.ControlsDir != "/tmp/ctl" {
-		t.Fatalf("ControlsDir = %q, want /tmp/ctl", ec.ControlsDir)
-	}
 	if ec.ObservationsDir != "/tmp/obs" {
 		t.Fatalf("ObservationsDir = %q, want /tmp/obs", ec.ObservationsDir)
 	}
@@ -291,14 +280,12 @@ func TestPrepareEvaluationContext_AllSkipped(t *testing.T) {
 
 func TestPrepareEvaluationContext_FlagParsing(t *testing.T) {
 	ec, err := PrepareEvaluationContext(EvalContextRequest{
-		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		MaxUnsafeDuration:          "7d",
 		EvalTimeRaw:                "2026-01-15T00:00:00Z",
 		Format:                     "json",
 		FormatChanged:              true,
 		SkipDirChecks:              true,
-		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 	})
 	if err != nil {
@@ -321,11 +308,9 @@ func TestPrepareEvaluationContext_FlagParsing(t *testing.T) {
 
 func TestPrepareEvaluationContext_BadMaxUnsafe(t *testing.T) {
 	_, err := PrepareEvaluationContext(EvalContextRequest{
-		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		MaxUnsafeDuration:          "bad",
 		SkipDirChecks:              true,
-		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipClock:                  true,
 		SkipFormat:                 true,
@@ -337,11 +322,9 @@ func TestPrepareEvaluationContext_BadMaxUnsafe(t *testing.T) {
 
 func TestPrepareEvaluationContext_BadClock(t *testing.T) {
 	_, err := PrepareEvaluationContext(EvalContextRequest{
-		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		EvalTimeRaw:                "bad",
 		SkipDirChecks:              true,
-		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
 		SkipFormat:                 true,
@@ -353,12 +336,10 @@ func TestPrepareEvaluationContext_BadClock(t *testing.T) {
 
 func TestPrepareEvaluationContext_BadFormat(t *testing.T) {
 	_, err := PrepareEvaluationContext(EvalContextRequest{
-		ControlsDir:                "/tmp/ctl",
 		ObservationsDir:            "/tmp/obs",
 		Format:                     "xml",
 		FormatChanged:              true,
 		SkipDirChecks:              true,
-		SkipControlsValidation:     true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,
 		SkipClock:                  true,
@@ -372,9 +353,6 @@ func TestPrepareEvaluationContext_BadFormat(t *testing.T) {
 
 func TestEvalContextRequest_Defaults(t *testing.T) {
 	req := EvalContextRequest{}
-	if req.ControlsDir != "" {
-		t.Fatalf("default ControlsDir should be empty, got %q", req.ControlsDir)
-	}
 	if req.SkipDirChecks {
 		t.Fatal("default SkipDirChecks should be false")
 	}

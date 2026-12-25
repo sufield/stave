@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"path/filepath"
 	"slices"
@@ -28,6 +29,7 @@ type ControlLoader struct {
 	validator     contractvalidator.ControlYAMLValidator
 	aliasResolver policy.AliasResolver
 	onProgress    func(processed, total int)
+	warnings      io.Writer
 }
 
 // Ensure ControlLoader satisfies the ControlRepository interface at compile time.
@@ -190,6 +192,9 @@ func (l *ControlLoader) loadOne(path string) (policy.ControlDefinition, error) {
 	}
 
 	if err := l.enrichAndPrepare(&ctl); err != nil {
+		return policy.ControlDefinition{}, err
+	}
+	if err := l.evalCheck(data, path, &ctl); err != nil {
 		return policy.ControlDefinition{}, err
 	}
 

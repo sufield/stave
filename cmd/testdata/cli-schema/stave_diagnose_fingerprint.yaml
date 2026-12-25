@@ -20,7 +20,13 @@ usage: stave diagnose fingerprint [flags]
 options:
     - name: controls
       shorthand: i
-      usage: control definitions directory (empty = built-in catalog)
+      default_value: '[]'
+      usage: |
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+    - name: exclude-controls
+      default_value: '[]'
+      usage: |
+        Control IDs to leave out of the run (comma-separated); each must be in the loaded controls
     - name: format
       shorthand: f
       default_value: text

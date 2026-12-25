@@ -17,6 +17,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	"github.com/sufield/stave/internal/adapters/acknowledgment"
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/adapters/telemetry"
@@ -44,7 +46,7 @@ var ErrInvalidInput = errors.New("invalid input")
 // StandardRequest is the parsed input for the default `apply` (standard
 // evaluation) path. All fields are primitives or stdlib types.
 type StandardRequest struct {
-	ControlsDir        string
+	Controls           controlset.Spec
 	ObservationsDir    string
 	MaxUnsafe          string // raw --max-unsafe (e.g. "168h", "7d"); parsed by the engine
 	EvalTime           string // raw --eval-time (RFC3339) or ""; parsed by the engine
@@ -56,7 +58,6 @@ type StandardRequest struct {
 	IntegrityManifest  string
 	IntegrityPublicKey string
 	TracePath          string
-	UseBuiltin         bool
 	AssertRecent       string    // --assert-recent: fail fast if newest snapshot older than this
 	FreshnessThreshold string    // --freshness-threshold: downgrade confidence when stale ("" means DefaultFreshnessThreshold)
 	SkipFreshness      bool      // --skip-freshness: disable confidence downgrade
@@ -134,13 +135,6 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		tracer = fileTracer
 	}
 
-	// Built-in catalog fallback: an empty ControlsDir tells the engine to
-	// select the embedded catalog rather than load a non-existent directory.
-	controlsDir := req.ControlsDir
-	if req.UseBuiltin {
-		controlsDir = ""
-	}
-
 	// Stdin observations (`apply -o -`): override the dir loader with a
 	// stdin-reading repository so applycore reads the bundle from req.Stdin.
 	var obsRepo appcontracts.ObservationRepository
@@ -152,9 +146,11 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		obsRepo = stdinRepo
 	}
 
+	var controlWarnings bytes.Buffer
 	result, err := applycore.Run(ctx, applycore.Inputs{
+		ControlWarnings:     &controlWarnings,
 		SnapshotsDir:        req.ObservationsDir,
-		ControlsDir:         controlsDir,
+		Controls:            req.Controls,
 		ChainsDir:           "",
 		IntegrityManifest:   req.IntegrityManifest,
 		IntegrityPublicKey:  req.IntegrityPublicKey,
@@ -183,6 +179,9 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 
 	var out []byte
 	var warnings []string
+	if w := strings.TrimSpace(controlWarnings.String()); w != "" {
+		warnings = strings.Split(w, "\n")
+	}
 	sanitizer := sanitize.Policy{SanitizeIDs: req.SanitizeIDs, PathMode: sanitize.PathMode(req.PathMode)}.NewSanitizer()
 	out, err = renderReport(ctx, req.Format, req.Verbose, req.IncludeAtomic, req.FindingsOnly, req.IndeterminateOnly, sanitizer, report, result.Controls)
 	if err != nil {

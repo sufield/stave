@@ -91,12 +91,6 @@ func TestGetGlobalFlags_NilCmd(t *testing.T) {
 	}
 }
 
-func TestDefaultControlsDir(t *testing.T) {
-	if DefaultControlsDir != "" {
-		t.Fatalf("DefaultControlsDir should be empty (embedded catalog sentinel), got %q", DefaultControlsDir)
-	}
-}
-
 func TestFormatsTextJSON(t *testing.T) {
 	if len(FormatsTextJSON) != 2 {
 		t.Fatalf("FormatsTextJSON len = %d, want 2", len(FormatsTextJSON))

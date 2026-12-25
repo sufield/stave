@@ -11,6 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/core/asset"
@@ -115,7 +117,7 @@ func TestRunDetailMode_SuccessJSON(t *testing.T) {
 		clockadp.FixedClock(now),
 	)
 	cfg := Config{
-		ControlsDir:       "ctl",
+		Controls:          controlset.Dir("ctl"),
 		ObservationsDir:   "obs",
 		PreviousOutput:    evalFile,
 		MaxUnsafeDuration: time.Hour,

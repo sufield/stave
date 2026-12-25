@@ -33,6 +33,9 @@ const (
 // ControlsDir empty selects the embedded builtin catalog. Set it to
 // a YAML control directory to forecast readiness against a fork.
 //
+// Controls, when set, is the control set to forecast and ControlsDir is
+// ignored.
+//
 // ChainsDir empty omits chain readiness; the per-control forecast
 // still runs. Set it to load chain YAML and populate the chain
 // effectiveness block; a missing directory is non-fatal and reduces
@@ -40,6 +43,7 @@ const (
 type ReadinessOptions struct {
 	SnapshotsDir string
 	ControlsDir  string
+	Controls     []ControlDefinition
 	ChainsDir    string
 }
 
@@ -52,9 +56,12 @@ func Readiness(ctx context.Context, opts ReadinessOptions) (*ReadinessReport, er
 	if opts.SnapshotsDir == "" {
 		return nil, errors.New("stave.Readiness: SnapshotsDir is required")
 	}
-	controls, err := loadControlsOrBuiltin(ctx, opts.ControlsDir)
-	if err != nil {
-		return nil, err
+	controls := opts.Controls
+	if controls == nil {
+		var err error
+		if controls, err = loadControlsOrBuiltin(ctx, opts.ControlsDir); err != nil {
+			return nil, err
+		}
 	}
 	snaps, err := loadSnapshots(ctx, opts.SnapshotsDir)
 	if err != nil {

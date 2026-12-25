@@ -8,7 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sufield/stave/cmd/cmdutil/compose"
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
+
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )
 
@@ -38,11 +39,7 @@ unsafe_predicate:
 		t.Fatalf("write control: %v", err)
 	}
 
-	f := compose.DefaultFactories()
-	repo, err := f.NewCtlRepo()
-	if err != nil {
-		t.Fatalf("create repo: %v", err)
-	}
+	repo := controlset.Repository{Spec: controlset.Dir(ctlDir)}
 
 	explainer := NewExplainerWithFinder(repo)
 	result, err := explainer.Run(context.Background(), ExplainRequest{
@@ -76,14 +73,10 @@ func TestExplainNotFound(t *testing.T) {
 		t.Fatalf("mkdir controls: %v", err)
 	}
 
-	f := compose.DefaultFactories()
-	repo, err := f.NewCtlRepo()
-	if err != nil {
-		t.Fatalf("create repo: %v", err)
-	}
+	repo := controlset.Repository{Spec: controlset.Dir(ctlDir)}
 
 	explainer := NewExplainerWithFinder(repo)
-	_, err = explainer.Run(context.Background(), ExplainRequest{
+	_, err := explainer.Run(context.Background(), ExplainRequest{
 		ControlID:   "CTL.MISSING.001",
 		ControlsDir: ctlDir,
 	})

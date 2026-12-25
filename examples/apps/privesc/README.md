@@ -119,8 +119,7 @@ copy. `TestPathsGate` evaluates each lab's own `.db` and fails below
 | 12 | capture and transform stage contracts | done: CaptureConfig, CapturedIAM, IamSnapshot checked at each boundary; exit 2 input, 4 output; 28 not-collected fields listed; 30 of 30 unchanged |
 | 13 | privesc2 (SetDefaultPolicyVersion) as path 31 | done: 31 of 31; policy versions captured (snapshot schema 2); 2 of 2 version traps quiet |
 
-The design and the remaining iterations are in the design doc; the Stave
-bugs found so far are in [bugs.md](bugs.md).
+The design and the remaining iterations are in the design doc.
 
 ## Latent capabilities
 
@@ -323,7 +322,8 @@ trust policy as `trust:<role ARN>`.
   Still silent: a role that can change a user but has no way to log in as
   that user (no access key, login profile or other credential path).
 
-- `collected_by` is not written: Stave's schema rejects it (bugs.md #1).
+- `collected_by` is not written yet; Stave's schema now accepts it, so the
+  transform can set it to the emulator user.
 - The emulator's own `emulator` user has full access and shows up as
   escalating until already-admin principals are separated (iteration 6).
 - ec2-001 also needs the passed role to have an instance profile; instance

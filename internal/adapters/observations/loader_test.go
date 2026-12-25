@@ -107,6 +107,30 @@ func TestObservationLoader_AcceptsSupportedSchemaVersion(t *testing.T) {
 	}
 }
 
+// generated_by.collected_by is the field the missing-collector warning asks
+// for, so the schema must accept it and the loader must keep it.
+func TestObservationLoader_AcceptsCollectedBy(t *testing.T) {
+	dir := t.TempDir()
+	content := `{
+  "schema_version": "obs.v0.1",
+  "captured_at": "2026-01-01T00:00:00Z",
+  "generated_by": {"tool": "test", "collected_by": "arn:aws:iam::000000000000:user/emulator"},
+  "assets": [
+    {"id": "res-1", "type": "test", "vendor": "aws", "properties": {}}
+  ]
+}`
+	if err := os.WriteFile(filepath.Join(dir, "test.json"), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := NewObservationLoader().LoadSnapshots(context.Background(), dir)
+	if err != nil {
+		t.Fatalf("snapshot with collected_by rejected: %v", err)
+	}
+	if got := result.Snapshots[0].GeneratedBy.CollectedBy; got != "arn:aws:iam::000000000000:user/emulator" {
+		t.Errorf("CollectedBy = %q", got)
+	}
+}
+
 // TestObservationLoader_RejectsZeroCapturedAt ensures parser-level semantic
 // validation rejects RFC3339 timestamps that decode to Go's zero time.
 func TestObservationLoader_RejectsZeroCapturedAt(t *testing.T) {

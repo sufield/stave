@@ -9,6 +9,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stave apply` stops controls whose defects can hide a violation.** Each
+  user control is checked for `CONTROL_CONTRADICTION`, `CONTROL_TAUTOLOGY`,
+  `CONTROL_TYPE_MISMATCH` and `CONTROL_VALUE_AND_PARAM` when it loads. A
+  control that declares `ctrl.v1.1.0` or later is refused (exit 2, with the
+  rule, file:line and fix). A `ctrl.v1` control is evaluated as before, with
+  one warning per control and rule on stderr; stdout and the exit code do
+  not change. The built-in catalog is checked by the catalog gate instead.
+- **`stave lint --in DIR --kind control`** lints every control in a folder
+  without observations and reports every file; two files with one ID are an
+  error (`CONTROL_DUPLICATE_ID`). The text output ends with
+  `Observations: not checked`. `--format sarif` writes lint findings as a
+  SARIF 2.1.0 log (rule ID, level, message, fix, file, line).
+- **One run with built-in and custom controls.** `--controls` is repeatable
+  and comma-separated, and the word `builtin` names the built-in catalog:
+  `stave apply --controls builtin --controls ./org` (or
+  `--controls builtin,./org`). A folder alone still replaces the catalog;
+  no flag means the catalog. A control ID found in two sources is exit 2.
+  `--exclude-controls ID,...` drops controls from the loaded set; an ID
+  that is not loaded is exit 2. Both flags work the same on apply, plan,
+  lint, diff, ci gate, diagnose and its subcommands; `--exclude-controls`
+  is not on lint.
+- **`stave-lint-controls` pre-commit hook** (`pass_filenames: false`; pass
+  `--in DIR --kind control` in `args`).
+- **Write a control guide** (`docs/how-to/write-a-control.md`) rewritten
+  around `stave lint` and `stave apply`: copy a similar control, write
+  tests, lint, apply to a sample snapshot. It drops the `stave-forge`
+  commands, which are not part of Stave.
+
 - **Control spec versions: `dsl_version: ctrl.v1.MINOR.PATCH`.** `ctrl.v1`
   stays valid and means 1.0.0. Controls may declare `ctrl.v1.1.0`, and
   for them `stave lint` makes the six 1.1.0 rules errors
@@ -27,6 +55,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   null fact, never dropped and never `false`. Contract: reasoning-spec.md.
 
 ### Changed
+
+- **`stave diff BEFORE AFTER` (two observation folders) uses the built-in
+  catalog** when `--controls` is not given. It used to read `./controls`;
+  pass `--controls ./controls` for the old behavior.
+- **`stave apply` warns only about collector-contract fields with the wrong
+  type.** Fields that were not collected no longer count; they already make
+  the controls that read them inconclusive. `stave lint --check
+  collector-contract` still reports everything.
+- **`scripts/quickstart.sh` removed.** It only wrapped `stave plan` and
+  `stave apply`; the README and `docs/WORKFLOW.md` show those commands.
 
 - **An absent list compared with `any_in_field` is unknown, not safe.** A
   control such as `CTL.IAM.POLICY.SERVICEWILDCARD.001` passed (exit 0) when
@@ -66,8 +104,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is reported as not provable instead of looking unset.
 - **Transform conformance pairs.** `testdata/transform-conformance/` holds
   capture files and expected obs.v0.1 output for IAM, S3, EC2, EBS, KMS and
-  CloudTrail; `scripts/transform-conformance.sh -- <command>` checks a
-  transform against them.
+  CloudTrail; `go run ./internal/tools/transformconformance -- <command>`
+  checks a transform against them. It fails on a missing or extra file and
+  on invalid JSON, and when there is nothing to check.
 - **Reasoning examples call `stave-reason export sir`.** The 36 example
   scripts that export facts find `stave-reason` on `PATH` or in
   `STAVE_REASON_BIN`. Solver calls use the solvers' own time limits instead

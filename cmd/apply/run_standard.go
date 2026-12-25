@@ -15,14 +15,14 @@ import (
 // eval then runs every control, unchanged). An unknown pack surfaces as a
 // UserError → exit 2.
 func resolvePackAllowlist(ctx context.Context, opts *Options, cfg RunConfig) ([]string, error) {
-	packIDs, err := applyops.ResolvePackControls(ctx, opts.Packs, cfg.ControlsDir, cfg.UseBuiltinCatalog)
+	packIDs, err := applyops.ResolvePackControls(ctx, opts.Packs, cfg.Controls)
 	if err != nil {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return nil, &ui.UserError{Err: err}
 		}
 		return nil, &ui.UserError{Err: fmt.Errorf("resolve --pack: %w", err)}
 	}
-	svcIDs, err := applyops.ResolveServiceControls(ctx, opts.Services, cfg.ControlsDir, cfg.UseBuiltinCatalog)
+	svcIDs, err := applyops.ResolveServiceControls(ctx, opts.Services, cfg.Controls)
 	if err != nil {
 		return nil, &ui.UserError{Err: fmt.Errorf("resolve --services: %w", err)}
 	}
@@ -74,7 +74,7 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 	done := rt.BeginProgress("apply controls against observations")
 	res, err := applyops.EvaluateStandard(ctx, applyops.StandardRequest{
 		ControlIDAllowlist: packAllow,
-		ControlsDir:        cfg.ControlsDir,
+		Controls:           cfg.Controls,
 		ObservationsDir:    cfg.ObservationsDir,
 		MaxUnsafe:          opts.MaxUnsafeDuration,
 		EvalTime:           opts.EvalTimeRaw,
@@ -86,7 +86,6 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 		IntegrityManifest:  opts.IntegrityManifest,
 		IntegrityPublicKey: opts.IntegrityPublicKey,
 		TracePath:          opts.TracePath,
-		UseBuiltin:         cfg.UseBuiltinCatalog,
 		AssertRecent:       opts.AssertRecent,
 		FreshnessThreshold: opts.FreshnessThreshold,
 		SkipFreshness:      opts.SkipFreshness,
@@ -145,7 +144,7 @@ func warnContractViolations(ctx context.Context, obsDir string, sio StandardIO) 
 	n := applyops.ContractViolationCount(ctx, obsDir)
 	if n > 0 {
 		fmt.Fprintf(sio.Stderr,
-			"warning: %d collector contract violation%s found — run stave lint --check collector-contract for details\n",
+			"warning: %d field%s with the wrong type for the collector contract — run stave lint --check collector-contract for details\n",
 			n, plural(n))
 	}
 }
