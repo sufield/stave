@@ -526,7 +526,7 @@ rules-status:
 	grep -c 'REDUNDANT' docs-internal/extracted-rules.md 2>/dev/null || echo "0"
 
 ## check: Run all checks (fmt, vet, lint, terminology, deadcode, control content, test)
-check: fmt vet lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor docs-catalog-check test
+check: fmt vet lint arch-lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor docs-catalog-check test
 
 ## semantic-diff: Run CEL vs reference differential on S3 controls + iam_condition_bypass chain
 ## Use ARGS for additional flags: make semantic-diff ARGS="-v"

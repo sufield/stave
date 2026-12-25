@@ -28,7 +28,10 @@ func Test_RedGate_EveryStatementIsVisible(t *testing.T) {
 					map[string]any{"Effect": "Allow", "Action": []any{"iam:PassRole", 5.0}, "Resource": "*"}, // bad Action entry
 					map[string]any{"Effect": "allow", "Action": "iam:PassRole", "Resource": "*"},             // Effect is case-sensitive
 					map[string]any{"Effect": "Deny", "Action": "*", "NotResource": []any{"arn:aws:s3:::b"}},
-					map[string]any{"Effect": "Allow", "Action": "*", "Resource": "*", "Condition": "bad"}, // Condition not an object
+					map[string]any{"Effect": "Allow", "Action": "*", "Resource": "*", "Condition": "bad"},
+					map[string]any{"Effect": "Deny", "Resource": "*"},                     // no Action or NotAction
+					map[string]any{"Effect": "Allow", "Action": []any{}, "Resource": "*"}, // empty list is missing
+					map[string]any{"Effect": "Allow", "Action": "iam:PassRole"},           // no Resource or NotResource // Condition not an object
 				}},
 				map[string]any{"statements": "not a list"},
 			},
@@ -49,9 +52,13 @@ func Test_RedGate_EveryStatementIsVisible(t *testing.T) {
 		"has_statement|Deny|" + base + "[6]",
 		"has_deny_not_resource|arn:aws:s3:::b|" + base + "[6].NotResource",
 		"has_statement|unreadable|" + base + "[7]",
+		"has_statement|unreadable|" + base + "[8]",
+		"has_statement|unreadable|" + base + "[9]",
+		"has_statement|unreadable|" + base + "[10]",
+		"policies_collected|attached|assets[0].properties.identity.policies.attached_policies",
 		"has_statement|unreadable|assets[0].properties.identity.policies.attached_policies[1]",
 	}
-	newPredicates := []string{"has_statement", "has_not_action", "has_not_resource", "has_deny_not_action", "has_deny_not_resource"}
+	newPredicates := []string{"has_statement", "policies_collected", "has_not_action", "has_not_resource", "has_deny_not_action", "has_deny_not_resource"}
 	var got []string
 	for _, f := range ExtractFacts(doc) {
 		if !slices.Contains(newPredicates, f.Predicate) {
@@ -74,18 +81,30 @@ func Test_RedGate_EveryStatementIsVisible(t *testing.T) {
 
 // Test_RedGate_UnreadableAttachedList: an attached_policies value that is
 // not a list still leaves a marker, so the principal is not read as having
-// no statements.
+// no statements; it gets no policies_collected. An empty list gets
+// policies_collected and nothing else, and an absent list gets neither.
 func Test_RedGate_UnreadableAttachedList(t *testing.T) {
-	doc := &sir.Document{Assets: []sir.AssetFact{{ID: "arn:aws:iam::1:role/r", Type: "aws_iam_role", Vendor: "aws",
-		Properties: map[string]any{"identity": map[string]any{"policies": map[string]any{"attached_policies": "oops"}}}}}}
-	var got []string
-	for _, f := range ExtractFacts(doc) {
-		if f.Predicate == "has_statement" {
-			got = append(got, f.Object+"|"+f.Evidence)
-		}
+	cases := map[string]struct {
+		policies map[string]any
+		want     []string
+	}{
+		"not a list": {map[string]any{"attached_policies": "oops"},
+			[]string{"has_statement|unreadable|assets[0].properties.identity.policies.attached_policies"}},
+		"empty list": {map[string]any{"attached_policies": []any{}},
+			[]string{"policies_collected|attached|assets[0].properties.identity.policies.attached_policies"}},
+		"absent": {map[string]any{"has_inline_policies": false}, nil},
 	}
-	want := []string{"unreadable|assets[0].properties.identity.policies.attached_policies"}
-	if !slices.Equal(got, want) {
-		t.Errorf("got %q, want %q", got, want)
+	for name, c := range cases {
+		doc := &sir.Document{Assets: []sir.AssetFact{{ID: "arn:aws:iam::1:role/r", Type: "aws_iam_role", Vendor: "aws",
+			Properties: map[string]any{"identity": map[string]any{"policies": c.policies}}}}}
+		var got []string
+		for _, f := range ExtractFacts(doc) {
+			if f.Predicate == "has_statement" || f.Predicate == "policies_collected" {
+				got = append(got, f.Predicate+"|"+f.Object+"|"+f.Evidence)
+			}
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("%s: got %q, want %q", name, got, c.want)
+		}
 	}
 }

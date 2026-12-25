@@ -773,11 +773,18 @@ func iamDenyStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 // Evidence is the statement's position
 // (assets[i].properties.identity.policies.attached_policies[j].statements[k]).
 // "unreadable" means the statement is not an object, its Effect is not
-// exactly "Allow" or "Deny", or Action, NotAction, Resource, NotResource
-// or Condition has a value of the wrong type. A policy entry or a
-// statements list that cannot be read gets one marker at the policy
-// (…attached_policies[j]); an attached_policies value that is not a list
-// gets one at …attached_policies. An absent attached_policies emits nothing.
+// exactly "Allow" or "Deny", it has neither Action nor NotAction or
+// neither Resource nor NotResource (an empty list counts as missing), or
+// Action, NotAction, Resource, NotResource or Condition has a value of the
+// wrong type. A policy entry or a statements list that cannot be read gets
+// one marker at the policy (…attached_policies[j]); an attached_policies
+// value that is not a list gets one at …attached_policies.
+//
+// Whenever attached_policies is a list, even an empty one, it also emits
+//
+//	policies_collected(principal, "attached")
+//
+// at …attached_policies. An absent attached_policies emits nothing.
 func statementMarkerFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
@@ -802,6 +809,9 @@ func statementMarkerFacts(assets []sir.AssetFact) []Fact {
 			marker("unreadable", base)
 			continue
 		}
+		// The list was collected, even when empty: an engine may read its
+		// absence of statements as complete.
+		out = append(out, Fact{Subject: a.ID, Predicate: "policies_collected", Object: "attached", Source: "iam_policy", Evidence: base})
 		for pi, p := range attached {
 			policy, _ := p.(map[string]any)
 			stmts, ok := policy["statements"].([]any)
@@ -847,6 +857,14 @@ func statementEffect(s any) string {
 		if _, ok := c.(map[string]any); !ok {
 			return "unreadable"
 		}
+	}
+	given := func(key string) bool {
+		list, isList := stmt[key].([]any)
+		_, present := stmt[key]
+		return present && (!isList || len(list) > 0)
+	}
+	if (!given("Action") && !given("NotAction")) || (!given("Resource") && !given("NotResource")) {
+		return "unreadable"
 	}
 	return effect
 }

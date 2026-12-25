@@ -7,11 +7,11 @@ import (
 	"sync"
 
 	"github.com/sufield/stave/internal/collectorcontract"
+	contractschema "github.com/sufield/stave/internal/contracts/schema"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/controlcheck"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/diag"
-	"github.com/sufield/stave/internal/schemas"
 )
 
 // contractTypes indexes the collector contract's field types.
@@ -50,7 +50,7 @@ func (l *ControlLoader) evalCheck(data []byte, path string, ctl *policy.ControlD
 	}
 	findings := controlcheck.Check(ctl, controlcheck.Eval, controlcheck.Lookups{
 		ContractType: contractType,
-		AssetField:   schemas.AssetField,
+		AssetField:   contractschema.AssetField,
 	})
 	if len(findings) == 0 {
 		return nil
