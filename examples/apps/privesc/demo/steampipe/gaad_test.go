@@ -20,7 +20,7 @@ import (
 //	demo/check-gaad.sh
 func TestCaptureMatchesGAAD(t *testing.T) {
 	if os.Getenv("PRIVESC_GAAD") != "-" || os.Getenv("PRIVESC_EXTENSION") == "" {
-		t.Skip("run through demo/check-gaad.sh")
+		t.Skip("run through demo/check-gaad.sh in the stave-labs copy of this app (workshop/emulator/apps/privesc)")
 	}
 	var g struct {
 		UserDetailList []struct {

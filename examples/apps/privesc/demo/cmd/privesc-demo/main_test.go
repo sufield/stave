@@ -98,7 +98,7 @@ func TestRunAgainstEmulator(t *testing.T) {
 
 func needEmulator(t *testing.T) {
 	if os.Getenv("PRIVESC_EXTENSION") == "" {
-		t.Skip("needs the emulator and the Steampipe extension: run through demo/dev.sh")
+		t.Skip("needs the emulator and the Steampipe extension: run through demo/dev.sh in the stave-labs copy of this app (workshop/emulator/apps/privesc)")
 	}
 }
 

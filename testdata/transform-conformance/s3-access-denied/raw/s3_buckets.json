@@ -1,0 +1,9 @@
+{
+  "Buckets": [
+    {
+      "BucketArn": "arn:aws:s3:::conf-private",
+      "CreationDate": "2026-12-25T01:25:54+00:00",
+      "Name": "conf-private"
+    }
+  ]
+}

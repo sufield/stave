@@ -18,15 +18,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **An absent list compared with `any_in_field` is unknown, not safe.** A
+  control such as `CTL.IAM.POLICY.SERVICEWILDCARD.001` passed (exit 0) when
+  the principal's list was missing; it is now listed in `indeterminate`
+  with the missing field (exit 5), like its complement
+  `not_subset_of_field`. EvalVersion is stave-cel/1.8 so cached assessments
+  are recomputed.
+- **Each `stave apply` run is about 8x faster (1.4s to 0.18s on a
+  one-control case).** The on-disk CEL compile cache is removed: loading
+  its file cost more than compiling the expressions a run uses, so
+  `STAVE_DISABLE_CEL_CACHE` is gone and `~/Library/Caches/stave/cel`
+  (or `$XDG_CACHE_HOME/stave/cel`) can be deleted. The control-pack index
+  is now built only by commands that read packs, and the observation
+  schema is compiled once per process instead of once per load.
+- **The e2e suite runs in about 2 minutes instead of about 60.** Cases
+  run in parallel and each run turns off the assessment cache, so a case
+  tests evaluation instead of a result cached by an earlier run. CI runs
+  it as one job, no longer split across four runners.
+- **`scripts/aws-snapshot.sh` prints the commands that finish the job.**
+  After capturing, it prints the iam-lean `transform` command with your
+  account ID and `--now` set an hour before the capture, then the
+  `stave apply` command. The README Quick Start shows the same path,
+  tested end to end on the AWS emulator.
+- **`scripts/aws-snapshot.sh` captures inline policy documents.** It saved
+  only the policy names, so a user with an `Action: *` inline policy got no
+  IAM finding. It now fetches each document with `get-user-policy`,
+  `get-group-policy` and `get-role-policy`.
+- **Transform conformance pairs.** `testdata/transform-conformance/` holds
+  capture files and expected obs.v0.1 output for IAM, S3, EC2, EBS, KMS and
+  CloudTrail; `scripts/transform-conformance.sh -- <command>` checks a
+  transform against them.
 - **Reasoning examples call `stave-reason export sir`.** The 36 example
   scripts that export facts find `stave-reason` on `PATH` or in
   `STAVE_REASON_BIN`. Solver calls use the solvers' own time limits instead
   of `timeout`, which macOS lacks. `perturbation-analysis` and
-  `z3-forbidden-state` moved to `examples/archive/`: they need the removed
+  `z3-forbidden-state` are removed: they need the removed
   `export controls`.
+
+- **Every example runs.** 13 example scripts stopped at once under macOS's
+  bash 3.2 (empty argument array with `set -u`); they run again. The demo
+  expected outputs record that controls whose field is missing now report
+  INDETERMINATE instead of a finding. `make verify-encoding-*` export facts
+  with `stave-reason` (`STAVE_REASON`) and fail when an export fails; they
+  used to call the removed `stave export sir` and skip every case.
 
 ### Removed
 
+- **Examples that cannot run from a public checkout:** `ci-gate` (its
+  script and CI templates pass raw AWS Config logs to `stave apply`, which
+  reads only obs.v0.1 snapshots) and `reasoning-trace` (it reads results
+  from a demo outside this repo).
 - **The network proof code** (`internal/core/network`,
   `stave.NetworkEnumerateConfig`, `stave.NetworkProveConfig`,
   `stave.DefaultSSHPort`): nothing called it since its commands left.

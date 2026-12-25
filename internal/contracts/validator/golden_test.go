@@ -165,3 +165,28 @@ func findRepoRoot(t *testing.T) string {
 		dir = parent
 	}
 }
+
+// TestTransformConformance_ExpectedAccepted keeps the published transform
+// conformance outputs (testdata/transform-conformance/<case>/expected/) valid
+// as the observation schema changes.
+func TestTransformConformance_ExpectedAccepted(t *testing.T) {
+	t.Parallel()
+	files, err := filepath.Glob(filepath.Join(findRepoRoot(t), "testdata", "transform-conformance", "*", "expected", "*.json"))
+	if err != nil || len(files) == 0 {
+		t.Fatalf("no transform conformance outputs found (err=%v)", err)
+	}
+	v := New()
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		result, err := v.ValidateObservationJSON(data)
+		if err != nil {
+			t.Fatalf("validate %s: %v", f, err)
+		}
+		if result.Failed() {
+			t.Errorf("%s rejected by validator:\n%s", f, result)
+		}
+	}
+}

@@ -1,0 +1,18 @@
+{
+  "Users": [
+    {
+      "Arn": "arn:aws:iam::000000000000:user/conf-admin",
+      "CreateDate": "2026-12-25T01:25:55.724000+00:00",
+      "Path": "/",
+      "UserId": "AIDAOWVOJOY3VBWOJCSHY",
+      "UserName": "conf-admin"
+    },
+    {
+      "Arn": "arn:aws:iam::000000000000:user/conf-reader",
+      "CreateDate": "2026-12-25T01:25:56.282000+00:00",
+      "Path": "/",
+      "UserId": "AIDAN7DDQNT4UYC2BHD35",
+      "UserName": "conf-reader"
+    }
+  ]
+}

@@ -2,17 +2,17 @@
 #
 # AWS snapshot collector for Stave (collect-only)
 #
-# Gathers read-only AWS CLI JSON into a raw/ directory. Convert the raw
-# output to obs.v0.1 observations using the Lean 4 extractors in the
-# iam-lean repository (github.com/sufield/iam-lean, Stave/Extract/), then
-# evaluate with `stave apply`.
+# Gathers read-only AWS CLI JSON into a raw/ directory, then prints the two
+# commands that finish the job: the iam-lean `transform` program
+# (github.com/sufield/iam-lean) converts raw/ to obs.v0.1 observations, and
+# `stave apply` evaluates them.
 #
 # Usage:
 #   bash scripts/aws-snapshot.sh [output-directory]
 #
 # Layout produced under <output-directory>/:
 #   raw/            raw AWS CLI JSON (collected here)
-#   observations/   (you populate this via Lean 4 extractors)
+#   observations/   (written by the printed transform command)
 #
 # Environment:
 #   AWS_PROFILE / AWS_REGION   Standard AWS CLI selectors.
@@ -21,7 +21,9 @@
 #   - AWS CLI v2 with read-only credentials (SecurityAudit is sufficient).
 #   - jq on PATH (lists resource names).
 #
-# Coverage: S3, IAM (roles/users/groups/password policy/inline policies), EBS,
+# Coverage: S3 (policy, ACL, public access block, encryption, versioning,
+# logging, ownership, lifecycle, object lock, website, CORS, tags), IAM
+# (roles/users/groups/password policy/inline policies), EBS,
 # EC2 (instances, security groups), CloudTrail, AWS Config, OpenSearch,
 # CloudWatch alarms, KMS, SES.
 #
@@ -44,7 +46,11 @@ need() {
 need aws
 need jq
 
-NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+NOW_EPOCH=$(date -u +%s)
+NOW=$(date -u -d "@$NOW_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$NOW_EPOCH" +%Y-%m-%dT%H:%M:%SZ)
+# transform writes two snapshots an hour apart starting at --now; starting an
+# hour back puts the later one at capture time, not in the future.
+BEFORE=$(date -u -d "@$((NOW_EPOCH - 3600))" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$((NOW_EPOCH - 3600))" +%Y-%m-%dT%H:%M:%SZ)
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null || echo "")
 
 # cap <relative-output> <fallback-json> : run the AWS CLI command on stdin,
@@ -67,6 +73,18 @@ echo "  IAM"
 aws iam get-account-authorization-details 2>/dev/null | cap iam-authorization-details.json '-'
 aws iam get-account-password-policy 2>/dev/null | cap iam_password_policy.json '-'
 
+# inline_docs <user|group|role> <name>: fetch each inline policy document.
+# get-*-policy responses name their principal, so the transform routes them
+# by content; the list-*-policies files carry only the names.
+inline_docs() {
+	local kind=$1 name=$2 pol
+	while read -r pol; do
+		[ -z "$pol" ] && continue
+		aws iam "get-$kind-policy" "--$kind-name" "$name" --policy-name "$pol" 2>/dev/null \
+			| cap "inline-$kind-$name-$pol.json" '-'
+	done < <(aws iam "list-$kind-policies" "--$kind-name" "$name" 2>/dev/null | jq -r '.PolicyNames[]' 2>/dev/null)
+}
+
 aws iam list-roles 2>/dev/null | cap iam_roles.json '{"Roles":[]}'
 while IFS=$'\t' read -r role arn; do
 	[ -z "$role" ] && continue
@@ -77,6 +95,7 @@ while IFS=$'\t' read -r role arn; do
 	# Role tags: the provided transform does not read this file yet.
 	aws iam list-role-tags --role-name "$role" 2>/dev/null \
 		| jq --arg arn "$arn" '. + {RoleArn: $arn}' | cap "iam-tags-$role.json" "{\"RoleArn\":\"$arn\",\"Tags\":[]}"
+	inline_docs role "$role"
 done < <(jq -r '.Roles[] | "\(.RoleName)\t\(.Arn)"' "$RAW_DIR/iam_roles.json" 2>/dev/null)
 
 aws iam list-users 2>/dev/null | cap iam_users.json '{"Users":[]}'
@@ -84,21 +103,50 @@ while read -r user; do
 	[ -z "$user" ] && continue
 	# user-inline-<user>.json is filename-keyed (raw {"PolicyNames":[...]}).
 	aws iam list-user-policies --user-name "$user" 2>/dev/null | cap "user-inline-$user.json" '-'
+	inline_docs user "$user"
 done < <(jq -r '.Users[].UserName' "$RAW_DIR/iam_users.json" 2>/dev/null)
 
 aws iam list-groups 2>/dev/null | cap iam_groups.json '{"Groups":[]}'
 while read -r group; do
 	[ -z "$group" ] && continue
 	aws iam list-group-policies --group-name "$group" 2>/dev/null | cap "group-inline-$group.json" '-'
+	inline_docs group "$group"
 done < <(jq -r '.Groups[].GroupName' "$RAW_DIR/iam_groups.json" 2>/dev/null)
 
 # ----- S3 ------------------------------------------------------------------
 echo "  S3 buckets"
 aws s3api list-buckets 2>/dev/null | cap s3_buckets.json '{"Buckets":[]}'
+# s3cap <file> <not-configured-json> <get-bucket-* call> <bucket>: S3 reports
+# a setting that isn't configured as an error, so read the error code. Not
+# configured (NoSuch*, *NotFound*): write the given JSON. AccessDenied: write
+# the denial, which the transform turns into "can't prove this bucket is safe".
+# Any other failure: no file, so the setting stays unknown.
+s3cap() {
+	local file=$1 absent=$2 call=$3 bucket=$4 out code
+	if out=$(aws s3api "$call" --bucket "$bucket" --output json 2>"$RAW_DIR/.err") && [ -n "$out" ]; then
+		printf '%s\n' "$out" >"$RAW_DIR/$file"
+	else
+		code=$(sed -n 's/.*An error occurred (\([A-Za-z]*\)).*/\1/p' "$RAW_DIR/.err" | head -1)
+		case "$code" in
+		NoSuch* | *NotFound*) printf '%s\n' "$absent" >"$RAW_DIR/$file" ;;
+		AccessDenied) printf '%s\n' '{"Error":{"Code":"AccessDenied"}}' >"$RAW_DIR/$file" ;;
+		esac
+	fi
+	rm -f "$RAW_DIR/.err"
+}
 for bucket in $(jq -r '.Buckets[].Name' "$RAW_DIR/s3_buckets.json" 2>/dev/null); do
-	aws s3api get-public-access-block --bucket "$bucket" 2>/dev/null | cap "s3-public-access-$bucket.json" '{"PublicAccessBlockConfiguration":{}}'
-	aws s3api get-bucket-encryption --bucket "$bucket" 2>/dev/null | cap "s3-encryption-$bucket.json" '{"ServerSideEncryptionConfiguration":{}}'
-	aws s3api get-bucket-tagging --bucket "$bucket" 2>/dev/null | cap "s3-tags-$bucket.json" '{"TagSet":[]}'
+	s3cap "s3-public-access-$bucket.json" '{"PublicAccessBlockConfiguration":{}}' get-public-access-block "$bucket"
+	s3cap "s3-encryption-$bucket.json" '{"ServerSideEncryptionConfiguration":{}}' get-bucket-encryption "$bucket"
+	s3cap "s3-tags-$bucket.json" '{"TagSet":[]}' get-bucket-tagging "$bucket"
+	s3cap "s3-policy-$bucket.json" '{}' get-bucket-policy "$bucket"
+	s3cap "s3-acl-$bucket.json" '{}' get-bucket-acl "$bucket"
+	s3cap "s3-versioning-$bucket.json" '{}' get-bucket-versioning "$bucket"
+	s3cap "s3-logging-$bucket.json" '{}' get-bucket-logging "$bucket"
+	s3cap "s3-ownership-$bucket.json" '{}' get-bucket-ownership-controls "$bucket"
+	s3cap "s3-lifecycle-$bucket.json" '{}' get-bucket-lifecycle-configuration "$bucket"
+	s3cap "s3-object-lock-$bucket.json" '{}' get-object-lock-configuration "$bucket"
+	s3cap "s3-website-$bucket.json" '{}' get-bucket-website "$bucket"
+	s3cap "s3-cors-$bucket.json" '{}' get-bucket-cors "$bucket"
 done
 
 # ----- EC2 -----------------------------------------------------------------
@@ -163,9 +211,6 @@ echo ""
 echo "════════════════════════════════════════════════════════════"
 echo "Raw snapshots collected in: $RAW_DIR"
 echo ""
-echo "Next steps:"
-echo "  1. Convert raw JSON to obs.v0.1 using the Lean 4 extractors"
-echo "     (github.com/sufield/iam-lean, Stave/Extract/)"
-echo "  2. Place the obs.v0.1 files in: $OBS_DIR"
-echo "  3. Evaluate:"
-echo "     stave apply --observations $OBS_DIR --eval-time $NOW --include-atomic"
+echo "Next steps (transform is built from github.com/sufield/iam-lean):"
+echo "  transform $RAW_DIR $OBS_DIR --account-id ${ACCOUNT:-<account-id>} --now $BEFORE"
+echo "  stave apply --observations $OBS_DIR --eval-time $NOW"

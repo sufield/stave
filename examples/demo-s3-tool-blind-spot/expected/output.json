@@ -3,10 +3,8 @@
   "controls": [
     "CTL.S3.ACCOUNT.PAB.001",
     "CTL.S3.INCOMPLETE.001",
-    "CTL.S3.LIFECYCLE.MULTIPART.001",
     "CTL.S3.OWNERSHIP.001",
-    "CTL.S3.PUBLIC.005",
-    "CTL.S3.SSEC.DISABLED.001"
+    "CTL.S3.PUBLIC.005"
   ],
-  "findings_count": 10
+  "findings_count": 6
 }

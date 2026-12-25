@@ -1,4 +1,4 @@
-.PHONY: all build test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench docker-demo demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean
+.PHONY: all build test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
 # Binary name
 BINARY=stave
 
@@ -632,11 +632,9 @@ golden-fixture:
 
 ## e2e: Run end-to-end tests
 ##
-## -timeout 30m: the full TestE2E fixture loop spawns the stave binary
-## per fixture across thousands of fixtures and reliably trips the
-## default 10-minute go test timeout. Matches test / test-e2e.
+## Runs ~2800 cases in parallel, about 2 minutes on a 10-core laptop.
 e2e: build
-	go test ./e2e/ -run E2E -count=1 -timeout 30m
+	go test ./e2e/ -run E2E -count=1 -timeout 20m
 
 ## determinism: Verify apply output is deterministic (run twice, diff)
 determinism: build
@@ -841,6 +839,12 @@ triage: stave-utils-present
 	@IAMAUTH_DATA=data/iamauth $(STAVE_UTILS_GO) run zepho.local/stave-utils/triage $(ARGS)
 
 ## quarterly-audit: Run all gap discovery engines and produce a consolidated report
+## wa-lens: Well-Architected lens coverage check (internal; needs
+## git clone https://github.com/aws-samples/custom-lens-wa-hub.git /tmp/wa-lenses
+## and make build). Updates docs-internal/experiments/wa-lens-scorecard.md.
+wa-lens: stave-utils-present
+	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/walens $(ARGS)
+
 quarterly-audit: stave-utils-present
 	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/quarterly $(ARGS)
 
@@ -1073,13 +1077,6 @@ docs-coverage:
 docs-coverage-check:
 	$(GOCMD) run ./internal/tools/genmethodologycoverage -check
 
-## docker-demo: Build demo Docker image using Go version from go.mod
-docker-demo: build
-	docker build \
-		--build-arg GO_VERSION=$(GO_VERSION) \
-		-f ../docs-content/demo/Dockerfile \
-		-t stave-demo ..
-
 ## demo-check: Verify demo scenarios produce expected output AND
 ##             encoding correctness (no projector emits a fact that drifts
 ##             from the underlying observation).
@@ -1137,7 +1134,15 @@ demo-check: build
 ##                                 for the fixture's properties yet —
 ##                                 not an encoding bug)
 ##                         FAIL  — verifier reports a mismatch — exit 1
-verify-encoding-demos: build
+## STAVE_REASON: the stave-reason binary (it exports Stave's facts), used by
+## the verify-encoding targets. Build it in projects/stave-reason or put it on
+## PATH; STAVE_REASON_BIN works too.
+STAVE_REASON ?= $(or $(STAVE_REASON_BIN),stave-reason)
+.PHONY: stave-reason-present
+stave-reason-present:
+	@command -v $(STAVE_REASON) >/dev/null 2>&1 || { echo "$(STAVE_REASON) not found. Fix: build stave-reason and put it on PATH, or pass STAVE_REASON=<path>. Why: fact export lives in stave-reason."; exit 2; }
+
+verify-encoding-demos: build stave-reason-present
 	@echo "Verifying encoding correctness for demo scenarios..."
 	@fail=0; ok=0; skip=0; tmp=$$(mktemp); \
 	for obs_dir in $$(find ../docs-content/demo/scenarios -mindepth 2 -maxdepth 2 \
@@ -1147,13 +1152,13 @@ verify-encoding-demos: build
 		label=$$(echo "$$obs_dir" \
 			| sed -E 's|^\.\./docs-content/demo/scenarios/([^/]+)/observations$$|docs-content:\1|; \
 			          s|^examples/([^/]+)/fixtures/([^/]+)/observations$$|\1/\2|'); \
-		./stave export sir --format jsonl \
+		$(STAVE_REASON) export sir --format jsonl \
 			--observations "$$obs_dir" \
 			--eval-time 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
-			echo "  SKIP: $$label — export sir rc=$$rc"; \
-			skip=$$((skip+1)); \
+			echo "  FAIL: $$label — export sir rc=$$rc"; \
+			fail=1; \
 			continue; \
 		fi; \
 		out=$$(NO_COLOR=1 python3 examples/explain/verify_encoding.py --strict \
@@ -1183,20 +1188,20 @@ verify-encoding-demos: build
 ##                          verify-encoding-demos but covers per-control
 ##                          taxonomy fixtures (Shadow Admin role scenarios,
 ##                          S3 delegation scenarios) instead of demos.
-verify-encoding-controls: build
+verify-encoding-controls: build stave-reason-present
 	@echo "Verifying encoding correctness for control testdata..."
 	@fail=0; ok=0; skip=0; tmp=$$(mktemp); \
 	for obs_dir in $$(find internal/controldata -path '*/testdata/*/observations' \
 	                       -type d 2>/dev/null | sort); do \
 		label=$$(echo "$$obs_dir" \
 			| sed -E 's|^internal/controldata/testdata/||; s|/observations$$||'); \
-		./stave export sir --format jsonl \
+		$(STAVE_REASON) export sir --format jsonl \
 			--observations "$$obs_dir" \
 			--eval-time 2027-01-01T00:00:00Z > "$$tmp" 2>/dev/null; \
 		rc=$$?; \
 		if [ "$$rc" -ne 0 ]; then \
-			echo "  SKIP: $$label — export sir rc=$$rc"; \
-			skip=$$((skip+1)); \
+			echo "  FAIL: $$label — export sir rc=$$rc"; \
+			fail=1; \
 			continue; \
 		fi; \
 		out=$$(NO_COLOR=1 python3 examples/explain/verify_encoding.py --strict \
@@ -1221,19 +1226,26 @@ verify-encoding-controls: build
 	echo "All control testdata encodings verified (or skipped due to projector gap)"
 
 ## verify-encoding-e2e: Run verify_encoding.py --strict against every
-##                     testdata/e2e/<fixture>/observations directory.
+##                     testdata/e2e/<fixture>/observations directory that
+##                     has expected.exit, except cases expecting exit 2
+##                     (invalid input: nothing valid to export).
 ##                     Hooked from regenerate-goldens-strict so a regen
 ##                     that produces drifted encoding fails fast.
-verify-encoding-e2e: build
+verify-encoding-e2e: build stave-reason-present
 	@echo "Verifying encoding correctness for e2e fixtures..."
 	@fail=0; tmp=$$(mktemp); checked=0; \
 	for obs in testdata/e2e/*/observations; do \
 		name="$$(basename "$$(dirname "$$obs")")"; \
 		[ -d "$$obs" ] || continue; \
 		if ! ls "$$obs"/*.json >/dev/null 2>&1; then continue; fi; \
-		./stave export sir --format jsonl \
+		exp="$$(dirname "$$obs")/expected.exit"; \
+		[ -f "$$exp" ] || continue; \
+		[ "$$(cat "$$exp")" = 2 ] && continue; \
+		if ! $(STAVE_REASON) export sir --format jsonl \
 			--observations "$$obs" \
-			--eval-time 2026-01-15T00:00:00Z > "$$tmp" 2>/dev/null || continue; \
+			--eval-time 2026-01-15T00:00:00Z > "$$tmp" 2>/dev/null; then \
+			echo "FAIL: $$name export sir failed"; fail=1; continue; \
+		fi; \
 		[ -s "$$tmp" ] || continue; \
 		out="$$(NO_COLOR=1 python3 examples/explain/verify_encoding.py --strict \
 			"$$tmp" "$$obs" 2>&1)"; \

@@ -1,0 +1,11 @@
+{
+  "Groups": [
+    {
+      "Arn": "arn:aws:iam::000000000000:group/conf-ops",
+      "CreateDate": "2026-12-25T01:25:56.562000+00:00",
+      "GroupId": "AGPABGXEQES5NRCCJJWAN",
+      "GroupName": "conf-ops",
+      "Path": "/"
+    }
+  ]
+}

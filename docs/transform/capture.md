@@ -1,13 +1,20 @@
-# Capturing snapshots for Lean 4 extractors
+# Capturing snapshots for the iam-lean transform
 
 The easiest way to capture is to run the bundled collector, which does everything
-below automatically (read-only):
+below automatically (read-only), then convert with the `transform` program from
+[iam-lean](https://github.com/sufield/iam-lean):
 
 ```bash
-bash scripts/aws-snapshot.sh ./my-snapshot
-# -> ./my-snapshot/raw/ (captured)
-# Convert raw/ to obs.v0.1 using Lean 4 extractors (github.com/sufield/iam-lean, Stave/Extract/)
+bash scripts/aws-snapshot.sh ./my-snapshot        # -> ./my-snapshot/raw/
+git clone https://github.com/sufield/iam-lean && (cd iam-lean && lake build transform)
+iam-lean/.lake/build/bin/transform ./my-snapshot/raw ./my-snapshot/observations \
+  --account-id 123456789012 --now 2026-05-01T11:00:00Z
+stave apply --observations ./my-snapshot/observations
 ```
+
+The script prints the last two commands with your account ID and times filled
+in. `transform` writes two snapshots an hour apart, starting at `--now`, so
+`--now` is an hour before the capture.
 
 This page is the reference for **manual or selective** capture: the exact AWS CLI
 call per resource type, the **output filename**, and the **join key** the

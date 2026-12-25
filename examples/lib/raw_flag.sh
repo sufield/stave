@@ -6,7 +6,7 @@
 # Usage:
 #   source "$example_root/lib/raw_flag.sh"
 #   parse_raw_flag "$@"
-#   set -- "${RAW_FLAG_ARGS[@]}"
+#   set -- ${RAW_FLAG_ARGS[@]+"${RAW_FLAG_ARGS[@]}"}
 #
 # After the call, FMT_RAW is 0 or 1 and the positional args
 # carry whatever else the caller supplied (fixture paths,

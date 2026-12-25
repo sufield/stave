@@ -1,0 +1,14 @@
+{
+  "PolicyDocument": {
+    "Statement": [
+      {
+        "Action": "*",
+        "Effect": "Allow",
+        "Resource": "*"
+      }
+    ],
+    "Version": "2012-10-17"
+  },
+  "PolicyName": "all",
+  "UserName": "conf-admin"
+}

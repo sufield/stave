@@ -1,0 +1,14 @@
+{
+  "GroupName": "conf-ops",
+  "PolicyDocument": {
+    "Statement": [
+      {
+        "Action": "iam:PassRole",
+        "Effect": "Allow",
+        "Resource": "*"
+      }
+    ],
+    "Version": "2012-10-17"
+  },
+  "PolicyName": "ops"
+}

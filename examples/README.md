@@ -13,7 +13,6 @@ Most examples run with `./stave apply`. Reasoning engine examples
 also need `stave-reason`, which exports Stave's facts (`stave-reason
 export sir`), on `PATH` or in `STAVE_REASON_BIN`, plus the engine
 itself (Z3, Soufflé, etc.) — each README lists what to install.
-Examples that no longer run are in [archive](archive/).
 
 ---
 
@@ -202,7 +201,6 @@ an AWS account.
 | [lib/lab-metrics](lib/lab-metrics/) | Load a CloudGoat lab's findings and display detection metrics using only `pkg/stave` |
 | [duckdb-trends](duckdb-trends/) | Posture trends, churn and a 30-day forecast from `stave apply` JSON, in DuckDB SQL |
 | [compatibility-check](compatibility-check/) | Contradiction detection in requirements via SMT |
-| [reasoning-trace](reasoning-trace/) | Unified linker connecting CEL findings to SIR facts with provenance |
 
 ## Use Stave as a Go Library
 

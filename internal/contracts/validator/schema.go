@@ -153,14 +153,19 @@ var referencedKinds = map[schemas.Kind][]schemas.Kind{
 	schemas.KindOutput: {schemas.KindFinding},
 }
 
-// New creates an initialized Validator with an empty schema cache.
-func New() *Validator {
+// New returns the process-wide Validator. Compiling the observation
+// schema with its asset-type sub-schemas costs ~90 MB of allocation, and a
+// run validates snapshots from several places; compiled schemas are
+// immutable, so one cache serves them all.
+func New() *Validator { return shared() }
+
+var shared = sync.OnceValue(func() *Validator {
 	return &Validator{
 		compiler:  jsonschema.NewCompiler(),
 		compiled:  make(map[string]*jsonschema.Schema),
 		resources: make(map[string]bool),
 	}
-}
+})
 
 // addResource adds doc to the compiler under uri once.
 func (v *Validator) addResource(uri string, doc any) error {

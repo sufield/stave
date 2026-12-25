@@ -6,7 +6,7 @@ example_root=$(cd "$script_dir/.." && pwd)
 source "$example_root/lib/cognito_demo.sh"
 source "$example_root/lib/raw_flag.sh"
 parse_raw_flag "$@"
-set -- "${RAW_FLAG_ARGS[@]}"
+set -- ${RAW_FLAG_ARGS[@]+"${RAW_FLAG_ARGS[@]}"}
 
 cognito_demo_run \
     "Cognito Iteration 7 — 12 federation-provider hygiene controls" \

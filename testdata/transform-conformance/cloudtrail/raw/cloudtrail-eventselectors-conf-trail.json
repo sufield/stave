@@ -1,0 +1,11 @@
+{
+  "EventSelectors": [
+    {
+      "DataResources": [],
+      "ExcludeManagementEventSources": [],
+      "IncludeManagementEvents": true,
+      "ReadWriteType": "All"
+    }
+  ],
+  "TrailARN": "arn:aws:cloudtrail:us-east-1:000000000000:trail/conf-trail"
+}

@@ -76,29 +76,30 @@ method is your choice based on your risk posture:
 
 ### Quick Start
 
-**1. Capture raw AWS data:**
-
-```bash
-mkdir -p my-snapshot
-aws s3api list-buckets > my-snapshot/s3_buckets.json
-aws iam list-roles    > my-snapshot/iam_roles.json
-# ... any read-only AWS CLI call
-```
-
-Requires AWS CLI and `SecurityAudit` credentials.
-[Full IAM policy details →](docs/trust/collector-policy.md)
-
-Or use the bundled capture script for broader coverage:
+**1. Capture.** The bundled script makes read-only AWS CLI calls and writes
+the raw JSON to `./my-snapshot/raw/`:
 
 ```bash
 bash scripts/aws-snapshot.sh ./my-snapshot
 ```
 
-The script writes raw AWS CLI JSON to `./my-snapshot/raw/`.
+Requires AWS CLI v2, `jq` and `SecurityAudit` credentials.
+[Full IAM policy details →](docs/trust/collector-policy.md)
 
-**2. Convert to obs.v0.1.** `stave apply` reads obs.v0.1 observations,
-not raw AWS CLI JSON. Convert the raw files with a transform (for
-example the Lean 4 extractors) into `./my-snapshot/observations/`.
+**2. Convert to obs.v0.1.** `stave apply` reads obs.v0.1 observations, not
+raw AWS CLI JSON. The `transform` program from
+[iam-lean](https://github.com/sufield/iam-lean) converts them; build it once
+with [Lean 4](https://lean-lang.org/install/):
+
+```bash
+git clone https://github.com/sufield/iam-lean && (cd iam-lean && lake build transform)
+iam-lean/.lake/build/bin/transform ./my-snapshot/raw ./my-snapshot/observations \
+  --account-id 123456789012 --now 2026-05-01T11:00:00Z
+```
+
+The capture script ends by printing this command with your account ID and
+time filled in. `transform` writes two snapshots an hour apart, starting at
+`--now`, so set `--now` an hour before the capture.
 
 **3. Evaluate:**
 

@@ -30,25 +30,10 @@ const e2eCaseTimeout = 90 * time.Second
 //	go test ./e2e/ -run E2E/e2e-h1     # HackerOne cases only
 //	go test -short ./e2e/              # skipped (e2e is CI-only)
 func TestE2E(t *testing.T) {
-	// Cases run serially. Each case spawns the stave binary and
-	// exercises real CLI plumbing (filesystem, schema loaders,
-	// engine); running them concurrently produced two distinct
-	// failure modes on CI:
-	//   - "thundering herd" CPU/I/O contention that stretched
-	//     per-case runtime well past the 90s e2eCaseTimeout
-	//   - filesystem-isolation hazards (shared temp dirs, config
-	//     paths) that produced exec.CommandContext().Run() hangs
-	//     waiting on locked files
-	// Serial execution makes total suite time the sum of individual
-	// cases — predictable and well-bounded by the package timeout.
-	// CI also passes -parallel 1 as a belt-and-braces override.
-	//
-	// The package-level go test timeout in CI is 60m to absorb the
-	// serial cost over ~5800 fixtures (the prior 30m / 45m budgets
-	// were tight; the buffer prevents a transient slow build from
-	// flipping the suite red). Each case still has its own 90s
-	// e2eCaseTimeout enforced via context.WithTimeout in
-	// runE2ECase.
+	// Cases run in parallel (go test -parallel, default GOMAXPROCS).
+	// Each case writes only under its own directory or t.TempDir, and
+	// every stave run gets caseEnv, so no case reads another's cached
+	// assessment. Each case still has its own e2eCaseTimeout.
 	if testing.Short() {
 		t.Skip("skipping e2e tests in short mode (CI-only — see Makefile test-ci target)")
 	}
@@ -60,23 +45,13 @@ func TestE2E(t *testing.T) {
 		t.Fatalf("read e2e directory: %v", err)
 	}
 
-	shard, shardCount := e2eShardConfig()
-	if shardCount > 0 {
-		t.Logf("shard %d of %d", shard, shardCount)
-	}
-
-	caseIndex := 0
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
 		}
-		if shardCount > 0 && caseIndex%shardCount != shard {
-			caseIndex++
-			continue
-		}
-		caseIndex++
 		name := entry.Name()
 		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 			// Heartbeat logs frame each subtest so a CI timeout points
 			// at exactly the case that hung. Without these, the
 			// package-level timeout fires after the cumulative budget
@@ -117,6 +92,11 @@ func TestE2E(t *testing.T) {
 		})
 	}
 }
+
+// caseEnv is the environment for every stave run: the assessment cache
+// is off so a case tests evaluation, never a result cached by an earlier
+// run or another case.
+var caseEnv = append(os.Environ(), "STAVE_DISABLE_ASSESSMENT_CACHE=1")
 
 func buildBinary(t *testing.T) string {
 	t.Helper()
@@ -222,6 +202,7 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
 	cmd.Dir = repoRoot
+	cmd.Env = caseEnv
 
 	// Echo the exact invocation under -v so a failure in CI shows the
 	// command line without forcing the reader to derive it from the
@@ -331,6 +312,7 @@ func checkGateAgrees(t *testing.T, bin, repoRoot string, applyExit int, out []by
 	}
 	gate := exec.Command(bin, "ci", "gate", "--policy", "fail_on_any_violation", "--in", in)
 	gate.Dir = repoRoot
+	gate.Env = caseEnv
 	gateOut, err := gate.CombinedOutput()
 	code := 0
 	if exitErr, ok := errors.AsType[*exec.ExitError](err); ok {
@@ -677,18 +659,4 @@ func countJSONArrayPath(t *testing.T, data []byte, key string) int {
 		return 0
 	}
 	return len(arr)
-}
-
-func e2eShardConfig() (shard, count int) {
-	s := os.Getenv("E2E_SHARD")
-	c := os.Getenv("E2E_SHARD_COUNT")
-	if s == "" || c == "" {
-		return 0, 0
-	}
-	shard, _ = strconv.Atoi(s)
-	count, _ = strconv.Atoi(c)
-	if count <= 0 || shard < 0 || shard >= count {
-		return 0, 0
-	}
-	return shard, count
 }

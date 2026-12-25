@@ -121,10 +121,9 @@ finding at a time as they hit deployment failures.
 
 ## Architecture
 
-This tool extends the Z3 surface that
-`examples/archive/z3-forbidden-state/` shipped — same SMT-LIB
-vocabulary, same Z3 invocation pattern, same Python compiler
-shape. The differences:
+This tool follows the earlier z3-forbidden-state example's
+design — same SMT-LIB vocabulary, same Z3 invocation pattern,
+same Python compiler shape. The differences:
 
 - **Source** is `requirements.yaml`, not the catalog's
   `forbidden_state` blocks. The compatibility check is a

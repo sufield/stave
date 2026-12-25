@@ -1,0 +1,17 @@
+{
+  "trailList": [
+    {
+      "HasCustomEventSelectors": false,
+      "HasInsightSelectors": false,
+      "HomeRegion": "us-east-1",
+      "IncludeGlobalServiceEvents": true,
+      "IsMultiRegionTrail": false,
+      "IsOrganizationTrail": false,
+      "LogFileValidationEnabled": false,
+      "Name": "conf-trail",
+      "RecursiveLogging": true,
+      "S3BucketName": "conf-trail-logs",
+      "TrailARN": "arn:aws:cloudtrail:us-east-1:000000000000:trail/conf-trail"
+    }
+  ]
+}

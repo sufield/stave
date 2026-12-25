@@ -205,7 +205,7 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	ctlLoader := ctlyaml.NewControlLoader(
 		ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()),
 	)
-	celEval, _, err := stavecel.NewPredicateEvalWithCompiler()
+	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return nil, fmt.Errorf("failed to init CEL evaluator: %w", err)
 	}

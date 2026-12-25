@@ -1,0 +1,67 @@
+{
+  "Roles": [
+    {
+      "Arn": "arn:aws:iam::000000000000:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport",
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "support.amazonaws.com"
+            }
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "CreateDate": "1970-01-01T00:00:00+00:00",
+      "MaxSessionDuration": 3600,
+      "MaxSigninSessionDuration": 3600,
+      "Path": "/aws-service-role/support.amazonaws.com/",
+      "RoleId": "AROARJH6ZBA77BNWD467L",
+      "RoleName": "AWSServiceRoleForSupport"
+    },
+    {
+      "Arn": "arn:aws:iam::000000000000:role/aws-service-role/trustedadvisor.amazonaws.com/AWSServiceRoleForTrustedAdvisor",
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "trustedadvisor.amazonaws.com"
+            }
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "CreateDate": "1970-01-01T00:00:00+00:00",
+      "MaxSessionDuration": 3600,
+      "MaxSigninSessionDuration": 3600,
+      "Path": "/aws-service-role/trustedadvisor.amazonaws.com/",
+      "RoleId": "AROAOWGZJH4MY7NCDHP5A",
+      "RoleName": "AWSServiceRoleForTrustedAdvisor"
+    },
+    {
+      "Arn": "arn:aws:iam::000000000000:role/conf-open-trust",
+      "AssumeRolePolicyDocument": {
+        "Statement": [
+          {
+            "Action": "sts:AssumeRole",
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "*"
+            }
+          }
+        ],
+        "Version": "2012-10-17"
+      },
+      "CreateDate": "2026-12-25T01:25:57.648000+00:00",
+      "MaxSessionDuration": 3600,
+      "MaxSigninSessionDuration": 3600,
+      "Path": "/",
+      "RoleId": "AROABGXEQES5NRCCJJWAN",
+      "RoleName": "conf-open-trust"
+    }
+  ]
+}

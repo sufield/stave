@@ -1,0 +1,4 @@
+{
+  "RoleArn": "arn:aws:iam::000000000000:role/conf-open-trust",
+  "Tags": []
+}

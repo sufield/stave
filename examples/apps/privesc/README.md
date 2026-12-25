@@ -37,7 +37,6 @@ contract/     checks bytes against the stage contracts (JSON Schema validator)
 demo/         dev only, never deployed
   cmd/privesc-demo/   the command
   steampipe/          emulator capture and the real-AWS guard
-  iam-vulnerable/     emulator setup for the Bishop Fox labs, iam-lean baseline
   testdata/           one .db per lab, expected.json, baseline.txt
 ../evidence/  the evidence package (github.com/sufield/evidence), its own
               go.mod; moves to its own repo later
@@ -56,41 +55,22 @@ Stave it ships with. CI runs its tests against the saved `.db` files
 The joins (principal to policies to documents) are SQL in SQLite
 (`json_each`). Go only parses policies and decides the IAM rules.
 
-## Prerequisites
+## Regenerating the lab data
 
-- Docker, and the emulator running: `docker compose up -d emulator` in
-  the stave-labs checkout's `workshop/emulator` (`demo/env.sh` finds it).
-- The Steampipe AWS SQLite extension (v1.38.2, about 370 MB), kept outside
-  the repo in `~/.cache/privesc-demo`: `demo/steampipe/fetch.sh`.
+The tests here read the saved `.db` files and need nothing else. Capturing
+them needs the AWS emulator, which lives in stave-labs: the scripts that
+drive it (`demo/dev.sh`, `demo/labs.sh`, `demo/clear-emulator.sh`,
+`demo/iam-vulnerable/setup.sh`, `demo/check-gaad.sh`, ...) are in the
+stave-labs copy of this app, `workshop/emulator/apps/privesc`, with its
+prerequisites. Copy a regenerated `demo/testdata/` back here.
 
-Everything runs in a Linux container (`golang:1.27.5`, cgo) on the emulator's
-network through `demo/dev.sh`, which mounts the two repos, the emulator's
-keys and CA, and the extension:
+## How the lab data is captured
 
-```bash
-cd examples/apps/privesc
-demo/dev.sh go test ./...
-```
+Every escalation lab runs alone on a clean emulator: clear its memory, apply
+only that lab's Terraform file from `02-infrastructure/iam-vulnerable`,
+capture and evaluate, save `demo/testdata/labs/<lab>.db`, clear again.
 
-## Each lab runs in isolation
-
-Every escalation lab runs alone on a clean emulator. `demo/labs.sh` does, per
-lab:
-
-1. clear the emulator's memory (restart its container; `demo/clear-emulator.sh`)
-2. setup: apply only that lab's Terraform file from
-   `02-infrastructure/iam-vulnerable` (`demo/iam-vulnerable/setup.sh <file>`)
-3. capture and evaluate with privesc-demo, saving `demo/testdata/labs/<lab>.db`
-4. teardown: clear the emulator's memory again
-
-```bash
-demo/labs.sh                 # all 30, about 12 minutes
-demo/labs.sh privesc4 privesc8
-```
-
-Each line reads `PASS|MISS <lab> <principal> <control>`, then a count.
-
-`demo/labs.sh --traps` captures the trap labs in `demo/testdata/traps.json`
+`labs.sh --traps` captures the trap labs in `demo/testdata/traps.json`
 the same way (alone, on a cleared emulator) without judging them;
 `TestTraps` decides, from each trap's `silent` and `fires` lists:
 
@@ -99,7 +79,7 @@ the same way (alone, on a cleared emulator) without judging them;
 - fn1 to fn4 (Bishop Fox): must fire (split policies, resource patterns, a
   date condition that always holds, NotAction)
 - four permissions-boundary fixtures of this app's own, in
-  `demo/iam-vulnerable/fixtures/` (Bishop Fox has none): a boundary that
+  `demo/iam-vulnerable/fixtures/` of the stave-labs copy (Bishop Fox has none): a boundary that
   blocks an identity grant, one that allows it, and trust-only assumption
   for a user (not blocked) and a role (blocked)
 - `permissive-role-trust`: a role trusting only `:root` stays silent
@@ -112,42 +92,13 @@ capture the labs already used (`workspace/bishopfox/README.md` Steps 2 and
 CLI capture was removed from this app in iteration 8; `TestDifferential`
 compares with iam-lean on the same data instead.
 
-### One lab by hand
-
-The emulator track of `workspace/bishopfox` (an "On the emulator" section
-on each lab page) uses two wrappers:
-
-```bash
-demo/clear-emulator.sh
-demo/iam-vulnerable/setup.sh privesc7-AttachUserPolicy.tf
-demo/run.sh                  # privesc-demo run -> snapshot.db (git-ignored)
-demo/aws.sh iam detach-user-policy --user-name privesc7-AttachUserPolicy-user \
-  --policy-arn arn:aws:iam::000000000000:policy/privesc7-AttachUserPolicy
-demo/run.sh                  # the finding is gone
-demo/clear-emulator.sh
-```
-
-`demo/aws.sh` is the AWS CLI in the workshop image, pointed at the
-emulator only. The real-AWS steps and the live-account JSON in
-`05-raw-data/snapshots/bishopfox` stay the reference: the emulator may have
-bugs, and it is a source of configuration, not proof of how AWS enforces
-IAM.
-
-Clearing the emulator wipes everything in it. If the `stave-workshop`
-container is running, restart it too afterwards (it shares the emulator's
-network).
-
 ## Checks
 
-| Script | What it proves |
-|---|---|
-| `demo/dev.sh go test ./...` | unit tests, per-lab fixtures, path count gate, import rules, refusal cases |
-| `demo/check-gaad.sh` | a Steampipe capture of every IAM-only lab matches `get-account-authorization-details` (principals, attachments, groups, policy documents) |
-| `demo/stability.sh [N]` | N runs of `privesc-demo run` (default 50) all finish cleanly with privesc4 found |
-
-The tests that need the emulator skip themselves outside `demo/dev.sh`.
-`TestPathsGate` evaluates each lab's own `.db` and fails below `minPaths`,
-which each iteration raises.
+`go test ./...` here: unit tests, per-lab fixtures, path count gate, import
+rules, refusal cases. Tests that need the emulator skip themselves; the
+emulator checks (`check-gaad.sh`, `stability.sh`) run from the stave-labs
+copy. `TestPathsGate` evaluates each lab's own `.db` and fails below
+`minPaths`, which each iteration raises.
 
 ## Status
 
@@ -207,7 +158,7 @@ captured again.
 
 Terraform cannot create policy versions, so the privesc2 lab notes say to
 add one by hand. `expected.json` and `traps.json` rows can carry a `post`
-step that `labs.sh` runs after setup: `demo/iam-vulnerable/second-version.sh`
+step that `labs.sh` runs after setup: `demo/iam-vulnerable/second-version.sh` (stave-labs copy)
 adds a version and sets the default back to v1. Two traps stay quiet: the
 lab with a single version, and one whose other version grants a subset of
 the default (the same action on one resource).
@@ -237,22 +188,6 @@ so it is not run (pending.md); every valid `IamSnapshot` is valid obs.v0.1.
 > **An evidence file holds the raw captured data.** Protect it like the
 > capture itself. `verify` shows the file is consistent, not where it came
 > from: whoever can edit it can change tables, payload and hash together.
-
-**Known issue: the dev container cannot build the app.** `go.mod`
-replaces `github.com/sufield/evidence` with `../evidence`, and
-`demo/dev.sh` mounts only the app, Stave and the transform library, so
-inside the container that path does not exist and `demo/dev.sh go test
-./...` (and the scripts that call it) fail to build. Workaround: build and
-test on the host, where `../evidence` exists:
-
-```
-go test ./...
-go run ./demo/cmd/privesc-demo record snapshot.db evidence.db
-```
-
-This goes away when `evidence` moves to its own repo (pending.md): the
-`replace` line is dropped and the module is fetched like any other
-dependency, so no mount is needed.
 
 ## Stage contracts (capture and transform)
 
@@ -340,7 +275,7 @@ container) and is not in the repo:
     docker cp $id:/usr/local/bin/transform ~/.cache/privesc-demo/linux_arm64/iam-lean-transform
     docker rm $id
 
-`demo/dev.sh` passes it as `PRIVESC_IAM_LEAN`; without it the test is
+`demo/dev.sh` (stave-labs copy) passes it as `PRIVESC_IAM_LEAN`; without it the test is
 skipped. Most disagreements are the emulator's own admin user. The rest:
 Deny, Resource, Condition and boundaries that iam-lean ignores, wildcards
 in NotAction, own-user and own-group targets on roles, `sts:AssumeRole`

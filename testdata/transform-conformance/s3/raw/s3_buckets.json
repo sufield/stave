@@ -1,0 +1,23 @@
+{
+  "Buckets": [
+    {
+      "BucketArn": "arn:aws:s3:::conf-private",
+      "CreationDate": "2026-12-25T01:25:54+00:00",
+      "Name": "conf-private"
+    },
+    {
+      "BucketArn": "arn:aws:s3:::conf-public",
+      "CreationDate": "2026-12-25T01:25:54+00:00",
+      "Name": "conf-public"
+    },
+    {
+      "BucketArn": "arn:aws:s3:::conf-trail-logs",
+      "CreationDate": "2026-12-25T01:26:23+00:00",
+      "Name": "conf-trail-logs"
+    }
+  ],
+  "Owner": {
+    "ID": "f7b11509f4d675c3c44f0dd37ca830bb02e8cfa58f04c46283c4bfcbdce1ff45"
+  },
+  "Prefix": null
+}

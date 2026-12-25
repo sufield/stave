@@ -43,6 +43,11 @@ func TestDataGapFinding(t *testing.T) {
 			map[string]any{"public": true, "encrypted": nil}, []string{"encrypted"}},
 		{"present guarding a comparison", policy.UnsafePredicate{All: []policy.PredicateRule{guard, publicTrue}},
 			map[string]any{"other": 1}, []string{"public"}},
+		// any_in_field compares two lists; an absent list is unknown, not "no overlap".
+		{"present guarding any_in_field", policy.UnsafePredicate{All: []policy.PredicateRule{
+			leaf("properties.granted", predicate.OpPresent, nil),
+			leaf("properties.granted", predicate.OpAnyInField, "properties.denied")}},
+			map[string]any{"denied": []any{"s3:*"}}, []string{"granted"}},
 		{"present alone decides on absence", policy.UnsafePredicate{All: []policy.PredicateRule{guard}},
 			map[string]any{"other": 1}, nil},
 		{"missing operator decides on absence", policy.UnsafePredicate{All: []policy.PredicateRule{leaf("properties.public", predicate.OpMissing, nil)}},

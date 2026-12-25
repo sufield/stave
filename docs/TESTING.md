@@ -9,7 +9,7 @@ that covers the change you made; reach higher only when needed.
 |--------|-------|------------------|-------------|
 | `make test-fast` | `-short` across `./...` | sub-minute (cold), seconds (cached) | While iterating on a single change |
 | `make test-integration` | `./internal`, `./cmd/apply` (no `-short`) | 1–3 minutes | Before opening a PR |
-| `make test-e2e` | Builds the binary and runs `./e2e` + `./cmd/stave` testscript fixtures | 5–10 minutes | Before merging when you touched eval, output, or fixture-driven paths |
+| `make test-e2e` | Builds the binary and runs `./e2e` + `./cmd/stave` testscript fixtures | 2–5 minutes | Before merging when you touched eval, output, or fixture-driven paths |
 | `make test` | Everything, with `-race`, `-parallel 16` | 10–30 minutes | Final pre-merge check on a fast machine |
 | `make test-ci` | `regenerate-goldens` + `golden-update-all` + `make test` | 30+ minutes | Reproduce CI locally |
 

@@ -1,0 +1,25 @@
+{"source":
+ "deployed",
+ "schema_version":
+ "obs.v0.1",
+ "generated_by":
+ {"source_type":
+  "aws.cli"},
+ "captured_at":
+ "2026-01-01T13:00:00Z",
+ "assets":
+ [{"vendor":
+   "aws",
+   "type":
+   "aws_kms_key",
+   "properties":
+   {"cryptography":
+    {"policy":
+     {"has_wildcard_principal":
+      false},
+     "kind":
+     "key",
+     "key_rotation_enabled":
+     false}},
+   "id":
+   "arn:aws:kms:us-east-1:000000000000:key/b915dd0f-ea23-4c15-8552-30824e63b5cb"}]}

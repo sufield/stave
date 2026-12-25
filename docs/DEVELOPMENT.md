@@ -90,7 +90,6 @@ internal/
     regengoldens/       Golden file regenerator
     validate-checklists/ Framework checklist validator
     validate-embed/     Embedded catalog validator
-    walens/             Well-Architected lens coverage
 pkg/stave/              Public API facade
 reasoning/
   souffle/iam/          Datalog rules + schema (IAM effective access)

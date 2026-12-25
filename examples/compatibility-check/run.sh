@@ -18,7 +18,7 @@ source "$example_root/lib/format.sh"
 # shellcheck source=../lib/raw_flag.sh
 source "$example_root/lib/raw_flag.sh"
 parse_raw_flag "$@"
-set -- "${RAW_FLAG_ARGS[@]}"
+set -- ${RAW_FLAG_ARGS[@]+"${RAW_FLAG_ARGS[@]}"}
 
 if ! command -v z3 >/dev/null 2>&1; then
     echo "z3 not found on PATH (sudo apt install z3 | brew install z3)"

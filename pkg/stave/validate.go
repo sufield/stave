@@ -76,7 +76,7 @@ func Validate(ctx context.Context, cfg ValidateConfig) (*ValidationResult, error
 	ctlLoader := ctlyaml.NewControlLoader(
 		ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()),
 	)
-	celEval, _, err := stavecel.NewPredicateEvalWithCompiler()
+	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return nil, fmt.Errorf("stave.Validate: init CEL evaluator: %w", err)
 	}

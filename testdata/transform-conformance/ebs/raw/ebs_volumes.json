@@ -1,0 +1,27 @@
+{
+  "Volumes": [
+    {
+      "Attachments": [],
+      "AvailabilityZone": "us-east-1a",
+      "AvailabilityZoneId": "use1-az1",
+      "CreateTime": "2026-12-25T01:25:59.864189+00:00",
+      "Encrypted": false,
+      "FastRestored": false,
+      "Iops": 100,
+      "MultiAttachEnabled": false,
+      "Operator": {
+        "HiddenByDefault": false,
+        "Managed": false
+      },
+      "OwnerId": "000000000000",
+      "Size": 8,
+      "SnapshotId": "",
+      "State": "available",
+      "Tags": [],
+      "TrimOnAttach": "disabled",
+      "VolumeArn": "arn:aws:ec2:us-east-1:000000000000:volume/vol-00000000000000092",
+      "VolumeId": "vol-00000000000000092",
+      "VolumeType": "gp2"
+    }
+  ]
+}

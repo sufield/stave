@@ -287,7 +287,7 @@ func (g *gapEval) leaf(r policy.PredicateRule) tri {
 func decidesOnAbsence(op predicate.Operator) bool {
 	switch op {
 	case predicate.OpMissing, predicate.OpPresent,
-		predicate.OpAnyMatch, predicate.OpAnyIdentityMatch, predicate.OpAnyInField:
+		predicate.OpAnyMatch, predicate.OpAnyIdentityMatch:
 		return true
 	}
 	return false
