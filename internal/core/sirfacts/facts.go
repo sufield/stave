@@ -425,7 +425,7 @@ func cognitoUserPoolFacts(assets []sir.AssetFact) []Fact {
 	return out
 }
 
-// iamPolicyFacts walks IAM role / IAM user attached_policies and
+// iamPolicyFacts walks the policy lists (policyLists) of IAM roles and users and
 // emits one (principal, has_action, action) and (principal,
 // has_resource, resource) per Allow statement. Deny statements
 // and other effects are skipped — the chain queries only need
@@ -445,7 +445,7 @@ func cognitoUserPoolFacts(assets []sir.AssetFact) []Fact {
 // require a serializer extension and aren't required for the
 // first chain query.
 //
-// Property path: properties.identity.policies.attached_policies
+// Property path: properties.identity.policies.{attached,inline,group}_policies
 //
 //	[]{ statements: []{ Effect, Action (string|[]string),
 //	                    Resource (string|[]string) } }
@@ -465,40 +465,52 @@ func isIAMPrincipal(a *sir.AssetFact) bool {
 	return a.Type == "aws_iam_role" || a.Type == "aws_iam_user"
 }
 
-func iamAllowStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
+// policyLists are the lists under properties.identity.policies that hold a
+// principal's policies, with the name policies_collected gives each.
+var policyLists = []struct{ key, name string }{
+	{"attached_policies", "attached"},
+	{"inline_policies", "inline"},
+	{"group_policies", "group"},
+}
+
+// policyListPath is the evidence path of one policy list.
+func policyListPath(assetIndex int, key string) string {
+	return fmt.Sprintf("assets[%d].properties.identity.policies.%s", assetIndex, key)
+}
+
+// eachStatement calls fn with every statement object in a's policy lists and
+// its evidence path. Entries that cannot be read are skipped here;
+// statementMarkerFacts marks them.
+func eachStatement(a *sir.AssetFact, assetIndex int, fn func(stmt map[string]any, evid string)) {
 	policies, ok := navMap(a.Properties, "identity", "policies")
 	if !ok {
-		return nil
+		return
 	}
-	attached, ok := policies["attached_policies"].([]any)
-	if !ok {
-		return nil
+	for _, l := range policyLists {
+		list, _ := policies[l.key].([]any)
+		for pi, p := range list {
+			policy, _ := p.(map[string]any)
+			stmts, _ := policy["statements"].([]any)
+			for si, s := range stmts {
+				if stmt, ok := s.(map[string]any); ok {
+					fn(stmt, fmt.Sprintf("%s[%d].statements[%d]", policyListPath(assetIndex, l.key), pi, si))
+				}
+			}
+		}
 	}
+}
+
+func iamAllowStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 	var out []Fact
-	for pi, p := range attached {
-		policy, ok := p.(map[string]any)
-		if !ok {
-			continue
+	eachStatement(a, assetIndex, func(stmt map[string]any, evid string) {
+		if effect, _ := stmt["Effect"].(string); effect != "Allow" {
+			return
 		}
-		stmts, ok := policy["statements"].([]any)
-		if !ok {
-			continue
-		}
-		for si, s := range stmts {
-			stmt, ok := s.(map[string]any)
-			if !ok {
-				continue
-			}
-			if effect, _ := stmt["Effect"].(string); effect != "Allow" {
-				continue
-			}
-			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_action")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_resource")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_not_action")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_not_resource")...)
-		}
-	}
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_action")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_resource")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_not_action")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_not_resource")...)
+	})
 	return out
 }
 
@@ -701,14 +713,14 @@ func matchPropertyRule(a *sir.AssetFact, rule propertyPath, assetIndex int) (Fac
 	}, true
 }
 
-// denyPolicyFacts walks IAM Deny statements on role / user
-// attached_policies and emits has_deny_action / has_deny_resource.
+// denyPolicyFacts walks IAM Deny statements in the policy lists
+// (policyLists) of roles and users and emits has_deny_action / has_deny_resource.
 // iamPolicyFacts intentionally only walks Allow statements
 // (the chain queries' Allow surface); this projector adds the
 // Deny side so external solvers can compute effective
 // Allow ∩ ¬Deny without re-reading the raw policy JSON.
 //
-// Property path: properties.identity.policies.attached_policies
+// Property path: properties.identity.policies.{attached,inline,group}_policies
 //
 //	[]{ statements: []{ Effect="Deny", Action, Resource } }
 //
@@ -727,46 +739,23 @@ func denyPolicyFacts(assets []sir.AssetFact) []Fact {
 }
 
 func iamDenyStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
-	policies, ok := navMap(a.Properties, "identity", "policies")
-	if !ok {
-		return nil
-	}
-	attached, ok := policies["attached_policies"].([]any)
-	if !ok {
-		return nil
-	}
 	var out []Fact
-	for pi, p := range attached {
-		policy, ok := p.(map[string]any)
-		if !ok {
-			continue
+	eachStatement(a, assetIndex, func(stmt map[string]any, evid string) {
+		if effect, _ := stmt["Effect"].(string); effect != "Deny" {
+			return
 		}
-		stmts, ok := policy["statements"].([]any)
-		if !ok {
-			continue
-		}
-		for si, s := range stmts {
-			stmt, ok := s.(map[string]any)
-			if !ok {
-				continue
-			}
-			if effect, _ := stmt["Effect"].(string); effect != "Deny" {
-				continue
-			}
-			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIndex, pi, si)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_deny_action")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_deny_resource")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_deny_not_action")...)
-			out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_deny_not_resource")...)
-		}
-	}
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Action", "has_deny_action")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "Resource", "has_deny_resource")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotAction", "has_deny_not_action")...)
+		out = append(out, stmtFieldFacts(a.ID, evid, stmt, "NotResource", "has_deny_not_resource")...)
+	})
 	return out
 }
 
-// statementMarkerFacts emits one has_statement fact for every attached
-// policy statement of an IAM role or user, whatever fields it has, so no
-// statement is invisible to a reasoning engine: a statement that uses only
-// NotAction and NotResource, or that cannot be read, still shows up.
+// statementMarkerFacts emits one has_statement fact for every statement in
+// the policy lists (policyLists) of an IAM role or user, whatever fields it
+// has, so no statement is invisible to a reasoning engine: a statement that
+// uses only NotAction and NotResource, or that cannot be read, still shows up.
 //
 //	has_statement(principal, "Allow" | "Deny" | "unreadable")
 //
@@ -777,14 +766,17 @@ func iamDenyStatementFacts(a *sir.AssetFact, assetIndex int) []Fact {
 // neither Resource nor NotResource (an empty list counts as missing), or
 // Action, NotAction, Resource, NotResource or Condition has a value of the
 // wrong type. A policy entry or a statements list that cannot be read gets
-// one marker at the policy (…attached_policies[j]); an attached_policies
-// value that is not a list gets one at …attached_policies.
+// one marker at the policy (…attached_policies[j]); a list value that is not
+// a list gets one at the list.
 //
-// Whenever attached_policies is a list, even an empty one, it also emits
+// Whenever a policy list is a list, even an empty one, it also emits
 //
-//	policies_collected(principal, "attached")
+//	policies_collected(principal, "attached" | "inline" | "group")
 //
-// at …attached_policies. An absent attached_policies emits nothing.
+// at the list. An absent list emits nothing. Policies in inline_policies and
+// group_policies are named, so an answer can say which one it rests on:
+//
+//	policy_name(principal, name), policy_group(principal, group ARN)
 func statementMarkerFacts(assets []sir.AssetFact) []Fact {
 	var out []Fact
 	for i := range assets {
@@ -796,32 +788,46 @@ func statementMarkerFacts(assets []sir.AssetFact) []Fact {
 		if !ok {
 			continue
 		}
-		raw, present := policies["attached_policies"]
-		if !present {
-			continue
+		for _, l := range policyLists {
+			if raw, present := policies[l.key]; present {
+				out = append(out, policyListFacts(a.ID, l.key, l.name, raw, policyListPath(i, l.key))...)
+			}
 		}
-		base := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies", i)
-		marker := func(effect, evid string) {
-			out = append(out, Fact{Subject: a.ID, Predicate: "has_statement", Object: effect, Source: "iam_policy", Evidence: evid})
+	}
+	return out
+}
+
+// policyListFacts is statementMarkerFacts for one list of one principal.
+func policyListFacts(subject, key, name string, raw any, base string) []Fact {
+	var out []Fact
+	add := func(predicate, object, evid string) {
+		out = append(out, Fact{Subject: subject, Predicate: predicate, Object: object, Source: "iam_policy", Evidence: evid})
+	}
+	list, ok := raw.([]any)
+	if !ok {
+		add("has_statement", "unreadable", base)
+		return out
+	}
+	// The list was collected, even when empty: an engine may read its
+	// absence of statements as complete.
+	add("policies_collected", name, base)
+	for pi, p := range list {
+		at := fmt.Sprintf("%s[%d]", base, pi)
+		policy, _ := p.(map[string]any)
+		if key != "attached_policies" { // facts of snapshots without the other lists stay as they were
+			for _, id := range []struct{ field, predicate string }{{"name", "policy_name"}, {"group", "policy_group"}} {
+				if v, _ := policy[id.field].(string); v != "" {
+					add(id.predicate, v, at+"."+id.field)
+				}
+			}
 		}
-		attached, ok := raw.([]any)
+		stmts, ok := policy["statements"].([]any)
 		if !ok {
-			marker("unreadable", base)
+			add("has_statement", "unreadable", at)
 			continue
 		}
-		// The list was collected, even when empty: an engine may read its
-		// absence of statements as complete.
-		out = append(out, Fact{Subject: a.ID, Predicate: "policies_collected", Object: "attached", Source: "iam_policy", Evidence: base})
-		for pi, p := range attached {
-			policy, _ := p.(map[string]any)
-			stmts, ok := policy["statements"].([]any)
-			if !ok {
-				marker("unreadable", fmt.Sprintf("%s[%d]", base, pi))
-				continue
-			}
-			for si, s := range stmts {
-				marker(statementEffect(s), fmt.Sprintf("%s[%d].statements[%d]", base, pi, si))
-			}
+		for si, s := range stmts {
+			add("has_statement", statementEffect(s), fmt.Sprintf("%s.statements[%d]", at, si))
 		}
 	}
 	return out
@@ -884,7 +890,7 @@ func statementEffect(s any) string {
 //
 // Property path:
 //
-//	properties.identity.policies.attached_policies[].statements[].Condition
+//	properties.identity.policies.{attached,inline,group}_policies[].statements[].Condition
 //
 // Determinism: operator and key iteration are sorted before
 // emission so the same SIR document yields byte-identical output.
@@ -900,37 +906,12 @@ func conditionFacts(assets []sir.AssetFact) []Fact {
 }
 
 func iamConditionFacts(a *sir.AssetFact, assetIndex int) []Fact {
-	policies, ok := navMap(a.Properties, "identity", "policies")
-	if !ok {
-		return nil
-	}
-	attached, ok := policies["attached_policies"].([]any)
-	if !ok {
-		return nil
-	}
 	var out []Fact
-	for pi, p := range attached {
-		policy, ok := p.(map[string]any)
-		if !ok {
-			continue
+	eachStatement(a, assetIndex, func(stmt map[string]any, evid string) {
+		if cond, _ := stmt["Condition"].(map[string]any); len(cond) > 0 {
+			out = append(out, conditionBlockFacts(a.ID, "iam_policy", evid+".Condition", cond, coerceConditionValueList)...)
 		}
-		stmts, ok := policy["statements"].([]any)
-		if !ok {
-			continue
-		}
-		for si, s := range stmts {
-			stmt, ok := s.(map[string]any)
-			if !ok {
-				continue
-			}
-			cond, ok := stmt["Condition"].(map[string]any)
-			if !ok || len(cond) == 0 {
-				continue
-			}
-			evid := fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d].Condition", assetIndex, pi, si)
-			out = append(out, conditionBlockFacts(a.ID, "iam_policy", evid, cond, coerceConditionValueList)...)
-		}
-	}
+	})
 	return out
 }
 
@@ -1588,7 +1569,7 @@ func trustPolicyFacts(assets []sir.AssetFact) []Fact {
 // snapshot. The edge requires both halves of the IAM contract:
 //
 //  1. The assumer's policies grant Allow + sts:AssumeRole on the
-//     target ARN (read from properties.identity.policies.attached_policies).
+//     target ARN (read from the policy lists under properties.identity.policies).
 //  2. The target role's trust_policy_json admits the assumer
 //     under Allow + sts:AssumeRole (read from properties.identity.trust_policy_json).
 //
@@ -1609,65 +1590,22 @@ type assumeRequest struct {
 	evid    string
 }
 
-// scanAssumeGrants walks one identity's attached_policies and
+// scanAssumeGrants walks one identity's policy lists and
 // returns every (assumer, target) pair where the policy grants
 // Allow + sts:AssumeRole on a specific target ARN. Wildcard
 // resources are skipped — they don't ground a witness.
-func scanAssumeGrants(assetIdx int, assumerID string, identity map[string]any) []assumeRequest {
-	policies, ok := identity["policies"].(map[string]any)
-	if !ok {
-		return nil
-	}
-	attached, ok := policies["attached_policies"].([]any)
-	if !ok {
-		return nil
-	}
+func scanAssumeGrants(a *sir.AssetFact, assetIndex int) []assumeRequest {
 	var out []assumeRequest
-	for pi, p := range attached {
-		policy, ok := p.(map[string]any)
-		if !ok {
-			continue
+	eachStatement(a, assetIndex, func(stmt map[string]any, evid string) {
+		if effect, _ := stmt["Effect"].(string); effect != "Allow" || !hasAssumeAction(stmt["Action"]) {
+			return
 		}
-		stmts, ok := policy["statements"].([]any)
-		if !ok {
-			continue
+		for _, target := range coerceStringList(stmt["Resource"]) {
+			if target != "*" && target != "" {
+				out = append(out, assumeRequest{assumer: a.ID, target: target, evid: evid})
+			}
 		}
-		for si, s := range stmts {
-			out = append(out, scanAssumeStatement(assetIdx, pi, si, assumerID, s)...)
-		}
-	}
-	return out
-}
-
-func scanAssumeStatement(assetIdx, policyIdx, stmtIdx int, assumerID string, raw any) []assumeRequest {
-	stmt, ok := raw.(map[string]any)
-	if !ok {
-		return nil
-	}
-	if effect, _ := stmt["Effect"].(string); effect != "Allow" {
-		return nil
-	}
-	hasAssume := false
-	for _, act := range coerceStringList(stmt["Action"]) {
-		if act == "sts:AssumeRole" || act == "sts:*" || act == "*" {
-			hasAssume = true
-			break
-		}
-	}
-	if !hasAssume {
-		return nil
-	}
-	var out []assumeRequest
-	for _, target := range coerceStringList(stmt["Resource"]) {
-		if target == "*" || target == "" {
-			continue
-		}
-		out = append(out, assumeRequest{
-			assumer: assumerID,
-			target:  target,
-			evid:    fmt.Sprintf("assets[%d].properties.identity.policies.attached_policies[%d].statements[%d]", assetIdx, policyIdx, stmtIdx),
-		})
-	}
+	})
 	return out
 }
 
@@ -1731,8 +1669,8 @@ func assumeEdgeFacts(assets []sir.AssetFact) []Fact {
 		if !ok {
 			continue
 		}
-		// Assumer side: scan attached_policies for sts:AssumeRole grants.
-		requests = append(requests, scanAssumeGrants(i, a.ID, identity)...)
+		// Assumer side: scan the policy lists for sts:AssumeRole grants.
+		requests = append(requests, scanAssumeGrants(a, i)...)
 		// Target side: parse trust_policy_json for admitted principals.
 		if a.Type != "aws_iam_role" {
 			continue
