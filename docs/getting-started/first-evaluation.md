@@ -8,8 +8,8 @@ Run Stave against demo fixtures — no AWS account needed.
 # Build from source (or: go install github.com/sufield/stave/cmd/stave@latest)
 cd stave && make build
 
-# Run the AI security demo — shows what your CSPM misses
-bash examples/demo-ai-security/run.sh
+# Evaluate a bucket that stays publicly readable for 24 hours (exit 3: findings)
+./stave apply --observations examples/public-bucket/observations --max-unsafe 1h
 ```
 
 ## Step-by-step

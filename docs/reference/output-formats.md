@@ -108,6 +108,17 @@ stave lint --controls testdata/e2e/e2e-01-violation/controls --observations test
 }
 ```
 
+To lint a folder of controls without observations, pass `--in DIR --kind
+control`. The text output ends with `Observations: not checked`.
+
+`--format sarif` writes lint findings as a SARIF 2.1.0 log: one result per
+finding, with the rule ID, level, message, fix, file and line. A clean
+folder gives an empty `results` array.
+
+```bash
+stave lint --in testdata/e2e/e2e-01-violation/controls --kind control --format sarif
+```
+
 ## Severity Mapping
 
 | Stave severity | SARIF level | Code Scanning display |

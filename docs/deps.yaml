@@ -16,12 +16,12 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        sources_fingerprint: "5f28fcbf05aa6b68cf682321e150c3b74f127389"
+        sources_fingerprint: "2d7472f3c7d12d93199982b9e17bde2221405028"
 
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "8d9453a82661e1526b59c32e126492b028c7d7c7"
+        sources_fingerprint: "4cabbdc86add5b06405610879a17d2b52a5a38e9"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:
@@ -33,7 +33,7 @@ dependencies:
   - sources: ["internal/platform/providers/aws/iam/resolve.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: "643cfa4d6340e1e580467340f67ff9e10cfdbfd9"
+        sources_fingerprint: "75e03ade202d0d10ea145f1e5f035ccb2240aac0"
 
   - sources: ["scripts/aws-snapshot.sh", "docs/trust/collector-policy/*"]
     docs:
