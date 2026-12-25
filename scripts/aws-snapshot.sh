@@ -123,8 +123,9 @@ aws s3api list-buckets 2>/dev/null | cap s3_buckets.json '{"Buckets":[]}'
 # Any other failure: no file, so the setting stays unknown.
 s3cap() {
 	local file=$1 absent=$2 call=$3 bucket=$4 out code
-	if out=$(aws s3api "$call" --bucket "$bucket" --output json 2>"$RAW_DIR/.err") && [ -n "$out" ]; then
-		printf '%s\n' "$out" >"$RAW_DIR/$file"
+	if out=$(aws s3api "$call" --bucket "$bucket" --output json 2>"$RAW_DIR/.err"); then
+		# Versioning and logging answer an unset setting with empty output.
+		printf '%s\n' "${out:-$absent}" >"$RAW_DIR/$file"
 	else
 		code=$(sed -n 's/.*An error occurred (\([A-Za-z]*\)).*/\1/p' "$RAW_DIR/.err" | head -1)
 		case "$code" in

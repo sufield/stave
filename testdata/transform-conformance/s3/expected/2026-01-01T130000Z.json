@@ -14,59 +14,58 @@
    "aws_s3_bucket",
    "properties":
    {"storage":
-    {"tags":
-     {},
-     "prefix_exposure":
-     {"identity_read_blocked":
-      true},
-     "name":
-     "conf-trail-logs",
-     "kind":
-     "bucket",
-     "encryption":
-     {"kms_key_id":
-      null,
-      "at_rest_enabled":
-      true,
-      "algorithm":
-      "AES256"},
-     "controls":
-     {"public_access_fully_blocked":
-      true,
-      "public_access_block":
-      {"restrict_public_buckets":
-       true,
-       "ignore_public_acls":
-       true,
-       "block_public_policy":
-       true,
-       "block_public_acls":
-       true}}}},
-   "id":
-   "arn:aws:s3:::conf-trail-logs"},
-  {"vendor":
-   "aws",
-   "type":
-   "aws_s3_bucket",
-   "properties":
-   {"storage":
-    {"tags":
+    {"website":
+     {"enabled":
+      false},
+     "versioning":
+     {"mfa_delete":
+      false,
+      "enabled":
+      false},
+     "tags":
      {"data-classification":
       "confidential"},
      "prefix_exposure":
-     {"identity_read_blocked":
+     {"identity_source_by_scope":
+      {},
+      "identity_read_scopes":
+      [],
+      "identity_read_blocked":
+      true,
+      "has_identity_evidence":
       true},
+     "object_ownership":
+     {"rule":
+      "BucketOwnerEnforced"},
+     "object_lock":
+     {"enabled":
+      false},
      "name":
      "conf-private",
+     "logging":
+     {"enabled":
+      false},
+     "lifecycle":
+     {"enabled":
+      false,
+      "aborts_incomplete_multipart":
+      false},
      "kind":
      "bucket",
      "encryption":
      {"kms_key_id":
       null,
+      "in_transit_enforced":
+      false,
       "at_rest_enabled":
       true,
       "algorithm":
       "aws:kms"},
+     "cors":
+     {"configured":
+      false,
+      "allows_wildcard_origin":
+      false},
      "controls":
      {"public_access_fully_blocked":
       true,
@@ -78,7 +77,63 @@
        "block_public_policy":
        true,
        "block_public_acls":
-       true}}}},
+       true}},
+     "acl":
+     {"public_read_grant":
+      false,
+      "objects_can_be_public":
+      false},
+     "access":
+     {"write_via_resource":
+      false,
+      "wildcard_principal_self_delegation_only":
+      false,
+      "read_via_resource":
+      false,
+      "public_write":
+      false,
+      "public_read":
+      false,
+      "public_list":
+      false,
+      "public_admin":
+      false,
+      "policy_is_effectively_public":
+      false,
+      "latent_public_read":
+      false,
+      "latent_public_list":
+      false,
+      "is_public":
+      false,
+      "has_wildcard_principal":
+      false,
+      "has_service_principal_grant":
+      false,
+      "has_full_control_public":
+      false,
+      "has_full_control_authenticated":
+      false,
+      "has_external_acl_grant":
+      false,
+      "has_external_access":
+      false,
+      "has_cross_account_grant":
+      false,
+      "external_account_ids":
+      [],
+      "exposes_bucket_policy":
+      false,
+      "authenticated_write":
+      false,
+      "authenticated_read":
+      false,
+      "authenticated_admin":
+      false,
+      "allows_anonymous_list":
+      false,
+      "acl_public_read":
+      false}}},
    "id":
    "arn:aws:s3:::conf-private"},
   {"vendor":
@@ -87,22 +142,185 @@
    "aws_s3_bucket",
    "properties":
    {"storage":
-    {"tags":
+    {"website":
+     {"enabled":
+      false},
+     "versioning":
+     {"mfa_delete":
+      false,
+      "enabled":
+      false},
+     "tags":
      {},
      "prefix_exposure":
-     {"identity_read_blocked":
+     {"identity_source_by_scope":
+      {},
+      "identity_read_scopes":
+      [],
+      "identity_read_blocked":
+      true,
+      "has_identity_evidence":
+      true},
+     "object_ownership":
+     {"rule":
+      "BucketOwnerEnforced"},
+     "object_lock":
+     {"enabled":
       false},
      "name":
-     "conf-public",
+     "conf-trail-logs",
+     "logging":
+     {"enabled":
+      false},
+     "lifecycle":
+     {"enabled":
+      false,
+      "aborts_incomplete_multipart":
+      false},
      "kind":
      "bucket",
      "encryption":
      {"kms_key_id":
       null,
+      "in_transit_enforced":
+      false,
       "at_rest_enabled":
       true,
       "algorithm":
       "AES256"},
+     "cors":
+     {"configured":
+      false,
+      "allows_wildcard_origin":
+      false},
+     "controls":
+     {"public_access_fully_blocked":
+      true,
+      "public_access_block":
+      {"restrict_public_buckets":
+       true,
+       "ignore_public_acls":
+       true,
+       "block_public_policy":
+       true,
+       "block_public_acls":
+       true}},
+     "acl":
+     {"public_read_grant":
+      false,
+      "objects_can_be_public":
+      false},
+     "access":
+     {"write_via_resource":
+      false,
+      "wildcard_principal_self_delegation_only":
+      false,
+      "read_via_resource":
+      false,
+      "public_write":
+      false,
+      "public_read":
+      false,
+      "public_list":
+      false,
+      "public_admin":
+      false,
+      "policy_is_effectively_public":
+      false,
+      "latent_public_read":
+      false,
+      "latent_public_list":
+      false,
+      "is_public":
+      false,
+      "has_wildcard_principal":
+      false,
+      "has_service_principal_grant":
+      true,
+      "has_full_control_public":
+      false,
+      "has_full_control_authenticated":
+      false,
+      "has_external_acl_grant":
+      false,
+      "has_external_access":
+      false,
+      "has_cross_account_grant":
+      false,
+      "external_account_ids":
+      [],
+      "exposes_bucket_policy":
+      false,
+      "authenticated_write":
+      false,
+      "authenticated_read":
+      false,
+      "authenticated_admin":
+      false,
+      "allows_anonymous_list":
+      false,
+      "acl_public_read":
+      false}}},
+   "id":
+   "arn:aws:s3:::conf-trail-logs"},
+  {"vendor":
+   "aws",
+   "type":
+   "aws_s3_bucket",
+   "properties":
+   {"storage":
+    {"website":
+     {"enabled":
+      false},
+     "versioning":
+     {"mfa_delete":
+      false,
+      "enabled":
+      false},
+     "tags":
+     {},
+     "prefix_exposure":
+     {"identity_source_by_scope":
+      {"*":
+       "Statement[0]"},
+      "identity_read_scopes":
+      ["*"],
+      "identity_read_blocked":
+      false,
+      "has_identity_evidence":
+      true},
+     "object_ownership":
+     {"rule":
+      "BucketOwnerEnforced"},
+     "object_lock":
+     {"enabled":
+      false},
+     "name":
+     "conf-public",
+     "logging":
+     {"enabled":
+      false},
+     "lifecycle":
+     {"enabled":
+      false,
+      "aborts_incomplete_multipart":
+      false},
+     "kind":
+     "bucket",
+     "encryption":
+     {"kms_key_id":
+      null,
+      "in_transit_enforced":
+      false,
+      "at_rest_enabled":
+      true,
+      "algorithm":
+      "AES256"},
+     "cors":
+     {"configured":
+      false,
+      "allows_wildcard_origin":
+      false},
      "controls":
      {"public_access_fully_blocked":
       false,
@@ -114,6 +332,62 @@
        "block_public_policy":
        false,
        "block_public_acls":
-       false}}}},
+       false}},
+     "acl":
+     {"public_read_grant":
+      false,
+      "objects_can_be_public":
+      false},
+     "access":
+     {"write_via_resource":
+      false,
+      "wildcard_principal_self_delegation_only":
+      false,
+      "read_via_resource":
+      true,
+      "public_write":
+      false,
+      "public_read":
+      true,
+      "public_list":
+      false,
+      "public_admin":
+      false,
+      "policy_is_effectively_public":
+      true,
+      "latent_public_read":
+      false,
+      "latent_public_list":
+      false,
+      "is_public":
+      true,
+      "has_wildcard_principal":
+      true,
+      "has_service_principal_grant":
+      false,
+      "has_full_control_public":
+      false,
+      "has_full_control_authenticated":
+      false,
+      "has_external_acl_grant":
+      false,
+      "has_external_access":
+      false,
+      "has_cross_account_grant":
+      false,
+      "external_account_ids":
+      [],
+      "exposes_bucket_policy":
+      false,
+      "authenticated_write":
+      false,
+      "authenticated_read":
+      false,
+      "authenticated_admin":
+      false,
+      "allows_anonymous_list":
+      false,
+      "acl_public_read":
+      false}}},
    "id":
    "arn:aws:s3:::conf-public"}]}

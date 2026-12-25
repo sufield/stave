@@ -35,6 +35,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   run in parallel and each run turns off the assessment cache, so a case
   tests evaluation instead of a result cached by an earlier run. CI runs
   it as one job, no longer split across four runners.
+- **`make e2e`, `make test-e2e` and the CI e2e job run the e2e cases
+  again.** Since 2026-09-21 the suite needed `-tags e2e`, which none of them
+  passed, so they reported `ok` with no tests run. They pass the tag now.
+  `docs/TESTING.md` explains how to run the suite or one area of it.
 - **`scripts/aws-snapshot.sh` prints the commands that finish the job.**
   After capturing, it prints the iam-lean `transform` command with your
   account ID and `--now` set an hour before the capture, then the
@@ -44,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   only the policy names, so a user with an `Action: *` inline policy got no
   IAM finding. It now fetches each document with `get-user-policy`,
   `get-group-policy` and `get-role-policy`.
+- **`scripts/aws-snapshot.sh` captures S3 bucket policies.** A bucket made
+  public by its policy, the most common S3 exposure, was invisible to the
+  capture path. The script now also captures ACL, versioning, logging,
+  ownership, lifecycle, object lock, website and CORS. A denied S3 read was
+  recorded as "not configured"; it is now recorded as denied, so the bucket
+  is reported as not provable instead of looking unset.
 - **Transform conformance pairs.** `testdata/transform-conformance/` holds
   capture files and expected obs.v0.1 output for IAM, S3, EC2, EBS, KMS and
   CloudTrail; `scripts/transform-conformance.sh -- <command>` checks a

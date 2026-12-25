@@ -420,7 +420,7 @@ jobs:
           name: goldens
           path: .
       - name: Build and run E2E tests
-        run: make build && go test -v -count=1 -timeout 20m -run E2E ./e2e/
+        run: make build && go test -tags e2e -v -count=1 -timeout 20m -run E2E ./e2e/
 
   release-check:
     name: GoReleaser config check

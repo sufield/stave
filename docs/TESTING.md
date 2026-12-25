@@ -9,7 +9,7 @@ that covers the change you made; reach higher only when needed.
 |--------|-------|------------------|-------------|
 | `make test-fast` | `-short` across `./...` | sub-minute (cold), seconds (cached) | While iterating on a single change |
 | `make test-integration` | `./internal`, `./cmd/apply` (no `-short`) | 1–3 minutes | Before opening a PR |
-| `make test-e2e` | Builds the binary and runs `./e2e` + `./cmd/stave` testscript fixtures | 2–5 minutes | Before merging when you touched eval, output, or fixture-driven paths |
+| `make test-e2e` | Builds the binary and runs `./e2e` + `./cmd/stave` testscript fixtures | about 2 minutes | Before merging when you touched eval, output, or fixture-driven paths |
 | `make test` | Everything, with `-race`, `-parallel 16` | 10–30 minutes | Final pre-merge check on a fast machine |
 | `make test-ci` | `regenerate-goldens` + `golden-update-all` + `make test` | 30+ minutes | Reproduce CI locally |
 
@@ -82,6 +82,49 @@ Force a re-run (Go caches passing test results by default):
 Race detector for one package:
 `go test -race ./internal/core/evaluation/engine/...`
 
+## End-to-end tests
+
+`./e2e` runs the `stave` binary against each of the ~2,800 cases in
+`testdata/e2e/<case>/` and compares exit code, findings and output with the
+expected files in the case folder. Cases run in parallel, one per CPU core;
+the whole suite takes about 2 minutes on a 10-core laptop.
+
+The test file carries `//go:build e2e`, so a plain `go test ./...` skips
+it. Pass `-tags e2e`, or use a target that does:
+
+```bash
+make e2e        # build, then every e2e case (~2 minutes)
+make test-e2e   # same, plus the cmd/stave testscripts and cmd/apply
+                # end-to-end tests (~2 minutes)
+```
+
+`go test ./e2e/` without `-tags e2e` prints `ok ... [no tests to run]`:
+that is not a pass.
+
+While working on one area, run only its cases. `-run` matches case folder
+names:
+
+```bash
+make build      # the suite runs ./stave; rebuild after a code change
+go test -tags e2e -count=1 -run 'E2E/e2e-s3' ./e2e/              # 47 cases, ~4s
+go test -tags e2e -count=1 -run 'E2E/e2e-01-violation$' -v ./e2e/  # one case
+```
+
+`-v` prints the exact `stave` command each case runs, so a failing case
+can be rerun by hand. `-count=1` skips Go's test cache. The suite turns
+off Stave's assessment cache for every run (`STAVE_DISABLE_ASSESSMENT_CACHE=1`),
+so a case always tests evaluation, never a result cached by an earlier
+run.
+
+To run fewer cases at once on a busy machine, add `-parallel 4`.
+
+When a change is meant to alter output, regenerate the expected files and
+review each change before committing (see Goldens below):
+
+```bash
+make regenerate-goldens ARGS="-filter s3"
+```
+
 ## Goldens
 
 Golden file diffs surface as test failures in `./e2e` and
@@ -125,8 +168,8 @@ CI (`.github/workflows/ci.yml`) is structured as parallel jobs:
   never lands on PR diffs.
 - **`race`** — full suite under the race detector; nightly +
   push events only.
-- **`e2e`** — binary-driven golden suite; runs in parallel with
-  the sharded `test` job.
+- **`e2e`** — binary-driven golden suite (`-tags e2e`), one job; push
+  to main, nightly and manual runs only.
 
 `actions/setup-go` is invoked with `cache: true` in every job, so
 the Go module download cache and build cache are restored from

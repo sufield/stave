@@ -64,6 +64,23 @@ provided transform does not read them yet.
 | public access block | `aws s3api get-public-access-block --bucket <bucket>` | `s3-public-access-<bucket>.json` | filename |
 | encryption | `aws s3api get-bucket-encryption --bucket <bucket>` | `s3-encryption-<bucket>.json` | filename |
 | tags | `aws s3api get-bucket-tagging --bucket <bucket>` | `s3-tags-<bucket>.json` | filename |
+| bucket policy | `aws s3api get-bucket-policy --bucket <bucket>` | `s3-policy-<bucket>.json` | filename |
+| ACL | `aws s3api get-bucket-acl --bucket <bucket>` | `s3-acl-<bucket>.json` | filename |
+| versioning | `aws s3api get-bucket-versioning --bucket <bucket>` | `s3-versioning-<bucket>.json` | filename |
+| access logging | `aws s3api get-bucket-logging --bucket <bucket>` | `s3-logging-<bucket>.json` | filename |
+| object ownership | `aws s3api get-bucket-ownership-controls --bucket <bucket>` | `s3-ownership-<bucket>.json` | filename |
+| lifecycle | `aws s3api get-bucket-lifecycle-configuration --bucket <bucket>` | `s3-lifecycle-<bucket>.json` | filename |
+| object lock | `aws s3api get-object-lock-configuration --bucket <bucket>` | `s3-object-lock-<bucket>.json` | filename |
+| website | `aws s3api get-bucket-website --bucket <bucket>` | `s3-website-<bucket>.json` | filename |
+| CORS | `aws s3api get-bucket-cors --bucket <bucket>` | `s3-cors-<bucket>.json` | filename |
+
+S3 answers a setting that isn't configured with an error (`NoSuchBucketPolicy`,
+`ServerSideEncryptionConfigurationNotFoundError`, …). Write `{}` for those
+(the table's list shapes for public access block, encryption and tags). For
+`AccessDenied`, write `{"Error":{"Code":"AccessDenied"}}`: the setting is
+unknown, and the transform marks the bucket `safety_provable: false`. Never
+write `{}` for a denied call; that records "not configured", which may hide
+an exposure. `aws-snapshot.sh` does this.
 
 ## EC2
 

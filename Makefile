@@ -214,7 +214,7 @@ test-docs: build
 ## ./e2e holds the cross-cutting golden suite; cmd/stave hosts
 ## testscript fixtures. Slowest tier; expect minutes, not seconds.
 test-e2e: build
-	$(GOTEST) -timeout 30m ./e2e/... ./cmd/stave/... ./cmd/apply/...
+	$(GOTEST) -tags e2e -timeout 30m ./e2e/... ./cmd/stave/... ./cmd/apply/...
 
 ## test-ci: CI entry point — regenerate goldens fresh, then run the full suite
 ##
@@ -634,7 +634,7 @@ golden-fixture:
 ##
 ## Runs ~2800 cases in parallel, about 2 minutes on a 10-core laptop.
 e2e: build
-	go test ./e2e/ -run E2E -count=1 -timeout 20m
+	go test -tags e2e ./e2e/ -run E2E -count=1 -timeout 20m
 
 ## determinism: Verify apply output is deterministic (run twice, diff)
 determinism: build
