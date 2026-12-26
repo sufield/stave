@@ -1,8 +1,26 @@
 # iam
 
-This demo finds the ways an IAM user or role can become account admin, using Steampipe, SQLite, [transform](https://github.com/sufield/transform) and [Stave](https://github.com/sufield/stave) as libraries in one Go program. It runs on Bishop Fox's 31 deliberately vulnerable IAM labs, which it sets up on the local AWS emulator, checks, and removes again; it refuses any other endpoint.
+> **This is a sample app.** It shows one complete pipeline, built with one set of choices: Steampipe to collect, SQLite to store, and Go to connect the steps. None of these is required. Swap any of them for the tools you already use and build your own pipeline.
+>
+> Two things stay the same: Stave reads `obs.v0.1` and writes `out.v0.1`.
 
-This folder is its own Go module. It uses published versions of Stave and transform, pinned in [`go.mod`](go.mod), not the Stave source around it.
+| Step | This sample uses | You could use |
+|---|---|---|
+| Collect | Steampipe | AWS CLI, CloudQuery, your own inventory |
+| Store | SQLite | DuckDB, Postgres, plain files |
+| Transform | `transform` (Go library) | Your own, in any language, checked with the [conformance tests](../../../testdata/transform-conformance/README.md). They take the output of scripts/aws-snapshot.sh as input, not this app's SQLite tables. To use them, your transform must also read that format. |
+| Evaluate | Stave library | Stave CLI |
+| Remediate | `remediation` (Go library) | Your own runbooks or infrastructure code |
+| Report | Terminal output | Jira, Slack, a SIEM |
+| Run | `make demo` | CI, cron, Lambda |
+
+`transform` and `remediation` read SQLite tables. If you store the data elsewhere, load it into those tables ([`schema.sql`](schema.sql)) or replace the two libraries as well.
+
+Every step can be swapped except Stave's evaluation, where the only choice is library or CLI. So the same `obs.v0.1` snapshot gets the same verdict in every pipeline when the Stave version, controls and settings match.
+
+This demo finds the ways an IAM user or role can become account admin and prints the AWS CLI commands that fix each one, using Steampipe, SQLite, [transform](https://github.com/sufield/transform), [Stave](https://github.com/sufield/stave) and [remediation](https://github.com/sufield/remediation) as libraries in one Go program. It runs on Bishop Fox's 31 deliberately vulnerable IAM labs, which it sets up on the local AWS emulator, checks, and removes again; it refuses any other endpoint.
+
+This folder is its own Go module. It uses published versions of Stave, transform and remediation, pinned in [`go.mod`](go.mod), not the Stave source around it.
 
 ## Run it
 
@@ -23,18 +41,59 @@ privesc1-CreateNewPolicyVersion: as expected
   CRITICAL  arn:aws:iam::000000000000:role/privesc1-CreateNewPolicyVersion-role  CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001  iam:CreatePolicyVersion via arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
   CRITICAL  arn:aws:iam::000000000000:user/privesc1-CreateNewPolicyVersion-user  CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001  iam:CreatePolicyVersion via arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
 
+  How to fix
+  1. Role privesc1-CreateNewPolicyVersion-role could rewrite its own policy, or switch it back to a version that allowed more, and so give itself more access. This detaches privesc1-CreateNewPolicyVersion, the only policy that allows it.
+     Closes:      arn:aws:iam::000000000000:role/privesc1-CreateNewPolicyVersion-role  CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001
+     Run:         aws iam detach-role-policy --role-name privesc1-CreateNewPolicyVersion-role --policy-arn arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
+     Undo:        aws iam attach-role-policy --role-name privesc1-CreateNewPolicyVersion-role --policy-arn arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
+     Affects:     no one else
+     Check first: Policy privesc1-CreateNewPolicyVersion stays attached to user privesc1-CreateNewPolicyVersion-user: they keep this access and may have their own finding.
+  2. User privesc1-CreateNewPolicyVersion-user could rewrite its own policy, or switch it back to a version that allowed more, and so give itself more access. This detaches privesc1-CreateNewPolicyVersion, the only policy that allows it.
+     Closes:      arn:aws:iam::000000000000:user/privesc1-CreateNewPolicyVersion-user  CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001
+     Run:         aws iam detach-user-policy --user-name privesc1-CreateNewPolicyVersion-user --policy-arn arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
+     Undo:        aws iam attach-user-policy --user-name privesc1-CreateNewPolicyVersion-user --policy-arn arn:aws:iam::000000000000:policy/privesc1-CreateNewPolicyVersion
+     Affects:     no one else
+     Check first: Policy privesc1-CreateNewPolicyVersion stays attached to role privesc1-CreateNewPolicyVersion-role: they keep this access and may have their own finding.
+
 privesc4-CreateAccessKey: as expected
   CRITICAL  arn:aws:iam::000000000000:role/privesc4-CreateAccessKey-role  CTL.IAM.ESCALATE.CREATEACCESSKEY.001  iam:CreateAccessKey via arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
   CRITICAL  arn:aws:iam::000000000000:user/privesc4-CreateAccessKey-user  CTL.IAM.ESCALATE.CREATEACCESSKEY.001  iam:CreateAccessKey via arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
+
+  How to fix
+  1. Role privesc4-CreateAccessKey-role could create an access key for another user and act as them. This detaches privesc4-CreateAccessKey, the only policy that allows it.
+     Closes:      arn:aws:iam::000000000000:role/privesc4-CreateAccessKey-role  CTL.IAM.ESCALATE.CREATEACCESSKEY.001
+     Run:         aws iam detach-role-policy --role-name privesc4-CreateAccessKey-role --policy-arn arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
+     Undo:        aws iam attach-role-policy --role-name privesc4-CreateAccessKey-role --policy-arn arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
+     Affects:     no one else
+     Check first: Policy privesc4-CreateAccessKey stays attached to user privesc4-CreateAccessKey-user: they keep this access and may have their own finding.
+  2. User privesc4-CreateAccessKey-user could create an access key for another user and act as them. This detaches privesc4-CreateAccessKey, the only policy that allows it.
+     Closes:      arn:aws:iam::000000000000:user/privesc4-CreateAccessKey-user  CTL.IAM.ESCALATE.CREATEACCESSKEY.001
+     Run:         aws iam detach-user-policy --user-name privesc4-CreateAccessKey-user --policy-arn arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
+     Undo:        aws iam attach-user-policy --user-name privesc4-CreateAccessKey-user --policy-arn arn:aws:iam::000000000000:policy/privesc4-CreateAccessKey
+     Affects:     no one else
+     Check first: Policy privesc4-CreateAccessKey stays attached to role privesc4-CreateAccessKey-role: they keep this access and may have their own finding.
 
 privesc7-AttachUserPolicy: as expected
   CRITICAL  arn:aws:iam::000000000000:user/privesc7-AttachUserPolicy-user  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001  iam:AttachUserPolicy via arn:aws:iam::000000000000:policy/privesc7-AttachUserPolicy
   CRITICAL  arn:aws:iam::000000000000:user/privesc7-AttachUserPolicy-user  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001  iam:AttachUserPolicy via arn:aws:iam::000000000000:policy/privesc7-AttachUserPolicy
 
+  How to fix
+  1. User privesc7-AttachUserPolicy-user could attach any policy, such as an administrator policy, to itself. This detaches privesc7-AttachUserPolicy, the only policy that allows it.
+     Closes:      arn:aws:iam::000000000000:user/privesc7-AttachUserPolicy-user  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001
+                  arn:aws:iam::000000000000:user/privesc7-AttachUserPolicy-user  CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001
+     Run:         aws iam detach-user-policy --user-name privesc7-AttachUserPolicy-user --policy-arn arn:aws:iam::000000000000:policy/privesc7-AttachUserPolicy
+     Undo:        aws iam attach-user-policy --user-name privesc7-AttachUserPolicy-user --policy-arn arn:aws:iam::000000000000:policy/privesc7-AttachUserPolicy
+     Affects:     no one else
+     Check first: Policy privesc7-AttachUserPolicy stays attached to role privesc7-AttachUserPolicy-role: they keep this access and may have their own finding.
+
+Run one fix at a time. Then take a new snapshot before the next one, because each fix is written from this snapshot.
+
 3 of 3 labs detected
 ```
 
-Each line is one finding: severity, the principal that can escalate, the Stave control, and the permission and policy that open the path. "as expected" means the lab's known path was found.
+Each line above "How to fix" is one finding: severity, the principal that can escalate, the Stave control, and the permission and policy that open the path. "as expected" means the lab's known path was found.
+
+"How to fix" lists the commands for those findings. Findings with exactly the same commands share one fix, told from the first finding it closes; Affects lists everyone else whose access changes, including the others it closes. "No safe command:" gives the reason when there is none. The program never runs these commands. The demo removes each lab when it finishes, so they are here to read, not to run.
 
 The program's exit codes. `make demo` reports a failure as `make: *** [demo] Error 1` (or 2) and then exits 2 itself:
 
@@ -51,10 +110,10 @@ The program's exit codes. `make demo` reports a failure as `make: *** [demo] Err
 For each lab: set up, then the pipeline, then print and destroy:
 
 ```
-collect -> preprocess -> validate collected -> transform -> validate transformed -> apply -> findings
+collect -> preprocess -> validate collected -> transform -> validate transformed -> apply -> findings -> remediate
 ```
 
-Start with `runPipeline` in [`pipeline.go`](pipeline.go): it is these seven calls, one after the other.
+Start with `runPipeline` in [`pipeline.go`](pipeline.go): it is these eight steps, one after the other.
 
 | To learn | Read |
 |---|---|
@@ -66,6 +125,7 @@ Start with `runPipeline` in [`pipeline.go`](pipeline.go): it is these seven call
 | How transform's contracts are checked | [`utils/validate.go`](utils/validate.go) |
 | How an undecided result is caught | [`utils/apply_check.go`](utils/apply_check.go) |
 | How findings are saved and reported | [`utils/findings.go`](utils/findings.go), [`schema.sql`](schema.sql) |
+| How each finding gets its fix | `remediate` in [`pipeline.go`](pipeline.go), [`utils/fixes.go`](utils/fixes.go), [`schema.sql`](schema.sql) |
 | How settings are read | [`utils/settings.go`](utils/settings.go), [`lab/settings.go`](lab/settings.go) |
 | How the test labs work (optional) | [`lab/`](lab) |
 
@@ -76,6 +136,7 @@ Start with `runPipeline` in [`pipeline.go`](pipeline.go): it is these seven call
    - Validate transformed: `utils.ValidateTransformed` proves the JSON matches `IamSnapshot`, the output contract, and that every captured user and role is in it exactly once (`iam.CheckOutput`), so a fault is transform's and never reaches Stave.
 4. Apply: `apply` gives those same bytes to `stave.Apply`, which judges them with Stave's built-in controls; `utils.CheckDecided` fails if it left anything undecided.
 5. Findings: `utils.SaveFindings` saves that JSON, the findings and the policy statements behind them beside the raw rows. The printed lines are the `report` view in [`schema.sql`](schema.sql), which `utils.PrintReport` prints.
+6. Remediate: `remediate` gives each finding's policy statements to `iam.Remediate` of the remediation library, which returns the commands that fix it, or the reason there is no safe one. `utils.SaveFixes` saves them; the `how_to_fix` view in [`schema.sql`](schema.sql) groups them and lays them out.
 
 [`main.go`](main.go) runs it once per lab: `lab.Deploy` applies the lab's Terraform file on the emulator (Terraform is the only other program started), and `DetectedIn` compares the findings with the lab's entry in [`lab/labs.go`](lab/labs.go).
 
@@ -113,7 +174,7 @@ git checkout lab/scenarios
 
 ## Look at the results
 
-Each lab leaves one SQLite database, `lab/out/<lab>.db`, replaced by the next run. It holds the collected rows, the JSON Stave was given, the findings and their evidence:
+Each lab leaves one SQLite database, `lab/out/<lab>.db`, replaced by the next run. It holds the collected rows, the JSON Stave was given, the findings, their evidence and their fixes:
 
 ```
 sqlite3 lab/out/privesc4-CreateAccessKey.db "SELECT principal, control FROM findings"

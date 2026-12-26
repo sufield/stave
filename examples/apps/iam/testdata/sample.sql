@@ -12,7 +12,7 @@ INSERT INTO iam_policy (arn, name, policy) VALUES
   ('arn:aws:iam::aws:policy/AdministratorAccess', 'AdministratorAccess',
    '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}'),
   ('arn:aws:iam::111122223333:policy/rotate-keys', 'rotate-keys',
-   '{"Version":"2012-10-17","Statement":[{"Sid":"RotateKeys","Effect":"Allow","Action":"iam:CreateAccessKey","Resource":"*"}]}'),
+   '{"Version":"2012-10-17","Statement":[{"Sid":"RotateKeys","Effect":"Allow","Action":["iam:ListAccessKeys","iam:CreateAccessKey"],"Resource":"*"}]}'),
   ('arn:aws:iam::111122223333:policy/start-servers', 'start-servers',
    '{"Version":"2012-10-17","Statement":[{"Sid":"StartServers","Effect":"Allow","Action":["iam:PassRole","ec2:RunInstances"],"Resource":"*"}]}');
 

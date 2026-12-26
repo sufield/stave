@@ -40,7 +40,7 @@ CREATE TABLE _snapshot_meta (
 CREATE TABLE contract (json TEXT NOT NULL);
 CREATE TABLE findings (
   principal TEXT NOT NULL, control TEXT NOT NULL, severity TEXT NOT NULL,
-  fix TEXT NOT NULL, -- Stave's advice; stored for queries, not printed
+  advice TEXT NOT NULL, -- Stave's advice; stored for queries, not printed
   PRIMARY KEY (principal, control)
 );
 
@@ -50,7 +50,7 @@ CREATE TABLE evidence (
   statement TEXT NOT NULL, latent TEXT NOT NULL, undecided TEXT NOT NULL
 );
 
--- What the program prints. LEFT JOIN: a finding without evidence still shows.
+-- The findings the program prints. LEFT JOIN: a finding without evidence still shows.
 CREATE VIEW report AS
 SELECT printf('  %-8s  %s  %s  %s', upper(f.severity), f.principal, f.control,
          coalesce(group_concat(DISTINCT e.action || ' via ' || e.policy
@@ -60,3 +60,44 @@ SELECT printf('  %-8s  %s  %s  %s', upper(f.severity), f.principal, f.control,
 FROM findings f LEFT JOIN evidence e USING (principal, control)
 GROUP BY f.principal, f.control
 ORDER BY f.principal, f.control;
+
+-- The remediation library's answer for each finding.
+CREATE TABLE fixes (
+  principal TEXT NOT NULL, control TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  commands TEXT, undo TEXT, affects TEXT, warnings TEXT, -- JSON lists; null if empty
+  no_fix TEXT NOT NULL, -- why there is no safe command; '' if there is one
+  PRIMARY KEY (principal, control)
+);
+
+-- The fixes the program prints. Findings with exactly the same commands are
+-- one fix, told from its first finding: Affects is everyone else it changes.
+CREATE VIEW how_to_fix AS
+WITH numbered AS (
+  SELECT *, dense_rank() OVER (ORDER BY first) AS n
+  FROM (SELECT *, min(principal || ' ' || control) OVER (PARTITION BY commands) AS first
+        FROM fixes WHERE no_fix = '')
+), layout AS (SELECT char(10) || printf('%18s', '') AS next_line)
+SELECT line FROM (
+  SELECT 0 AS n, char(10) || '  How to fix' AS line WHERE EXISTS (SELECT 1 FROM fixes)
+  UNION ALL
+  SELECT f.n, printf('  %d. %s
+     Closes:      %s
+     Run:         %s
+     Undo:        %s
+     Affects:     %s%s', f.n, f.summary,
+    (SELECT group_concat(g.principal || '  ' || g.control, next_line ORDER BY g.principal, g.control)
+     FROM numbered g WHERE g.n = f.n),
+    (SELECT group_concat(value, next_line ORDER BY key) FROM json_each(f.commands)),
+    (SELECT group_concat(value, next_line ORDER BY key) FROM json_each(f.undo)),
+    coalesce((SELECT group_concat(value, next_line ORDER BY value)
+              FROM (SELECT DISTINCT a.value FROM numbered g, json_each(g.affects) a
+                    WHERE g.n = f.n AND a.value <> f.principal)), 'no one else'),
+    coalesce(char(10) || '     Check first: ' ||
+             (SELECT group_concat(value, next_line ORDER BY key, principal)
+              FROM (SELECT w.value, min(w.key) AS key, min(g.principal) AS principal
+                    FROM numbered g, json_each(g.warnings) w WHERE g.n = f.n GROUP BY w.value)), ''))
+  FROM numbered f, layout WHERE f.principal || ' ' || f.control = f.first
+  UNION ALL
+  SELECT 1e9, printf('  No safe command: %s  %s: %s', principal, control, no_fix) FROM fixes WHERE no_fix <> '')
+ORDER BY n, line;

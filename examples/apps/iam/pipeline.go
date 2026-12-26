@@ -9,7 +9,9 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"strings"
 
+	remediation "github.com/sufield/remediation/iam"
 	"github.com/sufield/stave/pkg/stave"
 	"github.com/sufield/transform/iam"
 
@@ -26,8 +28,8 @@ var queries embed.FS
 
 // runPipeline finds one AWS account's privilege-escalation paths and saves
 // them in one SQLite file: collect -> preprocess -> transform -> apply ->
-// findings, with transform's published contracts checked on both sides of
-// transform. Every error starts with its stage's name, and a failure leaves
+// findings -> remediate, with transform's published contracts checked on both
+// sides of transform. Every error starts with its stage's name, and a failure leaves
 // no database file: a half-filled one could read as "0 paths".
 func runPipeline(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.Finding, err error) {
 	// 1. Collect: Steampipe reads IAM into SQLite. On failure Collect has
@@ -72,6 +74,15 @@ func runPipeline(ctx context.Context, s utils.Settings, conn utils.Connection, d
 	if err := utils.SaveFindings(ctx, db, snap, obs, assessment.Findings); err != nil {
 		return nil, fmt.Errorf("findings: %w", err)
 	}
+
+	// 6. Remediate: get the commands that fix each finding.
+	fixes, err := remediate(ctx, db, snap, assessment.Findings)
+	if err != nil {
+		return nil, fmt.Errorf("remediate: %w", err)
+	}
+	if err := utils.SaveFixes(ctx, db, fixes); err != nil {
+		return nil, fmt.Errorf("remediate: %w", err)
+	}
 	return assessment.Findings, nil
 }
 
@@ -99,4 +110,33 @@ func apply(ctx context.Context, obs []byte, controlPrefix string) (*stave.Assess
 		return nil, err
 	}
 	return assessment, utils.CheckDecided(assessment)
+}
+
+// remediate gets the commands that fix each finding, or the reason there is
+// no safe one. It never runs a command: an engineer reads them first.
+func remediate(ctx context.Context, db *sql.DB, snap *iam.Snapshot, findings []stave.Finding) ([]utils.Fix, error) {
+	grants, err := snap.Grants()
+	if err != nil {
+		return nil, err
+	}
+	var fixes []utils.Fix
+	for _, f := range findings {
+		principal, control := string(f.AssetID), string(f.ControlID)
+		var mine []iam.ControlGrant
+		for _, g := range grants {
+			if g.AssetID == principal && g.Control == control {
+				mine = append(mine, g)
+			}
+		}
+		fix, err := remediation.Remediate(ctx, db, mine)
+		fix.Principal, fix.Control = principal, control // empty when there is no fix
+		noFix := ""
+		if errors.Is(err, remediation.ErrNoFix) {
+			noFix = strings.TrimPrefix(err.Error(), remediation.ErrNoFix.Error()+": ")
+		} else if err != nil {
+			return nil, fmt.Errorf("%s %s: %w", principal, control, err)
+		}
+		fixes = append(fixes, utils.Fix{Fix: fix, NoFix: noFix})
+	}
+	return fixes, nil
 }

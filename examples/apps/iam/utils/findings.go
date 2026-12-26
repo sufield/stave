@@ -41,24 +41,30 @@ func SaveFindings(ctx context.Context, db *sql.DB, snap *iam.Snapshot, obs []byt
 	return tx.Commit()
 }
 
-// PrintReport writes the report view of the database at path to w.
+// PrintReport writes the findings in the database at path, and how to fix
+// them, to w.
 func PrintReport(ctx context.Context, w io.Writer, path string) error {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	rows, err := db.QueryContext(ctx, `SELECT line FROM report`)
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var line string
-		if err := rows.Scan(&line); err != nil {
+	for _, query := range []string{`SELECT line FROM report`, `SELECT line FROM how_to_fix`} {
+		rows, err := db.QueryContext(ctx, query)
+		if err != nil {
 			return err
 		}
-		fmt.Fprintln(w, line)
+		defer rows.Close()
+		for rows.Next() {
+			var line string
+			if err := rows.Scan(&line); err != nil {
+				return err
+			}
+			fmt.Fprintln(w, line)
+		}
+		if err := rows.Err(); err != nil {
+			return err
+		}
 	}
-	return rows.Err()
+	return nil
 }

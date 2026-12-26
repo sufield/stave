@@ -18,7 +18,7 @@ import (
 )
 
 // evaluateSample runs runPipeline's calls after preprocess (both contract
-// checks, transform, apply, findings) on testdata/sample.sql changed by edit.
+// checks, transform, apply, findings, remediate) on testdata/sample.sql changed by edit.
 func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error) {
 	t.Helper()
 	ctx := t.Context()
@@ -48,7 +48,25 @@ func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error)
 	if err != nil {
 		return db, nil, err
 	}
-	return db, assessment.Findings, utils.SaveFindings(ctx, db, snap, obs, assessment.Findings)
+	if err := utils.SaveFindings(ctx, db, snap, obs, assessment.Findings); err != nil {
+		return db, nil, err
+	}
+	fixes, err := remediate(ctx, db, snap, assessment.Findings)
+	if err != nil {
+		return db, nil, err
+	}
+	return db, assessment.Findings, utils.SaveFixes(ctx, db, fixes)
+}
+
+// howToFix returns what the program prints under a lab's findings.
+func howToFix(t *testing.T, db *sql.DB) string {
+	t.Helper()
+	var got string
+	if err := db.QueryRow(`SELECT group_concat(line, char(10)) FROM how_to_fix`).Scan(&got); err != nil {
+		t.Fatal(err)
+	}
+	t.Log(got)
+	return got
 }
 
 func TestSample(t *testing.T) {
@@ -60,9 +78,9 @@ func TestSample(t *testing.T) {
 	if _, err := db.Exec(`INSERT INTO findings VALUES ('zed', 'CTL.X', 'low', '')`); err != nil {
 		t.Fatal(err)
 	}
-	var got, contract, fix string
+	var got, contract, advice string
 	if err := db.QueryRow(`SELECT (SELECT group_concat(line, char(10)) FROM report), (SELECT json FROM contract),
-		(SELECT fix FROM findings WHERE principal LIKE '%alice')`).Scan(&got, &contract, &fix); err != nil {
+		(SELECT advice FROM findings WHERE principal LIKE '%alice')`).Scan(&got, &contract, &advice); err != nil {
 		t.Fatal(err)
 	}
 	const arn = "arn:aws:iam::111122223333:"
@@ -77,9 +95,145 @@ func TestSample(t *testing.T) {
 	if !strings.Contains(contract, `"obs.v0.1"`) || !strings.Contains(contract, `"collected_by":"arn:aws:iam::111122223333:user/admin"`) {
 		t.Errorf("contract JSON not stored: %.100s", contract)
 	}
-	if !strings.HasPrefix(fix, "Scope `iam:CreateAccessKey` to") {
-		t.Errorf("fix = %q", fix)
+	if !strings.HasPrefix(advice, "Scope `iam:CreateAccessKey` to") {
+		t.Errorf("advice = %q", advice)
 	}
+}
+
+func TestHowToFix(t *testing.T) {
+	db, _, err := evaluateSample(t, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	alice, bob, _ := strings.Cut(howToFix(t, db), "\n  2. ")
+	if !strings.HasPrefix(alice, "\n  How to fix\n  1. User alice ") || !strings.Contains(alice, "removes iam:CreateAccessKey from policy rotate-keys") {
+		t.Errorf("alice's fix: %s", alice)
+	}
+	if !strings.Contains(bob, "removes iam:PassRole") || !strings.Contains(bob, `"Action":["ec2:RunInstances"]`) {
+		t.Errorf("bob's fix: %s", bob)
+	}
+	if !strings.Contains(bob, "\n     Affects:     no one else\n     Check first: ") {
+		t.Errorf("bob's layout: %s", bob)
+	}
+}
+
+// bob and carol share the policy, so one command closes both findings.
+func TestSameCommandsAreOneFix(t *testing.T) {
+	db, _, err := evaluateSample(t, `INSERT INTO iam_user (arn, name, "groups", attached_policy_arns)
+		SELECT replace(arn, 'bob', 'carol'), 'carol', "groups", attached_policy_arns FROM iam_user WHERE name = 'bob'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := howToFix(t, db)
+	const user, control = "arn:aws:iam::111122223333:user/", "  CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001\n"
+	if !strings.Contains(got, "     Closes:      "+user+"bob"+control+"                  "+user+"carol"+control+"     Run:         aws ") {
+		t.Errorf("not closed by one fix:\n%s", got)
+	}
+	if !strings.Contains(got, "     Affects:     "+user+"carol\n") {
+		t.Errorf("carol, who loses access too, is not in Affects:\n%s", got)
+	}
+	// Both principals' warnings are kept.
+	if !strings.Contains(got, "If "+user+"bob really") || !strings.Contains(got, "If "+user+"carol really") {
+		t.Errorf("a warning is missing:\n%s", got)
+	}
+	if strings.Contains(got, "  3. ") {
+		t.Errorf("more than two fixes:\n%s", got)
+	}
+}
+
+// Two statements with one Sid: which one grants it is unclear, so there is no
+// safe command. That is printed, and the other finding still gets its fix.
+func TestNoSafeCommand(t *testing.T) {
+	db, findings, err := evaluateSample(t, `UPDATE iam_policy SET policy = json_insert(policy, '$.Statement[#]', policy -> '$.Statement[0]') WHERE name = 'rotate-keys';
+		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := howToFix(t, db)
+	if !strings.Contains(got, "\n  No safe command: arn:aws:iam::111122223333:user/alice  CTL.IAM.ESCALATE.CREATEACCESSKEY.001: policy ") || !strings.Contains(got, "\n  1. User bob ") {
+		t.Errorf("%s", got)
+	}
+
+	// Any other error stops the run.
+	snap, _, err := transform(t.Context(), db, "arn:aws:iam::111122223333:user/admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	if _, err := remediate(t.Context(), db, snap, findings); err == nil {
+		t.Error("a closed database gave no error")
+	}
+}
+
+// A single quote reaches the output exactly as the library quoted it.
+func TestQuoteInCommand(t *testing.T) {
+	db, findings, err := evaluateSample(t, `UPDATE iam_policy SET policy = json_insert(policy, '$.Statement[#]', json('{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::files/o''brien"}')) WHERE name = 'start-servers';
+		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn)`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap, _, err := transform(t.Context(), db, "arn:aws:iam::111122223333:user/admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixes, err := remediate(t.Context(), db, snap, findings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, quoted := howToFix(t, db), 0
+	for _, f := range fixes {
+		for _, c := range f.Commands {
+			if strings.Contains(c, `o'\''brien`) {
+				quoted++
+			}
+			if !strings.Contains(got, " "+c+"\n") {
+				t.Errorf("not printed as given: %s", c)
+			}
+		}
+	}
+	if quoted == 0 {
+		t.Error("no command has a quote")
+	}
+}
+
+// wantNoFixes checks that nothing was saved in fixes and nothing is printed.
+func wantNoFixes(t *testing.T, db *sql.DB) {
+	t.Helper()
+	var saved, printed int
+	if err := db.QueryRow(`SELECT (SELECT count(*) FROM fixes), (SELECT count(*) FROM how_to_fix)`).Scan(&saved, &printed); err != nil {
+		t.Fatal(err)
+	}
+	if saved != 0 || printed != 0 {
+		t.Errorf("%d fixes and %d printed lines, want none", saved, printed)
+	}
+}
+
+func TestSaveNoFixes(t *testing.T) {
+	for name, fixes := range map[string][]utils.Fix{"nil": nil, "empty": {}} {
+		t.Run(name, func(t *testing.T) {
+			db, err := utils.CreateDatabase(t.Context(), "sqlite3", filepath.Join(t.TempDir(), "none.db"), schema)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			if err := utils.SaveFixes(t.Context(), db, fixes); err != nil {
+				t.Fatal(err)
+			}
+			wantNoFixes(t, db)
+		})
+	}
+}
+
+// An account with no escalation path is a result, not an error.
+func TestNoEscalationPath(t *testing.T) {
+	db, findings, err := evaluateSample(t, `UPDATE iam_user SET attached_policy_arns = '[]' WHERE name IN ('alice', 'bob')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) != 0 {
+		t.Errorf("%d findings, want 0", len(findings))
+	}
+	wantNoFixes(t, db)
 }
 
 // Broken data is an error that names the fault, never "0 paths".

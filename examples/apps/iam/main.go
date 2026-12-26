@@ -1,7 +1,8 @@
 // Command iam shows a Go program that uses Steampipe, SQLite, transform and
 // Stave as libraries. For each IAM Vulnerable lab it sets the lab up on the
 // AWS emulator, runs the pipeline (collect -> preprocess -> transform ->
-// apply -> findings), prints the findings, and destroys the lab.
+// apply -> findings -> remediate), prints the findings and the commands that
+// fix them, and destroys the lab. It never runs those commands.
 //
 // Exit codes: 0 every lab gave its expected result, 1 at least one did not,
 // 2 bad input, or setup, collection or evaluation failed.
@@ -66,6 +67,7 @@ func main() {
 			detected++
 		}
 	}
+	fmt.Println("\nRun one fix at a time. Then take a new snapshot before the next one, because each fix is written from this snapshot.")
 	fmt.Printf("\n%d of %d labs detected\n", detected, len(labs))
 	if detected < len(labs) {
 		os.Exit(1)

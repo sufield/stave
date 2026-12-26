@@ -8,6 +8,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/iam v1.72.3
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+	github.com/sufield/remediation v0.0.0-20261226160835-483e07a4ec07
 	github.com/sufield/stave v0.0.5-0.20261225163717-f5e208a75ff0
 	github.com/sufield/transform v0.0.0-20261225225825-3bfa320008fc
 )
@@ -19,10 +20,9 @@ require (
 	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.20 // indirect
 	github.com/aws/smithy-go v1.32.0 // indirect
 	github.com/google/cel-go v0.31.0 // indirect
-	github.com/kr/text v0.2.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.4 // indirect
 	golang.org/x/exp v0.0.0-20240823005443-9b4947da3948 // indirect
-	golang.org/x/mod v0.32.0 // indirect
+	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.34.0 // indirect
