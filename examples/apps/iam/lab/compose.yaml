@@ -1,0 +1,43 @@
+name: iam
+
+services:
+  # Deliberately vulnerable labs run here, never on real AWS. No port is
+  # published: only the program below can reach it.
+  emulator:
+    build: ./emulator
+    image: iam-emulator
+    env_file: lab.env # IAM_ENDPOINT, for the health check
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator # its keys and certificate
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsk \"$$IAM_ENDPOINT/__admin/health\""]
+      interval: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 0.5s
+
+  iam:
+    build:
+      context: .. # examples/apps/iam: the program's source
+      dockerfile: lab/Dockerfile
+    image: iam
+    # The emulator's certificate is for 127.0.0.1 only, so share its network.
+    network_mode: service:emulator
+    depends_on:
+      emulator:
+        condition: service_healthy
+    init: true
+    env_file: [../pipeline.env, lab.env]
+    # The three settings whose paths differ in the container: the extension
+    # is where lab/Dockerfile puts it, and the emulator's files are in the
+    # emulator-state volume, mounted at /emulator.
+    environment:
+      IAM_EXTENSION: /opt/steampipe/steampipe_sqlite_aws.so
+      IAM_CREDENTIALS_FILE: /emulator/9297/emulator_credentials
+      IAM_CA_BUNDLE: /emulator/9297/ca.pem
+    volumes:
+      - emulator-state:/emulator:ro
+      - ..:/work # IAM_SCENARIOS and IAM_OUT are relative to it
+
+volumes:
+  emulator-state:

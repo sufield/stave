@@ -206,6 +206,7 @@ an AWS account.
 
 | Example | What It Demonstrates |
 |---------|---------------------|
+| [apps/iam](apps/iam/) | A complete Go program — Steampipe collects IAM into SQLite, Stave finds the ways to become admin, on 31 vulnerable labs in Docker |
 | [lib/in-process](lib/in-process/) | Run the full pipeline — validate, evaluate, score — in-process without shelling out to the CLI |
 
 ---
