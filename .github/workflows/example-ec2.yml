@@ -1,0 +1,66 @@
+name: Example ec2 app
+
+# examples/apps/ec2 is its own Go module (cgo, a SQLite driver), so the
+# main build's ./... skips it. It is pinned to published versions of stave,
+# transform and remediation, so a change to pkg/ or the engine cannot affect
+# it: only its own folder triggers this job. There is no terminal here, so
+# the lab runs the printed fix command itself, which proves that it works.
+# The lab runs on the AWS emulator, in Docker; no AWS account or secret is
+# used.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/apps/ec2/**'
+      - '.github/workflows/example-ec2.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/apps/ec2/**'
+      - '.github/workflows/example-ec2.yml'
+  schedule:
+    - cron: '47 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    name: Test examples/apps/ec2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/apps/ec2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: examples/apps/ec2/go.mod
+          cache-dependency-path: examples/apps/ec2/go.sum
+      - name: Unit tests
+        run: make test
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Builds each Compose image once, through GitHub's cache, so Steampipe,
+      # Terraform's provider and the emulator download only when they change.
+      # make demo's --build then finds every step cached. Bake runs in
+      # `source`, as compose.yaml's paths are relative to it, so fs.read=..
+      # is examples/apps/ec2: the ec2 image is built from that folder.
+      - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          source: ./examples/apps/ec2/lab
+          files: compose.yaml
+          allow: fs.read=..
+          targets: emulator,ec2
+          load: true
+          set: |
+            ec2.cache-from=type=gha,scope=example-ec2
+            ec2.cache-to=type=gha,scope=example-ec2,mode=max
+            emulator.cache-from=type=gha,scope=example-ec2-emulator
+            emulator.cache-to=type=gha,scope=example-ec2-emulator,mode=max
+      - name: Find the chain, fix it, and show it is gone
+        run: make demo

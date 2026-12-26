@@ -1,0 +1,36 @@
+name: ec2
+
+services:
+  # The deliberately vulnerable instance runs here, never on real AWS. No port
+  # is published: only the program below can reach it.
+  emulator:
+    build: ./emulator
+    image: ec2-emulator
+    env_file: lab.env # EC2_ENDPOINT, for the health check
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator # its keys and certificate
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsk \"$$EC2_ENDPOINT/__admin/health\""]
+      interval: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 0.5s
+
+  ec2:
+    build:
+      context: .. # examples/apps/ec2: the program's source
+      dockerfile: lab/Dockerfile
+    image: ec2
+    # The emulator's certificate is for 127.0.0.1 only, so share its network.
+    network_mode: service:emulator
+    depends_on:
+      emulator:
+        condition: service_healthy
+    init: true
+    env_file: [../pipeline.env, lab.env]
+    volumes:
+      - emulator-state:/emulator:ro
+      - ..:/work # EC2_SCENARIO and EC2_OUT are relative to it
+
+volumes:
+  emulator-state:
