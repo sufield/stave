@@ -82,36 +82,26 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Extract per-package coverage from the merged profile.
-          # No re-running tests — just reading the profile we already have.
+          # Coverage is covered statements / all statements, read from the merged
+          # profile. With -coverpkg=./... each block appears once per test binary,
+          # so count it once, as covered if any run reached it.
           check_coverage() {
-            local pkg_pattern="$1"
-            local min="$2"
-            local label="$3"
-
-            # go tool cover -func outputs lines like:
-            #   github.com/sufield/stave/internal/app/eval/eval.go:42: Evaluate  85.7%
-            #   ...
-            #   total:  (statements)  67.3%
-            # Filter to lines matching the package, compute weighted avg.
-            local got
-            got="$(go tool cover -func=coverage.out \
-              | grep "$pkg_pattern" \
-              | awk '/^total:/{next} {gsub("%","",$3); sum+=$3; n++} END {if(n>0) printf "%.1f", sum/n; else print "0"}')"
-
-            echo "$label coverage: ${got}% (minimum: ${min}%)"
-            awk -v got="$got" -v min="$min" \
-              'BEGIN { exit (got+0 < min+0) ? 1 : 0 }' || {
-              echo "::error::$label coverage ${got}% is below minimum ${min}%"
-              return 1
-            }
+            local pkg="$1" min="$2"
+            awk -v pkg="github.com/sufield/stave/$pkg" -v label="${pkg%/}" -v min="$min" '
+              index($1, pkg) == 1 { stmts[$1] = $2; if ($3 > 0) hit[$1] = 1 }
+              END {
+                for (b in stmts) { total += stmts[b]; if (b in hit) covered += stmts[b] }
+                if (!total) { print "::error::" label ": no statements in the coverage profile"; exit 1 }
+                printf "%s coverage: %d/%d statements, %.2f%% (minimum: %s%%)\n", label, covered, total, 100 * covered / total, min
+                if (100 * covered < min * total) { print "::error::" label " coverage is below minimum " min "%"; exit 1 }
+              }' coverage.out
           }
 
           failed=0
-          check_coverage "internal/app/"           25 "internal/app"           || failed=1
-          check_coverage "internal/core/predicate/" 40 "internal/core/predicate" || failed=1
-          check_coverage "internal/core/kernel/"    50 "internal/core/kernel"    || failed=1
-          check_coverage "internal/core/evaluation/" 45 "internal/core/evaluation" || failed=1
+          check_coverage "internal/app/"           25 || failed=1
+          check_coverage "internal/core/predicate/" 40 || failed=1
+          check_coverage "internal/core/kernel/"    50 || failed=1
+          check_coverage "internal/core/evaluation/" 45 || failed=1
 
           exit $failed
 
