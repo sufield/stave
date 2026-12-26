@@ -167,12 +167,27 @@ func writeConciseRow(d *drawer, num int, f *appcontracts.EnrichedFinding, hasMIT
 		d.f("  %-4d %-10s %-44s %s\n",
 			num, f.ControlSeverity, control, assetName)
 	}
+	writeAccepted(d, "       ", &f.Finding)
 	if f.ControlName != "" {
 		d.f("  %4s %s\n", "", f.ControlName)
 	}
 	if f.Defect != "" {
 		d.f("  %4s Trigger: %s\n", "", f.Defect)
 	}
+}
+
+// writeAccepted marks a finding covered by the acceptance file with who
+// accepted it and until when. An exception entry records no name.
+func writeAccepted(d *drawer, indent string, f *evaluation.Finding) {
+	if !f.IsSuppressed() || f.Suppression == nil {
+		return
+	}
+	s := f.Suppression
+	if by := stripControlChars(s.AcknowledgedBy); by != "" {
+		d.f("%sACCEPTED by %s (expires: %s)\n", indent, by, s.Expires)
+		return
+	}
+	d.f("%sACCEPTED (no name recorded, expires: %s)\n", indent, s.Expires)
 }
 
 func extractMITRE(ref string) string {

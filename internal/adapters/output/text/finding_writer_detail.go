@@ -14,6 +14,7 @@ import (
 func (w *FindingWriter) writeChainMemberFinding(d *drawer, num int, f *remediation.Finding) {
 	d.f("\n%d. [ATTACK PATH] %s  %s\n", num, f.PrimaryChainID(), f.PrimaryChainSeverity())
 	d.f("   %s  %s\n", f.ControlID, f.AssetID)
+	writeAccepted(d, "   ", &f.Finding)
 	if risk := f.TemporalRiskMessage(); risk != "" {
 		d.f("   %s\n", risk)
 	}
@@ -26,6 +27,7 @@ func (w *FindingWriter) writeChainMemberFinding(d *drawer, num int, f *remediati
 // writeOneAwayFinding writes a finding that is one control short of completing a chain.
 func (w *FindingWriter) writeOneAwayFinding(d *drawer, num int, f *remediation.Finding) {
 	d.f("\n%d. [ONE AWAY] %s  %s\n", num, f.ControlSeverity, f.ControlID)
+	writeAccepted(d, "   ", &f.Finding)
 	d.f("   %s\n", f.ControlName)
 	d.f("   Asset: %s (%s/%s)\n", f.AssetID, f.AssetVendor, f.AssetType)
 	for _, nm := range f.NearMissChains {
@@ -79,6 +81,7 @@ func writeFindingAlternatives(d *drawer, f *remediation.Finding) {
 
 func writeFindingHeader(d *drawer, num int, f *remediation.Finding) {
 	d.f("\n%d. %s\n", num, f.ControlID)
+	writeAccepted(d, "   ", &f.Finding)
 	d.f("   %s\n", f.ControlName)
 	d.f("   Asset: %s (%s/%s)\n", f.AssetID, f.AssetVendor, f.AssetType)
 }

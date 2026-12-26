@@ -27,6 +27,14 @@ func sampleReport() *evaluation.ComplianceReport {
 	}
 }
 
+// must returns v and panics on err, so a digest call fits in one expression.
+func must(v string, err error) string {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 func TestCache_RoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	c := New(dir)
@@ -168,7 +176,7 @@ func TestComputeControlsDigest_StableUnderReorder(t *testing.T) {
 		{ID: "A", Name: "one"},
 		{ID: "B", Name: "two"},
 	}
-	if ComputeControlsDigest(c1) != ComputeControlsDigest(c2) {
+	if must(ComputeControlsDigest(c1)) != must(ComputeControlsDigest(c2)) {
 		t.Fatal("reordering must not change the digest")
 	}
 }
@@ -176,37 +184,37 @@ func TestComputeControlsDigest_StableUnderReorder(t *testing.T) {
 func TestComputeControlsDigest_DriftsOnFieldEdit(t *testing.T) {
 	c1 := []policy.ControlDefinition{{ID: "A", Name: "one"}}
 	c2 := []policy.ControlDefinition{{ID: "A", Name: "ONE"}}
-	if ComputeControlsDigest(c1) == ComputeControlsDigest(c2) {
+	if must(ComputeControlsDigest(c1)) == must(ComputeControlsDigest(c2)) {
 		t.Fatal("any field edit must rotate the digest")
 	}
 }
 
 func TestComputeInputHashesKey_PrefersOverall(t *testing.T) {
-	got := ComputeInputHashesKey(&evaluation.InputHashes{
+	got := must(ComputeInputHashesKey(&evaluation.InputHashes{
 		Overall: kernel.Digest("aggregate-hash"),
-	})
+	}))
 	if got != "aggregate-hash" {
 		t.Fatalf("expected 'aggregate-hash', got %q", got)
 	}
 }
 
 func TestComputeInputHashesKey_FallsBackToPerFile(t *testing.T) {
-	got := ComputeInputHashesKey(&evaluation.InputHashes{
+	got := must(ComputeInputHashesKey(&evaluation.InputHashes{
 		Files: map[evaluation.FilePath]kernel.Digest{
 			"a.json": "h1",
 			"b.json": "h2",
 		},
-	})
+	}))
 	if got == "" {
 		t.Fatal("per-file fallback must produce a non-empty key")
 	}
 	// Re-running with the same inputs must produce the same key.
-	again := ComputeInputHashesKey(&evaluation.InputHashes{
+	again := must(ComputeInputHashesKey(&evaluation.InputHashes{
 		Files: map[evaluation.FilePath]kernel.Digest{
 			"b.json": "h2",
 			"a.json": "h1",
 		},
-	})
+	}))
 	if got != again {
 		t.Fatal("per-file fallback must be deterministic across map orderings")
 	}
@@ -219,13 +227,13 @@ func TestComputeChainsDigest_NoChainsIsConstant(t *testing.T) {
 	// make nil and empty agree (both hashed) while silently routing
 	// non-empty inputs to the sentinel.
 	const sentinel = "no-chains"
-	if got := ComputeChainsDigest(nil); got != sentinel {
+	if got := must(ComputeChainsDigest(nil)); got != sentinel {
 		t.Fatalf("nil chains digest = %q, want %q", got, sentinel)
 	}
-	if got := ComputeChainsDigest([]policy.ChainDefinition{}); got != sentinel {
+	if got := must(ComputeChainsDigest([]policy.ChainDefinition{})); got != sentinel {
 		t.Fatalf("empty chains digest = %q, want %q", got, sentinel)
 	}
-	nonEmpty := ComputeChainsDigest([]policy.ChainDefinition{{ID: kernel.ChainID("chain-a")}})
+	nonEmpty := must(ComputeChainsDigest([]policy.ChainDefinition{{ID: kernel.ChainID("chain-a")}}))
 	if nonEmpty == sentinel {
 		t.Fatal("a non-empty chain slice must hash to a real digest, not the no-chains sentinel")
 	}
@@ -244,7 +252,7 @@ func TestComputeChainsDigest_DriftsOnNonIDFieldEdit(t *testing.T) {
 		ID:         kernel.ChainID("chain-x"),
 		ControlIDs: []kernel.ControlID{"CTL.A", "CTL.B"},
 	}}
-	if ComputeChainsDigest(a) == ComputeChainsDigest(b) {
+	if must(ComputeChainsDigest(a)) == must(ComputeChainsDigest(b)) {
 		t.Fatal("chains differing in a non-ID field must produce different digests")
 	}
 }

@@ -56,7 +56,10 @@ const (
 	// Version 5 adds each misconfiguration's Branches: an any block is
 	// confirmed only by a whole branch, so older entries hold verdicts
 	// that confirmed it on a single clause.
-	cacheFormatVersion = 5
+	//
+	// Version 6: the key now covers acknowledgment and exception rules.
+	// Older entries may hold a report made with another acceptance file.
+	cacheFormatVersion = 6
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 
@@ -149,7 +152,10 @@ func (k Key) Hex() string {
 // encoding/json (which already sorts map keys), then concatenate.
 // Anything that mutates a control's predicate, severity, parameters,
 // or applicable types flows into the bytes and rotates the digest.
-func ComputeControlsDigest(controls []policy.ControlDefinition) string {
+//
+// An error means the key would be incomplete: the caller must not use the
+// cache. The same holds for the other Compute functions that return one.
+func ComputeControlsDigest(controls []policy.ControlDefinition) (string, error) {
 	idx := make([]int, len(controls))
 	for i := range idx {
 		idx[i] = i
@@ -164,29 +170,21 @@ func ComputeControlsDigest(controls []policy.ControlDefinition) string {
 		// digest, but ANY field mutation does.
 		b, err := json.Marshal(controls[i])
 		if err != nil {
-			// Marshal of a typed struct with JSON-tagged fields
-			// should not fail; if it does, fall back to the ID
-			// alone so the digest still completes (the cache
-			// just won't catch the mutation). Surface a separator
-			// so an unmarshalable control doesn't silently collide
-			// with a different one.
-			h.Write([]byte(controls[i].ID))
-			h.Write([]byte{0xFF})
-			continue
+			return "", fmt.Errorf("digest control %s: %w", controls[i].ID, err)
 		}
 		h.Write(b)
 		h.Write([]byte{0})
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // ComputeChainsDigest hashes the chain-definition slice in stable
 // order. Any chain edit (controls list, threshold, severity)
 // flows into the hash and rotates the cache key, so a chain-
 // definition change cannot serve a stale risk-reasoning result.
-func ComputeChainsDigest(chains []policy.ChainDefinition) string {
+func ComputeChainsDigest(chains []policy.ChainDefinition) (string, error) {
 	if len(chains) == 0 {
-		return "no-chains"
+		return "no-chains", nil
 	}
 	idx := make([]int, len(chains))
 	for i := range idx {
@@ -199,21 +197,18 @@ func ComputeChainsDigest(chains []policy.ChainDefinition) string {
 	for _, i := range idx {
 		b, err := json.Marshal(chains[i])
 		if err != nil {
-			h.Write([]byte(chains[i].ID))
-			h.Write([]byte{0xFF})
-			continue
+			return "", fmt.Errorf("digest chain %s: %w", chains[i].ID, err)
 		}
 		h.Write(b)
 		h.Write([]byte{0})
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// ComputeConfigDigest hashes the assessment-configuration values
-// that mutate the final report — SLA threshold, exemption rules,
-// exception rules, acknowledgment rules. Each is JSON-marshalled
-// independently so a nil pointer hashes distinguishably from an
-// empty struct.
+// ConfigForDigest holds the assessment-configuration values that
+// mutate the final report — SLA threshold, exemption rules, exception
+// rules, acknowledgment rules. A config type whose rules are
+// unexported needs a MarshalJSON; key_inputs_test.go enforces it.
 //
 // Inputs intentionally NOT in this digest:
 //   - Clock: not part of this digest because Key.EvalTime carries
@@ -234,20 +229,15 @@ type ConfigForDigest struct {
 	BuildVersion        string                       `json:"build_version,omitempty"`
 }
 
-func ComputeConfigDigest(c ConfigForDigest) string {
+// ComputeConfigDigest hashes c. Fields and rule fields are written in
+// struct order, and rules in file order, because the first match wins.
+func ComputeConfigDigest(c ConfigForDigest) (string, error) {
 	b, err := json.Marshal(c)
 	if err != nil {
-		// json.Marshal of typed structs with JSON tags should not
-		// fail; the fallback hashes the SLA + build-version
-		// strings alone so the digest still completes.
-		h := sha256.New()
-		h.Write([]byte(c.SLAThreshold))
-		h.Write([]byte{0})
-		h.Write([]byte(c.BuildVersion))
-		return hex.EncodeToString(h.Sum(nil))
+		return "", fmt.Errorf("digest assessment config: %w", err)
 	}
 	h := sha256.Sum256(b)
-	return hex.EncodeToString(h[:])
+	return hex.EncodeToString(h[:]), nil
 }
 
 // ComputeSourcePathsKey hashes the controls and observations source
@@ -306,13 +296,14 @@ func ComputeGraphFindingsDigest(dir string) (string, error) {
 
 // ComputeInputHashesKey returns the canonical key derived from an
 // InputHashes value. Prefers Overall (the aggregate the loader
-// already computes); if absent, hashes the per-file digests.
-func ComputeInputHashesKey(h *evaluation.InputHashes) string {
-	if h == nil {
-		return ""
+// already computes); if absent, hashes the per-file digests. No hashes
+// at all is an error: every snapshot would share one key.
+func ComputeInputHashesKey(h *evaluation.InputHashes) (string, error) {
+	if h == nil || (h.Overall == "" && len(h.Files) == 0) {
+		return "", errors.New("the observation loader returned no input hashes")
 	}
 	if h.Overall != "" {
-		return string(h.Overall)
+		return string(h.Overall), nil
 	}
 	// Defensive: build a deterministic substitute from per-file
 	// entries so we still produce A key (not the empty key) when
@@ -330,7 +321,7 @@ func ComputeInputHashesKey(h *evaluation.InputHashes) string {
 		hash.Write([]byte(h.Files[p]))
 		hash.Write([]byte{0})
 	}
-	return hex.EncodeToString(hash.Sum(nil))
+	return hex.EncodeToString(hash.Sum(nil)), nil
 }
 
 // Cache is the load/persist interface. Threadsafe; callers may

@@ -7,6 +7,7 @@ package controldef
 // output array — nothing is silently dropped.
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -125,6 +126,12 @@ func (c *ExceptionConfig) Rules() []ExceptionRule {
 		return nil
 	}
 	return slices.Clone(c.rules)
+}
+
+// MarshalJSON writes the rules, in file order. Without it the unexported
+// rules marshal to {}, and the assessment cache key would ignore them.
+func (c *ExceptionConfig) MarshalJSON() ([]byte, error) {
+	return json.Marshal(c.rules)
 }
 
 // ShouldExcept checks if a specific control+asset pair should be excepted.

@@ -209,6 +209,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A changed acceptance file is no longer ignored by the assessment cache.**
+  With a fixed `--eval-time`, changing the acknowledgments or exceptions in
+  `--acknowledgment-file` returned the previous run's result. Every rule
+  field is now in the cache key, and older cache entries are ignored. If the
+  key cannot be built, the run skips the cache.
+- **Text output marks accepted findings**: `ACCEPTED by NAME (expires:
+  DATE)`. Exceptions record no name, so their line says so.
+
 - **Non-Goals and a library ratchet.** `docs/ARCHITECTURE.md` lists what
   Stave does not do; `pkg/stave/api_ratchet_test.go` fails on any new
   `pkg/stave` export until it is added to `testdata/exported_api.txt` by

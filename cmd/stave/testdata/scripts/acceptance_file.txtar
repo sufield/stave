@@ -24,6 +24,34 @@ exec stave apply --controls controls --observations observations --max-unsafe 24
 stdout '"exempted_assets"'
 ! stdout '"control_id": "CTL.S3.PUBLIC.001"'
 
+# Same snapshot, same eval time, cache on: a changed acceptance file must
+# change the result, and text output says who accepted the finding.
+env HOME=$WORK/home
+env XDG_CACHE_HOME=$WORK/home
+env STAVE_DISABLE_ASSESSMENT_CACHE=
+exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --include-atomic --acknowledgment-file ack.yaml
+stdout 'ACCEPTED by ciso \(expires: 2099-12-31\)'
+exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --include-atomic --acknowledgment-file ack-cto.yaml
+stdout 'ACCEPTED by cto \(expires: 2098-01-31\)'
+! exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --include-atomic --acknowledgment-file ack-other.yaml
+! stdout 'ACCEPTED'
+
+-- ack-cto.yaml --
+acknowledgments:
+  - control_id: CTL.S3.PUBLIC.001
+    asset_id: public-bucket
+    rationale: accepted residual risk
+    acknowledged_by: cto
+    expiry_date: "2098-01-31"
+
+-- ack-other.yaml --
+acknowledgments:
+  - control_id: CTL.S3.PUBLIC.001
+    asset_id: other-bucket
+    rationale: accepted residual risk
+    acknowledged_by: ciso
+    expiry_date: "2099-12-31"
+
 -- ack.yaml --
 acknowledgments:
   - control_id: CTL.S3.PUBLIC.001

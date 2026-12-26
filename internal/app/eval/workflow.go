@@ -2,6 +2,7 @@ package eval
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -151,38 +152,16 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 	// SLA annotation is a post-processing step applied after cache
 	// retrieval (below), so SLA policy changes correctly apply to
 	// cached evaluations without requiring re-evaluation.
-	cacheKey := cache.Key{
-		StaveVersion:    cfg.BuildVersion,
-		EvalVersion:     engine.EvalVersion,
-		ControlsDigest:  cache.ComputeControlsDigest(auditData.Controls),
-		InputHashesHash: cache.ComputeInputHashesKey(auditData.Hashes),
-		ChainsDigest:    cache.ComputeChainsDigest(cfg.ChainDefs),
-		ConfigDigest: cache.ComputeConfigDigest(cache.ConfigForDigest{
-			SLAThreshold:        cfg.SLAThreshold.String(),
-			ExemptionRules:      cfg.ExemptionRules,
-			ExceptionRules:      cfg.ExceptionRules,
-			AcknowledgmentRules: cfg.AcknowledgmentRules,
-			BuildVersion:        cfg.BuildVersion,
-		}),
-		// PolicySource + ObservationSource are the directories the
-		// user passed via --controls / --observations. These flow
-		// into Run.ResolvedPaths on the report; two runs with
-		// identical CONTENT at different PATHS must NOT share a
-		// cache key, otherwise the second run serves a report with
-		// the wrong embedded paths. Discovered when two e2e fixtures
-		// with byte-identical controls/observations at different
-		// testdata/e2e/<name>/ dirs cross-polluted each other's
-		// outputs.
-		SourcePaths: cache.ComputeSourcePathsKey(
-			cfg.PolicySource,
-			cfg.ObservationSource,
-		),
-		// Durations and --max-unsafe verdicts are measured against
-		// the evaluation clock, so a different clock must not hit
-		// another run's report.
-		EvalTime: cfg.Clock.Now().UTC().Format(time.RFC3339Nano),
-	}
 	cacheDir, _ := cache.DefaultCacheDir()
+	cacheKey, keyErr := assessmentCacheKey(cfg, auditData)
+	if keyErr != nil {
+		// An incomplete key could serve another run's report, so run
+		// without the cache (an empty dir disables load and persist).
+		cacheDir = ""
+		if w.Logger != nil {
+			w.Logger.Warn("assessment cache skipped: cannot build its key", "err", keyErr)
+		}
+	}
 	cache := cache.New(cacheDir)
 
 	var report evaluation.ComplianceReport
@@ -256,6 +235,46 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		return evaluation.ComplianceReport{}, evaluation.StateUnknown, err
 	}
 	return report, report.SecurityState, nil
+}
+
+// assessmentCacheKey builds the cache key from every input that affects
+// the report. On an error the caller must not use the cache.
+func assessmentCacheKey(cfg AssessmentConfig, data IntentEvaluationResult) (cache.Key, error) {
+	controls, controlsErr := cache.ComputeControlsDigest(data.Controls)
+	inputs, inputsErr := cache.ComputeInputHashesKey(data.Hashes)
+	chains, chainsErr := cache.ComputeChainsDigest(cfg.ChainDefs)
+	config, configErr := cache.ComputeConfigDigest(cache.ConfigForDigest{
+		SLAThreshold:        cfg.SLAThreshold.String(),
+		ExemptionRules:      cfg.ExemptionRules,
+		ExceptionRules:      cfg.ExceptionRules,
+		AcknowledgmentRules: cfg.AcknowledgmentRules,
+		BuildVersion:        cfg.BuildVersion,
+	})
+	if err := errors.Join(controlsErr, inputsErr, chainsErr, configErr); err != nil {
+		return cache.Key{}, err
+	}
+	return cache.Key{
+		StaveVersion:    cfg.BuildVersion,
+		EvalVersion:     engine.EvalVersion,
+		ControlsDigest:  controls,
+		InputHashesHash: inputs,
+		ChainsDigest:    chains,
+		ConfigDigest:    config,
+		// PolicySource + ObservationSource are the directories the
+		// user passed via --controls / --observations. These flow
+		// into Run.ResolvedPaths on the report; two runs with
+		// identical CONTENT at different PATHS must NOT share a
+		// cache key, otherwise the second run serves a report with
+		// the wrong embedded paths. Discovered when two e2e fixtures
+		// with byte-identical controls/observations at different
+		// testdata/e2e/<name>/ dirs cross-polluted each other's
+		// outputs.
+		SourcePaths: cache.ComputeSourcePathsKey(cfg.PolicySource, cfg.ObservationSource),
+		// Durations and --max-unsafe verdicts are measured against
+		// the evaluation clock, so a different clock must not hit
+		// another run's report.
+		EvalTime: cfg.Clock.Now().UTC().Format(time.RFC3339Nano),
+	}, nil
 }
 
 // rehydrateControlRemediation re-attaches each finding's

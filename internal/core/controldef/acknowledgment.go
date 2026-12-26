@@ -1,6 +1,7 @@
 package controldef
 
 import (
+	"encoding/json"
 	"sync"
 	"time"
 
@@ -32,6 +33,12 @@ func NewAcknowledgmentConfig(rules []AcknowledgmentRule) *AcknowledgmentConfig {
 		return nil
 	}
 	return &AcknowledgmentConfig{rules: rules}
+}
+
+// MarshalJSON writes the rules, in file order. Without it the unexported
+// rules marshal to {}, and the assessment cache key would ignore them.
+func (c *AcknowledgmentConfig) MarshalJSON() ([]byte, error) {
+	return json.Marshal(c.rules)
 }
 
 func (c *AcknowledgmentConfig) prepare() {
