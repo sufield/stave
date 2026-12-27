@@ -1,16 +1,38 @@
-.PHONY: install test demo run
-install: ## Steampipe's AWS extension, where IAM_EXTENSION in pipeline.env says
-	./scripts/install-steampipe.sh
+.PHONY: test demo shell verify check-labs clean building running
+COMPOSE = @DOCKER_CLI_HINTS=false docker compose --progress quiet -f lab/compose.yaml
 
 test: ## the unit tests; they need no Docker
 	go vet ./...
 	go test ./...
 
-# The labs without Docker, with the settings of both .env files:
-# make run, or make run LABS=all (any value -labs takes).
-run:
-	set -a && . ./pipeline.env && . ./lab/lab.env && set +a && go run . $(if $(LABS),-labs $(LABS))
+# Sets one lab up on a new emulator, finds its problems, prints the fix and
+# leaves the lab running: lab 4, or make demo LAB=13.
+demo: clean building
+	$(COMPOSE) run --rm --build --quiet-build iam $(if $(LAB),-lab '$(LAB)')
 
-# The labs, in Docker: make demo, or make demo LABS=all.
-demo:
-	docker compose -f lab/compose.yaml run --rm --build iam $(if $(LABS),-labs $(LABS))
+# A shell with the AWS CLI pointed at the emulator.
+shell: running
+	$(COMPOSE) run --rm --no-deps --entrypoint lab/aws-shell.sh iam
+
+# verify exits 0 for FIXED, 1 for NOT FIXED, 2 for an error. make prints that
+# code, but itself exits 2 for both 1 and 2.
+verify: running
+	$(COMPOSE) run --rm --no-deps --entrypoint verify iam
+
+# Tests the pipeline: sets each lab up on a new emulator, checks that its
+# problem is found, and removes it. The default is IAM_CHECK_LABS in
+# lab/lab.env; make check-labs LABS=5,13 or LABS=all picks others.
+check-labs: clean building
+	$(COMPOSE) run --rm --build --quiet-build --entrypoint check iam $(if $(LABS),-labs '$(LABS)')
+
+# Removes the lab: the emulator and everything in it. The first down also
+# closes any open make shell, which would keep the volume in use.
+clean:
+	$(COMPOSE) down --remove-orphans
+	$(COMPOSE) down -v
+
+building:
+	@docker image inspect iam iam-emulator >/dev/null 2>&1 || echo "Building the lab, a few minutes the first time..." >&2
+
+running:
+	@docker compose -f lab/compose.yaml ps -q --status running emulator | grep -q . || { echo "Run make demo first." >&2; exit 2; }

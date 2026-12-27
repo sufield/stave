@@ -1,4 +1,6 @@
-package main
+// Package pipeline finds public instances that still allow IMDSv1. make demo
+// and make verify both run it.
+package pipeline
 
 import (
 	"bytes"
@@ -10,7 +12,6 @@ import (
 	"io"
 	"os"
 	"slices"
-	"strings"
 
 	remediation "github.com/sufield/remediation/ec2"
 	"github.com/sufield/stave/pkg/stave"
@@ -19,24 +20,26 @@ import (
 	"github.com/sufield/stave/examples/apps/ec2/utils"
 )
 
-// schema is the tables of each database; queries fill the first one.
+// schema is the tables and views of each database.
 //
 //go:embed schema.sql
 var schema string
 
-//go:embed queries/*.sql
-var queries embed.FS
+// Queries is the SQL that fills the first table and compares two databases.
+//
+//go:embed ec2_instance.sql compare.sql
+var Queries embed.FS
 
-// runPipeline finds one AWS account's public instances that still allow
+// Run finds one AWS account's public instances that still allow
 // IMDSv1 and saves them in one SQLite file: collect -> preprocess ->
 // transform -> apply -> findings -> remediate, with transform's published
 // contracts checked on both sides of transform. It returns the attack chains.
 // Every error starts with its stage's name, and a failure leaves no database
 // file: a half-filled one could read as "no findings".
-func runPipeline(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.ChainFinding, err error) {
+func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.ChainFinding, err error) {
 	// 1. Collect: Steampipe reads EC2 into SQLite. On failure Collect has
 	// already removed the file.
-	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, dbPath, schema, queries)
+	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, dbPath, schema, Queries)
 	if err != nil {
 		return nil, fmt.Errorf("collect: %w", err)
 	}
@@ -127,8 +130,8 @@ func remediate(ctx context.Context, db *sql.DB, findings []stave.Finding, contro
 		fix, err := remediation.Remediate(ctx, db, instance, control)
 		fix.Instance, fix.Control = instance, control // empty when there is no fix
 		noFix := ""
-		if errors.Is(err, remediation.ErrNoFix) {
-			noFix = strings.TrimPrefix(err.Error(), remediation.ErrNoFix.Error()+": ")
+		if no := (*remediation.NoFixError)(nil); errors.As(err, &no) {
+			noFix, fix.Details = no.Text, no.Details
 		} else if err != nil {
 			return nil, fmt.Errorf("%s %s: %w", instance, control, err)
 		}

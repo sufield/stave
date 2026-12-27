@@ -1,6 +1,7 @@
-package main
+package pipeline
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -17,7 +18,7 @@ import (
 	"github.com/sufield/stave/examples/apps/iam/utils"
 )
 
-// evaluateSample runs runPipeline's calls after preprocess (both contract
+// evaluateSample runs Run's calls after preprocess (both contract
 // checks, transform, apply, findings, remediate) on testdata/sample.sql changed by edit.
 func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error) {
 	t.Helper()
@@ -58,11 +59,45 @@ func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error)
 	return db, assessment.Findings, utils.SaveFixes(ctx, db, fixes)
 }
 
-// howToFix returns what the program prints under a lab's findings.
+// file is the path of db's database.
+func file(t *testing.T, db *sql.DB) (path string) {
+	t.Helper()
+	if err := db.QueryRow(`SELECT file FROM pragma_database_list WHERE name = 'main'`).Scan(&path); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+// screen is what make demo prints.
+func screen(t *testing.T, db *sql.DB) string {
+	t.Helper()
+	var b bytes.Buffer
+	if err := utils.PrintReport(t.Context(), &b, file(t, db)); err != nil {
+		t.Fatal(err)
+	}
+	readable(t, b.String())
+	return b.String()
+}
+
+// readable checks a screen: no ARN or control ID, and 80 columns, commands aside.
+func readable(t *testing.T, text string) {
+	t.Helper()
+	t.Log("\n" + text)
+	for line := range strings.Lines(text) {
+		if strings.HasPrefix(line, "     aws ") {
+			continue
+		}
+		if len(strings.TrimSuffix(line, "\n")) > 80 || strings.Contains(line, "arn:") || strings.Contains(line, "CTL.") {
+			t.Errorf("not readable: %s", line)
+		}
+	}
+}
+
+// howToFix returns the details view: everything the screen leaves out.
 func howToFix(t *testing.T, db *sql.DB) string {
 	t.Helper()
 	var got string
-	if err := db.QueryRow(`SELECT group_concat(line, char(10)) FROM how_to_fix`).Scan(&got); err != nil {
+	if err := db.QueryRow(`SELECT group_concat(line, char(10)) FROM details`).Scan(&got); err != nil {
 		t.Fatal(err)
 	}
 	t.Log(got)
@@ -75,11 +110,11 @@ func TestSample(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A finding without evidence must still be in the report.
-	if _, err := db.Exec(`INSERT INTO findings VALUES ('zed', 'CTL.X', 'low', '')`); err != nil {
+	if _, err := db.Exec(`INSERT INTO findings VALUES ('zed', 'CTL.X', 'low', 'A title', '')`); err != nil {
 		t.Fatal(err)
 	}
 	var got, contract, advice string
-	if err := db.QueryRow(`SELECT (SELECT group_concat(line, char(10)) FROM report), (SELECT json FROM contract),
+	if err := db.QueryRow(`SELECT (SELECT group_concat(line, char(10)) FROM details), (SELECT json FROM contract),
 		(SELECT advice FROM findings WHERE principal LIKE '%alice')`).Scan(&got, &contract, &advice); err != nil {
 		t.Fatal(err)
 	}
@@ -88,9 +123,9 @@ func TestSample(t *testing.T) {
 		"  HIGH      " + arn + "user/bob  CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001  " +
 		"ec2:RunInstances via " + arn + "policy/start-servers,iam:PassRole via " + arn + "policy/start-servers" +
 		" (latent: covers every role; none that trusts ec2.amazonaws.com exists in the snapshot)\n" +
-		"  LOW       zed  CTL.X  NO EVIDENCE"
-	if got != want {
-		t.Errorf("report:\n%s\nwant:\n%s", got, want)
+		"  LOW       zed  CTL.X  NO EVIDENCE\n\n  How to fix\n"
+	if !strings.HasPrefix(got, want) {
+		t.Errorf("details:\n%s\nwant:\n%s", got, want)
 	}
 	if !strings.Contains(contract, `"obs.v0.1"`) || !strings.Contains(contract, `"collected_by":"arn:aws:iam::111122223333:user/admin"`) {
 		t.Errorf("contract JSON not stored: %.100s", contract)
@@ -106,7 +141,7 @@ func TestHowToFix(t *testing.T) {
 		t.Fatal(err)
 	}
 	alice, bob, _ := strings.Cut(howToFix(t, db), "\n  2. ")
-	if !strings.HasPrefix(alice, "\n  How to fix\n  1. User alice ") || !strings.Contains(alice, "removes iam:CreateAccessKey from policy rotate-keys") {
+	if !strings.Contains(alice, "\n  How to fix\n  1. User alice ") || !strings.Contains(alice, "removes iam:CreateAccessKey from policy rotate-keys") {
 		t.Errorf("alice's fix: %s", alice)
 	}
 	if !strings.Contains(bob, "removes iam:PassRole") || !strings.Contains(bob, `"Action":["ec2:RunInstances"]`) {
@@ -132,12 +167,174 @@ func TestSameCommandsAreOneFix(t *testing.T) {
 	if !strings.Contains(got, "     Affects:     "+user+"carol\n") {
 		t.Errorf("carol, who loses access too, is not in Affects:\n%s", got)
 	}
-	// Both principals' warnings are kept.
-	if !strings.Contains(got, "If "+user+"bob really") || !strings.Contains(got, "If "+user+"carol really") {
-		t.Errorf("a warning is missing:\n%s", got)
+	// On the screen they are one problem that names both.
+	if got := screen(t, db); strings.Count(got, "PROBLEM") != 2 || !strings.Contains(got, "\n\n  User    bob\n  User    carol\n  Why     ") ||
+		strings.Count(got, "     aws ") != 2 {
+		t.Errorf("not one problem for bob and carol:\n%s", got)
 	}
 	if strings.Contains(got, "  3. ") {
 		t.Errorf("more than two fixes:\n%s", got)
+	}
+}
+
+const alicesFix = `aws iam create-policy-version --policy-arn arn:aws:iam::111122223333:policy/rotate-keys --policy-document '{"Statement":[{"Action":["iam:ListAccessKeys"],"Effect":"Allow","Resource":"*","Sid":"RotateKeys"}],"Version":"2012-10-17"}' --set-as-default`
+
+const wantScreen = `PROBLEM  This user can take over another user
+
+  User    alice
+  Why     It can create an access key for another user and act as them.
+
+FIX IT
+
+  1. Open the lab shell:
+     make shell
+
+  2. Paste this, then type exit:
+     ` + alicesFix + `
+
+  3. Check that it worked:
+     make verify
+`
+
+func TestScreen(t *testing.T) {
+	db, _, err := evaluateSample(t, `UPDATE iam_user SET attached_policy_arns = '[]' WHERE name = 'bob'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := screen(t, db); got != wantScreen {
+		t.Errorf("want:\n%s", wantScreen)
+	}
+	// Two problems are numbered, with one FIX IT for both.
+	if db, _, err = evaluateSample(t, ""); err != nil {
+		t.Fatal(err)
+	}
+	got := screen(t, db)
+	if !strings.HasPrefix(got, "PROBLEM 1  This user can take over") || !strings.Contains(got, "\n\nPROBLEM 2  ") ||
+		strings.Count(got, "FIX IT") != 1 || strings.Count(got, "     aws ") != 2 {
+		t.Errorf("two problems:\n%s", got)
+	}
+}
+
+// removed takes away what one finding of alice or bob needs, as its fix would.
+func removed(user string) string {
+	return `UPDATE iam_user SET attached_policy_arns = '[]' WHERE name = '` + user + `';`
+}
+
+func TestCompare(t *testing.T) {
+	const alice, bob = "This user can take over another user", "This user can start a server with a stronger role"
+	const denied = `UPDATE iam_policy SET policy = json_insert(policy, '$.Statement[#]', policy -> '$.Statement[0]') WHERE name = 'rotate-keys';
+		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn);`
+	for _, c := range []struct{ name, before, after, want string }{
+		{"fixed", "", removed("alice") + removed("bob"),
+			"FIXED  Every problem is gone\n\n  Gone        " + alice + " (alice)\n  Gone        " + bob + " (bob)\n"},
+		{"one user", removed("bob"), removed("alice") + removed("bob"),
+			"FIXED  Every problem is gone\n\n  Gone        " + alice + "\n"},
+		{"deleted", removed("bob"), removed("bob") + `DELETE FROM iam_user WHERE name = 'alice'`,
+			"FIXED  Every problem is gone\n\n  Gone        " + alice + " (alice, deleted)\n"},
+		{"not fixed", "", "",
+			"NOT FIXED\n\n  Still open  " + alice + " (alice)\n  Still open  " + bob + " (bob)\n"},
+		{"one of two fixed", "", removed("alice"),
+			"NOT FIXED\n\n  Gone        " + alice + " (alice)\n  Still open  " + bob + " (bob)\n"},
+		{"fixed, but a new one appeared", removed("bob"), removed("alice"),
+			"NOT FIXED\n\n  Gone        " + alice + " (alice)\n  New         " + bob + " (bob)\n"},
+		{"no safe command", removed("bob") + denied, removed("bob") + denied, "NOT FIXED\n\n  Still open  "},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			before, _, err := evaluateSample(t, c.before)
+			if err != nil {
+				t.Fatal(err)
+			}
+			after, _, err := evaluateSample(t, c.after)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var b bytes.Buffer
+			fixed, err := utils.PrintChanges(t.Context(), &b, Queries, file(t, before), file(t, after))
+			if err != nil {
+				t.Fatal(err)
+			}
+			readable(t, b.String())
+			if fixed == strings.HasPrefix(b.String(), "NOT FIXED") {
+				t.Errorf("fixed is %v, but the screen says otherwise", fixed)
+			}
+			// Only what has a safe command and is still open gets a FIX IT.
+			got, steps, fix := strings.Cut(b.String(), "\nFIX IT\n")
+			if c.name == "no safe command" {
+				if fix || !strings.HasPrefix(got, c.want) || !strings.Contains(got, "by hand") {
+					t.Errorf("want the reason and no FIX IT")
+				}
+			} else if got != c.want || fix == fixed || fix && strings.Count(steps, "     aws ") != strings.Count(got, "Still open")+strings.Count(got, "New ") {
+				t.Errorf("want:\n%s", c.want)
+			}
+			if got := howToFix(t, after); !strings.Contains(got, "\nWhat changed\n  ") {
+				t.Errorf("details has no change:\n%s", got)
+			}
+		})
+	}
+}
+
+// Two fixes that write the same policy would undo each other: only the first
+// is printed, and the next snapshot gives the second. Fixes that write
+// different policies are printed together.
+func TestFixesThatClash(t *testing.T) {
+	doc := func(actions string) string {
+		return `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["iam:ListUsers",` + actions + `],"Resource":"*"}]}`
+	}
+	const key, password = `"iam:CreateAccessKey"`, `"iam:CreateLoginProfile"`
+	managed := func(name, actions string) string {
+		return `UPDATE iam_policy SET policy = '` + doc(actions) + `' WHERE name = '` + name + `';
+			UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn);`
+	}
+	inline := func(policies ...string) string {
+		return `UPDATE iam_user SET attached_policy_arns = '[]', inline_policies = '[` + strings.Join(policies, ",") + `]' WHERE name = 'alice';`
+	}
+	policy := func(name, actions string) string {
+		return `{"PolicyName":"` + name + `","PolicyDocument":` + doc(actions) + `}`
+	}
+	alone := removed("bob")
+	const held = "\nFIX IT\n\n  Problem 2 needs its own fix. make verify shows it next.\n\n  1. "
+	for _, c := range []struct {
+		name, edit, next string // next: the account after the first fix; "" if both are printed
+	}{
+		{"one managed policy", alone + managed("rotate-keys", key+","+password), alone + managed("rotate-keys", password)},
+		{"two managed policies", managed("rotate-keys", key) + managed("start-servers", password), ""},
+		{"one inline policy", alone + inline(policy("a", key+","+password)), alone + inline(policy("a", password))},
+		{"two inline policies", alone + inline(policy("a", key), policy("b", password)), ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			before, _, err := evaluateSample(t, c.edit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, commands := screen(t, before), 2
+			if c.next != "" {
+				commands = 1
+			}
+			if strings.Count(got, "PROBLEM ") != 2 || strings.Count(got, "     aws ") != commands || strings.Contains(got, held) != (c.next != "") {
+				t.Fatalf("want 2 problems and %d commands", commands)
+			}
+			if c.next == "" {
+				return
+			}
+			// Nothing done: make verify holds the same one back, and numbers the problems.
+			for _, v := range []struct {
+				edit string
+				held bool
+			}{{c.edit, true}, {c.next, false}} {
+				after, _, err := evaluateSample(t, v.edit)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var b bytes.Buffer
+				if _, err := utils.PrintChanges(t.Context(), &b, Queries, file(t, before), file(t, after)); err != nil {
+					t.Fatal(err)
+				}
+				readable(t, b.String())
+				if strings.Count(b.String(), "     aws ") != 1 || strings.Contains(b.String(), held) != v.held || strings.Contains(b.String(), "  Still open  Problem 2: ") != v.held {
+					t.Errorf("held back should be %v", v.held)
+				}
+			}
+		})
 	}
 }
 
@@ -150,8 +347,19 @@ func TestNoSafeCommand(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := howToFix(t, db)
-	if !strings.Contains(got, "\n  No safe command: arn:aws:iam::111122223333:user/alice  CTL.IAM.ESCALATE.CREATEACCESSKEY.001: policy ") || !strings.Contains(got, "\n  1. User bob ") {
+	if !strings.Contains(got, "\n  No safe command: arn:aws:iam::111122223333:user/alice  CTL.IAM.ESCALATE.CREATEACCESSKEY.001: policy ") || !strings.Contains(got, "\n  2. User bob ") {
 		t.Errorf("%s", got)
+	}
+
+	if got := screen(t, db); !strings.Contains(got, "  No fix  Fix this one by hand: ") || strings.Count(got, "     aws ") != 1 {
+		t.Errorf("the screen does not say why:\n%s", got)
+	}
+	// With no command at all there is no FIX IT.
+	if _, err := db.Exec(`DELETE FROM findings WHERE principal LIKE '%bob'`); err != nil {
+		t.Fatal(err)
+	}
+	if got := screen(t, db); strings.Contains(got, "FIX IT") || strings.Contains(got, "make ") || !strings.Contains(got, "  No fix  ") {
+		t.Errorf("want the reason instead of FIX IT:\n%s", got)
 	}
 
 	// Any other error stops the run.
@@ -200,7 +408,7 @@ func TestQuoteInCommand(t *testing.T) {
 func wantNoFixes(t *testing.T, db *sql.DB) {
 	t.Helper()
 	var saved, printed int
-	if err := db.QueryRow(`SELECT (SELECT count(*) FROM fixes), (SELECT count(*) FROM how_to_fix)`).Scan(&saved, &printed); err != nil {
+	if err := db.QueryRow(`SELECT (SELECT count(*) FROM fixes), (SELECT count(*) FROM details)`).Scan(&saved, &printed); err != nil {
 		t.Fatal(err)
 	}
 	if saved != 0 || printed != 0 {

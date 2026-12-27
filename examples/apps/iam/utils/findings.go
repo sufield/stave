@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 	"io"
+	"io/fs"
 	"strings"
 
 	"github.com/sufield/stave/pkg/stave"
@@ -27,8 +28,8 @@ func SaveFindings(ctx context.Context, db *sql.DB, snap *iam.Snapshot, obs []byt
 		return err
 	}
 	for _, f := range findings {
-		if _, err := tx.ExecContext(ctx, `INSERT INTO findings VALUES (?, ?, ?, ?)`,
-			string(f.AssetID), string(f.ControlID), string(f.Severity), f.Remediation.Action); err != nil {
+		if _, err := tx.ExecContext(ctx, `INSERT INTO findings VALUES (?, ?, ?, ?, ?)`,
+			string(f.AssetID), string(f.ControlID), string(f.Severity), f.ControlName, f.Remediation.Action); err != nil {
 			return err
 		}
 	}
@@ -41,30 +42,57 @@ func SaveFindings(ctx context.Context, db *sql.DB, snap *iam.Snapshot, obs []byt
 	return tx.Commit()
 }
 
-// PrintReport writes the findings in the database at path, and how to fix
-// them, to w.
+// PrintReport writes each problem, and how to fix them, from the database at
+// path to w.
 func PrintReport(ctx context.Context, w io.Writer, path string) error {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	for _, query := range []string{`SELECT line FROM report`, `SELECT line FROM how_to_fix`} {
-		rows, err := db.QueryContext(ctx, query)
-		if err != nil {
-			return err
-		}
-		defer rows.Close()
-		for rows.Next() {
-			var line string
-			if err := rows.Scan(&line); err != nil {
-				return err
-			}
-			fmt.Fprintln(w, line)
-		}
-		if err := rows.Err(); err != nil {
-			return err
-		}
+	return printLines(ctx, w, db, `SELECT line FROM screen WHERE page = 'before'`)
+}
+
+// PrintChanges saves what differs between the databases at before and after
+// in the second one, with compare.sql, and writes it to w, with how to fix
+// what is still open. fixed is what the screen says: true only if every problem in before is gone and none is new.
+func PrintChanges(ctx context.Context, w io.Writer, queries fs.FS, before, after string) (fixed bool, err error) {
+	query, err := fs.ReadFile(queries, "compare.sql")
+	if err != nil {
+		return false, err
 	}
-	return nil
+	// mode=rw and mode=ro: a missing file is an error, not a new empty database.
+	db, err := sql.Open("sqlite3", "file:"+after+"?mode=rw")
+	if err != nil {
+		return false, err
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1) // an attached file belongs to one connection
+	if _, err := db.ExecContext(ctx, `ATTACH ? AS was`, "file:"+before+"?mode=ro"); err != nil {
+		return false, err
+	}
+	if _, err := db.ExecContext(ctx, string(query)); err != nil {
+		return false, err
+	}
+	if err := db.QueryRowContext(ctx, `SELECT is_fixed FROM verdict`).Scan(&fixed); err != nil {
+		return false, err
+	}
+	return fixed, printLines(ctx, w, db, `SELECT line FROM screen WHERE page = 'after'`)
+}
+
+// printLines writes the one column of query's rows to w.
+func printLines(ctx context.Context, w io.Writer, db *sql.DB, query string) error {
+	rows, err := db.QueryContext(ctx, query)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var line string
+		if err := rows.Scan(&line); err != nil {
+			return err
+		}
+		fmt.Fprintln(w, line)
+	}
+	return rows.Err()
 }

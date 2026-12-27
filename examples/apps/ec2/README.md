@@ -1,12 +1,10 @@
 # ec2
 
-> **This is a sample app.** It shows one complete pipeline, built with one set of choices: Steampipe to collect, SQLite to store, and Go to connect the steps. Swap any of them for the tools you already use. It has the same stages and layout as [`apps/iam`](../iam), so if you have read one you can read the other.
-
-This demo finds a public EC2 instance that still answers IMDSv1 requests, so a flaw in its software could let an attacker steal its role's keys. It prints the AWS CLI command that fixes it, waits while you run that command, then takes a new snapshot and shows that the attack chain is gone. It uses Steampipe, SQLite, [transform](https://github.com/sufield/transform), [Stave](https://github.com/sufield/stave) and [remediation](https://github.com/sufield/remediation) as libraries in one Go program. It runs only on the local AWS emulator, and refuses any other endpoint.
+This lab finds a public EC2 server whose role keys an attacker could steal. You run the command that fixes it, and a second program checks that it worked. It runs only on a local AWS emulator, never on your AWS account.
 
 ## Run it
 
-You need only Git, `make` and Docker. The first run builds two images, which takes a few minutes:
+You need only Git, `make` and Docker. The first run takes a few minutes, because it builds two images:
 
 ```
 git clone https://github.com/sufield/stave.git
@@ -14,86 +12,83 @@ cd stave/examples/apps/ec2
 make demo
 ```
 
-It sets up two instances: a public one with a role that allows IMDSv1, and a private one that requires tokens. Then it prints (`...` marks text cut here):
+It sets the lab up, finds the problem, prints the fix and leaves the lab running:
 
 ```
-Before the fix
-  2 instances collected
-  HIGH      arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  CTL.EC2.IMDSV2.001  EC2 Instances Must Require IMDSv2
-  HIGH      arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  CTL.EC2.PUBLIC.001  EC2 Instances Must Not Have Public IP Addresses
-  CRITICAL  arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  ec2_public_credential_exposure  attack chain, because of CTL.EC2.IMDSV2.001 and CTL.EC2.PUBLIC.001. At risk: the role in instance profile arn:aws:iam::000000000000:instance-profile/ec2-app-web
-  49 other EC2 controls were not decided, because this app does not collect the data they need
+PROBLEM  An attacker could steal the keys of this server's role
 
-  How to fix
-  1. Instance i-01e4a1b4e8baa0d46 in us-east-1 has a metadata service: a local address where software on the instance gets its settings and, if it ...
-     Closes:      arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  CTL.EC2.IMDSV2.001
-     Run:         aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-01e4a1b4e8baa0d46 --http-tokens required
-     Undo:        aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-01e4a1b4e8baa0d46 --http-tokens optional
-     Affects:     no other resource
-     Check first: Software on this instance that still uses IMDSv1 will stop getting answers from the metadata service: its region, instance ID and ...
-  No safe command: CTL.EC2.PUBLIC.001: there is no command for the public IP of arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46: some instances need a public address ... so a person has to decide. ...
+  Server  i-010298f71b9b64cc6
+  Why     It hands out role keys without a token. A software flaw could leak
+          them to anyone on the internet.
 
-Run the command above in another terminal (make shell). Then press Enter to check again.
+FIX IT
+
+  1. Open the lab shell:
+     make shell
+
+  2. Paste this, then type exit:
+     aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-010298f71b9b64cc6 --http-tokens required
+
+  3. Check that it worked:
+     make verify
 ```
 
-Now fix it, as an engineer would. In another terminal, in the same folder, `make shell` opens a shell with the AWS CLI already pointed at the emulator. Paste the `Run:` command there, then go back and press Enter:
+The lab shell reaches the lab and not your AWS account. After the fix, `make verify` prints:
 
 ```
-What changed
-  2 instances collected this time
-  GONE         arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  CTL.EC2.IMDSV2.001
-  GONE         arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  ec2_public_credential_exposure
-  STILL THERE  arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46  CTL.EC2.PUBLIC.001: there is no command for the public IP of arn:aws:ec2:us-east-1:000000000000:instance/i-01e4a1b4e8baa0d46: some instances need a public address ... so a person has to decide. ...
+FIXED  An attacker can no longer steal the role's keys without a token
 
-The attack chain is gone. This is about that chain only, not the rest of the account.
+  Gone        IMDSv1 allowed
+  Gone        The attack chain
+  Still open  Public IP: Decide whether this server needs a public IP
 ```
 
-The public IP finding stays, because only a person can decide whether the instance needs that address. If you press Enter without running the command, everything is still there and the exit code is 1.
+Without the fix it prints `NOT FIXED`, and what is gone and still open. Run it as often as you like. The public IP stays, because only a person can decide whether a server needs one.
 
-The program never runs a fix while you are there to do it. With no terminal attached, as in CI, the lab code runs the printed command itself, says so, and continues. The lab is destroyed at the end, also after an error or Ctrl-C. `docker compose -f lab/compose.yaml down -v` removes the emulator too.
-
-| Exit code | Meaning |
-|---|---|
-| 0 | the first run found the chain, and the second shows it is gone |
-| 1 | the second run still finds it, or the first did not |
-| 2 | bad input, or setup, collection or evaluation failed |
-
-`make demo` prints the program's code as `make: *** [demo] Error 1` (or 2) and then exits 2 itself.
+When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` also removes the lab.
 
 ## How it works
+
+| Program | What it does |
+|---|---|
+| `make demo` | Takes a snapshot, finds the problem, prints the fix |
+| You | Run the fix |
+| `make verify` | Takes a new snapshot, runs the same pipeline, says `FIXED` or `NOT FIXED` |
+
+This is a sample app: one complete pipeline in Go, with Steampipe to collect, SQLite to store, and [transform](https://github.com/sufield/transform), [Stave](https://github.com/sufield/stave) and [remediation](https://github.com/sufield/remediation) as libraries. Swap any of them for the tools you already use. It has the same stages and layout as [`apps/iam`](../iam).
 
 ```
 collect -> preprocess -> validate collected -> transform -> validate transformed -> apply -> findings -> remediate
 ```
 
-Start with `runPipeline` in [`pipeline.go`](pipeline.go): it is these eight steps, one after the other. [`main.go`](main.go) runs it twice, before and after the fix.
+Start with `Run` in [`pipeline/pipeline.go`](pipeline/pipeline.go): it is these eight steps, one after the other. [`main.go`](main.go) (`make demo`) and [`verify/main.go`](verify/main.go) both call it. Neither program ever runs a fix.
 
 | To learn | Read |
 |---|---|
-| How data is collected | [`utils/collect.go`](utils/collect.go), [`queries/ec2_instance.sql`](queries/ec2_instance.sql) |
+| How data is collected | [`utils/collect.go`](utils/collect.go), [`pipeline/ec2_instance.sql`](pipeline/ec2_instance.sql) |
 | How Steampipe is loaded, and what it lacks | [`utils/steampipe.go`](utils/steampipe.go), [`utils/restart.go`](utils/restart.go) |
 | How an empty snapshot is refused | [`utils/preprocess.go`](utils/preprocess.go) |
 | How transform's contracts are checked | [`utils/validate.go`](utils/validate.go) |
 | How an undecided result is caught | [`utils/apply_check.go`](utils/apply_check.go) |
-| How findings, chains and fixes are saved and printed | [`utils/findings.go`](utils/findings.go), [`utils/fixes.go`](utils/fixes.go), the views in [`schema.sql`](schema.sql) |
-| How the two runs are compared | [`queries/compare.sql`](queries/compare.sql) |
+| How findings, chains and fixes are saved and printed | [`utils/findings.go`](utils/findings.go), [`utils/fixes.go`](utils/fixes.go) |
+| How the screen and the details are laid out | the views in [`pipeline/schema.sql`](pipeline/schema.sql) |
+| How the two runs are compared | [`pipeline/compare.sql`](pipeline/compare.sql) |
 | How the lab works (optional) | [`lab/`](lab) |
 
-Each run leaves its rows, the JSON Stave was given and the results in `lab/out/before.db` and `lab/out/after.db`:
+`make demo` leaves its rows, the JSON Stave was given and the results in `lab/out/before.db`, and `make verify` in `lab/out/after.db`. The `details` view has everything the screen leaves out: ARNs, control IDs, the full explanations, undo, and what changed. It needs SQLite 3.44 or later:
 
 ```
-sqlite3 lab/out/before.db "SELECT chain, control FROM chain_controls"
+sqlite3 lab/out/before.db "SELECT line FROM details"
+sqlite3 lab/out/after.db "SELECT line FROM details"
 ```
 
-## What this does not check
+| Exit code | `ec2` (`make demo`) | `verify` (`make verify`) |
+|---|---|---|
+| 0 | found the attack chain; the lab is running | `FIXED` |
+| 1 | did not find it; the lab is removed | `NOT FIXED`, even if the attack chain is gone |
+| 2 | an error or Ctrl-C; the lab is removed | an error, or no lab: `Run make demo first.` |
 
-- **IPv6:** only public IPv4 addresses count as public.
-- **User data:** the chain can also include secrets in user data. This app does not collect it.
-- **Whether the role is an admin:** it names the instance profile, not what its role may do. [`apps/iam`](../iam) checks roles.
-- **Security groups:** a public IP does not prove that a port is open.
-- **Everything else:** Stave could not decide 49 other EC2 controls on this data. `CTL.EC2.INCOMPLETE.001`, which says disk encryption was not collected, is in the `findings` table but not printed.
-
-No findings, or a chain that is gone, does not mean the account is safe.
+These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. A second Ctrl-C during `make demo` quits at once and leaves the lab; `make clean` removes it.
 
 ## Settings
 
@@ -104,8 +99,49 @@ Every setting is in one of two files, read with `os.Getenv`. Go has no defaults:
 
 ## Change it
 
-- **Another instance:** edit [`lab/scenario/main.tf`](lab/scenario/main.tf), for example `http_tokens = "required"` on the public instance. The first run then finds no chain, and the program exits 1.
-- **Another control:** collect its data in `queries/` and `schema.sql`, map it in your own transform, and add it to `EC2_CONTROLS`. The run fails if Stave cannot decide it on every instance.
-- **A real account:** not supported here. `LocalEmulator` in [`lab/deploy.go`](lab/deploy.go) refuses it, and the pipeline itself never mentions the lab.
+- **Another instance:** edit [`lab/scenario/main.tf`](lab/scenario/main.tf), for example `http_tokens = "required"` on the public instance. `make demo` then finds no chain and exits with an error.
+- **Another control:** collect its data in `pipeline/ec2_instance.sql` and `pipeline/schema.sql`, map it in your own transform, and add it to `EC2_CONTROLS`. The run fails if Stave cannot decide it on every instance.
+- **A real account:** this app does not collect from one. `LocalEmulator` in [`lab/deploy.go`](lab/deploy.go) refuses it, and the pipeline itself never mentions the lab.
 
 This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release.
+
+## Using this on a real server
+
+This app runs only on the emulator, but the fix is the same on a real server. Use your own region and instance ID.
+
+**Check this first.** See whether software on the server still asks for its settings or keys without a token, over the last 14 days:
+
+```
+aws cloudwatch get-metric-statistics --region REGION --namespace AWS/EC2 --metric-name MetadataNoToken --dimensions Name=InstanceId,Value=INSTANCE_ID --start-time START --end-time END --period 86400 --statistics Sum
+```
+
+Go if every Sum is 0. If any is above 0, update that software first, or it will stop getting them. An empty answer is not a go: the server may have been off. If the server runs containers and its hop limit is 1, first decide whether to raise it to 2, or they may stop getting settings and keys.
+
+**Fix:**
+
+```
+aws ec2 modify-instance-metadata-options --region REGION --instance-id INSTANCE_ID --http-tokens required
+```
+
+**Undo:**
+
+```
+aws ec2 modify-instance-metadata-options --region REGION --instance-id INSTANCE_ID --http-tokens optional
+```
+
+**Good to know:**
+
+- If an Auto Scaling group or launch template made the server, fix it there too.
+- This doesn't cancel stolen keys. If you suspect theft, check the role's use.
+- A fix is made from a snapshot. Take a new one if the server has changed since.
+- Decide whether the server needs a public IP.
+
+**What this app does not check:**
+
+- **IPv6:** only public IPv4 addresses count as public.
+- **User data:** the chain can also include secrets in user data. This app does not collect it.
+- **Whether the role is an admin:** it names the instance profile, not what its role may do. [`apps/iam`](../iam) checks roles.
+- **Security groups:** a public IP does not prove that a port is open.
+- **Everything else:** Stave could not decide 49 other EC2 controls on this data. `CTL.EC2.INCOMPLETE.001`, which says disk encryption was not collected, is in the `findings` table but not printed.
+
+No findings, or a chain that is gone, does not mean the account is safe.

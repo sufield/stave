@@ -14,7 +14,7 @@ var SettingNames = []string{
 	"EC2_CA_BUNDLE",            // the emulator's CA certificate
 	"EC2_ACCOUNT",              // the emulator's account, the only one accepted
 	"EC2_CHAIN",                // the attack chain the first run must find
-	"EC2_OUT",                  // the two result databases
+	"EC2_OUT",                  // the two result databases, before.db and after.db
 	"EC2_SCENARIO",             // the lab's Terraform files
 	"EC2_DESTROY_TIMEOUT",      // how long destroying the lab may take
 	"EC2_TERRAFORM_WAIT_DELAY", // how long Terraform may take to stop after an interrupt

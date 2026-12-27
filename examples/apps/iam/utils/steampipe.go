@@ -18,7 +18,7 @@ type Steampipe struct {
 // CheckExtension says whether the extension is at path.
 func CheckExtension(path string) error {
 	if _, err := os.Stat(path); err != nil {
-		return fmt.Errorf("%w (install it with make install)", err)
+		return fmt.Errorf("%w (make demo has it in its image)", err)
 	}
 	return nil
 }
@@ -39,7 +39,9 @@ func loadSteampipe(extension string) (err error) {
 	return steampipe.Ping()
 }
 
-// configureSteampipe points the extension on db's connection at c.
+// configureSteampipe points the extension on db's connection at c. It must
+// run again before every collection: until it does, the extension may answer
+// from its cache, with the data of the collection before.
 func configureSteampipe(ctx context.Context, db *sql.DB, c Connection) error {
 	config := fmt.Sprintf("regions = [%q]\ndefault_region = %q\nendpoint_url = %q\naccess_key = %q\nsecret_key = %q\nmax_error_retry_attempts = %d\n",
 		c.Region, c.Region, c.Endpoint, c.KeyID, c.Secret, c.Retries)

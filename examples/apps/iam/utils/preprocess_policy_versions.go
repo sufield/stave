@@ -3,8 +3,8 @@
 // switch versions (iam:SetDefaultPolicyVersion) can only be judged with
 // them, so Preprocess makes this one AWS call, GetAccountAuthorizationDetails,
 // to fill iam_policy_version. It can be deleted when Steampipe's AWS plugin
-// gets a table for policy versions: then a query in queries/ fills the table
-// during Collect.
+// gets a table for policy versions: then a query beside
+// iam_policy.sql fills the table during Collect.
 package utils
 
 import (

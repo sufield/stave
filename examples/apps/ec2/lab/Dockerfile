@@ -1,4 +1,4 @@
-# The program with Steampipe, Terraform, its AWS provider and the AWS CLI, so
+# Both programs with Steampipe, Terraform, its AWS provider and the AWS CLI, so
 # running the lab downloads nothing. Run it through lab/compose.yaml (make
 # demo). Its build context is examples/apps/ec2.
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS steampipe
@@ -19,7 +19,7 @@ FROM golang:1.27.5-trixie@sha256:9e90ede802d84ae4c908cea5ebd9751386bd5c925d94e51
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
-    go build -trimpath -o /ec2 .
+    go build -trimpath -o /out/ . ./verify
 
 FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979
 COPY --from=steampipe /opt/steampipe /opt/steampipe
@@ -28,6 +28,6 @@ COPY --from=terraform /bin/terraform /usr/local/bin/terraform
 COPY --from=terraform /init/.terraform/providers /usr/local/share/terraform/plugins
 COPY --from=aws /usr/local/aws-cli /usr/local/aws-cli
 RUN ln -s /usr/local/aws-cli/v2/current/bin/aws /usr/local/bin/aws
-COPY --from=build /ec2 /usr/local/bin/ec2
+COPY --from=build /out/ /usr/local/bin/
 WORKDIR /work
 ENTRYPOINT ["ec2"]

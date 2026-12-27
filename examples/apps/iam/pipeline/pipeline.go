@@ -1,4 +1,6 @@
-package main
+// Package pipeline finds the ways an IAM user or role can become account
+// admin. make demo, make verify and make check-labs all run it.
+package pipeline
 
 import (
 	"bytes"
@@ -9,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"strings"
 
 	remediation "github.com/sufield/remediation/iam"
 	"github.com/sufield/stave/pkg/stave"
@@ -18,23 +19,26 @@ import (
 	"github.com/sufield/stave/examples/apps/iam/utils"
 )
 
-// schema is the tables of each database; queries fill the first four.
+// schema is the tables and views of each database.
 //
 //go:embed schema.sql
 var schema string
 
-//go:embed queries/*.sql
-var queries embed.FS
+// Queries is the SQL that fills the first four tables and compares two
+// databases.
+//
+//go:embed iam_user.sql iam_role.sql iam_group.sql iam_policy.sql compare.sql
+var Queries embed.FS
 
-// runPipeline finds one AWS account's privilege-escalation paths and saves
+// Run finds one AWS account's privilege-escalation paths and saves
 // them in one SQLite file: collect -> preprocess -> transform -> apply ->
 // findings -> remediate, with transform's published contracts checked on both
 // sides of transform. Every error starts with its stage's name, and a failure leaves
 // no database file: a half-filled one could read as "0 paths".
-func runPipeline(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.Finding, err error) {
+func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.Finding, err error) {
 	// 1. Collect: Steampipe reads IAM into SQLite. On failure Collect has
 	// already removed the file.
-	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, dbPath, schema, queries)
+	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, dbPath, schema, Queries)
 	if err != nil {
 		return nil, fmt.Errorf("collect: %w", err)
 	}
@@ -131,8 +135,8 @@ func remediate(ctx context.Context, db *sql.DB, snap *iam.Snapshot, findings []s
 		fix, err := remediation.Remediate(ctx, db, mine)
 		fix.Principal, fix.Control = principal, control // empty when there is no fix
 		noFix := ""
-		if errors.Is(err, remediation.ErrNoFix) {
-			noFix = strings.TrimPrefix(err.Error(), remediation.ErrNoFix.Error()+": ")
+		if no := (*remediation.NoFixError)(nil); errors.As(err, &no) {
+			noFix, fix.Details = no.Text, no.Details
 		} else if err != nil {
 			return nil, fmt.Errorf("%s %s: %w", principal, control, err)
 		}

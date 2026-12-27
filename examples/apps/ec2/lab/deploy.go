@@ -16,6 +16,9 @@ import (
 	"github.com/sufield/stave/examples/apps/ec2/utils"
 )
 
+// RemoveAll removes the emulator, and with it whatever a lab left there.
+const RemoveAll = "make clean"
+
 var defaultKeys = regexp.MustCompile(`\[default\][^\[]*?aws_access_key_id\s*=\s*(\S+)\s+aws_secret_access_key\s*=\s*(\S+)`)
 
 // LocalEmulator is the connection to the emulator s names. It refuses any
@@ -50,28 +53,22 @@ func LocalEmulator(s Settings) (utils.Connection, error) {
 }
 
 // Deploy applies the lab's Terraform files on the emulator. When it fails it
-// has already removed what it made; otherwise the caller must call destroy.
+// has already removed what it made; otherwise, also after an interrupt that
+// came too late to stop it, the caller may call destroy; make clean also
+// removes everything.
 func Deploy(ctx context.Context, em utils.Connection, s Settings) (destroy func() error, err error) {
-	// Ask before creating anything there.
-	account, err := awsShell(ctx, "aws sts get-caller-identity --query Account --output text")
-	if err != nil {
-		return nil, fmt.Errorf("the AWS emulator does not answer at %s: %w", em.Endpoint, err)
-	}
-	if account != em.Account {
-		return nil, fmt.Errorf("refusing: account %s is not the emulator's account %s", account, em.Account)
-	}
-
 	dir, err := os.MkdirTemp("", "ec2-")
 	if err != nil {
 		return nil, err
 	}
 	destroy = func() error {
+		fmt.Fprintln(os.Stderr, "Removing the lab, about 20 seconds...")
 		defer os.RemoveAll(dir)
-		// Not ctx: Ctrl-C must not stop this, or the next run would find leftovers.
+		// Not ctx: Ctrl-C must not stop this, or something would be left behind.
 		ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), s.DestroyTimeout)
 		defer stop()
 		if err := terraform(ctx, em, s, dir, "destroy", "-auto-approve"); err != nil {
-			return fmt.Errorf("the lab was not destroyed; restart the emulator to clear it: %w", err)
+			return fmt.Errorf("the lab was not removed; to remove everything, run %s: %w", RemoveAll, err)
 		}
 		return nil
 	}
@@ -86,10 +83,11 @@ func Deploy(ctx context.Context, em utils.Connection, s Settings) (destroy func(
 	// Not ctx: an interrupted apply can create a resource without saving it
 	// in its state, and destroy would not find it. Ctrl-C waits for apply,
 	// then destroys everything it made.
+	notNeeded := context.AfterFunc(ctx, func() {
+		fmt.Fprintln(os.Stderr, "First letting the setup finish, so that nothing is left behind. This takes up to 30 seconds...")
+	})
 	err = terraform(context.WithoutCancel(ctx), em, s, dir, "apply", "-auto-approve")
-	if err == nil {
-		err = context.Cause(ctx)
-	}
+	notNeeded()
 	if err != nil {
 		return nil, errors.Join(err, destroy())
 	}
@@ -103,7 +101,7 @@ func terraform(ctx context.Context, em utils.Connection, s Settings, dir string,
 	cmd := exec.CommandContext(ctx, "terraform", append(args, "-input=false", "-no-color")...)
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "TF_IN_AUTOMATION=1", "CHECKPOINT_DISABLE=1",
-		"TF_VAR_endpoint="+em.Endpoint, "TF_VAR_region="+em.Region)
+		"TF_VAR_endpoint="+em.Endpoint, "TF_VAR_region="+em.Region, "TF_VAR_account="+em.Account)
 	// Its own process group, so a terminal Ctrl-C reaches only this program;
 	// Terraform hears from us alone, and only when we choose to stop it.
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}

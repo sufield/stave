@@ -29,7 +29,7 @@ type Settings struct {
 func ReadSettings() (Settings, error) {
 	for _, name := range SettingNames {
 		if os.Getenv(name) == "" {
-			return Settings{}, fmt.Errorf("%s is not set; it belongs in pipeline.env (make run and make demo load it)", name)
+			return Settings{}, fmt.Errorf("%s is not set; it belongs in pipeline.env (make demo loads it)", name)
 		}
 	}
 	retries, err := strconv.Atoi(os.Getenv("IAM_MAX_RETRIES"))

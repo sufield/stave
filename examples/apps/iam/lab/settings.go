@@ -13,8 +13,9 @@ var SettingNames = []string{
 	"IAM_CREDENTIALS_FILE",     // the file the emulator writes its keys to
 	"IAM_CA_BUNDLE",            // the emulator's CA certificate
 	"IAM_ACCOUNT",              // the emulator's account, the only one accepted
-	"IAM_LABS",                 // the labs to run when -labs is not given
-	"IAM_OUT",                  // one result database per lab, and Terraform's provider cache
+	"IAM_LAB",                  // the lab make demo sets up when -lab is not given
+	"IAM_CHECK_LABS",           // the labs make check-labs checks when -labs is not given
+	"IAM_OUT",                  // before.db and after.db, and one database per checked lab
 	"IAM_SCENARIOS",            // the lab Terraform files and setup/
 	"IAM_DESTROY_TIMEOUT",      // how long one lab's destroy may take
 	"IAM_TERRAFORM_WAIT_DELAY", // how long Terraform may take to stop after an interrupt
@@ -23,7 +24,7 @@ var SettingNames = []string{
 // Settings is lab.env, read once at startup.
 type Settings struct {
 	Endpoint, CredentialsFile, CABundle, Account string
-	Labs, Out, Scenarios                         string
+	Lab, CheckLabs, Out, Scenarios               string
 	DestroyTimeout, TerraformWaitDelay           time.Duration
 }
 
@@ -32,7 +33,7 @@ type Settings struct {
 func ReadSettings() (Settings, error) {
 	for _, name := range SettingNames {
 		if os.Getenv(name) == "" {
-			return Settings{}, fmt.Errorf("%s is not set; it belongs in lab/lab.env (make run and make demo load it)", name)
+			return Settings{}, fmt.Errorf("%s is not set; it belongs in lab/lab.env (make demo loads it)", name)
 		}
 	}
 	s := Settings{
@@ -40,7 +41,8 @@ func ReadSettings() (Settings, error) {
 		CredentialsFile: os.Getenv("IAM_CREDENTIALS_FILE"),
 		CABundle:        os.Getenv("IAM_CA_BUNDLE"),
 		Account:         os.Getenv("IAM_ACCOUNT"),
-		Labs:            os.Getenv("IAM_LABS"),
+		Lab:             os.Getenv("IAM_LAB"),
+		CheckLabs:       os.Getenv("IAM_CHECK_LABS"),
 		Out:             os.Getenv("IAM_OUT"),
 		Scenarios:       os.Getenv("IAM_SCENARIOS"),
 	}

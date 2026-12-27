@@ -46,40 +46,41 @@ func SaveFindings(ctx context.Context, db *sql.DB, obs []byte, assessment *stave
 	return tx.Commit()
 }
 
-// PrintReport writes the findings in the database at path, and how to fix
-// them, to w.
+// PrintReport writes each problem that has a fix, and how to fix them, from the database at path to w.
 func PrintReport(ctx context.Context, w io.Writer, path string) error {
 	db, err := sql.Open("sqlite3", path)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	for _, query := range []string{`SELECT line FROM report`, `SELECT line FROM how_to_fix`} {
-		if err := printLines(ctx, w, db, query); err != nil {
-			return err
-		}
-	}
-	return nil
+	return printLines(ctx, w, db, `SELECT line FROM screen WHERE page = 'before'`)
 }
 
-// PrintChanges writes what differs between the databases at before and
-// after to w: queries/compare.sql, one query over both files.
-func PrintChanges(ctx context.Context, w io.Writer, queries fs.FS, before, after string) error {
-	query, err := fs.ReadFile(queries, "queries/compare.sql")
+// PrintChanges saves what differs between the databases at before and after
+// in the second one, with compare.sql, and writes it to w. fixed is
+// what the screen says: false if any server is NOT FIXED.
+func PrintChanges(ctx context.Context, w io.Writer, queries fs.FS, before, after string) (fixed bool, err error) {
+	query, err := fs.ReadFile(queries, "compare.sql")
 	if err != nil {
-		return err
+		return false, err
 	}
-	db, err := sql.Open("sqlite3", ":memory:")
+	// mode=rw and mode=ro: a missing file is an error, not a new empty database.
+	db, err := sql.Open("sqlite3", "file:"+after+"?mode=rw")
 	if err != nil {
-		return err
+		return false, err
 	}
 	defer db.Close()
 	db.SetMaxOpenConns(1) // an attached file belongs to one connection
-	// mode=ro: a missing file is an error, not a new empty database.
-	if _, err := db.ExecContext(ctx, `ATTACH ? AS was; ATTACH ? AS now`, "file:"+before+"?mode=ro", "file:"+after+"?mode=ro"); err != nil {
-		return err
+	if _, err := db.ExecContext(ctx, `ATTACH ? AS was`, "file:"+before+"?mode=ro"); err != nil {
+		return false, err
 	}
-	return printLines(ctx, w, db, string(query))
+	if _, err := db.ExecContext(ctx, string(query)); err != nil {
+		return false, err
+	}
+	if err := db.QueryRowContext(ctx, `SELECT count(*) > 0 AND count(*) = sum(is_fixed) FROM outcome`).Scan(&fixed); err != nil {
+		return false, err
+	}
+	return fixed, printLines(ctx, w, db, `SELECT line FROM screen WHERE page = 'after'`)
 }
 
 // printLines writes the one column of query's rows to w.

@@ -35,10 +35,10 @@ func Collect(ctx context.Context, c Connection, sp Steampipe, path, schema strin
 	return db, collector, nil
 }
 
-// runQueries fills each table from queries/<table>.sql.
+// runQueries fills each table from <table>.sql.
 func runQueries(ctx context.Context, db *sql.DB, queries fs.FS) error {
 	for _, table := range []string{"iam_user", "iam_role", "iam_group", "iam_policy"} { // iam_policy reads the first two
-		query, err := fs.ReadFile(queries, "queries/"+table+".sql")
+		query, err := fs.ReadFile(queries, table+".sql")
 		if err != nil {
 			return err
 		}

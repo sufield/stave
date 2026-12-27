@@ -1,13 +1,12 @@
 // Command ec2 shows a Go program that uses Steampipe, SQLite, transform and
 // Stave as libraries. On the AWS emulator it sets up a public instance that
 // leaks its role's keys, runs the pipeline (collect -> preprocess ->
-// transform -> apply -> findings -> remediate), prints the findings and the
-// command that fixes them, waits while a person runs it, and runs the same
-// pipeline again to show that the attack chain is gone.
+// transform -> apply -> findings -> remediate), prints the problem and the
+// command that fixes it, and leaves the lab running. A person runs the
+// command; verify/ then checks that it worked.
 //
-// Exit codes: 0 the first run found the chain and the second shows it is
-// gone, 1 the second run still finds it or the first did not, 2 bad input,
-// or setup, collection or evaluation failed.
+// Exit codes: 0 it found the attack chain, 1 it did not, 2 bad input, setup,
+// collection or evaluation failed, or Ctrl-C. Only 0 leaves the lab running.
 package main
 
 import (
@@ -24,6 +23,7 @@ import (
 	"github.com/sufield/stave/pkg/stave"
 
 	"github.com/sufield/stave/examples/apps/ec2/lab"
+	"github.com/sufield/stave/examples/apps/ec2/pipeline"
 	"github.com/sufield/stave/examples/apps/ec2/utils"
 )
 
@@ -50,15 +50,37 @@ func main() {
 	}
 	log.SetOutput(utils.ChainWarningFilter{Out: os.Stderr, Prefix: ps.ControlPrefix})
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	fixed, err := demo(ctx, ps, ls, conn)
-	if err != nil {
+	ctx := stopOnInterrupt()
+	found, err := demo(ctx, ps, ls, conn)
+	switch {
+	case err != nil:
 		fail(err)
-	}
-	if !fixed {
+	case found:
+		return
+	case ctx.Err() != nil:
+		fmt.Fprintln(os.Stderr, "Stopped. The lab is removed.")
+		os.Exit(2)
+	default:
+		fmt.Println("The attack chain this demo is about was not found. The lab is removed.")
 		os.Exit(1)
 	}
+}
+
+// stopOnInterrupt returns a context that the first Ctrl-C cancels, so that
+// the program cleans up and exits. The second one exits at once.
+func stopOnInterrupt() context.Context {
+	ctx, cancel := context.WithCancel(context.Background())
+	signals := make(chan os.Signal, 2)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-signals
+		fmt.Fprintln(os.Stderr, "\nStopping. Removing the lab...\nPress Ctrl-C again to quit at once.")
+		cancel()
+		<-signals
+		fmt.Fprintln(os.Stderr, "\nQuit before the lab was removed. To remove everything, run:\n  "+lab.RemoveAll)
+		os.Exit(2)
+	}()
+	return ctx
 }
 
 func fail(err error) {
@@ -66,9 +88,10 @@ func fail(err error) {
 	os.Exit(2)
 }
 
-// demo sets the lab up, runs the pipeline before and after the fix, and says
-// whether the first run found the attack chain and the second did not.
-func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection) (fixed bool, err error) {
+// demo sets the lab up, runs the pipeline, and prints the problem and the fix if
+// it found the attack chain. The lab is left running only then. After a Ctrl-C it returns
+// an error only if the lab could not be removed.
+func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection) (found bool, err error) {
 	before, after := filepath.Join(ls.Out, "before.db"), filepath.Join(ls.Out, "after.db")
 	for _, db := range []string{before, after} { // an old result must not pass for this run's
 		if err := os.Remove(db); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -76,41 +99,42 @@ func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Co
 		}
 	}
 
-	// Set the lab up on the emulator, and destroy it whatever happens next.
-	fmt.Fprintln(os.Stderr, "setting up the lab")
+	fmt.Fprintln(os.Stderr, "Setting up the lab, about 30 seconds...")
 	destroy, err := lab.Deploy(ctx, conn, ls)
+	if errors.Is(err, context.Canceled) {
+		return false, nil // stopped before it made anything
+	}
 	if err != nil {
 		return false, err
 	}
 	defer func() {
-		fmt.Fprintln(os.Stderr, "destroying the lab")
+		if found && err == nil && ctx.Err() == nil {
+			return // left running, for the fix and make verify
+		}
+		if ctx.Err() != nil {
+			found, err = false, nil // the interrupt itself
+		}
+		fmt.Fprintln(os.Stderr)
 		err = errors.Join(err, destroy())
+		// With no before.db, make verify says to run make demo first.
+		if rm := os.Remove(before); !errors.Is(rm, os.ErrNotExist) {
+			err = errors.Join(err, rm)
+		}
 	}()
-
-	fmt.Println("\nBefore the fix")
-	chains, err := runPipeline(ctx, ps, conn, before)
-	if err != nil {
-		return false, err
-	}
-	if err := utils.PrintReport(ctx, os.Stdout, before); err != nil {
-		return false, fmt.Errorf("report: %w", err)
-	}
-	found := func(c stave.ChainFinding) bool { return string(c.ChainID) == ls.Chain }
-	if !slices.ContainsFunc(chains, found) {
-		fmt.Printf("\nThe first run did not find %s, so there is nothing to fix.\n", ls.Chain)
+	if ctx.Err() != nil {
 		return false, nil
 	}
 
-	if err := lab.WaitForFix(ctx, before); err != nil {
+	chains, err := pipeline.Run(ctx, ps, conn, before)
+	if err != nil {
 		return false, err
 	}
-
-	// The same pipeline on a new snapshot.
-	if chains, err = runPipeline(ctx, ps, conn, after); err != nil {
-		return false, err
+	if !slices.ContainsFunc(chains, func(c stave.ChainFinding) bool { return string(c.ChainID) == ls.Chain }) {
+		return false, nil
 	}
-	if err := utils.PrintChanges(ctx, os.Stdout, queries, before, after); err != nil {
-		return false, fmt.Errorf("compare: %w", err)
+	fmt.Println()
+	if err := utils.PrintReport(ctx, os.Stdout, before); err != nil {
+		return false, fmt.Errorf("report: %w", err)
 	}
-	return !slices.ContainsFunc(chains, found), nil
+	return true, nil
 }

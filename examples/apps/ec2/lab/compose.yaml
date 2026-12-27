@@ -2,7 +2,7 @@ name: ec2
 
 services:
   # The deliberately vulnerable instance runs here, never on real AWS. No port
-  # is published: only the program below can reach it.
+  # is published: only the container below can reach it.
   emulator:
     build: ./emulator
     image: ec2-emulator
@@ -20,7 +20,7 @@ services:
     build:
       context: .. # examples/apps/ec2: the program's source
       dockerfile: lab/Dockerfile
-    image: ec2
+    image: ec2 # runs ec2 (make demo), verify (make verify) and the shell (make shell)
     # The emulator's certificate is for 127.0.0.1 only, so share its network.
     network_mode: service:emulator
     depends_on:

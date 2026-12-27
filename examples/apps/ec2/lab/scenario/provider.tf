@@ -18,8 +18,14 @@ variable "region" {
   type = string
 }
 
+# EC2_ACCOUNT in lab/lab.env, also passed by lab/deploy.go.
+variable "account" {
+  type = string
+}
+
 provider "aws" {
   region                  = var.region
+  allowed_account_ids     = [var.account] # refuses any other account before it makes anything
   skip_metadata_api_check = true
   endpoints {
     ec2 = var.endpoint

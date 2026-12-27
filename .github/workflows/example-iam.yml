@@ -1,11 +1,14 @@
 name: Example iam app
 
 # examples/apps/iam is its own Go module (cgo, a SQLite driver), so the
-# main build's ./... skips it. It is pinned to published versions of stave
-# and transform, so a change to pkg/ or the engine cannot affect it: only
-# its own folder triggers this job. Pushes and pull requests run the 3
-# default labs; nightly and manual runs do all 31. The labs run on the AWS
-# emulator, in Docker; no AWS account or secret is used.
+# main build's ./... skips it. It is pinned to published versions of stave,
+# transform and remediation, so a change to pkg/ or the engine cannot affect
+# it: only its own folder triggers this job. This workflow stands in for the
+# engineer: it runs the printed commands of lab 4 in the lab shell, which
+# proves that they work. Then make check-labs tests detection: pushes and
+# pull requests check the 3 default labs; nightly and manual runs all 31.
+# The labs run on the AWS emulator, in Docker; no AWS account or secret is
+# used.
 
 on:
   push:
@@ -61,9 +64,32 @@ jobs:
             iam.cache-to=type=gha,scope=example-iam,mode=max
             emulator.cache-from=type=gha,scope=example-iam-emulator
             emulator.cache-to=type=gha,scope=example-iam-emulator,mode=max
-      - name: The 3 default labs
+      - name: Lab 4, find the problems and print the fix
+        run: |
+          make demo > "$RUNNER_TEMP/screen"
+          cat "$RUNNER_TEMP/screen"
+      # make exits 2 for every error, but prints the program's own code.
+      - name: Verify before the fix, must be NOT FIXED (exit 1)
+        run: |
+          if make verify > "$RUNNER_TEMP/verify" 2>&1; then code=0; else code=$(sed -n 's/^make: .* Error //p' "$RUNNER_TEMP/verify"); fi
+          cat "$RUNNER_TEMP/verify"
+          echo "verify: exit $code, want 1"
+          [ "$code" = 1 ] && grep -q '^NOT FIXED' "$RUNNER_TEMP/verify"
+      - name: Run the printed commands in the lab shell
+        run: grep '^     aws ' "$RUNNER_TEMP/screen" | make shell
+      - name: Verify after the fix, must be FIXED (exit 0)
+        run: |
+          make verify > "$RUNNER_TEMP/verify"
+          cat "$RUNNER_TEMP/verify"
+          grep -q '^FIXED' "$RUNNER_TEMP/verify"
+      - name: Remove the lab
+        run: make clean
+      - name: Check the 3 default labs
         if: github.event_name == 'push' || github.event_name == 'pull_request'
-        run: make demo
-      - name: All 31 labs
+        run: make check-labs
+      - name: Check all 31 labs
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: make demo LABS=all
+        run: make check-labs LABS=all
+      - name: Remove the emulator
+        if: always()
+        run: make clean

@@ -11,8 +11,6 @@ arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 case "${os}_${arch}" in
   linux_amd64)  sum=$IAM_STEAMPIPE_SHA256_LINUX_AMD64 ;;
   linux_arm64)  sum=$IAM_STEAMPIPE_SHA256_LINUX_ARM64 ;;
-  darwin_amd64) sum=$IAM_STEAMPIPE_SHA256_DARWIN_AMD64 ;;
-  darwin_arm64) sum=$IAM_STEAMPIPE_SHA256_DARWIN_ARM64 ;;
   *) echo "no Steampipe extension for ${os}_${arch}" >&2; exit 1 ;;
 esac
 lib=$dir/steampipe_sqlite_aws.so

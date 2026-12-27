@@ -206,7 +206,7 @@ an AWS account.
 
 | Example | What It Demonstrates |
 |---------|---------------------|
-| [apps/iam](apps/iam/) | A complete Go program — Steampipe collects IAM into SQLite, Stave finds the ways to become admin, on 31 vulnerable labs in Docker |
+| [apps/iam](apps/iam/) | A complete Go program — Steampipe collects IAM into SQLite, Stave finds the ways to become admin, prints the fix, and checks again that they are gone, on 31 vulnerable labs in Docker |
 | [apps/ec2](apps/ec2/) | The same pipeline for EC2 — finds a public instance that leaks its role's keys through IMDSv1, prints the fix, and checks again that the attack chain is gone, in Docker |
 | [lib/in-process](lib/in-process/) | Run the full pipeline — validate, evaluate, score — in-process without shelling out to the CLI |
 

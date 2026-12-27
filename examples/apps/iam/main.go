@@ -1,11 +1,12 @@
 // Command iam shows a Go program that uses Steampipe, SQLite, transform and
-// Stave as libraries. For each IAM Vulnerable lab it sets the lab up on the
-// AWS emulator, runs the pipeline (collect -> preprocess -> transform ->
-// apply -> findings -> remediate), prints the findings and the commands that
-// fix them, and destroys the lab. It never runs those commands.
+// Stave as libraries. On the AWS emulator it sets up one lab, where a user or
+// role can become account admin, runs the pipeline (collect -> preprocess ->
+// transform -> apply -> findings -> remediate), prints the problems and the
+// commands that fix them, and leaves the lab running. A person runs the
+// commands; verify/ then checks that they worked.
 //
-// Exit codes: 0 every lab gave its expected result, 1 at least one did not,
-// 2 bad input, or setup, collection or evaluation failed.
+// Exit codes: 0 it found the lab's problem, 1 it did not, 2 bad input, setup,
+// collection or evaluation failed, or Ctrl-C. Only 0 leaves the lab running.
 package main
 
 import (
@@ -15,9 +16,11 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 
 	"github.com/sufield/stave/examples/apps/iam/lab"
+	"github.com/sufield/stave/examples/apps/iam/pipeline"
 	"github.com/sufield/stave/examples/apps/iam/utils"
 )
 
@@ -31,19 +34,17 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	names := flag.String("labs", ls.Labs, "labs to run: numbers or names separated by commas, or all")
+	name := flag.String("lab", ls.Lab, "the lab to set up: its number or name")
 	flag.Parse()
 	if flag.NArg() > 0 {
-		fail(fmt.Errorf("unexpected argument %q; the only flag is -labs", flag.Arg(0)))
+		fail(fmt.Errorf("unexpected argument %q; the only flag is -lab", flag.Arg(0)))
 	}
-	labs, err := lab.FindLabs(*names)
+	labs, err := lab.FindLabs(*name)
 	if err != nil {
 		fail(err)
 	}
-	for _, l := range labs { // an old result must not pass for this run's
-		if err := os.Remove(l.DB(ls.Out)); err != nil && !errors.Is(err, os.ErrNotExist) {
-			fail(err)
-		}
+	if len(labs) != 1 {
+		fail(fmt.Errorf("%q is %d labs; choose one, such as LAB=4", *name, len(labs)))
 	}
 	conn, err := lab.LocalEmulator(ls) // refuses anything but the local emulator
 	if err != nil {
@@ -54,24 +55,37 @@ func main() {
 		fail(err)
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-	detected := 0
-	for _, l := range labs {
-		fmt.Fprintln(os.Stderr, "running", l.Name)
-		ok, err := runLab(ctx, ps, ls, conn, l)
-		if err != nil {
-			fail(fmt.Errorf("%s: %w", l.Name, err))
-		}
-		if ok {
-			detected++
-		}
-	}
-	fmt.Println("\nRun one fix at a time. Then take a new snapshot before the next one, because each fix is written from this snapshot.")
-	fmt.Printf("\n%d of %d labs detected\n", detected, len(labs))
-	if detected < len(labs) {
+	ctx := stopOnInterrupt()
+	found, err := demo(ctx, ps, ls, conn, labs[0])
+	switch {
+	case err != nil:
+		fail(err)
+	case found:
+		return
+	case ctx.Err() != nil:
+		fmt.Fprintln(os.Stderr, "Stopped. The lab is removed.")
+		os.Exit(2)
+	default:
+		fmt.Println("The problem this lab is about was not found. The lab is removed.")
 		os.Exit(1)
 	}
+}
+
+// stopOnInterrupt returns a context that the first Ctrl-C cancels, so that
+// the program cleans up and exits. The second one exits at once.
+func stopOnInterrupt() context.Context {
+	ctx, cancel := context.WithCancel(context.Background())
+	signals := make(chan os.Signal, 2)
+	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-signals
+		fmt.Fprintln(os.Stderr, "\nStopping. Removing the lab...\nPress Ctrl-C again to quit at once.")
+		cancel()
+		<-signals
+		fmt.Fprintln(os.Stderr, "\nQuit before the lab was removed. To remove everything, run:\n  "+lab.RemoveAll)
+		os.Exit(2)
+	}()
+	return ctx
 }
 
 func fail(err error) {
@@ -79,34 +93,56 @@ func fail(err error) {
 	os.Exit(2)
 }
 
-// runLab sets one lab up, runs the pipeline on it, prints its report, and
-// says whether the lab's expected finding is there.
-func runLab(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection, l lab.Lab) (detected bool, err error) {
-	// Set the lab up on the emulator, and destroy it whatever happens next.
+// demo sets l up, runs the pipeline, and prints the problems and the fix if it
+// found the one l is about. The lab is left running only then. After a Ctrl-C
+// it returns an error only if the lab could not be removed.
+func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection, l lab.Lab) (found bool, err error) {
+	before, after := filepath.Join(ls.Out, "before.db"), filepath.Join(ls.Out, "after.db")
+	for _, db := range []string{before, after} { // an old result must not pass for this run's
+		if err := os.Remove(db); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return false, err
+		}
+	}
+
 	client, err := conn.Client()
 	if err != nil {
 		return false, err
 	}
+	fmt.Fprintf(os.Stderr, "Setting up lab %d, %s...\n", l.Number, l.Name)
 	destroy, err := lab.Deploy(ctx, l, conn, client, ls)
+	if errors.Is(err, context.Canceled) {
+		return false, nil // stopped before it made anything
+	}
 	if err != nil {
 		return false, err
 	}
-	defer func() { err = errors.Join(err, destroy()) }()
+	defer func() {
+		if found && err == nil && ctx.Err() == nil {
+			return // left running, for the fix and make verify
+		}
+		if ctx.Err() != nil {
+			found, err = false, nil // the interrupt itself
+		}
+		err = errors.Join(err, destroy())
+		// With no before.db, make verify says to run make demo first.
+		if rm := os.Remove(before); !errors.Is(rm, os.ErrNotExist) {
+			err = errors.Join(err, rm)
+		}
+	}()
+	if ctx.Err() != nil {
+		return false, nil
+	}
 
-	findings, err := runPipeline(ctx, ps, conn, l.DB(ls.Out))
+	findings, err := pipeline.Run(ctx, ps, conn, before)
 	if err != nil {
 		return false, err
 	}
-
-	// Compare with the expected result, then print the report view.
-	detected = l.DetectedIn(findings, ls.Account)
-	verdict := "as expected"
-	if !detected {
-		verdict = "NOT as expected"
+	if !l.DetectedIn(findings, ls.Account) {
+		return false, nil
 	}
-	fmt.Printf("\n%s: %s\n", l.Name, verdict)
-	if err := utils.PrintReport(ctx, os.Stdout, l.DB(ls.Out)); err != nil {
+	fmt.Println()
+	if err := utils.PrintReport(ctx, os.Stdout, before); err != nil {
 		return false, fmt.Errorf("report: %w", err)
 	}
-	return detected, nil
+	return true, nil
 }

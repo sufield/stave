@@ -3,8 +3,9 @@ name: Example ec2 app
 # examples/apps/ec2 is its own Go module (cgo, a SQLite driver), so the
 # main build's ./... skips it. It is pinned to published versions of stave,
 # transform and remediation, so a change to pkg/ or the engine cannot affect
-# it: only its own folder triggers this job. There is no terminal here, so
-# the lab runs the printed fix command itself, which proves that it works.
+# it: only its own folder triggers this job. This workflow stands in for the
+# engineer: it runs the printed command in the lab shell, which proves that
+# it works.
 # The lab runs on the AWS emulator, in Docker; no AWS account or secret is
 # used.
 
@@ -62,5 +63,24 @@ jobs:
             ec2.cache-to=type=gha,scope=example-ec2,mode=max
             emulator.cache-from=type=gha,scope=example-ec2-emulator
             emulator.cache-to=type=gha,scope=example-ec2-emulator,mode=max
-      - name: Find the chain, fix it, and show it is gone
-        run: make demo
+      - name: Find the problem and print the fix
+        run: |
+          make demo > "$RUNNER_TEMP/screen"
+          cat "$RUNNER_TEMP/screen"
+      # make exits 2 for every error, but prints the program's own code.
+      - name: Verify before the fix, must be NOT FIXED (exit 1)
+        run: |
+          if make verify > "$RUNNER_TEMP/verify" 2>&1; then code=0; else code=$(sed -n 's/^make: .* Error //p' "$RUNNER_TEMP/verify"); fi
+          cat "$RUNNER_TEMP/verify"
+          echo "verify: exit $code, want 1"
+          [ "$code" = 1 ] && grep -q '^NOT FIXED' "$RUNNER_TEMP/verify"
+      - name: Run the printed command in the lab shell
+        run: grep '^     aws ' "$RUNNER_TEMP/screen" | make shell
+      - name: Verify after the fix, must be FIXED (exit 0)
+        run: |
+          make verify > "$RUNNER_TEMP/verify"
+          cat "$RUNNER_TEMP/verify"
+          grep -q '^FIXED' "$RUNNER_TEMP/verify"
+      - name: Remove the lab
+        if: always()
+        run: make clean
