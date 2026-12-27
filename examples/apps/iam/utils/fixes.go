@@ -8,15 +8,8 @@ import (
 	"github.com/sufield/remediation/iam"
 )
 
-// Fix is the remedy for one finding or, in NoFix, what to do when there is
-// none; Details then says why.
-type Fix struct {
-	iam.Fix
-	NoFix string
-}
-
 // SaveFixes saves the fix for each finding. The screen and details views print them.
-func SaveFixes(ctx context.Context, db *sql.DB, fixes []Fix) error {
+func SaveFixes(ctx context.Context, db *sql.DB, fixes []iam.Fix) error {
 	if len(fixes) == 0 {
 		return nil // a nil list is JSON null, which json_each reads as one row
 	}

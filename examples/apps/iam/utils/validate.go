@@ -13,15 +13,35 @@ import (
 	"github.com/sufield/transform/iam"
 )
 
-// ValidateCollected checks the collected rows, as iam.Captured exports
-// them, against transform's input contract CapturedIAM.
-func ValidateCollected(ctx context.Context, db *sql.DB) error {
-	captured, err := iam.Captured(ctx, db)
-	if err == nil {
-		err = checkSchema(captured, "input", "CapturedIAM")
+// ValidateCollected refuses rows that can't be judged: none, or not from
+// account, or, as iam.Captured exports them, not what transform's input
+// contract CapturedIAM asks for.
+func ValidateCollected(ctx context.Context, db *sql.DB, account string) error {
+	if err := checkRows(ctx, db, account); err != nil {
+		return err
 	}
+	captured, err := iam.Captured(ctx, db)
 	if err != nil {
-		return fmt.Errorf("validate collected: %w", err)
+		return err
+	}
+	return checkSchema(captured, "input", "CapturedIAM")
+}
+
+// checkRows refuses a snapshot that is empty or not from account.
+func checkRows(ctx context.Context, db *sql.DB, account string) error {
+	if account == "" {
+		return errors.New("no account to check the snapshot against")
+	}
+	var principals, foreign int
+	err := db.QueryRowContext(ctx, `SELECT count(*), count(*) FILTER (WHERE account_id IS NOT ?)
+		FROM (SELECT account_id FROM iam_user UNION ALL SELECT account_id FROM iam_role)`, account).Scan(&principals, &foreign)
+	switch {
+	case err != nil:
+		return err
+	case principals == 0:
+		return errors.New("no users or roles were collected")
+	case foreign > 0:
+		return fmt.Errorf("refusing: %d users or roles are not in account %s", foreign, account)
 	}
 	return nil
 }
@@ -32,14 +52,10 @@ func ValidateCollected(ctx context.Context, db *sql.DB) error {
 func ValidateTransformed(ctx context.Context, db *sql.DB, obs []byte) error {
 	paths, err := iam.Paths()
 	if err != nil {
-		return fmt.Errorf("validate transformed: %w", err)
+		return err
 	}
 	// Both checks run, so every fault is reported at once.
-	err = errors.Join(checkSchema(obs, "output", "IamSnapshot"), iam.CheckOutput(ctx, db, obs, paths))
-	if err != nil {
-		return fmt.Errorf("validate transformed: %w", err)
-	}
-	return nil
+	return errors.Join(checkSchema(obs, "output", "IamSnapshot"), iam.CheckOutput(ctx, db, obs, paths))
 }
 
 // pipelineSchema is transform.PipelineSchema, compiled once, formats checked.

@@ -1,7 +1,6 @@
 // Command iam shows a Go program that uses Steampipe, SQLite, transform and
 // Stave as libraries. On the AWS emulator it sets up one lab, where a user or
-// role can become account admin, runs the pipeline (collect -> preprocess ->
-// transform -> apply -> findings -> remediate), prints the problems and the
+// role can become account admin, runs the pipeline, prints the problems and the
 // commands that fix them, and leaves the lab running. A person runs the
 // commands; verify/ then checks that they worked.
 //

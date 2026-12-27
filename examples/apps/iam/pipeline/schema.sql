@@ -23,7 +23,7 @@ CREATE TABLE iam_group (
 );
 CREATE TABLE iam_policy (arn TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, policy TEXT);
 
--- Every version of each customer-managed policy; utils/preprocess_policy_versions.go fills it.
+-- Every version of each customer-managed policy; utils/collect_policy_versions.go fills it.
 CREATE TABLE iam_policy_version (
   policy_arn TEXT NOT NULL, version_id TEXT NOT NULL, is_default INTEGER NOT NULL, document TEXT,
   PRIMARY KEY (policy_arn, version_id)

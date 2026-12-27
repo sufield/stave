@@ -1,10 +1,10 @@
 // What Steampipe lacks: aws_iam_policy holds only a policy's default
 // version, and Steampipe has no table for the others. A principal that may
 // switch versions (iam:SetDefaultPolicyVersion) can only be judged with
-// them, so Preprocess makes this one AWS call, GetAccountAuthorizationDetails,
+// them, so Collect makes this one AWS call, GetAccountAuthorizationDetails,
 // to fill iam_policy_version. It can be deleted when Steampipe's AWS plugin
 // gets a table for policy versions: then a query beside
-// iam_policy.sql fills the table during Collect.
+// iam_policy.sql fills the table.
 package utils
 
 import (

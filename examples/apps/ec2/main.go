@@ -1,9 +1,8 @@
 // Command ec2 shows a Go program that uses Steampipe, SQLite, transform and
 // Stave as libraries. On the AWS emulator it sets up a public instance that
-// leaks its role's keys, runs the pipeline (collect -> preprocess ->
-// transform -> apply -> findings -> remediate), prints the problem and the
-// command that fixes it, and leaves the lab running. A person runs the
-// command; verify/ then checks that it worked.
+// leaks its role's keys, runs the pipeline, prints the problem and the command
+// that fixes it, and leaves the lab running. A person runs the command;
+// verify/ then checks that it worked.
 //
 // Exit codes: 0 it found the attack chain, 1 it did not, 2 bad input, setup,
 // collection or evaluation failed, or Ctrl-C. Only 0 leaves the lab running.
@@ -13,7 +12,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
 	"os"
 	"os/signal"
 	"path/filepath"
@@ -48,7 +46,6 @@ func main() {
 	if err := utils.RestartClean(conn); err != nil {
 		fail(err)
 	}
-	log.SetOutput(utils.ChainWarningFilter{Out: os.Stderr, Prefix: ps.ControlPrefix})
 
 	ctx := stopOnInterrupt()
 	found, err := demo(ctx, ps, ls, conn)

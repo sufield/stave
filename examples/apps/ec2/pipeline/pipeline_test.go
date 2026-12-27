@@ -3,8 +3,6 @@ package pipeline
 import (
 	"bytes"
 	"database/sql"
-	"log"
-	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,9 +22,8 @@ const (
 	fixBad = `UPDATE ec2_instance SET metadata_options = json_set(metadata_options, '$.HttpTokens', 'required')`
 )
 
-// evaluateSample runs Run's calls after preprocess (both contract
-// checks, transform, apply, findings, remediate) on testdata/sample.sql
-// changed by edit, and returns the database's path.
+// evaluateSample runs Run's steps after collect on testdata/sample.sql changed
+// by edit, and returns the database's path.
 func evaluateSample(t *testing.T, edit string) (path string, _ []stave.ChainFinding, err error) {
 	t.Helper()
 	ctx := t.Context()
@@ -43,29 +40,9 @@ func evaluateSample(t *testing.T, edit string) (path string, _ []stave.ChainFind
 	if _, err := db.Exec(string(sample) + edit); err != nil {
 		return path, nil, err
 	}
-	if err := utils.ValidateCollected(ctx, db); err != nil {
-		return path, nil, err
-	}
-	obs, err := transform(ctx, db, "arn:aws:iam::111122223333:user/admin")
-	if err != nil {
-		return path, nil, err
-	}
-	if err := utils.ValidateTransformed(ctx, db, obs); err != nil {
-		return path, nil, err
-	}
-	controls := []string{imds, public}
-	assessment, err := apply(ctx, obs, "CTL.EC2.", controls)
-	if err != nil {
-		return path, nil, err
-	}
-	if err := utils.SaveFindings(ctx, db, obs, assessment, controls); err != nil {
-		return path, nil, err
-	}
-	fixes, err := remediate(ctx, db, assessment.Findings, controls)
-	if err != nil {
-		return path, nil, err
-	}
-	return path, assessment.ChainFindings, utils.SaveFixes(ctx, db, fixes)
+	settings := utils.Settings{ControlPrefix: "CTL.EC2.", Controls: []string{imds, public}}
+	chains, err := analyze(ctx, db, settings, "111122223333", "arn:aws:iam::111122223333:user/admin")
+	return path, chains, err
 }
 
 // query returns the rows of a one-column query, one per line.
@@ -269,7 +246,7 @@ func TestCompare(t *testing.T) {
 				t.Fatal(err)
 			}
 			var b bytes.Buffer
-			fixed, err := utils.PrintChanges(t.Context(), &b, Queries, before, after)
+			fixed, err := Compare(t.Context(), &b, before, after)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -290,11 +267,8 @@ func TestCompare(t *testing.T) {
 	}
 }
 
-// Bad rows and an undecided control stop the run; neither may read as clean.
-func TestRefused(t *testing.T) {
-	if _, _, err := evaluateSample(t, `UPDATE ec2_instance SET metadata_options = '{"HttpEndpoint":"enabled"}'`); err == nil || !strings.HasPrefix(err.Error(), "validate collected: ") {
-		t.Errorf("no HttpTokens: %v", err)
-	}
+// An undecided control stops the run: it must not read as clean.
+func TestUndecided(t *testing.T) {
 	undecided := &stave.Assessment{Indeterminate: []stave.Finding{{ControlID: public, AssetID: good}, {ControlID: "CTL.EC2.OTHER.001", AssetID: good}}}
 	err := utils.CheckDecided(undecided, []string{imds, public})
 	if err == nil || !strings.Contains(err.Error(), public) || strings.Contains(err.Error(), "OTHER") {
@@ -302,25 +276,39 @@ func TestRefused(t *testing.T) {
 	}
 }
 
-// Stave's real chain warnings about other services are dropped. Every other
-// warning still appears, one about a missing EC2 control included.
-func TestChainWarningFilter(t *testing.T) {
-	var b bytes.Buffer
-	log.SetOutput(utils.ChainWarningFilter{Out: &b, Prefix: "CTL.EC2."})
-	defer log.SetOutput(os.Stderr)
-	if _, _, err := evaluateSample(t, ""); err != nil {
-		t.Fatal(err)
+// A fault stops the run at the step that finds it, and the error starts with
+// that step's name, once. An empty account must not read as one with no problem.
+func TestErrorNamesItsStep(t *testing.T) {
+	for edit, want := range map[string][2]string{
+		`DELETE FROM ec2_instance`:                                                {"validate collected: ", "nothing was checked"},
+		`UPDATE ec2_instance SET state = 'terminated'`:                            {"validate collected: ", "2 of them terminated"},
+		`UPDATE ec2_instance SET account_id = '444455556666'`:                     {"validate collected: ", "are not in account"},
+		`UPDATE ec2_instance SET metadata_options = '{"HttpEndpoint":"enabled"}'`: {"validate collected: ", "HttpTokens"},
+		`DROP TABLE findings`:                                                     {"apply: ", "findings"},
+		`DROP TABLE fixes`:                                                        {"remediate: ", "fixes"},
+	} {
+		_, chains, err := evaluateSample(t, edit)
+		if err == nil || chains != nil || !strings.HasPrefix(err.Error(), want[0]) || strings.Count(err.Error(), want[0]) != 1 || !strings.Contains(err.Error(), want[1]) {
+			t.Errorf("%s: %d chains, error %v", edit, len(chains), err)
+		}
 	}
-	if b.Len() > 0 {
-		t.Errorf("not dropped: %.300s", b.String())
+}
+
+// A failed run leaves no file, not even one from a run that was killed.
+func TestFailedRunLeavesNoFile(t *testing.T) {
+	dir := t.TempDir()
+	path, ext := filepath.Join(dir, "account.db"), filepath.Join(dir, "ext") // ext is not a real extension
+	for _, f := range []string{ext, path + ".partial"} {
+		if err := os.WriteFile(f, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
-	const orphan = "chain references non-existent control — will never fire for this ID"
-	slog.Warn(orphan, "chain", "c", "control", "CTL.S3.GONE.001")
-	slog.Warn(orphan, "chain", "c", "control", "CTL.EC2.GONE.001")
-	slog.Warn("something else", "control", "CTL.S3.PUBLIC.001")
-	got := b.String()
-	if strings.Count(got, "\n") != 2 || !strings.Contains(got, " WARN "+orphan+" chain=c control=CTL.EC2.GONE.001\n") ||
-		!strings.Contains(got, " WARN something else control=CTL.S3.PUBLIC.001\n") {
-		t.Errorf("want the EC2 one and the other one, got:\n%s", got)
+	conn := utils.Connection{Endpoint: "https://127.0.0.1:1", Account: "111122223333", Region: "r", Retries: 1}
+	_, err := Run(t.Context(), utils.Settings{Steampipe: utils.Steampipe{Extension: ext}}, conn, path)
+	if err == nil || !strings.HasPrefix(err.Error(), "collect: ") {
+		t.Errorf("without Steampipe: %v", err)
+	}
+	if left, _ := filepath.Glob(path + "*"); len(left) > 0 {
+		t.Errorf("left behind: %v", left)
 	}
 }

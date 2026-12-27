@@ -107,17 +107,22 @@ flowchart LR
 This is a sample app: one complete pipeline in Go, with Steampipe to collect, SQLite to store, and [transform](https://github.com/sufield/transform), [Stave](https://github.com/sufield/stave) and [remediation](https://github.com/sufield/remediation) as libraries. Every blue step can be swapped for the tools you already use. It has the same stages and layout as [`apps/ec2`](../ec2).
 
 ```
-collect -> preprocess -> validate collected -> transform -> validate transformed -> apply -> findings -> remediate
+collect               take the snapshot, complete, with when, from which
+                      account and with which Steampipe version
+validate collected    refuse rows that can't be judged
+transform             decide what the rows mean
+validate transformed  check transform's answer against its contract
+apply                 Stave judges it; save the findings
+remediate             get the fix for each finding; save the fixes
 ```
 
-Start with `Run` in [`pipeline/pipeline.go`](pipeline/pipeline.go): it is these eight steps, one after the other. [`main.go`](main.go) (`make demo`), [`verify/main.go`](verify/main.go) and [`lab/check/main.go`](lab/check/main.go) all call it. No program ever runs a fix.
+Start with `Run` in [`pipeline/pipeline.go`](pipeline/pipeline.go): it takes the snapshot, and `analyze` does the other five steps. [`main.go`](main.go) (`make demo`), [`verify/main.go`](verify/main.go) and [`lab/check/main.go`](lab/check/main.go) all call it. No program ever runs a fix.
 
 | To learn | Read |
 |---|---|
 | How data is collected | [`utils/collect.go`](utils/collect.go), [`pipeline/iam_user.sql`](pipeline/iam_user.sql) and the other three queries |
-| How the rows are made ready for transform | [`utils/preprocess.go`](utils/preprocess.go), [`utils/preprocess_policy_versions.go`](utils/preprocess_policy_versions.go) |
-| How Steampipe is loaded, and what it lacks | [`utils/steampipe.go`](utils/steampipe.go), [`utils/restart.go`](utils/restart.go) |
-| How transform's contracts are checked | [`utils/validate.go`](utils/validate.go) |
+| How Steampipe is loaded, and what it lacks | [`utils/steampipe.go`](utils/steampipe.go), [`utils/restart.go`](utils/restart.go), [`utils/collect_policy_versions.go`](utils/collect_policy_versions.go) |
+| How an empty snapshot is refused, and transform's contracts are checked | [`utils/validate.go`](utils/validate.go) |
 | How an undecided result is caught | [`utils/apply_check.go`](utils/apply_check.go) |
 | How findings and fixes are saved and printed | [`utils/findings.go`](utils/findings.go), [`utils/fixes.go`](utils/fixes.go) |
 | How the screen and the details are laid out | the views in [`pipeline/schema.sql`](pipeline/schema.sql) |

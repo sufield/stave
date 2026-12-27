@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	remediation "github.com/sufield/remediation/iam"
 	"github.com/sufield/stave/pkg/stave"
 	contract "github.com/sufield/transform"
 	"github.com/sufield/transform/iam"
@@ -18,8 +19,9 @@ import (
 	"github.com/sufield/stave/examples/apps/iam/utils"
 )
 
-// evaluateSample runs Run's calls after preprocess (both contract
-// checks, transform, apply, findings, remediate) on testdata/sample.sql changed by edit.
+const collector = "arn:aws:iam::111122223333:user/admin"
+
+// evaluateSample runs Run's steps after collect on testdata/sample.sql changed by edit.
 func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error) {
 	t.Helper()
 	ctx := t.Context()
@@ -35,28 +37,8 @@ func evaluateSample(t *testing.T, edit string) (*sql.DB, []stave.Finding, error)
 	if _, err := db.Exec(string(sample) + edit); err != nil {
 		return db, nil, err
 	}
-	if err := utils.ValidateCollected(ctx, db); err != nil {
-		return db, nil, err
-	}
-	snap, obs, err := transform(ctx, db, "arn:aws:iam::111122223333:user/admin")
-	if err != nil {
-		return db, nil, err
-	}
-	if err := utils.ValidateTransformed(ctx, db, obs); err != nil {
-		return db, nil, err
-	}
-	assessment, err := apply(ctx, obs, "CTL.IAM.ESCALATE.")
-	if err != nil {
-		return db, nil, err
-	}
-	if err := utils.SaveFindings(ctx, db, snap, obs, assessment.Findings); err != nil {
-		return db, nil, err
-	}
-	fixes, err := remediate(ctx, db, snap, assessment.Findings)
-	if err != nil {
-		return db, nil, err
-	}
-	return db, assessment.Findings, utils.SaveFixes(ctx, db, fixes)
+	findings, err := analyze(ctx, db, utils.Settings{ControlPrefix: "CTL.IAM.ESCALATE."}, "111122223333", collector)
+	return db, findings, err
 }
 
 // file is the path of db's database.
@@ -154,8 +136,8 @@ func TestHowToFix(t *testing.T) {
 
 // bob and carol share the policy, so one command closes both findings.
 func TestSameCommandsAreOneFix(t *testing.T) {
-	db, _, err := evaluateSample(t, `INSERT INTO iam_user (arn, name, "groups", attached_policy_arns)
-		SELECT replace(arn, 'bob', 'carol'), 'carol', "groups", attached_policy_arns FROM iam_user WHERE name = 'bob'`)
+	db, _, err := evaluateSample(t, `INSERT INTO iam_user (arn, name, "groups", attached_policy_arns, account_id)
+		SELECT replace(arn, 'bob', 'carol'), 'carol', "groups", attached_policy_arns, account_id FROM iam_user WHERE name = 'bob'`)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,8 +204,6 @@ func removed(user string) string {
 
 func TestCompare(t *testing.T) {
 	const alice, bob = "This user can take over another user", "This user can start a server with a stronger role"
-	const denied = `UPDATE iam_policy SET policy = json_insert(policy, '$.Statement[#]', policy -> '$.Statement[0]') WHERE name = 'rotate-keys';
-		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn);`
 	for _, c := range []struct{ name, before, after, want string }{
 		{"fixed", "", removed("alice") + removed("bob"),
 			"FIXED  Every problem is gone\n\n  Gone        " + alice + " (alice)\n  Gone        " + bob + " (bob)\n"},
@@ -237,7 +217,7 @@ func TestCompare(t *testing.T) {
 			"NOT FIXED\n\n  Gone        " + alice + " (alice)\n  Still open  " + bob + " (bob)\n"},
 		{"fixed, but a new one appeared", removed("bob"), removed("alice"),
 			"NOT FIXED\n\n  Gone        " + alice + " (alice)\n  New         " + bob + " (bob)\n"},
-		{"no safe command", removed("bob") + denied, removed("bob") + denied, "NOT FIXED\n\n  Still open  "},
+		{"no safe command", removed("bob"), removed("bob"), "NOT FIXED\n\n  Still open  "},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			before, _, err := evaluateSample(t, c.before)
@@ -248,8 +228,12 @@ func TestCompare(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if c.name == "no safe command" {
+				noSafeFix(t, before)
+				noSafeFix(t, after)
+			}
 			var b bytes.Buffer
-			fixed, err := utils.PrintChanges(t.Context(), &b, Queries, file(t, before), file(t, after))
+			fixed, err := Compare(t.Context(), &b, file(t, before), file(t, after))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -326,7 +310,7 @@ func TestFixesThatClash(t *testing.T) {
 					t.Fatal(err)
 				}
 				var b bytes.Buffer
-				if _, err := utils.PrintChanges(t.Context(), &b, Queries, file(t, before), file(t, after)); err != nil {
+				if _, err := Compare(t.Context(), &b, file(t, before), file(t, after)); err != nil {
 					t.Fatal(err)
 				}
 				readable(t, b.String())
@@ -338,16 +322,33 @@ func TestFixesThatClash(t *testing.T) {
 	}
 }
 
-// Two statements with one Sid: which one grants it is unclear, so there is no
-// safe command. That is printed, and the other finding still gets its fix.
-func TestNoSafeCommand(t *testing.T) {
-	db, findings, err := evaluateSample(t, `UPDATE iam_policy SET policy = json_insert(policy, '$.Statement[#]', policy -> '$.Statement[0]') WHERE name = 'rotate-keys';
-		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn)`)
+// noSafeFix makes alice's finding one of a control that the remediation library
+// has no fix for, and saves the library's answer.
+func noSafeFix(t *testing.T, db *sql.DB) {
+	t.Helper()
+	f := stave.Finding{AssetID: "arn:aws:iam::111122223333:user/alice", ControlID: "CTL.IAM.ESCALATE.OTHER.001"}
+	if _, err := db.Exec(`DELETE FROM fixes WHERE principal LIKE '%alice'; UPDATE findings SET control = ? WHERE principal LIKE '%alice'`, string(f.ControlID)); err != nil {
+		t.Fatal(err)
+	}
+	fixes, err := remediation.Remediate(t.Context(), db, []stave.Finding{f})
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := utils.SaveFixes(t.Context(), db, fixes); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A finding with no safe command is printed with the reason, and the other
+// finding still gets its fix.
+func TestNoSafeCommand(t *testing.T) {
+	db, findings, err := evaluateSample(t, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	noSafeFix(t, db)
 	got := howToFix(t, db)
-	if !strings.Contains(got, "\n  No safe command: arn:aws:iam::111122223333:user/alice  CTL.IAM.ESCALATE.CREATEACCESSKEY.001: policy ") || !strings.Contains(got, "\n  2. User bob ") {
+	if !strings.Contains(got, "\n  No safe command: arn:aws:iam::111122223333:user/alice  CTL.IAM.ESCALATE.OTHER.001: ") || !strings.Contains(got, "\n  2. User bob ") {
 		t.Errorf("%s", got)
 	}
 
@@ -363,12 +364,8 @@ func TestNoSafeCommand(t *testing.T) {
 	}
 
 	// Any other error stops the run.
-	snap, _, err := transform(t.Context(), db, "arn:aws:iam::111122223333:user/admin")
-	if err != nil {
-		t.Fatal(err)
-	}
 	db.Close()
-	if _, err := remediate(t.Context(), db, snap, findings); err == nil {
+	if _, err := remediation.Remediate(t.Context(), db, findings); err == nil {
 		t.Error("a closed database gave no error")
 	}
 }
@@ -380,11 +377,7 @@ func TestQuoteInCommand(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	snap, _, err := transform(t.Context(), db, "arn:aws:iam::111122223333:user/admin")
-	if err != nil {
-		t.Fatal(err)
-	}
-	fixes, err := remediate(t.Context(), db, snap, findings)
+	fixes, err := remediation.Remediate(t.Context(), db, findings)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -417,7 +410,7 @@ func wantNoFixes(t *testing.T, db *sql.DB) {
 }
 
 func TestSaveNoFixes(t *testing.T) {
-	for name, fixes := range map[string][]utils.Fix{"nil": nil, "empty": {}} {
+	for name, fixes := range map[string][]remediation.Fix{"nil": nil, "empty": {}} {
 		t.Run(name, func(t *testing.T) {
 			db, err := utils.CreateDatabase(t.Context(), "sqlite3", filepath.Join(t.TempDir(), "none.db"), schema)
 			if err != nil {
@@ -458,13 +451,41 @@ func TestBrokenSnapshotIsAnError(t *testing.T) {
 	}
 }
 
-// Rows that break CapturedIAM stop the run before transform, naming the value.
-func TestCollectedBreaksContract(t *testing.T) {
-	_, _, err := evaluateSample(t, `UPDATE iam_user SET arn = 'not-an-arn' WHERE name = 'alice'`)
-	if err == nil || !strings.HasPrefix(err.Error(), "validate collected: ") || !strings.Contains(err.Error(), "not-an-arn") {
-		t.Errorf("invalid ARN: %v", err)
+// A fault stops the run at the step that finds it, and the error starts with
+// that step's name, once. An empty account must not read as one with no problem.
+func TestErrorNamesItsStep(t *testing.T) {
+	for edit, want := range map[string][2]string{
+		`DELETE FROM iam_user`: {"validate collected: ", "no users or roles were collected"},
+		`UPDATE iam_user SET account_id = '444455556666' WHERE name = 'bob'`: {"validate collected: ", "1 users or roles are not in account"},
+		`UPDATE iam_user SET arn = 'not-an-arn' WHERE name = 'alice'`:        {"validate collected: ", "not-an-arn"},
+		`DELETE FROM iam_policy WHERE name = 'rotate-keys'`:                  {"transform: ", "rotate-keys"},
+		`DROP TABLE findings`: {"apply: ", "findings"},
+		`DROP TABLE fixes`:    {"remediate: ", "fixes"},
+	} {
+		_, findings, err := evaluateSample(t, edit)
+		if err == nil || findings != nil || !strings.HasPrefix(err.Error(), want[0]) || strings.Count(err.Error(), want[0]) != 1 || !strings.Contains(err.Error(), want[1]) {
+			t.Errorf("%s: %d findings, error %v", edit, len(findings), err)
+		}
 	}
-	t.Logf("invalid ARN: %v", err)
+}
+
+// A failed run leaves no file, not even one from a run that was killed.
+func TestFailedRunLeavesNoFile(t *testing.T) {
+	dir := t.TempDir()
+	path, ext := filepath.Join(dir, "account.db"), filepath.Join(dir, "ext") // ext is not a real extension
+	for _, f := range []string{ext, path + ".partial"} {
+		if err := os.WriteFile(f, nil, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	conn := utils.Connection{Endpoint: "https://127.0.0.1:1", Account: "111122223333", Region: "r", Retries: 1}
+	_, err := Run(t.Context(), utils.Settings{Steampipe: utils.Steampipe{Extension: ext}}, conn, path)
+	if err == nil || !strings.HasPrefix(err.Error(), "collect: ") {
+		t.Errorf("without Steampipe: %v", err)
+	}
+	if left, _ := filepath.Glob(path + "*"); len(left) > 0 {
+		t.Errorf("left behind: %v", left)
+	}
 }
 
 // CapturedIAM types a policy document only as an object, so a bad Effect
@@ -485,7 +506,7 @@ func TestTransformedBreaksContract(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, obs, err := transform(t.Context(), db, "arn:aws:iam::111122223333:user/admin")
+	_, obs, err := transform(t.Context(), db, collector)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -502,7 +523,7 @@ func TestTransformedBreaksContract(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := utils.ValidateTransformed(t.Context(), db, broken); err == nil || !strings.HasPrefix(err.Error(), "validate transformed: ") {
+		if err := utils.ValidateTransformed(t.Context(), db, broken); err == nil {
 			t.Errorf("%s: %v", name, err)
 		} else {
 			t.Logf("%s: %v", name, err)

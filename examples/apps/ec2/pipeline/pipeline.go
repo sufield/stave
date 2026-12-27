@@ -25,38 +25,44 @@ import (
 //go:embed schema.sql
 var schema string
 
-// Queries is the SQL that fills the first table and compares two databases.
+// queries is the SQL that fills the first table and compares two databases.
 //
 //go:embed ec2_instance.sql compare.sql
-var Queries embed.FS
+var queries embed.FS
 
-// Run finds one AWS account's public instances that still allow
-// IMDSv1 and saves them in one SQLite file: collect -> preprocess ->
-// transform -> apply -> findings -> remediate, with transform's published
-// contracts checked on both sides of transform. It returns the attack chains.
-// Every error starts with its stage's name, and a failure leaves no database
-// file: a half-filled one could read as "no findings".
-func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) (_ []stave.ChainFinding, err error) {
-	// 1. Collect: Steampipe reads EC2 into SQLite. On failure Collect has
-	// already removed the file.
-	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, dbPath, schema, Queries)
+// Run finds one AWS account's public instances that still allow IMDSv1, saves
+// them in one SQLite file at dbPath, and returns the attack chains. An error in
+// a step starts with the name of that step.
+func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath string) ([]stave.ChainFinding, error) {
+	// The file gets its name last: if the program is killed, no half-filled
+	// database can pass for a result.
+	partial := dbPath + ".partial"
+	if err := os.Remove(partial); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, err
+	}
+	defer os.Remove(partial) // after a failure; after the rename there is none
+
+	// 1. Collect: Steampipe reads EC2 into SQLite.
+	db, collector, err := utils.Collect(ctx, conn, s.Steampipe, partial, schema, queries)
 	if err != nil {
 		return nil, fmt.Errorf("collect: %w", err)
 	}
-	defer func() {
-		if err = errors.Join(err, db.Close()); err != nil {
-			err = errors.Join(err, os.Remove(dbPath))
-		}
-	}()
-
-	// 2. Preprocess: record the snapshot's source, and refuse an empty one.
-	if err := utils.Preprocess(ctx, db, conn, s.Steampipe.Version); err != nil {
-		return nil, fmt.Errorf("preprocess: %w", err)
-	}
-
-	//    Do the rows match transform's input contract, CapturedEC2?
-	if err := utils.ValidateCollected(ctx, db); err != nil {
+	chains, err := analyze(ctx, db, s, conn.Account, collector)
+	if err := errors.Join(err, db.Close()); err != nil {
 		return nil, err
+	}
+	if err := os.Rename(partial, dbPath); err != nil {
+		return nil, err
+	}
+	return chains, nil
+}
+
+// analyze is every step after collect, on the snapshot in db.
+func analyze(ctx context.Context, db *sql.DB, s utils.Settings, account, collector string) ([]stave.ChainFinding, error) {
+	// 2. Validate collected: is there something to judge, from the right
+	// account, and does it match transform's input contract, CapturedEC2?
+	if err := utils.ValidateCollected(ctx, db, account); err != nil {
+		return nil, fmt.Errorf("validate collected: %w", err)
 	}
 
 	// 3. Transform: decide which instances are public, and which allow IMDSv1.
@@ -64,24 +70,30 @@ func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath st
 	if err != nil {
 		return nil, fmt.Errorf("transform: %w", err)
 	}
-	//    Does its answer match transform's output contract, Ec2Snapshot?
+
+	// 4. Validate transformed: does the answer match transform's output
+	// contract, Ec2Snapshot?
 	if err := utils.ValidateTransformed(ctx, db, obs); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("validate transformed: %w", err)
 	}
 
-	// 4. Apply: Stave's controls judge the bytes just validated.
+	// 5. Apply: Stave's controls judge the bytes just validated. Save the
+	// findings, and the chains they form, beside the raw rows.
 	assessment, err := apply(ctx, obs, s.ControlPrefix, s.Controls)
 	if err != nil {
 		return nil, fmt.Errorf("apply: %w", err)
 	}
-
-	// 5. Findings: save them, and the chains they form, beside the raw rows.
 	if err := utils.SaveFindings(ctx, db, obs, assessment, s.Controls); err != nil {
-		return nil, fmt.Errorf("findings: %w", err)
+		return nil, fmt.Errorf("apply: %w", err)
 	}
 
-	// 6. Remediate: get the commands that fix each finding.
-	fixes, err := remediate(ctx, db, assessment.Findings, s.Controls)
+	// 6. Remediate: get the commands that fix each finding of s.Controls, or the
+	// reason there is no safe one. It never runs a command: an engineer reads
+	// them first.
+	checked := slices.DeleteFunc(assessment.Findings, func(f stave.Finding) bool {
+		return !slices.Contains(s.Controls, string(f.ControlID))
+	})
+	fixes, err := remediation.Remediate(ctx, db, checked)
 	if err != nil {
 		return nil, fmt.Errorf("remediate: %w", err)
 	}
@@ -89,6 +101,12 @@ func Run(ctx context.Context, s utils.Settings, conn utils.Connection, dbPath st
 		return nil, fmt.Errorf("remediate: %w", err)
 	}
 	return assessment.ChainFindings, nil
+}
+
+// Compare writes to w what changed between the databases at before and after,
+// and says whether no server is NOT FIXED.
+func Compare(ctx context.Context, w io.Writer, before, after string) (fixed bool, err error) {
+	return utils.PrintChanges(ctx, w, queries, before, after)
 }
 
 // transform reads the collected rows and decides, for each instance, whether
@@ -115,27 +133,4 @@ func apply(ctx context.Context, obs []byte, controlPrefix string, controls []str
 		return nil, err
 	}
 	return assessment, utils.CheckDecided(assessment, controls)
-}
-
-// remediate gets the commands that fix each finding of controls, or the
-// reason there is no safe one. It never runs a command: an engineer reads
-// them first.
-func remediate(ctx context.Context, db *sql.DB, findings []stave.Finding, controls []string) ([]utils.Fix, error) {
-	var fixes []utils.Fix
-	for _, f := range findings {
-		instance, control := string(f.AssetID), string(f.ControlID)
-		if !slices.Contains(controls, control) {
-			continue
-		}
-		fix, err := remediation.Remediate(ctx, db, instance, control)
-		fix.Instance, fix.Control = instance, control // empty when there is no fix
-		noFix := ""
-		if no := (*remediation.NoFixError)(nil); errors.As(err, &no) {
-			noFix, fix.Details = no.Text, no.Details
-		} else if err != nil {
-			return nil, fmt.Errorf("%s %s: %w", instance, control, err)
-		}
-		fixes = append(fixes, utils.Fix{Fix: fix, NoFix: noFix})
-	}
-	return fixes, nil
 }

@@ -3,10 +3,10 @@
 -- but no role trusts EC2.
 INSERT INTO _snapshot_meta VALUES ('2026-12-21T09:00:00Z', '111122223333', 'sample', 2);
 
-INSERT INTO iam_user (arn, name, "groups", attached_policy_arns) VALUES
-  ('arn:aws:iam::111122223333:user/admin', 'admin', '[]', '["arn:aws:iam::aws:policy/AdministratorAccess"]'),
-  ('arn:aws:iam::111122223333:user/alice', 'alice', '[]', '["arn:aws:iam::111122223333:policy/rotate-keys"]'),
-  ('arn:aws:iam::111122223333:user/bob',   'bob',   '[]', '["arn:aws:iam::111122223333:policy/start-servers"]');
+INSERT INTO iam_user (arn, name, "groups", attached_policy_arns, account_id) VALUES
+  ('arn:aws:iam::111122223333:user/admin', 'admin', '[]', '["arn:aws:iam::aws:policy/AdministratorAccess"]', '111122223333'),
+  ('arn:aws:iam::111122223333:user/alice', 'alice', '[]', '["arn:aws:iam::111122223333:policy/rotate-keys"]', '111122223333'),
+  ('arn:aws:iam::111122223333:user/bob',   'bob',   '[]', '["arn:aws:iam::111122223333:policy/start-servers"]', '111122223333');
 
 INSERT INTO iam_policy (arn, name, policy) VALUES
   ('arn:aws:iam::aws:policy/AdministratorAccess', 'AdministratorAccess',

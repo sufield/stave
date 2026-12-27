@@ -49,7 +49,7 @@ func main() {
 		fail(err)
 	}
 
-	// Ctrl-C stops the pipeline, which then removes its half-filled after.db.
+	// Ctrl-C stops the pipeline, which then removes its half-filled database.
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	fixed, err := verify(ctx, ps, conn, before, after)
@@ -76,7 +76,7 @@ func verify(ctx context.Context, ps utils.Settings, conn utils.Connection, befor
 	if _, err := pipeline.Run(ctx, ps, conn, after); err != nil {
 		return false, err
 	}
-	if fixed, err = utils.PrintChanges(ctx, os.Stdout, pipeline.Queries, before, after); err != nil {
+	if fixed, err = pipeline.Compare(ctx, os.Stdout, before, after); err != nil {
 		return false, fmt.Errorf("compare: %w", err)
 	}
 	return fixed, nil

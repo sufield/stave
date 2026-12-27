@@ -6,7 +6,7 @@ CREATE TABLE ec2_instance (
   network_interfaces TEXT, metadata_options TEXT, instance_profile_arn TEXT
 );
 
--- One row about the snapshot. preprocess writes the first three columns.
+-- One row about the snapshot. collect writes the first three columns.
 CREATE TABLE _snapshot_meta (
   captured_at TEXT, account_id TEXT, plugin_version TEXT,
   -- the table layout transform reads; change it when these tables change

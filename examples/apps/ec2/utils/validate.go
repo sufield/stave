@@ -13,15 +13,35 @@ import (
 	"github.com/sufield/transform/ec2"
 )
 
-// ValidateCollected checks the collected rows, as ec2.Captured exports
-// them, against transform's input contract CapturedEC2.
-func ValidateCollected(ctx context.Context, db *sql.DB) error {
-	captured, err := ec2.Captured(ctx, db)
-	if err == nil {
-		err = checkSchema(captured, "input", "CapturedEC2")
+// ValidateCollected refuses rows that can't be judged: none, or not from
+// account, or, as ec2.Captured exports them, not what transform's input
+// contract CapturedEC2 asks for.
+func ValidateCollected(ctx context.Context, db *sql.DB, account string) error {
+	if err := checkRows(ctx, db, account); err != nil {
+		return err
 	}
+	captured, err := ec2.Captured(ctx, db)
 	if err != nil {
-		return fmt.Errorf("validate collected: %w", err)
+		return err
+	}
+	return checkSchema(captured, "input", "CapturedEC2")
+}
+
+// checkRows refuses a snapshot with no instance to check, or not from account.
+func checkRows(ctx context.Context, db *sql.DB, account string) error {
+	if account == "" {
+		return errors.New("no account to check the snapshot against")
+	}
+	var instances, gone, foreign int
+	err := db.QueryRowContext(ctx, `SELECT count(*), count(*) FILTER (WHERE state IN ('terminated', 'shutting-down')),
+		count(*) FILTER (WHERE account_id IS NOT ?) FROM ec2_instance`, account).Scan(&instances, &gone, &foreign)
+	switch {
+	case err != nil:
+		return err
+	case instances == gone:
+		return fmt.Errorf("%d instances collected, %d of them terminated: nothing was checked, so this says nothing about the account", instances, gone)
+	case foreign > 0:
+		return fmt.Errorf("refusing: %d instances are not in account %s", foreign, account)
 	}
 	return nil
 }
@@ -31,11 +51,7 @@ func ValidateCollected(ctx context.Context, db *sql.DB) error {
 // express: every captured instance that still exists appears once.
 func ValidateTransformed(ctx context.Context, db *sql.DB, obs []byte) error {
 	// Both checks run, so every fault is reported at once.
-	err := errors.Join(checkSchema(obs, "output", "Ec2Snapshot"), ec2.CheckOutput(ctx, db, obs))
-	if err != nil {
-		return fmt.Errorf("validate transformed: %w", err)
-	}
-	return nil
+	return errors.Join(checkSchema(obs, "output", "Ec2Snapshot"), ec2.CheckOutput(ctx, db, obs))
 }
 
 // pipelineSchema is ec2.PipelineSchema, compiled once, formats checked.
