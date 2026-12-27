@@ -37,57 +37,17 @@ func TestComputeItems_DisappearingAsset(t *testing.T) {
 	}
 
 	req := ThresholdRequest{
-		Controls:                []policy.ControlDefinition{ctl},
-		Snapshots:               []asset.Snapshot{snap1, snap2},
-		GlobalMaxUnsafeDuration: 24 * time.Hour,
-		EvalTime:                now,
-		PredicateEval: func(ctl *policy.ControlDefinition, a asset.Asset, identities []asset.CloudIdentity) (bool, error) {
+		Exposures: exposures(t, []policy.ControlDefinition{ctl}, []asset.Snapshot{snap1, snap2}, func(ctl *policy.ControlDefinition, a asset.Asset, identities []asset.CloudIdentity) (bool, error) {
 			// Always unsafe for this test
 			return true, nil
-		},
+		}),
+		GlobalMaxUnsafeDuration: 24 * time.Hour,
+		EvalTime:                now,
 	}
 
 	items := ComputeItems(req)
 
-	// BUG: If asset-a was unsafe in snap1, and missing in snap2,
-	// computeAssetStates should NOT treat it as safe.
-	// Current implementation: computeAssetStates only updates assets present in the snapshot.
-	// Actually, wait.
-
-	// Let's re-read computeAssetStates:
-	/*
-		for _, snap := range snapshots {
-			for _, a := range snap.Assets {
-				// ... updates states[a.ID]
-			}
-		}
-	*/
-	// If an asset is NOT in snap.Assets, it's NOT in the inner loop.
-	// So states[a.ID].CurrentlyUnsafe remains TRUE if it was true before!
-
-	// WAIT. I misread the code in the previous turn.
-	/*
-		if result {
-			// ...
-			st.CurrentlyUnsafe = true
-		} else {
-			// ...
-			st.CurrentlyUnsafe = false
-		}
-	*/
-	// If the asset is missing, CurrentlyUnsafe stays true.
-	// And ComputeItems checks:
-	/*
-		for id, st := range states {
-			if !st.CurrentlyUnsafe || st.FirstUnsafeAt.IsZero() {
-				continue
-			}
-	*/
-	// So disappearing assets STAY unsafe in risk calculation!
-	// This means if you delete a resource, it still shows up as a risk item.
-	// That's also a bug! It should probably be resolved if it's gone from the latest snapshot.
-
-	// Correct behavior: a disappearing asset preserves its streak.
+	// A disappearing asset preserves its streak.
 	// Absence is not remediation — the asset may have been deleted
 	// without being fixed. The streak should be frozen, not reset.
 	found := false

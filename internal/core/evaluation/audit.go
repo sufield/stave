@@ -96,6 +96,9 @@ type ResourceCheck struct {
 	Evidence        *Evidence          `json:"evidence,omitempty"`
 	TemporalRisk    string             `json:"temporal_risk,omitempty"`
 	Reason          string             `json:"reason,omitempty"`
+	// ShortCoverage is set on an inconclusive check whose only problem is
+	// that the snapshots cover too little time for the control's limit.
+	ShortCoverage bool `json:"-"`
 }
 
 // MarkInconclusive shifts a check to an inconclusive state with a specific explanation.
@@ -168,24 +171,27 @@ type SkippedControl struct {
 // compose them with violation findings, but never affect posture
 // or exit codes on their own.
 type ComplianceReport struct {
-	Run                   RunInfo                       `json:"run"`
-	SecurityState         SecurityState                 `json:"security_state"`
-	RiskSignals           findings.ThresholdItems       `json:"risk_signals,omitempty"`
-	Findings              []Finding                     `json:"findings"`
-	IndeterminateFindings []Finding                     `json:"indeterminate_findings,omitempty"`
-	UnevaluatedAssets     []UnevaluatedAsset            `json:"unevaluated_assets,omitempty"`
-	MarkerFindings        []Finding                     `json:"marker_findings,omitempty"`
-	Issues                []Issue                       `json:"issues,omitempty"`
-	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
-	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
-	UncheckedChains       []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
-	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
-	InputFreshness        *InputFreshness               `json:"input_freshness,omitempty"`
-	SkippedControls       []SkippedControl              `json:"skipped_controls,omitempty"`
-	ExemptedAssets        []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
-	Metadata              Metadata                      `json:"-"`
-	Checks                []ResourceCheck               `json:"checks,omitempty"`
-	EvidencePackage       *evidence.EvidencePackage     `json:"evidence_package,omitempty"`
+	Run                   RunInfo                 `json:"run"`
+	SecurityState         SecurityState           `json:"security_state"`
+	RiskSignals           findings.ThresholdItems `json:"risk_signals,omitempty"`
+	Findings              []Finding               `json:"findings"`
+	IndeterminateFindings []Finding               `json:"indeterminate_findings,omitempty"`
+	UnevaluatedAssets     []UnevaluatedAsset      `json:"unevaluated_assets,omitempty"`
+	MarkerFindings        []Finding               `json:"marker_findings,omitempty"`
+	// UndecidedMarkers are markers whose field is missing. Chain detection
+	// reads them; no report lists them.
+	UndecidedMarkers   []Finding                     `json:"-"`
+	Issues             []Issue                       `json:"issues,omitempty"`
+	ChainFindings      []findings.CompoundFinding    `json:"chain_findings,omitempty"`
+	NearMissChains     []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
+	UncheckedChains    []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
+	AttackStageSummary map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
+	InputFreshness     *InputFreshness               `json:"input_freshness,omitempty"`
+	SkippedControls    []SkippedControl              `json:"skipped_controls,omitempty"`
+	ExemptedAssets     []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
+	Metadata           Metadata                      `json:"-"`
+	Checks             []ResourceCheck               `json:"checks,omitempty"`
+	EvidencePackage    *evidence.EvidencePackage     `json:"evidence_package,omitempty"`
 
 	// CompoundOnlyMode signals that atomic findings were suppressed from
 	// output (compound-only default). Renderers use this to emit the

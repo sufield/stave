@@ -20,6 +20,8 @@ type BaselineEntry struct {
 	AssetType   kernel.AssetType `json:"asset_type,omitempty"`
 	FindingID   kernel.FindingID `json:"finding_id,omitempty"`
 	ChainID     kernel.ChainID   `json:"chain,omitempty"`
+	// ChainDescription is for display only; a baseline file doesn't keep it.
+	ChainDescription string `json:"-"`
 }
 
 // BaselineEntryKey is a composite key for baseline entry comparison and deduplication.

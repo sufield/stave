@@ -1,6 +1,7 @@
 package stave
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -95,7 +96,7 @@ func applyInputs(cfg Config) applycore.Inputs {
 		ChainsDir:           cfg.ChainsDir,
 		IntegrityManifest:   cfg.IntegrityManifest,
 		IntegrityPublicKey:  cfg.IntegrityPublicKey,
-		MaxUnsafe:           cfg.MaxUnsafe,
+		MaxUnsafe:           cmp.Or(cfg.MaxUnsafe, applycore.DefaultMaxUnsafe),
 		EvalTime:            evalTime,
 		ExemptionRules:      cfg.ExemptionRules,
 		AcknowledgmentRules: cfg.AcknowledgmentRules,

@@ -2,8 +2,8 @@ package eval
 
 import (
 	"errors"
-	"reflect"
 	"slices"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -74,7 +74,7 @@ func PrepareMarkerFindings(enricher remediation.FindingEnricher, sanitizer kerne
 }
 
 // sanitizeResultSidecars masks asset identifiers across report sidecars
-// (RiskSignals, ChainFindings, UncheckedChains, Metadata.ResolvedPaths).
+// (RiskSignals, ChainFindings, NearMissChains, UncheckedChains, Metadata.ResolvedPaths).
 // Findings (including suppressed) are sanitized by the main loop.
 func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) {
 	if len(r.RiskSignals) > 0 {
@@ -88,6 +88,13 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 	}
 	if r.HasChainFindings() {
 		r.ChainFindings = sanitizeChainFindings(s, r.ChainFindings)
+	}
+	if len(r.NearMissChains) > 0 {
+		nearMisses := slices.Clone(r.NearMissChains)
+		for i := range nearMisses {
+			nearMisses[i].ScopeID = sanitizeOptionalID(s, nearMisses[i].ScopeID) // often a raw asset ID
+		}
+		r.NearMissChains = nearMisses
 	}
 	if len(r.UncheckedChains) > 0 {
 		unchecked := slices.Clone(r.UncheckedChains)
@@ -136,6 +143,7 @@ func sanitizeChainFindings(s kernel.Sanitizer, in []findings.CompoundFinding) []
 		cf := in[i]
 		cf.AssetID = asset.ID(s.ID(string(cf.AssetID)))
 		cf.FindingID = sanitizeFindingID(s, cf.FindingID)
+		cf.ScopeID = sanitizeOptionalID(s, cf.ScopeID)
 		if cf.HasContributingAssets() {
 			contrib := make([]asset.ID, len(cf.ContributingAssets))
 			for j, a := range cf.ContributingAssets {
@@ -199,19 +207,14 @@ func sanitizeFinding(f *remediation.Finding, s kernel.Sanitizer) remediation.Fin
 		out.Source = &src
 	}
 
-	if len(f.Evidence.Misconfigurations) > 0 {
-		out.Evidence.Misconfigurations = make([]policy.Misconfiguration, len(f.Evidence.Misconfigurations))
-		for i, m := range f.Evidence.Misconfigurations {
-			m.ActualValue = sanitizeActualValue(m.ActualValue, s)
-			out.Evidence.Misconfigurations[i] = m
-		}
-	}
-
-	if f.Evidence.SourceEvidence != nil {
-		se := *f.Evidence.SourceEvidence
-		se.IdentityStatements = sanitizeSlice(se.IdentityStatements, s)
-		se.ResourceGrantees = sanitizeSlice(se.ResourceGrantees, s)
-		out.Evidence.SourceEvidence = &se
+	out.Evidence = SanitizeEvidence(s, f.Evidence)
+	out.ContributingFactIDs = kernel.SanitizeStrings(f.ContributingFactIDs, s) // hashes of the asset ID
+	if f.Suppression != nil {
+		// Free text: a person may have named the asset or account in it.
+		sup := *f.Suppression
+		sup.Reason = s.Value(sup.Reason)
+		sup.Rationale = s.Value(sup.Rationale)
+		out.Suppression = &sup
 	}
 
 	out.ReasoningTrace = sanitizeTrace(f.ReasoningTrace, s)
@@ -226,13 +229,32 @@ func sanitizeFinding(f *remediation.Finding, s kernel.Sanitizer) remediation.Fin
 	return out
 }
 
+// SanitizeEvidence returns a copy of e with observed values masked.
+func SanitizeEvidence(s kernel.Sanitizer, e evaluation.Evidence) evaluation.Evidence {
+	if len(e.Misconfigurations) > 0 {
+		masked := make([]policy.Misconfiguration, len(e.Misconfigurations))
+		for i, m := range e.Misconfigurations {
+			m.ActualValue = kernel.SanitizeValue(m.ActualValue, s)
+			masked[i] = m
+		}
+		e.Misconfigurations = masked
+	}
+	if e.SourceEvidence != nil {
+		se := *e.SourceEvidence
+		se.IdentityStatements = kernel.SanitizeStrings(se.IdentityStatements, s)
+		se.ResourceGrantees = kernel.SanitizeStrings(se.ResourceGrantees, s)
+		e.SourceEvidence = &se
+	}
+	return e
+}
+
 func sanitizeTrace(trace []evaluation.MatchedClause, s kernel.Sanitizer) []evaluation.MatchedClause {
 	if len(trace) == 0 {
 		return nil
 	}
 	out := make([]evaluation.MatchedClause, len(trace))
 	for i, mc := range trace {
-		mc.ObservedValue = sanitizeActualValue(mc.ObservedValue, s)
+		mc.ObservedValue = kernel.SanitizeValue(mc.ObservedValue, s)
 		out[i] = mc
 	}
 	return out
@@ -244,90 +266,11 @@ func sanitizeDelta(delta []policy.DeltaPath, s kernel.Sanitizer) []policy.DeltaP
 	}
 	out := make([]policy.DeltaPath, len(delta))
 	for i, d := range delta {
-		d.CurrentValue = s.Value(d.CurrentValue)
+		masked := s.Value(d.CurrentValue)
+		// The fix text quotes the value: "change from current value (X)".
+		d.FixAction = strings.ReplaceAll(d.FixAction, "("+d.CurrentValue+")", "("+masked+")")
+		d.CurrentValue = masked
 		out[i] = d
-	}
-	return out
-}
-
-// sanitizeActualValue routes a Misconfiguration.ActualValue through
-// the per-field Sanitizer based on its concrete type. The policy is
-// type-discriminated so primitive values reach downstream consumers
-// (AI prompts, ticketing systems, audit consumers) intact:
-//
-//   - bool, int, int64, float64, nil — pass through unchanged.
-//     These types cannot carry identifier-shaped data; redacting them
-//     destroys signal without protecting any sensitive content.
-//   - string — routed through s.Value(). Strings may carry ARNs,
-//     account IDs, principal names, or other identifiers; the
-//     existing per-field opt-in Sanitizer applies.
-//   - []string, []any — element-wise sanitization with the same rules.
-//   - map[string]any — recursive over values.
-//   - any other type — falls back to kernel.Redacted as a conservative
-//     default. Better to over-redact an unknown shape than to leak it.
-//
-// UnsafeValue is intentionally not sanitized: DeriveChanges depends
-// on its original primitive value to detect boolean inversions.
-func sanitizeActualValue(v any, s kernel.Sanitizer) any {
-	switch t := v.(type) {
-	case nil:
-		return nil
-	case bool, int, int64, float64, uint, uint32, uint64:
-		return v
-	case string:
-		return s.Value(t)
-	case []string:
-		return sanitizeSlice(t, s)
-	case []any:
-		out := make([]any, len(t))
-		for i, e := range t {
-			out[i] = sanitizeActualValue(e, s)
-		}
-		return out
-	case map[string]any:
-		out := make(map[string]any, len(t))
-		for k, e := range t {
-			out[k] = sanitizeActualValue(e, s)
-		}
-		return out
-	default:
-		// A *named* string type (e.g. kernel.AssetType) reaches the default
-		// because the `case string` above matches only the unnamed `string`.
-		// Treat any string-KIND value as a string so the result is
-		// deterministic regardless of whether ActualValue came straight from
-		// the engine (carrying its named type) or round-tripped through the
-		// content-addressed assessment cache, which JSON-decodes it back to a
-		// plain `string` and erases the named type. Without this, a cache HIT
-		// and a cache MISS produced different output for the same value — and
-		// a non-sensitive category such as an asset type was needlessly
-		// redacted to [SANITIZED] on the (uncached) miss path while a cache
-		// hit showed it raw. Routing through s.Value() keeps the per-field
-		// identifier sanitizer in effect for named-string identifiers.
-		if rv := reflect.ValueOf(v); rv.Kind() == reflect.String {
-			return s.Value(rv.String())
-		}
-		return kernel.Redacted
-	}
-}
-
-// sanitizeSlice clones and replaces every element using the provided
-// sanitizer. Preserves the nil vs empty-slice distinction: nil
-// input returns nil, an empty (but non-nil) input returns the same
-// empty slice. JSON encoders emit `null` for nil and `[]` for
-// empty; the earlier shape always returned `[]T{}`, so a Finding
-// whose source slice was deliberately nil silently rendered as `[]`
-// instead of `null` and downstream consumers couldn't tell whether
-// the field was unset versus empty.
-func sanitizeSlice[T ~string](items []T, s kernel.Sanitizer) []T {
-	if items == nil {
-		return nil
-	}
-	if len(items) == 0 {
-		return items
-	}
-	out := make([]T, len(items))
-	for i := range items {
-		out[i] = T(s.Value(string(items[i])))
 	}
 	return out
 }
@@ -353,6 +296,8 @@ func SanitizeExemptedAssets(s kernel.Sanitizer, assets []asset.ExemptedAsset) []
 	out := make([]asset.ExemptedAsset, len(assets))
 	for i, a := range assets {
 		a.ID = asset.ID(s.ID(string(a.ID)))
+		a.Pattern = s.Value(a.Pattern) // often the asset ID itself
+		a.Reason = s.Value(a.Reason)   // free text, like Suppression.Reason
 		out[i] = a
 	}
 	return out

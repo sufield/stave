@@ -23,6 +23,7 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 	corereport "github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/platform/crypto"
+	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -133,6 +134,28 @@ func LoadDiagnoseBaseline(req *DiagnoseAuditRequest, path string, stdin io.Reade
 // SanitizeDiagnosisReport returns a copy of r with identifiers sanitized.
 func SanitizeDiagnosisReport(s stave.Sanitizer, r *DiagnosisReport) *DiagnosisReport {
 	return appdiagnose.SanitizeDiagnosisReport(s, r)
+}
+
+// SanitizeFindingDetail returns a copy of d with identifiers sanitized.
+func SanitizeFindingDetail(s stave.Sanitizer, d *FindingDetail) *FindingDetail {
+	return appdiagnose.SanitizeFindingDetail(s, d)
+}
+
+// NameAssets returns repo with every snapshot it loads added to the names
+// that s masks.
+func NameAssets(repo ObservationRepository, s *sanitize.Sanitizer) ObservationRepository {
+	return namingRepository{repo, s}
+}
+
+type namingRepository struct {
+	ObservationRepository
+	sanitizer *sanitize.Sanitizer
+}
+
+func (r namingRepository) LoadSnapshots(ctx context.Context, dir string) (appcontracts.LoadResult, error) {
+	res, err := r.ObservationRepository.LoadSnapshots(ctx, dir)
+	r.sanitizer.AddNames(res.Snapshots...)
+	return res, err //nolint:wrapcheck // decorator; preserve the callee's error text
 }
 
 // FilterDiagnosisReport keeps only issues matching the scenario names

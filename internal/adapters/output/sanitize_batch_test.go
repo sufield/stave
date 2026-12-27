@@ -91,8 +91,9 @@ func TestSanitizeExemptedAssets(t *testing.T) {
 	if sanitized[0].ID == "my-bucket" {
 		t.Error("ExemptedAsset.ID not sanitized")
 	}
-	if sanitized[0].Reason != "ignored" {
-		t.Error("ExemptedAsset.Reason changed")
+	// Both can name the asset.
+	if sanitized[0].Pattern == "*" || sanitized[0].Reason == "ignored" {
+		t.Errorf("ExemptedAsset.Pattern or Reason not sanitized: %+v", sanitized[0])
 	}
 }
 

@@ -36,11 +36,9 @@ func TestComputeItems_DeterministicOrder(t *testing.T) {
 	var expected []findingsdata.ThresholdItem
 	for i := range 20 {
 		items := ComputeItems(ThresholdRequest{
-			Controls:                controls,
-			Snapshots:               snapshots,
+			Exposures:               exposures(t, controls, snapshots, celEval),
 			GlobalMaxUnsafeDuration: 4 * time.Hour,
 			EvalTime:                base.Add(time.Hour),
-			PredicateEval:           celEval,
 		})
 		if len(items) != 2 {
 			t.Fatalf("iteration %d: items len = %d, want 2", i, len(items))
@@ -73,11 +71,9 @@ func TestComputeItems_ResetsOnSafeTransition(t *testing.T) {
 	}
 
 	items := ComputeItems(ThresholdRequest{
-		Controls:                controls,
-		Snapshots:               snapshots,
+		Exposures:               exposures(t, controls, snapshots, mustPredicateEval()),
 		GlobalMaxUnsafeDuration: 6 * time.Hour,
 		EvalTime:                base.Add(2 * time.Hour),
-		PredicateEval:           mustPredicateEval(),
 	})
 	if len(items) != 1 {
 		t.Fatalf("items len = %d, want 1", len(items))
@@ -102,11 +98,9 @@ func TestComputeItems_UsesFallbackThresholdRules(t *testing.T) {
 	celEval := mustPredicateEval()
 	invalid := []policy.ControlDefinition{testControl("CTL.A", "not-a-duration")}
 	items := ComputeItems(ThresholdRequest{
-		Controls:                invalid,
-		Snapshots:               snapshots,
+		Exposures:               exposures(t, invalid, snapshots, celEval),
 		GlobalMaxUnsafeDuration: 5 * time.Hour,
 		EvalTime:                base.Add(time.Hour),
-		PredicateEval:           celEval,
 	})
 	if len(items) != 1 {
 		t.Fatalf("items len = %d, want 1", len(items))
@@ -117,11 +111,9 @@ func TestComputeItems_UsesFallbackThresholdRules(t *testing.T) {
 
 	zero := []policy.ControlDefinition{testControl("CTL.B", "0h")}
 	items = ComputeItems(ThresholdRequest{
-		Controls:                zero,
-		Snapshots:               snapshots,
+		Exposures:               exposures(t, zero, snapshots, celEval),
 		GlobalMaxUnsafeDuration: 5 * time.Hour,
 		EvalTime:                base.Add(time.Hour),
-		PredicateEval:           celEval,
 	})
 	if len(items) != 1 {
 		t.Fatalf("zero-threshold items len = %d, want 1", len(items))
@@ -215,4 +207,39 @@ func testUnsafeResource(unsafe bool) asset.Asset {
 			"unsafe": unsafe,
 		},
 	}
+}
+
+// exposures records each control's answer for each snapshot, as the engine
+// does, and returns the pairs that end unsafe.
+func exposures(t *testing.T, controls []policy.ControlDefinition, snaps []asset.Snapshot, eval policy.PredicateEval) []Exposure {
+	t.Helper()
+	var out []Exposure
+	for i := range controls {
+		history := map[asset.ID]*asset.ExposureLifecycle{}
+		for _, snap := range snaps {
+			for _, a := range snap.Assets {
+				lc := history[a.ID]
+				if lc == nil {
+					var err error
+					if lc, err = asset.NewExposureLifecycle(a); err != nil {
+						t.Fatal(err)
+					}
+					history[a.ID] = lc
+				}
+				unsafe, err := eval(&controls[i], a, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := lc.RecordCheck(snap.CapturedAt, unsafe); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		for _, lc := range history {
+			if lc.IsExposed() {
+				out = append(out, Exposure{Control: &controls[i], Lifecycle: lc})
+			}
+		}
+	}
+	return out
 }

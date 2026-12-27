@@ -48,6 +48,13 @@ type AssessmentConfig struct {
 	PredicateEval       policy.PredicateEval
 	Tracer              ports.Tracer
 	ChainDefs           []policy.ChainDefinition // Optional chain definitions for risk reasoning
+	// KnownControlIDs are controls that exist but may not be evaluated: a
+	// filter left them out, or a built-in chain names a built-in control
+	// that was not loaded. Chains may name them without a warning.
+	KnownControlIDs []kernel.ControlID
+	// UnloadedControlIDs are built-in controls that were not loaded. The
+	// user's own chain that names one gets a warning that says how to load it.
+	UnloadedControlIDs []kernel.ControlID
 }
 
 // AuditWorkflow orchestrates the end-to-end security assessment process.
@@ -217,6 +224,7 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// NOTE: CompoundFindings are not counted in Summary.Violations or
 		// exit code. Correct while every chain composes existing CEL
 		// findings; update when Soufflé emits independent findings.
+		warnOrphanedChainRefs(cfg.ChainDefs, auditData.Controls, cfg.KnownControlIDs, cfg.UnloadedControlIDs)
 		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, graphDependencyResolver{}, auditData.Snapshots)
 
 		// Persist BEFORE the SLA pass so the cached report stays
@@ -363,11 +371,10 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	}
 
 	if len(chainDefs) > 0 {
-		warnOrphanedChainRefs(chainDefs, controlLookup)
 		scopeResolver := risk.NewScopeResolverFromSnapshots(snapshots)
 		report.ChainFindings = risk.DetectChains(failures, chainDefs, controlLookup, scopeResolver)
 		report.ChainFindings = risk.AnnotateDependencies(report.ChainFindings, chainDefs, deps)
-		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, scopeResolver)
+		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, controlLookup, scopeResolver)
 		passed, undecided := collectVerdicts(report)
 		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), scopeResolver)
 		report.UncheckedChains = risk.DetectUncheckedChains(failures, undecided, chainDefs, scopeResolver)
@@ -410,12 +417,23 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	report.Issues = evaluation.BuildIssues(report.Findings)
 }
 
-// annotateChainMembership cross-references fired chains with individual
-// findings and populates ChainMembership on each contributing finding.
-func warnOrphanedChainRefs(chainDefs []policy.ChainDefinition, controlLookup map[kernel.ControlID]*policy.ControlDefinition) {
+// warnOrphanedChainRefs logs each chain reference to a control that is
+// neither evaluated nor known. See AssessmentConfig for knownIDs and
+// unloadedIDs.
+func warnOrphanedChainRefs(chainDefs []policy.ChainDefinition, controls []policy.ControlDefinition, knownIDs, unloadedIDs []kernel.ControlID) {
+	known, unloaded := sets.New(knownIDs...), sets.New(unloadedIDs...)
+	for i := range controls {
+		known.Add(controls[i].ID)
+	}
 	for i := range chainDefs {
 		for _, cid := range chainDefs[i].ControlIDs {
-			if _, ok := controlLookup[cid]; !ok {
+			switch {
+			case known.Contains(cid):
+			case unloaded.Contains(cid):
+				slog.Warn("chain references a built-in control that was not loaded — will never fire for this ID",
+					"chain", chainDefs[i].ID, "control", cid,
+					"fix", "copy the control's YAML file into ControlsDir, or leave ControlsDir empty to load only the built-in controls")
+			default:
 				slog.Warn("chain references non-existent control — will never fire for this ID",
 					"chain", chainDefs[i].ID, "control", cid)
 			}
@@ -451,9 +469,10 @@ func collectVerdicts(report *evaluation.ComplianceReport) (passed []risk.Failing
 			undecided[pair] = nil
 		}
 	}
-	for i := range report.IndeterminateFindings {
-		f := &report.IndeterminateFindings[i]
-		undecided[f.ToFailingControl()] = f.MissingFields()
+	for _, list := range [][]evaluation.Finding{report.IndeterminateFindings, report.UndecidedMarkers} {
+		for i := range list {
+			undecided[list[i].ToFailingControl()] = list[i].MissingFields()
+		}
 	}
 	return passed, undecided
 }

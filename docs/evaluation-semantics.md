@@ -205,7 +205,7 @@ Supported operators in `ctrl.v1`:
 
 ## Missing-Field Semantics
 
-**No data is never a pass.** When a control needs a field that the snapshot
+**Missing data is normally undecided, not a pass.** When a control needs a field that the snapshot
 doesn't have, Stave can't say the asset is safe or unsafe. It reports
 `INDETERMINATE` and names the missing field. The exceptions are listed below.
 
@@ -297,10 +297,19 @@ Check these when you write a control:
 
   Name the asset types in every control you write.
 
+These built-in controls can pass because of an exception:
+
+| Exception | Built-in controls it can affect | Why |
+|-----------|---------------------------------|-----|
+| `any_match` | `CTL.S3.TENANT.ISOLATION.001` | It passes when the snapshot has no `identities` list. |
+| `*_field` | None | `CTL.IAM.POLICY.SERVICEWILDCARD.001` and `CTL.S3.ACCESS.001` use these operators, but compare with a list in their own `params`, not with a second field. |
+| no asset type | `CTL.EXPOSURE.ANON.001`, `CTL.EXPOSURE.ANON.002`, `CTL.EXPOSURE.ANON.003`, `CTL.EXPOSURE.ANON.004`, `CTL.EXPOSURE.ANON.PARTIAL.001`, `CTL.EXPOSURE.EXFIL.001`, `CTL.EXPOSURE.EXFIL.002`, `CTL.EXPOSURE.SOVEREIGNTY.001` | They pass on an asset without `properties.reachability`. |
+
 Marker controls (`type: marker`) only feed chains and never report gaps.
 
 `TestMissingFieldDoc` in `pkg/stave` checks every row of these tables, so they
-describe what Stave does.
+describe what Stave does. `TestMissingFieldDocControls` checks the list of
+built-in controls against the catalog.
 
 ## Output Contract Version
 

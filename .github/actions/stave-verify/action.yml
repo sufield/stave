@@ -27,6 +27,13 @@ inputs:
     description: "Fail the check (exit 1) when any finding is produced."
     required: false
     default: "true"
+  fail-on-undecided:
+    description: >
+      Fail the check (exit 1) when Stave could not decide everything because
+      data is missing: the status is undecided, or undecided-count is above 0.
+      Works with or without strict.
+    required: false
+    default: "false"
   sarif:
     description: "Emit SARIF and upload it to the GitHub Security tab."
     required: false
@@ -58,8 +65,11 @@ outputs:
   finding-count:
     description: "Number of findings produced."
     value: ${{ steps.evaluate.outputs.finding-count }}
+  undecided-count:
+    description: "Number of controls that could not be decided because data is missing."
+    value: ${{ steps.evaluate.outputs.undecided-count }}
   status:
-    description: "pass or fail."
+    description: "pass, fail, or undecided (no findings, but data is missing)."
     value: ${{ steps.evaluate.outputs.status }}
 
 runs:
@@ -101,28 +111,7 @@ runs:
         INPUT_NOW: ${{ inputs.now }}
         INPUT_SARIF: ${{ inputs.sarif }}
         ACTION_PATH: ${{ github.action_path }}
-      run: |
-        set -euo pipefail
-        args=( apply -o "$INPUT_SNAPSHOT_PATH" )
-        [ -n "$INPUT_PACK" ]     && args+=( --pack "$INPUT_PACK" )
-        [ -n "$INPUT_CONTROLS" ] && args+=( --controls "$INPUT_CONTROLS" )
-        [ -n "$INPUT_NOW" ]      && args+=( --now "$INPUT_NOW" )
-
-        # JSON (for the comment + gate). Exit 3 = violations found; treat as success here.
-        "$STAVE" "${args[@]}" --format json > "${RUNNER_TEMP:-/tmp}/stave.json" 2>/tmp/stave.err || rc=$?; rc=${rc:-0}
-        if [ "$rc" != "0" ] && [ "$rc" != "3" ]; then
-          echo "stave apply failed (exit $rc):"; cat /tmp/stave.err; exit "$rc"
-        fi
-        if [ "$INPUT_SARIF" = "true" ]; then
-          "$STAVE" "${args[@]}" --format sarif > "${RUNNER_TEMP:-/tmp}/stave.sarif" 2>/dev/null || true
-        fi
-
-        n=$(python3 "$ACTION_PATH/stave_pr_report.py" \
-              --findings "${RUNNER_TEMP:-/tmp}/stave.json" \
-              --out "${RUNNER_TEMP:-/tmp}/stave-comment.md")
-        echo "finding-count=$n" >> "$GITHUB_OUTPUT"
-        [ "$n" = "0" ] && echo "status=pass" >> "$GITHUB_OUTPUT" || echo "status=fail" >> "$GITHUB_OUTPUT"
-        echo "Stave: $n finding(s)."
+      run: bash "$ACTION_PATH/evaluate.sh"
 
     - name: Upload SARIF
       if: ${{ inputs.sarif == 'true' && hashFiles(format('{0}/stave.sarif', runner.temp)) != '' }}
@@ -144,12 +133,12 @@ runs:
                --body-file "${RUNNER_TEMP:-/tmp}/stave-comment.md"
 
     - name: Enforce gate
-      if: ${{ inputs.strict == 'true' }}
       shell: bash
       env:
+        STATUS: ${{ steps.evaluate.outputs.status }}
         FINDING_COUNT: ${{ steps.evaluate.outputs.finding-count }}
-      run: |
-        if [ "$FINDING_COUNT" != "0" ]; then
-          echo "::error::Stave found $FINDING_COUNT violation(s) — failing the check (strict mode)."
-          exit 1
-        fi
+        UNDECIDED_COUNT: ${{ steps.evaluate.outputs.undecided-count }}
+        INPUT_STRICT: ${{ inputs.strict }}
+        INPUT_FAIL_ON_UNDECIDED: ${{ inputs.fail-on-undecided }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "$ACTION_PATH/enforce.sh"

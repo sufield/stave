@@ -197,7 +197,7 @@ func emitChainFinding(
 		}
 	}
 
-	if len(failing) < chain.EscalationThreshold {
+	if len(failing) < chain.EscalationThreshold || slices.ContainsFunc(holding, chain.Requires) {
 		return findingsdata.CompoundFinding{}, false
 	}
 
@@ -220,6 +220,13 @@ func emitChainFinding(
 		Assets:            contributing,
 
 		EscalationThreshold: chain.EscalationThreshold,
+	}
+	for _, cid := range chain.RequiredControls {
+		if controlLookup[cid].IsMarker() {
+			finding.RequiredFacts = append(finding.RequiredFacts, cid)
+		} else {
+			finding.RequiredFixes = append(finding.RequiredFixes, cid)
+		}
 	}
 	// ContributingAssets and ScopeID/ScopeField surface only on
 	// scope-grouped chains. For legacy asset.ID-grouped chains every
@@ -312,6 +319,7 @@ func sortedAssetIDs(set map[asset.ID]struct{}) []asset.ID {
 func DetectNearMisses(
 	failures []FailingControl,
 	chains []policy.ChainDefinition,
+	controlLookup map[kernel.ControlID]*policy.ControlDefinition,
 	scopeResolver ScopeResolver,
 ) []findingsdata.NearMissChain {
 	buckets := bucketFailuresByChain(failures, chains, scopeResolver)
@@ -319,10 +327,10 @@ func DetectNearMisses(
 	var nearMisses []findingsdata.NearMissChain
 	for i := range chains {
 		b := buckets[i]
-		if b == nil || chains[i].EscalationThreshold <= 1 {
+		if b == nil {
 			continue
 		}
-		nearMisses = append(nearMisses, chainNearMisses(&chains[i], b)...)
+		nearMisses = append(nearMisses, chainNearMisses(&chains[i], b, controlLookup)...)
 	}
 
 	slices.SortFunc(nearMisses, func(a, b findingsdata.NearMissChain) int {
@@ -337,7 +345,7 @@ func DetectNearMisses(
 	return nearMisses
 }
 
-func chainNearMisses(chain *policy.ChainDefinition, b *chainBuckets) []findingsdata.NearMissChain {
+func chainNearMisses(chain *policy.ChainDefinition, b *chainBuckets, controlLookup map[kernel.ControlID]*policy.ControlDefinition) []findingsdata.NearMissChain {
 	var out []findingsdata.NearMissChain
 	for scope, scopeFailing := range b.byScope {
 		var failing, notFailing []kernel.ControlID
@@ -348,9 +356,28 @@ func chainNearMisses(chain *policy.ChainDefinition, b *chainBuckets) []findingsd
 				notFailing = append(notFailing, cid)
 			}
 		}
-		if len(failing) == chain.EscalationThreshold-1 && len(failing) > 0 {
+		// Only these controls complete the chain by failing. When a required
+		// one is missing, that is the only candidate.
+		var candidates []kernel.ControlID
+		for _, cid := range notFailing {
+			if chain.Requires(cid) {
+				candidates = append(candidates, cid)
+			}
+		}
+		switch {
+		case len(candidates) > 1:
+			continue
+		case len(candidates) == 1:
+			// Without its required fact (a marker), the chain does not apply.
+			if len(failing) < chain.EscalationThreshold-1 || controlLookup[candidates[0]].IsMarker() {
+				continue
+			}
+		case len(failing) == chain.EscalationThreshold-1:
+			candidates = notFailing
+		}
+		if len(candidates) > 0 {
 			assets := sortedAssetIDs(b.assetsByScope[scope])
-			for _, missing := range notFailing {
+			for _, missing := range candidates {
 				out = append(out, findingsdata.NearMissChain{
 					ChainID:         chain.ID,
 					Description:     chain.Description,
@@ -402,8 +429,9 @@ func SetMissingControlStates(
 }
 
 // DetectUncheckedChains finds the chains that did not fire in a scope only
-// because data is missing: at least one control fails there, and failing plus
-// undecided controls reach the threshold. undecided maps each undecided
+// because data is missing: at least one control fails there, failing plus
+// undecided controls reach the threshold, and no required control is known to
+// hold. undecided maps each undecided
 // control/asset pair to the fields it lacks.
 func DetectUncheckedChains(
 	failures []FailingControl,
@@ -437,21 +465,25 @@ func uncheckedChain(
 	missing map[FailingControl][]string,
 ) (findingsdata.UncheckedChain, bool) {
 	u := findingsdata.UncheckedChain{ChainID: chain.ID, Severity: chain.CompoundSeverity, ScopeID: scope}
+	requiredHolds, requiredUndecided := false, false
 	for _, cid := range chain.ControlIDs {
 		switch {
 		case failing.has(scope, cid):
 			u.ControlsFailing = append(u.ControlsFailing, cid)
 		case undecided.has(scope, cid):
+			requiredUndecided = requiredUndecided || chain.Requires(cid)
 			u.ControlsUndecided = append(u.ControlsUndecided, cid)
 			for id := range undecided.assetsByScope[scope] {
 				u.MissingFields = append(u.MissingFields, missing[FailingControl{ControlID: cid, AssetID: id}]...)
 			}
+		case chain.Requires(cid):
+			requiredHolds = true
 		}
 	}
 	slices.Sort(u.MissingFields)
 	u.MissingFields = slices.Compact(u.MissingFields)
-	fired := len(u.ControlsFailing) >= chain.EscalationThreshold
-	return u, !fired && len(u.ControlsFailing)+len(u.ControlsUndecided) >= chain.EscalationThreshold
+	fired := len(u.ControlsFailing) >= chain.EscalationThreshold && !requiredUndecided
+	return u, !fired && !requiredHolds && len(u.ControlsFailing)+len(u.ControlsUndecided) >= chain.EscalationThreshold
 }
 
 func bucketFailuresByChain(

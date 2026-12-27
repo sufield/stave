@@ -17,7 +17,10 @@ description: >
   on the access side" with "data classification
   on the storage side" without forcing the
   collector to denormalise every join shape into
-  a per-asset boolean.
+  a per-asset boolean. Use it when a chain is about
+  PHI only. When a chain is about any classified data
+  (confidential, restricted, pii, phi or pci), use
+  CTL.S3.MARKER.CLASSIFIED.001.
 domain: governance
 severity: low
 type: marker

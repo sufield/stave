@@ -162,10 +162,10 @@ func toSorted[T ~string](values []string) []T {
 // alone, identity matches) decide on absence by design; a present check
 // that only guards a comparison of the same field does not. Only controls
 // that name the asset's type report gaps: an untyped control makes no
-// claim that every asset carries its fields. Marker controls only feed
-// chains and are skipped. Returns nil when the pass is certain.
+// claim that every asset carries its fields. Returns nil when the pass is
+// certain.
 func dataGapFinding(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, eval policy.PredicateEval, ids []asset.CloudIdentity) *evaluation.Finding {
-	if ctl == nil || t == nil || eval == nil || ctl.Type == policy.TypeMarker || !ctl.HasApplicableAssetTypes() {
+	if ctl == nil || t == nil || eval == nil || !ctl.HasApplicableAssetTypes() {
 		return nil
 	}
 	g := gapEval{ctl: ctl, a: t.Asset(), props: t.Asset().Map(), eval: eval, ids: ids, compared: comparedFields(ctl)}

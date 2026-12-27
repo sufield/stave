@@ -214,10 +214,12 @@ func compareFindings(baseline, current []BaselineFinding) (newFindings, resolved
 	return newFindings, resolved, unchanged
 }
 
-// compareBaselineFindings provides deterministic ordering by ControlID then AssetID.
+// compareBaselineFindings provides deterministic ordering: chains first (they have
+// no ControlID) by name, then controls by ID, each by AssetID.
 func compareBaselineFindings(a, b BaselineFinding) int {
 	return cmp.Or(
 		cmp.Compare(a.ControlID, b.ControlID),
+		cmp.Compare(a.Chain, b.Chain),
 		cmp.Compare(a.AssetID, b.AssetID),
 		cmp.Compare(a.FindingID, b.FindingID),
 	)
@@ -280,6 +282,8 @@ type BaselineFinding struct {
 	// FindingID identifies a compound (chain) finding; Chain names its chain.
 	FindingID string `json:"finding_id,omitempty"`
 	Chain     string `json:"chain,omitempty"`
+	// ChainDescription is for text output only.
+	ChainDescription string `json:"-"`
 }
 
 // OldBaselineNote explains why compound findings count as new against a

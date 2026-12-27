@@ -238,6 +238,28 @@ func (r *ControlStore) isYAML(path string) bool {
 	return strings.HasSuffix(path, ".yaml") || strings.HasSuffix(path, ".yml")
 }
 
+// ControlIDs returns the ID of every built-in control. Each file is named
+// after its control's ID (a test checks this), so no file is parsed.
+func ControlIDs() ([]kernel.ControlID, error) {
+	var ids []kernel.ControlID
+	err := fs.WalkDir(EmbeddedFS(), "embedded", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && strings.HasPrefix(d.Name(), "_") {
+			return fs.SkipDir
+		}
+		if name, ok := strings.CutSuffix(d.Name(), ".yaml"); ok && !d.IsDir() {
+			ids = append(ids, kernel.ControlID(name))
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list built-in controls: %w", err)
+	}
+	return ids, nil
+}
+
 // EmbeddedFS exposes the bundled built-in control files for cross-package
 // validation and strict integrity checks.
 func EmbeddedFS() fs.FS {

@@ -135,7 +135,7 @@ Terraform plan/state exports and AWS CLI snapshots may contain embedded credenti
 
 **Recommendations:**
 - Do not include raw secrets in Terraform state/plan exports passed to Stave.
-- Use `--sanitize` when sharing evaluation output to replace infrastructure identifiers with deterministic tokens.
+- Use `--sanitize` when sharing evaluation output to replace asset names, ARNs and account IDs with tokens.
 - Treat all snapshot files as sensitive data and apply your organization's data handling policies.
 
 See [Sharing Outputs Safely](https://www.systeminvariant.dev/docs/how-to/sanitization) for details on sanitization and scrubbing.
@@ -146,57 +146,88 @@ All AWS account IDs (e.g., `123456789012`, `777666555444`), ARNs, and bucket nam
 
 ## Sharing Outputs Safely
 
-When sharing Stave outputs for review, use `--sanitize` to replace infrastructure identifiers with deterministic tokens. See [Sharing Outputs Safely](https://www.systeminvariant.dev/docs/how-to/sanitization) for details.
+When sharing Stave outputs for review, use `--sanitize` to replace asset names, ARNs and account IDs with tokens. See [Sharing Outputs Safely](https://www.systeminvariant.dev/docs/how-to/sanitization) for details.
 
 ## Output Sanitization Reference
 
-Stave provides two flags for controlling sensitive data in output:
-
 ### `--sanitize`
 
-Replaces infrastructure identifiers with deterministic tokens in findings, diagnostics, reports, and validation output. Applies uniformly to JSON, text, and markdown outputs.
+Replaces asset names, ARNs and account IDs with tokens like
+`SANITIZED_5d0bcaaafa4710f6`. `stave apply`, `diagnose`, `diagnose finding`,
+`diff` and `lint` accept it, in every output format. Other commands refuse the
+flag, so they can't ignore it silently.
 
-**What is sanitized:**
+**The tokens use a secret key.** Stave makes a new random key for each run and
+never stores it.
 
-| Field | Sanitized Form |
-|-------|--------------|
-| `Finding.ResourceID` | `SANITIZED_<8hex>` (deterministic SHA-256 token) |
-| ARNs in `ResourceID` | `arn:aws:s3:::SANITIZED_<8hex>` (structure preserved) |
-| `Finding.Source.File` | Basename only (directory stripped) |
-| `Evidence.Misconfigurations[].ActualValue` | `[SANITIZED]` |
-| `SourceEvidence.IdentityStatements` | `[SANITIZED]` |
-| `SourceEvidence.ResourceGrantees` | `[SANITIZED]` |
-| `Diagnostic.Evidence` asset IDs | `SANITIZED_<8hex>` |
-| `CounterfactualReport.IncidentID` | `[SANITIZED]` |
-| `InputHashes` file keys | Basename only |
-| Validation evidence directory/file paths | `[SANITIZED]` |
+- Within one output, the same name always gets the same token, so you can still
+  see that two findings are about the same asset.
+- In the next run, every token is different. You can't match tokens between two
+  outputs.
+- Nobody can check a guessed name against a token, because that needs the key.
 
-**What is preserved:** Control IDs, control names, rule IDs, counts, durations, timestamps, schema versions, root cause types.
+**What is masked**
 
-**Determinism:** Same inputs always produce the same sanitized output. Tokens are derived from SHA-256 of the original value.
+| What | Where |
+|------|-------|
+| Asset IDs | Everywhere: findings, chains, near misses, exempted and unevaluated assets, diffs, lint results, the `--trace` file |
+| ARNs, in every AWS partition (`aws`, `aws-us-gov`, `aws-cn` and others) | As above, and inside error messages and logs. An S3 asset ID keeps its start: `arn:aws:s3:::SANITIZED_...` |
+| Account IDs | As above, also when the snapshot holds them as numbers |
+| Observed text values | Evidence, fix text and diffs. True, false and other numbers stay |
+| Map keys | A key that is the ID or name of an asset in the snapshot, or that doesn't look like a field name |
+| Policy statement IDs and ACL grantees | Evidence |
+| Reasons in your acceptance file | The reason and rationale of an acknowledgment or exception, and the pattern and reason of an exemption |
+| IDs that are a hash of an asset ID | `finding_id`, `issue_id`, `fix_plan.id`, `contributing_fact_ids` |
+| Folders in paths | Only the file name stays, unless you use `--path-mode full` |
+
+Error messages and logs show `[REDACTED]`, `[SANITIZED]` or a shortened path
+instead of a token.
+
+**What stays visible**
+
+- Control IDs, names, descriptions and fix advice, chain names, and the text and
+  values of your own controls. Don't put account IDs or names in a control that
+  you share output from.
+- Asset types, field names such as `storage.access.public_read`, severities,
+  counts, durations, dates and regions.
+- `acknowledged_by` and similar names of the people who accepted a risk.
+- File names of snapshots, and the SHA-256 hash of each one. Someone who has the
+  same file can tell that you used it.
+- A name inside a longer key, such as `mybucket_logs`, when it looks like a field
+  name.
+- **Full paths, if you use `--path-mode full`.** They can contain user names,
+  account IDs and project names. Don't use it for output that you share.
+
+If an asset has the same name as a field, such as a bucket called `logging`,
+that field name is masked too.
+
+`--sanitize` changes the output, not the snapshot. To share a snapshot, call
+`stave.SanitizeSnapshot` from Go.
 
 ### `--path-mode`
 
-Controls how file paths appear in error messages and logs.
+Controls the file paths in the report: the observations and controls folders,
+and the source file of each finding.
 
 | Mode | Behavior |
 |------|----------|
-| `base` (default) | Absolute paths are replaced with basenames (e.g., `/home/user/obs/snap.json` becomes `snap.json`) |
-| `full` | Absolute paths are shown as-is |
+| `base` (default) | Only the last part: `/home/user/obs/snap.json` becomes `snap.json` |
+| `full` | The whole path, also with `--sanitize` |
 
-Use `--path-mode=full` to include absolute paths in errors and logs.
+Error messages and logs don't follow this flag. They show whole paths, and
+`--sanitize` always shortens them.
 
 ### Producing Shareable Output
 
 ```bash
 # doctest:skip — example assumes user-supplied controls and observations
-# Sanitize identifiers and use basename-only paths
+# Text output
 stave apply --controls ./controls --observations ./obs --sanitize
 
-# Evaluate with sanitized output
-stave apply --services s3 --observations ./obs --sanitize > report.json
+# JSON output
+stave apply --observations ./obs --format json --sanitize > report.json
 
-# Diagnostics in JSON with sanitization
+# Diagnostics in JSON
 stave diagnose --controls ./controls --observations ./obs --format json --sanitize
 ```
 

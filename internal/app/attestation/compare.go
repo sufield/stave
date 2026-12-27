@@ -104,11 +104,12 @@ func chainsOnlyIn(san kernel.Sanitizer, a, b []findings.CompoundFinding) []repor
 		if inB[c.FindingID] {
 			continue
 		}
-		assetID := c.AssetID
+		assetID, findingID := c.AssetID, c.FindingID
 		if san != nil && assetID != "" {
 			assetID = asset.ID(san.ID(string(assetID)))
+			findingID = kernel.FindingID(san.ID(string(findingID))) // a hash of the asset ID
 		}
-		out = append(out, report.AttestationChainEntry{FindingID: c.FindingID, Chain: c.ChainID, AssetID: assetID, ControlsFailing: c.ControlsFailing})
+		out = append(out, report.AttestationChainEntry{FindingID: findingID, Chain: c.ChainID, AssetID: assetID, ControlsFailing: c.ControlsFailing})
 		inB[c.FindingID] = true // one entry per chain finding
 	}
 	return out

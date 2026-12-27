@@ -118,10 +118,6 @@ if command -v "$reason_bin" >/dev/null 2>&1; then
         if command -v cvc5 >/dev/null 2>&1; then
             printf '  cvc5:  %s\n' "$(cvc5 --version 2>&1 | head -1)"
         fi
-        printf '\n'
-        printf '  stave-reason exports the same facts as SMT-LIB v2 for these\n'
-        printf '  solvers (--format smt2); the examples/z3-* scripts append a\n'
-        printf '  query and prove the unsafe state reachable or impossible.\n'
     else
         printf 'SMT solvers (Z3 + cvc5) ship in the Codespaces devcontainer.\n'
     fi

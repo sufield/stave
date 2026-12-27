@@ -40,6 +40,14 @@ reaches production. Three policies:
 tolerance). `--max-unsafe` is a *duration* because drift is
 temporal, not a count.
 
+`fail_on_overdue_upcoming` fails when an asset has been unsafe for longer
+than its limit: the control's own `max_unsafe_duration`, or `--max-unsafe`
+when the control has none. It decides "unsafe" the way `stave apply` does and
+leaves out the risks accepted in `--acknowledgment-file`. A control that
+missing data left undecided is never overdue, but no policy passes on it: with
+nothing overdue the gate exits 5, not 0. Every policy also shows how many
+assets no control evaluates; that number doesn't change the result.
+
 ---
 
 ## 3. Intent Over Opinion

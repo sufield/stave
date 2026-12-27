@@ -59,7 +59,10 @@ const (
 	//
 	// Version 6: the key now covers acknowledgment and exception rules.
 	// Older entries may hold a report made with another acceptance file.
-	cacheFormatVersion = 6
+	//
+	// Version 8: risk signals leave out controls that missing data left
+	// undecided.
+	cacheFormatVersion = 8
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 

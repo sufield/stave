@@ -5,11 +5,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/controls/builtin"
+	predicates "github.com/sufield/stave/internal/adapters/predicate"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -171,6 +175,67 @@ func TestMissingFieldDoc(t *testing.T) {
 		rule := strings.Replace(ruleFor(op), "properties.storage.f", "properties.net.f", 1)
 		if got := verdictOf(t, "", "{all: ["+rule+"]}", `{"on":true}`); got != want {
 			t.Errorf("no asset type named, no parent object, %s: %s, want %s", op, got, want)
+		}
+	}
+}
+
+// The doc names the built-in controls that each exception can affect.
+func TestMissingFieldDocControls(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/evaluation-semantics.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	controls, err := builtin.NewControlStore(builtin.EmbeddedFS(), "embedded",
+		builtin.WithAliasResolver(predicates.ResolverFunc())).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]string{"any_match": nil, "*_field": nil, "own parameters": nil, "no asset type": nil}
+	add := func(exception string, ctl *policy.ControlDefinition) {
+		if id := ctl.ID.String(); !slices.Contains(want[exception], id) {
+			want[exception] = append(want[exception], id)
+		}
+	}
+	for i := range controls {
+		ctl := &controls[i]
+		if ctl.Type == policy.TypeMarker {
+			continue
+		}
+		if !ctl.HasApplicableAssetTypes() {
+			add("no asset type", ctl)
+		}
+		var walk func(rules []policy.PredicateRule)
+		walk = func(rules []policy.PredicateRule) {
+			for _, r := range rules {
+				switch {
+				case r.Op == "any_match":
+					add("any_match", ctl)
+				case strings.HasSuffix(string(r.Op), "_field") && r.ValueFromParam.IsZero():
+					add("*_field", ctl)
+				case strings.HasSuffix(string(r.Op), "_field"):
+					add("own parameters", ctl)
+				}
+				walk(r.Any)
+				walk(r.All)
+			}
+		}
+		walk(ctl.UnsafePredicate.Any)
+		walk(ctl.UnsafePredicate.All)
+	}
+
+	rows := docTable(t, string(raw), "Exception | Built-in controls it can affect | Why")
+	listed := map[string]string{} // the text of the doc that lists the controls
+	for name, row := range rows {
+		listed[name] = row[0]
+	}
+	if row := rows["*_field"]; row != nil { // the reason names those that don't count
+		listed["own parameters"] = row[1]
+	}
+	for exception, ids := range want {
+		slices.Sort(ids)
+		got := regexp.MustCompile(`CTL\.[A-Z0-9.]+[A-Z0-9]`).FindAllString(listed[exception], -1)
+		if !slices.Equal(got, ids) {
+			t.Errorf("exception %q: the catalog has %q, the doc lists %q", exception, ids, got)
 		}
 	}
 }

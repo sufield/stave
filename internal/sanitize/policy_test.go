@@ -145,6 +145,9 @@ func TestSanitizer_ScrubMessage_ARN(t *testing.T) {
 	}{
 		{"load asset arn:aws:s3:::acme-customer-pii denied", "load asset [REDACTED] denied"},
 		{"role arn:aws:iam::111122223333:role/admin not found", "role [REDACTED] not found"},
+		{"load arn:aws-us-gov:s3:::acme-customer-pii denied", "load [REDACTED] denied"},
+		{"role arn:aws-cn:iam::111122223333:role/admin not found", "role [REDACTED] not found"},
+		{"key arn:aws-iso-b:kms:us-isob-east-1:111122223333:key/ab-12 denied", "key [REDACTED] denied"},
 	}
 	for _, tc := range cases {
 		got := s.ScrubMessage(tc.in)

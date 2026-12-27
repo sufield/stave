@@ -34,8 +34,10 @@ type Config struct {
 	ControlsDir string
 
 	// MaxUnsafe is the maximum duration an asset may remain in an
-	// unsafe state before findings are emitted. Zero defers to the
-	// engine default. Maps to --max-unsafe.
+	// unsafe state before findings are emitted, for controls without
+	// their own max_unsafe_duration. Zero means "not set" and uses the
+	// default, 7 days. This differs from the CLI, where --max-unsafe 0
+	// allows no unsafe time; use time.Nanosecond for that.
 	MaxUnsafe time.Duration
 
 	// EvalTime overrides the evaluator's current time, which is used

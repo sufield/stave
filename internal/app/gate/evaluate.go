@@ -1,3 +1,7 @@
+// Package gate hosts the gate-style use cases the CLI runs to
+// answer "is the current state acceptable?" — overdue counts,
+// baseline comparisons, and similar yes/no questions on assessment
+// state.
 package gate
 
 import (
@@ -78,6 +82,9 @@ type EvaluateResponse struct {
 	// Indeterminate is set when the gate fails only because results are
 	// indeterminate (data missing): no findings, but safety is not proven.
 	Indeterminate int `json:"indeterminate,omitempty"`
+	// UnevaluatedAssets is the number of assets no control evaluates. It
+	// does not change the verdict.
+	UnevaluatedAssets int `json:"unevaluated_assets"`
 }
 
 // ViolationCounts is what the any-violation policy reads from an evaluation.
@@ -87,6 +94,8 @@ type ViolationCounts struct {
 	Violations int
 	// Compound is the number of compound (chain) findings.
 	Compound int
+	// Unevaluated is the number of assets no control evaluates.
+	Unevaluated int
 }
 
 // FindingsCounterPort counts violations in an evaluation artifact.
@@ -98,6 +107,8 @@ type FindingsCounterPort interface {
 type BaselineCounts struct {
 	Current int
 	New     int
+	// Unevaluated is the number of assets no control evaluates.
+	Unevaluated int
 	// Note is set when compound findings count as new only because the
 	// baseline records none (see evaluation.OldBaselineNote).
 	Note string
@@ -114,9 +125,19 @@ type BaselineComparerPort interface {
 	CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (BaselineCounts, error)
 }
 
-// OverdueCounterPort counts overdue upcoming actions.
+// OverdueCounts is what the overdue policy reads from an assessment.
+type OverdueCounts struct {
+	// Overdue is the number of findings unsafe for longer than their limit.
+	Overdue int
+	// Indeterminate is the number of undecided controls (data missing).
+	Indeterminate int
+	// Unevaluated is the number of assets no control evaluates.
+	Unevaluated int
+}
+
+// OverdueCounterPort counts overdue actions in a fresh assessment.
 type OverdueCounterPort interface {
-	CountOverdue(ctx context.Context, controlsDir, observationsDir string, maxUnsafe time.Duration, now time.Time) (int, error)
+	CountOverdue(ctx context.Context, maxUnsafe time.Duration, now time.Time) (OverdueCounts, error)
 }
 
 // EvaluateDeps groups the port interfaces for the gate evaluation.
@@ -182,6 +203,7 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		CheckedAt:         now,
 		EvaluationPath:    req.EvaluationPath,
 		CurrentViolations: count,
+		UnevaluatedAssets: counts.Unevaluated,
 	}
 	return blockOnIndeterminate(ctx, req, deps, resp, "findings")
 }
@@ -197,13 +219,19 @@ func blockOnIndeterminate(ctx context.Context, req EvaluateRequest, deps Evaluat
 	if err != nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: load evaluation %s: %w", req.EvaluationPath, err)
 	}
-	if n == 0 {
-		return resp, nil
+	return withIndeterminate(resp, n, noun), nil
+}
+
+// withIndeterminate turns a pass into a failure when n results are
+// indeterminate. A verdict that already failed stays as it is.
+func withIndeterminate(resp EvaluateResponse, n int, noun string) EvaluateResponse {
+	if !resp.Passed || n == 0 {
+		return resp
 	}
 	resp.Passed = false
 	resp.Indeterminate = n
 	resp.Reason = fmt.Sprintf("no %s, but %d indeterminate results (data missing): safety not proven", noun, n)
-	return resp, nil
+	return resp
 }
 
 func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, now time.Time) (EvaluateResponse, error) {
@@ -234,6 +262,7 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		BaselinePath:      req.BaselinePath,
 		CurrentViolations: currentCount,
 		NewViolations:     newCount,
+		UnevaluatedAssets: bc.Unevaluated,
 	}
 	return blockOnIndeterminate(ctx, req, deps, resp, "new findings")
 }
@@ -242,24 +271,25 @@ func evaluateOverdue(ctx context.Context, req EvaluateRequest, deps EvaluateDeps
 	if deps.OverdueCounter == nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: %s policy requires %s dependency", req.Policy, "OverdueCounter")
 	}
-	overdueCount, err := deps.OverdueCounter.CountOverdue(ctx, req.ControlsDir, req.ObservationsDir, req.MaxUnsafeDuration, now)
+	counts, err := deps.OverdueCounter.CountOverdue(ctx, req.MaxUnsafeDuration, now)
 	if err != nil {
 		return EvaluateResponse{}, fmt.Errorf("gate: count overdue: %w", err)
 	}
 
-	pass := overdueCount == 0
-	reason := fmt.Sprintf("overdue upcoming actions=%d", overdueCount)
+	pass := counts.Overdue == 0
+	reason := fmt.Sprintf("overdue upcoming actions=%d", counts.Overdue)
 	if pass {
 		reason = "no overdue upcoming actions"
 	}
 
-	return EvaluateResponse{
-		Policy:           req.Policy,
-		Passed:           pass,
-		Reason:           reason,
-		CheckedAt:        now,
-		ControlsPath:     req.ControlsDir,
-		ObservationsPath: req.ObservationsDir,
-		OverdueUpcoming:  overdueCount,
-	}, nil
+	return withIndeterminate(EvaluateResponse{
+		Policy:            req.Policy,
+		Passed:            pass,
+		Reason:            reason,
+		CheckedAt:         now,
+		ControlsPath:      req.ControlsDir,
+		ObservationsPath:  req.ObservationsDir,
+		OverdueUpcoming:   counts.Overdue,
+		UnevaluatedAssets: counts.Unevaluated,
+	}, counts.Indeterminate, "overdue upcoming actions"), nil
 }

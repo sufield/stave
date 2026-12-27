@@ -6,7 +6,14 @@ description: |-
     Supported policies:
       - fail_on_any_violation
       - fail_on_new_violation
-      - fail_on_overdue_upcoming
+      - fail_on_overdue_upcoming: evaluates the observations as stave apply does and
+        fails when an asset has been unsafe for longer than its limit. The limit is
+        the control's own max_unsafe_duration, else --max-unsafe. Accepted risks
+        don't count. A control that missing data left undecided is never overdue,
+        but the gate doesn't pass either: it exits 5.
+
+    Every policy also shows how many assets no control evaluates. That number
+    doesn't change the result.
 
     Inputs:
       --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
@@ -16,7 +23,10 @@ description: |-
                         directory or "builtin" (repeatable or comma-separated; default: builtin)
       --exclude-controls  Control IDs to leave out (comma-separated)
       --observations, -o Path to observation snapshots directory (used by fail_on_overdue_upcoming)
-      --max-unsafe      Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)
+      --max-unsafe      How long an asset may stay unsafe, for controls without their
+                        own limit; 0 allows no time (used by fail_on_overdue_upcoming)
+      --acknowledgment-file  Acceptance file written by stave exempt
+                        (used by fail_on_overdue_upcoming)
       --eval-time             Reference time (RFC3339). If omitted, uses wall clock
       --format, -f      Output format: text or json (default: text)
 
@@ -35,6 +45,9 @@ description: |-
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
 usage: stave ci gate [flags]
 options:
+    - name: acknowledgment-file
+      usage: |
+        Path to the acceptance file written by stave exempt; accepted risks don't fail fail_on_overdue_upcoming
     - name: baseline
       default_value: output/baseline.json
       usage: Path to baseline JSON (required for fail_on_new_violation)
@@ -64,7 +77,7 @@ options:
         Path to evaluation JSON, or - for stdin (required for fail_on_any_violation and fail_on_new_violation)
     - name: max-unsafe
       usage: |
-        Maximum allowed unsafe duration (used by fail_on_overdue_upcoming) Resolved default may come from STAVE_* env vars, else built-in.
+        How long an asset may stay unsafe, for controls without their own limit (used by fail_on_overdue_upcoming) Resolved default may come from STAVE_* env vars, else built-in.
     - name: observations
       shorthand: o
       default_value: observations
@@ -134,7 +147,7 @@ example: |4-
       # Fail only on newly introduced findings
       stave ci gate --policy fail_on_new_violation --in output/evaluation.json --baseline output/baseline.json
 
-      # Fail when any upcoming action is already overdue
-      stave ci gate --policy fail_on_overdue_upcoming --controls ./controls --observations ./observations
+      # Fail when an asset has been unsafe for more than a week
+      stave ci gate --policy fail_on_overdue_upcoming --max-unsafe 7d --controls ./controls --observations ./observations
 see_also:
     - stave ci - CI/CD policy and baseline commands

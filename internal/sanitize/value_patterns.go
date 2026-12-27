@@ -16,7 +16,7 @@ import (
 
 var (
 	// arn:<partition>:<service>:<region>:<account>:<resource>
-	valueARNRe = regexp.MustCompile(`arn:aws[a-z-]*:[a-z0-9-]*:[a-z0-9-]*:[0-9*]*:[^\s"'<>,;]+`)
+	valueARNRe = regexp.MustCompile(ARNPartition + `[a-z0-9-]*:[a-z0-9-]*:[0-9*]*:[^\s"'<>,;]+`)
 	// IPv4 with optional /prefix.
 	valueIPv4Re = regexp.MustCompile(`\b(\d{1,3}(?:\.\d{1,3}){3})(/\d{1,2})?\b`)
 	// IPv6 candidates (validated with netip) with optional /prefix.

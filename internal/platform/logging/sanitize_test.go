@@ -1,6 +1,8 @@
 package logging
 
 import (
+	"errors"
+	"log/slog"
 	"testing"
 	"unicode/utf8"
 )
@@ -76,6 +78,19 @@ func TestIsSensitiveArg(t *testing.T) {
 		got := isSensitiveKey(tt.arg)
 		if got != tt.expected {
 			t.Errorf("isSensitiveKey(%q) = %v, want %v", tt.arg, got, tt.expected)
+		}
+	}
+}
+
+func TestScrub_ErrorText(t *testing.T) {
+	const text = "read /home/jane/obs/a.json: role arn:aws-us-gov:iam::111122223333:role/acme"
+	for _, a := range []slog.Attr{slog.String("error", text), slog.Any("error", errors.New(text)), slog.Any("cause", errors.New(text))} {
+		got := Config{SanitizeInfraKeys: true}.Scrub(nil, a).Value.String()
+		if want := "read /a.json: role [REDACTED]"; got != want {
+			t.Errorf("%s: got %q, want %q", a.Key, got, want)
+		}
+		if raw := (Config{}).Scrub(nil, a).Value.String(); raw != text {
+			t.Errorf("without --sanitize the text must stay: %q", raw)
 		}
 	}
 }

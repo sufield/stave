@@ -17,7 +17,7 @@ stave apply --observations observations/ --format text
 
 You can also use an **external extractor** that emits `obs.v0.1`
 directly. A Steampipe SQL query piped through `jq`, CloudQuery, or your
-own. See [Building an Extractor](extractor-prompt.md) for custom data sources.
+own. See [Building an Extractor](extractor-overview.md) for custom data sources.
 
 **`validate`** checks that observations are schema-compliant. Run it whenever
 observations come from an external extractor to catch mistakes before `apply`.

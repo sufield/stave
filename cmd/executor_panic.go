@@ -10,6 +10,7 @@ import (
 
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
+	"github.com/sufield/stave/internal/sanitize"
 )
 
 func (a *App) recoverExecutePanic() {
@@ -116,7 +117,7 @@ func (a *App) sanitizeExecuteMessage(message string) string {
 // pre-bootstrap panic path. Conservative on purpose — better to over-
 // redact in this rare path than to leak through it.
 var fallbackScrubPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`arn:aws:[a-z0-9-]+:[a-z0-9-]*:\d{12}:[^\s"'<>]+`),
+	regexp.MustCompile(sanitize.ARNPartition + `[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:[^\s"'<>]+`),
 	regexp.MustCompile(`\b\d{12}\b`), // account IDs
 	// Absolute paths: at least one `/segment/` followed by a non-slash
 	// terminal segment. The earlier `{2,}` minimum required two

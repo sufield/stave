@@ -201,7 +201,7 @@ func (a *Assessment) BaselineEntries() []evaluation.BaselineEntry {
 			continue
 		}
 		seen[c.FindingID] = true
-		entries = append(entries, evaluation.BaselineEntry{FindingID: c.FindingID, ChainID: c.ChainID, AssetID: c.AssetID})
+		entries = append(entries, evaluation.BaselineEntry{FindingID: c.FindingID, ChainID: c.ChainID, ChainDescription: c.Description, AssetID: c.AssetID})
 	}
 	evaluation.SortBaselineEntries(entries)
 	return entries

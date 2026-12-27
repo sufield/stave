@@ -5,11 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"time"
 
-	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
-	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
@@ -39,18 +36,6 @@ type BaselineComparisonResult struct {
 	Comparison evaluation.BaselineComparisonResult
 }
 
-// AssetLoaderFunc loads observations and controls concurrently.
-type AssetLoaderFunc func(ctx context.Context, obsDir, ctlDir string) (Assets, error)
-
-// CELEvaluatorFactory creates a CEL predicate evaluator.
-type CELEvaluatorFactory func() (policy.PredicateEval, error)
-
-// Assets represents the data loaded for an evaluation.
-type Assets struct {
-	Snapshots []asset.Snapshot
-	Controls  []policy.ControlDefinition
-}
-
 // FindingsCounter counts findings from a persisted evaluation artifact.
 type FindingsCounter struct {
 	loadEvaluation EvaluationLoaderFunc
@@ -75,7 +60,7 @@ func (f *FindingsCounter) CountViolations(ctx context.Context, path string) (Vio
 	if err != nil {
 		return ViolationCounts{}, err
 	}
-	return ViolationCounts{Violations: eval.ViolationCount(), Compound: len(eval.ChainFindings)}, nil
+	return ViolationCounts{Violations: eval.ViolationCount(), Compound: len(eval.ChainFindings), Unevaluated: len(eval.UnevaluatedAssets)}, nil
 }
 
 // CountIndeterminate loads an evaluation and returns how many results are
@@ -146,50 +131,9 @@ func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath,
 	}
 	records := base.RecordsCompoundFindings || slices.ContainsFunc(base.Findings, evaluation.BaselineEntry.IsCompound)
 	return BaselineCounts{
-		Current: len(bc.Current),
-		New:     len(bc.Comparison.New),
-		Note:    evaluation.OldBaselineNote(records, newCompound),
+		Current:     len(bc.Current),
+		New:         len(bc.Comparison.New),
+		Unevaluated: len(eval.UnevaluatedAssets),
+		Note:        evaluation.OldBaselineNote(records, newCompound),
 	}, nil
-}
-
-// OverdueCounter counts overdue upcoming risk items.
-type OverdueCounter struct {
-	loadAssets      AssetLoaderFunc
-	newCELEvaluator CELEvaluatorFactory
-}
-
-// NewOverdueCounter constructs an OverdueCounter; both dependencies
-// are required.
-func NewOverdueCounter(
-	loadAssets AssetLoaderFunc,
-	newCEL CELEvaluatorFactory,
-) (*OverdueCounter, error) {
-	switch {
-	case loadAssets == nil:
-		return nil, errors.New("gate.NewOverdueCounter: loadAssets is nil")
-	case newCEL == nil:
-		return nil, errors.New("gate.NewOverdueCounter: newCELEvaluator is nil")
-	}
-	return &OverdueCounter{loadAssets: loadAssets, newCELEvaluator: newCEL}, nil
-}
-
-// CountOverdue loads observations + controls + CEL, then delegates
-// the overdue-counting business rule to internal/app/gate.
-// The adapter owns I/O wiring only.
-func (o *OverdueCounter) CountOverdue(ctx context.Context, controlsDir, observationsDir string, maxUnsafe time.Duration, now time.Time) (int, error) {
-	loaded, err := o.loadAssets(ctx, observationsDir, controlsDir)
-	if err != nil {
-		return 0, err
-	}
-	celEval, err := o.newCELEvaluator()
-	if err != nil {
-		return 0, err
-	}
-	return CountOverdue(OverdueRequest{
-		Controls:                loaded.Controls,
-		Snapshots:               loaded.Snapshots,
-		GlobalMaxUnsafeDuration: maxUnsafe,
-		EvalTime:                now,
-		PredicateEval:           celEval,
-	}), nil
 }

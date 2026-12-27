@@ -104,6 +104,25 @@ func (rs RiskSummary) HasRiskChanges() bool {
 	return rs.Increasing > 0 || rs.Decreasing > 0
 }
 
+// Sanitize masks asset IDs and property values.
+func (dr *DiffResult) Sanitize(s kernel.Sanitizer) {
+	for i := range dr.PropertyChanges {
+		c := &dr.PropertyChanges[i]
+		c.AssetID = asset.ID(s.ID(string(c.AssetID)))
+		c.Property = kernel.SanitizePropertyPath(c.Property, s)
+		c.Before = kernel.SanitizeValue(c.Before, s)
+		c.After = kernel.SanitizeValue(c.After, s)
+	}
+	for i := range dr.NewAssets {
+		a := &dr.NewAssets[i]
+		a.AssetID = asset.ID(s.ID(string(a.AssetID)))
+		a.Props, _ = kernel.SanitizeValue(a.Props, s).(map[string]any)
+	}
+	for i := range dr.RemovedAssets {
+		dr.RemovedAssets[i].AssetID = asset.ID(s.ID(string(dr.RemovedAssets[i].AssetID)))
+	}
+}
+
 // Diff compares two snapshots and returns the structured differences.
 func Diff(before, after asset.Snapshot) *DiffResult {
 	result := &DiffResult{

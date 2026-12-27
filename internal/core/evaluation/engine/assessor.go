@@ -514,14 +514,16 @@ func (s *assessmentSession) applyControl(
 		}
 		strat := s.strategyFor(ctl, span)
 		check, findings := strat.Evaluate(lifecycle, s.auditTime, s.idIndex)
-		if check.Verdict == evaluation.VerdictPass && len(findings) == 0 {
+		// An undecided marker is recorded with its missing field, for the chains.
+		undecidedMarker := ctl.IsMarker() && check.Verdict == evaluation.VerdictInconclusive
+		if (check.Verdict == evaluation.VerdictPass || undecidedMarker) && len(findings) == 0 {
 			if gap := dataGapFinding(ctl, lifecycle, s.assessor.predicateEval, s.idIndex.At(lifecycle.LastObservedAt())); gap != nil {
 				findings = []*evaluation.Finding{gap}
 			}
 		}
 		// A check that could not decide is reported, never dropped:
 		// without this a run with only inconclusive checks exits 0.
-		if check.Verdict == evaluation.VerdictInconclusive && len(findings) == 0 && ctl.Type != policy.TypeMarker {
+		if check.Verdict == evaluation.VerdictInconclusive && len(findings) == 0 && !ctl.IsMarker() {
 			if f := newBaseFinding(ctl, lifecycle); f != nil {
 				f.InconclusiveReason = cmp.Or(check.Reason, "the check could not decide")
 				findings = []*evaluation.Finding{f}
@@ -535,6 +537,9 @@ func (s *assessmentSession) applyControl(
 		}
 		span.End()
 
+		if s.foundUnsafe(ctl, lifecycle, check, findings) {
+			s.collector.RecordExposure(ctl, lifecycle)
+		}
 		s.collector.RecordCheck(check)
 		for i := range findings {
 			if findings[i] != nil {
@@ -544,6 +549,29 @@ func (s *assessmentSession) applyControl(
 		s.collector.RecordFindings(findings)
 	}
 	return nil
+}
+
+// foundUnsafe reports whether the control found the asset unsafe now, for the
+// risk signals. The check's own finding decides: an INDETERMINATE one means
+// the control is undecided. An asset still inside its time limit has no such
+// finding yet, so the one it would get decides. That includes a check that is
+// undecided only for lack of snapshots: the asset is known to be unsafe now,
+// and an exposure past its limit is a violation, never short of coverage.
+func (s *assessmentSession) foundUnsafe(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, check evaluation.ResourceCheck, findings []*evaluation.Finding) bool {
+	if !ctl.IsTemporalControl() || !t.IsExposed() {
+		return false
+	}
+	if len(findings) > 0 && !check.ShortCoverage {
+		return !findings[0].IsIndeterminate()
+	}
+	f, _ := CreateDurationFinding(DurationFindingInput{
+		ExposureLifecycle: t,
+		Control:           ctl,
+		EvalTime:          s.auditTime,
+		Identities:        s.idIndex.At(t.LastObservedAt()),
+		PredicateParser:   s.assessor.PredicateParser(),
+	})
+	return f != nil && !f.IsIndeterminate()
 }
 
 func (s *assessmentSession) applyExemption(ctl *policy.ControlDefinition, id asset.ID, lifecycle *asset.ExposureLifecycle, span ports.AssessmentSpan) bool {
@@ -609,6 +637,15 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	// see them. Marker findings contribute to chain detection but
 	// never to Summary.Violations / SecurityState / exit codes.
 	violationCandidates, markerFindings := partitionMarkerFindings(snap.Findings, s.assessor.controls)
+	// A marker that lacks its field recorded no fact.
+	var undecidedMarkers []evaluation.Finding
+	markerFindings = slices.DeleteFunc(markerFindings, func(f evaluation.Finding) bool {
+		if f.IsIndeterminate() {
+			undecidedMarkers = append(undecidedMarkers, f)
+			return true
+		}
+		return false
+	})
 
 	// Filter findings through active security exceptions.
 	activeFindings, exceptedFindings := partitionFindings(
@@ -638,12 +675,9 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 
 	suppressed := buildSuppressionSet(confirmedFindings)
 	riskSignals := risk.ComputeItems(risk.ThresholdRequest{
-		Controls:                s.assessor.Controls(),
-		Snapshots:               s.snapshots,
+		Exposures:               snap.Exposures,
 		GlobalMaxUnsafeDuration: s.assessor.governance.slaThreshold,
 		EvalTime:                s.auditTime,
-		PredicateEval:           s.assessor.predicateEval,
-		Exemptions:              s.assessor.exemptions,
 		SuppressedFindings:      suppressed,
 	})
 
@@ -669,6 +703,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		IndeterminateFindings: indeterminateFindings,
 		UnevaluatedAssets:     unevaluated,
 		MarkerFindings:        markerFindings,
+		UndecidedMarkers:      undecidedMarkers,
 		SkippedControls:       snap.SkippedControls,
 		ExemptedAssets:        snap.ExemptedAssets,
 		Checks:                snap.Checks,
@@ -794,8 +829,7 @@ func partitionFindings(
 
 // buildSuppressionSet collects the (controlID, assetID) tuples for
 // every excepted or validly-acknowledged finding so risk signals
-// computed from raw snapshots can skip the same items the active
-// finding pipeline already filtered out. Invalid acknowledgments
+// skip the same items the active finding pipeline filtered out. Invalid acknowledgments
 // (expired, compensating-control failing) are NOT suppressed:
 // their findings stay active and risk should still surface.
 func buildSuppressionSet(findings []evaluation.Finding) map[risk.SuppressionKey]struct{} {

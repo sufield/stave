@@ -77,7 +77,7 @@ func (w *FindingWriter) MarshalFindings(enriched *appcontracts.EnrichedResult) (
 	// SARIF 2.1.0 §3.27.9: kind "review" means "the result requires
 	// human evaluation" — the closest semantic match for indeterminate
 	// (data gap prevents automated verdict).
-	indetResults, indetRules := buildIndeterminateResults(enriched.IndeterminateFindings, ruleIndex)
+	indetResults, indetRules := buildIndeterminateResults(enriched.IndeterminateFindings, ruleIndex, len(rules))
 	rules = append(rules, indetRules...)
 	results = append(results, indetResults...)
 
@@ -521,7 +521,8 @@ func buildChainProperties(cf *findings.CompoundFinding) map[string]any {
 
 // buildIndeterminateResults converts indeterminate findings to SARIF results
 // with kind "review" and adds any new rules not already in the index.
-func buildIndeterminateResults(indet []appcontracts.EnrichedFinding, existingRules map[kernel.ControlID]int) ([]sarifResult, []sarifRule) {
+// ruleCount is the number of rules before them, chain rules included.
+func buildIndeterminateResults(indet []appcontracts.EnrichedFinding, existingRules map[kernel.ControlID]int, ruleCount int) ([]sarifResult, []sarifRule) {
 	if len(indet) == 0 {
 		return nil, nil
 	}
@@ -537,7 +538,7 @@ func buildIndeterminateResults(indet []appcontracts.EnrichedFinding, existingRul
 			if idx, seen := localIndex[f.ControlID]; seen {
 				ruleIdx = idx
 			} else {
-				ruleIdx = len(existingRules) + len(newRules)
+				ruleIdx = ruleCount + len(newRules)
 				localIndex[f.ControlID] = ruleIdx
 				newRules = append(newRules, sarifRule{
 					ID:   f.ControlID,

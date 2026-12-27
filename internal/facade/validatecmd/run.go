@@ -108,6 +108,14 @@ func Run(ctx context.Context, req Request, label LabelFunc, tmpl TemplateFunc) (
 		return Result{}, err
 	}
 
+	if req.Sanitize && result.Diagnostics != nil {
+		for i := range result.Diagnostics.Findings {
+			r := &result.Diagnostics.Findings[i].Resource
+			if id, ok := r.Get("asset_id"); ok {
+				r.SetSensitive("asset_id", id)
+			}
+		}
+	}
 	if err := rep.Write(result, hc); err != nil {
 		return Result{}, err
 	}

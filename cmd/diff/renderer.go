@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 
 	diffops "github.com/sufield/stave/internal/cli/ops/diff"
 )
@@ -38,18 +39,34 @@ func (TextRenderer) Render(w io.Writer, resp *diffops.CIDiffResponse) error {
 	if resp.HasRegressions() {
 		fmt.Fprintf(w, "New findings:\n")
 		for _, f := range resp.NewFindings {
-			fmt.Fprintf(w, "  %s on %s (%s)\n", f.ControlID, f.AssetID, f.AssetType)
+			writeFinding(w, f)
 		}
 		fmt.Fprintln(w)
 	}
 	if resp.HasResolvedFindings() {
 		fmt.Fprintf(w, "Resolved findings:\n")
 		for _, f := range resp.ResolvedFindings {
-			fmt.Fprintf(w, "  %s on %s (%s)\n", f.ControlID, f.AssetID, f.AssetType)
+			writeFinding(w, f)
 		}
 		fmt.Fprintln(w)
 	}
 	return nil
+}
+
+// writeFinding prints one entry. A chain has no control and no asset type.
+func writeFinding(w io.Writer, f diffops.BaselineFinding) {
+	if f.Chain == "" {
+		fmt.Fprintf(w, "  %s on %s (%s)\n", f.ControlID, f.AssetID, f.AssetType)
+		return
+	}
+	fmt.Fprintf(w, "  Attack chain %s on %s\n", f.Chain, f.AssetID)
+	what, _, more := strings.Cut(strings.Join(strings.Fields(f.ChainDescription), " "), ". ")
+	if more {
+		what += "."
+	}
+	if what != "" {
+		fmt.Fprintf(w, "    %s\n", what)
+	}
 }
 
 // NewRenderer maps a format string to its concrete Renderer.

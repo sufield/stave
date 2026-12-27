@@ -31,16 +31,18 @@ type WorkflowDeps struct {
 // Request defines the parameters for a remediation attestation run.
 type Request struct {
 	// ChainDefs are the compound chains to detect in both states.
-	ChainDefs      []policy.ChainDefinition
-	BaselineSource string
-	TargetSource   string
-	PolicySource   string
-	SLAThreshold   time.Duration
-	Clock          ports.Clock
-	Quiet          bool
-	Sanitizer      kernel.Sanitizer
-	Stdout         io.Writer
-	PredicateEval  policy.PredicateEval
+	ChainDefs []policy.ChainDefinition
+	// KnownControlIDs: see appeval.AssessmentConfig.KnownControlIDs.
+	KnownControlIDs []kernel.ControlID
+	BaselineSource  string
+	TargetSource    string
+	PolicySource    string
+	SLAThreshold    time.Duration
+	Clock           ports.Clock
+	Quiet           bool
+	Sanitizer       kernel.Sanitizer
+	Stdout          io.Writer
+	PredicateEval   policy.PredicateEval
 }
 
 // PerformAttestation executes the baseline-vs-target comparison to verify remediation.
@@ -126,6 +128,7 @@ func conductAssessment(ctx context.Context, deps WorkflowDeps, req Request, cont
 		ObservationLoader: loader,
 		CELEvaluator:      req.PredicateEval,
 		ChainDefs:         req.ChainDefs,
+		KnownControlIDs:   req.KnownControlIDs,
 	})
 	if err != nil {
 		return assessmentState{}, fmt.Errorf("run directory evaluation: %w", err)

@@ -1,6 +1,7 @@
 package builtin
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/sufield/stave/internal/adapters/predicate"
@@ -137,5 +138,26 @@ func TestLoadAll_AliasesAreExpanded(t *testing.T) {
 			t.Errorf("control %s has unsafe_predicate_alias %q but UnsafePredicate was not expanded",
 				ctl.ID, ctl.UnsafePredicateAlias)
 		}
+	}
+}
+
+// ControlIDs reads the IDs from the file names, so each name must be the ID.
+func TestControlIDsMatchTheLoadedControls(t *testing.T) {
+	t.Parallel()
+	got, err := ControlIDs()
+	if err != nil {
+		t.Fatal(err)
+	}
+	controls, err := testRegistry().All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	slices.Sort(got)
+	want := make([]kernel.ControlID, len(controls)) // All is sorted by ID
+	for i := range controls {
+		want[i] = controls[i].ID
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("%d file names, %d control IDs, and they differ: name each control's file <id>.yaml", len(got), len(want))
 	}
 }

@@ -12,6 +12,7 @@ type noopSanitizer struct{}
 func (noopSanitizer) ID(s string) string    { return s }
 func (noopSanitizer) Path(s string) string  { return s }
 func (noopSanitizer) Value(s string) string { return s }
+func (noopSanitizer) IsName(string) bool    { return false }
 
 func TestSanitizeActualValue_UnsignedIntegers(t *testing.T) {
 	s := noopSanitizer{}
@@ -28,9 +29,9 @@ func TestSanitizeActualValue_UnsignedIntegers(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := sanitizeActualValue(tc.input, s)
+			got := kernel.SanitizeValue(tc.input, s)
 			if got == kernel.Redacted {
-				t.Errorf("sanitizeActualValue(%v) = %v, want %v (unsigned int was redacted)", tc.input, got, tc.want)
+				t.Errorf("kernel.SanitizeValue(%v) = %v, want %v (unsigned int was redacted)", tc.input, got, tc.want)
 			}
 		})
 	}
@@ -38,10 +39,10 @@ func TestSanitizeActualValue_UnsignedIntegers(t *testing.T) {
 
 func TestSanitizeSlice_EmptyReturnsEmptyNotNil(t *testing.T) {
 	s := noopSanitizer{}
-	got := sanitizeSlice([]string{}, s)
+	got := kernel.SanitizeStrings([]string{}, s)
 
 	if got == nil {
-		t.Fatal("sanitizeSlice([]) returned nil, want non-nil empty slice")
+		t.Fatal("kernel.SanitizeStrings([]) returned nil, want non-nil empty slice")
 	}
 
 	b, _ := json.Marshal(got)
@@ -56,9 +57,9 @@ func TestSanitizeSlice_EmptyReturnsEmptyNotNil(t *testing.T) {
 // "field was deliberately unset" signal from downstream consumers.
 func TestSanitizeSlice_NilStaysNil(t *testing.T) {
 	s := noopSanitizer{}
-	got := sanitizeSlice[string](nil, s)
+	got := kernel.SanitizeStrings[string](nil, s)
 	if got != nil {
-		t.Errorf("sanitizeSlice(nil) = %v, want nil", got)
+		t.Errorf("kernel.SanitizeStrings(nil) = %v, want nil", got)
 	}
 	b, _ := json.Marshal(got)
 	if string(b) != "null" {

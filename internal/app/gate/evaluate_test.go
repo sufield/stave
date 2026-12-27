@@ -29,12 +29,12 @@ func (m *mockBaselineComparer) CompareAgainstBaseline(_ context.Context, _, _ st
 }
 
 type mockOverdueCounter struct {
-	count int
-	err   error
+	counts OverdueCounts
+	err    error
 }
 
-func (m *mockOverdueCounter) CountOverdue(_ context.Context, _, _ string, _ time.Duration, _ time.Time) (int, error) {
-	return m.count, m.err
+func (m *mockOverdueCounter) CountOverdue(_ context.Context, _ time.Duration, _ time.Time) (OverdueCounts, error) {
+	return m.counts, m.err
 }
 
 func canceled() context.Context {
@@ -75,12 +75,29 @@ func TestEvaluate(t *testing.T) {
 		}
 	})
 	t.Run("overdue pass", func(t *testing.T) {
-		resp, err := Evaluate(context.Background(), EvaluateRequest{Policy: "fail_on_overdue_upcoming"}, EvaluateDeps{OverdueCounter: &mockOverdueCounter{count: 0}, Clock: clock})
+		resp, err := Evaluate(context.Background(), EvaluateRequest{Policy: "fail_on_overdue_upcoming"}, EvaluateDeps{OverdueCounter: &mockOverdueCounter{}, Clock: clock})
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
 		if !resp.Passed {
 			t.Error("expected pass")
+		}
+	})
+	t.Run("overdue indeterminate", func(t *testing.T) {
+		for _, tc := range []struct {
+			counts            OverdueCounts
+			wantIndeterminate int
+		}{
+			{OverdueCounts{Indeterminate: 2}, 2},
+			{OverdueCounts{Overdue: 1, Indeterminate: 2}, 0}, // an overdue action is a definite failure
+		} {
+			resp, err := Evaluate(context.Background(), EvaluateRequest{Policy: "fail_on_overdue_upcoming"}, EvaluateDeps{OverdueCounter: &mockOverdueCounter{counts: tc.counts}, Clock: clock})
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			if resp.Passed || resp.Indeterminate != tc.wantIndeterminate || resp.OverdueUpcoming != tc.counts.Overdue {
+				t.Errorf("%+v: got %+v", tc.counts, resp)
+			}
 		}
 	})
 	t.Run("bad policy", func(t *testing.T) {

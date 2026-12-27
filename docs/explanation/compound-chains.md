@@ -22,11 +22,21 @@ A chain with 3 member controls and an `escalation_threshold: 2` activates when *
 
 The threshold also prevents chain activation from noise: a single transient failure in one control does not trigger a critical compound finding.
 
+## Required Controls
+
+Some chains claim something that only one of their controls shows. `classified_data_unprotected_storage` is about classified data, so two storage findings aren't enough: the bucket must also be tagged as classified. Such a chain names that control in `required_controls`:
+
+- The chain fires only when every required control fails and the threshold is reached. Required controls count toward the threshold.
+- If a required control is undecided, the chain doesn't fire. It is listed in `unchecked_chains`.
+- If a required control holds, the chain doesn't apply.
+
+A required control is often a marker (`type: marker`). A marker records a fact, such as "this bucket is tagged phi". It is never a finding on its own, and Stave doesn't tell you to fix it.
+
 ## Chains That Did Not Fire
 
 `stave apply` also reports chains that came close:
 
-- **Near miss** (`near_miss_chains`): one failing control short of the threshold. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place.
+- **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place.
 - **Not fully checked** (`unchecked_chains`): at least one control fails, and enough others are undecided that the chain may already be complete.
 
 ## Capabilities and Attack Path Edges

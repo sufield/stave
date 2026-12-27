@@ -183,6 +183,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		warnings = strings.Split(w, "\n")
 	}
 	sanitizer := sanitize.Policy{SanitizeIDs: req.SanitizeIDs, PathMode: sanitize.PathMode(req.PathMode)}.NewSanitizer()
+	sanitizer.AddNames(result.Snapshots...)
 	out, err = renderReport(ctx, req.Format, req.Verbose, req.IncludeAtomic, req.FindingsOnly, req.IndeterminateOnly, sanitizer, report, result.Controls)
 	if err != nil {
 		return StandardResult{}, err
@@ -190,6 +191,9 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 
 	if fileTracer != nil {
 		lt := fileTracer.Finalize(ports.FinalizeArgs{StaveVersion: version.String})
+		if req.SanitizeIDs {
+			lt.Sanitize(sanitizer)
+		}
 		if writeErr := telemetry.WriteTraceFile(lt, req.TracePath); writeErr != nil {
 			slog.Warn("failed to write logic trace", "path", req.TracePath, "error", writeErr)
 		}

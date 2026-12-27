@@ -8,13 +8,13 @@ import (
 	"time"
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
-	stavecel "github.com/sufield/stave/internal/adapters/cel"
-	"github.com/sufield/stave/internal/adapters/observations"
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	infragate "github.com/sufield/stave/internal/app/gate"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/report"
+	"github.com/sufield/stave/internal/facade/applycore"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
@@ -40,8 +40,9 @@ const (
 	// not present in the baseline.
 	GateFailOnNewViolation GatePolicy = GatePolicy(infragate.PolicyNew)
 
-	// GateFailOnOverdueUpcoming fails when the controls + observations
-	// would surface any upcoming actions whose deadline has passed.
+	// GateFailOnOverdueUpcoming fails when an asset has been unsafe for
+	// longer than its limit: the control's own, else MaxUnsafe. Undecided
+	// controls are never overdue, but keep the gate from passing.
 	GateFailOnOverdueUpcoming GatePolicy = GatePolicy(infragate.PolicyOverdue)
 )
 
@@ -68,9 +69,18 @@ type GateConfig struct {
 	// ControlsDir only names it in the result.
 	Controls        []ControlDefinition
 	ObservationsDir string
-	MaxUnsafe       time.Duration
-	EvalTime        time.Time
-	Sanitizer       kernel.Sanitizer
+	// MaxUnsafe is how long an asset may stay unsafe under the overdue
+	// policy, for controls without their own limit. Zero allows no
+	// time; unlike [Config], there is no default.
+	MaxUnsafe time.Duration
+	// ExemptionRules, AcknowledgmentRules and ExceptionRules are the
+	// accepted risks the overdue policy leaves out, as in [Config]. The
+	// other policies read them from the evaluation.
+	ExemptionRules      *ExemptionConfig
+	AcknowledgmentRules *AcknowledgmentConfig
+	ExceptionRules      *ExceptionConfig
+	EvalTime            time.Time
+	Sanitizer           kernel.Sanitizer
 }
 
 // GateResult is the outcome of a [Gate] call.
@@ -105,6 +115,10 @@ type GateResult struct {
 	// evaluation has indeterminate results (data missing) and no
 	// findings. The CLI exits 5 for it, as stave apply does.
 	Indeterminate int
+
+	// UnevaluatedAssets is the number of assets no control evaluates, so
+	// the verdict says nothing about them. It does not change the verdict.
+	UnevaluatedAssets int
 }
 
 // IsIndeterminate reports whether the gate failed only on indeterminate
@@ -171,16 +185,6 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("stave.Gate: wire baseline comparer: %w", err)
 	}
-	overdueCounter, err := infragate.NewOverdueCounter(
-		func(ctx context.Context, obsDir, ctlDir string) (infragate.Assets, error) {
-			return loadAssetsForGate(ctx, obsDir, ctlDir, cfg.Controls)
-		},
-		stavecel.NewPredicateEval,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("stave.Gate: wire overdue counter: %w", err)
-	}
-
 	req := infragate.EvaluateRequest{
 		Policy:            infragate.Policy(cfg.Policy),
 		EvaluationPath:    cfg.EvaluationPath,
@@ -196,7 +200,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	deps := infragate.EvaluateDeps{
 		FindingsCounter:  findingsCounter,
 		BaselineComparer: baselineComparer,
-		OverdueCounter:   overdueCounter,
+		OverdueCounter:   overdueCounter{cfg},
 		// Same loader: an indeterminate-only evaluation does not pass.
 		IndeterminateCounter: findingsCounter,
 		Clock:                ports.RealClock{},
@@ -214,30 +218,32 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		NewViolations:     resp.NewViolations,
 		OverdueCount:      resp.OverdueUpcoming,
 		Indeterminate:     resp.Indeterminate,
+		UnevaluatedAssets: resp.UnevaluatedAssets,
 	}, nil
 }
 
-// loadAssetsForGate loads observations and controls for the
-// overdue-counter policy. Wraps the snapshot + control loaders the
-// engine uses so cmd/enforce/gate and pkg/stave.Gate agree on what
-// "loaded assets" means.
-func loadAssetsForGate(ctx context.Context, obsDir, ctlDir string, preloaded []ControlDefinition) (infragate.Assets, error) {
-	controls := preloaded
-	if controls == nil {
-		var err error
-		if controls, err = loadControlsOrBuiltin(ctx, ctlDir); err != nil {
-			return infragate.Assets{}, fmt.Errorf("load controls: %w", err)
-		}
-	}
+// overdueCounter runs the assessment stave.Apply runs, so the gate and
+// apply agree on what is unsafe, undecided or accepted.
+type overdueCounter struct{ cfg GateConfig }
 
-	obsLoader := observations.NewObservationLoader()
-	obsResult, err := obsLoader.LoadSnapshots(ctx, obsDir)
+func (o overdueCounter) CountOverdue(ctx context.Context, maxUnsafe time.Duration, now time.Time) (infragate.OverdueCounts, error) {
+	r, err := applycore.Run(ctx, applycore.Inputs{
+		SnapshotsDir:        o.cfg.ObservationsDir,
+		Controls:            controlset.Dir(o.cfg.ControlsDir),
+		LoadedControls:      o.cfg.Controls,
+		MaxUnsafe:           maxUnsafe,
+		EvalTime:            now,
+		ExemptionRules:      o.cfg.ExemptionRules,
+		AcknowledgmentRules: o.cfg.AcknowledgmentRules,
+		ExceptionRules:      o.cfg.ExceptionRules,
+		SkipChains:          true, // chains don't change what is overdue
+	})
 	if err != nil {
-		return infragate.Assets{}, fmt.Errorf("load observations: %w", err)
+		return infragate.OverdueCounts{}, err //nolint:wrapcheck // Evaluate adds the context
 	}
-
-	return infragate.Assets{
-		Snapshots: obsResult.Snapshots,
-		Controls:  controls,
+	return infragate.OverdueCounts{
+		Overdue:       r.Report.RiskSignals.CountOverdue(),
+		Indeterminate: len(r.Report.IndeterminateFindings),
+		Unevaluated:   len(r.Report.UnevaluatedAssets),
 	}, nil
 }

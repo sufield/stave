@@ -3,10 +3,12 @@ package ci
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"time"
 
+	"github.com/sufield/stave/internal/adapters/acknowledgment"
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
 
 	"github.com/sufield/stave/internal/core/kernel"
@@ -27,6 +29,7 @@ type GateRunConfig struct {
 	Controls        controlset.Spec
 	ObservationsDir string
 	MaxUnsafe       string // raw duration
+	AcceptanceFile  string // file written by stave exempt; "" = none
 	EvalTime        string // RFC3339 reference time for the verdict; empty = wall clock
 	Format          string // text | json
 	Quiet           bool
@@ -52,12 +55,9 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		return nil, nil, nil, fmt.Errorf("invalid policy: %w: %w", err, stave.ErrInvalidInput)
 	}
 
-	var maxUnsafe time.Duration
-	if !policy.SkipsMaxUnsafe() {
-		maxUnsafe, err = kernel.ParseDuration(cfg.MaxUnsafe)
-		if err != nil {
-			return nil, nil, nil, fmt.Errorf("invalid --max-unsafe %q: %w: %w", cfg.MaxUnsafe, err, stave.ErrInvalidInput)
-		}
+	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
+	if err != nil {
+		return nil, nil, nil, fmt.Errorf("invalid --max-unsafe %q: %w: %w", cfg.MaxUnsafe, err, stave.ErrInvalidInput)
 	}
 
 	var evalTime time.Time
@@ -90,8 +90,18 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		if gc.Controls, err = cfg.Controls.Load(ctx, nil); err != nil {
 			return nil, nil, nil, err //nolint:wrapcheck // controlset errors carry the fix
 		}
+		if cfg.AcceptanceFile != "" {
+			accepted, aerr := acknowledgment.Load(cfg.AcceptanceFile)
+			if aerr != nil {
+				return nil, nil, nil, fmt.Errorf("load --acknowledgment-file: %w: %w", aerr, stave.ErrInvalidInput)
+			}
+			gc.ExemptionRules, gc.AcknowledgmentRules, gc.ExceptionRules = accepted.Exemptions, accepted.Acknowledgments, accepted.Exceptions
+		}
 	}
 	result, err = stave.Gate(ctx, gc)
+	if errors.Is(err, stave.ErrNoSnapshots) {
+		err = fmt.Errorf("%w: %w", err, stave.ErrInvalidInput)
+	}
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("run gate: %w", err)
 	}
@@ -114,6 +124,7 @@ type gateJSONDoc struct {
 	NewViolations     int       `json:"new_violations,omitempty"`
 	OverdueUpcoming   int       `json:"overdue_upcoming,omitempty"`
 	Indeterminate     int       `json:"indeterminate,omitempty"`
+	UnevaluatedAssets int       `json:"unevaluated_assets"`
 }
 
 // gateRenderResult renders the gate verdict. Text honors quiet (exit-code
@@ -131,6 +142,7 @@ func gateRenderResult(format string, quiet bool, result *stave.GateResult) ([]by
 			NewViolations:     result.NewViolations,
 			OverdueUpcoming:   result.OverdueCount,
 			Indeterminate:     result.Indeterminate,
+			UnevaluatedAssets: result.UnevaluatedAssets,
 		}); err != nil {
 			return nil, fmt.Errorf("write output: %w", err)
 		}
@@ -138,6 +150,13 @@ func gateRenderResult(format string, quiet bool, result *stave.GateResult) ([]by
 		if !quiet {
 			if _, err := fmt.Fprintf(&buf, "Gate %s (%s): %s\n", result.PassLabel(), result.Policy, result.Reason); err != nil {
 				return nil, err
+			}
+			if n := result.UnevaluatedAssets; n > 0 {
+				noun := "assets are"
+				if n == 1 {
+					noun = "asset is"
+				}
+				fmt.Fprintf(&buf, "%d %s not evaluated by any control, so this verdict says nothing about them\n", n, noun)
 			}
 		}
 	}

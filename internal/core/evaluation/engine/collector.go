@@ -6,7 +6,9 @@ import (
 	"sync"
 
 	"github.com/sufield/stave/internal/core/asset"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/evaluation/risk"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -68,6 +70,7 @@ type collectorStripe struct {
 	checks         []evaluation.ResourceCheck
 	exemptedAssets []asset.ExemptedAsset
 	exemptAssets   assetRegistry
+	exposures      []risk.Exposure
 }
 
 // AssessmentCollector gathers security findings, resource checks, and
@@ -160,6 +163,15 @@ func (c *AssessmentCollector) RecordExemptedAsset(id asset.ID, pattern, reason s
 	})
 }
 
+// RecordExposure records a control that found an asset unsafe, for the risk
+// signals.
+func (c *AssessmentCollector) RecordExposure(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle) {
+	s := c.stripeFor(t.ID())
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.exposures = append(s.exposures, risk.Exposure{Control: ctl, Lifecycle: t})
+}
+
 // RecordCheck appends a granular resource evaluation result.
 //
 // A zero ControlID signals an upstream skip from a strategy that
@@ -232,6 +244,7 @@ type CollectorSnapshot struct {
 	Checks          []evaluation.ResourceCheck
 	SkippedControls []evaluation.SkippedControl
 	ExemptedAssets  []asset.ExemptedAsset
+	Exposures       []risk.Exposure
 }
 
 // Snapshot captures a consistent view of the collector by locking
@@ -261,6 +274,7 @@ func (c *AssessmentCollector) Snapshot() CollectorSnapshot {
 		findings []evaluation.Finding
 		checks   []evaluation.ResourceCheck
 		exempted []asset.ExemptedAsset
+		exposed  []risk.Exposure
 	)
 	// Pre-size the destination slices by summing per-stripe lengths
 	// in a first locked pass, then copy in a second. Each stripe is
@@ -286,6 +300,7 @@ func (c *AssessmentCollector) Snapshot() CollectorSnapshot {
 		findings = append(findings, s.findings...)
 		checks = append(checks, s.checks...)
 		exempted = append(exempted, s.exemptedAssets...)
+		exposed = append(exposed, s.exposures...)
 		s.mu.Unlock()
 	}
 	// Deep-clone evidence slices so downstream in-place sorts and
@@ -307,5 +322,6 @@ func (c *AssessmentCollector) Snapshot() CollectorSnapshot {
 		Checks:          checks,
 		SkippedControls: skipped,
 		ExemptedAssets:  exempted,
+		Exposures:       exposed,
 	}
 }

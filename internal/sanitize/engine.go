@@ -52,7 +52,11 @@ import (
 // observable output is what operators expect.
 var messagePathRe = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.\-]*://[^\s]+)|/(?:[^\s:]+/)*([^\s:/]+)/?`)
 
-var messageARNRe = regexp.MustCompile(`arn:aws:[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:(?:[^\s"'<>:]+:)*[^\s"'<>:]+`)
+// ARNPartition matches the start of an ARN in every AWS partition: aws,
+// aws-us-gov, aws-cn, aws-iso-b and those that AWS adds.
+const ARNPartition = `arn:aws[a-z0-9-]*:`
+
+var messageARNRe = regexp.MustCompile(ARNPartition + `[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:(?:[^\s"'<>:]+:)*[^\s"'<>:]+`)
 
 var messageAccountIDRe = regexp.MustCompile(`\b\d{12}\b`)
 
@@ -61,12 +65,9 @@ var messageIPv4Re = regexp.MustCompile(`(\bv?)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3
 // Compile-time check that Sanitizer implements kernel.Sanitizer.
 var _ kernel.Sanitizer = (*Sanitizer)(nil)
 
-// preservedPrefixes lists infrastructure namespaces whose structure is kept
-// visible after sanitization. Only the name component following the prefix
-// is replaced with a deterministic token.
-var preservedPrefixes = []string{
-	"arn:aws:s3:::",
-}
+// s3PrefixRe matches the part of an S3 ARN that stays visible. Only the
+// bucket and the object key after it are replaced with tokens.
+var s3PrefixRe = regexp.MustCompile(`^` + ARNPartition + `s3:::`)
 
 // Sanitizer applies deterministic sanitization to identifiers and paths.
 // The zero value is usable: IDs are not sanitized and paths are stripped
@@ -77,6 +78,50 @@ type Sanitizer struct {
 	// tokenKey keys every token (HMAC), so a token cannot be
 	// recomputed from a guessed name. Nil means the per-process key.
 	tokenKey []byte
+	// names holds the asset IDs and names given to AddNames.
+	names map[string]struct{}
+}
+
+// AddNames records the IDs and names of the assets and identities in
+// snapshots, for IsName. Call it before the output is sanitized.
+func (s *Sanitizer) AddNames(snapshots ...asset.Snapshot) {
+	if !s.sanitizeIDs {
+		return
+	}
+	if s.names == nil {
+		s.names = map[string]struct{}{}
+	}
+	for _, snap := range snapshots {
+		for _, a := range snap.Assets {
+			s.addNames(a.ID, a.Properties)
+		}
+		for _, id := range snap.Identities {
+			s.addNames(id.ID, id.Properties)
+		}
+	}
+}
+
+func (s *Sanitizer) addNames(id asset.ID, properties map[string]any) {
+	names := []any{string(id), idName(string(id)), properties["external_id"], properties["name"]}
+	for _, v := range properties { // properties.storage.name and the like
+		if section, ok := v.(map[string]any); ok {
+			names = append(names, section["name"])
+		}
+	}
+	for _, n := range names {
+		if name, ok := n.(string); ok && name != "" {
+			s.names[name] = struct{}{}
+		}
+	}
+}
+
+// IsName reports whether v is an ID or name recorded by AddNames.
+func (s *Sanitizer) IsName(v string) bool {
+	if s == nil {
+		return false
+	}
+	_, ok := s.names[v]
+	return ok
 }
 
 // token returns the replacement for v: "SANITIZED_" and a keyed token.
@@ -248,11 +293,11 @@ func (s *Sanitizer) ScrubMessage(msg string) string {
 }
 
 // sanitizeRaw applies prefix-aware sanitization to a raw identifier string.
-// For each preserved prefix, the first path segment after the prefix is
+// In an S3 ARN of any partition, the first path segment after the prefix is
 // tokenised AND every subsequent path segment is independently tokenised.
 // Path structure (segment count, separators) is preserved so debug output
 // keeps "this was a 4-segment object key" but no segment carries the
-// original content. Identifiers that match no prefix become
+// original content. Any other identifier becomes
 // "SANITIZED_<token>".
 //
 // The earlier shape preserved the path tail verbatim — an S3 ARN like
@@ -264,27 +309,26 @@ func (s *Sanitizer) sanitizeRaw(raw string) string {
 	if raw == "" {
 		return ""
 	}
-	for _, prefix := range preservedPrefixes {
-		if rest, ok := strings.CutPrefix(raw, prefix); ok {
-			bucket, path, _ := strings.Cut(rest, "/")
-			scrubbed := prefix + s.token(bucket)
-			if path != "" {
-				// Tokenise each path segment independently so empty
-				// segments (the "//" pattern in object keys) round-
-				// trip as empty strings, preserving structure.
-				parts := strings.Split(path, "/")
-				for i, p := range parts {
-					if p == "" {
-						continue
-					}
-					parts[i] = s.token(p)
-				}
-				scrubbed += "/" + strings.Join(parts, "/")
-			}
-			return scrubbed
-		}
+	prefix := s3PrefixRe.FindString(raw)
+	if prefix == "" {
+		return s.token(raw)
 	}
-	return s.token(raw)
+	bucket, path, _ := strings.Cut(raw[len(prefix):], "/")
+	scrubbed := prefix + s.token(bucket)
+	if path != "" {
+		// Tokenise each path segment independently so empty
+		// segments (the "//" pattern in object keys) round-
+		// trip as empty strings, preserving structure.
+		parts := strings.Split(path, "/")
+		for i, p := range parts {
+			if p == "" {
+				continue
+			}
+			parts[i] = s.token(p)
+		}
+		scrubbed += "/" + strings.Join(parts, "/")
+	}
+	return scrubbed
 }
 
 // --- Snapshot-level scrubbing ---

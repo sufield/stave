@@ -67,7 +67,15 @@ stave plan --observations examples/public-bucket/observations
 stave diagnose control CTL.S3.PUBLIC.001
 ```
 
-To evaluate your own account, capture a snapshot as shown below.
+**Then check one of your own S3 buckets.** With the AWS CLI, `jq` and read
+access, it takes two commands. See [First S3 snapshot](docs/getting-started/first-s3-snapshot.md):
+
+```bash
+bash scripts/snapshot-s3-bucket.sh my-bucket
+stave apply --observations my-snapshot --findings-only
+```
+
+For a whole account, capture a snapshot as shown below.
 
 ## Snapshots
 

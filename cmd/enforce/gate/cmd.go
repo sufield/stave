@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -26,7 +27,14 @@ func NewCmd() *cobra.Command {
 Supported policies:
   - fail_on_any_violation
   - fail_on_new_violation
-  - fail_on_overdue_upcoming
+  - fail_on_overdue_upcoming: evaluates the observations as stave apply does and
+    fails when an asset has been unsafe for longer than its limit. The limit is
+    the control's own max_unsafe_duration, else --max-unsafe. Accepted risks
+    don't count. A control that missing data left undecided is never overdue,
+    but the gate doesn't pass either: it exits 5.
+
+Every policy also shows how many assets no control evaluates. That number
+doesn't change the result.
 
 Inputs:
   --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
@@ -36,7 +44,10 @@ Inputs:
                     directory or "builtin" (repeatable or comma-separated; default: builtin)
   --exclude-controls  Control IDs to leave out (comma-separated)
   --observations, -o Path to observation snapshots directory (used by fail_on_overdue_upcoming)
-  --max-unsafe      Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)
+  --max-unsafe      How long an asset may stay unsafe, for controls without their
+                    own limit; 0 allows no time (used by fail_on_overdue_upcoming)
+  --acknowledgment-file  Acceptance file written by stave exempt
+                    (used by fail_on_overdue_upcoming)
   --eval-time             Reference time (RFC3339). If omitted, uses wall clock
   --format, -f      Output format: text or json (default: text)
 
@@ -60,8 +71,8 @@ Exit Codes:
   # Fail only on newly introduced findings
   stave ci gate --policy fail_on_new_violation --in output/evaluation.json --baseline output/baseline.json
 
-  # Fail when any upcoming action is already overdue
-  stave ci gate --policy fail_on_overdue_upcoming --controls ./controls --observations ./observations`,
+  # Fail when an asset has been unsafe for more than a week
+  stave ci gate --policy fail_on_overdue_upcoming --max-unsafe 7d --controls ./controls --observations ./observations`,
 		Args: cobra.NoArgs,
 		PreRunE: func(cmd *cobra.Command, _ []string) error {
 			return opts.Prepare(cmd)
@@ -77,6 +88,7 @@ Exit Codes:
 				Controls:        opts.spec,
 				ObservationsDir: opts.ObservationsDir,
 				MaxUnsafe:       opts.MaxUnsafeDuration,
+				AcceptanceFile:  fsutil.CleanUserPath(opts.AcceptanceFile),
 				EvalTime:        opts.EvalTime,
 				Format:          opts.Format,
 				Quiet:           gf.Quiet,

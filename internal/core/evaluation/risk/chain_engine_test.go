@@ -525,7 +525,7 @@ func TestDetectNearMisses_AccountScope_MissingAccountID(t *testing.T) {
 		"org-1": "111122223333",
 		// gd-1 has no account_id — drops out
 	})
-	nearMisses := DetectNearMisses(failures, chain, resolver)
+	nearMisses := DetectNearMisses(failures, chain, nil, resolver)
 	// org-1 is alone in the "111122223333" bucket: 1 of 2 = near-miss
 	found := false
 	for _, nm := range nearMisses {

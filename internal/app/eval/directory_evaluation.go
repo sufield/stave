@@ -9,6 +9,7 @@ import (
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
 )
 
@@ -24,6 +25,8 @@ type DirectoryEvaluationRequest struct {
 	CELEvaluator      policy.PredicateEval
 	// ChainDefs, when set, are detected on the result as stave apply does.
 	ChainDefs []policy.ChainDefinition
+	// KnownControlIDs: see AssessmentConfig.KnownControlIDs.
+	KnownControlIDs []kernel.ControlID
 }
 
 // RunDirectoryEvaluation loads snapshots and evaluates them against controls.
@@ -53,6 +56,7 @@ func RunDirectoryEvaluation(ctx context.Context, req DirectoryEvaluationRequest)
 		return nil, 0, fmt.Errorf("evaluation failed: %w", err)
 	}
 	if len(req.ChainDefs) > 0 {
+		warnOrphanedChainRefs(req.ChainDefs, req.Controls, req.KnownControlIDs, nil)
 		EnrichReport(&result, req.Controls, req.ChainDefs, snapshots)
 	}
 

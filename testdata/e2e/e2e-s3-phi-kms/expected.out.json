@@ -37,16 +37,6 @@
       "remaining_hours": -72,
       "first_unsafe_at": "2026-01-01T00:00:00Z",
       "threshold_hours": 168
-    },
-    {
-      "control_id": "CTL.S3.ENCRYPT.003",
-      "asset_id": "public-bucket-aes256",
-      "asset_type": "aws_s3_bucket",
-      "status": "OVERDUE",
-      "due_at": "2026-01-08T00:00:00Z",
-      "remaining_hours": -72,
-      "first_unsafe_at": "2026-01-01T00:00:00Z",
-      "threshold_hours": 168
     }
   ],
   "findings": [

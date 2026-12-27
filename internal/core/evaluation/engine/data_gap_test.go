@@ -87,8 +87,8 @@ func TestDataGapFinding(t *testing.T) {
 	marker := &policy.ControlDefinition{ID: "CTL.TEST.MARK.001", Type: policy.TypeMarker,
 		ApplicableAssetTypes: []kernel.AssetType{"test_resource"},
 		UnsafePredicate:      policy.UnsafePredicate{All: []policy.PredicateRule{unencrypted}}}
-	if dataGapFinding(marker, lc, eval, nil) != nil {
-		t.Error("marker controls feed chains and must not produce gap findings")
+	if dataGapFinding(marker, lc, eval, nil) == nil {
+		t.Error("a marker's gap must reach the chains (reports leave it out, see UndecidedMarkers)")
 	}
 	untyped := &policy.ControlDefinition{ID: "CTL.TEST.ANY.001", Type: policy.TypeUnsafeState,
 		UnsafePredicate: policy.UnsafePredicate{All: []policy.PredicateRule{unencrypted}}}

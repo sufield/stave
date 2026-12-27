@@ -9,12 +9,14 @@ description: >
   classification and storage controls may pass their own checks;
   the compound finding is that the two together create a gap.
 controls:
-  - CTL.DATACLASS.TAG.INVERTED.001
+  - CTL.S3.MARKER.CLASSIFIED.001
   - CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001
   - CTL.S3.PUBLIC.001
   - CTL.S3.ENCRYPT.001
   - CTL.S3.LOG.001
 escalation_threshold: 2
+required_controls:
+  - CTL.S3.MARKER.CLASSIFIED.001
 compound_severity: critical
 preconditions:
   - s3_data_access

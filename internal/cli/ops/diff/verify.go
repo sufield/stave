@@ -73,6 +73,13 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 		return nil, false, fmt.Errorf("load embedded chains: %w", err)
 	}
 
+	// These chains are built in: they may name built-in controls that
+	// --controls did not load.
+	unloaded, err := cfg.Controls.UnloadedBuiltinIDs()
+	if err != nil {
+		return nil, false, err //nolint:wrapcheck // already says what failed
+	}
+
 	var buf bytes.Buffer
 	perr := appattest.PerformAttestation(ctx, appattest.WorkflowDeps{
 		LoadPolicies: func(ctx context.Context, _ string) ([]policy.ControlDefinition, error) {
@@ -86,15 +93,16 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 		},
 		BeginStage: cfg.Progress,
 	}, appattest.Request{
-		ChainDefs:      chains,
-		BaselineSource: cfg.BeforeDir,
-		TargetSource:   cfg.AfterDir,
-		PolicySource:   cfg.Controls.String(),
-		SLAThreshold:   maxUnsafe,
-		Clock:          clock,
-		Sanitizer:      sanitizer,
-		Stdout:         &buf,
-		PredicateEval:  celEval,
+		ChainDefs:       chains,
+		KnownControlIDs: append(cfg.Controls.ExcludedIDs(), unloaded...),
+		BaselineSource:  cfg.BeforeDir,
+		TargetSource:    cfg.AfterDir,
+		PolicySource:    cfg.Controls.String(),
+		SLAThreshold:    maxUnsafe,
+		Clock:           clock,
+		Sanitizer:       sanitizer,
+		Stdout:          &buf,
+		PredicateEval:   celEval,
 	})
 	if perr != nil {
 		if errors.Is(perr, appcontracts.ErrViolationsFound) {

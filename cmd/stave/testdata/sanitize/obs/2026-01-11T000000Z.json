@@ -1,0 +1,240 @@
+{
+ "schema_version": "obs.v0.1",
+ "captured_at": "2026-01-11T00:00:00Z",
+ "source": "deployed",
+ "generated_by": {
+  "source_type": "test-snapshot",
+  "tool": "testscript"
+ },
+ "assets": [
+  {
+   "id": "arn:aws:s3:::canary-phi-bucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "storage": {
+     "kind": "bucket",
+     "name": "canary-phi-bucket",
+     "access": {
+      "public_read": true,
+      "public_list": true,
+      "external_account_ids": [
+       "535353535353"
+      ],
+      "public_read_via_identity": true,
+      "public_read_via_resource": true
+     },
+     "tags": {
+      "data-classification": "phi"
+     },
+     "shapes": {
+      "principals": [
+       "arn:aws:iam::535353535353:root",
+       "arn:aws:iam::535353535353:role/canary-partner"
+      ],
+      "by_principal": {
+       "arn:aws:iam::535353535353:user/canary-key": [
+        "s3:GetObject"
+       ]
+      },
+      "statements": [
+       {
+        "sid": "canary-sid",
+        "principal": "arn:aws:iam::535353535353:role/canary-reader",
+        "account": 535353535353,
+        "open": true
+       }
+      ],
+      "owner_account": 424242424242,
+      "owner": "canary-owner-user",
+      "by_bucket": {
+       "canarybucket": {
+        "read_allowed": true
+       },
+       "canary.dotted.logs": {
+        "read_allowed": true
+       },
+       "canarygroup": {
+        "read_allowed": true
+       }
+      }
+     },
+     "encryption": {
+      "at_rest_enabled": false
+     },
+     "controls": {
+      "public_access_fully_blocked": false
+     }
+    },
+    "source_evidence": {
+     "policy_public_statements": [
+      "canary-public-sid"
+     ],
+     "acl_public_grantees": [
+      "arn:aws:iam::535353535353:user/canary-grantee"
+     ]
+    }
+   },
+   "source": {
+    "file": "/home/canary-owner-user/424242424242/main.tf",
+    "line": 7
+   }
+  },
+  {
+   "id": "us-east-1:canary-idpool",
+   "type": "aws_cognito_identity_pool",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "identity": {
+     "kind": "cognito_identity_pool",
+     "access": {
+      "allow_unauthenticated": true
+     },
+     "cognito": {
+      "unauth_role_has_s3": true,
+      "target_bucket_arn": "arn:aws:s3:::canary-phi-bucket"
+     }
+    }
+   }
+  },
+  {
+   "id": "sg-canary0001",
+   "type": "aws_ec2_security_group",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "network": {
+     "kind": "security_group",
+     "vpc_id": "vpc-canary0001",
+     "egress": {
+      "unrestricted_all_ports": true
+     },
+     "name": "canarygroup"
+    }
+   }
+  },
+  {
+   "id": "arn:aws:iam::424242424242:role/canary-role",
+   "type": "aws_iam_role",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "identity": {
+     "kind": "role",
+     "name": "canary-role",
+     "trust_policy": {
+      "has_cross_account_trust": true
+     }
+    }
+   }
+  },
+  {
+   "id": "canary-accepted-bucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "storage": {
+     "kind": "bucket",
+     "name": "canary-accepted-bucket",
+     "access": {
+      "public_read": true
+     }
+    }
+   }
+  },
+  {
+   "id": "canary-excepted-bucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "storage": {
+     "kind": "bucket",
+     "name": "canary-excepted-bucket",
+     "access": {
+      "public_read": true
+     }
+    }
+   }
+  },
+  {
+   "id": "canary-exempt-bucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "storage": {
+     "kind": "bucket",
+     "name": "canary-exempt-bucket",
+     "access": {
+      "public_read": true
+     }
+    }
+   }
+  },
+  {
+   "id": "canary-unknown-thing",
+   "type": "aws_unknown_thing",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "x": 1
+   }
+  },
+  {
+   "id": "canary-new-bucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "storage": {
+     "kind": "bucket",
+     "name": "canary-new-bucket",
+     "access": {
+      "public_read": true
+     },
+     "shapes": {
+      "late": true,
+      "owner": "canary-owner-user"
+     }
+    }
+   }
+  },
+  {
+   "id": "arn:aws:lambda:us-east-1:424242424242:function:canary-function",
+   "type": "aws_lambda_function",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "shapes": {
+     "owner": "canary-owner-user"
+    }
+   }
+  },
+  {
+   "id": "canarybucket",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "storage": {
+     "kind": "bucket",
+     "name": "canarybucket"
+    }
+   }
+  },
+  {
+   "id": "canary.dotted.logs",
+   "type": "aws_s3_bucket",
+   "vendor": "aws",
+   "properties": {
+    "storage": {
+     "kind": "bucket",
+     "name": "canary.dotted.logs"
+    }
+   }
+  }
+ ]
+}

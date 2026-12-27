@@ -11,24 +11,24 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
+// Exposure is a control that found an asset unsafe, with the asset's
+// history under that control. The engine records one only when it decided
+// the check: never for an exempted asset or an undecided control.
+type Exposure struct {
+	Control   *policy.ControlDefinition
+	Lifecycle *asset.ExposureLifecycle
+}
+
 // ThresholdRequest provides the inputs required to compute upcoming risk.
 type ThresholdRequest struct {
-	Controls                []policy.ControlDefinition
-	Snapshots               []asset.Snapshot
+	Exposures               []Exposure
 	GlobalMaxUnsafeDuration time.Duration
 	EvalTime                time.Time
-	PredicateEval           policy.PredicateEval
-	// Exemptions is optional; when set, exempted assets are skipped
-	// from risk computation just as they are skipped from the main
-	// finding pipeline. Without this, exempted assets could surface
-	// as risk signals and still flip overall posture to AT_RISK.
-	Exemptions *policy.ExemptionConfig
 	// SuppressedFindings is an optional set of (controlID, assetID)
 	// pairs that have been excepted or acknowledged at the report
 	// boundary. ComputeItems skips matching items so a fully-
 	// acknowledged report does not produce AT_RISK posture via
-	// upcoming threshold signals. Distinct from Exemptions, which
-	// suppress the asset entirely; Suppression is per-(control,asset).
+	// upcoming threshold signals.
 	SuppressedFindings map[SuppressionKey]struct{}
 }
 
@@ -40,147 +40,33 @@ type SuppressionKey struct {
 	AssetID   asset.ID
 }
 
-type assetState struct {
-	FirstUnsafeAt   time.Time
-	LastSeenUnsafe  time.Time
-	LastObservedAt  time.Time
-	CurrentlyUnsafe bool
-	AssetType       kernel.AssetType
-}
-
-// ComputeItems returns deterministic upcoming threshold items for
-// currently-unsafe assets.
-//
-// Suppression model: callers pass `SuppressedFindings` for the
-// (control, asset) pairs the operator has already accepted via
-// exception or acknowledgment. Those pairs are excluded from the
-// returned items so a fully-accepted-risk report cannot flip
-// overall posture to AT_RISK via the upcoming-threshold signal
-// path. The earlier shape generated signals from raw control
-// applicability, ignoring acceptance state — accepting risk did
-// not erase the AT_RISK posture, which is the wrong default for
-// most operators (the "I have decided this is OK" workflow).
+// ComputeItems returns the time limit of each exposure, most urgent first.
+// It decides only the deadline: whether the asset is unsafe was decided by
+// the engine, once, for findings and risk signals alike.
 func ComputeItems(req ThresholdRequest) findingsdata.ThresholdItems {
-	if len(req.Snapshots) == 0 || len(req.Controls) == 0 {
-		return nil
-	}
-
-	// 1. Prepare snapshots
-	sortedSnaps := slices.Clone(req.Snapshots)
-	slices.SortFunc(sortedSnaps, func(a, b asset.Snapshot) int {
-		return a.CapturedAt.Compare(b.CapturedAt)
-	})
-
-	// 2. Identify relevant controls
 	var items findingsdata.ThresholdItems
-	for i := range req.Controls {
-		ctl := &req.Controls[i]
-		if !ctl.IsTemporalControl() {
+	for _, e := range req.Exposures {
+		id := e.Lifecycle.ID()
+		if _, suppressed := req.SuppressedFindings[SuppressionKey{ControlID: e.Control.ID, AssetID: id}]; suppressed {
 			continue
 		}
-
-		threshold := ctl.EffectiveMaxUnsafeDuration(req.GlobalMaxUnsafeDuration)
-		states := computeAssetStates(ctl, sortedSnaps, req.PredicateEval, req.Exemptions)
-
-		// 3. Convert states to risk items
-		for id, st := range states {
-			if !st.CurrentlyUnsafe || st.FirstUnsafeAt.IsZero() {
-				continue
-			}
-			if _, suppressed := req.SuppressedFindings[SuppressionKey{ControlID: ctl.ID, AssetID: id}]; suppressed {
-				continue
-			}
-
-			dueAt := st.FirstUnsafeAt.Add(threshold).UTC()
-			items = append(items, findingsdata.ThresholdItem{
-				DueAt:          dueAt,
-				Status:         classifyStatus(req.EvalTime, dueAt),
-				Remaining:      dueAt.Sub(req.EvalTime),
-				ControlID:      ctl.ID,
-				AssetID:        id,
-				AssetType:      st.AssetType,
-				FirstUnsafeAt:  st.FirstUnsafeAt.UTC(),
-				LastSeenUnsafe: st.LastSeenUnsafe.UTC(),
-				Threshold:      threshold,
-			})
-		}
+		threshold := e.Control.EffectiveMaxUnsafeDuration(req.GlobalMaxUnsafeDuration)
+		firstUnsafeAt := e.Lifecycle.FirstExposedAt().UTC()
+		dueAt := firstUnsafeAt.Add(threshold)
+		items = append(items, findingsdata.ThresholdItem{
+			DueAt:          dueAt,
+			Status:         classifyStatus(req.EvalTime, dueAt),
+			Remaining:      dueAt.Sub(req.EvalTime),
+			ControlID:      e.Control.ID,
+			AssetID:        id,
+			AssetType:      e.Lifecycle.Asset().Type,
+			FirstUnsafeAt:  firstUnsafeAt,
+			LastSeenUnsafe: e.Lifecycle.LastObservedAt().UTC(),
+			Threshold:      threshold,
+		})
 	}
-
-	// 4. Deterministic Sort
 	sortItems(items)
 	return items
-}
-
-func computeAssetStates(
-	ctl *policy.ControlDefinition,
-	snapshots []asset.Snapshot,
-	eval policy.PredicateEval,
-	exemptions *policy.ExemptionConfig,
-) map[asset.ID]*assetState {
-	states := make(map[asset.ID]*assetState)
-
-	// Pre-stringify the control's scope tags once outside the
-	// per-asset loop. Vendor applicability flows through the
-	// shared helper kernel.AppliesToVendor — the single source
-	// of truth shared with engine/lifecycles.go.
-	ctlTags := slices.Clone(ctl.ScopeTags)
-
-	for _, snap := range snapshots {
-		for _, a := range snap.Assets {
-			updateAssetState(states, ctl, ctlTags, exemptions, eval, snap, a)
-		}
-	}
-	return states
-}
-
-func updateAssetState(
-	states map[asset.ID]*assetState,
-	ctl *policy.ControlDefinition,
-	ctlTags []kernel.ScopeTag,
-	exemptions *policy.ExemptionConfig,
-	eval policy.PredicateEval,
-	snap asset.Snapshot,
-	a asset.Asset,
-) {
-	if !kernel.AppliesToVendor(ctlTags, a.Vendor) {
-		return
-	}
-	if !ctl.AppliesToAssetType(a.Type) {
-		return
-	}
-	if exemptions != nil && exemptions.ShouldExempt(a.ID) != nil {
-		return
-	}
-
-	st, ok := states[a.ID]
-	if !ok {
-		st = &assetState{AssetType: a.Type}
-		states[a.ID] = st
-	}
-
-	if snap.CapturedAt.After(st.LastObservedAt) || st.LastObservedAt.IsZero() {
-		st.LastObservedAt = snap.CapturedAt
-	}
-
-	if eval == nil {
-		return
-	}
-	result, evalErr := eval(ctl, a, snap.Identities)
-	if evalErr != nil {
-		return
-	}
-
-	if result {
-		if st.FirstUnsafeAt.IsZero() {
-			st.FirstUnsafeAt = snap.CapturedAt
-		}
-		st.LastSeenUnsafe = snap.CapturedAt
-		st.CurrentlyUnsafe = true
-	} else {
-		st.FirstUnsafeAt = time.Time{}
-		st.LastSeenUnsafe = time.Time{}
-		st.CurrentlyUnsafe = false
-	}
 }
 
 func classifyStatus(evalTime, dueAt time.Time) findingsdata.ThresholdStatus {

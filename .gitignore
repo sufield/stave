@@ -39,3 +39,6 @@ CLAUDE-SECURITY-*/
 # Build outputs that were once committed (keep them out of git)
 /gencommanddocs
 /examples/s3-public-list-policy/s3-public-list-policy
+
+# Snapshots of your own account (scripts/*snapshot*.sh)
+/my-snapshot/

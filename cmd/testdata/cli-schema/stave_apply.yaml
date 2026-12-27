@@ -14,7 +14,7 @@ description: |-
                                 (comma-separated, e.g. iam,s3 — see "stave plan")
       --all                     Evaluate the full catalog; print findings grouped per
                                 service, then compound, then a summary
-      --max-unsafe              Maximum allowed unsafe duration (default: STAVE_MAX_UNSAFE, else built-in)
+      --max-unsafe              Maximum allowed unsafe duration; 0 allows no time (default: STAVE_MAX_UNSAFE, else 7d)
       --eval-time                     Evaluation reference timestamp (RFC3339) for deterministic output
       --format, -f              Output format: text, json, or sarif (default: text)
       --acknowledgment-file     Acceptance file written by "stave exempt": acknowledgments,

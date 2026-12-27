@@ -26,6 +26,9 @@ func (c Config) Scrub(groups []string, a slog.Attr) slog.Attr {
 	if c.isSensitiveLogKey(groups, a.Key) {
 		return slog.String(a.Key, sanitize.SanitizedValue)
 	}
+	if _, isError := a.Value.Any().(error); c.SanitizeInfraKeys && (isError || a.Value.Kind() == slog.KindString) {
+		return slog.String(a.Key, sanitize.New().ScrubMessage(a.Value.String()))
+	}
 
 	return a
 }
@@ -47,16 +50,15 @@ func (c Config) sanitizeSource(a slog.Attr) slog.Attr {
 // the only diagnostic information an operator has after a failed run.
 // Scrubbing it under --sanitize made post-incident triage impossible
 // because every log line wrapped in `"error": err` came back as
-// "[SANITIZED]". If a specific error message embeds a sensitive
-// identifier, the right answer is to redact at the formatting site
-// (or rely on isSensitiveKey for the fields the error wraps), not to
-// blanket-redact every error attribute.
+// "[SANITIZED]". Scrub masks the ARNs, account IDs and paths inside every
+// error and string instead.
 var infraKeys = map[string]struct{}{
-	"asset":   {},
-	"control": {},
-	"bucket":  {},
-	"arn":     {},
-	"account": {},
+	"asset":    {},
+	"asset_id": {},
+	"control":  {},
+	"bucket":   {},
+	"arn":      {},
+	"account":  {},
 }
 
 func (c Config) isSensitiveLogKey(groups []string, key string) bool {

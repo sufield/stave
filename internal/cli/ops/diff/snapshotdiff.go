@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/app/snapshotdiff"
 	"github.com/sufield/stave/internal/core/diff"
+	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -19,7 +20,7 @@ import (
 // requested format ("json", or "table"/"" for the text table). A load failure or an empty
 // bundle wraps [ErrInvalidInput]. It is the library entry point behind
 // `stave diff` (snapshot mode).
-func DiffSnapshotBundles(beforePath, afterPath, format string) ([]byte, error) {
+func DiffSnapshotBundles(beforePath, afterPath, format string, sanitizeIDs bool) ([]byte, error) {
 	beforeSnaps, err := observations.LoadFile(beforePath)
 	if err != nil {
 		return nil, fmt.Errorf("load before snapshot: %w: %w", err, stave.ErrInvalidInput)
@@ -41,6 +42,11 @@ func DiffSnapshotBundles(beforePath, afterPath, format string) ([]byte, error) {
 	after := afterSnaps[len(afterSnaps)-1]
 
 	result := snapshotdiff.Diff(before, after)
+	if sanitizeIDs {
+		s := sanitize.Policy{SanitizeIDs: true}.NewSanitizer()
+		s.AddNames(before, after)
+		result.Sanitize(s)
+	}
 
 	var buf bytes.Buffer
 	if format == "json" {

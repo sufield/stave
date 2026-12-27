@@ -25,6 +25,13 @@ type stagedFinding struct {
 
 type stagedDoc struct {
 	Findings []stagedFinding `json:"findings"`
+	Chains   []stagedChain   `json:"chain_findings"`
+}
+
+type stagedChain struct {
+	Chain    string `json:"chain"`
+	Severity string `json:"severity"`
+	AssetID  string `json:"asset_id"`
 }
 
 func serviceOf(controlID string) string {
@@ -92,6 +99,13 @@ func renderAllStaged(findingsJSON []byte, w io.Writer) error {
 		byService[svc] = append(byService[svc], f)
 	}
 
+	if len(doc.Chains) > 0 {
+		chains := make([]stagedFinding, len(doc.Chains))
+		for i, c := range doc.Chains {
+			chains[i] = stagedFinding{ControlID: c.Chain, Severity: c.Severity, AssetID: c.AssetID}
+		}
+		printStage(w, "[attack chains]", chains)
+	}
 	services := slices.Sorted(maps.Keys(byService))
 
 	for _, svc := range services {
@@ -100,7 +114,7 @@ func renderAllStaged(findingsJSON []byte, w io.Writer) error {
 	printStage(w, "[compound]", compound)
 
 	fmt.Fprintf(w, "\nSummary: %d total finding(s) (%s)\n", grand.total, grand.breakdown())
-	if grand.AllPassed() {
+	if grand.AllPassed() && len(doc.Chains) == 0 {
 		fmt.Fprintf(w, "All evaluated controls passed.\n")
 	}
 	return nil
@@ -112,8 +126,11 @@ func printStage(w io.Writer, label string, fs []stagedFinding) {
 		t.add(f.Severity)
 	}
 	word := "findings"
-	if label == "[compound]" {
+	switch label {
+	case "[compound]":
 		word = "additional findings"
+	case "[attack chains]":
+		word = "completed"
 	}
 	if len(fs) == 0 {
 		fmt.Fprintf(w, "%s 0 %s\n", label, word)

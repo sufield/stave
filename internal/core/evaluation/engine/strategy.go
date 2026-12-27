@@ -394,6 +394,7 @@ func (s *unsafeDurationStrategy) Evaluate(t *asset.ExposureLifecycle, now time.T
 			"reason":     reason,
 		})
 		observation.MarkInconclusive(reason)
+		observation.ShortCoverage = true
 		return observation, nil
 	}
 

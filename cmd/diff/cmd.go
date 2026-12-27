@@ -158,7 +158,7 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 	if rerr != nil {
 		return &ui.UserError{Err: rerr}
 	}
-	resp, err := diffops.CIDiffResult(cmd.Context(), opts.After, opts.Before, opts.FailOnNew)
+	resp, err := diffops.CIDiffResult(cmd.Context(), opts.After, opts.Before, opts.FailOnNew, cliflags.GetGlobalFlags(cmd).Sanitize)
 	if err != nil {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return &ui.UserError{Err: err}
@@ -189,7 +189,7 @@ func runDrift(cmd *cobra.Command, opts *options) error {
 		if format == "text" {
 			format = "table" // the files comparison's text form
 		}
-		rendered, err = diffops.DiffSnapshotBundles(opts.Before, opts.After, format)
+		rendered, err = diffops.DiffSnapshotBundles(opts.Before, opts.After, format, gf.Sanitize)
 	} else {
 		progress := ui.NewRuntime(out, cmd.ErrOrStderr())
 		progress.Quiet = gf.Quiet

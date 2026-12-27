@@ -3,6 +3,7 @@ package controldef
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/sufield/stave/internal/core/kernel"
 )
@@ -16,9 +17,13 @@ type ChainDefinition struct {
 	Description         string             `yaml:"description"         json:"description"`
 	ControlIDs          []kernel.ControlID `yaml:"controls"            json:"controls"`
 	EscalationThreshold int                `yaml:"escalation_threshold" json:"escalation_threshold"`
-	CompoundSeverity    Severity           `yaml:"compound_severity"   json:"compound_severity"`
-	Preconditions       []string           `yaml:"preconditions,omitempty"  json:"preconditions,omitempty"`
-	Postconditions      []string           `yaml:"postconditions,omitempty" json:"postconditions,omitempty"`
+	// RequiredControls must all fail, as well as the threshold being
+	// reached. Use it for a control that shows what the chain claims (e.g.
+	// "this bucket is classified"). Each one is also in ControlIDs.
+	RequiredControls []kernel.ControlID `yaml:"required_controls,omitempty" json:"required_controls,omitempty"`
+	CompoundSeverity Severity           `yaml:"compound_severity"   json:"compound_severity"`
+	Preconditions    []string           `yaml:"preconditions,omitempty"  json:"preconditions,omitempty"`
+	Postconditions   []string           `yaml:"postconditions,omitempty" json:"postconditions,omitempty"`
 
 	// Scope controls how failing controls are grouped before threshold
 	// detection. When empty or "asset" (the default), chains group by
@@ -267,10 +272,20 @@ func (c *ChainDefinition) Validate() error {
 		return fmt.Errorf("chain %s: escalation_threshold (%d) > control count (%d)",
 			c.ID, c.EscalationThreshold, len(c.ControlIDs))
 	}
+	for _, id := range c.RequiredControls {
+		if !slices.Contains(c.ControlIDs, id) {
+			return fmt.Errorf("chain %s: required control %s is not in controls, so it can never count; add it to controls or remove it from required_controls", c.ID, id)
+		}
+	}
 	if c.HasInvalidScope() {
 		return fmt.Errorf("chain %s: invalid scope %q (must be \"asset\", \"global\", or \"account\")", c.ID, c.Scope)
 	}
 	return nil
+}
+
+// Requires reports whether the chain fires only if this control fails.
+func (c *ChainDefinition) Requires(id kernel.ControlID) bool {
+	return slices.Contains(c.RequiredControls, id)
 }
 
 // ValidateCapabilities checks that every precondition and postcondition

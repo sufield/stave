@@ -35,4 +35,7 @@ type Sanitizer interface {
 	IDSanitizer
 	PathSanitizer
 	ValueSanitizer
+	// IsName reports whether v is the ID or name of an asset in the input.
+	// A map key that is one is masked, even if it reads as a field name.
+	IsName(v string) bool
 }

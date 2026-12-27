@@ -91,26 +91,26 @@ func writeSnapshot(t *testing.T, buckets map[string]string) string {
 }
 
 // Each finding gets the near misses of its own asset, once, with that
-// asset's state: logging is on for one bucket and unknown for the other.
+// asset's state: object lock is on for one bucket and unknown for the other.
 func TestNearMiss_StateIsPerAsset(t *testing.T) {
 	dir := writeSnapshot(t, map[string]string{
-		"res:aws:s3:bucket:judged":  `{"kind":"bucket","access":{"public_read":true},"logging":{"enabled":true}}`,
-		"res:aws:s3:bucket:unknown": `{"kind":"bucket","access":{"public_read":true}}`,
+		"res:aws:s3:bucket:judged":  `{"kind":"bucket","tags":{"compliance":"sox"},"versioning":{"enabled":false},"object_lock":{"enabled":true}}`,
+		"res:aws:s3:bucket:unknown": `{"kind":"bucket","tags":{"compliance":"sox"},"versioning":{"enabled":false}}`,
 	})
 	got := map[string][]string{}
 	for _, f := range applyReport(t, dir).Findings {
-		if f.ControlID != "CTL.S3.PUBLIC.001" {
+		if f.ControlID != "CTL.S3.VERSION.001" {
 			continue
 		}
 		for _, nm := range f.NearMissChains {
-			if nm.ChainID == "classified_data_unprotected_storage" && nm.MissingControl == "CTL.S3.LOG.001" {
+			if nm.ChainID == "s3_ransomware_resilience_path" && nm.MissingControl == "CTL.S3.LOCK.001" {
 				got[f.AssetID] = append(got[f.AssetID], nm.MissingControlState)
 			}
 		}
 	}
 	for id, state := range map[string]string{"res:aws:s3:bucket:judged": "holding", "res:aws:s3:bucket:unknown": "undecided"} {
 		if !slices.Equal(got[id], []string{state}) {
-			t.Errorf("%s: CTL.S3.LOG.001 states = %q, want exactly one: %q", id, got[id], state)
+			t.Errorf("%s: CTL.S3.LOCK.001 states = %q, want exactly one: %q", id, got[id], state)
 		}
 	}
 }
@@ -119,7 +119,7 @@ func TestNearMiss_StateIsPerAsset(t *testing.T) {
 // bucket exploitable.
 func TestChainMembership_StaysOnItsAsset(t *testing.T) {
 	dir := writeSnapshot(t, map[string]string{
-		"res:aws:s3:bucket:chained": `{"kind":"bucket","access":{"public_read":true},"encryption":{"at_rest_enabled":true}}`,
+		"res:aws:s3:bucket:chained": `{"kind":"bucket","tags":{"data-classification":"pii"},"access":{"public_read":true},"encryption":{"at_rest_enabled":true}}`,
 		"res:aws:s3:bucket:alone":   `{"kind":"bucket","access":{"public_read":true}}`,
 	})
 	a, err := stave.Apply(context.Background(), stave.Config{SnapshotsDir: dir, EvalTime: time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC)})

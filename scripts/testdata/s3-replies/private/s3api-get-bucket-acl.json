@@ -1,0 +1,14 @@
+{
+    "Owner": {
+        "ID": "abc123"
+    },
+    "Grants": [
+        {
+            "Grantee": {
+                "ID": "abc123",
+                "Type": "CanonicalUser"
+            },
+            "Permission": "FULL_CONTROL"
+        }
+    ]
+}

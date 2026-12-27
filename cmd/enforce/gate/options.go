@@ -16,6 +16,7 @@ type Options struct {
 	spec              compose.ControlSpec
 	ObservationsDir   string
 	MaxUnsafeDuration string
+	AcceptanceFile    string
 	EvalTime          string
 	Format            string
 }
@@ -52,7 +53,8 @@ func (o *Options) BindFlags(cmd *cobra.Command) {
 	f.StringVar(&o.BaselinePath, "baseline", o.BaselinePath, "Path to baseline JSON (required for fail_on_new_violation)")
 	o.Controls.Register(cmd, true)
 	f.StringVarP(&o.ObservationsDir, "observations", "o", o.ObservationsDir, "Path to observation snapshots directory (used by fail_on_overdue_upcoming)")
-	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (used by fail_on_overdue_upcoming)"))
+	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("How long an asset may stay unsafe, for controls without their own limit (used by fail_on_overdue_upcoming)"))
+	f.StringVar(&o.AcceptanceFile, "acknowledgment-file", "", "Path to the acceptance file written by stave exempt; accepted risks don't fail fail_on_overdue_upcoming")
 	f.StringVar(&o.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
 	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: text or json")
 }

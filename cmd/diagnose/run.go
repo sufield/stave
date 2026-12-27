@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/cmd/cmdutil"
@@ -37,6 +38,8 @@ type Config struct {
 	// Dependencies resolved by the CLI layer.
 	Clock     stave.Clock
 	Sanitizer stave.Sanitizer
+	// SanitizeIDs reports whether --sanitize was given; Sanitizer is always set.
+	SanitizeIDs bool
 }
 
 // Runner orchestrates the diagnostic analysis.
@@ -113,7 +116,14 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	detail, err := diagnoseRun.InspectViolation(ctx, diagops.NewFindingInspectionRequest(baseCfg, targetCtlID, cfg.AssetID))
 
 	if err != nil {
-		return fmt.Errorf("inspect violation: %w", err)
+		err = fmt.Errorf("inspect violation: %w", err)
+		if cfg.SanitizeIDs {
+			err = maskedError{err, strings.ReplaceAll(err.Error(), cfg.AssetID, cfg.Sanitizer.ID(cfg.AssetID))}
+		}
+		return err
+	}
+	if cfg.SanitizeIDs {
+		detail = diagops.SanitizeFindingDetail(cfg.Sanitizer, detail)
 	}
 
 	p := r.newPresenter(cfg)
@@ -124,6 +134,15 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	// format: see detailGatingError for the rationale.
 	return detailGatingError(cfg.Format)
 }
+
+// maskedError is an error whose text doesn't show the asset ID.
+type maskedError struct {
+	error
+	text string
+}
+
+func (e maskedError) Error() string { return e.text }
+func (e maskedError) Unwrap() error { return e.error }
 
 func (r *Runner) newDiagnosticEngine() (*diagops.DiagnosticEngine, error) {
 	// The facade wires the built-in catalog loader so an absent

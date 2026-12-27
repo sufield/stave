@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The `stave-verify` action can fail on undecided controls.** Set the new input
+  `fail-on-undecided: "true"`. The check then fails when Stave could not decide
+  everything because data is missing, even if there are no findings. It is off
+  by default, and it works with or without `strict`.
+- **Chains can name controls that must fail: `required_controls`.** Such a chain
+  fires only when these controls fail and the threshold is reached. If one of
+  them is undecided, the chain is listed in `unchecked_chains`. A chain that
+  requires a control that isn't in its `controls` list doesn't load. Chains
+  without the field work as before.
+- **New marker `CTL.S3.MARKER.CLASSIFIED.001`** records that a bucket's
+  `data-classification` tag is `confidential`, `restricted`, `pii`, `phi` or
+  `pci`. It is a fact for chains, not a finding.
+- **`scripts/snapshot-s3-bucket.sh BUCKET`** writes a snapshot of one S3
+  bucket with read-only AWS CLI calls, without Lean or a transform. A setting
+  it couldn't read is left out, so Stave reports it as undecided. Guide:
+  `docs/getting-started/first-s3-snapshot.md`.
 - **Chains that couldn't be fully checked are now reported.** A chain is listed
   when it didn't fire, at least one of its controls fails, and the undecided
   controls could complete it. The JSON has a new list, `unchecked_chains`, the
@@ -61,6 +77,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`docs/extractor-prompt.md` is now a prompt.** Paste it into a local
+  language model with your AWS JSON to get an `obs.v0.1` snapshot, then check
+  the result with the commands on the page. The overview of the Lean
+  extractors moved to `docs/extractor-overview.md`.
 - **`stave diff BEFORE AFTER` (two observation folders) uses the built-in
   catalog** when `--controls` is not given. It used to read `./controls`;
   pass `--controls ./controls` for the old behavior.
@@ -214,15 +234,106 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`classified_data_unprotected_storage` fires only on classified buckets.
+  Results may change.** Any two of its storage controls used to complete it, so
+  it fired on buckets with no sign of classified data. It now needs the bucket's
+  `data-classification` tag, plus one of: public, not encrypted, not logged. With
+  no tag, or when the tags weren't collected, it is listed in `unchecked_chains`.
+  With another tag, such as `internal`, it doesn't apply. The marker replaces
+  `CTL.DATACLASS.TAG.INVERTED.001`, which also needed public access and a field
+  that the S3 snapshot script doesn't collect.
+- **A fact that couldn't be read no longer completes an attack chain. Results may
+  change.** Some chains use marker controls, which record a fact such as "this
+  bucket is tagged phi". A marker whose tag or field was missing counted as true,
+  so an untagged bucket was treated as PHI. Five chains no longer fire when the
+  tag or field is missing:
+  - `cognito_unauth_phi_s3`
+  - `bedrock_rag_phi_exposure`
+  - `bedrock_agent_tool_phi_exposure`
+  - `sagemaker_notebook_production_escape`
+  - `intent_expiry_unclassified_ai_datasource`
+
+  They are listed in `unchecked_chains` instead, with the missing field, and the
+  marker is no longer in `marker_findings`. With the right tag they fire as
+  before.
+- **Attack chains are named in every output that lists findings.**
+  - `stave diff --format text` printed a chain as `on arn:... ()`. It now prints
+    its name, the resource and what the chain is, before single findings. This
+    covers new and resolved chains.
+  - A few chains are made only of facts, such as "this bucket holds PHI", so
+    they fire without a finding of their own. For these, `stave apply` printed
+    "No violations found" and `--all` printed "All evaluated controls passed",
+    although the exit code was 3. Both now show the chain.
+  - `stave apply --all` and the pull request comment of the `stave-verify`
+    action left chains out. Both now list them first.
+  - In SARIF, once a chain fired, undecided results pointed at the wrong rule.
+- **`stave ci gate --policy fail_on_overdue_upcoming` now respects
+  `--max-unsafe`. Results in your CI may change.** The gate ignored the value, a
+  wrong one included, and gave a control without its own limit no time at all. It
+  now fails (exit 3) only when
+  an asset has been unsafe for longer than the control's own limit, or than
+  `--max-unsafe` when the control has none. The default is 7 days. A value that
+  isn't a duration is exit 2.
+- **Missing data is undecided in that policy, not overdue. Results in your CI may
+  change.** A control that Stave couldn't decide was counted as overdue. It no
+  longer is, but the gate doesn't pass either: with nothing overdue it exits 5,
+  as the other policies do. A folder without snapshots used to pass; it is exit 2
+  now. The gate evaluates the way `stave apply` does.
+- **Accepted risks no longer fail that policy.** Pass the file written by
+  `stave exempt` with the new flag `--acknowledgment-file`, as for `stave apply`.
+- **`risk_signals` in `stave apply` leaves out controls that missing data left
+  undecided.** They were listed as overdue, due or upcoming. A control that is
+  undecided only because the snapshots cover too little time keeps its "upcoming"
+  or "due now" signal: the asset is known to be unsafe now.
+- **`stave apply --max-unsafe 0` now allows no unsafe time. You may see new
+  findings.** It silently used 7 days, and so did `STAVE_MAX_UNSAFE=0`. Without
+  the flag the limit is still 7 days. `ci gate`, `diff`, `diagnose` and `lint`
+  already read 0 this way. In the Go library, `Config.MaxUnsafe` of 0 still means
+  "not set".
+- **`stave ci gate` says how many assets no control evaluates**, in the text and
+  as `unevaluated_assets` in the JSON, for all three policies. The number doesn't
+  change pass or fail.
+
+- **False warnings about chains.** A chain that names a control left out by
+  `ControlIDPrefix`, `--pack`, `--exclude-lifecycle` or `--exclude-controls`,
+  or a built-in chain used with `--controls ./dir` alone, no longer logs
+  "chain references non-existent control". If your own chain names a built-in
+  control that wasn't loaded, the warning now says so and how to load it.
+  Which chains fire doesn't change.
+
+- **`--sanitize` showed names that it should have hidden. Check any output that
+  you already shared.** Look for your bucket and role names, ARNs and 12-digit
+  account IDs. Before this fix:
+  - `stave apply` could show them in chains and near misses, in fix text, in map
+    keys, in account IDs stored as numbers, in the reasons of your acceptance
+    file, in the `--trace` file, and in logs.
+  - `stave diagnose finding` and `stave diff` of two files didn't hide them at
+    all. `stave diff --drift` showed the old and new values, and `stave lint`
+    showed asset IDs.
+  - Error messages could show asset names, GovCloud and China ARNs, and whole
+    paths.
+
+  These are hidden now, and tests check every command and format that takes the
+  flag, with ARNs of three AWS partitions. `docs/SECURITY.md` lists what is
+  masked and what stays visible.
+- **The `stave-verify` GitHub Action now fails when all findings are part of
+  attack chains.** It used to report them as `pass`, so a workflow that passed
+  before may fail now, without any change to your snapshot. The findings are not
+  new: they were missed.
+- **The `stave-verify` GitHub Action: `now` and undecided controls.** The `now`
+  input failed, because it passed the removed `--now` flag. A snapshot with only
+  undecided controls failed the step; its status is now `undecided`, and the pull
+  request comment gives the number.
 - **`examples/demo-ai-security` runs without `stave-reason`.** It skips Act 3
   and says so. `examples/README.md` now marks what each example needs and
   lists the ones that run with Stave alone first.
 - **Two examples use `--eval-time`.** `compliance-evidence/generate_evidence.py`
   took `--now`, so its own `run.sh` failed. `compare-engines` passed `--now`
   to `stave apply` and hid the error; it now stops on one.
-- **The missing-field docs match what Stave does.** A field with no data is
-  never a pass; `docs/evaluation-semantics.md` said it could be. A test now
-  compares its tables with Stave.
+- **The missing-field docs match what Stave does.** A missing field
+  is normally undecided, not a pass; `docs/evaluation-semantics.md` said
+  otherwise. It lists the exceptions and the built-in controls they can
+  affect, and tests compare both with Stave.
 - **A control with no data is no longer shown as a safeguard that holds.**
   Each entry in `near_miss_chains` now has `missing_control_state`:
   `holding`, `undecided` or `not_evaluated`, and the default text output says so

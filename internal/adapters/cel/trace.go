@@ -24,6 +24,15 @@ type TraceResult struct {
 	Error      string           `json:"error,omitempty"`
 }
 
+// Sanitize masks the asset ID. An evaluation error can quote an observed
+// value, so its text is dropped too.
+func (r *TraceResult) Sanitize(s kernel.IDSanitizer) {
+	r.AssetID = asset.ID(s.ID(string(r.AssetID)))
+	if r.Error != "" {
+		r.Error = kernel.Redacted
+	}
+}
+
 // RenderText writes a human-readable trace to the writer.
 //
 // Wraps the writer in a sticky-error helper so any individual

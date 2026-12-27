@@ -37,6 +37,7 @@ import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/engine"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/sir"
 	"github.com/sufield/stave/internal/core/sirfacts"
@@ -73,7 +74,7 @@ func isLibraryReady() error {
 	return errLibraryInit
 }
 
-// DefaultMaxUnsafe is the fallback when Inputs.MaxUnsafe is zero.
+// DefaultMaxUnsafe is what stave.Apply uses when Config.MaxUnsafe is not set.
 // Matches the conventional Stave project default (one week).
 const DefaultMaxUnsafe = 168 * time.Hour
 
@@ -89,6 +90,9 @@ const DefaultMaxUnsafe = 168 * time.Hour
 type Inputs struct {
 	SnapshotsDir string
 	Controls     controlset.Spec
+	// LoadedControls, when non-nil, is evaluated instead of loading
+	// Controls, which then only names the source in the report.
+	LoadedControls []policy.ControlDefinition
 	// ControlWarnings receives the warnings for defects in user controls
 	// that declare a spec version before the rule (one line each). Nil
 	// logs them at debug level.
@@ -96,7 +100,7 @@ type Inputs struct {
 	ChainsDir           string
 	IntegrityManifest   string
 	IntegrityPublicKey  string
-	MaxUnsafe           time.Duration
+	MaxUnsafe           time.Duration // used as given; 0 tolerates no unsafe time
 	EvalTime            time.Time
 	ExemptionRules      *policy.ExemptionConfig
 	AcknowledgmentRules *policy.AcknowledgmentConfig
@@ -120,8 +124,7 @@ type Inputs struct {
 	ExcludeLifecycle []string
 
 	// SkipChains evaluates atomic controls only (Config.SkipChains).
-	// Chains compose findings across resources; with a scoped control
-	// set they only warn about the controls left out.
+	// Chains compose findings across resources.
 	SkipChains bool
 
 	// ControlIDPrefix keeps only controls whose ID starts with it (e.g.
@@ -149,6 +152,7 @@ type Result struct {
 	Controls           []policy.ControlDefinition
 	SIRDocument        *sir.Document
 	SilentRiskControls []SilentRiskControl
+	Snapshots          []asset.Snapshot
 }
 
 // SilentRiskControl identifies a control that may have produced a
@@ -183,17 +187,21 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		return nil, err
 	}
 
-	controls, err := in.Controls.Load(ctx, in.ControlWarnings)
-	if err != nil {
-		return nil, fmt.Errorf("load controls: %w", err)
+	controls := in.LoadedControls
+	if controls == nil {
+		var err error
+		if controls, err = in.Controls.Load(ctx, in.ControlWarnings); err != nil {
+			return nil, fmt.Errorf("load controls: %w", err)
+		}
 	}
 
+	// Before the filters: ControlIDPrefix edits the slice in place.
+	knownIDs := in.Controls.ExcludedIDs()
+	for i := range controls {
+		knownIDs = append(knownIDs, controls[i].ID)
+	}
 	controls, exceptionCfg := applyControlFilters(controls, in)
 
-	maxUnsafe := in.MaxUnsafe
-	if maxUnsafe == 0 {
-		maxUnsafe = DefaultMaxUnsafe
-	}
 	clock := buildClock(in.EvalTime)
 
 	celEval, err := stavecel.NewPredicateEval()
@@ -215,11 +223,20 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	}
 
 	var chainDefs []policy.ChainDefinition
+	var unloadedIDs []kernel.ControlID
 	if !in.SkipChains {
-		chainDefs, err = loadChainDefs(in.ChainsDir)
-	}
-	if err != nil {
-		return nil, fmt.Errorf("load chains: %w", err)
+		var builtinChains bool
+		chainDefs, builtinChains, err = loadChainDefs(in.ChainsDir)
+		if err != nil {
+			return nil, fmt.Errorf("load chains: %w", err)
+		}
+		unloadedIDs, err = in.Controls.UnloadedBuiltinIDs()
+		if err != nil {
+			return nil, err //nolint:wrapcheck // already says what failed
+		}
+		if builtinChains {
+			knownIDs = append(knownIDs, unloadedIDs...)
+		}
 	}
 
 	// Build via appeval.NewConfig so Metadata.ResolvedPaths / ControlSource defaults match the cmd/apply
@@ -232,7 +249,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		ObservationsPath: in.SnapshotsDir,
 	}
 	opts := []appeval.Option{
-		appeval.WithMaxUnsafeDuration(maxUnsafe),
+		appeval.WithMaxUnsafeDuration(in.MaxUnsafe),
 		appeval.WithHasher(crypto.NewHasher()),
 		appeval.WithExemptionConfig(in.ExemptionRules),
 		appeval.WithExceptionConfig(exceptionCfg),
@@ -247,6 +264,8 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	assessmentCfg.Clock = clock
 	assessmentCfg.BuildVersion = version.String
 	assessmentCfg.ActivePolicies = controls
+	assessmentCfg.KnownControlIDs = knownIDs
+	assessmentCfg.UnloadedControlIDs = unloadedIDs
 
 	if in.IntegrityManifest != "" {
 		assessmentCfg.Metadata.Integrity = &evaluation.IntegrityStatus{
@@ -275,6 +294,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		Controls:           controls,
 		SIRDocument:        sirDoc,
 		SilentRiskControls: silentRisks,
+		Snapshots:          wf.Snapshots(),
 	}, nil
 }
 
@@ -416,19 +436,20 @@ func applyControlFilters(controls []policy.ControlDefinition, in Inputs) ([]poli
 
 // loadChainDefs reads chain definitions from dir. When the dir does
 // not exist on the filesystem, falls back to the embedded chain
-// catalog so the built-in chains are always available.
-func loadChainDefs(dir string) ([]policy.ChainDefinition, error) {
-	if dir == "" {
-		return loadEmbeddedChains()
+// catalog so the built-in chains are always available; builtin reports
+// whether these are the chains returned.
+func loadChainDefs(dir string) (chains []policy.ChainDefinition, builtin bool, err error) {
+	if dir != "" {
+		chains, err = ctlyaml.LoadChains(dir, capabilities.Builtin())
+		if err != nil {
+			return nil, false, fmt.Errorf("load chains: %w", err)
+		}
 	}
-	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
-	if err != nil {
-		return nil, fmt.Errorf("load chains: %w", err)
+	if chains != nil {
+		return chains, false, nil
 	}
-	if chains == nil {
-		return loadEmbeddedChains()
-	}
-	return chains, nil
+	chains, err = loadEmbeddedChains()
+	return chains, true, err
 }
 
 func loadEmbeddedChains() ([]policy.ChainDefinition, error) {

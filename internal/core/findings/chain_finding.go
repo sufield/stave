@@ -17,6 +17,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -65,6 +67,11 @@ type CompoundFinding struct {
 	// EscalationThreshold is the chain's threshold, for FixesNeeded.
 	// Serialized for the assessment cache; reports leave it out.
 	EscalationThreshold int `json:"escalation_threshold,omitempty"`
+	// RequiredFixes and RequiredFacts are the chain's required controls, for
+	// FixGuidance: those that can be fixed, and the markers, which record a
+	// fact. Serialized for the same reason as EscalationThreshold.
+	RequiredFixes []kernel.ControlID `json:"required_fixes,omitempty"`
+	RequiredFacts []kernel.ControlID `json:"required_facts,omitempty"`
 
 	// Assets is every asset whose failure fed the chain, whatever its
 	// scope. Not serialized: it only matches the chain to its findings.
@@ -91,6 +98,39 @@ func (c *CompoundFinding) HasControlsFailing() bool {
 // drop below its threshold: all of them when the threshold is unknown.
 func (c *CompoundFinding) FixesNeeded() int {
 	return min(len(c.ControlsFailing), len(c.ControlsFailing)-c.EscalationThreshold+1)
+}
+
+// FixGuidance says which controls to fix so that the chain no longer fires,
+// e.g. "any of: A, B" or "any of: R, or at least 2 of: A, B". Fixing one
+// required control is enough. A required marker is left out: it is a fact.
+func (c *CompoundFinding) FixGuidance() string {
+	n := c.FixesNeeded()
+	others := slices.DeleteFunc(slices.Clone(c.ControlsFailing), func(id kernel.ControlID) bool {
+		return slices.Contains(c.RequiredFacts, id)
+	})
+	if len(others) < n { // the facts alone reach the threshold
+		others = c.ControlsFailing
+	}
+	if n <= 1 {
+		return "any of: " + joinIDs(others)
+	}
+	if len(c.RequiredFixes) == 0 {
+		return fmt.Sprintf("at least %d of: %s", n, joinIDs(others))
+	}
+	guidance := "any of: " + joinIDs(c.RequiredFixes)
+	others = slices.DeleteFunc(slices.Clone(others), func(id kernel.ControlID) bool { return slices.Contains(c.RequiredFixes, id) })
+	if len(others) >= n {
+		guidance += fmt.Sprintf(", or at least %d of: %s", n, joinIDs(others))
+	}
+	return guidance
+}
+
+func joinIDs(ids []kernel.ControlID) string {
+	s := make([]string, len(ids))
+	for i, id := range ids {
+		s[i] = string(id)
+	}
+	return strings.Join(s, ", ")
 }
 
 // HasContributingAssets reports whether multiple assets contributed to this chain.

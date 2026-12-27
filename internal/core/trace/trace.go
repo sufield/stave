@@ -8,7 +8,11 @@
 // failed, but why it was considered compliant.
 package trace
 
-import "time"
+import (
+	"time"
+
+	"github.com/sufield/stave/internal/core/kernel"
+)
 
 // SchemaVersion is the current version of the trace output format.
 const SchemaVersion = "trace.v0.1"
@@ -106,4 +110,21 @@ func ComputeSummary(assessments []Assessment) Summary {
 		}
 	}
 	return s
+}
+
+// Sanitize masks the asset IDs, and the exemption rules that name them.
+func (t *LogicTrace) Sanitize(s kernel.Sanitizer) {
+	for i := range t.Assessments {
+		a := &t.Assessments[i]
+		a.ResourceID = s.ID(a.ResourceID)
+		if a.FindingID != "" {
+			a.FindingID = s.ID(a.FindingID) // a hash of the asset ID
+		}
+		for j := range a.Steps {
+			if a.Steps[j].Name == "exemption_check" {
+				a.Steps[j].Input = kernel.SanitizeValue(a.Steps[j].Input, s)
+				a.Steps[j].Result = kernel.SanitizeValue(a.Steps[j].Result, s)
+			}
+		}
+	}
 }

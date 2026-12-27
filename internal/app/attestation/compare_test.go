@@ -141,3 +141,4 @@ type testSanitizer struct{}
 func (testSanitizer) ID(s string) string    { return "REDACTED-" + s }
 func (testSanitizer) Path(s string) string  { return s }
 func (testSanitizer) Value(s string) string { return s }
+func (testSanitizer) IsName(string) bool    { return false }

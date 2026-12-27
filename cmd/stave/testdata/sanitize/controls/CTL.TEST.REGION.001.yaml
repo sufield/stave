@@ -1,0 +1,14 @@
+dsl_version: ctrl.v1
+id: CTL.TEST.REGION.001
+name: ARN with a region
+description: Test control.
+domain: exposure
+severity: high
+classification: state_assertion
+type: unsafe_state
+applicable_asset_types: [aws_lambda_function]
+unsafe_predicate:
+  all:
+    - field: properties.shapes.owner
+      op: ne
+      value: nobody

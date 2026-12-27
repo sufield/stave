@@ -60,7 +60,7 @@ func (a *App) writeCommandError(err error) {
 
 func (a *App) errorInfoFromError(err error, message string) *ui.ErrorInfo {
 	hint := ui.SuggestForError(err)
-	docsRef := metadata.DocsRef(hint.SearchQuery)
+	docsRef := metadata.DocsRef(a.sanitizeExecuteMessage(hint.SearchQuery))
 	suggested := ""
 	if hint.NextCommand != "" {
 		// Run the suggested command through the same sanitizer that
@@ -73,7 +73,11 @@ func (a *App) errorInfoFromError(err error, message string) *ui.ErrorInfo {
 		suggested = fmt.Sprintf("Try `%s`. ", nextCmd)
 	}
 
-	return resolvePrimaryErrorSignal(err, message, suggested, docsRef)
+	info := resolvePrimaryErrorSignal(err, message, suggested, docsRef)
+	if info != nil {
+		info.Action = a.sanitizeExecuteMessage(info.Action) // a fix can name a path or an asset
+	}
+	return info
 }
 
 // resolvePrimaryErrorSignal applies the documented precedence

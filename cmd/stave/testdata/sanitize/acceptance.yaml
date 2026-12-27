@@ -1,0 +1,16 @@
+acknowledgments:
+  - control_id: CTL.S3.PUBLIC.001
+    asset_id: canary-accepted-bucket
+    rationale: canary-accepted-bucket in 424242424242 is a public site
+    acknowledged_by: ciso
+    acknowledged_date: "2026-01-02"
+    expiry_date: "2099-12-31"
+    status: active
+exceptions:
+  - control_id: CTL.S3.PUBLIC.001
+    asset_id: canary-excepted-bucket
+    expiry_date: "2099-12-31"
+    reason: canary-excepted-bucket moves to 535353535353
+exemptions:
+  - asset_pattern: canary-exempt-bucket*
+    reason: canary-exempt-bucket is a test fixture

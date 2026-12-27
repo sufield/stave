@@ -1,0 +1,43 @@
+dsl_version: ctrl.v1
+id: CTL.TEST.SHAPES.001
+name: Every value shape
+description: Test control.
+domain: exposure
+severity: high
+classification: state_assertion
+type: unsafe_state
+applicable_asset_types: [aws_s3_bucket]
+lifecycle:
+  status: sunset
+  deadline: "2026-06-30"
+  successor: none
+unsafe_predicate:
+  all:
+    - field: properties.storage.shapes.principals
+      op: present
+      value: true
+    - field: properties.storage.shapes.by_principal
+      op: present
+      value: true
+    - field: properties.storage.shapes.by_bucket
+      op: present
+      value: true
+    - field: properties.storage.shapes.owner
+      op: ne
+      value: nobody
+    - field: properties.storage.shapes.owner_account
+      op: gt
+      value: 1
+    - field: properties.storage.shapes.statements
+      op: any_match
+      value:
+        all:
+          - field: open
+            op: eq
+            value: true
+    - field: properties.storage.access.public_read_via_identity
+      op: eq
+      value: true
+    - field: properties.storage.access.public_read_via_resource
+      op: eq
+      value: true

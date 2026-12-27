@@ -29,7 +29,7 @@ func TestDetectNearMisses(t *testing.T) {
 		// phi_exposure: 3 controls, threshold 2. One failing = threshold-1.
 		// Two holding controls → two near-miss entries (either would complete).
 		failures := failingControls("bucket-1", "CTL.S3.PUBLIC.001")
-		nearMisses := DetectNearMisses(failures, chains, nil)
+		nearMisses := DetectNearMisses(failures, chains, nil, nil)
 		var phiMisses int
 		for _, nm := range nearMisses {
 			if nm.ChainID == "phi_exposure" {
@@ -45,7 +45,7 @@ func TestDetectNearMisses(t *testing.T) {
 		// root_path has 2 controls, threshold 2. One failing = threshold - 1 = near miss
 		// BUT only if len(holding) == 1 (which means total - failing == 1)
 		failures := failingControls("account-1", "CTL.IAM.ROOT.MFA.001")
-		nearMisses := DetectNearMisses(failures, chains, nil)
+		nearMisses := DetectNearMisses(failures, chains, nil, nil)
 
 		var found bool
 		for _, nm := range nearMisses {
@@ -64,7 +64,7 @@ func TestDetectNearMisses(t *testing.T) {
 	t.Run("chain that fires is not a near miss", func(t *testing.T) {
 		// Both controls fail → chain fires (threshold met), NOT a near miss
 		failures := failingControls("account-1", "CTL.IAM.ROOT.MFA.001", "CTL.IAM.ROOT.ACCESSKEY.001")
-		nearMisses := DetectNearMisses(failures, chains, nil)
+		nearMisses := DetectNearMisses(failures, chains, nil, nil)
 		for _, nm := range nearMisses {
 			if nm.ChainID == "root_path" {
 				t.Error("fired chain should not appear as near miss")
@@ -85,7 +85,7 @@ func TestDetectNearMisses(t *testing.T) {
 		// Zero failing: safe. No near miss expected because threshold-1
 		// has no intermediate state — it fires or it doesn't.
 		failures := failingControls("asset-1", "CTL.UNRELATED.001")
-		nearMisses := DetectNearMisses(failures, threshold1Chains, nil)
+		nearMisses := DetectNearMisses(failures, threshold1Chains, nil, nil)
 		for _, nm := range nearMisses {
 			if nm.ChainID == "single_gate" {
 				t.Error("threshold-1 chain should never produce near miss")
@@ -105,7 +105,7 @@ func TestDetectNearMisses(t *testing.T) {
 		failures := []FailingControl{
 			{ControlID: "CTL.SVC", AssetID: "account-asset"},
 		}
-		nearMisses := DetectNearMisses(failures, globalChain, nil)
+		nearMisses := DetectNearMisses(failures, globalChain, nil, nil)
 		var found int
 		for _, nm := range nearMisses {
 			if nm.ChainID == "shadow" {
@@ -121,7 +121,7 @@ func TestDetectNearMisses(t *testing.T) {
 		// phi_exposure has 3 controls, threshold 2. Zero failing = 2 short, not near miss
 		// (no failures at all → no near misses for phi_exposure)
 		failures := failingControls("other-asset", "CTL.UNRELATED.001")
-		nearMisses := DetectNearMisses(failures, chains, nil)
+		nearMisses := DetectNearMisses(failures, chains, nil, nil)
 		for _, nm := range nearMisses {
 			if nm.ChainID == "phi_exposure" {
 				t.Error("chain with 2+ missing should not be near miss")

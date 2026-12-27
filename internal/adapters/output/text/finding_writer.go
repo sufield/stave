@@ -59,7 +59,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	result := enriched.Result
 
 	w.writeHeader(d, &result)
-	if !result.HasFindings() {
+	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
 		writeUncheckedChains(d, result.UncheckedChains)
@@ -92,7 +92,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	result := enriched.Result
 
 	w.writeHeader(d, &result)
-	if !result.HasFindings() {
+	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
 		writeUncheckedChains(d, result.UncheckedChains)

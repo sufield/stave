@@ -1,0 +1,6 @@
+{
+    "LoggingEnabled": {
+        "TargetBucket": "my-logs",
+        "TargetPrefix": "my-bucket/"
+    }
+}

@@ -103,6 +103,25 @@ func (s Spec) Path() string {
 // String is the sources as --controls takes them, comma-separated.
 func (s Spec) String() string { return strings.Join(s.sources(), ",") }
 
+// ExcludedIDs returns Exclude as control IDs. Each one exists: Load
+// fails on an ID that no source has.
+func (s Spec) ExcludedIDs() []kernel.ControlID {
+	ids := make([]kernel.ControlID, 0, len(s.Exclude))
+	for _, id := range s.Exclude {
+		ids = append(ids, kernel.ControlID(id))
+	}
+	return ids
+}
+
+// UnloadedBuiltinIDs returns the IDs of the built-in controls when the
+// built-in catalog is not a source, else nil. It parses no control.
+func (s Spec) UnloadedBuiltinIDs() ([]kernel.ControlID, error) {
+	if slices.Contains(s.sources(), Builtin) {
+		return nil, nil
+	}
+	return builtin.ControlIDs() //nolint:wrapcheck // already says what failed
+}
+
 // Load returns the merged controls of every source, in source order, with
 // the excluded IDs removed. A control ID found in two sources, or an
 // excluded ID found in none, is an error. Defect warnings for directory

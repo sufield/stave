@@ -53,36 +53,37 @@ func Run(ctx context.Context, cfg Config) ([]byte, error) {
 		return nil, err
 	}
 
-	delta, err := computeDelta(ctx, cfg.ObservationsDir, filter)
+	delta, snapshots, err := computeDelta(ctx, cfg.ObservationsDir, filter)
 	if err != nil {
 		return nil, err
 	}
 
 	sanitizer := sanitize.Policy{SanitizeIDs: cfg.SanitizeIDs, PathMode: sanitize.PathMode(cfg.PathMode)}.NewSanitizer()
+	sanitizer.AddNames(snapshots...)
 	delta = output.SanitizeObservationDelta(sanitizer, delta)
 
 	return render(cfg.Format, delta)
 }
 
-func computeDelta(ctx context.Context, dir string, filter asset.FilterOptions) (asset.InfrastructureDrift, error) {
+func computeDelta(ctx context.Context, dir string, filter asset.FilterOptions) (asset.InfrastructureDrift, []asset.Snapshot, error) {
 	res, err := observations.NewObservationLoader().LoadSnapshots(ctx, dir)
 	if err != nil {
-		return asset.InfrastructureDrift{}, fmt.Errorf("loading snapshots: %w", err)
+		return asset.InfrastructureDrift{}, nil, fmt.Errorf("loading snapshots: %w", err)
 	}
 	snapshots := res.Snapshots
 	if len(snapshots) < 2 {
-		return asset.InfrastructureDrift{}, fmt.Errorf("need at least 2 snapshots in %s for diff", dir)
+		return asset.InfrastructureDrift{}, nil, fmt.Errorf("need at least 2 snapshots in %s for diff", dir)
 	}
 
 	prev, curr, err := asset.GetStateTransition(snapshots)
 	if err != nil {
-		return asset.InfrastructureDrift{}, fmt.Errorf("select latest snapshots: %w", err)
+		return asset.InfrastructureDrift{}, nil, fmt.Errorf("select latest snapshots: %w", err)
 	}
 	drift, err := asset.ComputeDrift(prev, curr)
 	if err != nil {
-		return asset.InfrastructureDrift{}, fmt.Errorf("compute drift: %w", err)
+		return asset.InfrastructureDrift{}, nil, fmt.Errorf("compute drift: %w", err)
 	}
-	return drift.ApplyFilter(filter), nil
+	return drift.ApplyFilter(filter), snapshots, nil
 }
 
 // buildFilter parses the raw flag values into an asset.FilterOptions. An

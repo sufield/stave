@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
+	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
 
@@ -95,6 +96,7 @@ Examples:
 		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			flags := cliflags.GetGlobalFlags(cmd)
+			sanitizer := flags.GetSanitizer()
 
 			ec, err := compose.PrepareEvaluationContext(compose.EvalContextRequest{
 				ObservationsDir:   observationsDir,
@@ -128,10 +130,11 @@ Examples:
 				Stderr:            cmd.ErrOrStderr(),
 				Stdin:             cmd.InOrStdin(),
 				Clock:             ec.Clock,
-				Sanitizer:         flags.GetSanitizer(),
+				Sanitizer:         sanitizer,
+				SanitizeIDs:       flags.Sanitize,
 			}
 
-			runner := NewRunner(obsRepo, ctlRepo, cfg.Clock)
+			runner := NewRunner(diagops.NameAssets(obsRepo, sanitizer), ctlRepo, cfg.Clock)
 			return runner.runDetailMode(cmd.Context(), cfg)
 		},
 	}

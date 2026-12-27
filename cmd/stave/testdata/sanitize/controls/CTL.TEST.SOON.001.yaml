@@ -1,0 +1,16 @@
+dsl_version: ctrl.v1
+id: CTL.TEST.SOON.001
+name: Due soon
+description: Test control.
+domain: exposure
+severity: high
+classification: aggregate_check
+type: unsafe_duration
+applicable_asset_types: [aws_s3_bucket]
+params:
+  max_unsafe_duration: "30d"
+unsafe_predicate:
+  all:
+    - field: properties.storage.shapes.owner
+      op: ne
+      value: nobody

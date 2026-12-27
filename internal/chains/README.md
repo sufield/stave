@@ -34,6 +34,7 @@ This chain fires only when *both* controls fail together -- dormant permissive p
 | `description` | yes | What the compound risk is and why the combination matters |
 | `controls` | yes | List of control IDs that participate in the chain |
 | `escalation_threshold` | yes | Minimum co-failing controls to trigger the chain |
+| `required_controls` | no | Controls from `controls` that must all fail, as well as reaching the threshold. Use it for the control that shows what the chain claims, e.g. that the bucket is classified. They count toward the threshold. If one is undecided, the chain goes to `unchecked_chains` |
 | `compound_severity` | yes | Severity of the compound finding (`critical`, `high`, `medium`, `low`) |
 | `preconditions` | no | Attack prerequisites (e.g. `data_access`, `iam_credential_theft`) |
 | `postconditions` | no | What the attacker achieves (e.g. `data_destruction`, `shadow_admin_access`) |

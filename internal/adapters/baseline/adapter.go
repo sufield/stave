@@ -186,12 +186,13 @@ func entriesToDomain(entries []evaluation.BaselineEntry) []reporting.BaselineFin
 	out := make([]reporting.BaselineFinding, len(entries))
 	for i, e := range entries {
 		out[i] = reporting.BaselineFinding{
-			ControlID:   string(e.ControlID),
-			ControlName: e.ControlName,
-			AssetID:     string(e.AssetID),
-			AssetType:   string(e.AssetType),
-			FindingID:   string(e.FindingID),
-			Chain:       string(e.ChainID),
+			ControlID:        string(e.ControlID),
+			ControlName:      e.ControlName,
+			AssetID:          string(e.AssetID),
+			AssetType:        string(e.AssetType),
+			FindingID:        string(e.FindingID),
+			Chain:            string(e.ChainID),
+			ChainDescription: e.ChainDescription,
 		}
 	}
 	return out

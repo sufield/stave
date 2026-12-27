@@ -19,14 +19,6 @@ func AllEnforcementGates() []string {
 	return []string{string(GateStrict), string(GateRegression), string(GateSLA)}
 }
 
-// SkipsMaxUnsafe reports whether this gate policy bypasses the
-// max-unsafe-duration check. The SLA gate evaluates SLA-overdue and
-// upcoming-breach signals only, so it ignores max-unsafe; the other
-// gates apply it.
-func (g EnforcementGate) SkipsMaxUnsafe() bool {
-	return g == GateSLA
-}
-
 // ParseEnforcementGate validates and normalizes a string into an EnforcementGate.
 func ParseEnforcementGate(raw string) (EnforcementGate, error) {
 	trimmed := strings.TrimSpace(raw)

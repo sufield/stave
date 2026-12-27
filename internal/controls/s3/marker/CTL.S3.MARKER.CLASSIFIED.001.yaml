@@ -1,0 +1,76 @@
+dsl_version: ctrl.v1
+id: CTL.S3.MARKER.CLASSIFIED.001
+name: S3 Bucket Tagged With a High-Sensitivity Classification (Marker)
+description: >
+  Fact-recording marker for S3 buckets whose
+  data-classification tag is confidential, restricted, pii,
+  phi or pci. It is NOT a violation: tagging sensitive data
+  is the desired state. Chains use it to compose "this bucket
+  holds classified data" with violations on the same bucket,
+  such as public access or missing encryption. Use
+  CTL.S3.MARKER.PHI.001 instead when the chain is about PHI
+  only, for example a HIPAA data path.
+domain: governance
+severity: low
+type: marker
+classification: state_assertion
+applicable_asset_types:
+  - aws_s3_bucket
+scope_tags:
+  - aws
+  - s3
+taxonomy:
+  - compliance-mapping
+subtractive_category:
+  - S03
+remediation:
+  description: >
+    No remediation. A classification tag is the desired state.
+  action: >
+    None. This marker exists as a chain-detection
+    ingredient. Fix the other controls of the chain, and
+    leave the tag in place.
+unsafe_predicate:
+  all:
+    - field: properties.storage.kind
+      op: eq
+      value: bucket
+    - any:
+        - field: properties.storage.tags.data-classification
+          op: eq
+          value: confidential
+        - field: properties.storage.tags.data-classification
+          op: eq
+          value: restricted
+        - field: properties.storage.tags.data-classification
+          op: eq
+          value: pii
+        - field: properties.storage.tags.data-classification
+          op: eq
+          value: phi
+        - field: properties.storage.tags.data-classification
+          op: eq
+          value: pci
+tests:
+  - name: pii-tagged bucket fires marker
+    verdict: VIOLATION
+    asset:
+      asset_id: "arn:aws:s3:::customer-records"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: pii
+  - name: internal bucket passes
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:s3:::team-notes"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: internal
