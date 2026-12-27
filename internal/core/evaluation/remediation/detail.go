@@ -107,8 +107,8 @@ func buildNextSteps(d *evaluation.FindingDetail) []string {
 
 	steps = append(steps, "Re-run `stave apply` after applying changes to verify remediation.")
 
-	traceCmd := fmt.Sprintf("stave trace --control %s", d.Control.ID)
-	steps = append(steps, fmt.Sprintf("Run `%s` against a new snapshot to confirm the predicate no longer matches.", traceCmd))
+	traceCmd := fmt.Sprintf("stave diagnose trace --control %s --asset-id %s --observation <new snapshot file>", d.Control.ID, d.Asset.ID)
+	steps = append(steps, fmt.Sprintf("Run `%s` to confirm the predicate no longer matches.", traceCmd))
 
 	return steps
 }

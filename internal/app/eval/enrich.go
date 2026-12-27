@@ -3,6 +3,7 @@ package eval
 import (
 	"errors"
 	"reflect"
+	"slices"
 
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -73,7 +74,7 @@ func PrepareMarkerFindings(enricher remediation.FindingEnricher, sanitizer kerne
 }
 
 // sanitizeResultSidecars masks asset identifiers across report sidecars
-// (RiskSignals, ChainFindings, Metadata.ResolvedPaths).
+// (RiskSignals, ChainFindings, UncheckedChains, Metadata.ResolvedPaths).
 // Findings (including suppressed) are sanitized by the main loop.
 func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) {
 	if len(r.RiskSignals) > 0 {
@@ -87,6 +88,13 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 	}
 	if r.HasChainFindings() {
 		r.ChainFindings = sanitizeChainFindings(s, r.ChainFindings)
+	}
+	if len(r.UncheckedChains) > 0 {
+		unchecked := slices.Clone(r.UncheckedChains)
+		for i := range unchecked {
+			unchecked[i].ScopeID = sanitizeOptionalID(s, unchecked[i].ScopeID) // often a raw asset ID
+		}
+		r.UncheckedChains = unchecked
 	}
 	if r.HasIssues() {
 		issues := make([]evaluation.Issue, len(r.Issues))

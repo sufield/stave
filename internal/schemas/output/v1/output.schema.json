@@ -357,6 +357,13 @@
           },
           "type": "array",
           "description": "Compound chains one control short of firing: every listed control fails except missing_control. Informational; they do not affect the verdict."
+        },
+        "unchecked_chains": {
+          "items": {
+            "$ref": "#/$defs/UncheckedChain"
+          },
+          "type": "array",
+          "description": "Compound chains that did not fire but may be complete, because data is missing: at least one control fails in the scope, and failing plus undecided controls reach the chain's escalation_threshold. Informational; they do not affect the verdict or the exit code."
         }
       },
       "additionalProperties": true
@@ -994,7 +1001,12 @@
         },
         "missing_control": {
           "type": "string",
-          "description": "The one member control that passes; if it failed, the chain would fire."
+          "description": "The one member control that would complete the chain if it failed. missing_control_state says whether it is known to pass."
+        },
+        "missing_control_state": {
+          "type": "string",
+          "enum": ["holding", "undecided", "not_evaluated"],
+          "description": "\"holding\": it was evaluated and passes. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
         },
         "scope_id": {
           "type": "string",
@@ -1124,6 +1136,47 @@
         }
       },
       "type": "object"
+    },
+    "UncheckedChain": {
+      "additionalProperties": true,
+      "properties": {
+        "chain": {
+          "type": "string",
+          "description": "ID of the chain definition."
+        },
+        "controls_failing": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Member controls that fail in the scope."
+        },
+        "controls_undecided": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Member controls that could not be decided in the scope."
+        },
+        "missing_fields": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Fields the undecided controls lack. Absent when they are undecided because of too few snapshots."
+        },
+        "scope_id": {
+          "type": "string",
+          "description": "The asset ID, or the shared value when the chain groups assets by a property."
+        },
+        "severity": {
+          "type": "string",
+          "description": "Severity the chain would have."
+        }
+      },
+      "required": ["chain", "severity", "controls_failing", "controls_undecided"],
+      "type": "object",
+      "description": "A chain that missing data kept from being ruled out."
     },
     "UnevaluatedAsset": {
       "additionalProperties": true,

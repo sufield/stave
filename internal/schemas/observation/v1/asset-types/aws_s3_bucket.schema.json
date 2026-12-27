@@ -1313,6 +1313,13 @@
                 "null"
               ]
             },
+            "destination_cross_region": {
+              "description": "Read by control(s): CTL.S3.REPLICATION.002",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "destination_encrypted": {
               "description": "Read by control(s): CTL.S3.REPLICATION.003",
               "type": [
@@ -1345,13 +1352,6 @@
               "description": "Read by control(s): CTL.S3.REPLICATION.DEST.PUBLIC.001",
               "type": [
                 "boolean",
-                "null"
-              ]
-            },
-            "destination_region": {
-              "description": "Read by control(s): CTL.S3.REPLICATION.002",
-              "type": [
-                "string",
                 "null"
               ]
             },

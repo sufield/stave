@@ -51,6 +51,19 @@ type NearMissChainDTO struct {
 	Description     string             `json:"description,omitempty"`
 	ControlsFailing []kernel.ControlID `json:"controls_failing"`
 	MissingControl  kernel.ControlID   `json:"missing_control"`
-	Severity        string             `json:"severity"`
-	ScopeID         string             `json:"scope_id,omitempty"`
+	// MissingControlState: holding, undecided or not_evaluated.
+	MissingControlState string `json:"missing_control_state,omitempty"`
+	Severity            string `json:"severity"`
+	ScopeID             string `json:"scope_id,omitempty"`
+}
+
+// UncheckedChainDTO mirrors findings.UncheckedChain for wire output: a chain
+// that did not fire, but may be complete because data is missing.
+type UncheckedChainDTO struct {
+	ChainID           kernel.ChainID     `json:"chain"`
+	Severity          string             `json:"severity"`
+	ScopeID           string             `json:"scope_id,omitempty"`
+	ControlsFailing   []kernel.ControlID `json:"controls_failing"`
+	ControlsUndecided []kernel.ControlID `json:"controls_undecided"`
+	MissingFields     []string           `json:"missing_fields,omitempty"`
 }

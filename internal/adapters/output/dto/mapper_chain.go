@@ -102,13 +102,25 @@ func fromNearMissChains(in []findings.NearMissChain) []NearMissChainDTO {
 	out := make([]NearMissChainDTO, len(in))
 	for i := range in {
 		out[i] = NearMissChainDTO{
-			ChainID:         in[i].ChainID,
-			Description:     in[i].Description,
-			ControlsFailing: in[i].ControlsFailing,
-			MissingControl:  in[i].MissingControl,
-			Severity:        in[i].Severity.String(),
-			ScopeID:         in[i].ScopeID,
+			ChainID:             in[i].ChainID,
+			Description:         in[i].Description,
+			ControlsFailing:     in[i].ControlsFailing,
+			MissingControl:      in[i].MissingControl,
+			MissingControlState: string(in[i].MissingControlState),
+			Severity:            in[i].Severity.String(),
+			ScopeID:             in[i].ScopeID,
 		}
 	}
 	return out
+}
+
+func fromUncheckedChain(u findings.UncheckedChain) UncheckedChainDTO {
+	return UncheckedChainDTO{
+		ChainID:           u.ChainID,
+		Severity:          u.Severity.String(),
+		ScopeID:           u.ScopeID,
+		ControlsFailing:   u.ControlsFailing,
+		ControlsUndecided: u.ControlsUndecided,
+		MissingFields:     u.MissingFields,
+	}
 }

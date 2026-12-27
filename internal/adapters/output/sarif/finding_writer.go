@@ -406,6 +406,9 @@ func marshalNearMissChains(chains []evaluation.NearMissEntry) []map[string]any {
 			"chain_severity":  n.ChainSeverity.String(),
 			"missing_control": string(n.MissingControl),
 		}
+		if n.MissingControlState != "" {
+			entry["missing_control_state"] = string(n.MissingControlState)
+		}
 		if n.HasControlsFailing() {
 			ids := make([]string, len(n.ControlsFailing))
 			for j, cid := range n.ControlsFailing {

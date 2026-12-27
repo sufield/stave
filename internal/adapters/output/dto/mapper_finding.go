@@ -320,10 +320,11 @@ func fromChainMembershipEntry(e evaluation.ChainMembershipEntry) ChainMembership
 
 func fromNearMissEntry(e evaluation.NearMissEntry) NearMissEntryDTO {
 	dto := NearMissEntryDTO{
-		ChainID:        string(e.ChainID),
-		ChainSeverity:  e.ChainSeverity.String(),
-		MissingControl: string(e.MissingControl),
-		Description:    e.Description,
+		ChainID:             string(e.ChainID),
+		ChainSeverity:       e.ChainSeverity.String(),
+		MissingControl:      string(e.MissingControl),
+		MissingControlState: string(e.MissingControlState),
+		Description:         e.Description,
 	}
 	for _, cid := range e.ControlsFailing {
 		dto.ControlsFailing = append(dto.ControlsFailing, string(cid))

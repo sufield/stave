@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "ed5adbd782abc369cbd97dc9275d59480ca01d9bc7e607e62fbc264312afd8fc"
     },
-    "policy_fingerprint": "1cc3b921f9e7896c14a924189eabf6e34409bce563e6f8be0eb7cdb334f27ee5",
+    "policy_fingerprint": "324df83a192791740ddfe6d0ed236b0498bbce12d677589ec7a94327c84e3e06",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -97,6 +97,7 @@
           "chain_id": "ec2_imds_container_escalation",
           "chain_severity": "high",
           "missing_control": "CTL.EC2.IMDSV2.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.EC2.IMDS.HOPLIMIT.001"
           ],
@@ -106,6 +107,7 @@
           "chain_id": "ec2_imds_container_escalation",
           "chain_severity": "high",
           "missing_control": "CTL.EC2.IMDSV2.002",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.EC2.IMDS.HOPLIMIT.001"
           ],
@@ -199,6 +201,7 @@
         "CTL.EC2.IMDS.HOPLIMIT.001"
       ],
       "missing_control": "CTL.EC2.IMDSV2.001",
+      "missing_control_state": "not_evaluated",
       "severity": "high",
       "scope_id": "i-0a1b2c3d4e5f"
     },
@@ -209,6 +212,7 @@
         "CTL.EC2.IMDS.HOPLIMIT.001"
       ],
       "missing_control": "CTL.EC2.IMDSV2.002",
+      "missing_control_state": "not_evaluated",
       "severity": "high",
       "scope_id": "i-0a1b2c3d4e5f"
     }

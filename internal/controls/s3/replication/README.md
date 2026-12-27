@@ -34,9 +34,8 @@ Replication has three independent failure modes:
 | `properties.storage.tags.compliance` | string | REPLICATION.001 |
 | `properties.storage.tags.data-classification` | string | REPLICATION.002 |
 | `properties.storage.replication.enabled` | bool | REPLICATION.001, REPLICATION.002, REPLICATION.003 |
-| `properties.storage.replication.destination_region` | string | REPLICATION.002 |
+| `properties.storage.replication.destination_cross_region` | bool | REPLICATION.002 |
 | `properties.storage.replication.destination_encrypted` | bool | REPLICATION.003 |
 | `properties.storage.replication.destination_kms_key_id` | string | REPLICATION.003 (remediation) |
-| `properties.storage.replication.source_region` | string | REPLICATION.002 (remediation) |
 
-REPLICATION.001 gates on `compliance` tag being present. REPLICATION.002 gates on `data-classification == "phi"` and `replication.enabled == true`. REPLICATION.003 gates on `replication.enabled == true`.
+REPLICATION.001 gates on `compliance` tag being present. REPLICATION.002 gates on `data-classification == "phi"` and `replication.enabled == true`; it is undecided when `destination_cross_region` was not collected. REPLICATION.003 gates on `replication.enabled == true`.

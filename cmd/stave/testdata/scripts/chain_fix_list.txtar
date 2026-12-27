@@ -1,0 +1,19 @@
+# The verbose chain view lists the failing controls as the ones to fix, and
+# says how many when one fix leaves the chain at its threshold (2 here).
+env HOME=$WORK/home
+env XDG_CACHE_HOME=$WORK/cache
+
+! exec stave apply --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z --verbose
+stdout 'Fix any of: CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001, CTL.S3.PUBLIC.001\n'
+stdout 'Fix at least 2 of: CTL.S3.PUBLIC.001, CTL.S3.ENCRYPT.001, CTL.S3.LOG.001\n'
+! stdout 'Fix .*CTL.DATACLASS.TAG.INVERTED.001'
+
+# A cached report says the same.
+exists home cache
+! exec stave apply --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z --verbose
+stdout 'Fix at least 2 of: CTL.S3.PUBLIC.001, CTL.S3.ENCRYPT.001, CTL.S3.LOG.001\n'
+
+-- home/.keep --
+-- cache/.keep --
+-- obs/2026-01-02T000000Z.json --
+{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed","assets":[{"id":"res:aws:s3:bucket:two-failing","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","access":{"public_read":true},"encryption":{"at_rest_enabled":true}}}},{"id":"res:aws:s3:bucket:three-failing","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","access":{"public_read":true},"encryption":{"at_rest_enabled":false},"logging":{"enabled":false}}}}]}

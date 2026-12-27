@@ -7,6 +7,7 @@ import (
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/translation"
 )
 
@@ -39,8 +40,23 @@ func (w *FindingWriter) writeOneAwayFinding(d *drawer, num int, f *remediation.F
 				d.f("       ✗ %s\n", cid)
 			}
 		}
+		writeMissingControl(d, nm)
+	}
+}
+
+// writeMissingControl says what stands between a near miss and a complete
+// chain. Only a control that was evaluated and passed is shown as holding.
+func writeMissingControl(d *drawer, nm evaluation.NearMissEntry) {
+	switch nm.MissingControlState {
+	case findings.MissingControlHolding:
 		d.f("     HOLDING (gate preventing full exploitation):\n")
 		d.f("       ✓ %s\n", nm.MissingControl)
+	case findings.MissingControlNotEvaluated:
+		d.f("     NOT EVALUATED (nothing in this snapshot for it to judge):\n")
+		d.f("       - %s\n", nm.MissingControl)
+	default:
+		d.f("     NOT CHECKED (no data, so this chain may already be complete):\n")
+		d.f("       ? %s\n", nm.MissingControl)
 	}
 }
 

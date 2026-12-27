@@ -83,6 +83,12 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 // The rule configs and Tracer are aliased types — they pass through
 // unchanged. Library callers may leave them nil.
 func applyInputs(cfg Config) applycore.Inputs {
+	// The engine falls back to the latest snapshot's time when no time is
+	// set. The library promises the current time, as the CLI does.
+	evalTime := cfg.EvalTime
+	if evalTime.IsZero() {
+		evalTime = time.Now().UTC()
+	}
 	return applycore.Inputs{
 		SnapshotsDir:        cfg.SnapshotsDir,
 		Controls:            controlset.Dir(cfg.ControlsDir),
@@ -90,7 +96,7 @@ func applyInputs(cfg Config) applycore.Inputs {
 		IntegrityManifest:   cfg.IntegrityManifest,
 		IntegrityPublicKey:  cfg.IntegrityPublicKey,
 		MaxUnsafe:           cfg.MaxUnsafe,
-		EvalTime:            cfg.EvalTime,
+		EvalTime:            evalTime,
 		ExemptionRules:      cfg.ExemptionRules,
 		AcknowledgmentRules: cfg.AcknowledgmentRules,
 		ExceptionRules:      cfg.ExceptionRules,
@@ -131,6 +137,7 @@ func buildAssessment(report *evaluation.ComplianceReport, controls []policy.Cont
 		Issues:            report.Issues,
 		Coverage:          buildCoverage(controls),
 		ChainFindings:     convertChainFindings(report.ChainFindings),
+		UncheckedChains:   convertUncheckedChains(report.UncheckedChains),
 		Indeterminate:     convertFindings(report.IndeterminateFindings),
 	}
 }

@@ -48,8 +48,7 @@ remediation:
         },
         "replication": {
           "enabled": true,
-          "destination_region": "us-west-2",
-          "source_region": "us-east-1"
+          "destination_cross_region": true
         }
       }
     }
@@ -64,11 +63,67 @@ unsafe_predicate:
     - field: properties.storage.replication.enabled
       op: eq
       value: true
-    - field: properties.storage.replication.destination_region
+    - field: properties.storage.replication.destination_cross_region
       op: eq
-      value: ""
+      value: false
 alternatives:
   - tool: prowler
     check_id: s3_bucket_cross_region_replication
     coverage: partial
     note: Stave's cross-region replication is PHI-tag-gated; Prowler requires it account-wide.
+tests:
+  - name: "PHI copied within one region — fires"
+    verdict: VIOLATION
+    asset:
+      asset_id: "arn:aws:s3:::patient-records"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: phi
+          replication:
+            enabled: true
+            destination_cross_region: false
+  - name: "PHI copied to another region — passes"
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:s3:::patient-records"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: phi
+          replication:
+            enabled: true
+            destination_cross_region: true
+  - name: "internal data copied within one region — passes"
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:s3:::patient-records"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: internal
+          replication:
+            enabled: true
+            destination_cross_region: false
+  - name: "PHI, destination region not collected — undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:s3:::patient-records"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: bucket
+          tags:
+            data-classification: phi
+          replication:
+            enabled: true

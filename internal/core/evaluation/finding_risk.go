@@ -3,6 +3,7 @@ package evaluation
 import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation/risk"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -40,11 +41,13 @@ const (
 // NearMissEntry records that a finding is one control away from
 // completing a compound chain.
 type NearMissEntry struct {
-	ChainID         kernel.ChainID     `json:"chain_id"`
-	ChainSeverity   policy.Severity    `json:"chain_severity"`
-	MissingControl  kernel.ControlID   `json:"missing_control"`
-	ControlsFailing []kernel.ControlID `json:"controls_failing,omitempty"`
-	Description     string             `json:"description"`
+	ChainID        kernel.ChainID   `json:"chain_id"`
+	ChainSeverity  policy.Severity  `json:"chain_severity"`
+	MissingControl kernel.ControlID `json:"missing_control"`
+	// MissingControlState says whether MissingControl is known to hold.
+	MissingControlState findings.MissingControlState `json:"missing_control_state,omitempty"`
+	ControlsFailing     []kernel.ControlID           `json:"controls_failing,omitempty"`
+	Description         string                       `json:"description"`
 }
 
 // HasControlsFailing reports whether any prerequisite controls are failing.

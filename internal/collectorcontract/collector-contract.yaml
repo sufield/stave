@@ -23364,6 +23364,13 @@ contracts:
     consumers:
       - CTL.S3.REPLICATION.DEST.DELETE.001
 
+  - field: storage.replication.destination_cross_region
+    type: boolean
+    postcondition: >
+      True if at least one Enabled replication rule copies to a bucket in a different region from the source bucket. False if every Enabled rule stays in the source region. Leave it out if a destination's region can't be read and no other rule is known to leave the region.
+    consumers:
+      - CTL.S3.REPLICATION.002
+
   - field: storage.replication.destination_encrypted
     type: boolean
     consumers:
@@ -23388,11 +23395,6 @@ contracts:
     type: boolean
     consumers:
       - CTL.S3.REPLICATION.DEST.PUBLIC.001
-
-  - field: storage.replication.destination_region
-    type: string
-    consumers:
-      - CTL.S3.REPLICATION.002
 
   - field: storage.replication.enabled
     type: boolean

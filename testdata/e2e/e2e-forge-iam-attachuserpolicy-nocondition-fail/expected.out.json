@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "1a725d67c3af88326967f123f12cc9fd8c315f3828104af759878654b794b1f6"
     },
-    "policy_fingerprint": "5b53c6b633afa2fec3bea14c3068b4d3a5cc7ab8e783f9543e2e2b7788eff36c",
+    "policy_fingerprint": "fb4b73952dcddb6486acd5ee2e8217d87fb64f45c153beda2a836af59a58de42",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -103,6 +103,7 @@
           "chain_id": "iam_unrestricted_user_policy_attachment",
           "chain_severity": "critical",
           "missing_control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001"
           ],
@@ -233,6 +234,7 @@
         "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.NOCONDITION.001"
       ],
       "missing_control": "CTL.IAM.ESCALATE.ATTACHUSERPOLICY.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:iam::111122223333:user/mallory"
     }

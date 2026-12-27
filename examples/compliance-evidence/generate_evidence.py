@@ -332,14 +332,14 @@ def generate(args: argparse.Namespace) -> int:
         summary["total"] += 1
         summary[ctrl["status"]] = summary.get(ctrl["status"], 0) + 1
 
-    # Pin the report timestamp via --now when supplied so golden
+    # Pin the report timestamp via --eval-time when supplied so golden
     # comparisons against the expected/ directory stay byte-stable
     # across days. Wall-clock fallback for ad-hoc runs.
-    if args.now:
+    if args.eval_time:
         try:
-            generated_at = datetime.strptime(args.now, "%Y-%m-%dT%H:%M:%SZ")
-        except ValueError as e:
-            sys.stderr.write(f"--now must be RFC3339 UTC (got {args.now!r}): {e}\n")
+            generated_at = datetime.strptime(args.eval_time, "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            sys.stderr.write(f"--eval-time must be a UTC time like 2026-01-09T00:00:00Z, got {args.eval_time!r}\n")
             return 2
         generated_at_str = generated_at.strftime("%Y-%m-%dT%H:%M:%SZ")
     else:
@@ -375,7 +375,7 @@ def main() -> int:
     parser.add_argument("--catalog", required=True, help="path to the Stave control catalog directory")
     parser.add_argument("--output", required=True, help="output directory for evidence artefacts")
     parser.add_argument("--consensus", help="optional path to harness consensus JSON")
-    parser.add_argument("--now",
+    parser.add_argument("--eval-time",
                         help="RFC3339 UTC timestamp pinning the report's generated_at "
                              "field (e.g. 2026-01-09T00:00:00Z). Without this flag, "
                              "wall-clock UTC is used; goldens drift daily. With this "

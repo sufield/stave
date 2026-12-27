@@ -29,6 +29,7 @@ func FromEvaluation(e *report.Assessment) (ResultDTO, error) {
 		MarkerFindings:        fromFindings(e.MarkerFindings),
 		ChainFindings:         fromCompoundFindings(e.ChainFindings, e.Findings),
 		NearMissChains:        fromNearMissChains(e.NearMissChains),
+		UncheckedChains:       mapSlice(e.UncheckedChains, fromUncheckedChain),
 		Issues:                fromIssues(e.Issues),
 		RemediationGroups:     fromRemediationGroups(e.RemediationGroups),
 		SkippedControls:       fromSkippedControls(e.SkippedControls),

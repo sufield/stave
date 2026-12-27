@@ -1,0 +1,32 @@
+# The default view says which chains could not be fully checked, and that a
+# near miss's missing control was undecided.
+! exec stave apply --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z
+stdout 'Chains not fully checked: [0-9]+ \(data is missing, so they may be complete\)\n  \[critical\] \S+\n    Undecided: CTL\.'
+stdout '\.unchecked_chains'
+stdout 'missing: CTL\.\S+ \((undecided|not evaluated)'
+
+# The same exit code as before, and no raw asset ID when sanitized.
+! exec stave apply --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z --format json --sanitize
+stdout '"unchecked_chains"'
+stdout '"scope_id": "SANITIZED_'
+
+# Nothing undecided: no section.
+! exec stave apply --controls controls --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z
+! stdout 'not fully checked'
+
+-- obs/2026-01-02T000000Z.json --
+{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed","assets":[{"id":"res:aws:s3:bucket:open","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","access":{"public_read":true}}}}]}
+-- controls/CTL.S3.PUBLIC.001.yaml --
+dsl_version: ctrl.v1
+id: CTL.S3.PUBLIC.001
+name: No public read
+description: Test control.
+domain: exposure
+severity: high
+type: unsafe_state
+classification: state_assertion
+unsafe_predicate:
+  all:
+    - field: properties.storage.access.public_read
+      op: eq
+      value: true

@@ -2,27 +2,29 @@
 
 > Your AI agent has admin access. Your scanner says you're compliant.
 
-Single-command demo of Stave's AI agent identity detection — five
-acts in under five minutes, no Docker, no setup. Built for the AI
-security talk; runs in the Codespaces devcontainer.
+Single-command demo of Stave's AI agent identity detection, in five
+acts and under five minutes. Built for the AI security talk.
 
 ## Run
 
+You need `jq` and a built `stave`. From the `stave/` folder:
+
 ```bash
-bash run.sh
+make build
+bash examples/demo-ai-security/run.sh
 ```
 
-That's it. The runner is pure-stave + jq + Python stdlib; everything
-the Codespaces devcontainer already has.
+Act 3 needs `stave-reason`, which isn't published yet. Without it, the
+script skips Act 3 and runs the other four.
 
 ## What it shows
 
 | Act | What |
 |---|---|
-| 1 | `stave apply` finds 5 AI violations across Bedrock + Lambda + KB + S3 |
-| 2 | Those 5 findings compose into **3 CRITICAL compound chains** — `bedrock_agent_overpermissioned`, `bedrock_agent_tool_phi_exposure`, `bedrock_rag_phi_exposure` |
-| 3 | Stave's SIR export emits 6,000+ facts consumable by Z3 / cvc5 / Yices (already installed in the devcontainer); encoding verifier confirms every emitted fact traces to an observation property |
-| 4 | Five config changes flip every predicate; all chains go silent; cost is $0 + $0.050/MAU for the guardrail |
+| 1 | `stave apply` finds 6 AI violations across Bedrock + Lambda + KB + S3 |
+| 2 | Five of them compose into **3 CRITICAL compound chains** — `bedrock_agent_overpermissioned`, `bedrock_agent_tool_phi_exposure`, `bedrock_rag_phi_exposure` |
+| 3 | A cross-check with other engines. Needs `stave-reason`; skipped without it |
+| 4 | Five config changes make all three chains go silent. One medium finding remains: the agent uses a deprecated platform. The cost is $0 + $0.050/MAU for the guardrail |
 | 5 | Component-level scanners report 6/6 PASS on the same writeup — encryption, VPC, public-access block all green. The compound detection is the gap |
 
 ## The pitch
@@ -87,7 +89,7 @@ Built on top of the six-iteration AI agent identity track:
 - Iteration 5 (`30807bca1`) — Lambda Bedrock-tool marker + cross-service compound
 - Iteration 6 (`8e5fd5c06`) — shadow-agent + ghost references (not exercised here)
 
-The demo's "5 violations + 3 chains" verdict is the product of
+The demo's "3 chains" verdict is the product of
 ~25 controls + 3 compound chains shipped across those iterations.
 
 ## Speaker notes (5–7 minutes total)
@@ -95,9 +97,9 @@ The demo's "5 violations + 3 chains" verdict is the product of
 | Slide | Time | Content |
 |---|---|---|
 | Setup | 30s | "84% of orgs use AI in the cloud. Compliance scanners check encryption and VPC. Watch what they miss." |
-| Act 1 | 60s | Show 5 findings. Read 2-3 control names. Pause on `LAMBDA.OVERPERM.S3PHI`. |
-| Act 2 | 90s | "Not 5 findings — 3 attack chains." Read each chain name + first sentence of description. |
-| Act 3 | 30s | "Stave exports facts in SMT-LIB. Z3, cvc5, Yices consume them. The devcontainer already has all three." (Skip the SMT detail if time-pressed.) |
+| Act 1 | 60s | Show 6 findings. Read 2-3 control names. Pause on `LAMBDA.OVERPERM.S3PHI`. |
+| Act 2 | 90s | "Not 6 findings — 3 attack chains." Read each chain name + first sentence of description. |
+| Act 3 | 30s | Only with `stave-reason`; otherwise go straight to Act 4. |
 | Act 4 | 60s | "Five config changes. $0 + $0.050 per million active users. All three chains silent." |
 | Act 5 | 60s | "What your scanner says on the same configuration: COMPLIANT. The scanner checks components. Stave checks interactions." |
 
@@ -108,13 +110,11 @@ vendor. Label it that way during the talk.
 
 ## Requirements
 
-| Tool | Source | Used for |
-|---|---|---|
-| stave | built in the devcontainer | apply |
-| stave-reason | `go build ./cmd/stave-reason` in projects/stave-reason | export sir |
-| jq | apt | output filtering |
-| python3 | apt (default) | encoding verifier |
-| Z3 / cvc5 | apt + manual | optional — referenced in Act 3 but not invoked unless forbidden_state queries exist |
+| Tool | Used for |
+|---|---|
+| stave | all acts; `make build` puts it in the repository root |
+| jq | all acts |
+| stave-reason, python3 | Act 3 only; `stave-reason` isn't published yet |
 
-All of these ship in the Stave Codespaces devcontainer. No
-additional setup. No internet access required at demo time.
+The devcontainer has `jq` and `python3`, and builds `stave`. It doesn't
+have `stave-reason`. No internet access is needed at demo time.

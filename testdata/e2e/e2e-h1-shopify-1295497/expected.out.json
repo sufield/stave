@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "32327865048806dc4607e9c76da799116e94dc68e02a1b8b40389976024900ca",
+    "policy_fingerprint": "05c0217ba086b6e2d1704fcefb8bb10aff54ec7815ae468056b25577bf72ad90",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -251,6 +251,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.APIGATEWAY.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     },
@@ -261,6 +262,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.BEANSTALK.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     },
@@ -271,6 +273,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.CLOUDFRONT.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     },
@@ -281,6 +284,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.EC2.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     },
@@ -291,6 +295,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.ELB.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     },
@@ -301,6 +306,7 @@
         "CTL.ROUTE53.DANGLING.EIP.001"
       ],
       "missing_control": "CTL.ROUTE53.DANGLING.S3.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "api-staging.shopify.com"
     }

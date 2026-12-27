@@ -18,15 +18,22 @@ Making chains separate from controls preserves the single-responsibility propert
 
 ## Escalation Thresholds
 
-A chain with 3 member controls and an `escalation_threshold: 2` activates when *any 2 of the 3* controls fail simultaneously. This models real attack paths where the attacker needs most of the conditions to be present.
+A chain with 3 member controls and an `escalation_threshold: 2` activates when *any 2 of the 3* controls fail in the same scope. The scope is one asset by default. A chain definition can widen it: `scope: account` groups failures by account, `scope: global` groups all of them, and `scope_field` groups assets that share a property value. This models real attack paths where the attacker needs most of the conditions to be present.
 
 The threshold also prevents chain activation from noise: a single transient failure in one control does not trigger a critical compound finding.
+
+## Chains That Did Not Fire
+
+`stave apply` also reports chains that came close:
+
+- **Near miss** (`near_miss_chains`): one failing control short of the threshold. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place.
+- **Not fully checked** (`unchecked_chains`): at least one control fails, and enough others are undecided that the chain may already be complete.
 
 ## Capabilities and Attack Path Edges
 
 Chains carry `preconditions` and `postconditions` from a closed capability vocabulary. If chain A's postcondition matches chain B's precondition, there is a directed edge from A to B in the attack path graph.
 
-This is a double loop over active chains performing set intersection. The graph structure is data, not computation. External tools (NetworkX, Neo4j) perform path finding, centrality analysis, and visualization.
+Stave does not build this graph. The capabilities are data in the chain YAML files; external tools (NetworkX, Neo4j) can read them to derive the edges and perform path finding, centrality analysis, and visualization.
 
 The capability vocabulary is closed (78 terms) because open vocabularies produce unmaintainable, inconsistent annotations. Every capability string is validated at chain load time.
 

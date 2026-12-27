@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "47f2caade3f8f2a0a09ad2abc6111d3017f0b07bde78d7ee9cb4114558060627"
     },
-    "policy_fingerprint": "f9f6859043f0517cfcea6907b450234443b65a46bb8d6b602968b58316d5846d",
+    "policy_fingerprint": "ddf1586c0db5d0fd89ede1ed72a5129437455779ed10fdbea87011ab09af9fee",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -125,6 +125,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -134,6 +135,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -143,6 +145,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -152,6 +155,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.LOG.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -233,6 +237,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "mapbox-private-objects"
     },
@@ -243,6 +248,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "mapbox-private-objects"
     },
@@ -253,6 +259,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "mapbox-private-objects"
     },
@@ -263,6 +270,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.LOG.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "mapbox-private-objects"
     }

@@ -1,0 +1,198 @@
+package stave_test
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/sufield/stave/pkg/stave"
+)
+
+// verdictOf evaluates one control, whose unsafe_predicate is predicate, on
+// one bucket with these storage fields.
+func verdictOf(t *testing.T, header, predicate, storage string) string {
+	t.Helper()
+	dir := t.TempDir()
+	control := `dsl_version: ctrl.v1
+id: CTL.T.ABSENT.001
+name: Test
+description: Test control.
+domain: exposure
+severity: high
+type: unsafe_state
+classification: state_assertion
+` + header + "unsafe_predicate: " + predicate + "\n"
+	if err := os.WriteFile(filepath.Join(dir, "CTL.T.ABSENT.001.yaml"), []byte(control), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	a, err := stave.Apply(context.Background(), stave.Config{
+		Snapshot: strings.NewReader(`{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed",
+			"assets":[{"id":"b","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":` + storage + `}}]}`),
+		ControlsDir: dir,
+		SkipChains:  true,
+		EvalTime:    time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
+	})
+	if err != nil {
+		t.Fatalf("%s: %v", predicate, err)
+	}
+	switch {
+	case len(a.Findings) > 0:
+		return "VIOLATION"
+	case len(a.Indeterminate) > 0:
+		return "INDETERMINATE"
+	}
+	return "PASS"
+}
+
+const namesBuckets = "applicable_asset_types: [aws_s3_bucket]\n"
+
+// ruleFor is a rule on the field f for a name in the doc's tables: an
+// operator, or "missing: true" and the like.
+func ruleFor(name string) string {
+	op, value, ok := strings.Cut(name, ": ")
+	if !ok {
+		value = map[string]string{
+			"in": `["a"]`, "contains": "a", "gt": "1", "gte": "1", "lt": "1", "lte": "1",
+			"any_match": "{any: [{field: n, op: eq, value: 1}]}",
+			"neq_field": "properties.storage.other", "not_in_field": "properties.storage.other",
+			"not_subset_of_field": "properties.storage.other", "any_in_field": "properties.storage.other",
+		}[op]
+		if value == "" {
+			value = "true"
+		}
+	}
+	return fmt.Sprintf("{field: properties.storage.f, op: %s, value: %s}", op, value)
+}
+
+// docTable returns the rows of the table in the doc whose header row starts
+// with header, one per name in a row's first cell, and the other cells.
+func docTable(t *testing.T, doc, header string) map[string][]string {
+	t.Helper()
+	_, rest, ok := strings.Cut(doc, "| "+header+" |")
+	if !ok {
+		t.Fatalf("docs/evaluation-semantics.md has no table that starts with %q", header)
+	}
+	rows := map[string][]string{}
+	for _, line := range strings.Split(rest, "\n")[2:] {
+		cells := strings.Split(strings.Trim(strings.TrimSpace(line), "|"), "|")
+		if len(cells) < 3 {
+			break
+		}
+		for i := range cells {
+			cells[i] = strings.TrimSpace(cells[i])
+		}
+		for _, name := range strings.Split(cells[0], ", ") {
+			rows[strings.Trim(name, "`")] = cells[1:]
+		}
+	}
+	return rows
+}
+
+// The tables in docs/evaluation-semantics.md say what Stave does with an
+// absent and a null field, for every operator.
+func TestMissingFieldDoc(t *testing.T) {
+	raw, err := os.ReadFile("../../docs/evaluation-semantics.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc := string(raw)
+	operators := []string{
+		"eq", "ne", "gt", "gte", "lt", "lte", "in", "contains", "list_empty", "any_match",
+		"missing: true", "missing: false", "present: true", "present: false",
+		"neq_field", "not_in_field", "not_subset_of_field", "any_in_field",
+	}
+	requireSchemaOperators(t, operators)
+	crossField := operators[14:]
+	// other is a value the *_field operators can compare f with.
+	other := func(op string) string {
+		if op == "neq_field" {
+			return `"other":"a"`
+		}
+		return `"other":["a"]`
+	}
+	check := func(table string, rows map[string][]string, name, header, predicate string, storage ...string) {
+		t.Helper()
+		var got []string
+		for _, s := range storage {
+			got = append(got, verdictOf(t, header, predicate, s))
+		}
+		if !slices.Equal(got, rows[name]) {
+			t.Errorf("table %q, row %q: Stave says %q, the doc says %q", table, name, got, rows[name])
+		}
+	}
+
+	for _, table := range []struct{ header, control string }{
+		{"Operator", namesBuckets},
+		{"Operator, no asset type named", ""},
+	} {
+		rows := docTable(t, doc, table.header+" | Field is absent | Field is null")
+		for _, op := range operators {
+			check(table.header, rows, op, table.control, "{all: ["+ruleFor(op)+"]}", "{"+other(op)+"}", `{"f":null,`+other(op)+"}")
+		}
+	}
+
+	rows := docTable(t, doc, "Operator | Other field is absent | Other field is null")
+	for _, op := range crossField {
+		f := `"f":["b"]`
+		if op == "neq_field" || op == "not_in_field" {
+			f = `"f":"b"`
+		}
+		check("Other field", rows, op, namesBuckets, "{all: ["+ruleFor(op)+"]}", "{"+f+"}", "{"+f+`,"other":null}`)
+	}
+
+	rows = docTable(t, doc, "Block | The other rule matches | The other rule doesn't match")
+	for _, block := range []string{"all", "any"} {
+		check("Block", rows, block, namesBuckets,
+			"{"+block+": [{field: properties.storage.on, op: eq, value: true}, "+ruleFor("eq")+"]}", `{"on":true}`, `{"on":false}`)
+	}
+
+	// The claims in the text.
+	guarded := func(guard string) string { return "[" + ruleFor(guard) + ", " + ruleFor("ne") + "]}" }
+	anyMatch := "{all: [" + ruleFor("any_match") + "]}"
+	for _, tc := range []struct{ name, header, predicate, storage, want string }{
+		{"any: missing or ne", namesBuckets, "{any: " + guarded("missing: true"), `{"on":true}`, "VIOLATION"},
+		{"all: present and ne", namesBuckets, "{all: " + guarded("present: true"), `{"on":true}`, "INDETERMINATE"},
+		{"any_match, items without the nested field", namesBuckets, anyMatch, `{"f":[{"z":1}]}`, "PASS"},
+	} {
+		if got := verdictOf(t, tc.header, tc.predicate, tc.storage); got != tc.want {
+			t.Errorf("%s: %s, want %s", tc.name, got, tc.want)
+		}
+	}
+	for _, op := range operators[:9] { // the asset has no properties.net at all
+		want := "PASS"
+		if op == "ne" || op == "list_empty" {
+			want = "INDETERMINATE"
+		}
+		rule := strings.Replace(ruleFor(op), "properties.storage.f", "properties.net.f", 1)
+		if got := verdictOf(t, "", "{all: ["+rule+"]}", `{"on":true}`); got != want {
+			t.Errorf("no asset type named, no parent object, %s: %s, want %s", op, got, want)
+		}
+	}
+}
+
+// requireSchemaOperators fails when the control schema allows an operator
+// that is not in operators, so that a new one gets a row in the doc.
+func requireSchemaOperators(t *testing.T, operators []string) {
+	t.Helper()
+	raw, err := os.ReadFile("../../internal/schemas/control/v1/control.schema.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, enum, _ := strings.Cut(string(raw), "Comparison operator to apply")
+	_, enum, _ = strings.Cut(enum, `"enum": [`)
+	enum, _, ok := strings.Cut(enum, "]")
+	if !ok {
+		t.Fatal("no operator list in the control schema")
+	}
+	for _, op := range strings.Split(enum, ",") {
+		op = strings.Trim(op, " \n\"")
+		if !slices.ContainsFunc(operators, func(o string) bool { return o == op || strings.HasPrefix(o, op+":") }) {
+			t.Errorf("operator %q is not in the tables", op)
+		}
+	}
+}

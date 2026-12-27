@@ -81,6 +81,7 @@ type ResultDTO struct {
 	MarkerFindings        []FindingDTO          `json:"marker_findings,omitempty"`
 	ChainFindings         []ChainFindingDTO     `json:"chain_findings,omitempty"`
 	NearMissChains        []NearMissChainDTO    `json:"near_miss_chains,omitempty"`
+	UncheckedChains       []UncheckedChainDTO   `json:"unchecked_chains,omitempty"`
 	Issues                []IssueDTO            `json:"issues,omitempty"`
 	RemediationGroups     []RemediationGroupDTO `json:"remediation_groups,omitempty"`
 	SkippedControls       []SkippedControlDTO   `json:"skipped_controls,omitempty"`

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "1f42818f7e4162e6088433d5bb8bd91706828f4d20f9782ec49b178aa24617f1"
     },
-    "policy_fingerprint": "5aaa0b1b7993a06d3231702b4d60bea052b8390086b73ead8f2857be89176e49",
+    "policy_fingerprint": "3b23029089a4bbf7c9b60c92fc047d870fa6d3be6cbc3e7999a2d6dac3332068",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -59,6 +59,7 @@
         "CTL.IAM.POLICY.VERSIONS.ACCUMULATION.001"
       ],
       "missing_control": "CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:iam::111122223333:user/mallory"
     },
@@ -69,6 +70,7 @@
         "CTL.IAM.POLICY.VERSIONS.ACCUMULATION.001"
       ],
       "missing_control": "CTL.IAM.POLICY.VERSIONS.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:iam::111122223333:user/mallory"
     }

@@ -10,7 +10,7 @@ Each engine answers a different KIND of question:
 
 | Engine | Native question | Verdict normalization |
 |---|---|---|
-| Stave CEL | "Does this snapshot violate any rule in the narrow control set?" | `status` field: COMPLIANT → SAFE, NON_COMPLIANT → UNSAFE |
+| Stave CEL | "Does this snapshot violate any rule in the narrow control set?" | `status` field: COMPLIANT → SAFE, NON_COMPLIANT → UNSAFE, INCONCLUSIVE or AT_RISK → INCONCLUSIVE |
 | Z3 | "Is this query satisfiable on this fact base?" | `z3=sat` → UNSAFE; `z3=unsat` → SAFE |
 | cvc5 | (cross-check Z3 with an independent solver) | same as Z3 |
 | Clingo | "Which violation atoms exist under stable-model semantics?" | any `violation:` line → UNSAFE; `(clean)` or only latent_risk → SAFE |
@@ -36,6 +36,10 @@ The wrapper activates `.tools-venv` (Clingo + pysat) and
 adds `~/.local/bin` to `$PATH` (Soufflé). Each engine's
 `available_check` runs first; missing engines are skipped
 gracefully.
+
+Every engine except `stave-cel` needs `stave-reason`, which isn't
+published yet. Without it they show INCONCLUSIVE. If `stave apply`
+fails, the harness stops and prints its error.
 
 ## What the eight fixtures look like
 

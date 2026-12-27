@@ -73,6 +73,10 @@ type Assessment struct {
 	// was met on the observation set.
 	ChainFindings []ChainFinding
 
+	// UncheckedChains are chains that did not fire, but that missing data
+	// kept from being ruled out.
+	UncheckedChains []UncheckedChain
+
 	// Indeterminate lists the control/asset pairs the engine could not
 	// decide because a field the control reads is missing. They are
 	// neither findings nor passes (the CLI exits 5 when these exist and

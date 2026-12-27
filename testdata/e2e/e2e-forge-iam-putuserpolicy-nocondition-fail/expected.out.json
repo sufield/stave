@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "bac65af6d2fea562488a7e1e3fb529b0d61bd2418c6e70303aa3e00866b3037b"
     },
-    "policy_fingerprint": "47313b25a9f5cb7c27af1a7156a758c567541063c3e9fcda92667f280e0b9c18",
+    "policy_fingerprint": "c6b6f08653be3d5bee8d133dd72be1b27634f512192833565ced6b849c7a17c4",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -97,6 +97,7 @@
           "chain_id": "iam_putuserpolicy_self_escalation",
           "chain_severity": "critical",
           "missing_control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.IAM.ESCALATE.PUTUSERPOLICY.NOCONDITION.001"
           ],
@@ -208,6 +209,7 @@
         "CTL.IAM.ESCALATE.PUTUSERPOLICY.NOCONDITION.001"
       ],
       "missing_control": "CTL.IAM.ESCALATE.PUTUSERPOLICY.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:iam::111122223333:user/mallory"
     }

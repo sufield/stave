@@ -48,10 +48,11 @@ func fromReportAssessment(r *report.Assessment) *Assessment {
 			// to the apply path.
 			MaxUnsafe: time.Duration(r.Run.MaxUnsafeDuration),
 		},
-		Coverage:      coverage,
-		Findings:      convertReportFindings(r.Findings),
-		Issues:        r.Issues,
-		ChainFindings: convertChainFindings(r.ChainFindings),
+		Coverage:        coverage,
+		Findings:        convertReportFindings(r.Findings),
+		Issues:          r.Issues,
+		ChainFindings:   convertChainFindings(r.ChainFindings),
+		UncheckedChains: convertUncheckedChains(r.UncheckedChains),
 	}
 }
 

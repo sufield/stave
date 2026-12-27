@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
+    "tool_version": "edge-20261227T053917Z-57b4df3-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "37d6a574667ceb6671f51d0bf8f53e7b24e51144bcd782c675b3303992aaa84c"
     },
-    "policy_fingerprint": "08040575b9cea5aece3b6d768bb3d9482fd994b436d5cb93f153dd4c853bf5de",
+    "policy_fingerprint": "651286b437e8501f7b74ceb84cf3ed47db2d7cad531e6645b6ba5c36bc0029f6",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -758,6 +758,7 @@
           "chain_id": "s3_localzone_compliance_fragility",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.LOCALZONE.NOREPLICATION.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.GOVERNANCE.001"
           ],
@@ -941,6 +942,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -950,6 +952,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.001",
+          "missing_control_state": "undecided",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -959,6 +962,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -968,6 +972,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.LOG.001",
+          "missing_control_state": "undecided",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -2622,6 +2627,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "public-phi-bucket"
     },
@@ -2632,6 +2638,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.001",
+      "missing_control_state": "undecided",
       "severity": "critical",
       "scope_id": "public-phi-bucket"
     },
@@ -2642,6 +2649,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "public-phi-bucket"
     },
@@ -2652,6 +2660,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.LOG.001",
+      "missing_control_state": "undecided",
       "severity": "critical",
       "scope_id": "public-phi-bucket"
     },
@@ -2662,8 +2671,27 @@
         "CTL.S3.GOVERNANCE.001"
       ],
       "missing_control": "CTL.S3.LOCALZONE.NOREPLICATION.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "private-bucket"
+    }
+  ],
+  "unchecked_chains": [
+    {
+      "chain": "classified_data_unprotected_storage",
+      "severity": "critical",
+      "scope_id": "public-phi-bucket",
+      "controls_failing": [
+        "CTL.S3.PUBLIC.001"
+      ],
+      "controls_undecided": [
+        "CTL.S3.ENCRYPT.001",
+        "CTL.S3.LOG.001"
+      ],
+      "missing_fields": [
+        "storage.encryption.at_rest_enabled",
+        "storage.logging.enabled"
+      ]
     }
   ],
   "issues": [

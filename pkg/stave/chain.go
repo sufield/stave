@@ -1,6 +1,8 @@
 package stave
 
 import (
+	"slices"
+
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -49,6 +51,38 @@ type ChainFinding struct {
 	// AssetID is one representative contributing asset; empty when the
 	// chain spans several assets with no single anchor.
 	AssetID AssetID
+}
+
+// UncheckedChain is a chain that did not fire but may be complete: at least
+// one of its controls fails in the scope, and enough others were undecided.
+type UncheckedChain struct {
+	ChainID  ChainID
+	Severity Severity
+	// ScopeID is the asset ID, or the shared value when the chain groups
+	// assets by a property.
+	ScopeID           string
+	ControlsFailing   []ControlID
+	ControlsUndecided []ControlID
+	// MissingFields are the fields the undecided controls lack.
+	MissingFields []string
+}
+
+func convertUncheckedChains(in []findings.UncheckedChain) []UncheckedChain {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]UncheckedChain, len(in))
+	for i, u := range in {
+		out[i] = UncheckedChain{
+			ChainID:           u.ChainID,
+			Severity:          Severity(u.Severity.String()),
+			ScopeID:           u.ScopeID,
+			ControlsFailing:   cloneControlIDs(u.ControlsFailing),
+			ControlsUndecided: cloneControlIDs(u.ControlsUndecided),
+			MissingFields:     slices.Clone(u.MissingFields),
+		}
+	}
+	return out
 }
 
 // ChainMembershipEntry records that a specific Finding contributes to

@@ -178,6 +178,7 @@ type ComplianceReport struct {
 	Issues                []Issue                       `json:"issues,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
+	UncheckedChains       []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
 	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
 	InputFreshness        *InputFreshness               `json:"input_freshness,omitempty"`
 	SkippedControls       []SkippedControl              `json:"skipped_controls,omitempty"`

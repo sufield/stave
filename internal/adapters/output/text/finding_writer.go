@@ -23,6 +23,7 @@ import (
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/crypto"
@@ -61,6 +62,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	if !result.HasFindings() {
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
+		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
 		}
@@ -71,6 +73,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	w.writeIssues(d, &result)
 	w.writeViolationsFromEnriched(d, &result, remFindings)
 	w.writeChainFindings(d, &result)
+	writeUncheckedChains(d, result.UncheckedChains)
 	w.writeAttackStageSummary(d, &result)
 	w.writeRemediationGroups(d, remFindings)
 	w.writeIndeterminate(d, enriched)
@@ -92,6 +95,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	if !result.HasFindings() {
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
+		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
 		}
@@ -108,6 +112,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 		}
 	}
 	writeConciseNearMiss(d, &result)
+	writeUncheckedChains(d, result.UncheckedChains)
 
 	if !env.Demo.IsTrue() {
 		d.f("\nRun with --verbose for full evidence, reasoning, and remediation.\n")
@@ -128,10 +133,38 @@ func writeConciseNearMiss(d *drawer, result *evaluation.ComplianceReport) {
 	}
 	total := len(result.NearMissChains)
 	d.f("\nNear-Miss Chains: %d\n", total)
-	d.f("  [%s] %s — missing: %s\n", nm.Severity, nm.ChainID, nm.MissingControl)
+	state := ""
+	switch nm.MissingControlState {
+	case findings.MissingControlUndecided:
+		state = " (undecided: data is missing)"
+	case findings.MissingControlNotEvaluated:
+		state = " (not evaluated)"
+	}
+	d.f("  [%s] %s — missing: %s%s\n", nm.Severity, nm.ChainID, nm.MissingControl, state)
 	if total > 1 {
 		d.f("  ... and %d more. To list all near-miss chains, re-run with:\n", total-1)
 		d.f("    stave apply <same flags> --format json | jq '.near_miss_chains'\n")
+	}
+}
+
+// writeUncheckedChains shows the most severe chain that data gaps kept from
+// being decided, and how to list the rest.
+func writeUncheckedChains(d *drawer, chains []findings.UncheckedChain) {
+	if len(chains) == 0 {
+		return
+	}
+	top := &chains[0]
+	for i := range chains {
+		if chains[i].Severity.Compare(top.Severity) > 0 {
+			top = &chains[i]
+		}
+	}
+	d.f("\nChains not fully checked: %d (data is missing, so they may be complete)\n", len(chains))
+	d.f("  [%s] %s\n", top.Severity, top.ChainID)
+	d.f("    Undecided: %s\n", strings.Join(controlIDStrings(top.ControlsUndecided), ", "))
+	if len(chains) > 1 {
+		d.f("  ... and %d more. To list them all, re-run with:\n", len(chains)-1)
+		d.f("    stave apply <same flags> --format json | jq '.unchecked_chains'\n")
 	}
 }
 

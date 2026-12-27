@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "af6f2ec75f5c0f1b4444517d79878fffc4e3b227ae2f2961bc319199f726355c"
     },
-    "policy_fingerprint": "61b05ea94e0594fbabdb8d0345626f821da432c3ec688156be96f83502ac5903",
+    "policy_fingerprint": "e8c5284f3c25f9ad90737c7fc476fd9f3d603a4dc8325635e365ebb74b6b66bb",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -96,6 +96,7 @@
           "chain_id": "elasticache_unauthenticated_unmonitored",
           "chain_severity": "high",
           "missing_control": "CTL.ELASTICACHE.AUTH.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.VPC.FLOWLOG.001"
           ],
@@ -189,6 +190,7 @@
         "CTL.VPC.FLOWLOG.001"
       ],
       "missing_control": "CTL.ELASTICACHE.AUTH.001",
+      "missing_control_state": "not_evaluated",
       "severity": "high",
       "scope_id": "__global__"
     }

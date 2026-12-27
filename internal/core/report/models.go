@@ -38,6 +38,7 @@ type AssessmentRequest struct {
 	MarkerFindings        []remediation.Finding
 	ChainFindings         []findings.CompoundFinding
 	NearMissChains        []findings.NearMissChain
+	UncheckedChains       []findings.UncheckedChain
 	AttackStageSummary    map[kernel.AttackStage]string
 	Issues                []evaluation.Issue
 	SkippedControls       []evaluation.SkippedControl
@@ -140,6 +141,7 @@ type Assessment struct {
 	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
+	UncheckedChains       []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
 	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
 	Issues                []evaluation.Issue            `json:"issues,omitempty"`
 	RemediationGroups     []remediation.Group           `json:"remediation_groups,omitempty"`
@@ -220,6 +222,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		MarkerFindings:        req.MarkerFindings,
 		ChainFindings:         req.ChainFindings,
 		NearMissChains:        req.NearMissChains,
+		UncheckedChains:       req.UncheckedChains,
 		AttackStageSummary:    req.AttackStageSummary,
 		Issues:                req.Issues,
 		SkippedControls:       emptyIfNil(req.SkippedControls),

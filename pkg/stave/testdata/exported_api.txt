@@ -146,6 +146,7 @@ stave.ThresholdAny
 stave.ThresholdMode
 stave.ThresholdPercent
 stave.Tracer
+stave.UncheckedChain
 stave.UnevaluatedAsset
 stave.UniqueGap
 stave.UnsafePredicate

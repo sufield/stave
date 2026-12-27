@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # AI Security Demo — five-act showcase of Stave's AI agent identity
-# detection. Runs in the Codespaces devcontainer with zero setup;
-# all analysis is local against fixture JSON.
+# detection. All analysis is local against fixture JSON. Act 3 needs
+# stave-reason; without it, the other four acts still run.
 #
 # stave apply exits 3 when violations are found (expected here).
 # Use `set -uo pipefail` (no -e) and explicit exit-code handling
@@ -13,10 +13,6 @@ example_root=$(cd "$script_dir/.." && pwd)
 stave_root=$(cd "$example_root/.." && pwd)
 STAVE=${STAVE_BIN:-$stave_root/stave}
 reason_bin=${STAVE_REASON_BIN:-stave-reason}
-if ! command -v "$reason_bin" >/dev/null 2>&1; then
-    echo "stave-reason not found: put it on PATH or set STAVE_REASON_BIN (it exports Stave's facts)" >&2
-    exit 1
-fi
 # Workspace fallback: when the script lives outside a built
 # repo (e.g. the Coder image installs the binary at
 # /usr/local/bin/stave), fall back to the one on PATH.
@@ -64,7 +60,7 @@ divider
 printf '%sRunning:%s stave apply on a Bedrock agent + Lambda + KB + S3 PHI bucket\n\n' \
     "$YELLOW" "$NC"
 
-FINDINGS=$(apply_json "$WRITEUP")
+FINDINGS=$(apply_json "$WRITEUP") || exit
 
 # Filter to AI-relevant controls so the demo focuses on the AI surface.
 AI_FILTER='[.findings[] | select(.control_id | startswith("CTL.BEDROCK") or startswith("CTL.LAMBDA"))]'
@@ -100,36 +96,41 @@ divider
 # ACT 3 — Formal verification + encoding
 # ═══════════════════════════════════════════════════════════
 
-printf '%sACT 3: Engines independently confirm the encoding.%s\n' "$BOLD" "$NC"
-divider
+if command -v "$reason_bin" >/dev/null 2>&1; then
+    printf '%sACT 3: Engines independently confirm the encoding.%s\n' "$BOLD" "$NC"
+    divider
 
-"$reason_bin" export sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" > /tmp/demo-ai-facts.jsonl || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
-FACT_COUNT=$(wc -l < /tmp/demo-ai-facts.jsonl | tr -d ' ')
-printf 'Facts exported: %s\n\n' "$FACT_COUNT"
+    "$reason_bin" export sir --format jsonl --observations "$WRITEUP" --eval-time "$NOW" > /tmp/demo-ai-facts.jsonl || { echo "error: stave-reason export sir failed; see the error above" >&2; exit 1; }
+    FACT_COUNT=$(wc -l < /tmp/demo-ai-facts.jsonl | tr -d ' ')
+    printf 'Facts exported: %s\n\n' "$FACT_COUNT"
 
-# Encoding verification — every emitted fact traces to an observation property
-printf 'Encoding verification:\n'
-VERIFY=$(python3 "$stave_root/examples/explain/verify_encoding.py" --strict \
-    /tmp/demo-ai-facts.jsonl "$WRITEUP" 2>&1 | tail -1)
-printf '  %s%s%s\n\n' "$GREEN" "$VERIFY" "$NC"
+    # Encoding verification — every emitted fact traces to an observation property
+    printf 'Encoding verification:\n'
+    VERIFY=$(python3 "$stave_root/examples/explain/verify_encoding.py" --strict \
+        /tmp/demo-ai-facts.jsonl "$WRITEUP" 2>&1 | tail -1)
+    printf '  %s%s%s\n\n' "$GREEN" "$VERIFY" "$NC"
 
-# Z3 availability check
-if command -v z3 >/dev/null 2>&1; then
-    Z3_VERSION=$(z3 --version 2>&1 | head -1)
-    printf 'SMT solver available:\n'
-    printf '  Z3:    %s\n' "$Z3_VERSION"
-    if command -v cvc5 >/dev/null 2>&1; then
-        printf '  cvc5:  %s\n' "$(cvc5 --version 2>&1 | head -1)"
+    # Z3 availability check
+    if command -v z3 >/dev/null 2>&1; then
+        Z3_VERSION=$(z3 --version 2>&1 | head -1)
+        printf 'SMT solver available:\n'
+        printf '  Z3:    %s\n' "$Z3_VERSION"
+        if command -v cvc5 >/dev/null 2>&1; then
+            printf '  cvc5:  %s\n' "$(cvc5 --version 2>&1 | head -1)"
+        fi
+        printf '\n'
+        printf '  stave-reason exports the same facts as SMT-LIB v2 for these\n'
+        printf '  solvers (--format smt2); the examples/z3-* scripts append a\n'
+        printf '  query and prove the unsafe state reachable or impossible.\n'
+    else
+        printf 'SMT solvers (Z3 + cvc5) ship in the Codespaces devcontainer.\n'
     fi
-    printf '\n'
-    printf '  stave-reason exports the same facts as SMT-LIB v2 for these\n'
-    printf '  solvers (--format smt2); the examples/z3-* scripts append a\n'
-    printf '  query and prove the unsafe state reachable or impossible.\n'
-else
-    printf 'SMT solvers (Z3 + cvc5) ship in the Codespaces devcontainer.\n'
-fi
 
-divider
+    divider
+else
+    echo "Act 3 skipped: it needs stave-reason, which isn't published yet."
+    divider
+fi
 
 # ═══════════════════════════════════════════════════════════
 # ACT 4 — Remediation
@@ -147,15 +148,15 @@ printf '  5. Scoped Lambda tool role to non-PHI bucket only\n\n'
 
 printf '%sRunning:%s stave apply on the remediated configuration\n\n' "$YELLOW" "$NC"
 
-REM_FINDINGS=$(apply_json "$REMEDIATED")
+REM_FINDINGS=$(apply_json "$REMEDIATED") || exit
 REM_AI=$(jq "$AI_FILTER"' | length' <<<"$REM_FINDINGS")
 REM_CHAINS=$(jq '(.chain_findings // []) | length' <<<"$REM_FINDINGS")
 
 printf 'AI findings: %s%s%s\n' "$GREEN" "$REM_AI" "$NC"
 printf 'Chains:      %s%s%s\n\n' "$GREEN" "$REM_CHAINS" "$NC"
 
-if [ "$REM_AI" -eq 0 ] && [ "$REM_CHAINS" -eq 0 ]; then
-    printf '%s%sAll AI controls pass. The compound chains are silent.%s\n\n' "$GREEN" "$BOLD" "$NC"
+if [ "$REM_CHAINS" -eq 0 ]; then
+    printf '%s%sThe compound chains are silent.%s\n\n' "$GREEN" "$BOLD" "$NC"
     printf '  Cost of remediation:  $0 (role scoping)  +  $0.050/MAU (guardrail)\n'
     printf '  Time:                 ~30 minutes across the four config changes\n'
     printf '  Risk:                 0 — the attack path is gone, not just suppressed\n'

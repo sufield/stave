@@ -61,6 +61,14 @@ type CompoundFinding struct {
 	// be exploitable.
 	DegradedEdge       bool   `json:"degraded_edge,omitempty"`
 	DegradedEdgeReason string `json:"degraded_edge_reason,omitempty"`
+
+	// EscalationThreshold is the chain's threshold, for FixesNeeded.
+	// Serialized for the assessment cache; reports leave it out.
+	EscalationThreshold int `json:"escalation_threshold,omitempty"`
+
+	// Assets is every asset whose failure fed the chain, whatever its
+	// scope. Not serialized: it only matches the chain to its findings.
+	Assets []asset.ID `json:"-"`
 }
 
 // SeverityLabel returns the canonical lowercase severity string
@@ -77,6 +85,12 @@ func (c *CompoundFinding) SeverityLabel() string {
 // HasControlsFailing reports whether any failing controls are attached to the chain.
 func (c *CompoundFinding) HasControlsFailing() bool {
 	return c != nil && len(c.ControlsFailing) > 0
+}
+
+// FixesNeeded is how many failing controls must be fixed for the chain to
+// drop below its threshold: all of them when the threshold is unknown.
+func (c *CompoundFinding) FixesNeeded() int {
+	return min(len(c.ControlsFailing), len(c.ControlsFailing)-c.EscalationThreshold+1)
 }
 
 // HasContributingAssets reports whether multiple assets contributed to this chain.
@@ -123,6 +137,20 @@ func StableChainFindingID(chainID kernel.ChainID, astID asset.ID, scopeID string
 	return kernel.FindingID("sha256:" + hex.EncodeToString(h.Sum(nil))[:16])
 }
 
+// MissingControlState says why the missing control of a near-miss chain is
+// not failing. Only holding means that a safeguard is known to be in place.
+type MissingControlState string
+
+const (
+	// MissingControlHolding: evaluated in the chain's scope, and it passed.
+	MissingControlHolding MissingControlState = "holding"
+	// MissingControlUndecided: data is missing for at least one asset in the
+	// scope, so the chain may already be complete.
+	MissingControlUndecided MissingControlState = "undecided"
+	// MissingControlNotEvaluated: no asset in the scope was judged by it.
+	MissingControlNotEvaluated MissingControlState = "not_evaluated"
+)
+
 // NearMissChain represents a chain that is exactly one control short
 // of firing. The controls that ARE failing are tracked alongside the
 // single missing control that would complete the chain.
@@ -131,8 +159,28 @@ type NearMissChain struct {
 	Description     string             `json:"description,omitempty"`
 	ControlsFailing []kernel.ControlID `json:"controls_failing"`
 	MissingControl  kernel.ControlID   `json:"missing_control"`
-	Severity        policy.Severity    `json:"severity"`
-	ScopeID         string             `json:"scope_id,omitempty"`
+	// MissingControlState is set by risk.SetMissingControlStates.
+	MissingControlState MissingControlState `json:"missing_control_state,omitempty"`
+	Severity            policy.Severity     `json:"severity"`
+	ScopeID             string              `json:"scope_id,omitempty"`
+
+	// Assets is every asset whose failure fed the near miss. Not
+	// serialized: it only matches the near miss to its findings.
+	Assets []asset.ID `json:"-"`
+}
+
+// UncheckedChain is a chain that did not fire in a scope where at least one
+// of its controls fails, and where enough others were undecided that it may
+// be complete.
+type UncheckedChain struct {
+	ChainID           kernel.ChainID     `json:"chain"`
+	Severity          policy.Severity    `json:"severity"`
+	ScopeID           string             `json:"scope_id,omitempty"`
+	ControlsFailing   []kernel.ControlID `json:"controls_failing"`
+	ControlsUndecided []kernel.ControlID `json:"controls_undecided"`
+	// MissingFields are the fields the undecided controls lack, sorted.
+	// Empty when they are undecided because of too few snapshots.
+	MissingFields []string `json:"missing_fields,omitempty"`
 }
 
 // HasControlsFailing reports whether any prerequisite controls are failing.

@@ -562,24 +562,16 @@ def run_stave_cel(fixture: dict) -> str:
         stave_bin(), "apply",
         "--controls", str(fixture["narrow_controls"]),
         "--observations", str(fixture["observations"]),
-        "--now", "2026-01-09T00:00:00Z",
+        "--eval-time", "2026-01-09T00:00:00Z",
         "--format", "json",
     ]
-    try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
-        # exit 0 = compliant, 3 = violations, 2 = input error
-        if result.returncode in (0, 3) and result.stdout.strip():
-            doc = json.loads(result.stdout)
-            status = doc.get("status", "")
-            if status == "COMPLIANT":
-                return "SAFE"
-            if status == "NON_COMPLIANT":
-                return "UNSAFE"
-            if status == "AT_RISK":
-                return "INCONCLUSIVE"
-        return "INCONCLUSIVE"
-    except (subprocess.TimeoutExpired, json.JSONDecodeError):
-        return "INCONCLUSIVE"
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    # 0 = no violations, 3 = violations, 5 = undecided. Anything else means
+    # Stave gave no verdict, so there is nothing to compare.
+    if result.returncode not in (0, 3, 5):
+        sys.exit(f"stave apply failed (exit {result.returncode}) on {fixture['id']}:\n{result.stderr}")
+    status = json.loads(result.stdout)["status"]
+    return {"COMPLIANT": "SAFE", "NON_COMPLIANT": "UNSAFE"}.get(status, "INCONCLUSIVE")
 
 
 # =====================================================

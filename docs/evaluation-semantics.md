@@ -33,8 +33,9 @@ Observation snapshots are evaluated in ascending `captured_at` order.
 
 ### Determinism details
 
-- `now` defaults to the last snapshot's `captured_at`; the wall clock is used
-  only in the zero-snapshot edge case (so always pass `--eval-time` in CI).
+- Without `--eval-time`, the CLI and the Go library measure durations up to the
+  current time, so two runs of the same snapshots can differ. Always pass
+  `--eval-time` in CI.
 - Findings are sorted by control ID then asset ID.
 - Output contains no floating-point fields (durations are emitted as integer
   hours), avoiding cross-platform float formatting differences.
@@ -204,58 +205,102 @@ Supported operators in `ctrl.v1`:
 
 ## Missing-Field Semantics
 
-Important behavior for control authors:
+**No data is never a pass.** When a control needs a field that the snapshot
+doesn't have, Stave can't say the asset is safe or unsafe. It reports
+`INDETERMINATE` and names the missing field. The exceptions are listed below.
 
-- Missing fields do **not** satisfy `eq false` — only explicitly set
-  `false` triggers `eq false`.
-- Missing fields **can** satisfy `ne <value>` — absence counts as
-  "not equal."
-- `missing` and `present` are explicit existence checks.
+`stave apply` puts these results in `indeterminate` and exits 5 when there are
+no findings. A field with the value `null` counts as "collected, but empty", so
+some operators can decide on it.
 
-Use explicit predicates for absent/optional data to avoid accidental
-matches.
+### What each operator does
 
-### Fail-Open vs Fail-Closed by Operator
+The rule is the only one in the control, and the control names the asset type
+in `applicable_asset_types`:
 
-Stave's predicate operators split into two camps when the field they
-test is absent. Knowing which camp matters when an extractor drops a
-field. Different operators interpret the absence differently.
+| Operator | Field is absent | Field is null |
+|----------|-----------------|---------------|
+| `eq`, `gt`, `gte`, `lt`, `lte`, `in`, `contains`, `not_subset_of_field`, `any_in_field` | INDETERMINATE | INDETERMINATE |
+| `ne`, `list_empty`, `neq_field`, `not_in_field` | INDETERMINATE | VIOLATION |
+| `missing: true`, `present: false` | VIOLATION | VIOLATION |
+| `missing: false`, `present: true` | PASS | PASS |
+| `any_match` | PASS | INDETERMINATE |
 
-| Operator | Missing-field interpretation | Reason |
-|----------|------------------------------|--------|
-| `eq`     | Field absent → rule does NOT match (fail-open)  | Cannot equal a value that was never set |
-| `ne`     | Field absent → rule MATCHES (**fail-closed**)   | The author wrote `ne true` because that is the safety property; absence means "we cannot prove safety" |
-| `gt`/`lt`/`gte`/`lte` | Field absent → does NOT match (fail-open) | A comparison against a missing number is undefined; "no signal" is not a violation |
-| `in`     | Field absent → does NOT match (fail-open)       | Cannot be in a list when no value exists |
-| `contains` | Field absent → does NOT match (fail-open)     | Same logic as `in` |
-| `missing` | Field absent → matches when `value: true` (explicit) | This is the test for absence |
-| `present` | Field absent → matches when `value: false` (explicit) | This is the test for presence |
-| `list_empty` | Field absent → matches (treats absence as empty) | "Empty" includes "not there" |
-| `*_field` operators | Either side absent → does NOT match (fail-open) | Cross-field comparisons need both to be present |
+`missing` and `present` ask whether the field is there, so absence is their
+answer, not a gap.
 
-The asymmetry between `eq` and `ne` is **intentional**. A control
-author writes `ne true` for properties that must be true to be safe
-(`encryption_enabled`, `require_tls`). If the extractor drops that
-field, a fail-open `ne` would silently pass the asset, which is the
-opposite of what the author asked for. Fail-closed `ne` matches the
-operator's safety reading: "I assert the field is NOT this value;
-if there is no field, my assertion is unverified."
+### How `all` and `any` combine
 
-If you need `ne` to fail open (treat missing as pass), pair it with
-an explicit `present` check:
+An undecided rule matters only when it could change the result:
+
+| Block | The other rule matches | The other rule doesn't match |
+|-------|------------------------|------------------------------|
+| `all` | INDETERMINATE | PASS |
+| `any` | VIOLATION | INDETERMINATE |
+
+In an `all` block, one rule that doesn't match settles it: the asset can't be
+unsafe, whatever the missing field holds. In an `any` block, one rule that
+matches settles it: the asset is unsafe. Otherwise the block stays undecided,
+and nested blocks follow the same rules.
+
+### When absence itself is unsafe
+
+Say so with `missing`, in an `any` block:
 
 ```yaml
-all:
-  - field: properties.encryption_enabled
-    op: present
+any:
+  - field: properties.storage.encryption.algorithm
+    op: missing
     value: true
-  - field: properties.encryption_enabled
+  - field: properties.storage.encryption.algorithm
     op: ne
-    value: true
+    value: aws:kms
 ```
 
-The `present` clause guards the `ne` so missing fields short-circuit
-the rule before `ne`'s fail-closed semantics fire.
+An absent field is now a `VIOLATION`. Do this only when the collector always
+writes the field, because Stave can't tell "not configured" from "not
+collected".
+
+The opposite doesn't work. Adding `present: true` next to a comparison of the
+same field does not turn a missing field into a pass: the result is still
+`INDETERMINATE`.
+
+### Exceptions: where missing data still passes
+
+Check these when you write a control:
+
+- **`any_match` on an absent list passes**, and so does a list whose items lack
+  the field that the nested rule reads. Add a rule on another field, or have
+  the collector write an empty list.
+- **The `*_field` operators pass when the other field is absent:**
+
+  | Operator | Other field is absent | Other field is null |
+  |----------|-----------------------|---------------------|
+  | `neq_field` | PASS | VIOLATION |
+  | `not_in_field`, `not_subset_of_field`, `any_in_field` | PASS | INDETERMINATE |
+
+- **A control without `applicable_asset_types` reports fewer gaps**, because it
+  doesn't claim that every asset has its fields. When the asset doesn't have
+  even the first part of the path (`storage` in `properties.storage.x`),
+  comparisons other than `ne` and `list_empty` pass. When it does:
+
+  | Operator, no asset type named | Field is absent | Field is null |
+  |-------------------------------|-----------------|---------------|
+  | `gt`, `gte`, `lt`, `lte` | INDETERMINATE | INDETERMINATE |
+  | `eq`, `in`, `contains` | INDETERMINATE | PASS |
+  | `ne`, `list_empty` | INDETERMINATE | VIOLATION |
+  | `neq_field`, `not_in_field` | PASS | VIOLATION |
+  | `not_subset_of_field`, `any_in_field` | PASS | INDETERMINATE |
+  | `missing: true`, `present: false` | VIOLATION | VIOLATION |
+  | `missing: false`, `present: true` | PASS | PASS |
+  | `any_match` | PASS | INDETERMINATE |
+
+  Name the asset types in every control you write.
+
+Marker controls (`type: marker`) only feed chains and never report gaps.
+
+`TestMissingFieldDoc` in `pkg/stave` checks every row of these tables, so they
+describe what Stave does.
 
 ## Output Contract Version
 

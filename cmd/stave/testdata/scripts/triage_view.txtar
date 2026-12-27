@@ -1,0 +1,19 @@
+# The verbose view must not show an undecided control as a safeguard that
+# holds, and the next steps must name a command that exists.
+env STAVE_DISABLE_ASSESSMENT_CACHE=1
+
+# The bucket is public. Logging is on; encryption is not in the snapshot.
+! exec stave apply --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z --verbose
+stdout '✓ CTL.S3.LOG.001'
+! stdout '✓ CTL.S3.ENCRYPT.001'
+stdout 'NOT CHECKED \(no data, so this chain may already be complete\)'
+stdout '\? CTL.S3.ENCRYPT.001'
+
+# The printed command is the one that works.
+! exec stave diagnose finding --control-id CTL.S3.PUBLIC.001 --asset-id res:aws:s3:bucket:open --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z
+stdout 'stave diagnose trace --control CTL.S3.PUBLIC.001 --asset-id res:aws:s3:bucket:open --observation <new snapshot file>'
+! stdout 'stave trace'
+exec stave diagnose trace --control CTL.S3.PUBLIC.001 --asset-id res:aws:s3:bucket:open --observation obs/2026-01-02T000000Z.json
+
+-- obs/2026-01-02T000000Z.json --
+{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed","assets":[{"id":"res:aws:s3:bucket:open","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","access":{"public_read":true},"logging":{"enabled":true}}}}]}

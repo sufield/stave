@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "132410b324abc543dc3b68b57d12a95985ededf20a1e0a3273551872d7a7f617"
     },
-    "policy_fingerprint": "22c347a1f37f4649b334ecb3dbf50177b81195109c9d9266b96a0ca0682da07f",
+    "policy_fingerprint": "409e18969681f823580703b80f2f74c33d36cd0e4ef2e66351dd27796cfc3994",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -98,6 +98,7 @@
           "chain_id": "rds_plaintext_database",
           "chain_severity": "high",
           "missing_control": "CTL.RDS.ENCRYPT.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.RDS.SSL.001"
           ],
@@ -107,6 +108,7 @@
           "chain_id": "rds_plaintext_database",
           "chain_severity": "high",
           "missing_control": "CTL.RDS.ENCRYPT.BACKUP.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.RDS.SSL.001"
           ],
@@ -200,6 +202,7 @@
         "CTL.RDS.SSL.001"
       ],
       "missing_control": "CTL.RDS.ENCRYPT.001",
+      "missing_control_state": "not_evaluated",
       "severity": "high",
       "scope_id": "phi-database"
     },
@@ -210,6 +213,7 @@
         "CTL.RDS.SSL.001"
       ],
       "missing_control": "CTL.RDS.ENCRYPT.BACKUP.001",
+      "missing_control_state": "not_evaluated",
       "severity": "high",
       "scope_id": "phi-database"
     }

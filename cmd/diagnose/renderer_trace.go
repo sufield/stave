@@ -9,7 +9,7 @@ import (
 )
 
 // TraceRenderer is the polymorphic format-dispatch interface for
-// `stave trace`. Concrete implementations delegate to the trace
+// `stave diagnose trace`. Concrete implementations delegate to the trace
 // result's own RenderJSON / RenderText methods.
 //
 // Two formats: json and text (default).

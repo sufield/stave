@@ -1,6 +1,7 @@
 package text
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/evaluation"
@@ -20,9 +21,11 @@ func (w *FindingWriter) writeChainFindings(d *drawer, result *evaluation.Complia
 			d.f("  %s\n", strings.TrimSpace(cf.Description))
 		}
 		d.f("  Failing:    %s\n", strings.Join(controlIDStrings(cf.ControlsFailing), ", "))
-		if cf.HasMissingSafeguards() {
-			d.f("  Fix any of: %s\n", strings.Join(controlIDStrings(cf.MissingSafeguards), ", "))
+		fix := "any"
+		if n := cf.FixesNeeded(); n > 1 {
+			fix = fmt.Sprintf("at least %d", n)
 		}
+		d.f("  Fix %s of: %s\n", fix, strings.Join(controlIDStrings(cf.ControlsFailing), ", "))
 		if cf.HasAttackStages() {
 			d.f("  Stages:     %s\n", strings.Join(attackStageStrings(cf.AttackStages), ", "))
 		}

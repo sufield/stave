@@ -102,6 +102,9 @@ func detectChainsLegacy(
 				Severity:          chain.CompoundSeverity,
 				Narrative:         narrative,
 				AttackStages:      stages,
+				Assets:            contributing,
+
+				EscalationThreshold: chain.EscalationThreshold,
 			}
 			_, isResolved := resolvedByScope[scope]
 			if chain.ScopeField != "" && isResolved {

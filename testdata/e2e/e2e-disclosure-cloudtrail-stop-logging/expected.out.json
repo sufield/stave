@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "96dc031b8adf0fa7bbadfd1f8a3145d077aec7a6eef685ffce43766f2f727901"
     },
-    "policy_fingerprint": "05117fbf874d0a1b1b41392762a7227856dd4cc325ea4104b5edfb0f7b0281cb",
+    "policy_fingerprint": "36e8716f64159973d62fc792648f23689c690328772d68c2c0d077a3ffd18b51",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -59,6 +59,7 @@
         "CTL.CLOUDTRAIL.STOP.DETECT.001"
       ],
       "missing_control": "CTL.CLOUDTRAIL.ACCESS.STOPLOGGING.IAM.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
     },
@@ -69,6 +70,7 @@
         "CTL.CLOUDTRAIL.STOP.DETECT.001"
       ],
       "missing_control": "CTL.CLOUDTRAIL.ALARM.STOPLOGGING.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
     },
@@ -79,6 +81,7 @@
         "CTL.CLOUDTRAIL.STOP.DETECT.001"
       ],
       "missing_control": "CTL.CLOUDTRAIL.ALARM.STOPLOGGING.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
     },
@@ -89,6 +92,7 @@
         "CTL.CLOUDTRAIL.STOP.DETECT.001"
       ],
       "missing_control": "CTL.CLOUDTRAIL.S3.OBJECTLOCK.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
     }

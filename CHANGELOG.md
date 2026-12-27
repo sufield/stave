@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Chains that couldn't be fully checked are now reported.** A chain is listed
+  when it didn't fire, at least one of its controls fails, and the undecided
+  controls could complete it. The JSON has a new list, `unchecked_chains`, the
+  text output shows the most severe one, and the Go library has
+  `Assessment.UncheckedChains`. Exit codes don't change.
 - **`stave apply` stops controls whose defects can hide a violation.** Each
   user control is checked for `CONTROL_CONTRADICTION`, `CONTROL_TAUTOLOGY`,
   `CONTROL_TYPE_MISMATCH` and `CONTROL_VALUE_AND_PARAM` when it loads. A
@@ -209,6 +214,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`examples/demo-ai-security` runs without `stave-reason`.** It skips Act 3
+  and says so. `examples/README.md` now marks what each example needs and
+  lists the ones that run with Stave alone first.
+- **Two examples use `--eval-time`.** `compliance-evidence/generate_evidence.py`
+  took `--now`, so its own `run.sh` failed. `compare-engines` passed `--now`
+  to `stave apply` and hid the error; it now stops on one.
+- **The missing-field docs match what Stave does.** A field with no data is
+  never a pass; `docs/evaluation-semantics.md` said it could be. A test now
+  compares its tables with Stave.
+- **A control with no data is no longer shown as a safeguard that holds.**
+  Each entry in `near_miss_chains` now has `missing_control_state`:
+  `holding`, `undecided` or `not_evaluated`, and the default text output says so
+  too. EvalVersion is stave-cel/1.12.
+- **A chain counts only for findings on its own assets.** A chain that fired
+  on one asset marked the same finding on every other asset `exploitable`
+  and repeated near misses for each asset. This can lower a finding from
+  `exploitable` to `one_away` or `reachable`.
+- **`stave.Apply` uses the current time when `Config.EvalTime` is zero**, as
+  documented. It used the latest snapshot's time, so unsafe durations get
+  longer for library users who leave `EvalTime` unset. Set it for fixed
+  output.
+- **`stave diagnose finding` suggests `stave diagnose trace`**, with the flags
+  it needs, instead of `stave trace`, which does not exist.
+- **The verbose chain view lists the failing controls as the ones to fix.**
+  "Fix any of" listed the chain's controls that were not failing. It now also
+  says how many to fix when one is not enough. `missing_safeguards` in JSON
+  is unchanged.
+- **`CTL.S3.REPLICATION.002` finds PHI copied within one region.** It only
+  fired on an empty `destination_region`, so a bucket copying to its own
+  region passed. It now reads `storage.replication.destination_cross_region`
+  (boolean). Snapshots without that field are undecided for this control, so
+  collectors must add it; `destination_region` is no longer read.
 - **A changed acceptance file is no longer ignored by the assessment cache.**
   With a fixed `--eval-time`, changing the acknowledgments or exceptions in
   `--acknowledgment-file` returned the previous run's result. Every rule

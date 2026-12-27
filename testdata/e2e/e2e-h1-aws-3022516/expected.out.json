@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "96cc4081531724cdbae76e58a5b24fad596f1e979a3b9e493a3e343f18965c14"
     },
-    "policy_fingerprint": "5cb03bc7fe819b422e0dc240e9078972d06f857e536e4227f3e4f2977bb21cc6",
+    "policy_fingerprint": "8f3d54bbbf9674de2ae37e1fe869e4178856ce5da1b54dd47701a42f0b4c5d38",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -101,6 +101,7 @@
           "chain_id": "acm_wildcard_issuance_unaudited",
           "chain_severity": "critical",
           "missing_control": "CTL.ACM.ACME.WILDCARD.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -110,6 +111,7 @@
           "chain_id": "cloudformation_template_injection_unaudited",
           "chain_severity": "critical",
           "missing_control": "CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -119,6 +121,7 @@
           "chain_id": "elasticache_broad_access_no_audit",
           "chain_severity": "critical",
           "missing_control": "CTL.ELASTICACHE.SG.BROAD.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -128,6 +131,7 @@
           "chain_id": "shadow_account_invisible",
           "chain_severity": "critical",
           "missing_control": "CTL.CONFIG.ENABLED.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -137,6 +141,7 @@
           "chain_id": "shadow_account_invisible",
           "chain_severity": "critical",
           "missing_control": "CTL.ORG.MEMBERSHIP.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -146,6 +151,7 @@
           "chain_id": "shadow_account_invisible",
           "chain_severity": "critical",
           "missing_control": "CTL.ORG.TAGPOLICY.ENFORCED.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
@@ -241,6 +247,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.ACM.ACME.WILDCARD.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     },
@@ -251,6 +258,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     },
@@ -261,6 +269,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.ELASTICACHE.SG.BROAD.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     },
@@ -271,6 +280,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.CONFIG.ENABLED.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     },
@@ -281,6 +291,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.ORG.MEMBERSHIP.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     },
@@ -291,6 +302,7 @@
         "CTL.CLOUDTRAIL.ENABLED.001"
       ],
       "missing_control": "CTL.ORG.TAGPOLICY.ENFORCED.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     }

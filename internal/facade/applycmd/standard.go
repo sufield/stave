@@ -336,6 +336,7 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 		}
 		if findingsOnly {
 			enriched.IndeterminateFindings = nil
+			enriched.Result.UncheckedChains = nil
 		}
 		if indeterminateOnly {
 			enriched.Findings = nil

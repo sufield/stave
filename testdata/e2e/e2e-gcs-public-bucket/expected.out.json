@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "37da254d9f570ea5089731d34673e7c85acf2fb50d95a4996982319bffffa9db"
     },
-    "policy_fingerprint": "13eae35fd45961c07468eacf858e4f485ae2f6a8609bcde704602118cf5eb894",
+    "policy_fingerprint": "013ee9fda6b896f2275b4cf8828494b5d03974cc708ad6ed78727be5b4a60dd8",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -118,6 +118,7 @@
           "chain_id": "gcs_public_bucket_unaudited",
           "chain_severity": "critical",
           "missing_control": "CTL.GCP.LOGGING.AUDIT.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.GCS.PUBLIC.001"
           ],
@@ -211,6 +212,7 @@
         "CTL.GCS.PUBLIC.001"
       ],
       "missing_control": "CTL.GCP.LOGGING.AUDIT.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
     }

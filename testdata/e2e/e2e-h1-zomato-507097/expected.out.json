@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261227T052255Z-c007492",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "520fcb9d9bb6033313a525a0267d3ce5b2b7dbf3e8476a6cafd5fd5ebcb74c86"
     },
-    "policy_fingerprint": "9a3bf9d648a021454120d2641b81a5908fcd939460eab6bf90faa18b44895a96",
+    "policy_fingerprint": "688f82e093e5e19f12e124d5857c27b9603bc6b43895155805167ec46bd13caa",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -135,6 +135,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -144,6 +145,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -153,6 +155,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -162,6 +165,7 @@
           "chain_id": "classified_data_unprotected_storage",
           "chain_severity": "critical",
           "missing_control": "CTL.S3.LOG.001",
+          "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.S3.PUBLIC.001"
           ],
@@ -474,6 +478,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.DATACLASS.TAG.INVERTED.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "zomato-chat-images"
     },
@@ -484,6 +489,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "zomato-chat-images"
     },
@@ -494,6 +500,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "zomato-chat-images"
     },
@@ -504,6 +511,7 @@
         "CTL.S3.PUBLIC.001"
       ],
       "missing_control": "CTL.S3.LOG.001",
+      "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "zomato-chat-images"
     }

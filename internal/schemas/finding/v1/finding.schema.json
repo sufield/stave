@@ -733,6 +733,11 @@
           "type": "string",
           "minLength": 1
         },
+        "missing_control_state": {
+          "type": "string",
+          "enum": ["holding", "undecided", "not_evaluated"],
+          "description": "\"holding\": it was evaluated and passes. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
+        },
         "controls_failing": {
           "type": "array",
           "items": {

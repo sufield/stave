@@ -27,7 +27,7 @@
 //		SnapshotsDir: "./observations",
 //		// ControlsDir empty → use the embedded builtin catalog.
 //		// MaxUnsafe zero → project default.
-//		// Now zero → real current time.
+//		// EvalTime zero → real current time.
 //	}
 //	a, err := stave.Apply(context.Background(), cfg)
 //	if err != nil {

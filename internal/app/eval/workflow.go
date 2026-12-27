@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"maps"
+	"slices"
 	"sync"
 	"time"
 
@@ -366,6 +368,9 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 		report.ChainFindings = risk.DetectChains(failures, chainDefs, controlLookup, scopeResolver)
 		report.ChainFindings = risk.AnnotateDependencies(report.ChainFindings, chainDefs, deps)
 		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, scopeResolver)
+		passed, undecided := collectVerdicts(report)
+		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), scopeResolver)
+		report.UncheckedChains = risk.DetectUncheckedChains(failures, undecided, chainDefs, scopeResolver)
 	}
 
 	// Ingest pre-computed graph-based chain findings from Soufflé
@@ -430,6 +435,44 @@ func collectFailures(report *evaluation.ComplianceReport) ([]risk.FailingControl
 	return failures, violationCount
 }
 
+// collectVerdicts returns the control/asset pairs that passed and those that
+// could not be decided because data is missing, with the missing fields.
+// Missing fields are reported as indeterminate findings, too few snapshots as
+// inconclusive checks.
+func collectVerdicts(report *evaluation.ComplianceReport) (passed []risk.FailingControl, undecided map[risk.FailingControl][]string) {
+	undecided = map[risk.FailingControl][]string{}
+	for i := range report.Checks {
+		c := &report.Checks[i]
+		pair := risk.FailingControl{ControlID: c.ControlID, AssetID: c.AssetID}
+		switch c.Verdict {
+		case evaluation.VerdictPass:
+			passed = append(passed, pair)
+		case evaluation.VerdictInconclusive:
+			undecided[pair] = nil
+		}
+	}
+	for i := range report.IndeterminateFindings {
+		f := &report.IndeterminateFindings[i]
+		undecided[f.ToFailingControl()] = f.MissingFields()
+	}
+	return passed, undecided
+}
+
+// chainMembers matches a chain to its findings: the same control, on an asset
+// that fed the chain. With no assets recorded, the control alone decides.
+type chainMembers struct {
+	controls sets.Set[kernel.ControlID]
+	assets   sets.Set[asset.ID]
+}
+
+func newChainMembers(controls []kernel.ControlID, assets []asset.ID) chainMembers {
+	return chainMembers{controls: sets.New[kernel.ControlID](controls...), assets: sets.New[asset.ID](assets...)}
+}
+
+func (m chainMembers) contains(f *evaluation.Finding) bool {
+	return m.controls.Contains(f.ControlID) && (len(m.assets) == 0 || m.assets.Contains(f.AssetID))
+}
+
 func annotateChainMembership(report *evaluation.ComplianceReport) {
 	if !report.HasChainFindings() {
 		return
@@ -447,7 +490,7 @@ func applyChainEntries(findings []evaluation.Finding, entries []chainMembershipE
 	for i := range findings {
 		f := &findings[i]
 		for _, ce := range entries {
-			if ce.controlIDs.Contains(f.ControlID) {
+			if ce.members.contains(f) {
 				f.AddChainMembership(ce.membership)
 			}
 		}
@@ -455,7 +498,7 @@ func applyChainEntries(findings []evaluation.Finding, entries []chainMembershipE
 }
 
 type chainMembershipEntry struct {
-	controlIDs sets.Set[kernel.ControlID]
+	members    chainMembers
 	membership evaluation.ChainMembershipEntry
 }
 
@@ -464,7 +507,7 @@ func buildChainMembershipEntries(chainFindings []findings.CompoundFinding) []cha
 	for i := range chainFindings {
 		cf := &chainFindings[i]
 		entries = append(entries, chainMembershipEntry{
-			controlIDs: sets.New[kernel.ControlID](cf.ControlsFailing...),
+			members: newChainMembers(cf.ControlsFailing, cf.Assets),
 			membership: evaluation.ChainMembershipEntry{
 				ChainID:       cf.ChainID,
 				ChainSeverity: cf.Severity,
@@ -510,8 +553,8 @@ func annotateExploitability(report *evaluation.ComplianceReport) {
 }
 
 type nearMissLookupEntry struct {
-	controlIDs sets.Set[kernel.ControlID]
-	nearMiss   evaluation.NearMissEntry
+	members  chainMembers
+	nearMiss evaluation.NearMissEntry
 }
 
 func buildNearMissLookup(chains []findings.NearMissChain) []nearMissLookupEntry {
@@ -519,13 +562,14 @@ func buildNearMissLookup(chains []findings.NearMissChain) []nearMissLookupEntry 
 	for i := range chains {
 		nm := &chains[i]
 		entries = append(entries, nearMissLookupEntry{
-			controlIDs: sets.New[kernel.ControlID](nm.ControlsFailing...),
+			members: newChainMembers(nm.ControlsFailing, nm.Assets),
 			nearMiss: evaluation.NearMissEntry{
-				ChainID:         nm.ChainID,
-				ChainSeverity:   nm.Severity,
-				MissingControl:  nm.MissingControl,
-				ControlsFailing: nm.ControlsFailing,
-				Description:     nm.Description,
+				ChainID:             nm.ChainID,
+				ChainSeverity:       nm.Severity,
+				MissingControl:      nm.MissingControl,
+				MissingControlState: nm.MissingControlState,
+				ControlsFailing:     nm.ControlsFailing,
+				Description:         nm.Description,
 			},
 		})
 	}
@@ -540,7 +584,7 @@ func classifyExploitability(fs []evaluation.Finding, nmEntries []nearMissLookupE
 			continue
 		}
 		for _, ne := range nmEntries {
-			if ne.controlIDs.Contains(f.ControlID) {
+			if ne.members.contains(f) {
 				f.NearMissChains = append(f.NearMissChains, ne.nearMiss)
 			}
 		}
