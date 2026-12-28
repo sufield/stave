@@ -1,12 +1,10 @@
 id: eventbridge_injection_surface
 description: >
-  An EventBridge bus combines public access (Principal: *) or broad
-  cross-account access with a service-source confused deputy
-  opening or a broad PutTargets grant. Both ingress (events arrive
-  from anywhere) and downstream wiring (which targets receive them)
-  can be steered by an external party. Threshold of 2 fires when
-  the public-access defect coexists with at least one of the
-  service-source / action-scope defects on the same bus.
+  Anyone can send events to an EventBridge bus, and at least one of these
+  is true for a bus in the same account: its policy lets other accounts in
+  without restriction, lets an AWS service (S3, CloudWatch, SES or Systems
+  Manager) send events without naming the source, lets people who aren't
+  administrators choose targets, or lets partner sources register broadly.
 controls:
   - CTL.EVENTBRIDGE.BUS.PUBLIC.001
   - CTL.EVENTBRIDGE.BUS.CROSSACCOUNT.001
@@ -16,8 +14,10 @@ controls:
   - CTL.EVENTBRIDGE.POLICY.SSM.NOSOURCE.001
   - CTL.EVENTBRIDGE.POLICY.PUTTARGETS.BROAD.001
   - CTL.EVENTBRIDGE.POLICY.PARTNER.BROAD.001
+required_controls:
+  - CTL.EVENTBRIDGE.BUS.PUBLIC.001
 escalation_threshold: 2
-compound_severity: critical
+compound_severity: high
 scope: account
 preconditions:
   - ungoverned_operation

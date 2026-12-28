@@ -1,0 +1,19 @@
+id: eol_database_unencrypted_or_public
+former_ids: [eol_database_phi_exposure]
+description: >
+  An RDS instance runs a database engine version that no longer gets
+  security patches, and at least one of these is true: its storage isn't
+  encrypted, or it is publicly accessible.
+controls:
+  - CTL.RDS.ENGINE.EOL.001
+  - CTL.RDS.ENCRYPT.001
+  - CTL.RDS.PUBLIC.001
+required_controls:
+  - CTL.RDS.ENGINE.EOL.001
+escalation_threshold: 2
+compound_severity: critical
+preconditions:
+  - internet_access
+postconditions:
+  - rds_data_access
+implicit_dependencies: []

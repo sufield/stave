@@ -112,7 +112,8 @@ fail the CI pipeline when new violations appear.
 
 A finding is resolved only when its asset was seen and the control passes. If
 the asset is missing from the newest snapshot of its collector, the finding is
-in not_seen; if a field is missing, it is in undecided. Make the evaluation and
+in not_seen; if a field is missing, it is in undecided. A chain whose controls still
+fail is in undecided too, with the reason. Make the evaluation and
 the baseline with 'stave apply --include-atomic'.
 
 Use --warn-on-resolved to emit a warning when baseline findings disappear.

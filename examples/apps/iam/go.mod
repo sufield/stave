@@ -9,8 +9,8 @@ require (
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/sufield/remediation v0.0.0-20261227203416-0a99e4a0ce3d
-	github.com/sufield/stave v0.0.5-0.20261227200420-90a80be97019
-	github.com/sufield/transform v0.0.0-20261227195712-73b20eb8854f
+	github.com/sufield/stave v0.0.5-0.20261228045648-7c1cad40c844
+	github.com/sufield/transform v0.0.0-20261227213347-6cd6d0949e27
 )
 
 require (

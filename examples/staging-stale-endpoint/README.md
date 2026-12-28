@@ -50,21 +50,19 @@ silent verdict proves environment awareness.
 
 ## Compound chain
 
-`chains/staging_endpoint_exposed.yaml` lists the new
-control alongside the canonical public-access controls
-(`CTL.S3.PUBLIC.005`, `CTL.S3.PUBLIC.LIST.002`,
-`CTL.EC2.SG.INGRESS.CIDR.001`,
-`CTL.APIGATEWAY.NETWORK.PRIVATE.POLICY.001`,
-`CTL.ELB.NETWORK.INTERNAL.PUBLICSUBNET.001`) with
-`escalation_threshold: 2` and `compound_severity: high`.
-Whenever STALE.001 + any one of those public-access
-controls fire on the same asset, the compound finding
-escalates to HIGH.
+`chains/staging_endpoint_exposed.yaml` requires STALE.001 and
+one of `CTL.S3.PUBLIC.LIST.001`, `CTL.EC2.PUBLIC.001` or
+`CTL.APIGATEWAY.PUBLIC.001` on the same asset. It is HIGH.
+
+`chains/stale_staging_open_to_anyone.yaml` does the same with
+`CTL.S3.PUBLIC.001` (anyone can read the bucket). It is
+CRITICAL.
 
 The `stale-staging-public` fixture is a `demo`-tagged
 S3 bucket with `appears_unused: true` and
-`access.public_list: true` — fires both STALE.001 and
-S3.PUBLIC.LIST.002, satisfying the chain.
+`access.public_list: true`. In this example STALE.001 and
+S3.PUBLIC.LIST.002 fire. With the whole catalog,
+S3.PUBLIC.LIST.001 fires too and completes the chain.
 
 ## Run
 

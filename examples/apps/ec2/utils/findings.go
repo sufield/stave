@@ -6,17 +6,18 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"slices"
 
 	"github.com/sufield/stave/pkg/stave"
 )
 
-// SaveFindings saves the contract JSON Stave was given (obs), the controls
-// this app checks, and what Stave concluded: its findings, the chains with
+// SaveFindings saves the contract JSON Stave was given (obs) and what Stave
+// concluded: the findings of controls, which it also returns, the chains with
 // the controls that caused them, and what it left undecided.
-func SaveFindings(ctx context.Context, db *sql.DB, obs []byte, assessment *stave.Assessment, controls []string) error {
+func SaveFindings(ctx context.Context, db *sql.DB, obs []byte, assessment *stave.Assessment, controls []string) (findings []stave.Finding, err error) {
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer tx.Rollback()
 	insert := func(query string, args ...any) {
@@ -25,10 +26,11 @@ func SaveFindings(ctx context.Context, db *sql.DB, obs []byte, assessment *stave
 		}
 	}
 	insert(`INSERT INTO contract VALUES (?)`, string(obs))
-	for _, c := range controls {
-		insert(`INSERT INTO checked VALUES (?)`, c)
-	}
 	for _, f := range assessment.Findings {
+		if !slices.Contains(controls, string(f.ControlID)) {
+			continue // this app doesn't collect the data for it
+		}
+		findings = append(findings, f)
 		insert(`INSERT INTO findings VALUES (?, ?, ?, ?)`, string(f.AssetID), string(f.ControlID), string(f.Severity), f.ControlName)
 	}
 	for _, c := range assessment.ChainFindings {
@@ -41,9 +43,9 @@ func SaveFindings(ctx context.Context, db *sql.DB, obs []byte, assessment *stave
 		insert(`INSERT INTO undecided VALUES (?, ?)`, string(f.AssetID), string(f.ControlID))
 	}
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return tx.Commit()
+	return findings, tx.Commit()
 }
 
 // PrintReport writes each problem that has a fix, and how to fix them, from the database at path to w.

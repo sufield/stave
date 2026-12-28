@@ -318,6 +318,94 @@ func TestDiffOnlyCallsAClosedChainClosed(t *testing.T) {
 	}
 }
 
+// A chain that stopped firing only because the field that links its resources
+// is missing now isn't fixed. One whose controls pass is, even when the field is
+// missing too.
+func TestDiffLostLinkIsNotAFix(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("runs the stave binary")
+	}
+	const (
+		ebs     = "ebs_data_exposure_chain"
+		rag     = "bedrock_rag_phi_exposure"
+		account = `,"account_id":"111122223333"`
+		alarm   = `{"id":"a","type":"aws_ec2_account","vendor":"aws","properties":{"compute":{"kind":"ec2_account","ebs":{"alarm_snapshot_public":%v}}%s}}`
+		disk    = `{"id":"s","type":"aws_ebs_snapshot","vendor":"aws","properties":{"compute":{"kind":"ebs_snapshot","ebs":{"snapshot_shared":%v,"snapshot_encrypted":false}}%s}}`
+		other   = `{"id":"a2","type":"aws_ec2_account","vendor":"aws","properties":{"compute":{"kind":"ec2_account","ebs":{"alarm_snapshot_public":false}}}},{"id":"s2","type":"aws_ebs_snapshot","vendor":"aws","properties":{"compute":{"kind":"ebs_snapshot","ebs":{"snapshot_shared":true,"snapshot_encrypted":false}}}}`
+		kb      = `{"id":"kb","type":"aws_bedrock_knowledge_base","vendor":"aws","properties":{"ai":{"kind":"bedrock_knowledge_base","knowledge_base":{%s}}}}`
+		bucket  = `{"id":"arn:aws:s3:::box","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","tags":{"data-classification":%q}}}}`
+	)
+	controls := t.TempDir()
+	for _, path := range []string{"bedrock/knowledgebase/CTL.BEDROCK.KB.MARKER.INDEXES.001", "s3/marker/CTL.S3.MARKER.PHI.001"} {
+		writeFile(t, filepath.Join(controls, filepath.Base(path)+".yaml"), []byte(readFile(t, filepath.Join("../../internal/controls", path+".yaml"))))
+	}
+	for _, id := range []string{"CTL.EC2.EBS.ALARM.SNAPSHOTPUBLIC.001", "CTL.EC2.EBS.SNAPSHOT.UNENCRYPTED.SHARED.001"} {
+		found, err := filepath.Glob("../../internal/controls/[a-z]*/*/" + id + ".yaml")
+		if err != nil || len(found) == 0 {
+			t.Fatalf("%s: %v %v", id, found, err)
+		}
+		writeFile(t, filepath.Join(controls, id+".yaml"), []byte(readFile(t, found[0])))
+	}
+	ebsBefore := fmt.Sprintf(alarm, false, account) + "," + fmt.Sprintf(disk, true, account)
+	link := `"target_bucket_arn":"arn:aws:s3:::box"`
+	for _, tc := range []struct{ name, chain, before, after, list, missing string }{
+		{"account_id gone", ebs, ebsBefore, fmt.Sprintf(alarm, false, "") + "," + fmt.Sprintf(disk, true, ""), "undecided", "account_id"},
+		{"account_id gone on one", ebs, ebsBefore, fmt.Sprintf(alarm, false, account) + "," + fmt.Sprintf(disk, true, ""), "undecided", "account_id"},
+		{"account_id gone, and fixed", ebs, ebsBefore, fmt.Sprintf(alarm, true, "") + "," + fmt.Sprintf(disk, false, ""), "closed", ""},
+		{"one fixed, others lack account_id", ebs, ebsBefore, fmt.Sprintf(alarm, true, account) + "," + fmt.Sprintf(disk, true, account) + "," + other, "closed", ""},
+		{"scope_field gone", rag, fmt.Sprintf(kb, link) + "," + fmt.Sprintf(bucket, "phi"), fmt.Sprintf(kb, `"name":"kb"`) + "," + fmt.Sprintf(bucket, "phi"), "undecided", "ai.knowledge_base.target_bucket_arn"},
+		{"fixed", rag, fmt.Sprintf(kb, link) + "," + fmt.Sprintf(bucket, "phi"), fmt.Sprintf(kb, link) + "," + fmt.Sprintf(bucket, "public"), "closed", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			args := []string{"--controls", controls, "--max-unsafe", "12h", "--eval-time", "2026-01-06T00:00:00Z"}
+			dirs, files := map[string]string{}, map[string]string{}
+			for i, assets := range []string{tc.before, tc.after} {
+				name := []string{"before", "after"}[i]
+				dirs[name] = t.TempDir()
+				writeFile(t, filepath.Join(dirs[name], "a.json"), fmt.Appendf(nil,
+					`{"schema_version":"obs.v0.1","captured_at":"2026-01-0%dT00:00:00Z","source":"deployed","assets":[%s]}`, 1+i*4, assets))
+				out, _ := runStave(t, append([]string{"apply", "--observations", dirs[name], "--include-atomic", "-f", "json"}, args...)...)
+				files[name] = filepath.Join(t.TempDir(), "eval.json")
+				writeFile(t, files[name], out)
+			}
+			// It says in which list the chain is.
+			answer := func(out []byte) string {
+				var r map[string]any
+				if err := json.Unmarshal(out, &r); err != nil {
+					t.Fatalf("%v\n%s", err, out)
+				}
+				var in []string
+				for name, v := range r {
+					list, _ := v.([]any)
+					for _, e := range list {
+						if entry, _ := e.(map[string]any); entry["chain"] == tc.chain {
+							if fields := entry["missing_fields"]; fields != nil {
+								name += " " + strings.Trim(fmt.Sprint(fields), "[]")
+							}
+							in = append(in, name)
+						}
+					}
+				}
+				return strings.Join(in, ", ")
+			}
+			folders, _ := runStave(t, append([]string{"diff", dirs["before"], dirs["after"]}, args...)...)
+			compared, _ := runStave(t, "diff", files["before"], files["after"])
+			fileList := map[string]string{"closed": "resolved", "undecided": "undecided"}[tc.list]
+			for name, c := range map[string][2]string{
+				"folders":        {answer(folders), tc.list + "_chains"},
+				"files":          {answer(compared), fileList},
+				"baseline check": {answer(baselineCheck(t, files["before"], files["after"])), fileList},
+			} {
+				if want := strings.TrimSpace(c[1] + " " + tc.missing); c[0] != want {
+					t.Errorf("%s: %q, want %q", name, c[0], want)
+				}
+			}
+		})
+	}
+}
+
 // TestApplyShowsWhenAnAssetWasLastSeen: apply keeps an asset that is missing
 // from the newest file, and every format says when it was last seen.
 func TestApplyShowsWhenAnAssetWasLastSeen(t *testing.T) {

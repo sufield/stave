@@ -23,9 +23,9 @@ bash run.sh
    `CTL.IAM.ROLE.INTENTMISMATCH.001` (permissions contradict the
    `readonly` tag).
 2. **Compound chains** —
-   `shadow_admin_by_accumulation` (drift + categorymix + intent
+   `role_outgrew_its_purpose` (categorymix, and drift or intent
    mismatch) and `privilege_creep_lateral_movement` (categorymix
-   + drift). Both threshold-2, both `CRITICAL`.
+   + drift). Both `CRITICAL`.
 3. **Remediation** — remove unused services, split incompatible
    categories into separate roles, update the role-type tag to
    match the actual function. Findings and chains drop to zero.
@@ -55,5 +55,5 @@ bash run.sh
 - `controls/iam/entropy/CTL.IAM.ROLE.INTENTMISMATCH.001.yaml`
 - `controls/iam/entropy/CTL.IAM.ROLE.INTENTTAG.001.yaml`
 - `controls/iam/entropy/CTL.IAM.ROLE.ENTROPY.INCOMPLETE.001.yaml`
-- `chains/shadow_admin_by_accumulation.yaml`
+- `chains/role_outgrew_its_purpose.yaml`
 - `chains/privilege_creep_lateral_movement.yaml`

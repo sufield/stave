@@ -39,7 +39,13 @@ A required control is often a marker (`type: marker`). A marker records a fact, 
 - **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place. A chain that lacks a required marker isn't a near miss: it is about something this asset isn't.
 - **Not fully checked** (`unchecked_chains`): at least one control fails, and enough others are undecided that the chain may already be complete.
 
+A chain with `scope: account` combines failures on resources that have the same `account_id`. Without that field, Stave can't tell which account a resource is in, so the chain doesn't fire. If it may have fired with the field, it is in `unchecked_chains`, once, with `account_id` in `missing_fields` and no `scope_id`. To check it, add `account_id` to the `properties` of each resource.
+
+A chain with `scope_field` works the same way with another field, such as `network.vpc_id`. Some resources never have the field, because the others name them by ID: a knowledge base has `target_bucket_arn`, and the bucket is found by its own ARN. The chain lists the controls for such resources in `linked_by_id`, and they aren't missing anything.
+
 A chain that fired may include an asset that is missing from the newest snapshot. `unseen_assets` names it and says when it was last seen. See [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
+
+With `--include-atomic`, `chain_rules` saves when each chain fires, so that a later comparison can tell a fixed chain from one whose rule changed. A chain that was renamed names its old IDs in `former_ids`. See [Saved chain rules](../contract/output.md#saved-chain-rules).
 
 ## Capabilities and Attack Path Edges
 

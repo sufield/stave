@@ -1,17 +1,18 @@
 id: public_phi_exposure
 description: >
-  PHI data reachable from public internet with no encryption or audit
-  trail — total safety envelope failure. Any two of these co-failing
-  creates a compound risk because the data is both exposed and either
-  unprotected or unmonitored.
+  Anyone on the internet can read an S3 bucket that is tagged as holding
+  PHI. If the bucket isn't encrypted or its access isn't logged, that is
+  listed too.
 controls:
   - CTL.S3.PUBLIC.001
   - CTL.S3.ENCRYPT.001
   - CTL.S3.LOG.001
-  - CTL.CLOUDTRAIL.DATAREAD.001
+  - CTL.S3.MARKER.PHI.001
+required_controls:
+  - CTL.S3.PUBLIC.001
+  - CTL.S3.MARKER.PHI.001
 escalation_threshold: 2
 compound_severity: critical
-scope: account
 preconditions:
   - internet_access
 postconditions:

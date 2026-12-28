@@ -87,8 +87,7 @@ func DetectChains(
 	controlLookup map[kernel.ControlID]*policy.ControlDefinition,
 	scopeResolver ScopeResolver,
 ) []findingsdata.CompoundFinding {
-	controlToChains := buildControlToChainIndex(chains)
-	buckets := bucketFailures(failures, chains, controlToChains, scopeResolver)
+	buckets := bucketFailuresByChain(failures, chains, scopeResolver)
 
 	// Emit findings: iterate chains in catalog order (so iteration
 	// order is stable for the few cases where the terminal sort is
@@ -125,30 +124,7 @@ func DetectChains(
 	return findings
 }
 
-func buildControlToChainIndex(chains []policy.ChainDefinition) map[kernel.ControlID][]int {
-	controlToChains := make(map[kernel.ControlID][]int, len(chains))
-	for i := range chains {
-		for _, cid := range chains[i].ControlIDs {
-			controlToChains[cid] = append(controlToChains[cid], i)
-		}
-	}
-	return controlToChains
-}
-
-func bucketFailures(failures []FailingControl, chains []policy.ChainDefinition, controlToChains map[kernel.ControlID][]int, scopeResolver ScopeResolver) []*chainBuckets {
-	buckets := make([]*chainBuckets, len(chains))
-	for j := range failures {
-		f := &failures[j]
-		chainIdxs := controlToChains[f.ControlID]
-		for _, ci := range chainIdxs {
-			bucketFailure(f, &chains[ci], buckets, ci, scopeResolver)
-		}
-	}
-	return buckets
-}
-
-func bucketFailure(f *FailingControl, chain *policy.ChainDefinition, buckets []*chainBuckets, ci int, scopeResolver ScopeResolver) {
-	scope, resolved := groupingKey(chain, f.AssetID, scopeResolver)
+func bucketFailure(f *FailingControl, buckets []*chainBuckets, ci int, scope string, resolved bool) {
 	if scope == "" {
 		return
 	}
@@ -268,6 +244,9 @@ func canResolveScopeField(chain *policy.ChainDefinition, resolver ScopeResolver)
 	return chain.HasScopeField() && resolver != nil
 }
 
+// accountField is the property that chains with scope account join on.
+const accountField = "account_id"
+
 // groupingKey returns the scope value to use when bucketing one failing
 // control under a chain, plus a flag indicating whether the value came
 // from the resolver (true) or from the asset.ID fallback (false). When
@@ -293,7 +272,7 @@ func groupingKey(chain *policy.ChainDefinition, assetID asset.ID, resolver Scope
 		if resolver == nil {
 			return "", false
 		}
-		if v, ok := resolver(assetID, "account_id"); ok && v != "" {
+		if v, ok := resolver(assetID, accountField); ok && v != "" {
 			return v, true
 		}
 		return "", false
@@ -431,8 +410,10 @@ func SetMissingControlStates(
 // DetectUncheckedChains finds the chains that did not fire in a scope only
 // because data is missing: at least one control fails there, failing plus
 // undecided controls reach the threshold, and no required control is known to
-// hold. undecided maps each undecided
-// control/asset pair to the fields it lacks.
+// hold. undecided maps each undecided control/asset pair to the fields it
+// lacks. A chain that may have fired on resources without the field that links
+// them (scope_field, or account_id for scope account) is listed once, with
+// that field.
 func DetectUncheckedChains(
 	failures []FailingControl,
 	undecided map[FailingControl][]string,
@@ -447,34 +428,163 @@ func DetectUncheckedChains(
 			continue
 		}
 		for scope := range failingByChain[i].byScope {
-			if u, ok := uncheckedChain(&chains[i], scope, failingByChain[i], undecidedByChain[i], undecided); ok {
+			if u, fired, mayFire := checkChain(&chains[i], failingByChain[i], undecidedByChain[i], undecided, scope); mayFire && !fired {
+				u.ScopeID = scope
 				out = append(out, u)
 			}
 		}
 	}
+	out = append(out, uncheckedWithoutLink(failures, undecided, chains, scopeResolver, failingByChain, undecidedByChain)...)
 	slices.SortFunc(out, func(a, b findingsdata.UncheckedChain) int {
 		return cmp.Or(cmp.Compare(a.ChainID, b.ChainID), cmp.Compare(a.ScopeID, b.ScopeID))
 	})
 	return out
 }
 
-func uncheckedChain(
+// ChainRules returns the rules that a later comparison needs: of the chains
+// that fired, and of those that would have fired if their failing resources
+// belonged together. The latter show that a chain is gone because its
+// resources were separated, not because its rule changed.
+func ChainRules(failures []FailingControl, chains []policy.ChainDefinition, fired []findingsdata.CompoundFinding) []findingsdata.ChainRule {
+	failing := map[kernel.ControlID]bool{}
+	for _, f := range failures {
+		failing[f.ControlID] = true
+	}
+	holds := func(id kernel.ControlID) bool { return !failing[id] }
+	var out []findingsdata.ChainRule
+	for i := range chains {
+		c := &chains[i]
+		separated := linkField(c) != "" && !slices.ContainsFunc(c.RequiredControls, holds) &&
+			len(slices.DeleteFunc(slices.Clone(c.ControlIDs), holds)) >= c.EscalationThreshold
+		if separated || slices.ContainsFunc(fired, func(f findingsdata.CompoundFinding) bool { return f.ChainID == c.ID }) {
+			out = append(out, findingsdata.NewChainRule(c))
+		}
+	}
+	slices.SortFunc(out, func(a, b findingsdata.ChainRule) int { return cmp.Compare(a.ChainID, b.ChainID) })
+	return out
+}
+
+// noLink groups the resources without the field that links them. No value of
+// such a field looks like it.
+const noLink = "\x00"
+
+// uncheckedWithoutLink finds the chains that may have fired if the resources
+// without the linking field belonged together, or to a group that is known. It
+// says so once per chain, and names no group, because nothing shows which one
+// it is. failingByChain and undecidedByChain are the groups as they are.
+func uncheckedWithoutLink(
+	failures []FailingControl,
+	undecided map[FailingControl][]string,
+	chains []policy.ChainDefinition,
+	scopeResolver ScopeResolver,
+	failingByChain, undecidedByChain []*chainBuckets,
+) []findingsdata.UncheckedChain {
+	if scopeResolver == nil {
+		return nil
+	}
+	key := func(ci int, f *FailingControl) (string, bool) {
+		chain, failing, unsure := &chains[ci], failingByChain[ci], undecidedByChain[ci]
+		scope, resolved := groupingKey(chain, f.AssetID, scopeResolver)
+		namedByID := failing.isLink(scope) || unsure.isLink(scope)
+		if resolved || linkField(chain) == "" || chain.IsLinkedByID(f.ControlID) || namedByID {
+			return scope, resolved
+		}
+		// A resource that is enough for the chain by itself needs no link.
+		if _, _, mayFire := checkChain(chain, failing, unsure, undecided, scope); mayFire {
+			return scope, false
+		}
+		return noLink, false
+	}
+	failingByChain = bucketBy(failures, chains, key)
+	undecidedByChain = bucketBy(slices.Collect(maps.Keys(undecided)), chains, key)
+	var out []findingsdata.UncheckedChain
+	for i := range chains {
+		chain, failing, unsure := &chains[i], failingByChain[i], undecidedByChain[i]
+		if linkField(chain) == "" {
+			continue
+		}
+		candidates := [][]string{{noLink}}
+		for _, scope := range knownScopes(failing, unsure) {
+			// Skip a group that the chain fired in or is already listed for.
+			if _, _, mayFire := checkChain(chain, failing, unsure, undecided, scope); !mayFire {
+				candidates = append(candidates, []string{noLink, scope})
+			}
+		}
+		for _, scopes := range candidates {
+			u, _, mayFire := checkChain(chain, failing, unsure, undecided, scopes...)
+			if !mayFire {
+				continue
+			}
+			u.MissingFields = append(u.MissingFields, linkField(chain))
+			slices.Sort(u.MissingFields)
+			u.MissingFields = slices.Compact(u.MissingFields)
+			out = append(out, u)
+			break
+		}
+	}
+	return out
+}
+
+// linkField returns the property that links the resources of a chain, or ""
+// for a chain that needs none.
+func linkField(chain *policy.ChainDefinition) string {
+	switch {
+	case chain.Scope.IsGlobal():
+		return ""
+	case chain.HasScopeField():
+		return strings.TrimPrefix(chain.ScopeField, "properties.")
+	case chain.Scope.IsAccount():
+		return accountField
+	}
+	return ""
+}
+
+// isLink reports whether a resource has scope as the value of its scope_field.
+func (b *chainBuckets) isLink(scope string) bool {
+	if b == nil {
+		return false
+	}
+	_, ok := b.resolvedByScope[scope]
+	return ok
+}
+
+// knownScopes returns the sorted scopes of the buckets, without noLink.
+func knownScopes(buckets ...*chainBuckets) []string {
+	var out []string
+	for _, b := range buckets {
+		if b != nil {
+			out = slices.AppendSeq(out, maps.Keys(b.byScope))
+		}
+	}
+	slices.Sort(out)
+	return slices.DeleteFunc(slices.Compact(out), func(s string) bool { return s == noLink })
+}
+
+// checkChain looks at a chain in scopes, taken as one. mayFire: a control
+// fails, failing plus undecided controls reach the threshold, and no required
+// control is known to hold. fired: it did, without the undecided ones.
+func checkChain(
 	chain *policy.ChainDefinition,
-	scope string,
 	failing, undecided *chainBuckets,
 	missing map[FailingControl][]string,
-) (findingsdata.UncheckedChain, bool) {
-	u := findingsdata.UncheckedChain{ChainID: chain.ID, Severity: chain.CompoundSeverity, ScopeID: scope}
+	scopes ...string,
+) (u findingsdata.UncheckedChain, fired, mayFire bool) {
+	u = findingsdata.UncheckedChain{ChainID: chain.ID, Severity: chain.CompoundSeverity, ControlsUndecided: []kernel.ControlID{}}
 	requiredHolds, requiredUndecided := false, false
 	for _, cid := range chain.ControlIDs {
+		in := func(b *chainBuckets) bool {
+			return slices.ContainsFunc(scopes, func(scope string) bool { return b.has(scope, cid) })
+		}
 		switch {
-		case failing.has(scope, cid):
+		case in(failing):
 			u.ControlsFailing = append(u.ControlsFailing, cid)
-		case undecided.has(scope, cid):
+		case in(undecided):
 			requiredUndecided = requiredUndecided || chain.Requires(cid)
 			u.ControlsUndecided = append(u.ControlsUndecided, cid)
-			for id := range undecided.assetsByScope[scope] {
-				u.MissingFields = append(u.MissingFields, missing[FailingControl{ControlID: cid, AssetID: id}]...)
+			for _, scope := range scopes {
+				for id := range undecided.assetsByScope[scope] {
+					u.MissingFields = append(u.MissingFields, missing[FailingControl{ControlID: cid, AssetID: id}]...)
+				}
 			}
 		case chain.Requires(cid):
 			requiredHolds = true
@@ -482,8 +592,9 @@ func uncheckedChain(
 	}
 	slices.Sort(u.MissingFields)
 	u.MissingFields = slices.Compact(u.MissingFields)
-	fired := len(u.ControlsFailing) >= chain.EscalationThreshold && !requiredUndecided
-	return u, !fired && !requiredHolds && len(u.ControlsFailing)+len(u.ControlsUndecided) >= chain.EscalationThreshold
+	fired = len(u.ControlsFailing) >= chain.EscalationThreshold && !requiredHolds && !requiredUndecided
+	mayFire = len(u.ControlsFailing) > 0 && !requiredHolds && len(u.ControlsFailing)+len(u.ControlsUndecided) >= chain.EscalationThreshold
+	return u, fired, mayFire
 }
 
 func bucketFailuresByChain(
@@ -491,6 +602,14 @@ func bucketFailuresByChain(
 	chains []policy.ChainDefinition,
 	scopeResolver ScopeResolver,
 ) []*chainBuckets {
+	return bucketBy(failures, chains, func(ci int, f *FailingControl) (string, bool) {
+		return groupingKey(&chains[ci], f.AssetID, scopeResolver)
+	})
+}
+
+// bucketBy groups failures by chain and by the scope that key returns, with
+// whether a property gave that scope. A failure with scope "" is left out.
+func bucketBy(failures []FailingControl, chains []policy.ChainDefinition, key func(ci int, f *FailingControl) (string, bool)) []*chainBuckets {
 	controlToChains := make(map[kernel.ControlID][]int, len(chains))
 	for i := range chains {
 		for _, cid := range chains[i].ControlIDs {
@@ -502,7 +621,8 @@ func bucketFailuresByChain(
 	for j := range failures {
 		f := &failures[j]
 		for _, ci := range controlToChains[f.ControlID] {
-			bucketFailure(f, &chains[ci], buckets, ci, scopeResolver)
+			scope, resolved := key(ci, f)
+			bucketFailure(f, buckets, ci, scope, resolved)
 		}
 	}
 	return buckets

@@ -3,7 +3,7 @@
 Fixture-level demo of the existing
 `chains/ecs_ssrf_credential_theft.yaml` compound chain. The
 catalog already carries the chain (3 members, threshold=2,
-severity=critical) and the 48 ECS controls; this example
+severity=high) and the 48 ECS controls; this example
 contributes the writeup / remediated observation pair, the
 runner, and a multi-engine analysis.
 
@@ -23,9 +23,11 @@ The chain `ecs_ssrf_credential_theft` composes three findings:
 | `CTL.ECS.METADATA.CREDENTIAL.001` | task definition | `container.metadata.credential_scoping_enabled` |
 | `CTL.VPC.SG.EGRESS.001` | security group | `network.egress.unrestricted_all_ports` |
 
-Threshold 2 of 3 — the two ECS controls fire on the same
-task-definition asset and meet the threshold; the SG control
-adds the exfiltration leg of the attack story.
+The chain requires `TASKMETADATA.001` and `VPC.SG.EGRESS.001`
+in the same account: the role is worth stealing, and the
+credentials can leave. `METADATA.CREDENTIAL.001` adds detail.
+Stave can't see whether the task uses that security group, so
+the chain is high, not critical.
 
 ## Run
 
@@ -79,10 +81,9 @@ Per the build spec's "What NOT to Do":
 ECS task metadata credential theft is the container-equivalent of
 the EC2 IMDSv1 attack that powered the Capital One breach — but
 ECS task metadata has no IMDSv2-style token mechanism. The
-mitigation is the chain-shape composition this control set
-captures: scope the task role, restrict which containers reach
-the metadata endpoint, lock down egress. Any one of the three
-breaks the chain; the chain fires when ≥2 conditions are present.
+mitigation is what this control set checks: scope the task role,
+restrict which containers reach the metadata endpoint, lock down
+egress. Scoping the role or locking down egress breaks the chain.
 
 ## Related
 

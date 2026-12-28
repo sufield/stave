@@ -1,12 +1,15 @@
 id: gcp_identity_compromise
 description: >
-  Primitive roles assigned AND service account keys exist or default
-  SA used. Over-privileged access with exportable credentials or
-  default broad permissions.
+  A Google Cloud service account has an admin role, and at least one of
+  these is true for it: it has keys that users manage, which can be copied
+  and don't expire by default, or it is a default service account, which
+  workloads get when none is chosen.
 controls:
-  - CTL.GCP.IAM.PRIMITIVE.001
   - CTL.GCP.IAM.SA.KEYS.001
   - CTL.GCP.IAM.SA.DEFAULT.001
+  - CTL.GCP.IAM.SA.ADMIN.001
+required_controls:
+  - CTL.GCP.IAM.SA.ADMIN.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

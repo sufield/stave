@@ -28,6 +28,8 @@ func TestChainDefinition_Validate(t *testing.T) {
 		{"threshold zero", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, EscalationThreshold: 0}, "must be >= 1"},
 		{"threshold exceeds", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, EscalationThreshold: 5}, "escalation_threshold (5) > control count (2)"},
 		{"invalid scope", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, EscalationThreshold: 1, Scope: "invalid"}, "invalid scope"},
+		{"linked_by_id not in the list", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, LinkedByID: []kernel.ControlID{"C"}, ScopeField: "properties.f", EscalationThreshold: 1}, "linked_by_id names C"},
+		{"linked_by_id without a scope_field", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, LinkedByID: []kernel.ControlID{"A"}, EscalationThreshold: 1}, "linked_by_id names A"},
 		{"required control not in the list", ChainDefinition{ID: "x", ControlIDs: []kernel.ControlID{"A", "B"}, RequiredControls: []kernel.ControlID{"C"}, EscalationThreshold: 1}, "required control C is not in controls"},
 	}
 

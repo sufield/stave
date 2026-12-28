@@ -54,7 +54,7 @@ After the findings table, the output shows:
 - **Indeterminate** findings (controls that could not decide: data missing from the observation snapshot, or snapshots that do not cover the control's window) — text output lists each control **once**, with the assets it could not be evaluated on (`N assets: a, b, c`, truncated after 5 as `+N more`) and the missing fields merged across those assets; a check that ran but could not decide prints its reason on an `Undecided:` line. The heading counts unique controls and the assets they span, e.g. `Indeterminate (16 controls on 7 assets)`. Text output caps display at 3 controls by default and prints `... and N more controls (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate controls. JSON and SARIF outputs always include every indeterminate finding, one entry per control and asset.
 - **Compound Chains** and **Near-Miss Chains** (when present). Only the highest-severity near-miss chain is shown, marked `(undecided: data is missing)` or `(not evaluated)` when its missing control is not known to pass; when there are more, the output prints the count and the command to list them all: `stave apply <same flags> --format json | jq '.near_miss_chains'`
 - **Last seen** (when the asset is missing from the newest snapshot): when it was last captured, on each finding and chain. SARIF has it as `stave/asset_last_seen_at` and `stave/unseen_assets`. See [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
-- **Chains not fully checked** (when present): chains that did not fire, but may be complete because data is missing. At least one control fails, the failing and undecided controls together reach the chain's `escalation_threshold`, and none of its `required_controls` holds. Only the most severe one is shown; list them all with `jq '.unchecked_chains'`. They don't change the exit code, and `--findings-only` hides them
+- **Chains not fully checked** (when present): chains that did not fire, but may be complete because data is missing. At least one control fails, the failing and undecided controls together reach the chain's `escalation_threshold`, and none of its `required_controls` holds. When `Missing:` names `account_id` or a field such as `network.vpc_id`, the chain links resources by it, and they don't have it. Only the most severe one is shown; list them all with `jq '.unchecked_chains'`. They don't change the exit code, and `--findings-only` hides them
 
 Pass `--verbose` for the full view with evidence, reasoning, remediation actions, and exploitability tiers. For each compound chain it lists the failing controls and how many of them to fix to break the chain (`Fix any of` or `Fix at least N of`). A required control is enough on its own, so it is named first.
 
@@ -111,6 +111,8 @@ stave lint --controls testdata/e2e/e2e-01-violation/controls --observations test
   }
 }
 ```
+
+`valid` agrees with the exit code: with `--strict`, warnings make it `false`.
 
 To lint a folder of controls without observations, pass `--in DIR --kind
 control`. The text output ends with `Observations: not checked`.

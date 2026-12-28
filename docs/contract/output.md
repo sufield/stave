@@ -41,6 +41,26 @@ input with `--include-atomic`. A compound-only file is refused with exit 2.
   `stave diff` on two files and `stave ci baseline check` need it to tell a
   fixed asset from a missing one.
 
+## Saved chain rules
+
+`chain_rules` lists when each chain fires: its controls, how many must fail, which are
+required, and how it joins its resources. It has the chains that fired, and those that
+would have if their failing resources belonged together. It is present with
+`--include-atomic`, and `stave ci baseline save` keeps it for the chains of the baseline.
+
+`stave diff` on two files and `stave ci baseline check` use it for a chain that is gone:
+
+- By its saved rule, the chain no longer holds, or its resources no longer belong
+  together: it is `resolved`.
+- Its controls still fail, but the rule changed or no longer exists: it is `undecided`,
+  with a `reason`.
+- The file is from an older version, without the rule: the chain is `undecided` while
+  two or more of its saved controls still fail, or the only one. Some chains that were
+  really fixed look like this too. Run `stave apply` again and save the result, and the
+  next comparison is exact.
+
+A chain with a new ID is the same chain, neither resolved nor new.
+
 ## `status`
 
 | Status | Meaning | Exit |

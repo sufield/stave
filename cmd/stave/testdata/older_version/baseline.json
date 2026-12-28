@@ -1,0 +1,590 @@
+{
+  "schema_version": "baseline.v0.1",
+  "kind": "baseline",
+  "created_at": "2026-12-28T16:23:23.74193Z",
+  "source_evaluation": "cmd/stave/testdata/older_version/evaluation.json",
+  "findings": [
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:135692426cf26d78",
+      "chain": "ecs_to_rds_lateral",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.VPC.SG.EGRESS.001",
+        "CTL.RDS.SG.BROAD.001"
+      ]
+    },
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:3b456c4d395cd030",
+      "chain": "eks_pod_to_datastore_lateral",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.VPC.SG.EGRESS.001",
+        "CTL.RDS.SG.BROAD.001"
+      ]
+    },
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:51e1014824d11662",
+      "chain": "lambda_to_rds_lateral",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.VPC.SG.EGRESS.001",
+        "CTL.RDS.SG.BROAD.001"
+      ]
+    },
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:52f2993842231dc3",
+      "chain": "ec2_to_rds_lateral",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.VPC.SG.EGRESS.001",
+        "CTL.RDS.SG.BROAD.001"
+      ]
+    },
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:5475f4fffdb6bc82",
+      "chain": "apprunner_to_rds_lateral",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.VPC.SG.EGRESS.001",
+        "CTL.RDS.SG.BROAD.001"
+      ]
+    },
+    {
+      "asset_id": "db",
+      "finding_id": "sha256:fc306416b8e3e6c9",
+      "chain": "eol_database_phi_exposure",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.RDS.ENGINE.EOL.001",
+        "CTL.RDS.ENCRYPT.001"
+      ]
+    },
+    {
+      "asset_id": "fn",
+      "finding_id": "sha256:a302429baecb00af",
+      "chain": "lambda_shadow_admin",
+      "assets": [
+        {
+          "asset_id": "fn",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.LAMBDA.PASSROLE.001",
+        "CTL.LAMBDA.UPDATECODE.SCOPE.001"
+      ]
+    },
+    {
+      "asset_id": "fs",
+      "finding_id": "sha256:62a3dd6a85bfe116",
+      "chain": "efs_phi_exposure_path",
+      "assets": [
+        {
+          "asset_id": "fs",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.EFS.KMS.CMK.001",
+        "CTL.EFS.POLICY.DENYROOT.001",
+        "CTL.EFS.BACKUP.001"
+      ]
+    },
+    {
+      "asset_id": "nb",
+      "finding_id": "sha256:b6dcb0beb900d771",
+      "chain": "sagemaker_notebook_exposure",
+      "assets": [
+        {
+          "asset_id": "nb",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+        "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001"
+      ]
+    },
+    {
+      "asset_id": "nb2",
+      "finding_id": "sha256:3065028665937561",
+      "chain": "sagemaker_notebook_exposure",
+      "assets": [
+        {
+          "asset_id": "nb2",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+        "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"
+      ]
+    },
+    {
+      "asset_id": "nb2",
+      "finding_id": "sha256:adb28745045fe959",
+      "chain": "sagemaker_notebook_to_production",
+      "assets": [
+        {
+          "asset_id": "nb2",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+        "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+        "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"
+      ]
+    },
+    {
+      "asset_id": "repo",
+      "finding_id": "sha256:be1397f92af98753",
+      "chain": "unsigned_production_image",
+      "assets": [
+        {
+          "asset_id": "repo",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        },
+        {
+          "asset_id": "task",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.ECR.SIGNING.001",
+        "CTL.ECR.SCAN.001",
+        "CTL.ECS.TASKMETADATA.001"
+      ]
+    },
+    {
+      "asset_id": "role",
+      "finding_id": "sha256:3b6c3d2308ac547d",
+      "chain": "shadow_admin_by_accumulation",
+      "assets": [
+        {
+          "asset_id": "role",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.IAM.ROLE.PERMISSIONDRIFT.001",
+        "CTL.IAM.ROLE.CATEGORYMIX.001",
+        "CTL.IAM.ROLE.INTENTMISMATCH.001"
+      ]
+    },
+    {
+      "asset_id": "role",
+      "finding_id": "sha256:a4be69c02f3d4974",
+      "chain": "privilege_creep_lateral_movement",
+      "assets": [
+        {
+          "asset_id": "role",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.IAM.ROLE.CATEGORYMIX.001",
+        "CTL.IAM.ROLE.PERMISSIONDRIFT.001"
+      ]
+    },
+    {
+      "asset_id": "zone",
+      "finding_id": "sha256:2cf8f46a614f793c",
+      "chain": "cloudflare_production_misconfiguration",
+      "assets": [
+        {
+          "asset_id": "zone",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.CLOUDFLARE.ZONE.DEVMODE.001",
+        "CTL.CLOUDFLARE.ZONE.SSL.001",
+        "CTL.CLOUDFLARE.ZONE.HSTS.001"
+      ]
+    },
+    {
+      "asset_id": "zone",
+      "finding_id": "sha256:5b1e2191132176d7",
+      "chain": "cloudflare_false_https",
+      "assets": [
+        {
+          "asset_id": "zone",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ],
+      "controls_failing": [
+        "CTL.CLOUDFLARE.ZONE.SSL.001",
+        "CTL.CLOUDFLARE.ZONE.HSTS.001"
+      ]
+    },
+    {
+      "control_id": "CTL.CLOUDFLARE.ZONE.DEVMODE.001",
+      "control_name": "Development Mode Enabled in Production",
+      "asset_id": "zone",
+      "asset_type": "cloudflare_zone",
+      "assets": [
+        {
+          "asset_id": "zone",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.CLOUDFLARE.ZONE.HSTS.001",
+      "control_name": "Cloudflare Zone HSTS Not Enabled",
+      "asset_id": "zone",
+      "asset_type": "cloudflare_zone",
+      "assets": [
+        {
+          "asset_id": "zone",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.CLOUDFLARE.ZONE.SSL.001",
+      "control_name": "Cloudflare SSL Mode Not Full (Strict)",
+      "asset_id": "zone",
+      "asset_type": "cloudflare_zone",
+      "assets": [
+        {
+          "asset_id": "zone",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.ECR.INCOMPLETE.001",
+      "control_name": "Complete Data Required for ECR Assessment",
+      "asset_id": "repo",
+      "asset_type": "aws_ecr_repository",
+      "assets": [
+        {
+          "asset_id": "repo",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.ECR.SCAN.001",
+      "control_name": "Image Scanning Must Be Enabled",
+      "asset_id": "repo",
+      "asset_type": "aws_ecr_repository",
+      "assets": [
+        {
+          "asset_id": "repo",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.ECR.SIGNING.001",
+      "control_name": "ECR Repositories Must Have Image Signing Verification Enabled",
+      "asset_id": "repo",
+      "asset_type": "aws_ecr_repository",
+      "assets": [
+        {
+          "asset_id": "repo",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.ECS.TASKMETADATA.001",
+      "control_name": "ECS Task Role Must Follow Least Privilege",
+      "asset_id": "task",
+      "asset_type": "aws_ecs_task_definition",
+      "assets": [
+        {
+          "asset_id": "task",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.EFS.BACKUP.001",
+      "control_name": "EFS File System Must Have Backup Policy Enabled",
+      "asset_id": "fs",
+      "asset_type": "aws_efs_file_system",
+      "assets": [
+        {
+          "asset_id": "fs",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.EFS.INCOMPLETE.001",
+      "control_name": "Complete Data Required for EFS Assessment",
+      "asset_id": "fs",
+      "asset_type": "aws_efs_file_system",
+      "assets": [
+        {
+          "asset_id": "fs",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.EFS.KMS.CMK.001",
+      "control_name": "EFS File System Must Use Customer-Managed KMS Key",
+      "asset_id": "fs",
+      "asset_type": "aws_efs_file_system",
+      "assets": [
+        {
+          "asset_id": "fs",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.EFS.POLICY.DENYROOT.001",
+      "control_name": "EFS File System Policy Must Deny Root Access",
+      "asset_id": "fs",
+      "asset_type": "aws_efs_file_system",
+      "assets": [
+        {
+          "asset_id": "fs",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.IAM.ROLE.CATEGORYMIX.001",
+      "control_name": "Roles Must Not Span Incompatible Permission Categories",
+      "asset_id": "role",
+      "asset_type": "aws_iam_role",
+      "assets": [
+        {
+          "asset_id": "role",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.IAM.ROLE.INTENTMISMATCH.001",
+      "control_name": "Role Permissions Must Match Declared Purpose",
+      "asset_id": "role",
+      "asset_type": "aws_iam_role",
+      "assets": [
+        {
+          "asset_id": "role",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.IAM.ROLE.PERMISSIONDRIFT.001",
+      "control_name": "Roles Must Not Accumulate Unused Permissions",
+      "asset_id": "role",
+      "asset_type": "aws_iam_role",
+      "assets": [
+        {
+          "asset_id": "role",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.LAMBDA.INCOMPLETE.001",
+      "control_name": "Complete Data Required for Lambda Assessment",
+      "asset_id": "fn",
+      "asset_type": "aws_lambda_function",
+      "assets": [
+        {
+          "asset_id": "fn",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.LAMBDA.PASSROLE.001",
+      "control_name": "Lambda Execution Role Must Not Have Unconstrained iam:PassRole",
+      "asset_id": "fn",
+      "asset_type": "aws_lambda_function",
+      "assets": [
+        {
+          "asset_id": "fn",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.LAMBDA.UPDATECODE.SCOPE.001",
+      "control_name": "lambda:UpdateFunctionCode Must Not Be Broadly Granted",
+      "asset_id": "fn",
+      "asset_type": "aws_lambda_function",
+      "assets": [
+        {
+          "asset_id": "fn",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.RDS.ENCRYPT.001",
+      "control_name": "RDS Storage Encryption Must Be Enabled",
+      "asset_id": "db",
+      "asset_type": "aws_rds_instance",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.RDS.ENGINE.EOL.001",
+      "control_name": "RDS Instances Must Not Run End-of-Life Database Engine Versions",
+      "asset_id": "db",
+      "asset_type": "aws_rds_instance",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.RDS.SG.BROAD.001",
+      "control_name": "RDS Security Group Must Not Allow Broad Ingress on Database Ports",
+      "asset_id": "db",
+      "asset_type": "aws_rds_instance",
+      "assets": [
+        {
+          "asset_id": "db",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001",
+      "control_name": "SageMaker Notebook EBS Volume Must Be Encrypted",
+      "asset_id": "nb",
+      "asset_type": "aws_sagemaker_notebook",
+      "assets": [
+        {
+          "asset_id": "nb",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+      "control_name": "SageMaker Notebook Must Not Have Direct Internet Access",
+      "asset_id": "nb2",
+      "asset_type": "aws_sagemaker_notebook",
+      "assets": [
+        {
+          "asset_id": "nb2",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+      "control_name": "SageMaker Notebook Execution Role Must Not Have Unrestricted iam:PassRole",
+      "asset_id": "nb2",
+      "asset_type": "aws_sagemaker_notebook",
+      "assets": [
+        {
+          "asset_id": "nb2",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+      "control_name": "SageMaker Notebook Must Disable Root Access",
+      "asset_id": "nb",
+      "asset_type": "aws_sagemaker_notebook",
+      "assets": [
+        {
+          "asset_id": "nb",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+      "control_name": "SageMaker Notebook Must Disable Root Access",
+      "asset_id": "nb2",
+      "asset_type": "aws_sagemaker_notebook",
+      "assets": [
+        {
+          "asset_id": "nb2",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    },
+    {
+      "control_id": "CTL.VPC.SG.EGRESS.001",
+      "control_name": "Security Group Allows Unrestricted Egress",
+      "asset_id": "sg",
+      "asset_type": "aws_ec2_security_group",
+      "assets": [
+        {
+          "asset_id": "sg",
+          "last_seen_at": "2026-01-01T00:00:00Z"
+        }
+      ]
+    }
+  ],
+  "records_compound_findings": true
+}

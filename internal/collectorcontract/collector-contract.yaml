@@ -14868,7 +14868,6 @@ contracts:
     type: string
     consumers:
       - CTL.IAM.MARKER.PRODUCTION.001
-      - CTL.LIFECYCLE.STAGING.STALE.001
 
   - field: identity.tags.role-type
     consumers:
@@ -23873,6 +23872,7 @@ contracts:
       - CTL.K8S.RBAC.DEFAULT.SA.001
       - CTL.K8S.RBAC.SA.TOKEN.001
       - CTL.K8S.SCHEDULER.PROFILING.001
+      - CTL.LIFECYCLE.STAGING.STALE.001
       - CTL.S3.WRITE.CONTENT.001
       - CTL.S3.WRITE.SCOPE.001
 

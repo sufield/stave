@@ -38,6 +38,7 @@ func (r *Reporter) Write(result *appvalidation.Report, hc hintContext) error {
 	}
 
 	report := buildReport(result, r.FixHints, hc)
+	report.Valid = result.ExitError(r.Strict) == nil // the same answer as the exit code
 
 	renderer, err := NewRenderer(r.Format, r)
 	if err != nil {
@@ -68,7 +69,7 @@ func (r *Reporter) ExitStatus(result *appvalidation.Report) error {
 func (r *Reporter) writeText(res *appvalidation.Report, report Report) error {
 	diagnostics := diagnosticsOf(res)
 
-	if err := printHeader(r.Writer, res.Valid(), len(report.Errors), len(report.Warnings)); err != nil {
+	if err := printHeader(r.Writer, report.Valid, len(report.Errors), len(report.Warnings)); err != nil {
 		return err
 	}
 
@@ -153,6 +154,9 @@ func printHeader(w io.Writer, valid bool, eCount, wCount int) error {
 	status := "passed"
 	if !valid {
 		status = "failed"
+		if eCount == 0 {
+			status = "failed: --strict treats warnings as errors"
+		}
 	}
 
 	if wCount > 0 {
@@ -224,7 +228,6 @@ func buildReport(res *appvalidation.Report, includeHints bool, hc hintContext) R
 	d := diagnosticsOf(res)
 	report := Report{
 		SchemaVersion: kernel.SchemaLint,
-		Valid:         res.Valid(),
 		Errors:        d.Errors(),
 		Warnings:      d.Warnings(),
 		Summary: ReportSummary{

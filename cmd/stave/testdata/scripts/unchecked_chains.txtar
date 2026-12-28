@@ -14,8 +14,42 @@ stdout '"scope_id": "SANITIZED_'
 ! exec stave apply --controls controls --observations obs --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z
 ! stdout 'not fully checked'
 
+# Resources without account_id: the chain that needs it says so.
+! exec stave apply --controls account --observations noaccount --max-unsafe 1h --eval-time 2026-01-15T00:00:00Z
+stdout 'Chains not fully checked: [0-9]+ .*\n  \[critical\] ebs_data_exposure_chain\n    Missing: account_id\n'
+
 -- obs/2026-01-02T000000Z.json --
 {"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed","assets":[{"id":"res:aws:s3:bucket:open","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":{"kind":"bucket","access":{"public_read":true}}}}]}
+-- noaccount/2026-01-02T000000Z.json --
+{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed","assets":[{"id":"snapshot","type":"aws_ebs_snapshot","vendor":"aws","properties":{"compute":{"ebs":{"shared":true}}}},{"id":"account","type":"aws_ec2_account","vendor":"aws","properties":{"compute":{"ebs":{"alarm":false}}}}]}
+-- account/CTL.EC2.EBS.SNAPSHOT.UNENCRYPTED.SHARED.001.yaml --
+dsl_version: ctrl.v1
+id: CTL.EC2.EBS.SNAPSHOT.UNENCRYPTED.SHARED.001
+name: Test
+description: Test control.
+domain: identity
+severity: high
+type: unsafe_state
+classification: state_assertion
+unsafe_predicate:
+  all:
+    - field: properties.compute.ebs.shared
+      op: eq
+      value: true
+-- account/CTL.EC2.EBS.ALARM.SNAPSHOTPUBLIC.001.yaml --
+dsl_version: ctrl.v1
+id: CTL.EC2.EBS.ALARM.SNAPSHOTPUBLIC.001
+name: Test
+description: Test control.
+domain: identity
+severity: high
+type: unsafe_state
+classification: state_assertion
+unsafe_predicate:
+  all:
+    - field: properties.compute.ebs.alarm
+      op: eq
+      value: false
 -- controls/CTL.S3.PUBLIC.001.yaml --
 dsl_version: ctrl.v1
 id: CTL.S3.PUBLIC.001

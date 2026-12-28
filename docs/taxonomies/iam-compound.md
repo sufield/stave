@@ -51,7 +51,7 @@ path. The unit of analysis is the tuple, not the row.
 
 **Corpus citation:** `MITRE:T1078.004`, `MITRE:T1550.001`
 
-**Trigger:** Lambda function has a Function URL with `AuthType: NONE` (or an API Gateway integration with no authorizer), the execution role's effective permissions include cross-resource read on a sensitive data resource, and the function's environment variables suggest data-handling responsibility (KMS key ARN present, secret ARN referenced, bucket name in env).
+**Trigger:** Lambda function has a Function URL with `AuthType: NONE` and a function policy that lets everyone in (or an API Gateway integration with no authorizer), the execution role's effective permissions include cross-resource read on a sensitive data resource, and the function's environment variables suggest data-handling responsibility (KMS key ARN present, secret ARN referenced, bucket name in env).
 
 **Counter-example:** Lambda Function URL with `AuthType: AWS_IAM` and explicit identity-based caller scoping; the public reach goes away.
 

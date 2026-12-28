@@ -1,16 +1,16 @@
 id: shadow_api_exposure
 description: >
-  Orphaned API Gateway stages with weaker security controls are accessible
-  alongside unauthenticated Lambda function URLs or unauthorized API
-  routes. Multiple unintended public API surfaces with inconsistent
-  security controls.
+  A REST API still has old or weakly protected stages, and some of its
+  routes have no authorizer, so callers need no login for them.
+  Forgotten stages can keep a way in that newer ones have closed.
 controls:
   - CTL.APIGATEWAY.STAGE.LIFECYCLE.001
-  - CTL.LAMBDA.URL.AUTH.001
+  - CTL.APIGATEWAY.AUTH.001
+required_controls:
+  - CTL.APIGATEWAY.STAGE.LIFECYCLE.001
   - CTL.APIGATEWAY.AUTH.001
 escalation_threshold: 2
-compound_severity: critical
-scope: account
+compound_severity: high
 preconditions:
   - internet_access
 postconditions:

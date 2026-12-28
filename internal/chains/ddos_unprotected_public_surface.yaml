@@ -1,12 +1,15 @@
 id: ddos_unprotected_public_surface
 description: >
-  No Shield Advanced subscription and no WAF protection on internet-facing
-  resources. The public attack surface is exposed to both volumetric
-  network-layer DDoS and application-layer attacks with no mitigation
-  at either layer.
+  The origin server behind a WAF accepts connections straight from the
+  internet, so an attacker can go around the WAF, and at least one of these
+  is true in the same account: Shield Advanced doesn't protect every
+  resource that faces the internet, or a WAF has no managed rules. A flood
+  of traffic can then reach the origin with less to stop it.
 controls:
   - CTL.SHIELD.ADVANCED.001
   - CTL.WAF.RULES.001
+  - CTL.WAF.ORIGIN.LOCKDOWN.001
+required_controls:
   - CTL.WAF.ORIGIN.LOCKDOWN.001
 escalation_threshold: 2
 compound_severity: critical

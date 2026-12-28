@@ -553,7 +553,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -563,7 +563,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -573,7 +573,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -583,7 +583,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -606,24 +606,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -798,7 +788,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -808,7 +798,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -818,7 +808,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -828,7 +818,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -851,24 +841,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -1043,7 +1023,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -1053,7 +1033,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1063,7 +1043,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1073,7 +1053,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -1096,24 +1076,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -1288,7 +1258,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -1298,7 +1268,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1308,7 +1278,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1318,7 +1288,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -1341,24 +1311,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -1533,7 +1493,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -1543,7 +1503,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1553,7 +1513,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1563,7 +1523,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -1586,24 +1546,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -1778,7 +1728,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_overprivileged_execution",
@@ -1788,7 +1738,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1798,7 +1748,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1808,7 +1758,7 @@
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n"
+          "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n"
         },
         {
           "chain_id": "lambda_to_dynamodb_lateral",
@@ -1831,24 +1781,14 @@
           "description": "Lambda function has an overbroad execution role and the VPC (or lack thereof) allows unrestricted egress to S3 — a compromised function can read or write arbitrary S3 buckets via the public API. The first leg detects that the Lambda execution role exceeds least-privilege (CTL.LAMBDA.ROLE.LEASTPRIV.001) — the role grants broad S3 actions (s3:*, s3:GetObject on Resource: *). The second leg detects that the function's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) — the function can reach S3 over the public endpoint without network-level restriction; non-VPC Lambda functions always have unrestricted egress. Together: function compromise yields unrestricted S3 access for data exfiltration or poisoning. This upgrades the generic lambda_exfiltration_bridge and lambda_silent_exfiltration chains to a pair-specific Lambda→S3 lateral path. Removing either leg breaks the chain: scope the Lambda role to specific S3 buckets and actions, OR place the function in a VPC with egress restricted to an S3 VPC endpoint with a restrictive policy.\n"
         },
         {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+          "chain_id": "lambda_unsigned_execution",
+          "chain_severity": "high",
+          "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
           "missing_control_state": "not_evaluated",
           "controls_failing": [
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
-        },
-        {
-          "chain_id": "lambda_total_compromise",
-          "chain_severity": "critical",
-          "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-          "missing_control_state": "not_evaluated",
-          "controls_failing": [
-            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-          ],
-          "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n"
+          "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n"
         }
       ],
       "reasoning_trace": [
@@ -2070,29 +2010,139 @@
     },
     {
       "chain": "lambda_overprivileged_execution",
-      "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
       "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
       "missing_control_state": "not_evaluated",
       "severity": "critical",
-      "scope_id": "__global__"
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
     },
     {
       "chain": "lambda_overprivileged_execution",
-      "description": "Lambda execution role is overprivileged, the role's trust policy allows any Lambda function in the account to assume it, and the role is shared across multiple functions. An attacker who compromises any single function — or creates a new one with lambda:CreateFunction — inherits broad permissions that reach every other function's data. Threshold of 2: any two of the three conditions compound into a meaningful risk. All three together is the worst case — broad permissions, unscoped assumption, shared blast radius.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
       "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
       "missing_control_state": "not_evaluated",
       "severity": "critical",
-      "scope_id": "__global__"
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.LAMBDA.SCOPING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_overprivileged_execution",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2103,7 +2153,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2114,7 +2164,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2125,7 +2175,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2136,7 +2186,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2147,7 +2197,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2158,7 +2208,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2169,7 +2219,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2180,7 +2230,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2191,7 +2241,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2202,7 +2252,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2213,7 +2263,7 @@
     },
     {
       "chain": "lambda_silent_exfiltration",
-      "description": "Function has no audit trail, unencrypted environment variables, and an over-privileged role. Exfiltration is undetectable and the blast radius is unbounded.\n",
+      "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true: the function doesn't write logs, or its environment variables aren't encrypted with a customer-managed key.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2245,135 +2295,69 @@
       "scope_id": "__global__"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
     },
     {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
+      "chain": "lambda_unsigned_execution",
+      "description": "A Lambda function accepts deployment packages without a valid signature, and its execution role has more access than it needs. Whoever can replace the package runs their code with that access.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
+      "missing_control": "CTL.LAMBDA.CODESIGN.ENFORCE.001",
       "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.ENV.SECRETS.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
-      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
-    },
-    {
-      "chain": "lambda_total_compromise",
-      "description": "A publicly invocable Lambda function co-occurs with either an over-privileged execution role or plaintext secrets in environment variables. Unauthenticated internet access to a function that can act with broad AWS permissions or expose credentials directly.\n",
-      "controls_failing": [
-        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
-      ],
-      "missing_control": "CTL.LAMBDA.URL.AUTH.001",
-      "missing_control_state": "not_evaluated",
-      "severity": "critical",
+      "severity": "high",
       "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
     }
   ],

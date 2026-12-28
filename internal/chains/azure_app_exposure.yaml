@@ -1,12 +1,14 @@
 id: azure_app_exposure
 description: >
-  App Service without authentication plus either unrestricted network
-  access or no logging. Unauthenticated application accessible from
-  any IP, potentially with no audit trail.
+  An App Service has no authentication configured, and at least one of
+  these is true: it accepts connections from any IP address, or diagnostic
+  logging is off.
 controls:
   - CTL.AZURE.APP.AUTH.001
   - CTL.AZURE.APP.NETWORK.001
   - CTL.AZURE.APP.LOG.001
+required_controls:
+  - CTL.AZURE.APP.AUTH.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

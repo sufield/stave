@@ -30,6 +30,7 @@ escalation_threshold: 2
 compound_severity: high
 scope: account
 scope_field: properties.ai.knowledge_base.target_bucket_arn
+linked_by_id: [CTL.S3.CLASSIFY.COVERAGE.001]
 preconditions:
   - ungoverned_operation
 postconditions:

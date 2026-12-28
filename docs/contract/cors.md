@@ -69,8 +69,9 @@ CORS-carrying policies.
 ### Lambda function URL (`aws_lambda_function`)
 
 Source: `aws lambda get-function-url-config --function-name <name>`.
-CORS lives under `Cors`; the surrounding `AuthType` field determines
-whether the URL is publicly invocable.
+CORS lives under `Cors`; the surrounding `AuthType` field says
+whether the URL checks who calls. With `NONE`, the function's own policy still
+decides who gets in.
 
 | Field | Type | Description |
 |-------|------|-------------|

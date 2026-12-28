@@ -184,6 +184,21 @@
       ]
     }
   ],
+  "unchecked_chains": [
+    {
+      "chain": "k8s_anonymous_access_path",
+      "severity": "critical",
+      "controls_failing": [
+        "CTL.K8S.APISERVER.ANON.001",
+        "CTL.K8S.KUBELET.ANON.001",
+        "CTL.K8S.APISERVER.AUDIT.001"
+      ],
+      "controls_undecided": [],
+      "missing_fields": [
+        "account_id"
+      ]
+    }
+  ],
   "issues": [
     {
       "issue_id": "sha256:9918c6471a3b6846",

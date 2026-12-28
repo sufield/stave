@@ -1,0 +1,19 @@
+id: cloudflare_devmode_weak_tls
+former_ids: [cloudflare_production_misconfiguration]
+description: >
+  A Cloudflare zone is in development mode, which turns off caching, and
+  at least one of these is true: its SSL mode isn't Full (strict), so the
+  connection to the origin isn't fully verified, or HSTS is off.
+controls:
+  - CTL.CLOUDFLARE.ZONE.DEVMODE.001
+  - CTL.CLOUDFLARE.ZONE.SSL.001
+  - CTL.CLOUDFLARE.ZONE.HSTS.001
+required_controls:
+  - CTL.CLOUDFLARE.ZONE.DEVMODE.001
+escalation_threshold: 2
+compound_severity: critical
+preconditions:
+  - internet_access
+postconditions:
+  - iam_credential_theft
+implicit_dependencies: []

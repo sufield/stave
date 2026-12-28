@@ -1,19 +1,17 @@
 id: efs_tenant_isolation_exposed
 description: >
-  EFS tenant isolation is broken (no POSIX enforcement, no
-  root-directory isolation, or no deny-root policy) AND at least
-  one consumer of the file system is internet-reachable. The base
-  efs_tenant_isolation_failure chain fires when the EFS access
-  controls are insufficient; this chain escalates severity when
-  the compromisable file system is reachable from the internet
-  via an exposed ECS service. An attacker who compromises the
-  exposed service can read and write every tenant's data on the
-  shared file system. Threshold of 2 fires when the internet
-  exposure compounds with any single EFS isolation failure.
+  An ECS task runs in a public subnet, and at least one of these is true
+  for an EFS file system in the same account: an access point doesn't set
+  a POSIX user, an access point starts at the root directory, or the file
+  system policy doesn't deny root access. If the task mounts that file
+  system, whoever takes over the task may read and change the files of
+  other tenants.
 controls:
   - CTL.EFS.AP.POSIX.001
   - CTL.EFS.AP.ROOT.001
   - CTL.EFS.POLICY.DENYROOT.001
+  - CTL.ECS.NETWORK.PUBLIC.001
+required_controls:
   - CTL.ECS.NETWORK.PUBLIC.001
 escalation_threshold: 2
 compound_severity: critical

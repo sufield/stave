@@ -184,6 +184,7 @@ type ComplianceReport struct {
 	ChainFindings      []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains     []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
 	UncheckedChains    []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
+	ChainRules         []findings.ChainRule          `json:"chain_rules,omitempty"`
 	AttackStageSummary map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
 	SkippedControls    []SkippedControl              `json:"skipped_controls,omitempty"`
 	ExemptedAssets     []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`

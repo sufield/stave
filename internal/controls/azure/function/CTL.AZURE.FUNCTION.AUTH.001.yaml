@@ -4,8 +4,7 @@ name: Azure Function App Must Have Authentication Enabled
 description: >
   Azure Function apps must have authentication (App Service Auth)
   enabled. Without authentication, the function is publicly invocable
-  without credentials — the Azure equivalent of AWS Lambda function
-  URLs with AuthType NONE.
+  without credentials.
 domain: exposure
 severity: critical
 compliance:

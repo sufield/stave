@@ -8,6 +8,7 @@
       "type": "aws_ecs_task_definition",
       "vendor": "aws",
       "properties": {
+        "account_id": "111122223333",
         "container": {
           "kind": "task_definition",
           "task_role": {
@@ -28,6 +29,7 @@
       "type": "aws_ec2_security_group",
       "vendor": "aws",
       "properties": {
+        "account_id": "111122223333",
         "network": {
           "kind": "security_group",
           "egress": {

@@ -97,7 +97,7 @@ var flagRuns = map[string]flagRun{
 	"stave apply --require-signed":       {base: folders + " --verify-key key.pem", with: "--require-signed", error: "sign"},
 	"stave apply --services":             {base: "--observations obs --format json --eval-time 2026-01-15T00:00:00Z", with: "--services iam"},
 	"stave apply --strict":               {reason: "the packs in a program that passed its tests are intact: TestRegistryValidateStrict"},
-	"stave apply --trace":                {with: "--trace trace.out"},
+	"stave apply --trace":                {with: "--trace trace.json"},
 	"stave apply --verify-key":           {with: "--verify-key key.pem"},
 
 	"stave ci baseline check --baseline":         {with: "--baseline empty.json"},
@@ -220,7 +220,7 @@ var flagRuns = map[string]flagRun{
 	"stave lint --max-unsafe":     {with: "--max-unsafe 1h"},
 	"stave lint --observations":   {with: "--observations obs1"},
 	"stave lint --schema-version": {base: lintFile, with: "--kind observation --schema-version obs.v9", error: "obs.v9"},
-	"stave lint --strict":         {with: "--strict", error: "warnings)"},
+	"stave lint --strict":         {with: "--strict", error: "--strict treats warnings as errors"},
 	"stave lint --template":       {with: "--template x"},
 
 	"stave plan --chains":           {with: "--chains chains"},
@@ -443,7 +443,7 @@ func runAndReadFiles(t *testing.T, fixture string, args []string) (int, string) 
 		}
 		if old, readErr := os.ReadFile(filepath.Join(fixture, name)); readErr != nil || string(old) != readFile(t, path) {
 			text := readFile(t, path)
-			if strings.HasSuffix(name, ".out") { // a profile or a trace: its order isn't fixed
+			if strings.HasSuffix(name, ".out") { // a profile: no two are the same
 				text = "written"
 			}
 			files = append(files, name+": "+text)

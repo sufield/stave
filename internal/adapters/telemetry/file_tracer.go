@@ -7,6 +7,8 @@
 package telemetry
 
 import (
+	"cmp"
+	"slices"
 	"sync"
 	"time"
 
@@ -44,6 +46,10 @@ func (t *LocalFileTracer) Finalize(args ports.FinalizeArgs) *trace.LogicTrace {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 
+	// Controls run in parallel, so the spans end in any order.
+	slices.SortStableFunc(t.assessments, func(a, b trace.Assessment) int {
+		return cmp.Or(cmp.Compare(a.PolicyID, b.PolicyID), cmp.Compare(a.ResourceID, b.ResourceID))
+	})
 	return &trace.LogicTrace{
 		SchemaVersion: trace.SchemaVersion,
 		RunID:         args.RunID,

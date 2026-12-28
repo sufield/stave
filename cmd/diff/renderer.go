@@ -65,12 +65,15 @@ func (TextRenderer) Render(w io.Writer, resp *diffops.CIDiffResponse) error {
 		fmt.Fprintln(w)
 	}
 	if len(resp.UndecidedFindings) > 0 {
-		fmt.Fprintf(w, "Undecided (data is missing):\n")
+		fmt.Fprintf(w, "Undecided (not known to be fixed):\n")
 		for i := range resp.UndecidedFindings {
 			f := &resp.UndecidedFindings[i]
 			writeFinding(w, *f)
 			if len(f.MissingFields) > 0 {
 				fmt.Fprintf(w, "    Missing: %s\n", strings.Join(f.MissingFields, ", "))
+			}
+			if f.Reason != "" {
+				fmt.Fprintf(w, "    Reason: %s\n", f.Reason)
 			}
 		}
 		fmt.Fprintln(w)

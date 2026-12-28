@@ -129,5 +129,8 @@ func apply(ctx context.Context, obs []byte, controlPrefix string) (*stave.Assess
 	if err != nil {
 		return nil, err
 	}
-	return assessment, utils.CheckDecided(assessment)
+	if err := utils.CheckDecided(assessment); err != nil {
+		return nil, err
+	}
+	return assessment, nil
 }

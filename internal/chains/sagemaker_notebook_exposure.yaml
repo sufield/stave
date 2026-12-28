@@ -1,14 +1,14 @@
 id: sagemaker_notebook_exposure
 description: >
-  SageMaker notebook with direct internet access, root privileges,
-  and unencrypted storage. An internet-accessible Jupyter environment
-  with root access provides an attacker with interactive shell,
-  package installation, and IAM credentials. Unencrypted storage
-  exposes cached datasets and model artifacts.
+  A SageMaker notebook has direct internet access, and at least one of
+  these is true: its users have root access, or its storage volume isn't
+  encrypted.
 controls:
   - CTL.SAGEMAKER.NOTEBOOK.INTERNET.001
   - CTL.SAGEMAKER.NOTEBOOK.ROOT.001
   - CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001
+required_controls:
+  - CTL.SAGEMAKER.NOTEBOOK.INTERNET.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

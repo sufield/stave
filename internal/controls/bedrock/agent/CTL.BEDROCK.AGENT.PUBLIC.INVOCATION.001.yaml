@@ -13,7 +13,7 @@ description: >
   InvokeAgent turns the agent's internal data and tool surface
   into an internet-accessible API. The collector pre-computes
   the boolean from the agent's downstream invocation paths
-  (API Gateway authorizers, Lambda URL auth_type, public
+  (API Gateway authorizers, Lambda URL auth_type with the function policy, public
   CloudFront distributions pointing at the agent endpoint).
 domain: exposure
 severity: high

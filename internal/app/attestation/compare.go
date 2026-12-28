@@ -176,6 +176,11 @@ func compareChains(req *CompareRequest, now targetState, out *report.Attestation
 		case stillOpen:
 			out.OpenChains = append(out.OpenChains, entry)
 		default:
+			for _, u := range req.Target.UncheckedChains {
+				if u.ChainID == c.ChainID && u.ScopeID == "" {
+					entry.MissingFields = u.MissingFields
+				}
+			}
 			out.UndecidedChains = append(out.UndecidedChains, entry)
 		}
 	}

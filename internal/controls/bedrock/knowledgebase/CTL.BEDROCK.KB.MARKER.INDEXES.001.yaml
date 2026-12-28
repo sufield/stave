@@ -42,5 +42,8 @@ unsafe_predicate:
     - field: properties.ai.kind
       op: eq
       value: bedrock_knowledge_base
+    # Not "present": without the field the marker is undecided, so the chains that
+    # link by it are reported as unchecked.
     - field: properties.ai.knowledge_base.target_bucket_arn
-      op: present
+      op: ne
+      value: ""

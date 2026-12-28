@@ -1,0 +1,522 @@
+{
+ "abandoned_instance_pivot_path": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"imdsv2_required": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"sensitive_resource_count": 21}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001", "CTL.EC2.IMDSV2.001"], "assets": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "instance_age": {"exceeds_threshold": true}, "network": {"has_public_ip": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"imdsv2_required": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001", "CTL.IAM.IDENTITY.BLASTRADIUS.004"], "assets": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "instance_age": {"exceeds_threshold": true}, "network": {"has_public_ip": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"sensitive_resource_count": 21}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ad_golden_ticket_persistence": {
+  "false_set": [{"id": "r0", "type": "aws_directory_service_directory", "vendor": "aws", "properties": {"accounts": {"krbtgt_password_age_days": 181}, "security_settings": {"credential_guard_enabled": false}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.AD.STALE.ADMIN.001", "CTL.AD.KRBTGT.ROTATION.001"], "assets": [{"id": "r0", "type": "aws_directory_service_directory", "vendor": "aws", "properties": {"privileged_groups": {"has_stale_admins": true}, "accounts": {"krbtgt_password_age_days": 181}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "agent_credential_exfiltration": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "trust_policy": {"requires_session_name": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.AGENT.CHAIN.SENSITIVE.001", "CTL.VPC.SG.EGRESS.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"workload_type": "agent"}, "agent_reaches_sensitive": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.AGENT.CHAIN.SENSITIVE.001", "CTL.IAM.SESSION.NAME.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"workload_type": "agent"}, "agent_reaches_sensitive": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "trust_policy": {"requires_session_name": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "agent_sandbox_escape_path": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "flow_log": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.AGENT.CHAIN.SENSITIVE.001", "CTL.VPC.SG.EGRESS.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"workload_type": "agent"}, "agent_reaches_sensitive": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.AGENT.CHAIN.SENSITIVE.001", "CTL.VPC.FLOWLOG.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"workload_type": "agent"}, "agent_reaches_sensitive": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "flow_log": {"enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "agentic_soc_exposed_pivot": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_wildcard_s3_resource": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_resource_wildcard_on_sensitive": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.IAM.S3.WILDCARD.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_wildcard_s3_resource": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.IAM.POLICY.RESOURCE.WILDCARD.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_resource_wildcard_on_sensitive": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "apigw_unprotected_endpoint": {
+  "false_set": [{"id": "r0", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "waf": {"acl_attached": false}, "logging": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.APIGATEWAY.PUBLIC.001", "CTL.APIGATEWAY.WAF.001"], "assets": [{"id": "r0", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "network": {"is_public": true}, "waf": {"acl_attached": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.APIGATEWAY.PUBLIC.001", "CTL.APIGATEWAY.LOG.001"], "assets": [{"id": "r0", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "network": {"is_public": true}, "logging": {"enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "artifact_store_tampering": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_wildcard_s3_resource": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "versioning": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.IAM.S3.WILDCARD.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"policies": {"has_wildcard_s3_resource": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "audit_trail_destruction_path": {
+  "false_set": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "logging": {"enabled": true}, "logging_destination": {"versioning_enabled": false, "object_lock_enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.S3.LOG.BUCKET.PUBLIC.001", "CTL.S3.LOG.BUCKET.VERSIONING.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "logging": {"enabled": true}, "logging_destination": {"public_access_blocked": false, "versioning_enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3.LOG.BUCKET.PUBLIC.001", "CTL.S3.LOG.BUCKET.LOCK.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "logging": {"enabled": true}, "logging_destination": {"public_access_blocked": false, "object_lock_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "azure_aks_insecure": {
+  "false_set": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "aks_cluster", "aks": {"azure_ad_integration": false, "version_supported": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.AZURE.AKS.PRIVATE.001", "CTL.AZURE.AKS.RBAC.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "aks_cluster", "aks": {"api_server_public": true, "azure_ad_integration": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.AZURE.AKS.PRIVATE.001", "CTL.AZURE.AKS.VERSION.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "aks_cluster", "aks": {"api_server_public": true, "version_supported": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "azure_app_exposure": {
+  "false_set": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "app_service", "app": {"public_network_access": true, "ip_restrictions_configured": false, "diagnostic_logging_enabled": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.AZURE.APP.AUTH.001", "CTL.AZURE.APP.NETWORK.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "app_service", "app": {"auth_enabled": false, "public_network_access": true, "ip_restrictions_configured": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.AZURE.APP.AUTH.001", "CTL.AZURE.APP.LOG.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"compute": {"kind": "app_service", "app": {"auth_enabled": false, "diagnostic_logging_enabled": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "azure_mysql_exposure": {
+  "false_set": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "mysql_server", "mysql": {"ssl_enforcement": false, "audit_log_enabled": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.AZURE.MYSQL.PUBLIC.001", "CTL.AZURE.MYSQL.SSL.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "mysql_server", "mysql": {"public_network_access": true, "ssl_enforcement": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.AZURE.MYSQL.PUBLIC.001", "CTL.AZURE.MYSQL.AUDIT.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "mysql_server", "mysql": {"public_network_access": true, "audit_log_enabled": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "azure_postgresql_exposure": {
+  "false_set": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "postgresql_server", "postgresql": {"ssl_enforcement": false, "log_checkpoints": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.AZURE.POSTGRESQL.PUBLIC.001", "CTL.AZURE.POSTGRESQL.SSL.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "postgresql_server", "postgresql": {"public_network_access": true, "ssl_enforcement": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.AZURE.POSTGRESQL.PUBLIC.001", "CTL.AZURE.POSTGRESQL.LOG.001"], "assets": [{"id": "r0", "type": "azure_resource", "vendor": "azure", "properties": {"azure": {"database": {"kind": "postgresql_server", "postgresql": {"public_network_access": true, "log_checkpoints": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "bastion_bypass_unmonitored": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "security_group": {"ssh_from_internal_cidr": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "flow_log": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.VPC.SEGMENT.BASTION.001", "CTL.EC2.SG.SSH.INTERNAL.CIDR.001"], "assets": [{"id": "r0", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"bastion": {"identified": true, "egress_unrestricted_internal": true}, "vpc_id": "vpc-1"}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "security_group": {"ssh_from_internal_cidr": true}, "vpc_id": "vpc-1"}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "bedrock_ai_data_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_bedrock_logging_config", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_logging_config", "logging": {"invocation_logging_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_bedrock_logging_config", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_logging_config", "logging": {"encryption_enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.BEDROCK.GUARDRAIL.PII.001", "CTL.BEDROCK.LOG.INVOCATION.001"], "assets": [{"id": "r0", "type": "aws_bedrock_guardrail", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_guardrail", "guardrail": {"sensitive_info_filter_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_bedrock_logging_config", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_logging_config", "logging": {"invocation_logging_enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.BEDROCK.GUARDRAIL.PII.001", "CTL.BEDROCK.LOG.ENCRYPT.001"], "assets": [{"id": "r0", "type": "aws_bedrock_guardrail", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_guardrail", "guardrail": {"sensitive_info_filter_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_bedrock_logging_config", "vendor": "aws", "properties": {"ai": {"kind": "bedrock_logging_config", "logging": {"encryption_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cf_content_unprotected": {
+  "false_set": [{"id": "r0", "type": "aws_cloudfront_distribution", "vendor": "aws", "properties": {"cdn": {"kind": "distribution", "viewer_protocol": {"allows_http": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.CLOUDFRONT.ACCESS.NOSIGNING.001", "CTL.CLOUDFRONT.WAF.001"], "assets": [{"id": "r0", "type": "aws_cloudfront_distribution", "vendor": "aws", "properties": {"cdn": {"kind": "distribution", "cloudfront": {"behavior_path_appears_restricted": true, "behavior_requires_signing": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.CLOUDFRONT.ACCESS.NOSIGNING.001", "CTL.CLOUDFRONT.HTTPS.ONLY.001"], "assets": [{"id": "r0", "type": "aws_cloudfront_distribution", "vendor": "aws", "properties": {"cdn": {"kind": "distribution", "cloudfront": {"behavior_path_appears_restricted": true, "behavior_requires_signing": false}, "viewer_protocol": {"allows_http": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cicd_credential_exfiltration_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"cicd": {"uses_long_lived_keys": true}, "trust": {"allows_github_oidc": true, "github_oidc_subject_restricted": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.CICD.SCOPE.001", "CTL.IAM.CREDENTIAL.CICD.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"trust": {"allows_oidc_cicd": true}, "cicd": {"role_has_admin": true, "uses_long_lived_keys": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.CICD.SCOPE.001", "CTL.IAM.OIDC.GITHUB.SUBJECT.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"trust": {"allows_oidc_cicd": true, "allows_github_oidc": true, "github_oidc_subject_restricted": false}, "cicd": {"role_has_admin": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cloud_pollution_amplifier_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "credentials": {"unused": true}, "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"denies_ec2_launch_without_imdsv2": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.POLLUTION.STALEADMIN.001", "CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001"], "assets": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "credentials": {"unused": true}, "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "instance_age": {"exceeds_threshold": true}, "network": {"has_public_ip": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cloudflare_devmode_weak_tls": {
+  "false_set": [{"id": "r0", "type": "cloudflare_zone", "vendor": "cloudflare", "properties": {"cloudflare": {"zone": {"kind": "zone_config", "ssl_mode_is_strict": false, "hsts_enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.CLOUDFLARE.ZONE.DEVMODE.001", "CTL.CLOUDFLARE.ZONE.SSL.001"], "assets": [{"id": "r0", "type": "cloudflare_zone", "vendor": "cloudflare", "properties": {"cloudflare": {"zone": {"kind": "zone_config", "development_mode": true, "ssl_mode_is_strict": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.CLOUDFLARE.ZONE.DEVMODE.001", "CTL.CLOUDFLARE.ZONE.HSTS.001"], "assets": [{"id": "r0", "type": "cloudflare_zone", "vendor": "cloudflare", "properties": {"cloudflare": {"zone": {"kind": "zone_config", "development_mode": true, "hsts_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "codespaces_destruction_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "console_access": {"enabled": true, "mfa_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.CONSOLE.MFA.001", "CTL.IAM.POLICY.ADMIN.001", "CTL.BACKUP.VAULT.POLICY.CROSSACCOUNT.001"], "assets": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "console_access": {"enabled": true, "mfa_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}, {"id": "r2", "type": "aws_backup_vault", "vendor": "aws", "properties": {"backup": {"kind": "vault", "vault_policy": {"cross_account": true, "has_org_condition": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cross_account_destination_risk": {
+  "false_set": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"data": {"kind": "bucket", "s3": {"replication": {"has_ghost_destination": true}}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"has_data_perimeter_s3": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.S3.REPLICATION.EXTERNAL.001", "CTL.S3.REPLICATION.GHOST.DEST.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"enabled": true, "destination_in_org": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"data": {"kind": "bucket", "s3": {"replication": {"has_ghost_destination": true}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3.REPLICATION.EXTERNAL.001", "CTL.S3.REPLICATION.DEST.PUBLIC.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"enabled": true, "destination_in_org": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"destination_public": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3.REPLICATION.EXTERNAL.001", "CTL.IAM.SCP.DATAPERIMETER.S3.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"enabled": true, "destination_in_org": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"has_data_perimeter_s3": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cross_env_pivot": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "resource_access", "access": {"perimeter_only": true}, "role": {"cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.CROSS.ENV.PATH.001", "CTL.IAM.CROSS.ENV.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}, "cross_env_prod_access": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.CROSS.ENV.PATH.001", "CTL.IAM.TRUST.EXTERNALID.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}, "cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "data_exfiltration_path": {
+  "false_set": [{"id": "r0", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "flow_log": {"enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_cloudtrail_trail", "vendor": "aws", "properties": {"audit_trail": {"kind": "trail", "s3_data_events": {"read_enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EXPOSURE.EXFIL.001", "CTL.EXPOSURE.EXFIL.002"], "assets": [{"id": "r0", "type": "aws_reachability_path", "vendor": "aws", "properties": {"reachability": {"kind": "exfiltration_path", "exfiltration": {"path_to_internet_exists": true, "sensitive_data_readable": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_reachability_path", "vendor": "aws", "properties": {"reachability": {"kind": "exfiltration_path", "exfiltration": {"path_to_internet_exists": true, "has_wildcard_write": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EXPOSURE.EXFIL.001", "CTL.VPC.FLOWLOG.001"], "assets": [{"id": "r0", "type": "aws_reachability_path", "vendor": "aws", "properties": {"reachability": {"kind": "exfiltration_path", "exfiltration": {"path_to_internet_exists": true, "sensitive_data_readable": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "flow_log": {"enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EXPOSURE.EXFIL.001", "CTL.CLOUDTRAIL.DATAREAD.001"], "assets": [{"id": "r0", "type": "aws_reachability_path", "vendor": "aws", "properties": {"reachability": {"kind": "exfiltration_path", "exfiltration": {"path_to_internet_exists": true, "sensitive_data_readable": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_cloudtrail_trail", "vendor": "aws", "properties": {"audit_trail": {"kind": "trail", "s3_data_events": {"read_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "data_exfiltration_staging": {
+  "false_set": [{"id": "r0", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "apigateway_stage", "stage": {"cross_env_backend": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"tags": {"environment": "staging"}, "lifecycle": {"appears_unused": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.RDS.SNAPSHOT.CROSSENV.001", "CTL.RDS.SNAPSHOT.EXPORT.001"], "assets": [{"id": "r0", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_snapshot", "snapshot": {"contains_prod_data": true, "shared_with_nonprod": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_instance", "export_restricted": false}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.RDS.SNAPSHOT.CROSSENV.001", "CTL.APIGATEWAY.STAGE.CROSSENV.001"], "assets": [{"id": "r0", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_snapshot", "snapshot": {"contains_prod_data": true, "shared_with_nonprod": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "apigateway_stage", "stage": {"cross_env_backend": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.RDS.SNAPSHOT.CROSSENV.001", "CTL.LIFECYCLE.STAGING.STALE.001"], "assets": [{"id": "r0", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_snapshot", "snapshot": {"contains_prod_data": true, "shared_with_nonprod": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"type": "aws_apigateway_rest_api", "api": {"tags": {"environment": "staging"}, "lifecycle": {"appears_unused": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ddos_unprotected_public_surface": {
+  "false_set": [{"id": "shield", "type": "aws_shield_subscription", "vendor": "aws", "properties": {"account": {"kind": "shield_subscription", "shield_advanced": {"all_resources_protected": false}}, "account_id": "111122223333"}}, {"id": "waf", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "rules": {"has_managed_rules": false}, "origin_lockdown": {"allows_direct_ingress": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.WAF.ORIGIN.LOCKDOWN.001", "CTL.SHIELD.ADVANCED.001"], "assets": [{"id": "shield", "type": "aws_shield_subscription", "vendor": "aws", "properties": {"account": {"kind": "shield_subscription", "shield_advanced": {"all_resources_protected": false}}, "account_id": "111122223333"}}, {"id": "waf", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "rules": {"has_managed_rules": true}, "origin_lockdown": {"allows_direct_ingress": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.WAF.ORIGIN.LOCKDOWN.001", "CTL.WAF.RULES.001"], "assets": [{"id": "waf", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "rules": {"has_managed_rules": false}, "origin_lockdown": {"allows_direct_ingress": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ebs_data_exposure_chain": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_account", "vendor": "aws", "properties": {"compute": {"kind": "ec2_account", "ebs": {"is_org_account": true, "has_scp_deny_public_snapshot": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_account", "vendor": "aws", "properties": {"compute": {"kind": "ec2_account", "ebs": {"alarm_snapshot_public": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EC2.EBS.SNAPSHOT.UNENCRYPTED.SHARED.001", "CTL.EC2.EBS.CROSSACCOUNT.NOSCPRESTRICTION.001"], "assets": [{"id": "r0", "type": "aws_ebs_snapshot", "vendor": "aws", "properties": {"compute": {"kind": "ebs_snapshot", "ebs": {"snapshot_shared": true, "snapshot_encrypted": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_account", "vendor": "aws", "properties": {"compute": {"kind": "ec2_account", "ebs": {"is_org_account": true, "has_scp_deny_public_snapshot": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EC2.EBS.SNAPSHOT.UNENCRYPTED.SHARED.001", "CTL.EC2.EBS.ALARM.SNAPSHOTPUBLIC.001"], "assets": [{"id": "r0", "type": "aws_ebs_snapshot", "vendor": "aws", "properties": {"compute": {"kind": "ebs_snapshot", "ebs": {"snapshot_shared": true, "snapshot_encrypted": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_account", "vendor": "aws", "properties": {"compute": {"kind": "ec2_account", "ebs": {"alarm_snapshot_public": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ec2_exposed_instance_path": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"compute": {"kind": "security_group", "inbound_rules": {"high_risk_ports_unrestricted": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"imdsv2_required": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EC2.SNAPSHOT.PUBLIC.001", "CTL.EC2.SG.RESTRICTED.PORTS.001"], "assets": [{"id": "r0", "type": "aws_ebs_snapshot", "vendor": "aws", "properties": {"compute": {"kind": "ebs_snapshot", "is_public": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"compute": {"kind": "security_group", "inbound_rules": {"high_risk_ports_unrestricted": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EC2.SNAPSHOT.PUBLIC.001", "CTL.EC2.IMDSV2.001"], "assets": [{"id": "r0", "type": "aws_ebs_snapshot", "vendor": "aws", "properties": {"compute": {"kind": "ebs_snapshot", "is_public": true}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"imdsv2_required": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ec2_public_credential_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"imdsv2_required": false}, "user_data": {"has_secrets": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EC2.PUBLIC.001", "CTL.EC2.IMDSV2.001"], "assets": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"has_public_ip": true, "imdsv2_required": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EC2.PUBLIC.001", "CTL.EC2.USERDATA.SECRETS.001"], "assets": [{"id": "r0", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"has_public_ip": true}, "user_data": {"has_secrets": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ecr_pullthrough_poisoned_image": {
+  "false_set": [{"id": "r0", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "pull_through_cache": {"enabled": true, "has_filter_rules": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "scanning": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EKS.IMAGE.NODIGEST.001", "CTL.ECR.PULLTHROUGH.UNRESTRICTED.001"], "assets": [{"id": "r0", "type": "aws_eks_workload", "vendor": "aws", "properties": {"k8s": {"workload": {"image_has_digest": false, "is_production": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "pull_through_cache": {"enabled": true, "has_filter_rules": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "ecs_ssrf_credential_theft": {
+  "false_set": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "metadata": {"credential_scoping_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.TASKMETADATA.001", "CTL.VPC.SG.EGRESS.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "task_role": {"is_overprivileged": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "efs_root_access_not_denied": {
+  "false_set": [{"id": "r0", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "encryption": {"kms_key_type": "aws_managed"}, "backup": {"policy": "other"}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EFS.POLICY.DENYROOT.001", "CTL.EFS.KMS.CMK.001"], "assets": [{"id": "r0", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "file_system_policy": {"deny_root_access": false}, "encryption": {"kms_key_type": "aws_managed"}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EFS.POLICY.DENYROOT.001", "CTL.EFS.BACKUP.001"], "assets": [{"id": "r0", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "file_system_policy": {"deny_root_access": false}, "backup": {"policy": "other"}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "efs_tenant_isolation_exposed": {
+  "false_set": [{"id": "r0", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "access_points": {"has_missing_posix": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "access_points": {"has_root_directory": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.EFS.AP.POSIX.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "access_points": {"has_missing_posix": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.EFS.AP.ROOT.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "access_points": {"has_root_directory": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.ECS.NETWORK.PUBLIC.001", "CTL.EFS.POLICY.DENYROOT.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "network": {"in_public_subnet": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_efs_file_system", "vendor": "aws", "properties": {"filesystem": {"kind": "efs", "file_system_policy": {"deny_root_access": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "enclave_egress_violation": {
+  "false_set": [{"id": "sg", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"network": {"kind": "security_group", "vpc_id": "vpc-1", "egress": {"unrestricted_all_ports": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.VPC.EGRESS.ENDPOINT.ONLY.001"], "assets": [{"id": "vpc-1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "vpc": {"isolation_intent": "egress-restricted", "has_non_endpoint_egress": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "eol_database_unencrypted_or_public": {
+  "false_set": null,
+  "claims": [
+   {"controls": ["CTL.RDS.ENGINE.EOL.001", "CTL.RDS.ENCRYPT.001"], "assets": [{"id": "r0", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_instance", "engine_version": {"is_eol": true}, "encryption": {"storage_encrypted": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.RDS.ENGINE.EOL.001", "CTL.RDS.PUBLIC.001"], "assets": [{"id": "r0", "type": "aws_rds_instance", "vendor": "aws", "properties": {"database": {"kind": "rds_instance", "engine_version": {"is_eol": true}, "access": {"publicly_accessible": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "eventbridge_injection_surface": {
+  "false_set": [{"id": "r0", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_s3": true, "policy_s3_has_source": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_cloudwatch": true, "policy_cloudwatch_has_source": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.BUS.CROSSACCOUNT.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_cross_account_unrestricted": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.S3.NOSOURCE.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_s3": true, "policy_s3_has_source": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.CLOUDWATCH.NOSOURCE.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_cloudwatch": true, "policy_cloudwatch_has_source": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.SES.NOSOURCE.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_ses": true, "policy_ses_has_source": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.SSM.NOSOURCE.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_allows_ssm": true, "policy_ssm_has_source": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.PUTTARGETS.BROAD.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_puttargets_broad": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.PARTNER.BROAD.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_rule", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_partner_broad": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "gcp_cloudsql_exposure": {
+  "false_set": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"database": {"kind": "cloudsql_instance", "cloudsql": {"ssl_required": false, "engine": "POSTGRES", "pg": {"all_logging_enabled": false}}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.GCP.CLOUDSQL.PUBLIC.001", "CTL.GCP.CLOUDSQL.SSL.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"database": {"kind": "cloudsql_instance", "cloudsql": {"authorized_networks_public": true, "ssl_required": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.GCP.CLOUDSQL.PUBLIC.001", "CTL.GCP.CLOUDSQL.PG.LOG.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"database": {"kind": "cloudsql_instance", "cloudsql": {"authorized_networks_public": true, "engine": "POSTGRES", "pg": {"all_logging_enabled": false}}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "gcp_gke_exposure": {
+  "false_set": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"compute": {"kind": "gke_cluster", "gke": {"legacy_abac_enabled": true, "workload_identity_enabled": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.GCP.GKE.PRIVATE.001", "CTL.GCP.GKE.ABAC.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"compute": {"kind": "gke_cluster", "gke": {"private_endpoint": false, "legacy_abac_enabled": true}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.GCP.GKE.PRIVATE.001", "CTL.GCP.GKE.WORKLOAD.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"compute": {"kind": "gke_cluster", "gke": {"private_endpoint": false, "workload_identity_enabled": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "gcp_identity_compromise": {
+  "false_set": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"identity": {"kind": "service_account", "sa": {"has_user_managed_keys": true, "is_default": true}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.GCP.IAM.SA.ADMIN.001", "CTL.GCP.IAM.SA.KEYS.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"identity": {"kind": "service_account", "sa": {"has_admin_role": true, "has_user_managed_keys": true}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.GCP.IAM.SA.ADMIN.001", "CTL.GCP.IAM.SA.DEFAULT.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"identity": {"kind": "service_account", "sa": {"has_admin_role": true, "is_default": true}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "gcp_storage_exposure": {
+  "false_set": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"storage": {"kind": "storage_bucket", "logging_enabled": false, "retention_policy_enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.GCP.STORAGE.PUBLIC.001", "CTL.GCP.STORAGE.LOG.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"storage": {"kind": "storage_bucket", "public_access": true, "logging_enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.GCP.STORAGE.PUBLIC.001", "CTL.GCP.STORAGE.RETENTION.001"], "assets": [{"id": "r0", "type": "gcp_resource", "vendor": "gcp", "properties": {"gcp": {"storage": {"kind": "storage_bucket", "public_access": true, "retention_policy_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "glue_data_pipeline_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_glue_job", "vendor": "aws", "properties": {"compute": {"kind": "glue_job", "encryption": {"s3_encrypted": false}, "secrets": {"has_plaintext_secrets": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.GLUE.CATALOG.POLICY.001", "CTL.GLUE.JOB.ENCRYPT.S3.001"], "assets": [{"id": "r0", "type": "aws_glue_job", "vendor": "aws", "properties": {"governance": {"kind": "glue_catalog", "policy": {"has_public_access": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_glue_job", "vendor": "aws", "properties": {"compute": {"kind": "glue_job", "encryption": {"s3_encrypted": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.GLUE.CATALOG.POLICY.001", "CTL.GLUE.JOB.SECRETS.001"], "assets": [{"id": "r0", "type": "aws_glue_job", "vendor": "aws", "properties": {"governance": {"kind": "glue_catalog", "policy": {"has_public_access": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_glue_job", "vendor": "aws", "properties": {"compute": {"kind": "glue_job", "secrets": {"has_plaintext_secrets": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "iam_adduser_sensitive_group": {
+  "false_set": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "policies": {"has_inline_policies": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "escalation": {"add_user_to_group": {"present": true}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.GROUP.SENSITIVE.ACCESS.001", "CTL.IAM.ESCALATE.ADDUSERTOGROUP.001"], "assets": [{"id": "r0", "type": "aws_iam_group", "vendor": "aws", "properties": {"identity": {"group": {"has_sensitive_service_access": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "escalation": {"add_user_to_group": {"present": true}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "iam_shadow_admin_escalation": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"group": {"has_policies_no_members": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_policy", "vendor": "aws", "properties": {"identity": {"kind": "policy", "policy": {"shadow_logic": {"has_not_action": true}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.POLICY.ADMIN.002", "CTL.IAM.GROUP.EMPTY.001"], "assets": [{"id": "r0", "type": "aws_iam_group", "vendor": "aws", "properties": {"identity": {"group": {"has_admin_policy": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"group": {"has_policies_no_members": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "iam_sso_governance_gap": {
+  "false_set": [{"id": "r0", "type": "aws_iam_sso_config", "vendor": "aws", "properties": {"identity": {"kind": "sso_config", "sso": {"has_legacy_iam_users": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_sso_config", "vendor": "aws", "properties": {"identity": {"kind": "sso_config", "sso": {"mfa_enforced": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.SSO.PERMSET.ADMIN.001", "CTL.IAM.SSO.LEGACY.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "sso_permission_set", "sso": {"has_admin_policy": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_sso_config", "vendor": "aws", "properties": {"identity": {"kind": "sso_config", "sso": {"has_legacy_iam_users": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.SSO.PERMSET.ADMIN.001", "CTL.IAM.SSO.MFA.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "sso_permission_set", "sso": {"has_admin_policy": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_sso_config", "vendor": "aws", "properties": {"identity": {"kind": "sso_config", "sso": {"mfa_enforced": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "immutable_infrastructure_bypass": {
+  "false_set": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "filesystem": {"readonly_root": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "signing": {"enforced": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.EXEC.001", "CTL.ECS.TASKDEF.READONLY.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "ecs_service", "exec": {"enabled_in_production": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "filesystem": {"readonly_root": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.ECS.EXEC.001", "CTL.ECR.SIGNING.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "ecs_service", "exec": {"enabled_in_production": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "signing": {"enforced": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "kms_lifecycle_ungoverned": {
+  "false_set": [{"id": "r0", "type": "aws_kms_key", "vendor": "aws", "properties": {"cryptography": {"kind": "key", "lifecycle": {"has_alias": false}, "is_dormant": true}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.KMS.LIFECYCLE.CROSSENV.001", "CTL.KMS.LIFECYCLE.NOALIAS.001"], "assets": [{"id": "r0", "type": "aws_kms_key", "vendor": "aws", "properties": {"cryptography": {"kind": "key", "lifecycle": {"cross_env": true, "has_alias": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.KMS.LIFECYCLE.CROSSENV.001", "CTL.KMS.LIFECYCLE.DORMANT.001"], "assets": [{"id": "r0", "type": "aws_kms_key", "vendor": "aws", "properties": {"cryptography": {"kind": "key", "lifecycle": {"cross_env": true}, "is_dormant": true}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "kms_ransomware_enablement_path": {
+  "false_set": [{"id": "r0", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"denies_kms_import_key_material": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"denies_kms_schedule_key_deletion": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.KMS.CROSSACCOUNT.BLASTRADIUS.001", "CTL.IAM.SCP.KMS.IMPORTKEY.001"], "assets": [{"id": "r0", "type": "aws_kms_key", "vendor": "aws", "properties": {"cryptography": {"kind": "key", "cross_account": {"excessive": true}}, "account_id": "111122223333", "scp_organization_id": "o-exampleorg"}}, {"id": "o-exampleorg", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"denies_kms_import_key_material": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.KMS.CROSSACCOUNT.BLASTRADIUS.001", "CTL.IAM.SCP.KMS.KEYDELETION.001"], "assets": [{"id": "r0", "type": "aws_kms_key", "vendor": "aws", "properties": {"cryptography": {"kind": "key", "cross_account": {"excessive": true}}, "account_id": "111122223333", "scp_organization_id": "o-exampleorg"}}, {"id": "o-exampleorg", "type": "aws_organization", "vendor": "aws", "properties": {"identity": {"kind": "organization", "scp": {"denies_kms_schedule_key_deletion": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_blind_execution": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}, "logging": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.LAMBDA.LOG.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "logging": {"enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_code_change_passes_any_role": {
+  "false_set": null,
+  "claims": [
+   {"controls": ["CTL.LAMBDA.PASSROLE.001", "CTL.LAMBDA.UPDATECODE.SCOPE.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"has_wildcard_passrole": true}, "update_code": {"broadly_granted": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_overprivileged_execution": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"lambda_scoped": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_shared": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.ROLE.LEASTPRIV.001", "CTL.IAM.ROLE.LAMBDA.SCOPING.001"], "assets": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_overprivileged": true, "arn": "arn:aws:iam::111122223333:role/f"}}, "account_id": "111122223333"}}, {"id": "arn:aws:iam::111122223333:role/f", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"lambda_scoped": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.LAMBDA.ROLE.LEASTPRIV.001", "CTL.LAMBDA.ROLE.SHARED.001"], "assets": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_overprivileged": true, "arn": "arn:aws:iam::111122223333:role/f"}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_shared": true, "arn": "arn:aws:iam::111122223333:role/f"}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_public_ddos": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}, "concurrency": {"public_unlimited": true}, "function": {"api_gateway": {"has_unauthenticated_route": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.CONFIG.CONCURRENCY.NOLIMIT.001", "CTL.LAMBDA.TRIGGER.APIGATEWAY.NOAUTH.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}, "concurrency": {"public_unlimited": true}, "function": {"api_gateway": {"has_unauthenticated_route": true}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_public_exposure": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true, "cors": {"configured": true, "allows_wildcard_origin": true, "credentials_allowed": true}}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_resource_exhaustion": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}, "concurrency": {"reserved_set": false}, "timeout": {"exceeds_threshold": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.LAMBDA.CONCURRENCY.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "concurrency": {"reserved_set": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.LAMBDA.TIMEOUT.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "timeout": {"exceeds_threshold": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_silent_exfiltration": {
+  "false_set": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "logging": {"enabled": false}, "env": {"kms_encrypted": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.ROLE.LEASTPRIV.001", "CTL.LAMBDA.LOG.001"], "assets": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_overprivileged": true}, "logging": {"enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.LAMBDA.ROLE.LEASTPRIV.001", "CTL.LAMBDA.ENV.ENCRYPT.001"], "assets": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_overprivileged": true}, "env": {"kms_encrypted": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_total_compromise": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}, "execution_role": {"is_overprivileged": true}, "env": {"has_plaintext_secrets": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.LAMBDA.ROLE.LEASTPRIV.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "execution_role": {"is_overprivileged": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.LAMBDA.ENV.SECRETS.001"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "env": {"has_plaintext_secrets": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_unsigned_execution": {
+  "false_set": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "code_signing": {"enforce_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "signing": {"enforced": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.ROLE.LEASTPRIV.001", "CTL.LAMBDA.CODESIGN.ENFORCE.001"], "assets": [{"id": "r0", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "execution_role": {"is_overprivileged": true}, "code_signing": {"enforce_enabled": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "lambda_url_role_sensitive_path": {
+  "false_set": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "execution_role": {"arn": "arn:aws:iam::111122223333:role/fn"}}, "account_id": "111122223333"}}, {"id": "arn:aws:iam::111122223333:role/other", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"sensitive_resource_count": 21}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LAMBDA.URL.AUTH.001", "CTL.LAMBDA.POLICY.PUBLIC.001", "CTL.IAM.IDENTITY.BLASTRADIUS.004"], "assets": [{"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": true, "public_invoke_has_source_condition": false}, "execution_role": {"arn": "arn:aws:iam::111122223333:role/fn"}}, "account_id": "111122223333"}}, {"id": "arn:aws:iam::111122223333:role/fn", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"sensitive_resource_count": 21}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "m365_sharepoint_data_exposure": {
+  "false_set": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "sharepoint_config", "sharepoint": {"onedrive_sync_restricted": false, "modern_auth_required": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.M365.SHAREPOINT.SHARING.001", "CTL.M365.SHAREPOINT.SYNC.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "sharepoint_config", "sharepoint": {"external_sharing_managed": false, "onedrive_sync_restricted": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.M365.SHAREPOINT.SHARING.001", "CTL.M365.SHAREPOINT.MODERNAUTH.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "sharepoint_config", "sharepoint": {"external_sharing_managed": false, "modern_auth_required": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "m365_teams_meeting_hijack": {
+  "false_set": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"dialin_lobby_bypass": true, "presenters_restricted": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.MEETING.DIALIN.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "dialin_lobby_bypass": true}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.MEETING.PRESENTERS.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "presenters_restricted": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "m365_teams_open_access": {
+  "false_set": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"external_domains_restricted": false, "external_file_sharing_restricted": false}}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.EXTERNAL.DOMAINS.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "external_domains_restricted": false}}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.EXTERNAL.FILES.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "external_file_sharing_restricted": false}}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "midnight_blizzard_crossenv_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"cross_env_prod_access": true, "cross_env": {"reachable_from_lower_env": true}}, "kind": "role"}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.TRUST.CROSSENV.ELEVATION.001", "CTL.IAM.CROSS.ENV.PATH.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env_prod_access": true, "cross_env": {"reachable_from_lower_env": true}}, "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "public_phi_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "encryption": {"at_rest_enabled": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "logging": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.S3.PUBLIC.001", "CTL.S3.MARKER.PHI.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"access": {"public_read": true}, "kind": "bucket", "tags": {"data-classification": "phi"}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "role_outgrew_its_purpose": {
+  "false_set": [{"id": "role", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "iam_role", "role_age_days": 400, "tags": {"role-type": "readonly"}, "access_advisor": {"available": true}, "permission_drift": {"threshold_exceeded": true}, "permission_categories": {"has_incompatible_categories": false}, "intent_match": {"has_intent_mismatch": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.ROLE.CATEGORYMIX.001", "CTL.IAM.ROLE.PERMISSIONDRIFT.001"], "assets": [{"id": "role", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "iam_role", "role_age_days": 400, "tags": {"role-type": "readonly"}, "access_advisor": {"available": true}, "permission_drift": {"threshold_exceeded": true}, "permission_categories": {"has_incompatible_categories": true}, "intent_match": {"has_intent_mismatch": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.ROLE.CATEGORYMIX.001", "CTL.IAM.ROLE.INTENTMISMATCH.001"], "assets": [{"id": "role", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "iam_role", "role_age_days": 400, "tags": {"role-type": "readonly"}, "access_advisor": {"available": true}, "permission_drift": {"threshold_exceeded": false}, "permission_categories": {"has_incompatible_categories": true}, "intent_match": {"has_intent_mismatch": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "s3_replication_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"delete_marker_replication": true, "enabled": true, "destination_encrypted": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.S3.REPLICATION.DEST.PUBLIC.001", "CTL.S3.REPLICATION.DEST.DELETE.001"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"destination_public": true, "delete_marker_replication": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3.REPLICATION.DEST.PUBLIC.001", "CTL.S3.REPLICATION.003"], "assets": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "replication": {"destination_public": true, "enabled": true, "destination_encrypted": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "s3vectors_rag_poisoning_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_policy", "vendor": "aws", "properties": {"identity": {"iam": {"has_s3vectors_putvectors_wildcard": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_cloudtrail_trail", "vendor": "aws", "properties": {"audit": {"kind": "trail", "cloudtrail": {"data_events_s3vectors": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.S3VECTORS.POLICY.CROSSACCOUNT.001", "CTL.S3VECTORS.IAM.PUTVECTORS.WILDCARD.001"], "assets": [{"id": "r0", "type": "aws_s3vectors_vector_bucket", "vendor": "aws", "properties": {"storage": {"kind": "vector_bucket", "access": {"has_external_access": true, "policy_has_scoping_condition": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_policy", "vendor": "aws", "properties": {"identity": {"iam": {"has_s3vectors_putvectors_wildcard": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3VECTORS.POLICY.CROSSACCOUNT.001", "CTL.S3VECTORS.POLICY.PUBLIC.001"], "assets": [{"id": "r0", "type": "aws_s3vectors_vector_bucket", "vendor": "aws", "properties": {"storage": {"kind": "vector_bucket", "access": {"has_external_access": true, "policy_has_scoping_condition": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_s3vectors_vector_bucket", "vendor": "aws", "properties": {"storage": {"kind": "vector_bucket", "access": {"has_wildcard_principal": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.S3VECTORS.POLICY.CROSSACCOUNT.001", "CTL.CLOUDTRAIL.DATA.S3VECTORS.001"], "assets": [{"id": "r0", "type": "aws_s3vectors_vector_bucket", "vendor": "aws", "properties": {"storage": {"kind": "vector_bucket", "access": {"has_external_access": true, "policy_has_scoping_condition": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_cloudtrail_trail", "vendor": "aws", "properties": {"audit": {"kind": "trail", "cloudtrail": {"data_events_s3vectors": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "sagemaker_notebook_exposure": {
+  "false_set": [{"id": "r0", "type": "aws_sagemaker_notebook", "vendor": "aws", "properties": {"compute": {"kind": "sagemaker_notebook", "access": {"root_access_enabled": true}, "encryption": {"volume_encrypted": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.SAGEMAKER.NOTEBOOK.INTERNET.001", "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"], "assets": [{"id": "r0", "type": "aws_sagemaker_notebook", "vendor": "aws", "properties": {"compute": {"kind": "sagemaker_notebook", "network": {"direct_internet_access": true}, "access": {"root_access_enabled": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.SAGEMAKER.NOTEBOOK.INTERNET.001", "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001"], "assets": [{"id": "r0", "type": "aws_sagemaker_notebook", "vendor": "aws", "properties": {"compute": {"kind": "sagemaker_notebook", "network": {"direct_internet_access": true}, "encryption": {"volume_encrypted": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "sagemaker_notebook_passes_any_role": {
+  "false_set": null,
+  "claims": [
+   {"controls": ["CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001", "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001", "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"], "assets": [{"id": "nb", "type": "aws_sagemaker_notebook", "vendor": "aws", "properties": {"compute": {"kind": "sagemaker_notebook", "identity": {"execution_role": {"has_passrole": true}}, "network": {"direct_internet_access": true}, "access": {"root_access_enabled": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "secrets_access_ungoverned": {
+  "false_set": [{"id": "r0", "type": "aws_secretsmanager_secret", "vendor": "aws", "properties": {"secret": {"kind": "secret", "policy": {"has_read_write_overlap": true, "policy_excessive": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.SECRETS.POLICY.CROSSACCOUNT.001", "CTL.SECRETS.POLICY.READWRITE.001"], "assets": [{"id": "r0", "type": "aws_secretsmanager_secret", "vendor": "aws", "properties": {"secret": {"kind": "secret", "policy": {"policy_cross_account": true, "policy_has_org_condition": false, "has_read_write_overlap": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.SECRETS.POLICY.CROSSACCOUNT.001", "CTL.SECRETS.POLICY.SPRAWL.001"], "assets": [{"id": "r0", "type": "aws_secretsmanager_secret", "vendor": "aws", "properties": {"secret": {"kind": "secret", "policy": {"policy_cross_account": true, "policy_has_org_condition": false, "policy_excessive": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "shadow_api_exposure": {
+  "false_set": [{"id": "api", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"apigateway": {"kind": "rest_api", "stages": {"has_orphaned_or_unprotected": true}}, "api": {"kind": "gateway", "access": {"has_unauthenticated_routes": false}}, "account_id": "111122223333"}}, {"id": "fn", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "policy": {"public_invoke": false, "public_invoke_has_source_condition": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.APIGATEWAY.STAGE.LIFECYCLE.001", "CTL.APIGATEWAY.AUTH.001"], "assets": [{"id": "api", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"apigateway": {"kind": "rest_api", "stages": {"has_orphaned_or_unprotected": true}}, "api": {"kind": "gateway", "access": {"has_unauthenticated_routes": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "snowflake_credential_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "console_access": {"enabled": true, "mfa_enabled": false}, "credentials": {"unused": true}, "password": {"has_stale_password": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.POLLUTION.STALEADMIN.001", "CTL.IAM.CONSOLE.MFA.001", "CTL.IAM.CRED.UNUSED.001"], "assets": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "credentials": {"unused": true}, "policies": {"has_admin_access": true}, "console_access": {"enabled": true, "mfa_enabled": false}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.POLLUTION.STALEADMIN.001", "CTL.IAM.CONSOLE.MFA.001", "CTL.IAM.PASSWORD.ROTATION.001"], "assets": [{"id": "r0", "type": "aws_iam_user", "vendor": "aws", "properties": {"identity": {"kind": "user", "credentials": {"unused": true}, "policies": {"has_admin_access": true}, "console_access": {"enabled": true, "mfa_enabled": false}, "password": {"has_stale_password": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "sqs_failure_path_weak": {
+  "false_set": [{"id": "r0", "type": "aws_sqs_queue", "vendor": "aws", "properties": {"messaging": {"kind": "queue", "sqs": {"dlq_retention_shorter": true, "is_dlq": true, "dlq_has_consumer": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.SQS.CROSSACCOUNT.DLQ.001", "CTL.SQS.DLQ.RETENTION.MISMATCH.001"], "assets": [{"id": "r0", "type": "aws_sqs_queue", "vendor": "aws", "properties": {"messaging": {"kind": "queue", "sqs": {"dlq_cross_account": true, "dlq_retention_shorter": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.SQS.CROSSACCOUNT.DLQ.001", "CTL.SQS.DLQ.NOCONSUMER.001"], "assets": [{"id": "r0", "type": "aws_sqs_queue", "vendor": "aws", "properties": {"messaging": {"kind": "queue", "sqs": {"dlq_cross_account": true, "is_dlq": true, "dlq_has_consumer": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "staging_endpoint_exposed": {
+  "false_set": [{"id": "r0", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"access": {"latent_public_read": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ec2_security_group", "vendor": "aws", "properties": {"compute": {"kind": "security_group", "inbound_rules": {"broad_cidr_non_http": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.LIFECYCLE.STAGING.STALE.001", "CTL.S3.PUBLIC.LIST.001"], "assets": [{"id": "b", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "access": {"public_read": false, "public_list": true}, "lifecycle": {"appears_unused": true}, "tags": {"environment": "staging"}}}}]},
+   {"controls": ["CTL.LIFECYCLE.STAGING.STALE.001", "CTL.EC2.PUBLIC.001"], "assets": [{"id": "c", "type": "aws_ec2_instance", "vendor": "aws", "properties": {"compute": {"kind": "instance", "network": {"has_public_ip": true}, "lifecycle": {"is_dormant": true}, "tags": {"environment": "staging"}}}}]},
+   {"controls": ["CTL.LIFECYCLE.STAGING.STALE.001", "CTL.APIGATEWAY.PUBLIC.001"], "assets": [{"id": "a", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "network": {"is_public": true}, "lifecycle": {"appears_unused": true}, "tags": {"environment": "staging"}}}}]}
+  ]
+ },
+ "stale_staging_open_to_anyone": {
+  "false_set": [{"id": "c", "type": "aws_lambda_function", "vendor": "aws", "properties": {"compute": {"kind": "function", "function_url": {"configured": true, "auth_type_none": true}, "lifecycle": {"is_dormant": true}, "tags": {"environment": "staging"}}}}],
+  "claims": [
+   {"controls": ["CTL.LIFECYCLE.STAGING.STALE.001", "CTL.S3.PUBLIC.001"], "assets": [{"id": "b", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"storage": {"kind": "bucket", "access": {"public_read": true, "public_list": false}, "lifecycle": {"appears_unused": true}, "tags": {"environment": "staging"}}}}]}
+  ]
+ },
+ "third_party_exposure_path": {
+  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "vendor_trust": {"is_external_vendor": true, "is_dormant": true}, "role": {"cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.IAM.VENDOR.OVERPRIVILEGED.001", "CTL.IAM.VENDOR.DORMANT.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "vendor_trust": {"is_external_vendor": true, "reachable_sensitive_count": 11, "is_dormant": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.IAM.VENDOR.OVERPRIVILEGED.001", "CTL.IAM.TRUST.EXTERNALID.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "vendor_trust": {"is_external_vendor": true, "reachable_sensitive_count": 11}, "role": {"cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "unauthenticated_data_path": {
+  "false_set": [{"id": "r0", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "gateway", "access": {"has_unauthenticated_routes": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "rules": {"has_managed_rules": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.EXPOSURE.ANON.001", "CTL.EXPOSURE.ANON.003"], "assets": [{"id": "r0", "type": "aws_reachability_path", "vendor": "aws", "properties": {"reachability": {"kind": "anonymous_path", "anonymous_path": {"reachable": true, "target_data_classification": "phi", "has_auth_boundary": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "unsigned_image_overprivileged_role": {
+  "false_set": [{"id": "r0", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "signing": {"enforced": false}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "scanning": {"enabled": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.ECS.TASKMETADATA.001", "CTL.ECR.SIGNING.001"], "assets": [{"id": "r0", "type": "aws_ecs_task_definition", "vendor": "aws", "properties": {"container": {"kind": "task_definition", "task_role": {"is_overprivileged": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_ecr_repository", "vendor": "aws", "properties": {"container_registry": {"kind": "repository", "signing": {"enforced": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "vpc_lateral_movement": {
+  "false_set": [{"id": "r0", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"bastion": {"identified": true, "egress_unrestricted_internal": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_transit_gateway", "vendor": "aws", "properties": {"network": {"kind": "transit_gateway", "tgw": {"traffic_routes_through_inspection": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.VPC.SEGMENT.ENVMIX.001", "CTL.VPC.SEGMENT.BASTION.001"], "assets": [{"id": "r0", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "vpc": {"has_mixed_environments": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"bastion": {"identified": true, "egress_unrestricted_internal": true}}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.VPC.SEGMENT.ENVMIX.001", "CTL.VPC.SEGMENT.EASTWEST.001"], "assets": [{"id": "r0", "type": "aws_vpc", "vendor": "aws", "properties": {"network": {"kind": "vpc", "vpc": {"has_mixed_environments": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_transit_gateway", "vendor": "aws", "properties": {"network": {"kind": "transit_gateway", "tgw": {"traffic_routes_through_inspection": false}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "waf_safety_envelope_collapse": {
+  "false_set": [{"id": "r0", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "has_count_mode_rules": true, "count_mode_justified": false, "rules": {"has_owasp_coverage": false}}, "account_id": "111122223333"}}],
+  "claims": [
+   {"controls": ["CTL.WAF.ORIGIN.LOCKDOWN.001", "CTL.WAF.RULES.BLOCKMODE.001"], "assets": [{"id": "r0", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "origin_lockdown": {"allows_direct_ingress": true}, "has_count_mode_rules": true, "count_mode_justified": false}, "account_id": "111122223333"}}]},
+   {"controls": ["CTL.WAF.ORIGIN.LOCKDOWN.001", "CTL.WAF.RULES.OWASP.001"], "assets": [{"id": "r0", "type": "aws_waf_web_acl", "vendor": "aws", "properties": {"waf": {"kind": "web_acl", "origin_lockdown": {"allows_direct_ingress": true}, "rules": {"has_owasp_coverage": false}}, "account_id": "111122223333"}}]}
+  ]
+ }
+}

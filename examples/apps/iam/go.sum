@@ -42,10 +42,10 @@ github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 h1:1EYB5IzjZawrrnELUi78f9fPu57Hu
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.3/go.mod h1:JXeL+ps8p7/KNMjDQk3TCwPpBy0wYklyWTfbkIzdIFU=
 github.com/sufield/remediation v0.0.0-20261227203416-0a99e4a0ce3d h1:aQoHH4QhKHpPpndISiXBkau6+qgZrrRwic+e6JxXb28=
 github.com/sufield/remediation v0.0.0-20261227203416-0a99e4a0ce3d/go.mod h1:GIOeMOMD7zwkC5YsldTeeeLJF0Cp4f0fyi2xWLtL4es=
-github.com/sufield/stave v0.0.5-0.20261227200420-90a80be97019 h1:RcRs+olON/3mDwEnUnkGFVNeKIUdxPsHE3gUmPjLadU=
-github.com/sufield/stave v0.0.5-0.20261227200420-90a80be97019/go.mod h1:trulR3huIEWg0E+vGsQ9OOsmHMDMNCvzQ5C8ez9jYA8=
-github.com/sufield/transform v0.0.0-20261227195712-73b20eb8854f h1:V9V3dQx87c59HQytnsPGUiiY7MkhKf2Zv3IRY0MiUls=
-github.com/sufield/transform v0.0.0-20261227195712-73b20eb8854f/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
+github.com/sufield/stave v0.0.5-0.20261228045648-7c1cad40c844 h1:CWQSA1J9vXrjwJZ7bxieyDVNs93c2zmSn7ZlfaXu4rs=
+github.com/sufield/stave v0.0.5-0.20261228045648-7c1cad40c844/go.mod h1:trulR3huIEWg0E+vGsQ9OOsmHMDMNCvzQ5C8ez9jYA8=
+github.com/sufield/transform v0.0.0-20261227213347-6cd6d0949e27 h1:nXyD9XBK0CfTsEeGOqRb9Jfl8LqXcAzD+tlpWWk9NsM=
+github.com/sufield/transform v0.0.0-20261227213347-6cd6d0949e27/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
 go.yaml.in/yaml/v3 v3.0.4 h1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 golang.org/x/exp v0.0.0-20240823005443-9b4947da3948 h1:kx6Ds3MlpiUHKj7syVnbp57++8WpuKPcR5yjLBjvLEA=

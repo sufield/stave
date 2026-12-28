@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -67,6 +68,9 @@ type Baseline struct {
 	// findings. Older baselines lack it, so their compound findings were
 	// never recorded and count as new (see OldBaselineNote).
 	RecordsCompoundFindings bool `json:"records_compound_findings,omitempty"`
+	// ChainRules are the rules of the chains in Findings. Older baselines lack
+	// them.
+	ChainRules []findings.ChainRule `json:"chain_rules,omitempty"`
 }
 
 // ValidateKind reports an error if the baseline's Kind discriminator

@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/ports"
 )
 
@@ -96,6 +97,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 	}
 
 	current := FindingsOf(eval)
+	followRenames(baseline, eval)
 	newFindings, gone, kept := compareFindings(baseline, current)
 	c := classify(eval, gone, kept)
 	notes := slices.DeleteFunc([]string{OldBaselineNote(baseline, recordsCompound, newFindings), c.note}, func(n string) bool { return n == "" })
@@ -151,6 +153,7 @@ func CIDiff(ctx context.Context, req CIDiffRequest, deps CIDiffDeps) (CIDiffResp
 	}
 
 	before, after := FindingsOf(baseline), FindingsOf(current)
+	followRenames(before, current)
 	newFindings, gone, kept := compareFindings(before, after)
 	c := classify(current, gone, kept)
 
@@ -302,15 +305,19 @@ type BaselineFinding struct {
 	FindingID string `json:"finding_id,omitempty"`
 	Chain     string `json:"chain,omitempty"`
 	// LastSeenAt is set when the asset is missing from the newest snapshot,
-	// MissingFields when they keep the finding undecided.
+	// MissingFields when they keep the finding undecided, and Reason when
+	// something else does.
 	LastSeenAt    time.Time `json:"last_seen_at,omitzero"`
 	MissingFields []string  `json:"missing_fields,omitempty"`
+	Reason        string    `json:"reason,omitempty"`
 	// ChainDescription is for text output only.
 	ChainDescription string `json:"-"`
 	// Assets and Controls are what a finding is about, for classify. A
 	// single-control finding has no Controls.
 	Assets   []evaluation.SeenAsset `json:"-"`
 	Controls []string               `json:"-"`
+	// Rule is the rule of a chain. Nil in files from an older version.
+	Rule *findings.ChainRule `json:"-"`
 }
 
 // OldBaselineNote explains why compound findings count as new against a

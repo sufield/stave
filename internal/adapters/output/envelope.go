@@ -36,6 +36,7 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 		ChainFindings:         enriched.Result.ChainFindings,
 		NearMissChains:        enriched.Result.NearMissChains,
 		UncheckedChains:       enriched.Result.UncheckedChains,
+		ChainRules:            enriched.Result.ChainRules,
 		ChainSuggestions:      enriched.Result.ChainSuggestions,
 		AttackStageSummary:    enriched.Result.AttackStageSummary,
 		Issues:                enriched.Result.Issues,

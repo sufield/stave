@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"slices"
 
 	remediation "github.com/sufield/remediation/ec2"
 	"github.com/sufield/stave/pkg/stave"
@@ -78,22 +77,19 @@ func analyze(ctx context.Context, db *sql.DB, s utils.Settings, account, collect
 	}
 
 	// 5. Apply: Stave's controls judge the bytes just validated. Save the
-	// findings, and the chains they form, beside the raw rows.
+	// findings of s.Controls, and every chain, beside the raw rows.
 	assessment, err := apply(ctx, obs, s.ControlPrefix, s.Controls)
 	if err != nil {
 		return nil, fmt.Errorf("apply: %w", err)
 	}
-	if err := utils.SaveFindings(ctx, db, obs, assessment, s.Controls); err != nil {
+	findings, err := utils.SaveFindings(ctx, db, obs, assessment, s.Controls)
+	if err != nil {
 		return nil, fmt.Errorf("apply: %w", err)
 	}
 
-	// 6. Remediate: get the commands that fix each finding of s.Controls, or the
-	// reason there is no safe one. It never runs a command: an engineer reads
-	// them first.
-	checked := slices.DeleteFunc(assessment.Findings, func(f stave.Finding) bool {
-		return !slices.Contains(s.Controls, string(f.ControlID))
-	})
-	fixes, err := remediation.Remediate(ctx, db, checked)
+	// 6. Remediate: get the commands that fix each finding, or the reason there
+	// is no safe one. It never runs a command: an engineer reads them first.
+	fixes, err := remediation.Remediate(ctx, db, findings)
 	if err != nil {
 		return nil, fmt.Errorf("remediate: %w", err)
 	}
@@ -132,5 +128,8 @@ func apply(ctx context.Context, obs []byte, controlPrefix string, controls []str
 	if err != nil {
 		return nil, err
 	}
-	return assessment, utils.CheckDecided(assessment, controls)
+	if err := utils.CheckDecided(assessment, controls); err != nil {
+		return nil, err
+	}
+	return assessment, nil
 }

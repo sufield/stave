@@ -1,20 +1,15 @@
 id: immutable_infrastructure_bypass
 description: >
-  Container runtime can be modified at runtime (ECS Exec enabled on
-  production) AND the root filesystem is writable AND container images
-  are not cryptographically signed. All three conditions erode
-  immutable infrastructure: exec provides the entry point, a writable
-  filesystem allows persistent modification, and unsigned images mean
-  the replacement image is not verified. An attacker who gains exec
-  access can modify the running container's filesystem and deploy a
-  tampered image that passes no integrity check. The post-mortem
-  recommends destroy-and-redeploy from known-good signed images;
-  this chain detects the configuration that makes that recommendation
-  necessary.
+  ECS Exec is enabled on a production service, so commands can be run in
+  its containers, and at least one of these is true in the same account: a
+  container can write to its root file system, or an ECR repository
+  accepts images without a verified signature.
 controls:
   - CTL.ECS.EXEC.001
   - CTL.ECS.TASKDEF.READONLY.001
   - CTL.ECR.SIGNING.001
+required_controls:
+  - CTL.ECS.EXEC.001
 escalation_threshold: 2
 compound_severity: high
 scope: account

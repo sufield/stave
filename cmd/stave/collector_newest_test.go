@@ -224,7 +224,7 @@ func TestBaselineCheckOnlyCallsAFixAFix(t *testing.T) {
 }
 
 // A baseline saved by an older version doesn't say what its chains were made
-// of. The check says so, and --warn-on-resolved also names what wasn't seen.
+// of, so the check can't call one resolved.
 func TestBaselineCheckExplainsWhatItCannotTell(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -241,14 +241,15 @@ func TestBaselineCheckExplainsWhatItCannotTell(t *testing.T) {
 	before, closed, _ := chainDays(t, fixture, "closed", `"unauth_role_has_s3":true`, `"unauth_role_has_s3":false`)
 	base := filepath.Join(t.TempDir(), "baseline.json")
 	runStave(t, "ci", "baseline", "save", "--in", apply(before), "--out", base)
-	const note = "save it again"
+	const note = "doesn't say which controls the chain was made of"
 	if out, _ := runStave(t, "ci", "baseline", "check", "--in", apply(closed), "--baseline", base); strings.Contains(string(out), note) {
-		t.Errorf("a new baseline gets the note:\n%s", out)
+		t.Errorf("a chain of a new baseline isn't resolved:\n%s", out)
 	}
 	var saved map[string]any
 	if err := json.Unmarshal([]byte(readFile(t, base)), &saved); err != nil {
 		t.Fatal(err)
 	}
+	delete(saved, "chain_rules")
 	findings, _ := saved["findings"].([]any)
 	for _, f := range findings {
 		entry, _ := f.(map[string]any)
@@ -261,7 +262,7 @@ func TestBaselineCheckExplainsWhatItCannotTell(t *testing.T) {
 	}
 	writeFile(t, base, data)
 	if out, _ := runStave(t, "ci", "baseline", "check", "--in", apply(closed), "--baseline", base); !strings.Contains(string(out), note) {
-		t.Errorf("an old baseline gets no note:\n%s", out)
+		t.Errorf("a chain of an old baseline isn't undecided:\n%s", out)
 	}
 }
 

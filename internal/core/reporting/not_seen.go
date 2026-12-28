@@ -2,11 +2,11 @@ package reporting
 
 import (
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
@@ -16,9 +16,14 @@ import (
 // from a missing one.
 const noAssetListNote = "the current evaluation doesn't list the assets it saw, so a resolved finding may be on an asset that is only missing; re-run stave apply with --include-atomic"
 
-// oldChainNote is shown when a baseline saved by an older version doesn't say
-// what a chain was made of.
-const oldChainNote = "the baseline doesn't record which controls and assets its chains were made of, so a resolved chain may be undecided or not seen; save it again"
+// Why a chain that is gone may not be fixed.
+const (
+	reasonNoRule   = "its controls still fail, and the file doesn't say when the chain fires, because it is from an older Stave; run stave apply again and save the result, and the next comparison is exact"
+	reasonNoRecord = "the baseline doesn't say which controls the chain was made of, because it is from an older Stave; run stave apply again and save the result, and the next comparison is exact"
+	reasonNotYet   = "its controls still fail, but not yet for longer than --max-unsafe"
+	reasonNoRules  = "its controls still fail, and the current evaluation doesn't list the rules of its chains; re-run stave apply with --include-atomic"
+	reasonChanged  = "its controls still fail, but its rule changed or no longer exists"
+)
 
 type classified struct {
 	resolved, unchanged, notSeen, undecided []BaselineFinding
@@ -46,7 +51,11 @@ func classify(current *report.Assessment, gone, kept []BaselineFinding) classifi
 				f.MissingFields = missing
 				out.undecided = append(out.undecided, f)
 			default:
-				out.resolved = append(out.resolved, f)
+				if f.Reason = now.whyNotFixed(f); f.Reason != "" {
+					out.undecided = append(out.undecided, f)
+				} else {
+					out.resolved = append(out.resolved, f)
+				}
 			}
 		}
 	}
@@ -55,14 +64,9 @@ func classify(current *report.Assessment, gone, kept []BaselineFinding) classifi
 	slices.SortFunc(out.notSeen, compareBaselineFindings)
 	slices.SortFunc(out.unchanged, compareBaselineFindings)
 
-	var notes []string
 	if !now.listed && len(out.resolved) > 0 {
-		notes = append(notes, noAssetListNote)
+		out.note = noAssetListNote
 	}
-	if slices.ContainsFunc(out.resolved, func(f BaselineFinding) bool { return f.FindingID != "" && len(f.Controls) == 0 }) {
-		notes = append(notes, oldChainNote)
-	}
-	out.note = strings.Join(notes, "; ")
 	return out
 }
 
@@ -74,18 +78,25 @@ type currentState struct {
 	assets    map[asset.ID]evaluation.SeenAsset
 	undecided map[pair][]string
 	failing   map[pair]bool // not yet for longer than --max-unsafe
+	violating map[pair]bool // findings and markers
 	unchecked map[kernel.ChainID][]findings.UncheckedChain
+	rules     []findings.ChainRule
 }
 
 func newCurrentState(a *report.Assessment) currentState {
 	s := currentState{
 		listed: len(a.Assets) > 0, assets: seenAssets(a),
-		undecided: map[pair][]string{}, failing: map[pair]bool{}, unchecked: map[kernel.ChainID][]findings.UncheckedChain{},
+		rules: a.ChainRules, undecided: map[pair][]string{}, failing: map[pair]bool{}, violating: map[pair]bool{}, unchecked: map[kernel.ChainID][]findings.UncheckedChain{},
 	}
 	for i := range a.IndeterminateFindings {
 		f := &a.IndeterminateFindings[i]
 		if !f.PassesNow {
 			s.undecided[pair{string(f.ControlID), string(f.AssetID)}] = f.MissingFields()
+		}
+	}
+	for _, list := range [][]remediation.Finding{a.Findings, a.MarkerFindings} {
+		for i := range list {
+			s.violating[pair{string(list[i].ControlID), string(list[i].AssetID)}] = true
 		}
 	}
 	for i := range a.RiskSignals {
@@ -152,6 +163,12 @@ func (s currentState) missingFields(f BaselineFinding) (fields []string, undecid
 		}
 	}
 	for _, u := range s.unchecked[kernel.ChainID(f.Chain)] {
+		// Without a scope ID, the field that links the resources is missing. That
+		// concerns f only if its controls don't pass: a chain needs at least two.
+		if u.ScopeID == "" && s.notPassing(f, u.ControlsUndecided) >= 2 {
+			undecided = true
+			fields = append(fields, u.MissingFields...)
+		}
 		if slices.ContainsFunc(f.Assets, func(a evaluation.SeenAsset) bool { return string(a.AssetID) == u.ScopeID }) {
 			undecided = true
 			fields = append(fields, u.MissingFields...)
@@ -161,10 +178,82 @@ func (s currentState) missingFields(f BaselineFinding) (fields []string, undecid
 	return slices.Compact(fields), undecided
 }
 
+// notPassing counts the controls of a chain that still fail, or are undecided,
+// on one of its assets. A file doesn't list undecided markers, only the chain
+// that lacks them, so undecided has those.
+func (s currentState) notPassing(f BaselineFinding, undecided []kernel.ControlID) int {
+	n := 0
+	for _, control := range f.Controls {
+		if slices.Contains(undecided, kernel.ControlID(control)) || slices.ContainsFunc(f.Assets, func(a evaluation.SeenAsset) bool {
+			p := pair{control, string(a.AssetID)}
+			_, undecided := s.undecided[p]
+			return undecided || s.failing[p] || s.violating[p]
+		}) {
+			n++
+		}
+	}
+	return n
+}
+
+// whyNotFixed returns why a chain that is gone may not be fixed, or "" if it
+// is. All its assets are seen and none of its controls is undecided.
+func (s currentState) whyNotFixed(f BaselineFinding) string {
+	switch {
+	case f.FindingID == "":
+		return ""
+	case len(f.Controls) == 0:
+		return reasonNoRecord
+	}
+	failing := func(in ...map[pair]bool) (controls []kernel.ControlID) {
+		for _, control := range f.Controls {
+			if slices.ContainsFunc(f.Assets, func(a evaluation.SeenAsset) bool {
+				return slices.ContainsFunc(in, func(m map[pair]bool) bool { return m[pair{control, string(a.AssetID)}] })
+			}) {
+				controls = append(controls, kernel.ControlID(control))
+			}
+		}
+		return controls
+	}
+	if f.Rule == nil {
+		if len(failing(s.violating, s.failing)) >= min(2, len(f.Controls)) {
+			return reasonNoRule
+		}
+		return ""
+	}
+	met := func(controls []kernel.ControlID) bool {
+		return len(controls) >= f.Rule.EscalationThreshold &&
+			!slices.ContainsFunc(f.Rule.RequiredControls, func(id kernel.ControlID) bool { return !slices.Contains(controls, id) })
+	}
+	now := findings.FindChainRule(s.rules, kernel.ChainID(f.Chain))
+	switch {
+	case !met(failing(s.violating, s.failing)):
+		return ""
+	case !met(failing(s.violating)):
+		return reasonNotYet
+	case now != nil && now.Same(f.Rule):
+		return "" // its resources no longer belong together
+	case !s.listed:
+		return reasonNoRules
+	}
+	return reasonChanged
+}
+
+// followRenames gives the chains of an older result the ID that they have in
+// the current evaluation.
+func followRenames(older []BaselineFinding, current *report.Assessment) {
+	renamed := current.RenamedChains()
+	for i := range older {
+		f := &older[i]
+		if c := renamed[report.ChainOnAsset{Chain: kernel.ChainID(f.Chain), Asset: asset.ID(f.AssetID)}]; c != nil {
+			f.Chain, f.FindingID = string(c.ChainID), string(c.FindingID)
+		}
+	}
+}
+
 // FindingsOf returns the findings of an evaluation, each with the assets and
 // controls that a later comparison needs.
 func FindingsOf(a *report.Assessment) []BaselineFinding {
-	out := FindingsFromEntries(a.BaselineEntries())
+	out := FindingsFromEntries(a.BaselineEntries(), a.ChainRules)
 	assets := seenAssets(a)
 	chains := map[string]*findings.CompoundFinding{}
 	for i := range a.ChainFindings {
@@ -189,8 +278,9 @@ func FindingsOf(a *report.Assessment) []BaselineFinding {
 	return out
 }
 
-// FindingsFromEntries converts baseline entries.
-func FindingsFromEntries(entries []evaluation.BaselineEntry) []BaselineFinding {
+// FindingsFromEntries converts baseline entries. rules are those of their
+// chains.
+func FindingsFromEntries(entries []evaluation.BaselineEntry, rules []findings.ChainRule) []BaselineFinding {
 	out := make([]BaselineFinding, len(entries))
 	for i := range entries {
 		e := &entries[i]
@@ -203,6 +293,7 @@ func FindingsFromEntries(entries []evaluation.BaselineEntry) []BaselineFinding {
 			Chain:            string(e.ChainID),
 			ChainDescription: e.ChainDescription,
 			Assets:           e.Assets,
+			Rule:             findings.FindChainRule(rules, e.ChainID),
 		}
 		if len(e.Assets) == 0 && e.AssetID != "" {
 			out[i].Assets = []evaluation.SeenAsset{{AssetID: e.AssetID}}

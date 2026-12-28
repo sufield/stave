@@ -13,7 +13,10 @@ import (
 // findings. When the number of failing controls meets the escalation
 // threshold, the chain engine emits a compound finding.
 type ChainDefinition struct {
-	ID                  kernel.ChainID     `yaml:"id"                  json:"id"`
+	ID kernel.ChainID `yaml:"id"                  json:"id"`
+	// FormerIDs are the IDs that the chain had in older versions, so that a
+	// result saved under one of them is still about this chain.
+	FormerIDs           []kernel.ChainID   `yaml:"former_ids,omitempty" json:"former_ids,omitempty"`
 	Description         string             `yaml:"description"         json:"description"`
 	ControlIDs          []kernel.ControlID `yaml:"controls"            json:"controls"`
 	EscalationThreshold int                `yaml:"escalation_threshold" json:"escalation_threshold"`
@@ -50,6 +53,11 @@ type ChainDefinition struct {
 	// asset.ID, but the chain semantically lives at the user-pool
 	// level — scope_field reunites them.
 	ScopeField string `yaml:"scope_field,omitempty" json:"scope_field,omitempty"`
+
+	// LinkedByID lists the controls whose resource the others name by its own
+	// asset ID, such as a bucket by its ARN. Such a resource never has the
+	// ScopeField, so it isn't missing there.
+	LinkedByID []kernel.ControlID `yaml:"linked_by_id,omitempty" json:"linked_by_id,omitempty"`
 
 	// ImplicitDependencies declares computations this chain's correctness
 	// depends on that are not member controls. The Fallback field on each
@@ -277,6 +285,11 @@ func (c *ChainDefinition) Validate() error {
 			return fmt.Errorf("chain %s: required control %s is not in controls, so it can never count; add it to controls or remove it from required_controls", c.ID, id)
 		}
 	}
+	for _, id := range c.LinkedByID {
+		if !c.HasScopeField() || !slices.Contains(c.ControlIDs, id) {
+			return fmt.Errorf("chain %s: linked_by_id names %s, which needs a scope_field and must be in controls", c.ID, id)
+		}
+	}
 	if c.HasInvalidScope() {
 		return fmt.Errorf("chain %s: invalid scope %q (must be \"asset\", \"global\", or \"account\")", c.ID, c.Scope)
 	}
@@ -286,6 +299,11 @@ func (c *ChainDefinition) Validate() error {
 // Requires reports whether the chain fires only if this control fails.
 func (c *ChainDefinition) Requires(id kernel.ControlID) bool {
 	return slices.Contains(c.RequiredControls, id)
+}
+
+// IsLinkedByID reports whether the control's resource is named by its own ID.
+func (c *ChainDefinition) IsLinkedByID(id kernel.ControlID) bool {
+	return slices.Contains(c.LinkedByID, id)
 }
 
 // ValidateCapabilities checks that every precondition and postcondition

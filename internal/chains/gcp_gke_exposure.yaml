@@ -1,12 +1,14 @@
 id: gcp_gke_exposure
 description: >
-  GKE cluster with public API plus legacy ABAC or no Workload
-  Identity. Kubernetes control plane exposed with either coarse
-  authorization or shared node credentials.
+  The API server of a GKE cluster is reachable from the internet, and at
+  least one of these is true: the cluster uses legacy ABAC, or Workload
+  Identity is off, so pods use the credentials of their node.
 controls:
   - CTL.GCP.GKE.PRIVATE.001
   - CTL.GCP.GKE.ABAC.001
   - CTL.GCP.GKE.WORKLOAD.001
+required_controls:
+  - CTL.GCP.GKE.PRIVATE.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

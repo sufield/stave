@@ -322,8 +322,9 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 			enriched.Findings = nil
 			enriched.MarkerFindings = nil
 		}
-		if !includeAtomic { // only a comparison needs the list, and it needs all findings
+		if !includeAtomic { // only a comparison needs the lists, and it needs all findings
 			enriched.Result.Assets = nil
+			enriched.Result.ChainRules = nil
 		}
 		if findingsOnly {
 			enriched.IndeterminateFindings = nil

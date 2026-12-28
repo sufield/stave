@@ -40,11 +40,10 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Run make demo first.")
 		os.Exit(2)
 	}
-	conn, err := lab.LocalEmulator(ls) // refuses anything but the local emulator
+	conn, err := lab.LocalEmulator(ls, ps.Region, ps.Retries) // refuses anything but the local emulator
 	if err != nil {
 		fail(err)
 	}
-	conn.Region, conn.Retries = ps.Region, ps.Retries
 	if err := utils.RestartClean(conn); err != nil {
 		fail(err)
 	}

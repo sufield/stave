@@ -14,8 +14,9 @@ description: >
   and accumulates Lambda invocation cost. Distinct from
   CTL.LAMBDA.URL.AUTH.001 which guards Function URL AuthType
   NONE; this control guards the API Gateway integration
-  layer, where the public-invocability gate is the route's
-  authorizer rather than the function URL config.
+  layer, where the route's authorizer decides who can call.
+  For a function URL, AuthType and the function's own policy
+  decide it together.
 domain: access
 severity: high
 compliance:

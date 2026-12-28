@@ -1,23 +1,23 @@
 id: lambda_overprivileged_execution
 description: >
-  Lambda execution role is overprivileged, the role's trust policy
-  allows any Lambda function in the account to assume it, and the
-  role is shared across multiple functions. An attacker who
-  compromises any single function — or creates a new one with
-  lambda:CreateFunction — inherits broad permissions that reach
-  every other function's data. Threshold of 2: any two of the three
-  conditions compound into a meaningful risk. All three together is
-  the worst case — broad permissions, unscoped assumption, shared
-  blast radius.
+  The execution role of a Lambda function has more access than it needs,
+  and at least one of these is true for the same role: its trust policy
+  doesn't limit which functions may use it, or several functions share it.
+  Whoever controls one such function gets all the access of the role.
 controls:
   - CTL.LAMBDA.ROLE.LEASTPRIV.001
   - CTL.IAM.ROLE.LAMBDA.SCOPING.001
   - CTL.LAMBDA.ROLE.SHARED.001
+required_controls:
+  - CTL.LAMBDA.ROLE.LEASTPRIV.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.compute.execution_role.arn
+linked_by_id:
+  - CTL.IAM.ROLE.LAMBDA.SCOPING.001
 preconditions:
   - automation_hijack
 postconditions:
   - iam_credential_theft
-scope: global
 implicit_dependencies: []

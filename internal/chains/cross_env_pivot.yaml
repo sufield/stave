@@ -1,14 +1,16 @@
 id: cross_env_pivot
 description: >
-  Non-production environment can reach production resources through
-  transitive trust, combined with weak environment isolation controls.
-  A compromised dev credential becomes a production breach when bridge
-  roles exist and zero trust perimeter enforcement is missing.
+  A production role can be reached from a lower environment through a
+  chain of trusted roles, and at least one of these is true for the same
+  role: it gives a non-production environment direct access to production,
+  or it trusts a whole account without an external ID condition. A stolen
+  non-production credential can become access to production.
 controls:
   - CTL.IAM.CROSS.ENV.001
   - CTL.IAM.CROSS.ENV.PATH.001
-  - CTL.IAM.ZT.PERIMETER.001
   - CTL.IAM.TRUST.EXTERNALID.001
+required_controls:
+  - CTL.IAM.CROSS.ENV.PATH.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

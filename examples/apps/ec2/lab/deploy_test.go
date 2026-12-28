@@ -3,6 +3,7 @@ package lab
 import (
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -25,14 +26,20 @@ func fakeEmulator(t *testing.T, endpoint string) (s Settings, dir string) {
 func TestOnlyTheEmulatorIsAccepted(t *testing.T) {
 	for _, ok := range []string{"https://127.0.0.1:9297", "https://localhost:9297", "https://[::1]:9297", "https://emulator:9297"} {
 		s, _ := fakeEmulator(t, ok)
-		if _, err := LocalEmulator(s); err != nil {
+		conn, err := LocalEmulator(s, "us-east-1", 3)
+		if err != nil {
 			t.Errorf("%s: %v", ok, err)
+		}
+		for field, v := range reflect.ValueOf(conn).Fields() {
+			if v.IsZero() {
+				t.Errorf("%s: the connection has no %s", ok, field.Name)
+			}
 		}
 	}
 	for _, bad := range []string{"http://127.0.0.1:9297", "https://ec2.amazonaws.com", "https://10.0.0.5:9297",
 		"https://127.0.0.1.example.com", "https://127.0.0.1@ec2.amazonaws.com", "https://emulator.example.com"} {
 		s, _ := fakeEmulator(t, bad)
-		if _, err := LocalEmulator(s); err == nil {
+		if _, err := LocalEmulator(s, "us-east-1", 3); err == nil {
 			t.Errorf("%q accepted", bad)
 		}
 	}
@@ -44,7 +51,7 @@ func TestStoppedEmulator(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, "emulator_credentials")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := LocalEmulator(s); err == nil || !strings.Contains(err.Error(), "is the AWS emulator running?") {
+	if _, err := LocalEmulator(s, "us-east-1", 3); err == nil || !strings.Contains(err.Error(), "is the AWS emulator running?") {
 		t.Errorf("stopped emulator: %v", err)
 	}
 }

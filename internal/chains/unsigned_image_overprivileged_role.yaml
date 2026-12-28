@@ -1,0 +1,23 @@
+id: unsigned_image_overprivileged_role
+former_ids: [unsigned_production_image]
+description: >
+  An ECR repository accepts images without a verified signature, and the
+  task role of an ECS task in the same account has more access than it
+  needs. If the task runs an image from that repository, whoever can
+  replace the image gets that access. If the repository doesn't scan
+  images, that is listed too.
+controls:
+  - CTL.ECR.SIGNING.001
+  - CTL.ECR.SCAN.001
+  - CTL.ECS.TASKMETADATA.001
+required_controls:
+  - CTL.ECS.TASKMETADATA.001
+  - CTL.ECR.SIGNING.001
+escalation_threshold: 2
+compound_severity: high
+scope: account
+preconditions:
+  - iam_credential_theft
+postconditions:
+  - container_code_execution
+implicit_dependencies: []

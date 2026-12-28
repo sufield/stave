@@ -23,7 +23,7 @@ func TestEntriesToDomain(t *testing.T) {
 			AssetType:   "s3_bucket",
 		},
 	}
-	domain := reporting.FindingsFromEntries(entries)
+	domain := reporting.FindingsFromEntries(entries, nil)
 	if len(domain) != 1 {
 		t.Fatalf("len = %d", len(domain))
 	}
@@ -36,7 +36,7 @@ func TestEntriesToDomain(t *testing.T) {
 }
 
 func TestEntriesToDomain_Empty(t *testing.T) {
-	domain := reporting.FindingsFromEntries(nil)
+	domain := reporting.FindingsFromEntries(nil, nil)
 	if len(domain) != 0 {
 		t.Fatalf("len = %d", len(domain))
 	}
@@ -92,7 +92,7 @@ func TestRoundTrip(t *testing.T) {
 			AssetType:   "s3_bucket",
 		},
 	}
-	domain := reporting.FindingsFromEntries(original)
+	domain := reporting.FindingsFromEntries(original, nil)
 	roundTrip, err := domainToEntries(domain)
 	if err != nil {
 		t.Fatalf("domainToEntries: %v", err)

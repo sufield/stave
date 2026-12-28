@@ -10,6 +10,7 @@ package architecture_test
 // offending controls/chains/fields so the catalog author can triage.
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,6 +20,8 @@ import (
 	"github.com/sufield/stave/internal/collectorcontract"
 	"github.com/sufield/stave/internal/controldata"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/kernel"
+	corepredicate "github.com/sufield/stave/internal/core/predicate"
 )
 
 func loadCatalog(t *testing.T) ([]policy.ControlDefinition, []policy.ChainDefinition) {
@@ -41,6 +44,60 @@ func loadCatalog(t *testing.T) ([]policy.ControlDefinition, []policy.ChainDefini
 	}
 
 	return controls, chains
+}
+
+// "present, or equal to true" also fires on false: present already holds.
+// The same goes for any test next to present on one field in an any block.
+func TestNoPresentBesideAnotherTest(t *testing.T) {
+	bad := policy.UnsafePredicate{Any: []policy.PredicateRule{
+		{Field: corepredicate.NewFieldPath("properties.a"), Op: corepredicate.OpEq, Value: policy.Bool(true)},
+		{Any: []policy.PredicateRule{{Field: corepredicate.NewFieldPath("properties.a"), Op: corepredicate.OpPresent}}},
+	}}
+	if got := presentBesideAnotherTest(bad); !slices.Equal(got, []string{"properties.a"}) {
+		t.Fatalf("the check found %v in a predicate with the pattern, want [properties.a]", got)
+	}
+	controls, _ := loadCatalog(t)
+	for _, ctl := range controls {
+		for _, field := range presentBesideAnotherTest(ctl.UnsafePredicate) {
+			t.Errorf("%s: %s is tested with present and with another operator in one any block, so the other test has no effect. Remove present", ctl.ID, field)
+		}
+	}
+}
+
+// presentBesideAnotherTest returns the fields that one any block tests with
+// present and with something else. An any block directly inside another one is
+// the same block.
+func presentBesideAnotherTest(p policy.UnsafePredicate) []string {
+	var out []string
+	var flat func(rules []policy.PredicateRule) []policy.PredicateRule
+	flat = func(rules []policy.PredicateRule) []policy.PredicateRule {
+		var all []policy.PredicateRule
+		for _, r := range rules {
+			if r.Field.String() != "" {
+				all = append(all, r)
+			}
+			all = append(all, flat(r.Any)...)
+		}
+		return all
+	}
+	check := func(rules []policy.PredicateRule) {
+		present, tests := map[string]bool{}, map[string]int{}
+		for _, r := range flat(rules) {
+			tests[r.Field.String()]++
+			if r.Op == corepredicate.OpPresent {
+				present[r.Field.String()] = true
+			}
+		}
+		for field := range present {
+			if tests[field] > 1 {
+				out = append(out, field)
+			}
+		}
+	}
+	check(p.Any)
+	p.Walk(func(r policy.PredicateRule) { check(r.Any) })
+	slices.Sort(out)
+	return slices.Compact(out)
 }
 
 // F1: Every property path a control reads should exist in the collector contract.
@@ -137,7 +194,8 @@ func TestCompoundSeverityEscalates(t *testing.T) {
 	}
 }
 
-// F5: Asset-scoped chains must have at least one asset type common to all controls.
+// F5: No control of an asset-scoped chain is dead weight: each can fail on an
+// asset type on which the chain can fire. The others may be a choice.
 func TestNoDeadAssetScopedChains(t *testing.T) {
 	controls, chains := loadCatalog(t)
 
@@ -146,51 +204,38 @@ func TestNoDeadAssetScopedChains(t *testing.T) {
 		ctlIndex[string(controls[i].ID)] = &controls[i]
 	}
 
-	var dead int
 	for _, ch := range chains {
 		if ch.Scope != "" && ch.Scope != policy.ScopeAsset {
 			continue
 		}
 
-		if len(ch.ControlIDs) == 0 {
-			continue
+		// Every control must be able to count: on some asset type it fits, all
+		// required controls fit too, and enough others to fire.
+		fits := func(id kernel.ControlID, assetType kernel.AssetType) bool {
+			ctl := ctlIndex[string(id)]
+			return ctl == nil || len(ctl.ApplicableAssetTypes) == 0 || slices.Contains(ctl.ApplicableAssetTypes, assetType)
 		}
-
-		// Compute intersection of applicable asset types.
-		var intersection map[string]bool
-		for i, cid := range ch.ControlIDs {
-			ctl, ok := ctlIndex[string(cid)]
-			if !ok {
-				continue
+		types := []kernel.AssetType{""} // fits only controls for every type
+		for _, id := range ch.ControlIDs {
+			if ctl := ctlIndex[string(id)]; ctl != nil {
+				types = append(types, ctl.ApplicableAssetTypes...)
 			}
-			types := make(map[string]bool, len(ctl.ApplicableAssetTypes))
-			for _, at := range ctl.ApplicableAssetTypes {
-				types[string(at)] = true
-			}
-			if i == 0 || intersection == nil {
-				intersection = types
-			} else {
-				for k := range intersection {
-					if !types[k] {
-						delete(intersection, k)
+		}
+		for _, id := range ch.ControlIDs {
+			if !slices.ContainsFunc(types, func(assetType kernel.AssetType) bool {
+				n := 0
+				for _, other := range ch.ControlIDs {
+					if fits(other, assetType) {
+						n++
+					} else if slices.Contains(ch.RequiredControls, other) {
+						return false
 					}
 				}
+				return fits(id, assetType) && n >= ch.EscalationThreshold
+			}) {
+				t.Errorf("chain %s: no asset type lets %s count with enough of the other controls", ch.ID, id)
 			}
 		}
-
-		if len(intersection) == 0 {
-			dead++
-			if dead <= 10 {
-				t.Errorf("dead chain %s: scope=%q, no common asset type across %d controls",
-					ch.ID, ch.Scope, len(ch.ControlIDs))
-			}
-		}
-	}
-	if dead > 10 {
-		t.Errorf("... and %d more dead asset-scoped chains", dead-10)
-	}
-	if dead > 0 {
-		t.Errorf("total: %d asset-scoped chains with empty asset type intersection", dead)
 	}
 }
 
@@ -358,5 +403,27 @@ func TestChainMembersExist(t *testing.T) {
 				t.Errorf("chain %s names unknown control %s: fix the ID in internal/chains or add the control", ch.ID, cid)
 			}
 		}
+	}
+}
+
+// An old ID leads to one chain, so it is in no other chain and isn't in use.
+func TestFormerChainIDsAreUnique(t *testing.T) {
+	_, chains := loadCatalog(t)
+	seen := map[kernel.ChainID]bool{}
+	for i := range chains {
+		seen[chains[i].ID] = true
+	}
+	renamed := 0
+	for i := range chains {
+		for _, id := range chains[i].FormerIDs {
+			renamed++
+			if seen[id] {
+				t.Errorf("%s: the former ID %s is in use", chains[i].ID, id)
+			}
+			seen[id] = true
+		}
+	}
+	if renamed < 4 {
+		t.Errorf("%d former IDs, want at least the 4 of the renamed chains", renamed)
 	}
 }

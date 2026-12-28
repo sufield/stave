@@ -80,6 +80,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Chains now fire only when they show what they say. After the update, some chains
+  are gone from your results, some have a new ID, and some are less severe.** Nothing
+  in your account changed, and the findings of the single controls stay.
+  `sagemaker_notebook_exposure`, for example, fired on root access and missing
+  encryption alone, without any internet access.
+
+  **Save old results again.** Run `stave apply` and `stave ci baseline save` once with
+  this version. Older files don't say when a chain fires, so `stave diff` on two files
+  and `stave ci baseline check` can call a chain `undecided` (exit 5) that you really
+  fixed. They no longer call a chain resolved only because its rule, its ID or the
+  field that links its resources changed; the new field `reason` says why.
+
+  **Seven chains have a new ID.** Change it where you use it, such as in filters. Stave
+  itself knows that old and new are the same chain, also in a saved baseline.
+
+  | Old | New |
+  |---|---|
+  | `cloudflare_production_misconfiguration` | `cloudflare_devmode_weak_tls` |
+  | `efs_phi_exposure_path` | `efs_root_access_not_denied` |
+  | `eol_database_phi_exposure` | `eol_database_unencrypted_or_public` |
+  | `lambda_shadow_admin` | `lambda_code_change_passes_any_role` |
+  | `sagemaker_notebook_to_production` | `sagemaker_notebook_passes_any_role` |
+  | `shadow_admin_by_accumulation` | `role_outgrew_its_purpose` |
+  | `unsigned_production_image` | `unsigned_image_overprivileged_role` |
+
+  **Eleven chains are less severe.**
+  - High, not critical: `agent_credential_exfiltration`, `agent_sandbox_escape_path`,
+    `agentic_soc_exposed_pivot`, `bastion_bypass_unmonitored`,
+    `data_exfiltration_staging`, `ecs_ssrf_credential_theft`,
+    `eventbridge_injection_surface`, `sagemaker_notebook_passes_any_role`,
+    `shadow_api_exposure` and `vpc_lateral_movement`.
+  - Medium, not high: `ecr_pullthrough_poisoned_image`.
+
+  **79 chains have a new rule, and most need more to fire.** The control that shows the
+  main fact must fail. Where the others are a choice, the text says "at least one of".
+  Some that you may notice:
+  - A Lambda function counts as open to everyone only when its URL has AuthType NONE
+    and its own policy lets everyone in. With a strict policy, callers get a 403 error.
+    This is about `lambda_public_exposure`, `lambda_resource_exhaustion`,
+    `lambda_total_compromise`, `lambda_blind_execution` and
+    `lambda_url_role_sensitive_path`. `CTL.LAMBDA.URL.AUTH.001` finds the same
+    functions as before, but its text no longer says that such a policy has no effect.
+  - `lambda_public_ddos` is only about API Gateway routes without a login, and
+    `shadow_api_exposure` only about REST APIs. Function URLs are in the chains above.
+  - `public_phi_exposure` needs one bucket that is public and tagged PHI.
+  - `enclave_egress_violation` needs a VPC that its owner marked as egress-restricted.
+    One open security group no longer fires it.
+  - `staging_endpoint_exposed` needs one unused non-production resource that is
+    exposed. If anyone can read such a bucket, the new, critical chain
+    `stale_staging_open_to_anyone` fires.
+
+  **More chains are in `unchecked_chains`.** Stave lists a chain there when it may
+  apply, but your snapshot lacks a field, and names it in `missing_fields`:
+  - `account_id`, or another field that links resources, such as `network.vpc_id`.
+    Before, such chains were left out silently.
+  - `compute.policy.public_invoke` and
+    `compute.policy.public_invoke_has_source_condition` for the Lambda chains above.
+  - `scp_organization_id` for `kms_ransomware_enablement_path`. For a key in the
+    management account it stays there, because service control policies don't apply
+    to that account.
+
+  **If you write your own chains:** `former_ids` names the old IDs of a renamed chain,
+  and `linked_by_id` names the controls whose resource is found by its own ID.
+  `stave apply --include-atomic` and baselines save the rules in `chain_rules`.
+  EvalVersion is stave-cel/1.18.
+- **`CTL.BEDROCK.KB.MARKER.INDEXES.001` is undecided, not passed, when
+  `target_bucket_arn` is missing.**
+
 - **Flags that Stave removed, moved or refuses now. A script that passes one of
   them stops with exit 2, and the message says what to do.** Before, Stave
   accepted these flags and ignored them.
@@ -373,6 +441,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Three controls no longer fire when the setting is `false`.**
+  `CTL.LIFECYCLE.STAGING.STALE.001` fired on resources that are in use,
+  `CTL.RDS.ALARM.REPLICATION.001` on instances without a read replica, and
+  `CTL.AZURE.LOGANALYTICS.ACCESS.001` on workspaces without internet access.
+  They fire on `true`, pass on `false`, and are undecided when the value is
+  missing. `CTL.LIFECYCLE.STAGING.STALE.001` also asks only for the fields that
+  the resource type has.
+
+- **`stave lint --strict` no longer says "Validation passed" when warnings make
+  it fail.** It now says "Validation failed: --strict treats warnings as
+  errors", and `valid` in the JSON is `false`. The exit code is still 2.
+- **`stave apply --trace` writes its entries in a fixed order,** by control and
+  then by asset, so two traces can be compared.
+- **`stave apply --trace` no longer writes an empty trace** when the same run was
+  made before. Stave took that answer from its cache, which has no trace.
 - **Names leaked although you asked to hide them.**
   - `STAVE_SANITIZE=1` did nothing: the help promised it, but the variable
     didn't exist, so every real name was printed without a warning. It now

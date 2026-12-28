@@ -1,12 +1,14 @@
 id: gcp_storage_exposure
 description: >
-  Public bucket plus either no logging or no retention. Data exposed
-  to the internet with either no forensic trail or no deletion
-  protection.
+  A Cloud Storage bucket is public, and at least one of these is true:
+  access isn't logged, or no retention policy keeps its objects from being
+  deleted.
 controls:
   - CTL.GCP.STORAGE.PUBLIC.001
   - CTL.GCP.STORAGE.LOG.001
   - CTL.GCP.STORAGE.RETENTION.001
+required_controls:
+  - CTL.GCP.STORAGE.PUBLIC.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

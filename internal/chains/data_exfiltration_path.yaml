@@ -1,15 +1,17 @@
 id: data_exfiltration_path
 description: >
-  Sensitive data readable by compute with internet egress and weak
-  monitoring. The combination of data access, outbound connectivity,
-  and missing audit trail creates an exfiltration path where a
-  compromised instance can copy sensitive data to an external
-  destination with minimal detection risk.
+  Compute with a path to the internet can read sensitive data, and at
+  least one of these gaps is in the same account: compute with internet
+  egress can write to any resource, a VPC has no flow logs, or a trail
+  doesn't log S3 reads. Whoever controls that compute can copy the data
+  out.
 controls:
   - CTL.EXPOSURE.EXFIL.001
   - CTL.EXPOSURE.EXFIL.002
   - CTL.VPC.FLOWLOG.001
   - CTL.CLOUDTRAIL.DATAREAD.001
+required_controls:
+  - CTL.EXPOSURE.EXFIL.001
 escalation_threshold: 2
 compound_severity: critical
 scope: account

@@ -1,11 +1,14 @@
 id: m365_sharepoint_data_exposure
 description: >
-  Anonymous sharing links plus either unmanaged device sync or
-  legacy auth. Multiple data leakage paths for SharePoint documents.
+  SharePoint allows sharing links that work without signing in, and at
+  least one of these is true: OneDrive syncs files to unmanaged devices,
+  or clients may use legacy authentication.
 controls:
   - CTL.M365.SHAREPOINT.SHARING.001
   - CTL.M365.SHAREPOINT.SYNC.001
   - CTL.M365.SHAREPOINT.MODERNAUTH.001
+required_controls:
+  - CTL.M365.SHAREPOINT.SHARING.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

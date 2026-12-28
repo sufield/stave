@@ -15,12 +15,11 @@ CREATE TABLE _snapshot_meta (
 
 -- The JSON transform gave Stave, and what Stave found in it.
 CREATE TABLE contract (json TEXT NOT NULL);
-CREATE TABLE checked (control TEXT PRIMARY KEY NOT NULL); -- the controls this app collects the data for
-CREATE TABLE findings (
+CREATE TABLE findings ( -- only of EC2_CONTROLS, the controls this app collects the data for
   instance TEXT NOT NULL, control TEXT NOT NULL, severity TEXT NOT NULL, title TEXT NOT NULL,
   PRIMARY KEY (instance, control)
 );
-CREATE TABLE undecided (instance TEXT NOT NULL, control TEXT NOT NULL); -- data is missing: neither a finding nor a pass
+CREATE TABLE undecided (instance TEXT NOT NULL, control TEXT NOT NULL); -- other controls: their data is missing, so neither a finding nor a pass
 
 -- Findings that are worse together, and the controls that caused each chain.
 CREATE TABLE chains (
@@ -56,12 +55,12 @@ INSERT INTO plain VALUES
   ('CTL.EC2.IMDSV2.001', 'IMDSv1 allowed', 'This server now asks for a token'),
   ('CTL.EC2.PUBLIC.001', 'Public IP', 'This server no longer has a public IP');
 
--- Every checked finding and every chain, in plain words.
+-- Every finding and every chain, in plain words.
 CREATE VIEW problem AS
 SELECT f.instance, f.control AS name, 0 AS is_chain, coalesce(p.short, f.title) AS short, coalesce(x.no_fix, '') AS no_fix,
        iif(x.role <> '', 'An attacker can no longer steal the role''s keys without a token',
            coalesce(p.fixed, 'No longer true: ' || f.title)) AS fixed
-  FROM findings f JOIN checked USING (control) LEFT JOIN fixes x USING (instance, control) LEFT JOIN plain p USING (control)
+  FROM findings f LEFT JOIN fixes x USING (instance, control) LEFT JOIN plain p USING (control)
 UNION ALL
 SELECT instance, chain, 1, 'The attack chain', '', NULL FROM chains;
 
@@ -136,7 +135,7 @@ SELECT line FROM (
     FROM ec2_instance
   UNION ALL
   SELECT 1, printf('  %-8s  %s  %s  %s', upper(severity), instance, control, title)
-    FROM findings JOIN checked USING (control)
+    FROM findings
   UNION ALL
   SELECT 2, printf('  %-8s  %s  %s  attack chain, because of %s. At risk: %s', upper(c.severity), c.instance, c.chain,
            (SELECT group_concat(control, ' and ' ORDER BY control) FROM chain_controls k
@@ -146,7 +145,7 @@ SELECT line FROM (
     FROM chains c LEFT JOIN ec2_instance i ON i.arn = c.instance
   UNION ALL
   SELECT 3, printf('  %d other EC2 controls were not decided, because this app does not collect the data they need', count(DISTINCT control))
-    FROM undecided WHERE control NOT IN (SELECT control FROM checked)
+    FROM undecided HAVING count(*) > 0
   UNION ALL
   SELECT 4, char(10) || '  How to fix' WHERE EXISTS (SELECT 1 FROM fixes)
   UNION ALL

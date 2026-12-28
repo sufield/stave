@@ -1,13 +1,16 @@
 id: ad_golden_ticket_persistence
 description: >
-  Stale KRBTGT enables persistent Golden Ticket forgery. Stale Domain
-  Admin accounts provide cover. No Credential Guard means LSASS is
-  unprotected. Together these create a persistent, undetectable
-  domain compromise path.
+  The KRBTGT password is more than 180 days old, so anyone who once got
+  its hash can still forge Kerberos tickets, and a privileged group has
+  members who haven't signed in for 90 days. If Credential Guard is off,
+  that is listed too.
 controls:
   - CTL.AD.KRBTGT.ROTATION.001
   - CTL.AD.STALE.ADMIN.001
   - CTL.AD.CRED.GUARD.001
+required_controls:
+  - CTL.AD.STALE.ADMIN.001
+  - CTL.AD.KRBTGT.ROTATION.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

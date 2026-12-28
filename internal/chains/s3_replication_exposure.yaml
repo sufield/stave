@@ -1,13 +1,14 @@
 id: s3_replication_exposure
 description: >
-  Replication to public destination plus either delete replication
-  enabled or unencrypted replication path. Data replicates to an
-  unsafe destination AND either deletions propagate (no independent
-  backup) or the replication path is unencrypted.
+  A bucket replicates to a destination that is open to the public, and at
+  least one of these is true: deletions are replicated too, so the copy is
+  no independent backup, or the destination isn't encrypted.
 controls:
   - CTL.S3.REPLICATION.DEST.PUBLIC.001
   - CTL.S3.REPLICATION.DEST.DELETE.001
   - CTL.S3.REPLICATION.003
+required_controls:
+  - CTL.S3.REPLICATION.DEST.PUBLIC.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

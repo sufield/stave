@@ -40,6 +40,7 @@ type AssessmentRequest struct {
 	ChainFindings         []findings.CompoundFinding
 	NearMissChains        []findings.NearMissChain
 	UncheckedChains       []findings.UncheckedChain
+	ChainRules            []findings.ChainRule
 	AttackStageSummary    map[kernel.AttackStage]string
 	Issues                []evaluation.Issue
 	SkippedControls       []evaluation.SkippedControl
@@ -144,6 +145,7 @@ type Assessment struct {
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
 	UncheckedChains       []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
+	ChainRules            []findings.ChainRule          `json:"chain_rules,omitempty"`
 	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
 	Issues                []evaluation.Issue            `json:"issues,omitempty"`
 	RemediationGroups     []remediation.Group           `json:"remediation_groups,omitempty"`
@@ -209,6 +211,27 @@ func (a *Assessment) BaselineEntries() []evaluation.BaselineEntry {
 	return entries
 }
 
+// ChainOnAsset names a chain finding by its chain and representative asset.
+type ChainOnAsset struct {
+	Chain kernel.ChainID
+	Asset asset.ID
+}
+
+// RenamedChains returns the chain findings of a by the IDs that their chains
+// had in older versions.
+func (a *Assessment) RenamedChains() map[ChainOnAsset]*findings.CompoundFinding {
+	out := map[ChainOnAsset]*findings.CompoundFinding{}
+	for i := range a.ChainFindings {
+		c := &a.ChainFindings[i]
+		if rule := findings.FindChainRule(a.ChainRules, c.ChainID); rule != nil {
+			for _, id := range rule.FormerIDs {
+				out[ChainOnAsset{id, c.AssetID}] = c
+			}
+		}
+	}
+	return out
+}
+
 // NewAssessment constructs an Assessment with normalized slices
 // (nil → [] for stable JSON output).
 func NewAssessment(req AssessmentRequest) *Assessment {
@@ -226,6 +249,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		ChainFindings:         req.ChainFindings,
 		NearMissChains:        req.NearMissChains,
 		UncheckedChains:       req.UncheckedChains,
+		ChainRules:            req.ChainRules,
 		AttackStageSummary:    req.AttackStageSummary,
 		Issues:                req.Issues,
 		SkippedControls:       emptyIfNil(req.SkippedControls),
@@ -269,6 +293,9 @@ type AttestationChainEntry struct {
 	ControlsFailing []kernel.ControlID `json:"controls_failing"`
 	// UnseenAssets are the chain's assets that weren't seen.
 	UnseenAssets []findings.UnseenAsset `json:"unseen_assets,omitempty"`
+	// MissingFields has the field that links the chain's assets when they lack
+	// it now.
+	MissingFields []string `json:"missing_fields,omitempty"`
 }
 
 // AttestationRunInfo contains metadata for the verification process.

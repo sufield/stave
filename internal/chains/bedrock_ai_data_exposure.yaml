@@ -1,14 +1,15 @@
 id: bedrock_ai_data_exposure
 description: >
-  Bedrock AI platform without invocation logging, PII filtering, or
-  log encryption. User data flows through the AI pipeline unmonitored,
-  unfiltered, and unencrypted — prompts containing sensitive business
-  data are processed without audit trail, PII in responses is not
-  masked, and any logs that do exist are readable in plaintext.
+  A Bedrock guardrail has no filter for sensitive information, and at
+  least one of these is true in the same account: model invocations aren't
+  logged, or the invocation logs aren't encrypted. The guardrail doesn't
+  mask or block personal data in prompts and answers.
 controls:
   - CTL.BEDROCK.LOG.INVOCATION.001
   - CTL.BEDROCK.GUARDRAIL.PII.001
   - CTL.BEDROCK.LOG.ENCRYPT.001
+required_controls:
+  - CTL.BEDROCK.GUARDRAIL.PII.001
 escalation_threshold: 2
 compound_severity: critical
 scope: account

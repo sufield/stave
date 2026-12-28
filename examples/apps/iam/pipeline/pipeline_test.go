@@ -451,6 +451,15 @@ func TestBrokenSnapshotIsAnError(t *testing.T) {
 	}
 }
 
+// An assessment that isn't complete never leaves apply.
+func TestUndecidedGivesNoAssessment(t *testing.T) {
+	obs := `{"schema_version":"obs.v0.1","captured_at":"2026-01-01T00:00:00Z","generated_by":{"source_type":"aws-iam-snapshot","tool":"t","collected_by":"x"},
+		"assets":[{"id":"arn:aws:iam::111122223333:user/alice","type":"aws_iam_user","vendor":"aws","properties":{"identity":{"kind":"user"}}}]}`
+	if got, err := apply(t.Context(), []byte(obs), "CTL.IAM.ESCALATE."); err == nil || got != nil || !strings.Contains(err.Error(), "inconclusive") {
+		t.Errorf("assessment %v, error %v", got, err)
+	}
+}
+
 // A fault stops the run at the step that finds it, and the error starts with
 // that step's name, once. An empty account must not read as one with no problem.
 func TestErrorNamesItsStep(t *testing.T) {

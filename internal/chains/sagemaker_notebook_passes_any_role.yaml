@@ -1,0 +1,19 @@
+id: sagemaker_notebook_passes_any_role
+former_ids: [sagemaker_notebook_to_production]
+description: >
+  The execution role of a SageMaker notebook may pass any role in the
+  account to an AWS service, the notebook has direct internet access, and
+  its users have root access. A user can start a job with a stronger role,
+  if that role trusts the service, and can send the results out over the
+  internet.
+controls:
+  - CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001
+  - CTL.SAGEMAKER.NOTEBOOK.INTERNET.001
+  - CTL.SAGEMAKER.NOTEBOOK.ROOT.001
+escalation_threshold: 3
+compound_severity: high
+preconditions:
+  - automation_hijack
+postconditions:
+  - data_access
+implicit_dependencies: []

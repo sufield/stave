@@ -1,22 +1,16 @@
 id: lambda_public_exposure
 description: >
-  Any single public-exposure path is sufficient: Function URL
-  with AuthType NONE (existing CTL.LAMBDA.URL.AUTH.001),
-  Function URL with unrestricted CORS combined with
-  credentials (existing CTL.LAMBDA.URL.CORS.001), or
-  resource policy with public-invoke permission (existing
-  CTL.LAMBDA.INVOKE.PUBLIC.001). Threshold of 1 makes
-  this a fast-firing chain — each member is independently
-  a complete public invocation surface, and combining them
-  does not change the analysis (the function is already
-  publicly invocable from any of these paths). The chain
-  exists to surface the highest-severity exposure label
-  whenever any public path is present.
+  Anyone on the internet can call a Lambda function. Its URL has AuthType
+  NONE, so the URL checks nobody, and the function's own policy lets
+  everyone in without naming an account or a source. Either one alone
+  doesn't open the URL: with a strict policy, callers get a 403 error.
 controls:
   - CTL.LAMBDA.URL.AUTH.001
-  - CTL.LAMBDA.URL.CORS.001
-  - CTL.LAMBDA.INVOKE.PUBLIC.001
-escalation_threshold: 1
+  - CTL.LAMBDA.POLICY.PUBLIC.001
+required_controls:
+  - CTL.LAMBDA.URL.AUTH.001
+  - CTL.LAMBDA.POLICY.PUBLIC.001
+escalation_threshold: 2
 compound_severity: critical
 preconditions:
   - internet_access

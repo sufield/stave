@@ -25,6 +25,7 @@ scope: account
 # risk.NewScopeResolverFromSnapshots and the _self synthetic path
 # the catalog uses for asset-self references.
 scope_field: properties.identity.cognito.target_bucket_arn
+linked_by_id: [CTL.S3.MARKER.PHI.001]
 preconditions:
   - ungoverned_operation
 postconditions:

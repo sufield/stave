@@ -1,18 +1,17 @@
 id: vpc_lateral_movement
 description: >
-  Production and non-production workloads share a network path AND
-  either a bastion has unrestricted internal egress or inter-VPC
-  traffic transits the Transit Gateway without inspection. Multiple
-  lateral-movement substrates exist simultaneously: the
-  environments are not segmented at the network layer, AND either
-  a single compromised jump host reaches everything internally
-  or cross-VPC traffic is uninspected.
+  Production and non-production workloads share a VPC, and at least one of
+  these is true in the same account: a bastion host can reach everything
+  inside its network, or traffic between VPCs goes through a transit
+  gateway without inspection.
 controls:
   - CTL.VPC.SEGMENT.ENVMIX.001
   - CTL.VPC.SEGMENT.BASTION.001
   - CTL.VPC.SEGMENT.EASTWEST.001
+required_controls:
+  - CTL.VPC.SEGMENT.ENVMIX.001
 escalation_threshold: 2
-compound_severity: critical
+compound_severity: high
 scope: account
 preconditions:
   - network_access_vpc

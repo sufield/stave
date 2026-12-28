@@ -35,9 +35,16 @@ This chain fires only when *both* controls fail together -- dormant permissive p
 | `controls` | yes | List of control IDs that participate in the chain |
 | `escalation_threshold` | yes | Minimum co-failing controls to trigger the chain |
 | `required_controls` | no | Controls from `controls` that must all fail, as well as reaching the threshold. Use it for the control that shows what the chain claims, e.g. that the bucket is classified. They count toward the threshold. If one is undecided, the chain goes to `unchecked_chains` |
+| `former_ids` | no | IDs that the chain had in older versions. When you rename a chain, add its old ID: a result saved under it is still the same chain in `stave diff` and `stave ci`, neither resolved nor new |
+| `scope_field` | no | Property that links the resources, e.g. `properties.network.vpc_id`. The chain combines failures on resources with the same value. A resource without it counts under its own asset ID |
+| `linked_by_id` | no | Controls from `controls` whose resource the others name by its asset ID, e.g. a bucket by its ARN. Such a resource never has the `scope_field`. Without this, the chain goes to `unchecked_chains` with the field as missing |
 | `compound_severity` | yes | Severity of the compound finding (`critical`, `high`, `medium`, `low`) |
 | `preconditions` | no | Attack prerequisites (e.g. `data_access`, `iam_credential_theft`) |
 | `postconditions` | no | What the attacker achieves (e.g. `data_destruction`, `shadow_admin_access`) |
+
+A chain whose ID names a claim (public, sensitive data, cross-account, production or
+admin) must not fire without a control that shows it. `TestChainClaimsAreShown` in
+`architecture/` checks this, and has the list of exceptions with a reason for each.
 
 ## File Naming
 

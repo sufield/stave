@@ -317,6 +317,19 @@
       "scope_id": "api-staging.shopify.com"
     }
   ],
+  "chain_rules": [
+    {
+      "chain": "r53_subdomain_takeover",
+      "controls": [
+        "CTL.ROUTE53.DANGLING.S3.001",
+        "CTL.ROUTE53.DANGLING.CLOUDFRONT.001",
+        "CTL.ROUTE53.DANGLING.BEANSTALK.001",
+        "CTL.ROUTE53.DANGLING.EIP.001",
+        "CTL.ROUTE53.DANGLING.NS.001"
+      ],
+      "escalation_threshold": 1
+    }
+  ],
   "issues": [
     {
       "issue_id": "sha256:3559b73d0ad87216",

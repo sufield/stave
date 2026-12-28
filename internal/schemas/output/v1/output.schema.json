@@ -365,6 +365,13 @@
           "type": "array",
           "description": "Compound chains that did not fire but may be complete, because data is missing: at least one control fails in the scope, and failing plus undecided controls reach the chain's escalation_threshold. Informational; they do not affect the verdict or the exit code."
         },
+        "chain_rules": {
+          "type": "array",
+          "description": "The rules of the chains that fired, and of those that would have if their failing resources belonged together. Present with --include-atomic; stave diff and stave ci baseline check use it to tell a fixed chain from one whose rule changed.",
+          "items": {
+            "$ref": "#/$defs/ChainRule"
+          }
+        },
         "assets": {
           "type": "array",
           "description": "Every asset in the snapshots, and when it was last captured. Present with --include-atomic; stave diff and stave ci baseline check use it to tell a fixed asset from a missing one.",
@@ -715,6 +722,13 @@
           "description": "Assets of the chain that are missing from the newest snapshot, and when each was last seen.",
           "items": {
             "$ref": "#/$defs/UnseenAsset"
+          }
+        },
+        "missing_fields": {
+          "type": "array",
+          "description": "In undecided_chains: the missing fields, when the field that links the assets is one of them.",
+          "items": {
+            "type": "string"
           }
         }
       },
@@ -1244,6 +1258,22 @@
       },
       "type": "object"
     },
+    "ChainRule": {
+      "type": "object",
+      "description": "What makes a chain fire.",
+      "additionalProperties": true,
+      "required": ["chain", "controls", "escalation_threshold"],
+      "properties": {
+        "chain": {"type": "string", "description": "ID of the chain definition."},
+        "former_ids": {"type": "array", "items": {"type": "string"}, "description": "IDs that the chain had in older versions."},
+        "controls": {"type": "array", "items": {"type": "string"}, "description": "Member controls."},
+        "required_controls": {"type": "array", "items": {"type": "string"}, "description": "Member controls that must all fail."},
+        "escalation_threshold": {"type": "integer", "minimum": 1, "description": "How many member controls must fail."},
+        "scope": {"type": "string", "enum": ["asset", "account", "global"], "description": "How the chain joins resources. Absent means asset."},
+        "scope_field": {"type": "string", "description": "Property that joins the resources."},
+        "linked_by_id": {"type": "array", "items": {"type": "string"}, "description": "Member controls whose resource is found by its own ID."}
+      }
+    },
     "UncheckedChain": {
       "additionalProperties": true,
       "properties": {
@@ -1270,11 +1300,11 @@
             "type": "string"
           },
           "type": "array",
-          "description": "Fields the undecided controls lack. Absent when they are undecided because of too few snapshots."
+          "description": "Fields the undecided controls lack, and the field that links the assets when they lack it (scope_field, or account_id for scope account). Absent when they are undecided because of too few snapshots."
         },
         "scope_id": {
           "type": "string",
-          "description": "The asset ID, or the shared value when the chain groups assets by a property."
+          "description": "The asset ID, or the shared value when the chain groups assets by a property. Absent when the assets lack the field that links them."
         },
         "severity": {
           "type": "string",

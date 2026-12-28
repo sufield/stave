@@ -3,8 +3,8 @@ id: CTL.LAMBDA.CONFIG.CONCURRENCY.NOLIMIT.001
 name: Publicly Invocable Lambda Has No Concurrency Limit
 description: >
   Lambda functions that are publicly invocable (Function
-  URL with AuthType NONE, or API Gateway route with no
-  authorizer) must have reserved concurrency configured.
+  URL with AuthType NONE and a function policy that lets
+  everyone in, or API Gateway route with no authorizer) must have reserved concurrency configured.
   Without reserved concurrency the function competes with
   every other function in the account for the account-wide
   concurrency limit (default: 1000). For a publicly

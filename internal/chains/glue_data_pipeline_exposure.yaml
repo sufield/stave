@@ -1,16 +1,18 @@
 id: glue_data_pipeline_exposure
 description: >
-  Glue ETL pipeline with unencrypted S3 data, plaintext secrets in
-  job arguments, and an exposed data catalog. The combination creates
-  a complete data pipeline compromise: the attacker discovers the data
-  architecture via the public catalog, extracts credentials from job
-  arguments, and reads unencrypted data from S3.
+  The policy of a Glue Data Catalog allows public access, so anyone can
+  see how the data is organized, and at least one of these is true for a
+  Glue job in the same account: it doesn't encrypt the data that it writes
+  to S3, or its arguments contain secrets in plain text.
 controls:
   - CTL.GLUE.JOB.ENCRYPT.S3.001
   - CTL.GLUE.JOB.SECRETS.001
   - CTL.GLUE.CATALOG.POLICY.001
+required_controls:
+  - CTL.GLUE.CATALOG.POLICY.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
 preconditions:
   - s3_data_access
 postconditions:

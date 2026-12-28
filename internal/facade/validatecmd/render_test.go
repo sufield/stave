@@ -84,8 +84,26 @@ func TestOutputAndExit_WarningsOnly(t *testing.T) {
 	if err := r.ExitStatus(result); err != nil {
 		t.Errorf("expected nil for warnings without --strict, got %v", err)
 	}
-	strict := testReporter(&bytes.Buffer{}, false, false)
+	if !strings.Contains(buf.String(), "Validation passed (0 errors, 2 warnings)") {
+		t.Errorf("without --strict: %s", buf.String())
+	}
+	var strictOut bytes.Buffer
+	strict := testReporter(&strictOut, false, false)
 	strict.Strict = true
+	if err := strict.Write(result, hintContext{}); err != nil {
+		t.Fatalf("Write failed: %v", err)
+	}
+	if !strings.Contains(strictOut.String(), "Validation failed: --strict treats warnings as errors (0 errors, 2 warnings)") {
+		t.Errorf("with --strict: %s", strictOut.String())
+	}
+	strictOut.Reset()
+	strict.Format = "json"
+	if err := strict.Write(result, hintContext{}); err != nil {
+		t.Fatalf("Write failed: %v", err)
+	}
+	if !strings.Contains(strictOut.String(), `"valid": false`) {
+		t.Errorf("JSON with --strict: %s", strictOut.String())
+	}
 	if err := strict.ExitStatus(result); !errors.Is(err, appcontracts.ErrValidationFailed) {
 		t.Errorf("expected ErrValidationFailed for warnings with --strict, got %v", err)
 	}

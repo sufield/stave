@@ -21,14 +21,17 @@ const RemoveAll = "make clean"
 
 var defaultKeys = regexp.MustCompile(`\[default\][^\[]*?aws_access_key_id\s*=\s*(\S+)\s+aws_secret_access_key\s*=\s*(\S+)`)
 
-// LocalEmulator is the connection to the emulator s names. It refuses any
+// LocalEmulator is the connection to the emulator s names, with the region and
+// the number of retries that every AWS call uses. It refuses any
 // endpoint that might be real AWS; no setting can turn that refusal off.
-func LocalEmulator(s Settings) (utils.Connection, error) {
+func LocalEmulator(s Settings, region string, retries int) (utils.Connection, error) {
 	em := utils.Connection{
 		Endpoint:        s.Endpoint,
 		CredentialsFile: s.CredentialsFile,
 		CABundle:        s.CABundle,
 		Account:         s.Account,
+		Region:          region,
+		Retries:         retries,
 	}
 	u, err := url.Parse(em.Endpoint)
 	if err != nil {

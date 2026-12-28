@@ -5,6 +5,8 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -101,7 +103,7 @@ func TestSample(t *testing.T) {
 		t.Errorf("chains: %+v", chains)
 	}
 	for q, want := range map[string]string{
-		`SELECT instance || ' ' || control AS line FROM findings JOIN checked USING (control) ORDER BY line`: bad + " " + imds + "\n" + bad + " " + public,
+		`SELECT instance || ' ' || control AS line FROM findings ORDER BY line`: bad + " " + imds + "\n" + bad + " " + public,
 		`SELECT instance || ' ' || chain AS line FROM chains`:                                                bad + " " + chain,
 		`SELECT control AS line FROM chain_controls ORDER BY line`:                                           imds + "\n" + public,
 		`SELECT control || ' ' || value AS line FROM fixes, json_each(commands)`:                             imds + " aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-bad --http-tokens required",
@@ -273,6 +275,45 @@ func TestUndecided(t *testing.T) {
 	err := utils.CheckDecided(undecided, []string{imds, public})
 	if err == nil || !strings.Contains(err.Error(), public) || strings.Contains(err.Error(), "OTHER") {
 		t.Errorf("undecided: %v", err)
+	}
+}
+
+// An assessment that isn't complete never leaves apply.
+func TestUndecidedGivesNoAssessment(t *testing.T) {
+	path, _, err := evaluateSample(t, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	obs := []byte(query(t, path, `SELECT json AS line FROM contract`))
+	other := query(t, path, `SELECT min(control) AS line FROM undecided`)
+	if got, err := apply(t.Context(), obs, "CTL.EC2.", []string{other}); err == nil || got != nil {
+		t.Errorf("undecided %s: assessment %v, error %v", other, got, err)
+	}
+}
+
+// Only the findings of the controls this app checks are saved and get a fix, and
+// the assessment stays as Stave gave it.
+func TestOnlyCheckedFindings(t *testing.T) {
+	db, err := utils.CreateDatabase(t.Context(), "sqlite3", filepath.Join(t.TempDir(), "x.db"), schema)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	all := []stave.Finding{{ControlID: "CTL.EC2.OTHER.001", AssetID: bad}, {ControlID: imds, AssetID: bad}}
+	assessment := &stave.Assessment{Findings: slices.Clone(all)}
+	checked, err := utils.SaveFindings(t.Context(), db, nil, assessment, []string{imds, public})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var saved string
+	if err := db.QueryRow(`SELECT group_concat(control) FROM findings`).Scan(&saved); err != nil {
+		t.Fatal(err)
+	}
+	if len(checked) != 1 || checked[0].ControlID != imds || saved != imds {
+		t.Errorf("checked %v, saved %s, want only %s", checked, saved, imds)
+	}
+	if !reflect.DeepEqual(assessment.Findings, all) {
+		t.Errorf("the assessment changed: %v", assessment.Findings)
 	}
 }
 

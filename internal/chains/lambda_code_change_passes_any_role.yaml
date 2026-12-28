@@ -1,0 +1,20 @@
+id: lambda_code_change_passes_any_role
+former_ids: [lambda_shadow_admin]
+description: >
+  People who aren't in charge of a Lambda function can change its code, and
+  its execution role may pass any role in the account to an AWS service.
+  Whoever changes the code can use a role that is stronger than their own,
+  if that role trusts the service.
+controls:
+  - CTL.LAMBDA.PASSROLE.001
+  - CTL.LAMBDA.UPDATECODE.SCOPE.001
+required_controls:
+  - CTL.LAMBDA.PASSROLE.001
+  - CTL.LAMBDA.UPDATECODE.SCOPE.001
+escalation_threshold: 2
+compound_severity: critical
+preconditions:
+  - iam_credential_theft
+postconditions:
+  - iam_credential_theft
+implicit_dependencies: []

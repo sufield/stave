@@ -1,13 +1,10 @@
 id: enclave_egress_violation
 description: >
-  VPC declared as airgapped or egress-restricted has one or more
-  internet egress paths — IGW, NAT, peering, TGW, or VPN/DX.
-  Declared isolation intent does not match actual network posture.
-  The ExploitGym incident (July 2026) demonstrated this exact failure:
-  models escaped an isolated evaluation environment because the
-  environment's sole sanctioned egress path (a package-registry
-  proxy) provided uncontrolled internet connectivity. The
-  configuration was "isolated" in intent but not in topology.
+  The owner of a VPC marked it as egress-restricted, so traffic may leave it
+  only through VPC endpoints, but it has another way out, such as a gateway,
+  a peering connection or a VPN. Other weak spots in the same VPC are listed
+  too: security groups open to all outgoing traffic, DNS that can carry data
+  out, and endpoints that lead to someone else's service or allow everything.
 controls:
   - CTL.VPC.EGRESS.ENDPOINT.ONLY.001
   - CTL.VPC.IGW.UNNECESSARY.001
@@ -15,9 +12,16 @@ controls:
   - CTL.VPC.DNS.ISOLATED.EXFIL.001
   - CTL.VPC.ENDPOINT.INTERFACE.CROSSACCOUNT.001
   - CTL.VPC.ENDPOINT.INTERFACE.DEFAULTPOLICY.001
+required_controls:
+  - CTL.VPC.EGRESS.ENDPOINT.ONLY.001
 escalation_threshold: 1
 compound_severity: critical
 scope: account
+scope_field: properties.network.vpc_id
+linked_by_id:
+  - CTL.VPC.EGRESS.ENDPOINT.ONLY.001
+  - CTL.VPC.IGW.UNNECESSARY.001
+  - CTL.VPC.DNS.ISOLATED.EXFIL.001
 preconditions:
   - network_access_ec2
 postconditions:

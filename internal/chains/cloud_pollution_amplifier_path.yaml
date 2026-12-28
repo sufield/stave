@@ -1,20 +1,16 @@
 id: cloud_pollution_amplifier_path
 description: >
-  Cloud pollution amplifies attack surface: account has stale
-  credentials with administrative permissions AND long-running
-  instances on stale AMIs with public IPs AND IMDSv2 is not
-  enforced by SCP. Farris's thesis: abandoned resources accumulate
-  misconfigurations because nobody maintains them. This chain
-  detects the compound state where pollution across IAM and
-  compute creates an attack path — a stale admin key is the entry
-  point, a long-running public instance is the pivot, and IMDSv1
-  on the instance enables credential theft from the instance
-  metadata service. Neither alone is the highest priority;
-  together they are a named pattern.
+  An IAM user with administrator permissions hasn't used their credentials
+  for 90 days or more, and in the same account an EC2 instance that has
+  run too long on an old image has a public IP address. Each is a way into
+  the account. If no SCP requires IMDSv2, that is listed too.
 controls:
   - CTL.IAM.POLLUTION.STALEADMIN.001
   - CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001
   - CTL.IAM.SCP.IMDSV2.001
+required_controls:
+  - CTL.IAM.POLLUTION.STALEADMIN.001
+  - CTL.EC2.POLLUTION.LONGRUNNING.PUBLIC.001
 escalation_threshold: 2
 compound_severity: critical
 scope: account

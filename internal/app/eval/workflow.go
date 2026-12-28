@@ -175,7 +175,8 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 
 	var report evaluation.ComplianceReport
 	cacheHit := false
-	if cached, ok := cache.Load(cacheKey); ok {
+	// A cached report has no trace, so a run that records one evaluates again.
+	if cached, ok := cache.Load(cacheKey); ok && cfg.Tracer == nil {
 		report = cached
 		cacheHit = true
 		// ControlRemediation is json:"-", so the cache's JSON
@@ -382,6 +383,7 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 		passed, undecided := report.CollectVerdicts()
 		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), scopeResolver)
 		report.UncheckedChains = risk.DetectUncheckedChains(failures, undecided, chainDefs, scopeResolver)
+		report.ChainRules = risk.ChainRules(failures, chainDefs, report.ChainFindings)
 	}
 
 	// Ingest pre-computed graph-based chain findings from Soufflé

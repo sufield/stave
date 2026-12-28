@@ -9,7 +9,7 @@
 //
 // The example also demonstrates the EXPOSED compound — when
 // CTL.LIFECYCLE.STAGING.STALE.001 fires together with a
-// public-access control on the same asset, the chain
+// public list, IP address or API endpoint on the same asset, the chain
 // `staging_endpoint_exposed` (chains/staging_endpoint_exposed.yaml)
 // escalates compound severity to HIGH.
 //

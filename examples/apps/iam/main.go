@@ -24,6 +24,11 @@ import (
 )
 
 func main() {
+	name := flag.String("lab", "", "the lab to set up: its number or name; without it, IAM_LAB in lab/lab.env")
+	flag.Parse()
+	if flag.NArg() > 0 {
+		fail(fmt.Errorf("unexpected argument %q; the only flag is -lab", flag.Arg(0)))
+	}
 	// pipeline.env and lab/lab.env, read once: Go has no defaults.
 	ps, err := utils.ReadSettings()
 	if err != nil {
@@ -33,10 +38,8 @@ func main() {
 	if err != nil {
 		fail(err)
 	}
-	name := flag.String("lab", ls.Lab, "the lab to set up: its number or name")
-	flag.Parse()
-	if flag.NArg() > 0 {
-		fail(fmt.Errorf("unexpected argument %q; the only flag is -lab", flag.Arg(0)))
+	if flag.NFlag() == 0 { // no -lab
+		*name = ls.Lab
 	}
 	labs, err := lab.FindLabs(*name)
 	if err != nil {
@@ -45,11 +48,10 @@ func main() {
 	if len(labs) != 1 {
 		fail(fmt.Errorf("%q is %d labs; choose one, such as LAB=4", *name, len(labs)))
 	}
-	conn, err := lab.LocalEmulator(ls) // refuses anything but the local emulator
+	conn, err := lab.LocalEmulator(ls, ps.Region, ps.Retries) // refuses anything but the local emulator
 	if err != nil {
 		fail(err)
 	}
-	conn.Region, conn.Retries = ps.Region, ps.Retries
 	if err := utils.RestartClean(conn); err != nil {
 		fail(err)
 	}
@@ -65,7 +67,7 @@ func main() {
 		fmt.Fprintln(os.Stderr, "Stopped. The lab is removed.")
 		os.Exit(2)
 	default:
-		fmt.Println("The problem this lab is about was not found. The lab is removed.")
+		fmt.Fprintln(os.Stderr, "The problem this lab is about was not found. The lab is removed.")
 		os.Exit(1)
 	}
 }
@@ -120,7 +122,8 @@ func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Co
 			return // left running, for the fix and make verify
 		}
 		if ctx.Err() != nil {
-			found, err = false, nil // the interrupt itself
+			// A stopped Steampipe reports errors that aren't the user's problem.
+			found, err = false, nil
 		}
 		err = errors.Join(err, destroy())
 		// With no before.db, make verify says to run make demo first.

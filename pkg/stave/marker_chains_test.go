@@ -33,9 +33,13 @@ func chainControls(t *testing.T, chain string) string {
 	dir := t.TempDir()
 	for _, m := range regexp.MustCompile(`(?m)^  - (CTL\.\S+)`).FindAllSubmatch(def, -1) {
 		name := string(m[1]) + ".yaml"
-		paths, err := filepath.Glob("../../internal/controls/*/*/" + name)
-		if err != nil {
-			t.Fatal(err)
+		var paths []string
+		for _, depth := range []string{"*/", "*/*/"} { // folders below controls
+			found, err := filepath.Glob("../../internal/controls/" + depth + name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			paths = append(paths, found...)
 		}
 		paths = slices.DeleteFunc(paths, func(p string) bool { return strings.Contains(p, "_triage") })
 		if len(paths) != 1 {
@@ -197,6 +201,66 @@ func TestClassifiedDataUnprotectedStorage(t *testing.T) {
 			}
 			if slices.Contains(r.findings, "CTL.S3.MARKER.CLASSIFIED.001") {
 				t.Error("the marker is listed as a finding or a gap")
+			}
+		})
+	}
+}
+
+// Built-in chains with scope_field. A production role is found by its own
+// ARN, so it lacks nothing; a notebook without the ARN does. A database without
+// vpc_id does too.
+func TestBuiltinChainsWithoutTheirLink(t *testing.T) {
+	notebook := func(link string) string {
+		return `{"id":"nb","type":"aws_sagemaker_notebook","vendor":"aws","properties":{"compute":{"kind":"sagemaker_notebook","identity":{"execution_role":{"has_assume_role_unscoped":true` + link + `}}}}}`
+	}
+	const role = `{"id":"arn:aws:iam::111122223333:role/prod","type":"aws_iam_role","vendor":"aws","properties":{"identity":{"kind":"role","tags":{"environment":"production"}}}}`
+	const group = `{"id":"sg","type":"aws_ec2_security_group","vendor":"aws","properties":{"network":{"kind":"security_group","vpc_id":"vpc-1","egress":{"unrestricted_all_ports":true}}}}`
+	database := func(link string) string {
+		return `{"id":"db","type":"aws_rds_instance","vendor":"aws","properties":{"database":{"kind":"rds_instance","network":{"has_broad_sg_ingress":true}},"network":{` + link + `}}}`
+	}
+	const escape, lateral = "sagemaker_notebook_production_escape", "ec2_to_rds_lateral"
+
+	const ransom, organization = "kms_ransomware_enablement_path", `{"id":"o-one","type":"aws_organization","vendor":"aws","properties":{"identity":{"kind":"organization","scp":{"denies_kms_import_key_material":false,"denies_kms_schedule_key_deletion":true}}}}`
+	key := func(link string) string {
+		return `{"id":"key","type":"aws_kms_key","vendor":"aws","properties":{` + link + `"cryptography":{"kind":"key","cross_account":{"excessive":true}}}}`
+	}
+	const bastion = "bastion_bypass_unmonitored"
+	const vpc = `{"id":"vpc-1","type":"aws_vpc","vendor":"aws","properties":{"network":{"kind":"vpc","flow_log":{"enabled":true},"bastion":{"identified":true,"egress_unrestricted_internal":true}}}}`
+	ssh := func(link string) string {
+		return `{"id":"ssh","type":"aws_ec2_security_group","vendor":"aws","properties":{"network":{"kind":"security_group",` + link + `"security_group":{"ssh_from_internal_cidr":true}}}}`
+	}
+	const broad, anyFunction = "lambda_overprivileged_execution", `{"id":"arn:aws:iam::111122223333:role/a","type":"aws_iam_role","vendor":"aws","properties":{"identity":{"kind":"role","role":{"lambda_scoped":false}}}}`
+	function := func(link string) string {
+		return `{"id":"fn","type":"aws_lambda_function","vendor":"aws","properties":{"compute":{"kind":"function","execution_role":{` + link + `"is_overprivileged":true,"is_shared":false}}}}`
+	}
+	for _, tc := range []struct {
+		name, chain, assets string
+		fired               bool
+		missing             string
+	}{
+		{"role named by its ARN", escape, notebook(`,"assumable_role_arn":"arn:aws:iam::111122223333:role/prod"`) + "," + role, true, "[]"},
+		{"another role named", escape, notebook(`,"assumable_role_arn":"arn:aws:iam::111122223333:role/dev"`) + "," + role, false, "[]"},
+		{"no role named", escape, notebook("") + "," + role, false, "[compute.identity.execution_role.assumable_role_arn]"},
+		{"same VPC", lateral, group + "," + database(`"vpc_id":"vpc-1"`), true, "[]"},
+		{"another VPC", lateral, group + "," + database(`"vpc_id":"vpc-2"`), false, "[]"},
+		{"no VPC", lateral, group + "," + database(""), false, "[network.vpc_id]"},
+
+		{"key in the organization", ransom, key(`"scp_organization_id":"o-one",`) + "," + organization, true, "[]"},
+		{"key in another organization", ransom, key(`"scp_organization_id":"o-two",`) + "," + organization, false, "[]"},
+		{"key in the management account", ransom, key("") + "," + organization, false, "[scp_organization_id]"},
+
+		{"bastion in the VPC", bastion, vpc + "," + ssh(`"vpc_id":"vpc-1",`), true, "[]"},
+		{"bastion in another VPC", bastion, vpc + "," + ssh(`"vpc_id":"vpc-2",`), false, "[]"},
+		{"SSH group without its VPC", bastion, vpc + "," + ssh(""), false, "[network.vpc_id]"},
+
+		{"the function's role", broad, function(`"arn":"arn:aws:iam::111122223333:role/a",`) + "," + anyFunction, true, "[]"},
+		{"another function's role", broad, function(`"arn":"arn:aws:iam::111122223333:role/b",`) + "," + anyFunction, false, "[]"},
+		{"function without its role", broad, function("") + "," + anyFunction, false, "[compute.execution_role.arn]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := runChain(t, tc.chain, tc.assets)
+			if got.fired != tc.fired || got.unchecked == (tc.missing == "[]") || fmt.Sprint(got.missing) != tc.missing {
+				t.Errorf("fired %v, unchecked %v, missing %v; want fired %v, missing %s", got.fired, got.unchecked, got.missing, tc.fired, tc.missing)
 			}
 		})
 	}

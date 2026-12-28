@@ -1,7 +1,7 @@
 control: CTL.LAMBDA.CONFIG.CONCURRENCY.NOLIMIT.001
 defect: >
   Lambda function is publicly invocable (Function URL
-  AuthType NONE, or API Gateway with no authorizer) and
+  AuthType NONE and a public function policy, or API Gateway with no authorizer) and
   has no reserved concurrency configured.
 infection: >
   Without reserved concurrency, the function competes with

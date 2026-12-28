@@ -1,0 +1,20 @@
+id: efs_root_access_not_denied
+former_ids: [efs_phi_exposure_path]
+description: >
+  The policy of an EFS file system doesn't deny root access, and at least
+  one of these is true: it is encrypted with the key that AWS manages, so
+  you can't revoke the key, or it has no automatic backups. A client with
+  root access can read, change or delete every file.
+controls:
+  - CTL.EFS.KMS.CMK.001
+  - CTL.EFS.POLICY.DENYROOT.001
+  - CTL.EFS.BACKUP.001
+required_controls:
+  - CTL.EFS.POLICY.DENYROOT.001
+escalation_threshold: 2
+compound_severity: critical
+preconditions:
+  - iam_credential_theft
+postconditions:
+  - s3_data_access
+implicit_dependencies: []

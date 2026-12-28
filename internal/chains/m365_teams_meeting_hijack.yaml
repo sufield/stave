@@ -1,12 +1,14 @@
 id: m365_teams_meeting_hijack
 description: >
-  Anonymous users can join plus either dial-in bypasses lobby or
-  anyone can present. Unverified participants enter and present
-  without approval.
+  Anonymous users can join Teams meetings, and at least one of these is
+  true: people who dial in skip the lobby, or every participant can
+  present.
 controls:
   - CTL.M365.TEAMS.ANON.001
   - CTL.M365.TEAMS.MEETING.DIALIN.001
   - CTL.M365.TEAMS.MEETING.PRESENTERS.001
+required_controls:
+  - CTL.M365.TEAMS.ANON.001
 escalation_threshold: 2
 compound_severity: high
 preconditions:

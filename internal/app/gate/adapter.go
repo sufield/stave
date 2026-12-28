@@ -122,6 +122,13 @@ func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath,
 	if err != nil {
 		return BaselineCounts{}, fmt.Errorf("loading baseline: %w", err)
 	}
+	renamed := eval.RenamedChains()
+	for i := range base.Findings {
+		f := &base.Findings[i]
+		if c := renamed[report.ChainOnAsset{Chain: f.ChainID, Asset: f.AssetID}]; c != nil {
+			f.ChainID, f.FindingID = c.ChainID, c.FindingID
+		}
+	}
 	bc := b.compare(b.sanitizer, base.Findings, eval.BaselineEntries())
 	newCompound := 0
 	for i := range bc.Comparison.New {

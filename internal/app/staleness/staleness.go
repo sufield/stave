@@ -35,11 +35,6 @@ type Result struct {
 	Message      string         `json:"message"`
 }
 
-// IsStale reports whether the staleness check detected stale observations.
-func (r *Result) IsStale() bool {
-	return r != nil && r.Stale
-}
-
 // Check compares the most recent snapshot against the threshold.
 func Check(snapshots asset.Snapshots, threshold time.Duration, now time.Time) *Result {
 	if len(snapshots) == 0 {

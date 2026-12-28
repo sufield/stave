@@ -1,11 +1,13 @@
 id: lambda_silent_exfiltration
 description: >
-  Function has no audit trail, unencrypted environment variables, and
-  an over-privileged role. Exfiltration is undetectable and the blast
-  radius is unbounded.
+  The execution role of a Lambda function has more access than it needs,
+  and at least one of these is true: the function doesn't write logs, or
+  its environment variables aren't encrypted with a customer-managed key.
 controls:
   - CTL.LAMBDA.LOG.001
   - CTL.LAMBDA.ENV.ENCRYPT.001
+  - CTL.LAMBDA.ROLE.LEASTPRIV.001
+required_controls:
   - CTL.LAMBDA.ROLE.LEASTPRIV.001
 escalation_threshold: 2
 compound_severity: critical

@@ -1,13 +1,15 @@
 id: third_party_exposure_path
 description: >
-  External vendor role has excessive access to sensitive data and
-  lacks protective controls. Dormant or overprivileged vendor roles
-  without external ID conditions create an unmonitored ingress path
-  through third-party trust relationships.
+  An external vendor's role can reach more than 10 sensitive resources,
+  and at least one of these is true: the role is dormant, or it trusts a
+  whole account without an external ID condition. Whoever compromises the
+  vendor gets that access.
 controls:
   - CTL.IAM.VENDOR.DORMANT.001
   - CTL.IAM.VENDOR.OVERPRIVILEGED.001
   - CTL.IAM.TRUST.EXTERNALID.001
+required_controls:
+  - CTL.IAM.VENDOR.OVERPRIVILEGED.001
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

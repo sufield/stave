@@ -7,12 +7,14 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"time"
 
 	evaljson "github.com/sufield/stave/internal/adapters/evaluation"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
+	findingsdata "github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/core/reporting"
@@ -72,7 +74,7 @@ func (l *Loader) LoadBaseline(ctx context.Context, path string) ([]reporting.Bas
 	if err != nil {
 		return nil, false, fmt.Errorf("load baseline %s: %w", path, err)
 	}
-	return reporting.FindingsFromEntries(base.Findings), base.RecordsCompoundFindings, nil
+	return reporting.FindingsFromEntries(base.Findings, base.ChainRules), base.RecordsCompoundFindings, nil
 }
 
 // Writer persists a baseline artifact to disk.
@@ -113,6 +115,12 @@ func (w *Writer) WriteBaseline(ctx context.Context, path string, findings []repo
 		SourceEvaluation:        sourcePath,
 		Findings:                entries,
 		RecordsCompoundFindings: true,
+	}
+	for i := range findings {
+		rule := findings[i].Rule
+		if rule != nil && !slices.ContainsFunc(baseline.ChainRules, func(r findingsdata.ChainRule) bool { return r.ChainID == rule.ChainID }) {
+			baseline.ChainRules = append(baseline.ChainRules, *rule)
+		}
 	}
 
 	cleanPath := fsutil.CleanUserPath(path)

@@ -869,7 +869,7 @@ Azure Firewall must have a firewall policy attached with configured rules. A fir
 - **Domain:** exposure
 - **Compliance:** nist_800_53_r5: AC-3; pci_dss_v4.0: 7.2.1; soc2: CC6.1;
 
-Azure Function apps must have authentication (App Service Auth) enabled. Without authentication, the function is publicly invocable without credentials — the Azure equivalent of AWS Lambda function URLs with AuthType NONE.
+Azure Function apps must have authentication (App Service Auth) enabled. Without authentication, the function is publicly invocable without credentials.
 
 **Remediation:** Enable App Service Authentication (EasyAuth) with an identity provider.
 

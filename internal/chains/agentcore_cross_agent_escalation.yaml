@@ -20,6 +20,7 @@ escalation_threshold: 2
 compound_severity: critical
 scope: account
 scope_field: properties.ai.runtime.execution_role_arn
+linked_by_id: [CTL.IAM.POLICY.RESOURCE.WILDCARD.001]
 preconditions:
   - initial_access
 postconditions:

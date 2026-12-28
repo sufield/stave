@@ -119,3 +119,18 @@ func TestLocalFileTracer_NoAssessments(t *testing.T) {
 		t.Fatalf("summary total = %d", lt.Summary.TotalAssessments)
 	}
 }
+
+// Controls run in parallel, so the spans end in any order.
+func TestFinalize_OrderIsFixed(t *testing.T) {
+	tracer := NewLocalFileTracer()
+	for _, p := range [][2]string{{"b", "CTL.B.001"}, {"b", "CTL.A.001"}, {"a", "CTL.B.001"}, {"a", "CTL.A.001"}} {
+		tracer.BeginAssessment(p[0], p[1]).End()
+	}
+	var got string
+	for _, a := range tracer.Finalize(ports.FinalizeArgs{}).Assessments {
+		got += a.PolicyID + "@" + a.ResourceID + " "
+	}
+	if want := "CTL.A.001@a CTL.A.001@b CTL.B.001@a CTL.B.001@b "; got != want {
+		t.Errorf("order = %s, want %s", got, want)
+	}
+}

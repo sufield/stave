@@ -1,0 +1,1341 @@
+{
+ "schema_version": "out.v0.1",
+ "kind": "ASSESSMENT",
+ "run": {
+  "tool_version": "dev",
+  "offline": true,
+  "eval_time": "2026-01-02T00:00:00Z",
+  "sla_threshold": "0h",
+  "input_hashes": {
+   "files": {
+    "before.json": "ffc2e6bbfb056b7e3b544078c4720df8392cad6942e07dec3ffa388fa17f2062"
+   },
+   "overall": "3a7434c03aa9bdc3eab0785097466b721d8cecf9423c3850a63c0bff8758e6aa"
+  },
+  "policy_fingerprint": "4f0cc4cc4a6173361541a5554ab26ef034a250b48d15f8d3eed206cb81c19712",
+  "evaluated_state": "deployed"
+ },
+ "status": "NON_COMPLIANT",
+ "findings": [
+  {
+   "control_id": "CTL.CLOUDFLARE.ZONE.DEVMODE.001",
+   "control_name": "Development Mode Enabled in Production",
+   "control_description": "Development mode enabled. Disables caching and may bypass security features. Never for production zones.\n",
+   "asset_id": "zone",
+   "asset_type": "cloudflare_zone",
+   "asset_vendor": "cloudflare",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "cloudflare.zone.development_mode",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "cloudflare.zone.kind",
+      "actual_value": "zone_config",
+      "operator": "eq",
+      "unsafe_value": "zone_config"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Development Mode Enabled in Production \u2014 finding detected.",
+    "action": "Remediate per control description.",
+    "example": "{\"cloudflare\": {\"zone\": {\"kind\": \"zone_config\", \"placeholder\": true}}}\n"
+   }
+  },
+  {
+   "control_id": "CTL.CLOUDFLARE.ZONE.HSTS.001",
+   "control_name": "Cloudflare Zone HSTS Not Enabled",
+   "control_description": "HTTP Strict Transport Security not enabled. Browsers allow downgrade to HTTP via man-in-the-middle.\n",
+   "asset_id": "zone",
+   "asset_type": "cloudflare_zone",
+   "asset_vendor": "cloudflare",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "cloudflare.zone.hsts_enabled",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     },
+     {
+      "property": "cloudflare.zone.kind",
+      "actual_value": "zone_config",
+      "operator": "eq",
+      "unsafe_value": "zone_config"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Cloudflare Zone HSTS Not Enabled \u2014 finding detected.",
+    "action": "Remediate per control description.",
+    "example": "{\"cloudflare\": {\"zone\": {\"kind\": \"zone_config\", \"placeholder\": true}}}\n"
+   }
+  },
+  {
+   "control_id": "CTL.CLOUDFLARE.ZONE.SSL.001",
+   "control_name": "Cloudflare SSL Mode Not Full (Strict)",
+   "control_description": "SSL mode is Off, Flexible, or Full instead of Full (Strict). Flexible encrypts client-to-Cloudflare but sends plaintext to origin \u2014 false HTTPS.\n",
+   "asset_id": "zone",
+   "asset_type": "cloudflare_zone",
+   "asset_vendor": "cloudflare",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "cloudflare.zone.kind",
+      "actual_value": "zone_config",
+      "operator": "eq",
+      "unsafe_value": "zone_config"
+     },
+     {
+      "property": "cloudflare.zone.ssl_mode_is_strict",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Cloudflare SSL Mode Not Full (Strict) \u2014 finding detected.",
+    "action": "Remediate per control description.",
+    "example": "{\"cloudflare\": {\"zone\": {\"kind\": \"zone_config\", \"placeholder\": true}}}\n"
+   }
+  },
+  {
+   "control_id": "CTL.ECR.INCOMPLETE.001",
+   "control_name": "Complete Data Required for ECR Assessment",
+   "control_description": "ECR repository safety cannot be proven when access control data is missing from the snapshot. The extractor must populate container_registry.access.public to evaluate exposure controls.\n",
+   "asset_id": "repo",
+   "asset_type": "aws_ecr_repository",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "container_registry.access.public",
+      "actual_value": null,
+      "operator": "missing",
+      "unsafe_value": true
+     },
+     {
+      "property": "container_registry.kind",
+      "actual_value": "repository",
+      "operator": "eq",
+      "unsafe_value": "repository"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "ECR assessment data is incomplete. The extractor did not populate required access control properties.",
+    "action": "Re-run the extractor with ECR permissions: ecr:DescribeRepositories, ecr:GetRepositoryPolicy."
+   }
+  },
+  {
+   "control_id": "CTL.ECR.SCAN.001",
+   "control_name": "Image Scanning Must Be Enabled",
+   "control_description": "ECR repositories must have image scanning enabled (basic or enhanced). Without scanning, container images with known vulnerabilities are deployed to production undetected.\n",
+   "asset_id": "repo",
+   "asset_type": "aws_ecr_repository",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "container_registry.kind",
+      "actual_value": "repository",
+      "operator": "eq",
+      "unsafe_value": "repository"
+     },
+     {
+      "property": "container_registry.scanning.enabled",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "ECR repository does not have image scanning enabled. Vulnerable images are not detected before deployment.",
+    "action": "Enable scan-on-push in the repository configuration. For enhanced scanning, enable Amazon Inspector ECR integration.",
+    "example": "{\n  \"container_registry\": {\n    \"kind\": \"repository\",\n    \"scanning\": {\n      \"enabled\": true\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.ECR.SIGNING.001",
+   "control_name": "ECR Repositories Must Have Image Signing Verification Enabled",
+   "control_description": "ECR repositories must have container image signing verification configured in enforce mode. Image signing cryptographically verifies that container images were built by a trusted source and have not been tampered with. Without signing verification, any image pushed to the repository \u2014 including one from a compromised CI/CD pipeline or supply chain attack \u2014 can be deployed without proof of origin or integrity. AWS ECR supports signing through AWS Signer with Notation and Sigstore Cosign. Verification must be in enforce mode \u2014 audit mode detects unsigned images but still allows deployment, providing observability without protection. This mirrors the WAF COUNT vs BLOCK and Lambda code signing Warn vs Enforce distinction.\n",
+   "asset_id": "repo",
+   "asset_type": "aws_ecr_repository",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "container_registry.kind",
+      "actual_value": "repository",
+      "operator": "eq",
+      "unsafe_value": "repository"
+     },
+     {
+      "property": "container_registry.signing.enforced",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "ECR repository does not have image signing verification configured or verification is in audit mode only. Container images can be deployed without cryptographic verification of origin or integrity.",
+    "action": "Configure image signing using AWS Signer with Notation or Sigstore Cosign. Set the ECR registry policy or repository policy to enforce signature verification \u2014 unsigned or invalidly signed images must be rejected at pull time. For Kubernetes workloads, configure an admission controller (Kyverno, OPA Gatekeeper) to verify signatures. For ECS, configure the ECR registry signing policy in enforce mode.",
+    "example": "{\n  \"container_registry\": {\n    \"kind\": \"repository\",\n    \"signing\": {\n      \"enforced\": true\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.ECS.TASKMETADATA.001",
+   "control_name": "ECS Task Role Must Follow Least Privilege",
+   "control_description": "ECS task definitions must not have over-privileged task IAM roles. The task metadata endpoint (TMDEv4) exposes the task role credentials to every container in the task via a link-local HTTP endpoint with no session-based protection. An SSRF vulnerability in any container can retrieve valid short-lived AWS credentials in a single HTTP request. The blast radius of a credential theft is defined entirely by the task role's permissions \u2014 wildcard actions or wildcard resources on data-plane services (S3, DynamoDB, RDS, Secrets Manager, KMS) make the credential theft equivalent to account-wide lateral movement. This is the container equivalent of the EC2 IMDS vulnerability that CTL.EC2.IMDSV2.001 addresses, but structurally more exposed because the ECS metadata endpoint has no IMDSv2-style session token protection.\n",
+   "asset_id": "task",
+   "asset_type": "aws_ecs_task_definition",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "container.kind",
+      "actual_value": "task_definition",
+      "operator": "eq",
+      "unsafe_value": "task_definition"
+     },
+     {
+      "property": "container.task_role.is_overprivileged",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "ECS task role has overly broad permissions. Any SSRF vulnerability in a container within this task can retrieve these credentials from the task metadata endpoint and use them to access AWS services with the role's full permissions.",
+    "action": "Scope the task role to only the specific actions and resource ARNs the task requires. Replace managed policies like AmazonS3FullAccess with inline policies scoped to specific resources. Use IAM Access Analyzer to generate a least-privilege policy from actual task activity. If the task does not need AWS API access, remove the task role entirely.",
+    "example": "{\n  \"container\": {\n    \"kind\": \"task_definition\",\n    \"task_role\": {\n      \"is_overprivileged\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.EFS.BACKUP.001",
+   "control_name": "EFS File System Must Have Backup Policy Enabled",
+   "control_description": "EFS file systems must have automatic backups enabled via AWS Backup. Without a backup policy, data loss from accidental deletion, ransomware, or corruption cannot be recovered, violating disaster recovery and business continuity requirements.\n",
+   "asset_id": "fs",
+   "asset_type": "aws_efs_file_system",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "filesystem.backup.policy",
+      "actual_value": "DISABLED",
+      "operator": "ne",
+      "unsafe_value": "ENABLED"
+     },
+     {
+      "property": "filesystem.kind",
+      "actual_value": "efs",
+      "operator": "eq",
+      "unsafe_value": "efs"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "EFS file system does not have a backup policy enabled. Data cannot be recovered from accidental deletion or corruption.",
+    "action": "Enable automatic backups for the EFS file system. Run: aws efs put-backup-policy --file-system-id fs-xxx --backup-policy Status=ENABLED",
+    "example": "{\n  \"filesystem\": {\n    \"kind\": \"efs\",\n    \"backup\": {\n      \"policy\": \"ENABLED\"\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.EFS.INCOMPLETE.001",
+   "control_name": "Complete Data Required for EFS Assessment",
+   "control_description": "EFS file system safety cannot be assessed when encryption status is missing from the snapshot. The extractor must populate filesystem.encryption.at_rest_enabled.\n",
+   "asset_id": "fs",
+   "asset_type": "aws_efs_file_system",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "filesystem.encryption.at_rest_enabled",
+      "actual_value": null,
+      "operator": "missing",
+      "unsafe_value": true
+     },
+     {
+      "property": "filesystem.kind",
+      "actual_value": "efs",
+      "operator": "eq",
+      "unsafe_value": "efs"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "EFS assessment data is incomplete. The extractor did not populate required filesystem properties.",
+    "action": "Re-run the extractor with EFS permissions: elasticfilesystem:DescribeFileSystems, elasticfilesystem:DescribeFileSystemPolicy."
+   }
+  },
+  {
+   "control_id": "CTL.EFS.KMS.CMK.001",
+   "control_name": "EFS File System Must Use Customer-Managed KMS Key",
+   "control_description": "EFS file systems encrypted with the AWS-managed key (aws/elasticfilesystem) cannot enforce key policies, rotation schedules, or cross-account access restrictions. A customer-managed KMS key is required for full control over the encryption lifecycle and to meet compliance frameworks that mandate key management separation.\n",
+   "asset_id": "fs",
+   "asset_type": "aws_efs_file_system",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "filesystem.encryption.kms_key_type",
+      "actual_value": "aws_managed",
+      "operator": "eq",
+      "unsafe_value": "aws_managed"
+     },
+     {
+      "property": "filesystem.kind",
+      "actual_value": "efs",
+      "operator": "eq",
+      "unsafe_value": "efs"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "EFS file system is encrypted with the AWS-managed key. Key policies, rotation, and cross-account restrictions cannot be enforced.",
+    "action": "Create a new EFS file system with a customer-managed KMS key and migrate data. The KMS key type cannot be changed after creation. Run: aws efs create-file-system --encrypted --kms-key-id arn:aws:kms:REGION:ACCOUNT:key/KEY-ID",
+    "example": "{\n  \"filesystem\": {\n    \"kind\": \"efs\",\n    \"encryption\": {\n      \"kms_key_type\": \"customer_managed\"\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.EFS.POLICY.DENYROOT.001",
+   "control_name": "EFS File System Policy Must Deny Root Access",
+   "control_description": "EFS file system policies must include a statement denying root access. Without this policy, NFS clients mounting the file system can operate as root (UID 0), bypassing POSIX permission boundaries and enabling full read/write access to all files.\n",
+   "asset_id": "fs",
+   "asset_type": "aws_efs_file_system",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "filesystem.file_system_policy.deny_root_access",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     },
+     {
+      "property": "filesystem.kind",
+      "actual_value": "efs",
+      "operator": "eq",
+      "unsafe_value": "efs"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "EFS file system policy does not deny root access. NFS clients can operate as root.",
+    "action": "Apply a file system policy that denies root access. Run: aws efs put-file-system-policy --file-system-id fs-xxx --policy '{\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":{\"AWS\":\"*\"}, \"Action\":\"elasticfilesystem:ClientRootAccess\",\"Resource\":\"*\"}]}'",
+    "example": "{\n  \"filesystem\": {\n    \"kind\": \"efs\",\n    \"file_system_policy\": {\n      \"deny_root_access\": true\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.IAM.ROLE.CATEGORYMIX.001",
+   "control_name": "Roles Must Not Span Incompatible Permission Categories",
+   "control_description": "IAM roles must not combine permissions from structurally incompatible categories. A role with data_read + iam_write can access data AND modify who else can access it. A role with compute_control + iam_write can create compute AND grant it permissions (Shadow Admin escalation). A role with audit_control + data_read can access data AND cover tracks. No single permission is alarming. The combination is catastrophic. The extractor categorizes permissions against a defined taxonomy and flags roles that span incompatible pairs: data+iam_write, data+secrets, compute+iam_write, audit_control+sensitive, crypto_control+data.\n",
+   "asset_id": "role",
+   "asset_type": "aws_iam_role",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "identity.kind",
+      "actual_value": "iam_role",
+      "operator": "eq",
+      "unsafe_value": "iam_role"
+     },
+     {
+      "property": "identity.permission_categories.has_incompatible_categories",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "identity.permission_categories.has_incompatible_categories",
+      "actual_value": true,
+      "operator": "present"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "This role combines permissions from incompatible categories, creating a structural privilege escalation path. The specific incompatible pair is identified in the finding evidence.",
+    "action": "Split the role into separate roles with narrowly scoped permissions. Data access roles must not have IAM write permissions. Compute roles must not have IAM write permissions. Audit control roles must not have data access permissions. Use separate roles with separate trust policies for each function.",
+    "example": "{\n  \"identity\": {\n    \"kind\": \"iam_role\",\n    \"permission_categories\": {\n      \"categories_present\": [\"data_read\", \"crypto_use\"],\n      \"incompatible_pairs\": [],\n      \"has_incompatible_categories\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.IAM.ROLE.INTENTMISMATCH.001",
+   "control_name": "Role Permissions Must Match Declared Purpose",
+   "control_description": "The permission categories present on a role must be consistent with its declared role-type tag. A role tagged readonly must not have iam_write or compute_control permissions. A role tagged application must not have iam_write or network_control permissions. The extractor computes intent_mismatch by comparing the role's actual permission categories against the compatibility matrix for its declared role-type. Requires CTL.IAM.ROLE.INTENTTAG.001 to pass first \u2014 if role-type is absent, this control cannot evaluate.\n",
+   "asset_id": "role",
+   "asset_type": "aws_iam_role",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "identity.intent_match.has_intent_mismatch",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "identity.kind",
+      "actual_value": "iam_role",
+      "operator": "eq",
+      "unsafe_value": "iam_role"
+     },
+     {
+      "property": "identity.tags.role-type",
+      "actual_value": "readonly",
+      "operator": "present"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "This role's actual permissions do not match its declared purpose. Permissions from forbidden categories for its role-type were detected.",
+    "action": "Review the forbidden permission categories listed in this finding. Either remove the permissions that contradict the declared purpose, or update the role-type tag to accurately reflect the role's actual function. If the role legitimately needs cross-category permissions, consider splitting it into separate roles.",
+    "example": "{\n  \"identity\": {\n    \"kind\": \"iam_role\",\n    \"tags\": {\n      \"role-type\": \"readonly\"\n    },\n    \"intent_match\": {\n      \"declared_role_type\": \"readonly\",\n      \"forbidden_categories_present\": [],\n      \"has_intent_mismatch\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.IAM.ROLE.PERMISSIONDRIFT.001",
+   "control_name": "Roles Must Not Accumulate Unused Permissions",
+   "control_description": "IAM roles must not retain access to services that have never been used or were last used more than 90 days ago, when the role itself has been active for more than 90 days. A role with 30 accessible services where 25 are never used has accumulated permissions far beyond its operational scope. An attacker who compromises this role has access to 30 services but the legitimate owner only uses 5. The unused 25 are the hidden blast radius. Access Advisor data from AWS provides exact timestamps of last permission use \u2014 this is an operational fact, not a security assertion.\n",
+   "asset_id": "role",
+   "asset_type": "aws_iam_role",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "identity.access_advisor.available",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "identity.access_advisor.available",
+      "actual_value": true,
+      "operator": "present"
+     },
+     {
+      "property": "identity.kind",
+      "actual_value": "iam_role",
+      "operator": "eq",
+      "unsafe_value": "iam_role"
+     },
+     {
+      "property": "identity.permission_drift.threshold_exceeded",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "identity.permission_drift.threshold_exceeded",
+      "actual_value": true,
+      "operator": "present"
+     },
+     {
+      "property": "identity.role_age_days",
+      "actual_value": 400,
+      "operator": "gt",
+      "unsafe_value": 90
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "This role has accumulated permissions to services that are never used or have not been used in over 90 days. The unused services represent hidden blast radius that an attacker can exploit.",
+    "action": "Review the unused service namespaces listed in this finding. Remove permissions for services that are no longer needed. For services that are intentionally retained for emergency use, set the stave/permission-drift-threshold tag on the role to document the justified exception (e.g., stave/permission-drift-threshold=0.40).",
+    "example": "{\n  \"identity\": {\n    \"kind\": \"iam_role\",\n    \"role_age_days\": 180,\n    \"access_advisor\": { \"available\": true },\n    \"permission_drift\": {\n      \"unused_service_ratio\": 0.15,\n      \"threshold_override\": null,\n      \"threshold_exceeded\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.LAMBDA.INCOMPLETE.001",
+   "control_name": "Complete Data Required for Lambda Assessment",
+   "control_description": "The observation snapshot is missing required Lambda function properties. Without compute.policy.public_invoke the engine cannot evaluate public-access controls and will silently skip them \u2014 producing a false-clean posture report. This control fires when the data is absent so the gap is visible.\n",
+   "asset_id": "fn",
+   "asset_type": "aws_lambda_function",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.kind",
+      "actual_value": "function",
+      "operator": "eq",
+      "unsafe_value": "function"
+     },
+     {
+      "property": "compute.policy.public_invoke",
+      "actual_value": null,
+      "operator": "missing",
+      "unsafe_value": true
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Observation is missing Lambda function policy properties.",
+    "action": "Ensure the extractor calls aws lambda get-policy for each function and maps the resource policy to compute.policy observation properties.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"function\",\n    \"policy\": {\n      \"public_invoke\": false,\n      \"public_invoke_has_source_condition\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.LAMBDA.PASSROLE.001",
+   "control_name": "Lambda Execution Role Must Not Have Unconstrained iam:PassRole",
+   "control_description": "Lambda execution roles must not have iam:PassRole with Resource: *. Unconstrained PassRole allows the function to attach any IAM role to new resources \u2014 effectively enabling privilege escalation to any role in the account including admin roles.\n",
+   "asset_id": "fn",
+   "asset_type": "aws_lambda_function",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.execution_role.has_wildcard_passrole",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "compute.kind",
+      "actual_value": "function",
+      "operator": "eq",
+      "unsafe_value": "function"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Lambda execution role has iam:PassRole with Resource: *.",
+    "action": "Scope iam:PassRole in the execution role policy to specific role ARNs that the function legitimately needs to pass.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"function\",\n    \"execution_role\": {\n      \"has_wildcard_passrole\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.LAMBDA.UPDATECODE.SCOPE.001",
+   "control_name": "lambda:UpdateFunctionCode Must Not Be Broadly Granted",
+   "control_description": "IAM policies must not grant lambda:UpdateFunctionCode with Resource: * to non-administrative principals. Broad UpdateFunctionCode allows any developer to replace the code of any Lambda function in the account \u2014 injecting malicious code that executes with that function's execution role permissions.\n",
+   "asset_id": "fn",
+   "asset_type": "aws_lambda_function",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.kind",
+      "actual_value": "function",
+      "operator": "eq",
+      "unsafe_value": "function"
+     },
+     {
+      "property": "compute.update_code.broadly_granted",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "lambda:UpdateFunctionCode is granted with Resource: * to non-admin principals.",
+    "action": "Scope lambda:UpdateFunctionCode to specific function ARNs in IAM policies. Restrict code deployment to CI/CD pipeline roles only.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"function\",\n    \"update_code\": {\n      \"broadly_granted\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.RDS.ENCRYPT.001",
+   "control_name": "RDS Storage Encryption Must Be Enabled",
+   "control_description": "RDS instances must have storage encryption enabled. Unencrypted database storage exposes data at rest to unauthorized access if the underlying storage is compromised.\n",
+   "asset_id": "db",
+   "asset_type": "aws_rds_instance",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "database.encryption.storage_encrypted",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     },
+     {
+      "property": "database.kind",
+      "actual_value": "rds_instance",
+      "operator": "eq",
+      "unsafe_value": "rds_instance"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "RDS instance does not have storage encryption enabled. Database contents are stored in plaintext on the underlying EBS volumes.",
+    "action": "Storage encryption can only be enabled at creation time. Create a snapshot, copy it with encryption enabled, then restore to a new encrypted instance. Enable encryption by default for new instances.",
+    "example": "{\n  \"database\": {\n    \"kind\": \"rds_instance\",\n    \"encryption\": {\n      \"storage_encrypted\": true\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.RDS.ENGINE.EOL.001",
+   "control_name": "RDS Instances Must Not Run End-of-Life Database Engine Versions",
+   "control_description": "RDS instances must not run major database engine versions that have reached end-of-life (EOL) and no longer receive security patches from the engine vendor. This is distinct from CTL.RDS.AUTOUPGRADE.001 which covers automatic minor version upgrades within a supported major version. Auto minor upgrade does not upgrade between major versions \u2014 an EOL major version receives no further patches regardless of the auto-upgrade setting. PostgreSQL 11 (EOL November 2023), MySQL 5.7 (EOL October 2023), and MariaDB 10.4 (EOL June 2024) are examples of major versions that continue running on RDS but receive no security patches from the upstream vendor. The engine version is permanently unpatched against any vulnerability disclosed after EOL. For PHI and cardholder data environments, running an EOL engine is a direct compliance finding \u2014 HIPAA requires maintained software and PCI-DSS 6.3.3 requires protection from known vulnerabilities through patching.\n",
+   "asset_id": "db",
+   "asset_type": "aws_rds_instance",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "database.engine_version.is_eol",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "database.kind",
+      "actual_value": "rds_instance",
+      "operator": "eq",
+      "unsafe_value": "rds_instance"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "RDS instance is running a database engine major version that has reached end-of-life. No security patches are available from the engine vendor. Known CVEs accumulate without remediation.",
+    "action": "Upgrade the RDS instance to a supported major engine version. For PostgreSQL, upgrade to PostgreSQL 14 or later. For MySQL, upgrade to MySQL 8.0. For MariaDB, upgrade to MariaDB 10.6 or later. Use a blue-green deployment or read replica promotion to minimize downtime. Test the application against the new major version in a staging environment before upgrading production \u2014 major version upgrades may include breaking changes in SQL behavior, function signatures, or default settings.",
+    "example": "{\n  \"database\": {\n    \"kind\": \"rds_instance\",\n    \"engine_version\": {\n      \"is_eol\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.RDS.SG.BROAD.001",
+   "control_name": "RDS Security Group Must Not Allow Broad Ingress on Database Ports",
+   "control_description": "The RDS instance's associated security group must not allow 0.0.0.0/0 ingress on the database port. Broad ingress makes the database reachable from any IP address on the internet. Combined with PubliclyAccessible=true (CTL.RDS.PUBLIC.001), this creates direct internet exposure. Even with PubliclyAccessible=false, a broad SG allows access from anywhere within the VPC \u2014 defeating network segmentation if the VPC has a compromised instance.\n",
+   "asset_id": "db",
+   "asset_type": "aws_rds_instance",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "database.kind",
+      "actual_value": "rds_instance",
+      "operator": "eq",
+      "unsafe_value": "rds_instance"
+     },
+     {
+      "property": "database.network.has_broad_sg_ingress",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "RDS instance's security group allows 0.0.0.0/0 ingress on the database port. The database is reachable from any IP address.",
+    "action": "Replace the broad 0.0.0.0/0 rule with specific CIDR ranges (application server IPs, VPN exit IPs, or security group references for application-tier instances).",
+    "example": "{\n  \"database\": {\n    \"kind\": \"rds_instance\",\n    \"network\": {\n      \"has_broad_sg_ingress\": false\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001",
+   "control_name": "SageMaker Notebook EBS Volume Must Be Encrypted",
+   "control_description": "SageMaker notebook instances must encrypt the ML storage volume at rest with KMS. Unencrypted volumes expose notebook code, datasets, model artifacts, and credentials cached locally.\n",
+   "asset_id": "nb",
+   "asset_type": "aws_sagemaker_notebook",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.encryption.volume_encrypted",
+      "actual_value": false,
+      "operator": "eq",
+      "unsafe_value": false
+     },
+     {
+      "property": "compute.kind",
+      "actual_value": "sagemaker_notebook",
+      "operator": "eq",
+      "unsafe_value": "sagemaker_notebook"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "SageMaker notebook EBS volume is not encrypted.",
+    "action": "Configure KmsKeyId on the notebook instance.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"sagemaker_notebook\",\n    \"encryption\": { \"volume_encrypted\": true }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+   "control_name": "SageMaker Notebook Must Not Have Direct Internet Access",
+   "control_description": "SageMaker notebook instances must disable DirectInternetAccess, forcing VPC-only connectivity. An internet-accessible notebook is an interactive Jupyter environment reachable from the public internet with the attached IAM role's credentials available via IMDS.\n",
+   "asset_id": "nb2",
+   "asset_type": "aws_sagemaker_notebook",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.kind",
+      "actual_value": "sagemaker_notebook",
+      "operator": "eq",
+      "unsafe_value": "sagemaker_notebook"
+     },
+     {
+      "property": "compute.network.direct_internet_access",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "SageMaker notebook has direct internet access enabled.",
+    "action": "Disable DirectInternetAccess and deploy the notebook in a VPC with NAT gateway for outbound connectivity.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"sagemaker_notebook\",\n    \"network\": { \"direct_internet_access\": false }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+   "control_name": "SageMaker Notebook Execution Role Must Not Have Unrestricted iam:PassRole",
+   "control_description": "SageMaker notebook execution role grants iam:PassRole on Resource: * \u2014 a notebook user can pass any role to AWS services that accept a role parameter (CreateTrainingJob, CreateProcessingJob, CreateEndpoint, Lambda, etc.). The notebook becomes a privilege-escalation primitive: the user attaches a production role to a SageMaker resource the notebook can manipulate. Same shape as CTL.IAM.POLICY.PASSROLE.001 but on the SageMaker notebook's interactive identity, where the blast radius is highest because the notebook is hand-driven.\n",
+   "asset_id": "nb2",
+   "asset_type": "aws_sagemaker_notebook",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.identity.execution_role.has_passrole",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "compute.identity.execution_role.has_passrole",
+      "actual_value": true,
+      "operator": "present"
+     },
+     {
+      "property": "compute.kind",
+      "actual_value": "sagemaker_notebook",
+      "operator": "eq",
+      "unsafe_value": "sagemaker_notebook"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "SageMaker notebook execution role permits passing arbitrary roles to AWS services. The notebook user can escalate by attaching a production role to a SageMaker resource.",
+    "action": "Restrict iam:PassRole to a specific list of role ARNs the research workflow needs to assume \u2014 typically the SageMaker training/processing-job role and nothing else. Add iam:PassedToService conditions matching only the services the notebook actually invokes (sagemaker.amazonaws.com).",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"sagemaker_notebook\",\n    \"identity\": {\n      \"execution_role\": { \"has_passrole\": false }\n    }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+   "control_name": "SageMaker Notebook Must Disable Root Access",
+   "control_description": "SageMaker notebook instances must disable root access. Root privileges allow users to install arbitrary packages, modify system configuration, and bypass security controls in the notebook environment.\n",
+   "asset_id": "nb",
+   "asset_type": "aws_sagemaker_notebook",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.access.root_access_enabled",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "compute.kind",
+      "actual_value": "sagemaker_notebook",
+      "operator": "eq",
+      "unsafe_value": "sagemaker_notebook"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "SageMaker notebook has root access enabled.",
+    "action": "Set RootAccess to Disabled on the notebook instance.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"sagemaker_notebook\",\n    \"access\": { \"root_access_enabled\": false }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+   "control_name": "SageMaker Notebook Must Disable Root Access",
+   "control_description": "SageMaker notebook instances must disable root access. Root privileges allow users to install arbitrary packages, modify system configuration, and bypass security controls in the notebook environment.\n",
+   "asset_id": "nb2",
+   "asset_type": "aws_sagemaker_notebook",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "compute.access.root_access_enabled",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "compute.kind",
+      "actual_value": "sagemaker_notebook",
+      "operator": "eq",
+      "unsafe_value": "sagemaker_notebook"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "SageMaker notebook has root access enabled.",
+    "action": "Set RootAccess to Disabled on the notebook instance.",
+    "example": "{\n  \"compute\": {\n    \"kind\": \"sagemaker_notebook\",\n    \"access\": { \"root_access_enabled\": false }\n  }\n}\n"
+   }
+  },
+  {
+   "control_id": "CTL.VPC.SG.EGRESS.001",
+   "control_name": "Security Group Allows Unrestricted Egress",
+   "control_description": "Security group allows all outbound traffic to 0.0.0.0/0 on all protocols and ports. This is the default configuration for every AWS security group. The finding is informational \u2014 the exfiltration signal lives in the compound chains (vpc_exfiltration_path, vpc_dns_exfiltration, data_exfiltration_path, vpc_private_subnet_leakage) which combine this indicator with missing detection controls.\n",
+   "asset_id": "sg",
+   "asset_type": "aws_ec2_security_group",
+   "asset_vendor": "aws",
+   "evidence": {
+    "first_unsafe_at": "2026-01-01T00:00:00Z",
+    "last_seen_unsafe_at": "2026-01-01T00:00:00Z",
+    "unsafe_duration_hours": 24,
+    "misconfigurations": [
+     {
+      "property": "network.egress.unrestricted_all_ports",
+      "actual_value": true,
+      "operator": "eq",
+      "unsafe_value": true
+     },
+     {
+      "property": "network.kind",
+      "actual_value": "security_group",
+      "operator": "eq",
+      "unsafe_value": "security_group"
+     }
+    ],
+    "root_causes": [
+     "general"
+    ],
+    "temporal_risk": "Asset non-compliant for 24 hours (SLA: 0 hours). Exposed since 2026-01-01T00:00:00Z."
+   },
+   "remediation": {
+    "description": "Security group allows all outbound traffic to the internet.",
+    "action": "Replace the default allow-all egress rule with specific outbound rules for required ports (443 for HTTPS, 53 for DNS, etc.) and destinations. Use VPC endpoints for AWS service traffic to avoid internet egress entirely.",
+    "example": "{\n  \"network\": {\n    \"kind\": \"security_group\",\n    \"egress\": {\n      \"unrestricted_all_ports\": false\n    }\n  }\n}\n"
+   }
+  }
+ ],
+ "assets": [
+  {
+   "asset_id": "db",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "fn",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "fs",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "nb",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "nb2",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "repo",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "role",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "sg",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "task",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  },
+  {
+   "asset_id": "zone",
+   "last_seen_at": "2026-01-01T00:00:00Z"
+  }
+ ],
+ "chain_findings": [
+  {
+   "finding_id": "sha256:5475f4fffdb6bc82",
+   "chain": "apprunner_to_rds_lateral",
+   "asset_id": "db",
+   "scope_id": "vpc-1",
+   "scope_field": "properties.network.vpc_id",
+   "contributing_assets": [
+    "db",
+    "sg"
+   ],
+   "description": "App Runner service is connected to a VPC and shares network connectivity with an RDS instance that accepts broad security-group ingress \u2014 a compromised service can reach the database directly over the VPC network. The first leg detects that the App Runner VPC connector's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the service can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the App Runner subnet. Together: service compromise yields database access without restriction. App Runner commonly backs web applications with RDS databases; this is the standard web-app lateral movement pattern. Removing either leg breaks the chain: restrict the VPC connector's egress to the database endpoint only, OR scope the RDS security group to accept connections only from the App Runner security group.\n",
+   "controls_failing": [
+    "CTL.VPC.SG.EGRESS.001",
+    "CTL.RDS.SG.BROAD.001"
+   ],
+   "severity": "high",
+   "narrative": "App Runner service is connected to a VPC and shares network connectivity with an RDS instance that accepts broad security-group ingress \u2014 a compromised service can reach the database directly over the VPC network. The first leg detects that the App Runner VPC connector's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the service can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the App Runner subnet. Together: service compromise yields database access without restriction. App Runner commonly backs web applications with RDS databases; this is the standard web-app lateral movement pattern. Removing either leg breaks the chain: restrict the VPC connector's egress to the database endpoint only, OR scope the RDS security group to accept connections only from the App Runner security group.\n Failing: CTL.VPC.SG.EGRESS.001, CTL.RDS.SG.BROAD.001.",
+   "attack_stages": [
+    "initial_access",
+    "lateral_movement"
+   ]
+  },
+  {
+   "finding_id": "sha256:5b1e2191132176d7",
+   "chain": "cloudflare_false_https",
+   "asset_id": "zone",
+   "description": "SSL mode not strict plus either no HSTS or no HTTPS redirect. False sense of HTTPS security \u2014 users see the padlock but the connection is not truly end-to-end encrypted or enforced.\n",
+   "controls_failing": [
+    "CTL.CLOUDFLARE.ZONE.SSL.001",
+    "CTL.CLOUDFLARE.ZONE.HSTS.001"
+   ],
+   "missing_safeguards": [
+    "CTL.CLOUDFLARE.ZONE.HTTPS.001"
+   ],
+   "severity": "critical",
+   "narrative": "SSL mode not strict plus either no HSTS or no HTTPS redirect. False sense of HTTPS security \u2014 users see the padlock but the connection is not truly end-to-end encrypted or enforced.\n Failing: CTL.CLOUDFLARE.ZONE.SSL.001, CTL.CLOUDFLARE.ZONE.HSTS.001.",
+   "attack_stages": [
+    "initial_access"
+   ]
+  },
+  {
+   "finding_id": "sha256:2cf8f46a614f793c",
+   "chain": "cloudflare_production_misconfiguration",
+   "asset_id": "zone",
+   "description": "Development mode enabled plus either SSL not strict or no HSTS. Security features degraded by dev mode AND TLS configuration is weak. Zone in debugging state with production traffic.\n",
+   "controls_failing": [
+    "CTL.CLOUDFLARE.ZONE.DEVMODE.001",
+    "CTL.CLOUDFLARE.ZONE.SSL.001",
+    "CTL.CLOUDFLARE.ZONE.HSTS.001"
+   ],
+   "severity": "critical",
+   "narrative": "Development mode enabled plus either SSL not strict or no HSTS. Security features degraded by dev mode AND TLS configuration is weak. Zone in debugging state with production traffic.\n Failing: CTL.CLOUDFLARE.ZONE.DEVMODE.001, CTL.CLOUDFLARE.ZONE.SSL.001, CTL.CLOUDFLARE.ZONE.HSTS.001.",
+   "attack_stages": [
+    "initial_access"
+   ]
+  },
+  {
+   "finding_id": "sha256:52f2993842231dc3",
+   "chain": "ec2_to_rds_lateral",
+   "asset_id": "db",
+   "scope_id": "vpc-1",
+   "scope_field": "properties.network.vpc_id",
+   "contributing_assets": [
+    "db",
+    "sg"
+   ],
+   "description": "EC2 instance shares a VPC with an RDS instance that accepts broad security-group ingress \u2014 a compromised instance can reach the database without additional credential theft or network pivoting. The first leg detects that the EC2 instance's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the instance can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the EC2 instance subnet. Together: instance compromise yields database access without restriction. This upgrades the generic abandoned_instance_pivot_path and open_sg_lateral_movement_path chains to a pair-specific EC2\u2192RDS lateral path. Removing either leg breaks the chain: restrict EC2 egress to required destinations only, OR scope the RDS security group to specific application security groups rather than broad CIDRs.\n",
+   "controls_failing": [
+    "CTL.VPC.SG.EGRESS.001",
+    "CTL.RDS.SG.BROAD.001"
+   ],
+   "severity": "high",
+   "narrative": "EC2 instance shares a VPC with an RDS instance that accepts broad security-group ingress \u2014 a compromised instance can reach the database without additional credential theft or network pivoting. The first leg detects that the EC2 instance's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the instance can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the EC2 instance subnet. Together: instance compromise yields database access without restriction. This upgrades the generic abandoned_instance_pivot_path and open_sg_lateral_movement_path chains to a pair-specific EC2\u2192RDS lateral path. Removing either leg breaks the chain: restrict EC2 egress to required destinations only, OR scope the RDS security group to specific application security groups rather than broad CIDRs.\n Failing: CTL.VPC.SG.EGRESS.001, CTL.RDS.SG.BROAD.001.",
+   "attack_stages": [
+    "initial_access",
+    "lateral_movement"
+   ]
+  },
+  {
+   "finding_id": "sha256:135692426cf26d78",
+   "chain": "ecs_to_rds_lateral",
+   "asset_id": "db",
+   "scope_id": "vpc-1",
+   "scope_field": "properties.network.vpc_id",
+   "contributing_assets": [
+    "db",
+    "sg"
+   ],
+   "description": "ECS tasks share a VPC with an RDS instance that accepts broad security-group ingress \u2014 a compromised task can reach the database without additional credential theft or network pivoting. The first leg detects that the ECS task's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 tasks can initiate connections to the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the ECS task subnet. Together: task compromise yields database access without restriction. Removing either leg breaks the chain: restrict ECS task egress to required destinations only, OR scope the RDS security group to specific application security groups rather than broad CIDRs.\n",
+   "controls_failing": [
+    "CTL.VPC.SG.EGRESS.001",
+    "CTL.RDS.SG.BROAD.001"
+   ],
+   "severity": "high",
+   "narrative": "ECS tasks share a VPC with an RDS instance that accepts broad security-group ingress \u2014 a compromised task can reach the database without additional credential theft or network pivoting. The first leg detects that the ECS task's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 tasks can initiate connections to the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the ECS task subnet. Together: task compromise yields database access without restriction. Removing either leg breaks the chain: restrict ECS task egress to required destinations only, OR scope the RDS security group to specific application security groups rather than broad CIDRs.\n Failing: CTL.VPC.SG.EGRESS.001, CTL.RDS.SG.BROAD.001.",
+   "attack_stages": [
+    "initial_access",
+    "lateral_movement"
+   ]
+  },
+  {
+   "finding_id": "sha256:62a3dd6a85bfe116",
+   "chain": "efs_phi_exposure_path",
+   "asset_id": "fs",
+   "description": "EFS file system using AWS-managed key (no customer control), permitting root access, and with no backup policy creates a compound risk: PHI data can be exfiltrated by a compromised root-capable principal with no key revocation capability and no recovery path.\n",
+   "controls_failing": [
+    "CTL.EFS.KMS.CMK.001",
+    "CTL.EFS.POLICY.DENYROOT.001",
+    "CTL.EFS.BACKUP.001"
+   ],
+   "severity": "critical",
+   "narrative": "EFS file system using AWS-managed key (no customer control), permitting root access, and with no backup policy creates a compound risk: PHI data can be exfiltrated by a compromised root-capable principal with no key revocation capability and no recovery path.\n Failing: CTL.EFS.KMS.CMK.001, CTL.EFS.POLICY.DENYROOT.001, CTL.EFS.BACKUP.001.",
+   "attack_stages": [
+    "exfiltration",
+    "privilege_escalation",
+    "resilience"
+   ]
+  },
+  {
+   "finding_id": "sha256:3b456c4d395cd030",
+   "chain": "eks_pod_to_datastore_lateral",
+   "asset_id": "db",
+   "scope_id": "vpc-1",
+   "scope_field": "properties.network.vpc_id",
+   "contributing_assets": [
+    "db",
+    "sg"
+   ],
+   "description": "EKS pods share a VPC with a database that accepts broad security-group ingress \u2014 a compromised pod can reach the database without additional credential theft or network pivoting. The first leg detects that the EKS node group's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 pods can initiate connections to the database subnet. The second leg detects that the database's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001 or CTL.DOCUMENTDB.SG.OPEN.001) \u2014 including from the EKS node subnet. Together: pod compromise yields database access without restriction. This is the EKS breach lateral-movement pattern: pod \u2192 unrestricted egress \u2192 broadly-permissive database SG \u2192 database access. Removing either leg breaks the chain: restrict EKS node egress to required destinations only, OR scope the database SG to specific application security groups rather than broad CIDRs.\n",
+   "controls_failing": [
+    "CTL.VPC.SG.EGRESS.001",
+    "CTL.RDS.SG.BROAD.001"
+   ],
+   "severity": "high",
+   "narrative": "EKS pods share a VPC with a database that accepts broad security-group ingress \u2014 a compromised pod can reach the database without additional credential theft or network pivoting. The first leg detects that the EKS node group's security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 pods can initiate connections to the database subnet. The second leg detects that the database's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001 or CTL.DOCUMENTDB.SG.OPEN.001) \u2014 including from the EKS node subnet. Together: pod compromise yields database access without restriction. This is the EKS breach lateral-movement pattern: pod \u2192 unrestricted egress \u2192 broadly-permissive database SG \u2192 database access. Removing either leg breaks the chain: restrict EKS node egress to required destinations only, OR scope the database SG to specific application security groups rather than broad CIDRs.\n Failing: CTL.VPC.SG.EGRESS.001, CTL.RDS.SG.BROAD.001.",
+   "attack_stages": [
+    "initial_access",
+    "lateral_movement"
+   ]
+  },
+  {
+   "finding_id": "sha256:fc306416b8e3e6c9",
+   "chain": "eol_database_phi_exposure",
+   "asset_id": "db",
+   "description": "RDS instance is running an EOL database engine with no security patches available. The instance is either unencrypted, publicly accessible, or both. An unpatched database engine with known CVEs is exposed through the public network or unencrypted storage. For PHI workloads this constitutes a direct compliance failure across multiple requirements.\n",
+   "controls_failing": [
+    "CTL.RDS.ENGINE.EOL.001",
+    "CTL.RDS.ENCRYPT.001"
+   ],
+   "missing_safeguards": [
+    "CTL.RDS.PUBLIC.001"
+   ],
+   "severity": "critical",
+   "narrative": "RDS instance is running an EOL database engine with no security patches available. The instance is either unencrypted, publicly accessible, or both. An unpatched database engine with known CVEs is exposed through the public network or unencrypted storage. For PHI workloads this constitutes a direct compliance failure across multiple requirements.\n Failing: CTL.RDS.ENGINE.EOL.001, CTL.RDS.ENCRYPT.001.",
+   "attack_stages": [
+    "exfiltration",
+    "initial_access"
+   ]
+  },
+  {
+   "finding_id": "sha256:a302429baecb00af",
+   "chain": "lambda_shadow_admin",
+   "asset_id": "fn",
+   "description": "Execution role has unconstrained iam:PassRole and lambda:UpdateFunctionCode is broadly granted. A developer can inject code to assume any IAM role in the account without touching IAM policies directly.\n",
+   "controls_failing": [
+    "CTL.LAMBDA.PASSROLE.001",
+    "CTL.LAMBDA.UPDATECODE.SCOPE.001"
+   ],
+   "severity": "critical",
+   "narrative": "Execution role has unconstrained iam:PassRole and lambda:UpdateFunctionCode is broadly granted. A developer can inject code to assume any IAM role in the account without touching IAM policies directly.\n Failing: CTL.LAMBDA.PASSROLE.001, CTL.LAMBDA.UPDATECODE.SCOPE.001.",
+   "attack_stages": [
+    "persistence"
+   ]
+  },
+  {
+   "finding_id": "sha256:51e1014824d11662",
+   "chain": "lambda_to_rds_lateral",
+   "asset_id": "db",
+   "scope_id": "vpc-1",
+   "scope_field": "properties.network.vpc_id",
+   "contributing_assets": [
+    "db",
+    "sg"
+   ],
+   "description": "Lambda function is configured in a VPC and shares network connectivity with an RDS instance that accepts broad security-group ingress \u2014 a compromised function can reach the database directly over the VPC network. The first leg detects that the Lambda function's VPC security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the function can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the Lambda function's subnet. Together: function compromise yields database access without restriction. This pattern is increasingly common as Lambda+RDS Proxy architectures grow. Removing either leg breaks the chain: restrict Lambda egress to the RDS Proxy endpoint only, OR scope the RDS security group to accept connections only from the Lambda security group.\n",
+   "controls_failing": [
+    "CTL.VPC.SG.EGRESS.001",
+    "CTL.RDS.SG.BROAD.001"
+   ],
+   "severity": "high",
+   "narrative": "Lambda function is configured in a VPC and shares network connectivity with an RDS instance that accepts broad security-group ingress \u2014 a compromised function can reach the database directly over the VPC network. The first leg detects that the Lambda function's VPC security group permits unrestricted egress (CTL.VPC.SG.EGRESS.001) \u2014 the function can initiate connections to any destination in the VPC, including the database subnet. The second leg detects that the RDS instance's security group accepts broad ingress on the database port (CTL.RDS.SG.BROAD.001) \u2014 including from the Lambda function's subnet. Together: function compromise yields database access without restriction. This pattern is increasingly common as Lambda+RDS Proxy architectures grow. Removing either leg breaks the chain: restrict Lambda egress to the RDS Proxy endpoint only, OR scope the RDS security group to accept connections only from the Lambda security group.\n Failing: CTL.VPC.SG.EGRESS.001, CTL.RDS.SG.BROAD.001.",
+   "attack_stages": [
+    "initial_access",
+    "lateral_movement"
+   ]
+  },
+  {
+   "finding_id": "sha256:a4be69c02f3d4974",
+   "chain": "privilege_creep_lateral_movement",
+   "asset_id": "role",
+   "description": "Privilege Creep \u2014 data access combined with a forbidden category plus unused-permission accumulation. The role spans structurally incompatible permission categories (CATEGORYMIX \u2014 e.g. data_read + secrets_access, data + iam_write) and has retained services that Access Advisor reports as unused for 90+ days (PERMISSIONDRIFT). Permissions were added incrementally for specific tasks and never removed. The role can both access sensitive data and modify who else can access it; the high proportion of unused permissions indicates the accumulation was neglect rather than deliberate design. Threshold of 2 requires both defects to fire on the same role asset.\n",
+   "controls_failing": [
+    "CTL.IAM.ROLE.CATEGORYMIX.001",
+    "CTL.IAM.ROLE.PERMISSIONDRIFT.001"
+   ],
+   "severity": "critical",
+   "narrative": "Privilege Creep \u2014 data access combined with a forbidden category plus unused-permission accumulation. The role spans structurally incompatible permission categories (CATEGORYMIX \u2014 e.g. data_read + secrets_access, data + iam_write) and has retained services that Access Advisor reports as unused for 90+ days (PERMISSIONDRIFT). Permissions were added incrementally for specific tasks and never removed. The role can both access sensitive data and modify who else can access it; the high proportion of unused permissions indicates the accumulation was neglect rather than deliberate design. Threshold of 2 requires both defects to fire on the same role asset.\n Failing: CTL.IAM.ROLE.CATEGORYMIX.001, CTL.IAM.ROLE.PERMISSIONDRIFT.001.",
+   "attack_stages": [
+    "persistence"
+   ]
+  },
+  {
+   "finding_id": "sha256:b6dcb0beb900d771",
+   "chain": "sagemaker_notebook_exposure",
+   "asset_id": "nb",
+   "description": "SageMaker notebook with direct internet access, root privileges, and unencrypted storage. An internet-accessible Jupyter environment with root access provides an attacker with interactive shell, package installation, and IAM credentials. Unencrypted storage exposes cached datasets and model artifacts.\n",
+   "controls_failing": [
+    "CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+    "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001"
+   ],
+   "missing_safeguards": [
+    "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001"
+   ],
+   "severity": "critical",
+   "narrative": "SageMaker notebook with direct internet access, root privileges, and unencrypted storage. An internet-accessible Jupyter environment with root access provides an attacker with interactive shell, package installation, and IAM credentials. Unencrypted storage exposes cached datasets and model artifacts.\n Failing: CTL.SAGEMAKER.NOTEBOOK.ROOT.001, CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001.",
+   "attack_stages": [
+    "exfiltration",
+    "privilege_escalation"
+   ]
+  },
+  {
+   "finding_id": "sha256:3065028665937561",
+   "chain": "sagemaker_notebook_exposure",
+   "asset_id": "nb2",
+   "description": "SageMaker notebook with direct internet access, root privileges, and unencrypted storage. An internet-accessible Jupyter environment with root access provides an attacker with interactive shell, package installation, and IAM credentials. Unencrypted storage exposes cached datasets and model artifacts.\n",
+   "controls_failing": [
+    "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+    "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"
+   ],
+   "missing_safeguards": [
+    "CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001"
+   ],
+   "severity": "critical",
+   "narrative": "SageMaker notebook with direct internet access, root privileges, and unencrypted storage. An internet-accessible Jupyter environment with root access provides an attacker with interactive shell, package installation, and IAM credentials. Unencrypted storage exposes cached datasets and model artifacts.\n Failing: CTL.SAGEMAKER.NOTEBOOK.INTERNET.001, CTL.SAGEMAKER.NOTEBOOK.ROOT.001.",
+   "attack_stages": [
+    "initial_access",
+    "privilege_escalation"
+   ]
+  },
+  {
+   "finding_id": "sha256:adb28745045fe959",
+   "chain": "sagemaker_notebook_to_production",
+   "asset_id": "nb2",
+   "description": "SageMaker notebook execution role has unscoped iam:PassRole for production roles, the notebook has direct internet access, and the notebook operator has root access. A researcher with root on an internet-connected notebook can pass the production role to a new SageMaker resource (endpoint, training job, processing job) and reach production data \u2014 customers, PHI, financial records \u2014 without any promotion gate. The internet path provides the exfiltration channel; root provides unrestricted local tooling; PassRole provides the cross-environment bridge.\n",
+   "controls_failing": [
+    "CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+    "CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+    "CTL.SAGEMAKER.NOTEBOOK.ROOT.001"
+   ],
+   "severity": "critical",
+   "narrative": "SageMaker notebook execution role has unscoped iam:PassRole for production roles, the notebook has direct internet access, and the notebook operator has root access. A researcher with root on an internet-connected notebook can pass the production role to a new SageMaker resource (endpoint, training job, processing job) and reach production data \u2014 customers, PHI, financial records \u2014 without any promotion gate. The internet path provides the exfiltration channel; root provides unrestricted local tooling; PassRole provides the cross-environment bridge.\n Failing: CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001, CTL.SAGEMAKER.NOTEBOOK.INTERNET.001, CTL.SAGEMAKER.NOTEBOOK.ROOT.001.",
+   "attack_stages": [
+    "initial_access",
+    "privilege_escalation"
+   ]
+  },
+  {
+   "finding_id": "sha256:3b6c3d2308ac547d",
+   "chain": "shadow_admin_by_accumulation",
+   "asset_id": "role",
+   "description": "Shadow Admin \u2014 role accumulated permissions beyond its declared scope. The role retains unused permissions far beyond its operational footprint (PERMISSIONDRIFT), spans permission categories that should never coexist on a single role (CATEGORYMIX), and its actual permissions contradict its declared role-type tag (INTENTMISMATCH). It is a Shadow Admin \u2014 not by design but by incremental accumulation over time. No single permission is alarming; the combination is catastrophic. An attacker compromising any principal that can assume this role inherits capabilities the role's name and documentation do not suggest. Threshold of 2 fires when at least two of the three structural defects coexist on the same role asset.\n",
+   "controls_failing": [
+    "CTL.IAM.ROLE.PERMISSIONDRIFT.001",
+    "CTL.IAM.ROLE.CATEGORYMIX.001",
+    "CTL.IAM.ROLE.INTENTMISMATCH.001"
+   ],
+   "severity": "critical",
+   "narrative": "Shadow Admin \u2014 role accumulated permissions beyond its declared scope. The role retains unused permissions far beyond its operational footprint (PERMISSIONDRIFT), spans permission categories that should never coexist on a single role (CATEGORYMIX), and its actual permissions contradict its declared role-type tag (INTENTMISMATCH). It is a Shadow Admin \u2014 not by design but by incremental accumulation over time. No single permission is alarming; the combination is catastrophic. An attacker compromising any principal that can assume this role inherits capabilities the role's name and documentation do not suggest. Threshold of 2 fires when at least two of the three structural defects coexist on the same role asset.\n Failing: CTL.IAM.ROLE.PERMISSIONDRIFT.001, CTL.IAM.ROLE.CATEGORYMIX.001, CTL.IAM.ROLE.INTENTMISMATCH.001.",
+   "attack_stages": [
+    "persistence"
+   ]
+  },
+  {
+   "finding_id": "sha256:be1397f92af98753",
+   "chain": "unsigned_production_image",
+   "asset_id": "repo",
+   "scope_id": "111122223333",
+   "contributing_assets": [
+    "repo",
+    "task"
+   ],
+   "description": "Container images deployed without signing verification and without vulnerability scanning, into an environment with an over-privileged execution role. A supply chain attack replacing a production image executes with the full task role permissions, with no cryptographic verification and no vulnerability scanning.\n",
+   "controls_failing": [
+    "CTL.ECR.SIGNING.001",
+    "CTL.ECR.SCAN.001",
+    "CTL.ECS.TASKMETADATA.001"
+   ],
+   "severity": "high",
+   "narrative": "Container images deployed without signing verification and without vulnerability scanning, into an environment with an over-privileged execution role. A supply chain attack replacing a production image executes with the full task role permissions, with no cryptographic verification and no vulnerability scanning.\n Failing: CTL.ECR.SIGNING.001, CTL.ECR.SCAN.001, CTL.ECS.TASKMETADATA.001.",
+   "attack_stages": [
+    "credential_access",
+    "initial_access",
+    "persistence"
+   ]
+  }
+ ]
+}

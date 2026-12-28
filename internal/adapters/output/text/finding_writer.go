@@ -163,7 +163,12 @@ func writeUncheckedChains(d *drawer, chains []findings.UncheckedChain) {
 	}
 	d.f("\nChains not fully checked: %d (data is missing, so they may be complete)\n", len(chains))
 	d.f("  [%s] %s\n", top.Severity, top.ChainID)
-	d.f("    Undecided: %s\n", strings.Join(controlIDStrings(top.ControlsUndecided), ", "))
+	if len(top.ControlsUndecided) > 0 {
+		d.f("    Undecided: %s\n", strings.Join(controlIDStrings(top.ControlsUndecided), ", "))
+	}
+	if top.ScopeID == "" { // nothing above names the field that links the assets
+		d.f("    Missing: %s\n", strings.Join(top.MissingFields, ", "))
+	}
 	if len(chains) > 1 {
 		d.f("  ... and %d more. To list them all, re-run with:\n", len(chains)-1)
 		d.f("    stave apply <same flags> --format json | jq '.unchecked_chains'\n")

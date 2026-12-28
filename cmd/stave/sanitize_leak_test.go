@@ -371,6 +371,7 @@ var notInFixture = map[string]string{
 	"atomic_findings_omitted":                                       "only set without --include-atomic, which is checked too",
 	"chain_findings.dependency_diagnostics":                         "fixed text from the chain definition",
 	"chain_findings.member_evidence.misconfigurations.field_absent": "a boolean",
+	"chain_rules.former_ids":                                        "copied from the chain definition",
 	"extensions.attestation":                                        "needs a signed snapshot; holds key data only",
 	"extensions.attestation.key_fingerprint":                        "as above",
 	"extensions.attestation.signed_at":                              "as above",

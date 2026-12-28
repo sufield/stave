@@ -1,21 +1,19 @@
 id: data_exfiltration_staging
 description: >
-  Production database snapshot shared with a non-production account
-  combined with a staging endpoint that is publicly reachable or a
-  snapshot export path to S3. Data leaves the compliance boundary
-  through a lower-trust environment: prod snapshot → staging account
-  → public endpoint or S3 export. The staging environment has weaker
-  controls, fewer monitors, and broader access — the exfiltration
-  path bypasses production guardrails entirely. Threshold 2 fires
-  when the cross-environment data flow coexists with at least one
-  egress path from the staging environment.
+  A snapshot of a production database is shared with a non-production
+  account, and at least one of these is true in the same account: the
+  export of database snapshots to S3 isn't restricted, a non-production
+  API stage uses a production backend, or a non-production resource is no
+  longer used but still exists.
 controls:
   - CTL.RDS.SNAPSHOT.CROSSENV.001
   - CTL.RDS.SNAPSHOT.EXPORT.001
   - CTL.APIGATEWAY.STAGE.CROSSENV.001
   - CTL.LIFECYCLE.STAGING.STALE.001
+required_controls:
+  - CTL.RDS.SNAPSHOT.CROSSENV.001
 escalation_threshold: 2
-compound_severity: critical
+compound_severity: high
 scope: account
 preconditions:
   - s3_data_access

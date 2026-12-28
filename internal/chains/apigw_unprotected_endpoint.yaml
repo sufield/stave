@@ -1,12 +1,12 @@
 id: apigw_unprotected_endpoint
 description: >
-  REST API without WAF protection, with logging disabled, and using
-  a public endpoint. The API is internet-accessible, unfiltered, and
-  unmonitored — backend services are fully exposed through the API
-  layer.
+  A REST API has a public endpoint, and at least one of these is true: no
+  WAF filters its requests, or its stage doesn't log them.
 controls:
   - CTL.APIGATEWAY.WAF.001
   - CTL.APIGATEWAY.LOG.001
+  - CTL.APIGATEWAY.PUBLIC.001
+required_controls:
   - CTL.APIGATEWAY.PUBLIC.001
 escalation_threshold: 2
 compound_severity: critical

@@ -1,14 +1,18 @@
 id: lambda_total_compromise
 description: >
-  A publicly invocable Lambda function co-occurs with either an
-  over-privileged execution role or plaintext secrets in environment
-  variables. Unauthenticated internet access to a function that can
-  act with broad AWS permissions or expose credentials directly.
+  Anyone on the internet can call a Lambda function: its URL checks nobody,
+  its own policy lets everyone in, and at least one of these is true: its
+  execution role has more access than it needs, or its environment variables
+  contain secrets in plain text.
 controls:
   - CTL.LAMBDA.URL.AUTH.001
+  - CTL.LAMBDA.POLICY.PUBLIC.001
   - CTL.LAMBDA.ROLE.LEASTPRIV.001
   - CTL.LAMBDA.ENV.SECRETS.001
-escalation_threshold: 2
+required_controls:
+  - CTL.LAMBDA.URL.AUTH.001
+  - CTL.LAMBDA.POLICY.PUBLIC.001
+escalation_threshold: 3
 compound_severity: critical
 preconditions:
   - iam_credential_theft

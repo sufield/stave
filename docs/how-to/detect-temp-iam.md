@@ -94,7 +94,7 @@ The access exception review draws on these control families:
 - **`CTL.IAM.AGENT.SESSION.DURATION.001`** — agent-assumed role session duration
 - **Credential lifecycle controls** — access key age, last-used date, rotation status
 
-The compound chain `third_party_exposure_path` fires when a vendor role is dormant AND overprivileged AND lacks an external ID condition — three facts that individually seem routine but together create an unmonitored ingress path. That's the exception that became a vulnerability.
+The compound chain `third_party_exposure_path` fires when a vendor role can reach too many sensitive resources and is also dormant or lacks an external ID condition. Each of these can seem routine. Together they are the exception that became a vulnerability.
 
 ## Getting started
 

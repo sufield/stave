@@ -1,12 +1,14 @@
 id: m365_teams_open_access
 description: >
-  Anonymous meeting access plus either unrestricted external domains
-  or external file sharing. Teams fully open — anonymous users join,
-  any external organization communicates or shares files.
+  Anonymous users can join Teams meetings, and at least one of these is
+  true: users can communicate with every external domain, or external
+  users can share files.
 controls:
   - CTL.M365.TEAMS.ANON.001
   - CTL.M365.TEAMS.EXTERNAL.DOMAINS.001
   - CTL.M365.TEAMS.EXTERNAL.FILES.001
+required_controls:
+  - CTL.M365.TEAMS.ANON.001
 escalation_threshold: 2
 compound_severity: high
 preconditions:

@@ -1,18 +1,15 @@
 id: sqs_failure_path_weak
 description: >
-  Cross-account DLQ plus either retention mismatch or no DLQ
-  consumer. The failure path crosses an account boundary AND
-  either messages expire faster in the DLQ than in the
-  source, or failed messages are uninvestigated. The failure
-  handling is both weaker than the success path
-  (cross-account, possibly weaker controls) and operationally
-  degraded (premature expiry or no investigation). Threshold
-  of 2 fires when the DLQ pipeline accumulates at least two
-  weakness signals.
+  The dead-letter queue of an SQS queue is in another account, so failed
+  messages leave the account, and at least one of these is true: the
+  dead-letter queue keeps messages for less time than the queue does, or
+  the queue is itself a dead-letter queue that nothing reads.
 controls:
   - CTL.SQS.CROSSACCOUNT.DLQ.001
   - CTL.SQS.DLQ.RETENTION.MISMATCH.001
   - CTL.SQS.DLQ.NOCONSUMER.001
+required_controls:
+  - CTL.SQS.CROSSACCOUNT.DLQ.001
 escalation_threshold: 2
 compound_severity: high
 preconditions:

@@ -240,15 +240,18 @@ type NearMissChain struct {
 
 // UncheckedChain is a chain that did not fire in a scope where at least one
 // of its controls fails, and where enough others were undecided that it may
-// be complete.
+// be complete. Resources without the field that links them
+// may be the only reason: then ScopeID is empty.
 type UncheckedChain struct {
 	ChainID           kernel.ChainID     `json:"chain"`
 	Severity          policy.Severity    `json:"severity"`
 	ScopeID           string             `json:"scope_id,omitempty"`
 	ControlsFailing   []kernel.ControlID `json:"controls_failing"`
 	ControlsUndecided []kernel.ControlID `json:"controls_undecided"`
-	// MissingFields are the fields the undecided controls lack, sorted.
-	// Empty when they are undecided because of too few snapshots.
+	// MissingFields are the fields the undecided controls lack, and the field
+	// that links the assets when they lack it (scope_field, or account_id for
+	// scope account), sorted. Empty when the controls are undecided because of
+	// too few snapshots.
 	MissingFields []string `json:"missing_fields,omitempty"`
 }
 

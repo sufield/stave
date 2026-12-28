@@ -1,17 +1,17 @@
 id: artifact_store_tampering
 description: >
-  Internet-reachable ECS service has write access to an artifact
-  store (S3 bucket) that has no versioning. Artifacts can be
-  silently overwritten — no previous version is preserved, no
-  recovery is possible, and downstream consumers (read-only
-  services, ML pipelines, audit systems) ingest tampered data
-  without detection. Threshold of 2 fires when the internet
-  exposure plus write access compounds with either the missing
-  versioning or the broad S3 scope.
+  An ECS task runs in a public subnet, and an identity in the same account
+  can use its S3 actions on every bucket. If the task uses that identity
+  and it may write, whoever takes over the task can overwrite stored
+  artifacts. If a bucket has no versioning, that is listed too, because an
+  overwritten object can't be restored.
 controls:
   - CTL.ECS.NETWORK.PUBLIC.001
   - CTL.IAM.S3.WILDCARD.001
   - CTL.S3.VERSION.001
+required_controls:
+  - CTL.ECS.NETWORK.PUBLIC.001
+  - CTL.IAM.S3.WILDCARD.001
 escalation_threshold: 2
 compound_severity: high
 scope: account

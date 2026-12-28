@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 # ECS SSRF credential theft — fixture demo for the existing
 # chains/ecs_ssrf_credential_theft.yaml chain (3 members,
-# threshold=2, severity=critical).
+# threshold=2, severity=high).
 #
 # Members:
 #   CTL.ECS.TASKMETADATA.001         — task role over-privileged
 #   CTL.ECS.METADATA.CREDENTIAL.001  — metadata credential scoping disabled
 #   CTL.VPC.SG.EGRESS.001            — security group permits unrestricted egress
 #
-# The chain composes by asset.ID; the writeup fixture lands the
-# 2 ECS controls on the task-definition asset (which meets the
-# threshold of 2) and adds the SG fact as the third leg of the
-# attack story.
+# The chain joins resources by account_id and requires the
+# over-privileged role and the open egress. Credential scoping
+# adds detail.
 set -uo pipefail
 script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 example_root=$(cd "$script_dir/.." && pwd)
@@ -57,11 +56,10 @@ attack pattern:
      stolen credential can be exfiltrated to attacker infrastructure
      (VPC.SG.EGRESS fires)
 
-The chain `ecs_ssrf_credential_theft` (threshold=2, severity=critical)
-composes the two ECS findings on the task-definition asset and fires.
-Stave's compound output reads "this configuration is one HTTP
-request away from credential theft" — operators see the compound
-verdict before they see the individual triage queue.
+The chain `ecs_ssrf_credential_theft` (threshold=2, severity=high)
+requires the over-privileged role and the open egress in one account,
+and fires. Stave can't see whether the task uses that security group,
+so the chain is high, not critical.
 
 The remediation set scopes the task role, enables container-level
 credential scoping, and locks down egress. Each predicate flips,

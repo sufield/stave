@@ -72,11 +72,12 @@ type UncheckedChain struct {
 	ChainID  ChainID
 	Severity Severity
 	// ScopeID is the asset ID, or the shared value when the chain groups
-	// assets by a property.
+	// assets by a property. Empty when the assets lack that property.
 	ScopeID           string
 	ControlsFailing   []ControlID
 	ControlsUndecided []ControlID
-	// MissingFields are the fields the undecided controls lack.
+	// MissingFields are the fields the undecided controls lack, and the field
+	// that links the assets when they lack it.
 	MissingFields []string
 }
 

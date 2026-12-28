@@ -53,11 +53,10 @@ func main() {
 			fail(err)
 		}
 	}
-	conn, err := lab.LocalEmulator(ls) // refuses anything but the local emulator
+	conn, err := lab.LocalEmulator(ls, ps.Region, ps.Retries) // refuses anything but the local emulator
 	if err != nil {
 		fail(err)
 	}
-	conn.Region, conn.Retries = ps.Region, ps.Retries
 	os.Setenv("STEAMPIPE_LOG_LEVEL", "OFF") // it logs every refused call; Run's error names it
 	if err := utils.RestartClean(conn); err != nil {
 		fail(err)

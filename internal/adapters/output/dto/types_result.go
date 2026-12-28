@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -81,17 +82,19 @@ type ResultDTO struct {
 	Indeterminate         []IndeterminateDTO    `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
 	// Assets is listed with --include-atomic, for stave diff.
-	Assets            []evaluation.SeenAsset `json:"assets,omitempty"`
-	MarkerFindings    []FindingDTO           `json:"marker_findings,omitempty"`
-	ChainFindings     []ChainFindingDTO      `json:"chain_findings,omitempty"`
-	NearMissChains    []NearMissChainDTO     `json:"near_miss_chains,omitempty"`
-	UncheckedChains   []UncheckedChainDTO    `json:"unchecked_chains,omitempty"`
-	Issues            []IssueDTO             `json:"issues,omitempty"`
-	RemediationGroups []RemediationGroupDTO  `json:"remediation_groups,omitempty"`
-	SkippedControls   []SkippedControlDTO    `json:"skipped_controls,omitempty"`
-	ExemptedAssets    []ExemptedAssetDTO     `json:"exempted_assets,omitempty"`
-	CoveragePosture   CoveragePostureDTO     `json:"coverage_posture,omitempty"`
-	Extensions        *ExtensionsDTO         `json:"extensions,omitempty"`
+	Assets          []evaluation.SeenAsset `json:"assets,omitempty"`
+	MarkerFindings  []FindingDTO           `json:"marker_findings,omitempty"`
+	ChainFindings   []ChainFindingDTO      `json:"chain_findings,omitempty"`
+	NearMissChains  []NearMissChainDTO     `json:"near_miss_chains,omitempty"`
+	UncheckedChains []UncheckedChainDTO    `json:"unchecked_chains,omitempty"`
+	// ChainRules is listed with --include-atomic, for stave diff.
+	ChainRules        []findings.ChainRule  `json:"chain_rules,omitempty"`
+	Issues            []IssueDTO            `json:"issues,omitempty"`
+	RemediationGroups []RemediationGroupDTO `json:"remediation_groups,omitempty"`
+	SkippedControls   []SkippedControlDTO   `json:"skipped_controls,omitempty"`
+	ExemptedAssets    []ExemptedAssetDTO    `json:"exempted_assets,omitempty"`
+	CoveragePosture   CoveragePostureDTO    `json:"coverage_posture,omitempty"`
+	Extensions        *ExtensionsDTO        `json:"extensions,omitempty"`
 }
 
 // UnevaluatedAssetDTO is an asset that no control evaluated: no control

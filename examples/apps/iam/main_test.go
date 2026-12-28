@@ -80,3 +80,27 @@ func TestInterrupt(t *testing.T) {
 		t.Errorf("got:\n%s", got.String())
 	}
 }
+
+// The help and a wrong flag need no settings; everything else does.
+func TestFlagsBeforeSettings(t *testing.T) {
+	program := filepath.Join(t.TempDir(), "iam")
+	if out, err := exec.CommandContext(t.Context(), "go", "build", "-o", program, ".").CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	for _, c := range []struct {
+		args []string
+		code int
+		says string
+	}{
+		{[]string{"-h"}, 0, "-lab"},
+		{[]string{"extra"}, 2, "unexpected argument"},
+		{nil, 2, "is not set"},
+	} {
+		cmd := exec.CommandContext(t.Context(), program, c.args...)
+		cmd.Env = []string{"PATH=" + os.Getenv("PATH")}
+		out, _ := cmd.CombinedOutput()
+		if code := cmd.ProcessState.ExitCode(); code != c.code || !strings.Contains(string(out), c.says) {
+			t.Errorf("%q: exit %d, want %d and %q:\n%s", c.args, code, c.code, c.says, out)
+		}
+	}
+}

@@ -1,0 +1,21 @@
+id: role_outgrew_its_purpose
+former_ids: [shadow_admin_by_accumulation]
+description: >
+  An IAM role combines permissions that shouldn't be together, such as
+  reading data and reading secrets, and at least one of these is true: it
+  keeps access to many services that it doesn't use, or its permissions
+  don't fit its role-type tag. Whoever gets the role can do more than its
+  name and tag suggest.
+controls:
+  - CTL.IAM.ROLE.PERMISSIONDRIFT.001
+  - CTL.IAM.ROLE.CATEGORYMIX.001
+  - CTL.IAM.ROLE.INTENTMISMATCH.001
+required_controls:
+  - CTL.IAM.ROLE.CATEGORYMIX.001
+escalation_threshold: 2
+compound_severity: critical
+preconditions:
+  - iam_credential_theft
+postconditions:
+  - iam_credential_theft
+implicit_dependencies: []

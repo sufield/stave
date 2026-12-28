@@ -76,6 +76,11 @@ cover. So "not seen" means only that: nobody has seen a fix.
   new (exit 3). For evaluation files, `--fail-on-new=false` only reports and
   ends with 0.
 
+A chain can also stop firing because its resources no longer have the field that
+links them, such as `account_id`. While its controls still fail, that isn't a
+fix: it is listed as undecided, with the field in `missing_fields` (exit 5). If
+the controls pass, the chain is fixed.
+
 An asset is seen if it is in the newest file of its collector. Teams can share
 a folder and collect at different times:
 
