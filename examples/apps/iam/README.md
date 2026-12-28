@@ -44,6 +44,9 @@ make demo
 It sets lab 4 up, finds its problems, prints the fix and leaves the lab running:
 
 ```
+AWS emulator 1.0.1422
+Setting up lab 4, privesc4-CreateAccessKey...
+
 PROBLEM 1  This user can take over another user
 
   User    privesc4-CreateAccessKey-user
@@ -167,4 +170,4 @@ No findings, or `FIXED`, does not mean the account is safe.
 
 The files in `lab/scenarios/` are from Bishop Fox's [iam-vulnerable](https://github.com/BishopFox/iam-vulnerable), commit `0f29866`, unchanged except for the added `refused-calls.tf`, `cut-lists.tf` and `boundaries.tf`, under the MIT licence in [`lab/scenarios/LICENSE`](lab/scenarios/LICENSE). Never apply them to a real AWS account.
 
-This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release.
+This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release. `make demo` downloads it when it has changed, and prints its version. If AWS can't be reached, it goes on with the one you have and says so.

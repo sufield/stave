@@ -183,6 +183,7 @@ an AWS account.
 |---|---|---|
 | [apps/iam](apps/iam/) | Docker | A complete Go program — Steampipe collects IAM into SQLite, Stave finds the ways to become admin, prints the fix, and checks again that they are gone, on 31 vulnerable labs in Docker |
 | [apps/ec2](apps/ec2/) | Docker | The same pipeline for EC2 — finds a public instance that leaks its role's keys through IMDSv1, prints the fix, and checks again that the attack chain is gone, in Docker |
+| [apps/s3](apps/s3/) | Docker | The same pipeline for S3 — finds a bucket that anyone on the internet can read and list, prints the fix, and checks again that it is closed, in Docker |
 | [lib/in-process](lib/in-process/) | Go | Run the full pipeline — validate, evaluate, score — in-process without shelling out to the CLI |
 
 ---

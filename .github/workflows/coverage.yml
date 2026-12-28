@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   actions: read
 
 jobs:
@@ -16,39 +16,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           check-latest: true
           cache: true
-
-      - name: Regenerate goldens
-        run: make regenerate-goldens golden-update-all
-
-      - name: Audit behavioral changes
-        run: |
-          CHANGED=$(git diff --name-only testdata/ | wc -l)
-          if [ "$CHANGED" -gt 0 ]; then
-            echo "::warning::BEHAVIORAL: $CHANGED golden files changed"
-            git diff --stat testdata/
-          fi
-
-      - name: Configure git identity
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-      - name: Commit updated goldens
-        run: |
-          git add testdata/
-          git diff --cached --quiet || git commit -m "auto-update goldens [behavioral: $(git diff --cached --name-only testdata/ | wc -l) files]"
-
-      - name: Push updated goldens
-        if: github.event_name == 'push'
-        run: |
-          git fetch origin main
-          git rebase origin/main
-          git push
 
       - name: Generate coverage (single test run)
         run: |

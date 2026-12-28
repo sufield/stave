@@ -1,0 +1,90 @@
+name: Example s3 app
+
+# examples/apps/s3 is its own Go module (cgo, a SQLite driver), so the
+# main build's ./... skips it. It is pinned to published versions of stave,
+# transform and remediation, so a change to pkg/ or the engine cannot affect
+# it: only its own folder triggers this job. This workflow stands in for the
+# engineer: it runs the printed command in the lab shell, which proves that
+# it works.
+# The lab runs on the AWS emulator, in Docker; no AWS account or secret is
+# used.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/apps/s3/**'
+      - '.github/workflows/example-s3.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/apps/s3/**'
+      - '.github/workflows/example-s3.yml'
+  schedule:
+    - cron: '7 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    name: Test examples/apps/s3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/apps/s3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: examples/apps/s3/go.mod
+          cache-dependency-path: examples/apps/s3/go.sum
+      - name: Unit tests
+        run: make test
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Builds each Compose image once, through GitHub's cache, so Steampipe and
+      # Terraform's provider download only when they change. The emulator
+      # downloads on every run, as a new runner has no copy to compare with; it
+      # is installed again only when it changed.
+      # The builds of make demo then find every step cached. Bake runs in
+      # `source`, as compose.yaml's paths are relative to it, so fs.read=..
+      # is examples/apps/s3: the s3 image is built from that folder.
+      - uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          source: ./examples/apps/s3/lab
+          files: compose.yaml
+          allow: fs.read=..
+          targets: emulator,s3
+          load: true
+          set: |
+            s3.cache-from=type=gha,scope=example-s3
+            s3.cache-to=type=gha,scope=example-s3,mode=max
+            emulator.cache-from=type=gha,scope=example-s3-emulator
+            emulator.cache-to=type=gha,scope=example-s3-emulator,mode=max
+      - name: Find the problem and print the fix
+        run: |
+          make demo > "$RUNNER_TEMP/screen" || { code=$?; cat "$RUNNER_TEMP/screen"; exit $code; }
+          cat "$RUNNER_TEMP/screen"
+      # make exits 2 for every error, but prints the program's own code.
+      - name: Verify before the fix, must be NOT FIXED (exit 1)
+        run: |
+          if make verify > "$RUNNER_TEMP/verify" 2>&1; then code=0; else code=$(sed -n 's/^make: .* Error //p' "$RUNNER_TEMP/verify"); fi
+          cat "$RUNNER_TEMP/verify"
+          echo "verify: exit $code, want 1"
+          [ "$code" = 1 ] && grep -q '^NOT FIXED' "$RUNNER_TEMP/verify"
+      - name: Run the printed command in the lab shell
+        run: grep '^     aws ' "$RUNNER_TEMP/screen" | make shell
+      - name: Verify after the fix, must be FIXED (exit 0)
+        run: |
+          make verify > "$RUNNER_TEMP/verify" || { code=$?; cat "$RUNNER_TEMP/verify"; exit $code; }
+          cat "$RUNNER_TEMP/verify"
+          grep -q '^FIXED' "$RUNNER_TEMP/verify"
+      - name: Check that a refused call or a cut-off list stops the run
+        run: make check-lab
+      - name: Remove the lab
+        if: always()
+        run: make clean

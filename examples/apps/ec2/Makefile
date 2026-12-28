@@ -1,4 +1,4 @@
-.PHONY: test demo shell verify clean running
+.PHONY: test demo shell verify clean building running
 COMPOSE = @DOCKER_CLI_HINTS=false docker compose --progress quiet -f lab/compose.yaml
 
 test: ## the unit tests; they need no Docker
@@ -7,9 +7,8 @@ test: ## the unit tests; they need no Docker
 
 # Sets the lab up on a new emulator, finds the problem, prints the fix and
 # leaves the lab running.
-demo: clean
-	@docker image inspect ec2 ec2-emulator >/dev/null 2>&1 || echo "Building the lab, a few minutes the first time..." >&2
-	$(COMPOSE) run --rm --build --quiet-build ec2
+demo: clean building
+	$(COMPOSE) run --rm ec2
 
 # A shell with the AWS CLI pointed at the emulator.
 shell: running
@@ -25,6 +24,12 @@ verify: running
 clean:
 	$(COMPOSE) down --remove-orphans
 	$(COMPOSE) down -v
+
+# Builds both images; what didn't change comes from Docker's cache.
+building:
+	@docker image inspect ec2 ec2-emulator >/dev/null 2>&1 || echo "Building the lab, a few minutes the first time..." >&2
+	@scripts/build-emulator.sh ec2-emulator
+	$(COMPOSE) build --quiet ec2
 
 running:
 	@docker compose -f lab/compose.yaml ps -q --status running emulator | grep -q . || { echo "Run make demo first." >&2; exit 2; }

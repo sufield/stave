@@ -35,7 +35,7 @@ func TestE2E(t *testing.T) {
 	// every stave run gets caseEnv, so no case reads another's cached
 	// assessment. Each case still has its own e2eCaseTimeout.
 	if testing.Short() {
-		t.Skip("skipping e2e tests in short mode (CI-only — see Makefile test-ci target)")
+		t.Skip("skipping e2e tests in short mode; run make e2e")
 	}
 	bin := buildBinary(t)
 	root := findE2ERoot(t)

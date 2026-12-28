@@ -1,0 +1,42 @@
+name: s3
+
+services:
+  # The deliberately vulnerable bucket is here, never on real AWS. No port is
+  # published: only the container below can reach it. The network has no way
+  # out, so nothing in it can reach real AWS either.
+  emulator:
+    build: ./emulator
+    image: s3-emulator
+    env_file: lab.env # S3_ENDPOINT, for the health check
+    networks: [isolated]
+    volumes:
+      - emulator-state:/home/emulator/.aws/emulator # its keys and certificate
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsk \"$$S3_ENDPOINT/__admin/health\""]
+      interval: 5s
+      retries: 10
+      start_period: 30s
+      start_interval: 0.5s
+
+  s3:
+    build:
+      context: .. # examples/apps/s3: the program's source
+      dockerfile: lab/Dockerfile
+    image: s3 # runs s3 (make demo), verify, check (make check-lab) and the shell
+    # The emulator's certificate is for 127.0.0.1 only, so share its network.
+    network_mode: service:emulator
+    depends_on:
+      emulator:
+        condition: service_healthy
+    init: true
+    env_file: [../pipeline.env, lab.env]
+    volumes:
+      - emulator-state:/emulator:ro
+      - ..:/work # S3_SCENARIO and S3_OUT are relative to it
+
+networks:
+  isolated:
+    internal: true
+
+volumes:
+  emulator-state:

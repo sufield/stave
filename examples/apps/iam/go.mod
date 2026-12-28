@@ -8,9 +8,9 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/iam v1.72.3
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	github.com/sufield/remediation v0.0.0-20261227203416-0a99e4a0ce3d
-	github.com/sufield/stave v0.0.5-0.20261228045648-7c1cad40c844
-	github.com/sufield/transform v0.0.0-20261227213347-6cd6d0949e27
+	github.com/sufield/remediation v0.0.0-20261228162459-55781cdf05b7
+	github.com/sufield/stave v0.0.5-0.20261228164815-e32b3787b6e5
+	github.com/sufield/transform v0.0.0-20261228164511-bd7b64b9f954
 )
 
 require (

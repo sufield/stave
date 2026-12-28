@@ -60,18 +60,18 @@ tools:
 ##                    the stave binary; targets the middle tier.
 ##   test-e2e         binary-driven E2E (./e2e and testscript). Slowest.
 ##   test             everything, including E2E and golden suites.
-##   test-ci          regenerate goldens then run the full `test` target.
+##   test-ci          the same as `test`; it never writes goldens.
 ##   test-slow        find the 20 slowest tests.
 ##
 ## Reach for `make test-run` for a single test or `make test-fast` for a
 ## quick sweep. Use `make test-changed` before committing. Promote to
 ## `make test-integration` before opening a PR. Use `make test-safe` if
-## your machine is constrained. CI runs `test-ci` as a final gate.
+## your machine is constrained.
 ##
 ## test: Run all tests, most with the race detector (includes dev-only packages via build tag)
 ##
-## Assumes goldens are current. Use `make test-ci` for CI runs that
-## regenerate goldens fresh, or `make test-fast` for the fast dev loop.
+## Compares with the goldens in the repo and never writes them. Use
+## `make test-fast` for the fast dev loop.
 ##
 ## -timeout 30m mirrors what the prior CI workflow used. The default 10m
 ## is not enough once -race plus the binary-driven ./e2e suite are in scope.
@@ -175,31 +175,30 @@ test-slow:
 		jq -r 'select(.Action=="pass" and .Test!=null) | "\(.Elapsed)s\t\(.Package)\t\(.Test)"' | \
 		sort -rn | head -20
 
-## test-shard SHARD=N: Run the same package set as CI shard N (0-3).
-## Reproduces a CI shard failure locally without copy-pasting filters
-## from .github/workflows/ci.yml.
+## test-shard SHARD=N: Run one of CI's four parts of the suite (0-3), without
+## ./e2e, which has its own job. ci.yml runs this target, so a shard that
+## fails there can be run here. Balanced by package times in CI: cmd/stave
+## took 289s, so it is two shards, split by test name. Each test is in one.
 ##
-##   make test-shard SHARD=0   # enginetest (heaviest, ~383s)
-##   make test-shard SHARD=1   # cmd/stave + graph + cel (~351s)
-##   make test-shard SHARD=2   # controls/builtin + pack + pkg/stave + cmd/apply (~255s)
+##   make test-shard SHARD=0   # cmd/stave: the tests in SHARD_CMD_TESTS
+##   make test-shard SHARD=1   # cmd/stave: all others, also new ones
+##   make test-shard SHARD=2   # pkg/stave + controls/builtin + cmd/apply
 ##   make test-shard SHARD=3   # everything else (~150 packages)
-SHARD_FILTER_0 = internal/core/enginetest$$
-SHARD_FILTER_1 = (cmd/stave|internal/graph|internal/cel)$$
-SHARD_FILTER_2 = (internal/adapters/controls/builtin|internal/builtin/pack|pkg/stave)$$|cmd/apply
+SHARD_CMD = cmd/stave$$
+SHARD_CMD_TESTS = ^Test(Sanitize|EveryFlag)
+SHARD_LIB = (internal/adapters/controls/builtin|pkg/stave)$$|cmd/apply
 test-shard:
-	@if [ -z "$(SHARD)" ]; then \
-		echo "Usage: make test-shard SHARD=0|1|2|3"; exit 2; \
-	fi
-	@all_pkgs=$$($(GOCMD) list ./... | grep -vE '/e2e$$'); \
+	@all_pkgs=$$($(GOCMD) list ./... | grep -vE '/e2e$$') || exit 1; \
+	only=-run=.; \
 	case "$(SHARD)" in \
-		0) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_FILTER_0)') ;; \
-		1) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_FILTER_1)') ;; \
-		2) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_FILTER_2)') ;; \
-		3) pkgs=$$(echo "$$all_pkgs" | grep -vE '$(SHARD_FILTER_0)|$(SHARD_FILTER_1)|$(SHARD_FILTER_2)') ;; \
-		*) echo "Invalid SHARD=$(SHARD); use 0-3"; exit 2 ;; \
+		0) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_CMD)'); only='-run=$(SHARD_CMD_TESTS)' ;; \
+		1) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_CMD)'); only='-skip=$(SHARD_CMD_TESTS)' ;; \
+		2) pkgs=$$(echo "$$all_pkgs" | grep -E '$(SHARD_LIB)') ;; \
+		3) pkgs=$$(echo "$$all_pkgs" | grep -vE '$(SHARD_CMD)|$(SHARD_LIB)') ;; \
+		*) echo "Usage: make test-shard SHARD=0|1|2|3"; exit 2 ;; \
 	esac; \
-	echo "Shard $(SHARD): $$(echo "$$pkgs" | wc -l) packages"; \
-	$(GOTEST) -timeout 30m $$pkgs
+	echo "Shard $(SHARD): $$(echo "$$pkgs" | wc -l) packages, $$only"; \
+	$(GOTEST) -count=1 -parallel=2 -timeout 15m "$$only" $$pkgs
 
 ## test-integration: Fixture-loading tests that don't spawn the binary.
 ##
@@ -227,18 +226,9 @@ test-docs: build
 test-e2e: build
 	$(GOTEST) -tags e2e -timeout 30m ./e2e/... ./cmd/stave/... ./cmd/apply/...
 
-## test-ci: CI entry point — regenerate goldens fresh, then run the full suite
-##
-## Goldens are regenerated in the CI workspace and discarded when the job
-## ends; nothing is committed back. Catalog growth that only churns
-## fingerprints is therefore invisible to PR diffs and never blocks a dev
-## machine. Two regen passes cover both golden families: regenerate-goldens
-## handles the testdata/e2e fixture goldens, and golden-update-all handles
-## the in-process goldens driven by UPDATE_GOLDEN=1. The downstream `test`
-## target adds -parallel 16 so in-package t.Parallel() golden subtests
-## actually overlap on CI runners (default GOMAXPROCS on small runners
-## is 2–4, which is too low for I/O-bound golden tests).
-test-ci: regenerate-goldens golden-update-all test
+## test-ci: The full suite, as `test`. It doesn't regenerate goldens first: then
+## the program would be compared with itself, and no change could fail.
+test-ci: test
 
 ## test-coverage: Run tests with coverage
 test-coverage:
@@ -572,7 +562,7 @@ regenerate-goldens: build
 
 ## regenerate-goldens-ci: Regenerate and fail loudly on behavioral diffs
 ##
-## What CI uses: rewrites all benign goldens (CLEAN / FINGERPRINT-ONLY /
+## Not for CI, which never writes goldens. Rewrites all benign goldens (CLEAN / FINGERPRINT-ONLY /
 ## METADATA-ONLY) silently, exits non-zero (3) if any fixture lands in
 ## BEHAVIORAL / MIXED / ERROR. PRs see noise only when there's a real
 ## detection-behavior change to review — the categorized-diff that's
@@ -926,9 +916,8 @@ stave-utils-present:
 	@test -d $(STAVE_UTILS) || { echo "$(STAVE_UTILS) not found. Fix: check out stave-utils next to stave/, or pass STAVE_UTILS=<path>. Why: this target runs internal development scripts that are not part of the Stave repo."; exit 2; }
 
 ## docs-regen: Regenerate all derived docs (control reference, command
-## reference, methodology coverage). Used by CI
-## auto-regen — same generators as consistency-check but without the
-## drift assertion.
+## reference, methodology coverage). Same generators as consistency-check
+## but without the drift assertion.
 .PHONY: docs-regen
 docs-regen:
 	@$(GOCMD) run ./internal/tools/gencontroldocs
@@ -1278,8 +1267,8 @@ verify-encoding-e2e: build stave-reason-present
 	echo "$$checked e2e fixture(s) — encoding verified"
 
 ## regenerate-goldens-strict: Wrap regenerate-goldens with encoding
-##                           verification. Use this in CI so a regen
-##                           that produces drifted encoding fails.
+##                           verification, so a regen that produces
+##                           drifted encoding fails.
 ##                           regenerate-goldens itself stays
 ##                           unchanged so day-to-day local regen
 ##                           is unaffected.

@@ -15,6 +15,9 @@ make demo
 It sets the lab up, finds the problem, prints the fix and leaves the lab running:
 
 ```
+AWS emulator 1.0.1422
+Setting up the lab, about 30 seconds...
+
 PROBLEM  An attacker could steal the keys of this server's role
 
   Server  i-010298f71b9b64cc6
@@ -108,7 +111,7 @@ Every setting is in one of two files, read with `os.Getenv`. Go has no defaults:
 - **Another control:** collect its data in `pipeline/ec2_instance.sql` and `pipeline/schema.sql`, map it in your own transform, and add it to `EC2_CONTROLS`. The run fails if Stave cannot decide it on every instance.
 - **A real account:** this app does not collect from one. `LocalEmulator` in [`lab/deploy.go`](lab/deploy.go) refuses it, and the pipeline itself never mentions the lab.
 
-This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release.
+This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release. `make demo` downloads it when it has changed, and prints its version. If AWS can't be reached, it goes on with the one you have and says so.
 
 ## Using this on a real server
 

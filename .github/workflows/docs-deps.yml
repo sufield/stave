@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 jobs:
@@ -15,23 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Set up Go
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Auto-regen generated docs
-        run: |
-          make docs-regen 2>/dev/null || true
-          if ! git diff --quiet docs/reference/; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add docs/reference/
-            git commit -m "auto-regen: docs from catalog data"
-            git push
-            echo "REGEN=true" >> $GITHUB_ENV
-          fi
+          persist-credentials: false
 
       - name: Check behavioral doc drift
         run: |
