@@ -15,7 +15,7 @@ description: |-
       - Duration format and feasibility
 
     Inputs:
-      --controls, -i       Path to control definitions (default: controls)
+      --controls, -i       Path to control definitions (default: builtin)
       --observations, -o   Path to observation snapshots (default: observations)
       --in                 Single input file or '-' for stdin
       --kind               Contract kind: control|observation|finding (requires --in)
@@ -28,7 +28,7 @@ description: |-
       --strict             Treat warnings as errors (exit 2)
       --fix-hints          Print remediation hints after issues
       --check              Additional checks: collector-contract
-      --quiet              Suppress output
+      --quiet              Hide the report; errors and warnings stay
       --template           Custom output template
 
     Outputs:
@@ -61,9 +61,10 @@ usage: stave lint [flags]
 options:
     - name: all
       default_value: "false"
-      usage: 'Show all warnings (default: first 2)'
+      usage: Show all warnings, not only the first 2
     - name: assert-recent
-      usage: Fail if no snapshot newer than this duration (e.g. 48h)
+      usage: |
+        Fail if the newest snapshot of any collector is older than this duration (e.g. 48h)
     - name: check
       default_value: '[]'
       usage: 'Additional checks: collector-contract'
@@ -71,10 +72,10 @@ options:
       shorthand: i
       default_value: '[]'
       usage: |
-        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls (env: STAVE_CONTROLS)
     - name: eval-time
       usage: |
-        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (env: STAVE_EVAL_TIME)
     - name: exempt-file
       usage: |
         Lint a risk-acceptance file (stave-acknowledgments.yaml) instead of controls and observations
@@ -84,7 +85,7 @@ options:
     - name: format
       shorthand: f
       default_value: text
-      usage: 'Output format: text, json or sarif'
+      usage: 'Output format: text, json or sarif (env: STAVE_FORMAT)'
     - name: help
       shorthand: h
       default_value: "false"
@@ -95,12 +96,12 @@ options:
     - name: kind
       usage: 'Contract kind: control|observation|finding'
     - name: max-unsafe
-      usage: |
-        Maximum allowed unsafe duration Resolved default may come from STAVE_* env vars, else built-in.
+      default_value: 168h
+      usage: 'Maximum allowed unsafe duration (env: STAVE_MAX_UNSAFE)'
     - name: observations
       shorthand: o
       default_value: observations
-      usage: Path to observation snapshots
+      usage: 'Path to observation snapshots (env: STAVE_OBSERVATIONS)'
     - name: schema-version
       usage: Contract schema version override
     - name: strict
@@ -111,14 +112,12 @@ options:
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
-      usage: 'Allow writing output through symlinks (default: refuse)'
+      usage: |
+        Allow writing files through symlinks; without it, that is an error
     - name: cpu-profile
       usage: Write CPU profile to file
-    - name: force
-      default_value: "false"
-      usage: Allow overwriting existing output files
     - name: log-file
-      usage: 'Write logs to file (default: stderr)'
+      usage: Write logs to file instead of stderr
     - name: log-format
       default_value: text
       usage: 'Log format: text|json'
@@ -127,9 +126,6 @@ inherited_options:
     - name: log-timestamps
       default_value: "false"
       usage: Include timestamps in logs (breaks determinism)
-    - name: log-timings
-      default_value: "false"
-      usage: Include timing information (breaks determinism)
     - name: mem-profile
       usage: Write heap profile to file
     - name: no-color
@@ -137,24 +133,19 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
+        Paths in the report: base (last part only, the default) or full (for apply, diff and ci baseline check) (env: STAVE_PATH_MODE)
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
+        Hide the result, in every format; errors and warnings stay (not for version and completion) (env: STAVE_QUIET)
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output (env: STAVE_SANITIZE)
     - name: verbose
       shorthand: v
       default_value: "0"
       usage: Increase verbosity (-v=INFO, -vv=DEBUG)
-    - name: "yes"
-      shorthand: "y"
-      default_value: "false"
-      usage: |
-        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: '  stave lint --controls controls/s3 --observations observations'
 see_also:
     - stave - Configuration safety evaluator

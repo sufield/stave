@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/sufield/stave/internal/cli/ui"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
 
@@ -54,12 +55,23 @@ func (a *App) writeCommandError(err error) {
 	if err == nil {
 		return
 	}
-	errMsg := a.sanitizeExecuteMessage(err.Error())
-	a.writeErrorInfo(a.errorInfoFromError(err, errMsg))
+	a.writeErrorInfo(a.errorInfoFromError(err, a.errorMessage(err)))
+}
+
+// errorMessage returns err's message, without names under --sanitize.
+func (a *App) errorMessage(err error) string {
+	msg := err.Error()
+	if a.Flags.Sanitize && a.sanitizer != nil {
+		msg = appcontracts.SanitizedMessage(err, a.sanitizer)
+	}
+	return a.sanitizeExecuteMessage(msg)
 }
 
 func (a *App) errorInfoFromError(err error, message string) *ui.ErrorInfo {
 	hint := ui.SuggestForError(err)
+	if a.Flags.Sanitize && hint.NextCommand == "" {
+		hint.SearchQuery = "" // made from the words of the error, which can be names
+	}
 	docsRef := metadata.DocsRef(a.sanitizeExecuteMessage(hint.SearchQuery))
 	suggested := ""
 	if hint.NextCommand != "" {

@@ -5,26 +5,18 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 
 	controlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
-	"github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/controldata"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/taxonomy"
 )
-
-// embeddedValidator is the JSON-schema validator used to defend
-// against malformed embedded control YAML at startup. Built once
-// via sync.OnceValue so the schema-compile cost is paid one time
-// for the process lifetime — the embedded catalog is loaded eagerly
-// at first access, so a per-control validator allocation would
-// repeat the compile work for every file in the catalog.
-var embeddedValidator = sync.OnceValue(validator.New)
 
 // ControlStore manages the lifecycle and retrieval of embedded control definitions.
 // It loads controls lazily on first access and returns cloned slices to prevent
@@ -194,21 +186,9 @@ func (r *ControlStore) load() ([]policy.ControlDefinition, error) {
 	return controls, nil
 }
 
+// unmarshal doesn't check the control against the JSON schema: a test does that
+// for the whole embedded catalog, which can't change after the build.
 func (r *ControlStore) unmarshal(path string, data []byte) (policy.ControlDefinition, error) {
-	// Schema-validate before unmarshal so a malformed embedded
-	// control YAML (missing required field, wrong type) fails
-	// loud at startup with a precise diagnostic rather than
-	// loading with zero-value fields and producing confusing
-	// downstream evaluation errors. The validator is shared
-	// process-wide via embeddedValidator so the per-call cost is
-	// just the validate step, not a fresh schema compile.
-	issues, valErr := embeddedValidator().ValidateControlYAML(data, validator.WithPrefix(path))
-	if valErr != nil {
-		return policy.ControlDefinition{}, fmt.Errorf("validating YAML in %q: %w", path, valErr)
-	}
-	if issues.Failed() {
-		return policy.ControlDefinition{}, fmt.Errorf("validating YAML in %q: %w", path, issues)
-	}
 	ctl, err := controlyaml.UnmarshalControlDefinition(data)
 	if err != nil {
 		return policy.ControlDefinition{}, fmt.Errorf("parsing YAML in %q: %w", path, err)
@@ -238,11 +218,43 @@ func (r *ControlStore) isYAML(path string) bool {
 	return strings.HasSuffix(path, ".yaml") || strings.HasSuffix(path, ".yml")
 }
 
-// ControlIDs returns the ID of every built-in control. Each file is named
-// after its control's ID (a test checks this), so no file is parsed.
+// ControlIDs returns the ID of every built-in control, sorted. No file is
+// parsed.
 func ControlIDs() ([]kernel.ControlID, error) {
-	var ids []kernel.ControlID
-	err := fs.WalkDir(EmbeddedFS(), "embedded", func(path string, d fs.DirEntry, err error) error {
+	files, err := controlFiles(EmbeddedFS(), "embedded")
+	if err != nil {
+		return nil, err
+	}
+	return slices.Sorted(maps.Keys(files)), nil
+}
+
+// ByID returns the control with this ID, or nil if there is none. It parses
+// only that control.
+func (r *ControlStore) ByID(id kernel.ControlID) (*policy.ControlDefinition, error) {
+	files, err := controlFiles(r.fsys, r.root)
+	if err != nil {
+		return nil, err
+	}
+	path, ok := files[id]
+	if !ok {
+		return nil, nil //nolint:nilnil // no such control is an answer, not an error.
+	}
+	data, err := fs.ReadFile(r.fsys, path)
+	if err != nil {
+		return nil, fmt.Errorf("reading %q: %w", path, err)
+	}
+	ctl, err := r.unmarshal(path, data)
+	if err != nil {
+		return nil, err
+	}
+	return &ctl, nil
+}
+
+// controlFiles maps each control ID to its file. Each file is named after its
+// control's ID (a test checks this).
+func controlFiles(fsys fs.FS, root string) (map[kernel.ControlID]string, error) {
+	files := map[kernel.ControlID]string{}
+	err := fs.WalkDir(fsys, root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -250,14 +262,14 @@ func ControlIDs() ([]kernel.ControlID, error) {
 			return fs.SkipDir
 		}
 		if name, ok := strings.CutSuffix(d.Name(), ".yaml"); ok && !d.IsDir() {
-			ids = append(ids, kernel.ControlID(name))
+			files[kernel.ControlID(name)] = path
 		}
 		return nil
 	})
 	if err != nil {
 		return nil, fmt.Errorf("list built-in controls: %w", err)
 	}
-	return ids, nil
+	return files, nil
 }
 
 // EmbeddedFS exposes the bundled built-in control files for cross-package

@@ -65,7 +65,7 @@ compliant to non-compliant.
 In a pipeline:
 
 1. `stave ci baseline` — capture known state after remediation
-2. On every deploy: `stave ci gate --baseline baseline.json`
+2. On every deploy: `stave ci gate --policy fail_on_new_violation --baseline baseline.json`
 3. Exit 0 = no drift. Non-zero = new findings since baseline.
 4. On failure: `stave diff baseline.json evaluation.json` to see exactly what changed.
 

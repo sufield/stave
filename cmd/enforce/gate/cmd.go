@@ -37,7 +37,7 @@ Every policy also shows how many assets no control evaluates. That number
 doesn't change the result.
 
 Inputs:
-  --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
+  --policy          CI failure policy mode (default: fail_on_any_violation)
   --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
   --baseline        Path to baseline JSON (required for fail_on_new_violation)
   --controls, -i    Control sources for fail_on_overdue_upcoming: a control
@@ -78,8 +78,6 @@ Exit Codes:
 			return opts.Prepare(cmd)
 		},
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			gf := cliflags.GetGlobalFlags(cmd)
-
 			out, warnings, result, err := ciops.RunGateResult(cmd.Context(), ciops.GateRunConfig{
 				Policy:          opts.Policy,
 				InPath:          opts.InPath,
@@ -91,7 +89,6 @@ Exit Codes:
 				AcceptanceFile:  fsutil.CleanUserPath(opts.AcceptanceFile),
 				EvalTime:        opts.EvalTime,
 				Format:          opts.Format,
-				Quiet:           gf.Quiet,
 			})
 			if err != nil {
 				if errors.Is(err, stave.ErrInvalidInput) {
@@ -112,6 +109,7 @@ Exit Codes:
 			}
 			return nil
 		},
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
@@ -123,6 +121,6 @@ Exit Codes:
 }
 
 func registerCompletions(cmd *cobra.Command) {
-	_ = cmd.RegisterFlagCompletionFunc("policy", cliflags.CompleteFixed(ciops.EnforcementGatePolicies()...))
-	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSON...))
+	cliflags.MustComplete(cmd, "policy", ciops.EnforcementGatePolicies()...)
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSON...)
 }

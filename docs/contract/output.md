@@ -31,6 +31,16 @@ Anything that compares runs (`stave ci baseline`, `stave ci gate --policy
 fail_on_new_violation`, `stave diff`) needs every finding listed: produce its
 input with `--include-atomic`. A compound-only file is refused with exit 2.
 
+## Assets missing from the newest snapshot
+
+- `asset_last_seen_at` (on a finding) and `unseen_assets` (on a chain) are
+  present only when an asset is missing from the newest snapshot. See
+  [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
+- `assets` lists every asset with `last_seen_at`, and `not_seen: true` when its
+  collector's newest snapshot lacks it. It is present with `--include-atomic`.
+  `stave diff` on two files and `stave ci baseline check` need it to tell a
+  fixed asset from a missing one.
+
 ## `status`
 
 | Status | Meaning | Exit |

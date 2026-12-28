@@ -7,6 +7,8 @@ package plan
 
 import (
 	"github.com/spf13/cobra"
+
+	"github.com/sufield/stave/cmd/cmdutil"
 )
 
 // NewCmd constructs the `stave plan` command.
@@ -43,7 +45,7 @@ Concern packs are named cross-cutting groupings of controls (e.g. "entropy",
 With --observations, controls without applicable_asset_types are
 "indeterminate": they cannot be classified statically.
 
-Inputs:  --controls, -i (catalog to resolve against; default: built-in);
+Inputs:  --controls, -i (catalog to resolve against; default: builtin);
          --chains (with --observations); --format, -f (text|json).
 
 Exit codes: 0 = success, 2 = input error, 4 = internal, 130 = SIGINT.`,
@@ -59,6 +61,7 @@ Exit codes: 0 = success, 2 = input error, 4 = internal, 130 = SIGINT.`,
   # List concern packs
   stave plan --packs`,
 		Args:          cobra.NoArgs,
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		PreRunE:       func(cmd *cobra.Command, _ []string) error { return opts.Prepare(cmd) },

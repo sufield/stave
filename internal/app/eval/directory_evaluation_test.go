@@ -105,7 +105,7 @@ func TestRunDirectoryEvaluation_Success(t *testing.T) {
 		return false, nil // all safe
 	}
 
-	result, snapCount, err := RunDirectoryEvaluation(context.Background(), DirectoryEvaluationRequest{
+	result, own, err := RunDirectoryEvaluation(context.Background(), DirectoryEvaluationRequest{
 
 		ObservationsDir:   "/tmp/obs",
 		Controls:          testControls(),
@@ -121,8 +121,8 @@ func TestRunDirectoryEvaluation_Success(t *testing.T) {
 	if result == nil {
 		t.Fatal("expected non-nil result")
 	}
-	if snapCount != 2 {
-		t.Fatalf("expected 2 snapshots, got %d", snapCount)
+	if len(own) != 2 {
+		t.Fatalf("expected 2 snapshots, got %d", len(own))
 	}
 	if len(result.Findings) != 0 {
 		t.Fatalf("expected 0 findings (all safe), got %d", len(result.Findings))

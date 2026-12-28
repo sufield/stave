@@ -4,7 +4,6 @@ package cliflags
 
 import (
 	"fmt"
-	"io"
 	"log/slog"
 	"strings"
 	"time"
@@ -13,7 +12,6 @@ import (
 	"github.com/spf13/pflag"
 	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
-	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/sanitize"
 )
 
@@ -34,26 +32,18 @@ const (
 	FlagForce         = "force"
 	FlagSanitize      = "sanitize"
 	FlagPathMode      = "path-mode"
-	FlagStrict        = "strict"
 	FlagLogFile       = "log-file"
 	FlagSymlink       = "allow-symlink-output"
-	FlagYes           = "yes"
 	FlagControls      = "controls"
 	FlagControlsShort = "i"
 )
 
-// DynamicDefaultHelpSuffix is appended to flag help text when the default
-// value may be resolved from environment variables.
-const DynamicDefaultHelpSuffix = " Resolved default may come from STAVE_* env vars, else built-in."
-
 // GlobalFlags represents the state of persistent flags registered at the root.
 type GlobalFlags struct {
 	Quiet           bool
-	Yes             bool
-	Force           bool
 	Sanitize        bool
 	PathMode        sanitize.PathMode
-	Strict          bool
+	Verbose         bool // -v or more
 	LogFile         string
 	AllowSymlinkOut bool
 }
@@ -65,46 +55,16 @@ func GetGlobalFlags(cmd *cobra.Command) GlobalFlags {
 		return GlobalFlags{}
 	}
 	rootFlags := cmd.Root().PersistentFlags()
+	verbosity, _ := rootFlags.GetCount("verbose")
 
 	return GlobalFlags{
 		Quiet:           getBool(rootFlags, FlagQuiet),
-		Yes:             getBool(rootFlags, FlagYes),
-		Force:           getBool(rootFlags, FlagForce),
 		Sanitize:        getBool(rootFlags, FlagSanitize),
 		PathMode:        ParsePathMode(getStr(rootFlags, FlagPathMode)),
-		Strict:          getBool(rootFlags, FlagStrict),
+		Verbose:         verbosity > 0,
 		LogFile:         getStr(rootFlags, FlagLogFile),
 		AllowSymlinkOut: getBool(rootFlags, FlagSymlink),
 	}
-}
-
-// --- Logic Helpers (Decoupled from Cobra) ---
-
-// TextOutputEnabled returns true if human-readable text should be printed.
-func (g GlobalFlags) TextOutputEnabled() bool {
-	return !g.Quiet
-}
-
-// ShouldEmit reports whether the operator wants human-readable output
-// from this command. Mirrors TextOutputEnabled with a name that reads
-// naturally at the call site (`if g.ShouldEmit() { ... }`); kept as a
-// distinct accessor so future logic beyond the simple !Quiet test
-// (e.g. format-aware suppression) can land here without rewriting
-// every caller.
-func (g GlobalFlags) ShouldEmit() bool {
-	return !g.Quiet
-}
-
-// ResolveStdout returns w when the operator allows text output and
-// io.Discard when --quiet is set. Lets call sites construct a single
-// writer once and skip the per-print (!Quiet) guard. nil w returns
-// io.Discard so callers can pass through a writer that may itself
-// be nil during early bootstrap.
-func (g GlobalFlags) ResolveStdout(w io.Writer) io.Writer {
-	if !g.ShouldEmit() || w == nil {
-		return io.Discard
-	}
-	return w
 }
 
 // GetSanitizer returns a configured sanitizer based on the global flags.
@@ -183,21 +143,11 @@ func ParsePathMode(s string) sanitize.PathMode {
 
 // --- Cobra Specific Helpers ---
 
-// WithDynamicDefaultHelp appends the dynamic default help suffix to a usage string.
-func WithDynamicDefaultHelp(help string) string {
-	return help + DynamicDefaultHelpSuffix
-}
-
 // CompleteFixed returns a Cobra completion function for a fixed set of values.
 func CompleteFixed(values ...string) func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
 	return func(_ *cobra.Command, _ []string, _ string) ([]string, cobra.ShellCompDirective) {
 		return values, cobra.ShellCompDirectiveNoFileComp
 	}
-}
-
-// ControlsFlagChanged reports whether --controls was explicitly set.
-func ControlsFlagChanged(cmd *cobra.Command) bool {
-	return cmd.Flags().Changed(FlagControls)
 }
 
 // CollectVisibleFlags returns a list of all non-hidden flag strings (e.g., "--force", "-f").
@@ -277,65 +227,4 @@ func getBool(fs *pflag.FlagSet, name string) bool {
 		panic(fmt.Sprintf("cliflags: flag %q is registered but not a bool: %v", name, err))
 	}
 	return val
-}
-
-// --- Environment Variable Resolution ---
-//
-// These helpers resolve per-command flags from STAVE_* env vars when the flag
-// was not explicitly set on the command line.
-// Precedence: CLI flag > env var > config file > default.
-
-// ResolveFormatEnv returns the env-var override for --format if the flag was
-// not explicitly set by the user. Returns the original value if no override applies.
-func ResolveFormatEnv(cmd *cobra.Command, current string) string {
-	if cmd.Flags().Changed(FlagFormat) {
-		return current
-	}
-	if v := env.Format.Value(); v != "" {
-		return v
-	}
-	return current
-}
-
-// ResolveObservationsEnv returns the env-var override for --observations if the
-// flag was not explicitly set by the user. Returns the original value if no
-// override applies.
-func ResolveObservationsEnv(cmd *cobra.Command, current string) string {
-	if !cmd.Flags().Changed("observations") {
-		if v := env.Observations.Value(); v != "" {
-			return v
-		}
-	}
-	return current
-}
-
-// ResolveEvalTimeEnv returns the env-var override for --eval-time if the flag was not
-// explicitly set by the user. Returns the original value if no override applies.
-func ResolveEvalTimeEnv(cmd *cobra.Command, current string) string {
-	if !cmd.Flags().Changed("eval-time") {
-		if v := env.EvalTime.Value(); v != "" {
-			return v
-		}
-	}
-	return current
-}
-
-// ResolveCIFailurePolicyEnv returns STAVE_CI_FAILURE_POLICY (or its built-in
-// default) for --policy when the flag was not set.
-func ResolveCIFailurePolicyEnv(cmd *cobra.Command, current string) string {
-	if !cmd.Flags().Changed("policy") {
-		return env.CIFailurePolicy.Value()
-	}
-	return current
-}
-
-// ResolveMaxUnsafeEnv returns STAVE_MAX_UNSAFE for --max-unsafe when the
-// flag was not set. Returns the original value if no override applies.
-func ResolveMaxUnsafeEnv(cmd *cobra.Command, current string) string {
-	if !cmd.Flags().Changed("max-unsafe") {
-		if v := env.MaxUnsafe.Value(); v != "" {
-			return v
-		}
-	}
-	return current
 }

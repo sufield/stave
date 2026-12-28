@@ -42,7 +42,7 @@ const (
 type Lookups struct {
 	// ContractType is the collector contract's type for field (a path
 	// without the "properties." prefix), or "" when the contract does
-	// not list it.
+	// not list it or gives it no type.
 	ContractType func(field string) string
 	// AssetField looks field up in the asset type's observation schema.
 	AssetField func(assetType, field string) (typ string, declared, known bool)

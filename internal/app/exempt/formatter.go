@@ -4,35 +4,53 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
+	"time"
 )
 
 // WriteList renders an acceptance file as either a structured table
 // (default) or JSON. The listType filters which sections appear:
 // "all" shows acknowledgments + exceptions + exemptions; specific
-// types restrict to one section. showExpired includes revoked /
-// expired acknowledgments in the table view.
-//
-// JSON output ignores listType and showExpired — JSON consumers
-// filter their own view from the full document. Mixing wire-format
-// and view-filtering on the same flag would diverge between
-// human-readable and machine-readable output.
-func WriteList(w io.Writer, f *AcceptanceFile, format, listType string, showExpired bool) error {
+// types restrict to one section. showExpired includes what is revoked or past
+// its expiry date at now. Both mean the same in the table and in JSON.
+func WriteList(w io.Writer, f *AcceptanceFile, format, listType string, showExpired bool, now time.Time) error {
+	listed := *f
+	listed.Acknowledgments = slices.Clone(f.Acknowledgments)
+	for i := range listed.Acknowledgments {
+		a := &listed.Acknowledgments[i]
+		if days, ok := a.DaysRemaining(now); ok && days.IsExpired() && a.IsActive() {
+			a.Status = AckStatusExpired // the file isn't rewritten when the date passes
+		}
+	}
+	if !showExpired {
+		listed.Acknowledgments = slices.DeleteFunc(listed.Acknowledgments, func(a AcknowledgmentEntry) bool { return a.IsInactive() })
+		listed.Exceptions = slices.DeleteFunc(slices.Clone(f.Exceptions), func(e ExceptionEntry) bool { return e.isExpired(now) })
+	}
 	if format == "json" {
 		enc := json.NewEncoder(w)
 		enc.SetIndent("", "  ")
-		return enc.Encode(f)
+		if listType != "all" && listType != "acknowledgment" {
+			listed.Acknowledgments = nil
+		}
+		if listType != "all" && listType != "exception" {
+			listed.Exceptions = nil
+		}
+		if listType != "all" && listType != "exemption" {
+			listed.Exemptions = nil
+		}
+		return enc.Encode(&listed)
 	}
 
-	acks, exceptions, exemptions := f.ActiveCount()
+	acks, exceptions, exemptions := listed.ActiveCount()
 	fmt.Fprintf(w, "Risk Acceptances: %d acknowledgments, %d exceptions, %d exemptions\n\n",
 		acks, exceptions, exemptions)
 
 	if listType == "all" || listType == "acknowledgment" {
-		writeAcknowledgments(w, f.Acknowledgments, showExpired)
+		writeAcknowledgments(w, listed.Acknowledgments)
 	}
 	if listType == "all" || listType == "exception" {
-		writeExceptions(w, f.Exceptions)
+		writeExceptions(w, listed.Exceptions)
 	}
 	if listType == "all" || listType == "exemption" {
 		writeExemptions(w, f.Exemptions)
@@ -40,12 +58,9 @@ func WriteList(w io.Writer, f *AcceptanceFile, format, listType string, showExpi
 	return nil
 }
 
-func writeAcknowledgments(w io.Writer, acks []AcknowledgmentEntry, showExpired bool) {
+func writeAcknowledgments(w io.Writer, acks []AcknowledgmentEntry) {
 	for i := range acks {
 		a := &acks[i]
-		if !showExpired && a.IsInactive() {
-			continue
-		}
 		fmt.Fprintf(w, "  [ACK]  %-40s  expires %s  %s  %s\n",
 			a.ID, a.ExpiryDate, a.Approver, strings.ToUpper(string(a.Status)))
 	}
@@ -65,4 +80,9 @@ func writeExemptions(w io.Writer, exemptions []ExemptionEntry) {
 	for _, e := range exemptions {
 		fmt.Fprintf(w, "  [EXM]  %s  %s\n", e.AssetPattern, e.Reason)
 	}
+}
+
+func (e ExceptionEntry) isExpired(now time.Time) bool {
+	days, ok := (&AcknowledgmentEntry{ExpiryDate: e.ExpiryDate}).DaysRemaining(now)
+	return ok && days.IsExpired()
 }

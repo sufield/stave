@@ -176,6 +176,7 @@ func convertFinding(f *evaluation.Finding) Finding {
 		ControlCCMV4:               f.ControlCCMV4,
 		AssetID:                    f.AssetID,
 		AssetType:                  f.AssetType,
+		AssetLastSeenAt:            f.AssetLastSeenAt,
 		Severity:                   Severity(f.SeverityLabel()),
 		Classification:             f.Classification,
 		ScopeTags:                  f.ScopeTags,

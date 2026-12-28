@@ -1,7 +1,9 @@
 {
   "current_violations": 0,
+  "not_seen": 0,
+  "open": 0,
   "previous_violations": 1,
   "regressions": 0,
-  "open": 0,
-  "remediated": 1
+  "remediated": 1,
+  "undecided": 0
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 // Test_RedGate_WriteListJSONSnakeCase asserts the CORRECT behavior:
@@ -40,7 +41,7 @@ func Test_RedGate_WriteListJSONSnakeCase(t *testing.T) {
 	}
 
 	var buf bytes.Buffer
-	if err := WriteList(&buf, f, "json", "all", true); err != nil {
+	if err := WriteList(&buf, f, "json", "all", true, time.Now()); err != nil {
 		t.Fatalf("WriteList returned error: %v", err)
 	}
 

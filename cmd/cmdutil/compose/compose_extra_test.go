@@ -1,8 +1,6 @@
 package compose
 
 import (
-	"bytes"
-	"io"
 	"strings"
 	"testing"
 	"time"
@@ -97,39 +95,6 @@ func TestEmptyDash(t *testing.T) {
 		if got != tt.want {
 			t.Errorf("EmptyDash(%q) = %q, want %q", tt.input, got, tt.want)
 		}
-	}
-}
-
-// --- ResolveStdout ---
-
-func TestResolveStdout_QuietText(t *testing.T) {
-	var buf bytes.Buffer
-	w := ResolveStdout(&buf, true, appcontracts.FormatText)
-	if w != io.Discard {
-		t.Fatal("expected io.Discard for quiet+text")
-	}
-}
-
-func TestResolveStdout_QuietJSON(t *testing.T) {
-	var buf bytes.Buffer
-	w := ResolveStdout(&buf, true, appcontracts.FormatJSON)
-	if w == io.Discard {
-		t.Fatal("quiet+json should preserve writer for piping")
-	}
-}
-
-func TestResolveStdout_NotQuiet(t *testing.T) {
-	var buf bytes.Buffer
-	w := ResolveStdout(&buf, false, appcontracts.FormatText)
-	if w != &buf {
-		t.Fatal("non-quiet should return original writer")
-	}
-}
-
-func TestResolveStdout_NilWriter(t *testing.T) {
-	w := ResolveStdout(nil, false, appcontracts.FormatText)
-	if w == nil {
-		t.Fatal("nil writer should be replaced with os.Stdout")
 	}
 }
 
@@ -284,7 +249,6 @@ func TestPrepareEvaluationContext_FlagParsing(t *testing.T) {
 		MaxUnsafeDuration:          "7d",
 		EvalTimeRaw:                "2026-01-15T00:00:00Z",
 		Format:                     "json",
-		FormatChanged:              true,
 		SkipDirChecks:              true,
 		SkipObservationsValidation: true,
 	})
@@ -338,7 +302,6 @@ func TestPrepareEvaluationContext_BadFormat(t *testing.T) {
 	_, err := PrepareEvaluationContext(EvalContextRequest{
 		ObservationsDir:            "/tmp/obs",
 		Format:                     "xml",
-		FormatChanged:              true,
 		SkipDirChecks:              true,
 		SkipObservationsValidation: true,
 		SkipMaxUnsafe:              true,

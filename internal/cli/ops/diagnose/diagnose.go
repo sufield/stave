@@ -210,13 +210,27 @@ func ExplainControlWith(ctx context.Context, finder ControlFinder, id stave.Cont
 func WriteExplainText(w io.Writer, r ExplainResult) error { return outtext.WriteExplainText(w, r) } //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 
 // TracePredicate evaluates control against the asset assetID in snapshot
-// and returns a step-by-step predicate trace. sourcePath labels the snapshot.
-func TracePredicate(control *stave.ControlDefinition, snapshot *ObservationSnapshot, assetID, sourcePath string) (PredicateTraceResult, error) {
+// and returns a step-by-step predicate trace, with names masked if s masks
+// them. sourcePath labels the snapshot.
+func TracePredicate(control *stave.ControlDefinition, snapshot *ObservationSnapshot, assetID, sourcePath string, s *sanitize.Sanitizer) (PredicateTraceResult, error) {
 	tracer := &policytrace.PolicyTracer{Tracer: cel.Tracer{}}
-	return tracer.Trace(&policytrace.TraceRequest{ //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
+	trace, err := tracer.Trace(&policytrace.TraceRequest{
 		Control:    *control,
 		Snapshot:   snapshot,
 		TargetID:   asset.ID(assetID),
 		SourcePath: sourcePath,
 	})
+	if err != nil {
+		return nil, err //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
+	}
+	if !s.MasksNames() {
+		return trace, nil
+	}
+	masked, ok := trace.(interface{ Sanitize(kernel.IDSanitizer) })
+	if !ok {
+		return nil, fmt.Errorf("trace %T can't mask names", trace)
+	}
+	s.AddNames(*snapshot)
+	masked.Sanitize(s)
+	return trace, nil
 }

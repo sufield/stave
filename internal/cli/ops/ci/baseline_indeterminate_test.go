@@ -30,9 +30,9 @@ func TestEvaluationIndeterminateCount(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	n, err := EvaluationIndeterminateCount(context.Background(), in)
+	n, err := evaluationIndeterminateCount(context.Background(), in)
 	if err != nil {
-		t.Fatalf("EvaluationIndeterminateCount: %v", err)
+		t.Fatalf("evaluationIndeterminateCount: %v", err)
 	}
 	if n == 0 {
 		t.Fatal("indeterminate = 0, want > 0 for the golden-path evaluation")

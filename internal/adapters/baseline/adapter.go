@@ -37,6 +37,15 @@ type EvaluationLoader struct{}
 // and silently accepted hand-crafted envelopes that could drive
 // false-pass verdicts in CI gates.
 func (l *EvaluationLoader) LoadFindings(ctx context.Context, path string) ([]reporting.BaselineFinding, error) {
+	eval, err := l.LoadEvaluation(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	return reporting.FindingsOf(eval), nil
+}
+
+// LoadEvaluation loads an evaluation artifact that lists every finding.
+func (l *EvaluationLoader) LoadEvaluation(ctx context.Context, path string) (*report.Assessment, error) {
 	loader := evaljson.NewLoader().WithStrictSchema()
 	eval, err := loader.LoadEnvelopeFromFile(ctx, fsutil.CleanUserPath(path))
 	if err != nil {
@@ -45,7 +54,7 @@ func (l *EvaluationLoader) LoadFindings(ctx context.Context, path string) ([]rep
 	if eval.HidesAtomicFindings() {
 		return nil, fmt.Errorf("%s: %w: %w", path, report.ErrAtomicFindingsHidden, appcontracts.ErrInvalidInput)
 	}
-	return entriesToDomain(eval.BaselineEntries()), nil
+	return eval, nil
 }
 
 // Loader loads a persisted baseline artifact.
@@ -63,7 +72,7 @@ func (l *Loader) LoadBaseline(ctx context.Context, path string) ([]reporting.Bas
 	if err != nil {
 		return nil, false, fmt.Errorf("load baseline %s: %w", path, err)
 	}
-	return entriesToDomain(base.Findings), base.RecordsCompoundFindings, nil
+	return reporting.FindingsFromEntries(base.Findings), base.RecordsCompoundFindings, nil
 }
 
 // Writer persists a baseline artifact to disk.
@@ -182,30 +191,19 @@ func (w *Writer) WriteBaseline(ctx context.Context, path string, findings []repo
 	return nil
 }
 
-func entriesToDomain(entries []evaluation.BaselineEntry) []reporting.BaselineFinding {
-	out := make([]reporting.BaselineFinding, len(entries))
-	for i, e := range entries {
-		out[i] = reporting.BaselineFinding{
-			ControlID:        string(e.ControlID),
-			ControlName:      e.ControlName,
-			AssetID:          string(e.AssetID),
-			AssetType:        string(e.AssetType),
-			FindingID:        string(e.FindingID),
-			Chain:            string(e.ChainID),
-			ChainDescription: e.ChainDescription,
-		}
-	}
-	return out
-}
-
 func domainToEntries(findings []reporting.BaselineFinding) ([]evaluation.BaselineEntry, error) {
 	out := make([]evaluation.BaselineEntry, len(findings))
-	for i, f := range findings {
+	for i := range findings {
+		f := &findings[i]
 		if f.FindingID != "" {
 			out[i] = evaluation.BaselineEntry{
 				FindingID: kernel.FindingID(f.FindingID),
 				ChainID:   kernel.ChainID(f.Chain),
 				AssetID:   asset.ID(f.AssetID),
+				Assets:    f.Assets,
+			}
+			for _, id := range f.Controls {
+				out[i].ControlsFailing = append(out[i].ControlsFailing, kernel.ControlID(id))
 			}
 			continue
 		}
@@ -218,6 +216,7 @@ func domainToEntries(findings []reporting.BaselineFinding) ([]evaluation.Baselin
 			ControlName: f.ControlName,
 			AssetID:     asset.ID(f.AssetID),
 			AssetType:   kernel.NewAssetType(f.AssetType),
+			Assets:      f.Assets,
 		}
 	}
 	return out, nil

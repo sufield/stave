@@ -66,7 +66,13 @@ type CIDiffResponse struct {
 	NewFindings        []BaselineFinding `json:"new"`
 	ResolvedFindings   []BaselineFinding `json:"resolved"`
 	UnchangedFindings  []BaselineFinding `json:"unchanged"`
-	HasNew             bool              `json:"has_new"`
+	// NotSeenFindings are on assets that the newest snapshot of the current
+	// evaluation doesn't show; UndecidedFindings lack a field there. Neither
+	// is known to be fixed.
+	NotSeenFindings   []BaselineFinding `json:"not_seen"`
+	UndecidedFindings []BaselineFinding `json:"undecided"`
+	HasNew            bool              `json:"has_new"`
+	Note              string            `json:"note,omitempty"`
 }
 
 // HasRegressions reports whether new findings (regressions) were introduced compared to baseline.
@@ -86,4 +92,6 @@ type CIDiffSummary struct {
 	NewFindings       int `json:"new_findings"`
 	ResolvedFindings  int `json:"resolved_findings"`
 	UnchangedFindings int `json:"unchanged_findings"`
+	NotSeenFindings   int `json:"not_seen_findings"`
+	UndecidedFindings int `json:"undecided_findings"`
 }

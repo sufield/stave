@@ -4,10 +4,14 @@
 package staleness
 
 import (
+	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
+	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // StalenessHours encapsulates an observation staleness duration in hours.
@@ -84,4 +88,43 @@ func Check(snapshots asset.Snapshots, threshold time.Duration, now time.Time) *R
 	}
 
 	return r
+}
+
+// RequireRecent checks the newest snapshot of each collector, so that one
+// fresh file does not hide a collector that stopped. The error names every
+// collector whose newest snapshot is older than threshold.
+func RequireRecent(snapshots asset.Snapshots, threshold time.Duration, now time.Time) error {
+	groups := snapshots.NewestPerCollector()
+	if len(groups) == 0 {
+		return fmt.Errorf("%s: %w", Check(nil, threshold, now).Message, appcontracts.ErrInvalidInput)
+	}
+	message := func(name func(asset.Collector) string) string {
+		var old []string
+		for _, newest := range groups {
+			if r := Check(newest, threshold, now); r.Stale {
+				old = append(old, fmt.Sprintf("%s (newest %s, %.0f hours ago)", name(newest[0].Collector()), r.MostRecent.Format(time.RFC3339), r.StalenessHrs))
+			}
+		}
+		if len(old) == 0 {
+			return ""
+		}
+		return fmt.Sprintf("snapshots older than --assert-recent %s: %s", kernel.FormatDuration(threshold), strings.Join(old, "; "))
+	}
+	msg := message(asset.Collector.String)
+	if msg == "" {
+		return nil
+	}
+	return &appcontracts.FixableError{
+		Err:    errors.New(msg),
+		Fix:    "Collect again with each collector named above, remove the files of one you no longer use, or allow more time with --assert-recent.",
+		Reason: "Stave would judge the resources in these files as they were then, and could miss a later change.",
+		Sanitized: func(s kernel.Sanitizer) string {
+			return message(func(c asset.Collector) string {
+				if c.CollectedBy != "" {
+					c.CollectedBy = s.Value(c.CollectedBy)
+				}
+				return c.String()
+			})
+		},
+	}
 }

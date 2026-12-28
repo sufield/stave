@@ -364,6 +364,28 @@
           },
           "type": "array",
           "description": "Compound chains that did not fire but may be complete, because data is missing: at least one control fails in the scope, and failing plus undecided controls reach the chain's escalation_threshold. Informational; they do not affect the verdict or the exit code."
+        },
+        "assets": {
+          "type": "array",
+          "description": "Every asset in the snapshots, and when it was last captured. Present with --include-atomic; stave diff and stave ci baseline check use it to tell a fixed asset from a missing one.",
+          "items": {
+            "type": "object",
+            "required": ["asset_id", "last_seen_at"],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "last_seen_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "not_seen": {
+                "type": "boolean",
+                "description": "True when the asset is missing from the newest snapshot of its collector."
+              }
+            },
+            "additionalProperties": false
+          }
         }
       },
       "additionalProperties": true
@@ -450,7 +472,7 @@
         },
         "closed_chains": {
           "type": "array",
-          "description": "Compound chains open before but not after.",
+          "description": "Compound chains open before that the newest after snapshot shows as closed.",
           "items": {
             "$ref": "#/$defs/AttestationChainEntry"
           }
@@ -496,6 +518,18 @@
               "minimum": 0,
               "title": "Regression Count",
               "description": "Number of new violations absent before but present after (regressions)."
+            },
+            "not_seen": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Not Seen Count",
+              "description": "Number of findings whose asset the newest after snapshot doesn't show."
+            },
+            "undecided": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Undecided Count",
+              "description": "Number of findings that can't be decided because a field is missing."
             }
           },
           "additionalProperties": true
@@ -503,7 +537,7 @@
         "remediated": {
           "type": "array",
           "title": "Remediated Violations",
-          "description": "Violations that were present before remediation but are now resolved.",
+          "description": "Violations that the newest after snapshot shows as fixed: the asset is there and the control passes.",
           "items": {
             "$ref": "#/$defs/attestation_entry"
           }
@@ -522,6 +556,41 @@
           "description": "New violations introduced after remediation (security regressions).",
           "items": {
             "$ref": "#/$defs/attestation_entry"
+          }
+        },
+        "not_seen": {
+          "type": "array",
+          "description": "Findings whose asset the newest after snapshot doesn't show. They are not known to be fixed.",
+          "items": {
+            "$ref": "#/$defs/attestation_entry"
+          }
+        },
+        "undecided": {
+          "type": "array",
+          "description": "Findings that the newest after snapshot can't decide, because a field is missing.",
+          "items": {
+            "$ref": "#/$defs/attestation_entry"
+          }
+        },
+        "open_chains": {
+          "type": "array",
+          "description": "Compound chains open before and after.",
+          "items": {
+            "$ref": "#/$defs/AttestationChainEntry"
+          }
+        },
+        "not_seen_chains": {
+          "type": "array",
+          "description": "Compound chains open before, with an asset that the newest after snapshot doesn't show.",
+          "items": {
+            "$ref": "#/$defs/AttestationChainEntry"
+          }
+        },
+        "undecided_chains": {
+          "type": "array",
+          "description": "Compound chains open before that may still be complete, because data is missing.",
+          "items": {
+            "$ref": "#/$defs/AttestationChainEntry"
           }
         }
       },
@@ -559,6 +628,22 @@
           "type": "string",
           "title": "Asset Type",
           "description": "Type of the asset."
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "In not_seen: when the asset was last captured."
+        },
+        "missing_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In undecided: the fields that the newest snapshot lacks."
+        },
+        "reason": {
+          "type": "string",
+          "description": "In undecided: why the check could not decide, when no field is missing."
         }
       },
       "additionalProperties": true
@@ -624,6 +709,13 @@
             "type": "string"
           },
           "description": "Controls whose failures make up the chain."
+        },
+        "unseen_assets": {
+          "type": "array",
+          "description": "Assets of the chain that are missing from the newest snapshot, and when each was last seen.",
+          "items": {
+            "$ref": "#/$defs/UnseenAsset"
+          }
         }
       },
       "additionalProperties": false
@@ -722,6 +814,13 @@
         "severity": {
           "type": "string",
           "description": "Severity of the compound finding (critical, high, medium, low or info)."
+        },
+        "unseen_assets": {
+          "type": "array",
+          "description": "Assets of the chain that are missing from the newest snapshot, and when each was last seen.",
+          "items": {
+            "$ref": "#/$defs/UnseenAsset"
+          }
         }
       },
       "type": "object",
@@ -905,6 +1004,10 @@
           "enum": [
             "INDETERMINATE"
           ]
+        },
+        "passes_now": {
+          "type": "boolean",
+          "description": "True when the control passes on the newest snapshot, and only the history is too short or has gaps."
         }
       },
       "type": "object",
@@ -1005,7 +1108,11 @@
         },
         "missing_control_state": {
           "type": "string",
-          "enum": ["holding", "undecided", "not_evaluated"],
+          "enum": [
+            "holding",
+            "undecided",
+            "not_evaluated"
+          ],
           "description": "\"holding\": it was evaluated and passes. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
         },
         "scope_id": {
@@ -1174,7 +1281,12 @@
           "description": "Severity the chain would have."
         }
       },
-      "required": ["chain", "severity", "controls_failing", "controls_undecided"],
+      "required": [
+        "chain",
+        "severity",
+        "controls_failing",
+        "controls_undecided"
+      ],
       "type": "object",
       "description": "A chain that missing data kept from being ruled out."
     },
@@ -1213,6 +1325,24 @@
         }
       },
       "type": "object"
+    },
+    "UnseenAsset": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "last_seen_at"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the asset was last captured."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

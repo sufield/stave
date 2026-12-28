@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -41,12 +42,15 @@ import (
 // chain-engine untangle (may8.md sequence) so report/ stops importing
 // risk/.
 type CompoundFinding struct {
-	FindingID             kernel.FindingID     `json:"finding_id"`
-	ChainID               kernel.ChainID       `json:"chain"`
-	AssetID               asset.ID             `json:"asset_id,omitempty"`
-	ScopeID               string               `json:"scope_id,omitempty"`
-	ScopeField            string               `json:"scope_field,omitempty"`
-	ContributingAssets    []asset.ID           `json:"contributing_assets,omitempty"`
+	FindingID          kernel.FindingID `json:"finding_id"`
+	ChainID            kernel.ChainID   `json:"chain"`
+	AssetID            asset.ID         `json:"asset_id,omitempty"`
+	ScopeID            string           `json:"scope_id,omitempty"`
+	ScopeField         string           `json:"scope_field,omitempty"`
+	ContributingAssets []asset.ID       `json:"contributing_assets,omitempty"`
+	// UnseenAssets are the contributing assets that are missing from the
+	// newest snapshot.
+	UnseenAssets          []UnseenAsset        `json:"unseen_assets,omitempty"`
 	Description           string               `json:"description,omitempty"`
 	ControlsFailing       []kernel.ControlID   `json:"controls_failing"`
 	MissingSafeguards     []kernel.ControlID   `json:"missing_safeguards,omitempty"`
@@ -55,7 +59,6 @@ type CompoundFinding struct {
 	AttackStages          []kernel.AttackStage `json:"attack_stages,omitempty"`
 	Confidence            string               `json:"confidence,omitempty"`
 	CompensatingNote      string               `json:"compensating_note,omitempty"`
-	FreshnessReason       string               `json:"freshness_reason,omitempty"`
 	DependencyDiagnostics []string             `json:"dependency_diagnostics,omitempty"`
 
 	// DegradedEdge marks graph-sourced findings that reference expired
@@ -76,6 +79,32 @@ type CompoundFinding struct {
 	// Assets is every asset whose failure fed the chain, whatever its
 	// scope. Not serialized: it only matches the chain to its findings.
 	Assets []asset.ID `json:"-"`
+}
+
+// UnseenAsset is an asset that is missing from the newest snapshot.
+type UnseenAsset struct {
+	AssetID    asset.ID  `json:"asset_id"`
+	LastSeenAt time.Time `json:"last_seen_at"`
+}
+
+// MarkUnseen records which of the chain's assets are in unseen.
+func (c *CompoundFinding) MarkUnseen(unseen map[asset.ID]time.Time) {
+	c.UnseenAssets = nil
+	for _, id := range c.AllAssets() {
+		if at, ok := unseen[id]; ok {
+			c.UnseenAssets = append(c.UnseenAssets, UnseenAsset{AssetID: id, LastSeenAt: at})
+		}
+	}
+}
+
+// AllAssets lists every asset that fed the chain, sorted.
+func (c *CompoundFinding) AllAssets() []asset.ID {
+	ids := slices.Concat(c.Assets, c.ContributingAssets)
+	if len(ids) == 0 && c.AssetID != "" {
+		ids = []asset.ID{c.AssetID}
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids)
 }
 
 // SeverityLabel returns the canonical lowercase severity string

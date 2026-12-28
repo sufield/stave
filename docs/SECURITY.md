@@ -55,8 +55,8 @@ Stave enforces strict filesystem safety properties:
 
 - **No file deletion during normal operation** — Stave does not delete user files during normal operation.
 - **All writes are user-controlled** — Output files are only created when explicitly requested via `--out` flags. No implicit temporary files, caches, or config directories.
-- **No-overwrite by default** — All write commands refuse to overwrite existing files unless `--force` is passed. This prevents silent data loss.
-- **No-symlink-write by default** — All write commands refuse to write through symbolic links unless `--allow-symlink-output` is passed. This prevents symlink-based write attacks where an attacker places a symlink at the output path pointing to a sensitive file.
+- **No-overwrite by default** — `stave ci baseline save` refuses to overwrite a file unless `--force` is passed, and then writes only the file that `--out` names. `stave exempt` changes the acceptance file that you name. This prevents silent data loss.
+- **No-symlink-write by default** — All write commands refuse to write through symbolic links unless `--allow-symlink-output` is passed; `--force` alone is not enough. This prevents symlink-based write attacks where an attacker places a symlink at the output path pointing to a sensitive file.
 - **Path traversal protection** — The control registry index (`_registry/controls.index.json`) validates all relative paths to prevent directory traversal (e.g., `../../../etc/passwd`). Paths are cleaned and verified to remain within the control root.
 - **Bucket name validation** — Bucket names from AWS snapshot data are validated against S3 naming rules before being used in file paths, preventing path injection via crafted bucket names.
 - **Path normalization** — All user-supplied paths from CLI flags are cleaned (`filepath.Clean`) to normalize `.`/`..` segments and duplicate separators.
@@ -153,9 +153,16 @@ When sharing Stave outputs for review, use `--sanitize` to replace asset names, 
 ### `--sanitize`
 
 Replaces asset names, ARNs and account IDs with tokens like
-`SANITIZED_5d0bcaaafa4710f6`. `stave apply`, `diagnose`, `diagnose finding`,
-`diff` and `lint` accept it, in every output format. Other commands refuse the
-flag, so they can't ignore it silently.
+`SANITIZED_5d0bcaaafa4710f6`, in every output format. `stave apply`, `lint`,
+`diff`, `plan`, `diagnose` and its subcommands, `ci gate` and `ci baseline
+check` accept it. Other commands refuse the flag, so they can't ignore it
+silently: `ci baseline save` and `exempt` work with files that need the real
+names.
+
+`STAVE_SANITIZE=1` does the same for every command that you run. `ci baseline
+save` and `exempt` refuse it too; pass `--sanitize=false` to run them. Yes and
+no can be written as `1`/`0`, `true`/`false`, `yes`/`no` or `on`/`off`. Any
+other value stops the run (exit 2). An empty value counts as not set.
 
 **The tokens use a secret key.** Stave makes a new random key for each run and
 never stores it.
@@ -178,9 +185,10 @@ never stores it.
 | Policy statement IDs and ACL grantees | Evidence |
 | Reasons in your acceptance file | The reason and rationale of an acknowledgment or exception, and the pattern and reason of an exemption |
 | IDs that are a hash of an asset ID | `finding_id`, `issue_id`, `fix_plan.id`, `contributing_fact_ids` |
-| Folders in paths | Only the file name stays, unless you use `--path-mode full` |
+| Folders in paths | Only the last part stays, unless you use `--path-mode full` |
+| What you typed | An error never repeats a word from your command line that isn't a command, a flag or a control ID. It shows `<redacted>` |
 
-Error messages and logs show `[REDACTED]`, `[SANITIZED]` or a shortened path
+Error messages and logs show `[REDACTED]`, `[SANITIZED]`, `<redacted>` or a shortened path
 instead of a token.
 
 **What stays visible**
@@ -214,7 +222,10 @@ and the source file of each finding.
 | `base` (default) | Only the last part: `/home/user/obs/snap.json` becomes `snap.json` |
 | `full` | The whole path, also with `--sanitize` |
 
-Error messages and logs don't follow this flag. They show whole paths, and
+It works for `stave apply`, `stave diff` on two evaluation files, and `stave ci
+baseline check`. Other commands refuse it.
+
+`STAVE_PATH_MODE` stands for this flag. Error messages and logs don't follow it. They show whole paths, and
 `--sanitize` always shortens them.
 
 ### Producing Shareable Output
@@ -233,4 +244,4 @@ stave diagnose --controls ./controls --observations ./obs --format json --saniti
 
 ### Panic Output
 
-By default, panic recovery prints a generic message without the raw panic value. Use `-vv` to include sanitized panic details (paths shortened per `--path-mode`).
+By default, panic recovery prints a generic message without the raw panic value. Use `-vv` to include the panic details; `--sanitize` masks them like any error message.

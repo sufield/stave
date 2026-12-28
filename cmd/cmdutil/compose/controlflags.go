@@ -2,7 +2,6 @@ package compose
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -10,7 +9,6 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	"github.com/sufield/stave/internal/cli/ui"
-	"github.com/sufield/stave/internal/env"
 )
 
 // ControlSpec is the resolved --controls / --exclude-controls value.
@@ -35,20 +33,23 @@ func (f *ControlFlags) Register(cmd *cobra.Command, exclude bool) {
 	}
 }
 
-// Spec resolves the flags: --controls, or STAVE_CONTROLS when the flag is
-// not set, with repeated sources dropped. Every directory must exist.
+// Spec resolves the flags, with repeated sources dropped. Every directory must
+// exist.
 func (f *ControlFlags) Spec(cmd *cobra.Command) (controlset.Spec, error) {
-	sources := f.Sources
-	if !cliflags.ControlsFlagChanged(cmd) {
-		if v := env.Controls.Value(); v != "" {
-			sources = strings.Split(v, ",")
-		}
-	}
-	spec := controlset.New(sources, f.Exclude)
+	spec := controlset.New(f.Sources, f.Exclude)
 	for _, dir := range spec.Dirs() {
-		if err := dircheck.ValidateFlagDir("--controls", dir, ui.ErrHintControlsNotAccessible); err != nil {
+		if err := dircheck.ValidateFlagDir(cliflags.Source(cmd, cliflags.FlagControls), dir, ui.ErrHintControlsNotAccessible); err != nil {
 			return controlset.Spec{}, fmt.Errorf("validate controls dir: %w", err)
 		}
 	}
 	return spec, nil
+}
+
+// CheckObservations fails, with exit code 2, when dir isn't a directory. The
+// error names --observations or the variable, whichever gave the value.
+func CheckObservations(cmd *cobra.Command, dir string) error {
+	if err := dircheck.ValidateFlagDir(cliflags.Source(cmd, "observations"), dir, ui.ErrHintObservationsNotAccessible); err != nil {
+		return fmt.Errorf("validate observations dir: %w", err)
+	}
+	return nil
 }

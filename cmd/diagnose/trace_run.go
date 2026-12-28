@@ -9,6 +9,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
@@ -53,8 +54,10 @@ Exit Codes:
   2    Input error
   4    Internal error` + metadata.OfflineHelpSuffix,
 		Example:       `  stave diagnose trace --controls controls/s3 --observation observations/snap.json --control CTL.S3.PUBLIC.001 --asset-id my-bucket`,
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			fmtValue, fmtErr := compose.ResolveFormatValue(format)
 			if fmtErr != nil {
@@ -84,12 +87,13 @@ Exit Codes:
 				return err
 			}
 
-			result, err := diagops.TracePredicate(&control, snapshot, strings.TrimSpace(assetID), cleanObsPath)
+			gf := cliflags.GetGlobalFlags(cmd)
+			result, err := diagops.TracePredicate(&control, snapshot, strings.TrimSpace(assetID), cleanObsPath, gf.GetSanitizer())
 			if err != nil {
 				return fmt.Errorf("trace predicate: %w", err)
 			}
 
-			w := cliflags.GetGlobalFlags(cmd).ResolveStdout(cmd.OutOrStdout())
+			w := cmd.OutOrStdout()
 			renderer, err := NewTraceRenderer(fmtValue)
 			if err != nil {
 				return err
@@ -104,11 +108,11 @@ Exit Codes:
 	cmd.Flags().StringVar(&assetID, "asset-id", "", "Asset ID to trace against (required)")
 	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
 
-	_ = cmd.MarkFlagRequired("control")
-	_ = cmd.MarkFlagRequired("observation")
-	_ = cmd.MarkFlagRequired("asset-id")
+	cliflags.MustMarkRequired(cmd, "control")
+	cliflags.MustMarkRequired(cmd, "observation")
+	cliflags.MustMarkRequired(cmd, "asset-id")
 
-	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSON...))
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSON...)
 
 	return cmd
 }

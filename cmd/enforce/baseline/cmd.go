@@ -6,6 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
+	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
@@ -42,11 +44,13 @@ func newSaveCmd() *cobra.Command {
 	var (
 		inPath  string
 		outPath = "output/baseline.json"
+		force   bool
 	)
 
 	cmd := &cobra.Command{
-		Use:   "save",
-		Short: "Save evaluation findings as baseline",
+		Use:         "save",
+		Annotations: map[string]string{cmdutil.AnnotationWritesFile: "true"},
+		Short:       "Save evaluation findings as baseline",
 		Long: `Save captures the current evaluation findings as a baseline snapshot.
 Subsequent runs of 'baseline check' compare new findings against this
 baseline so CI only fails on newly introduced violations.
@@ -54,6 +58,8 @@ baseline so CI only fails on newly introduced violations.
 Inputs:
   --in     Path to evaluation JSON from 'stave apply --format json'
   --out    Output path for the baseline file (default: output/baseline.json)
+  --force  Overwrite that file if it exists; a symlink also needs
+           --allow-symlink-output
 
 Exit Codes:
   0    Baseline saved successfully
@@ -65,7 +71,7 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, err := ciops.BaselineSave(cmd.Context(), inPath, outPath)
+			out, err := ciops.BaselineSave(cmd.Context(), inPath, outPath, force, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut)
 			if err != nil {
 				if errors.Is(err, stave.ErrInvalidInput) {
 					return &ui.UserError{Err: err}
@@ -81,7 +87,8 @@ Exit Codes:
 
 	cmd.Flags().StringVar(&inPath, "in", "", "Path to evaluation JSON (required)")
 	cmd.Flags().StringVar(&outPath, "out", outPath, "Path to baseline output JSON")
-	_ = cmd.MarkFlagRequired("in")
+	cmd.Flags().BoolVar(&force, "force", false, "Overwrite the file named by --out if it exists")
+	cliflags.MustMarkRequired(cmd, "in")
 
 	return cmd
 }
@@ -103,13 +110,19 @@ func newCheckCmd() *cobra.Command {
 New findings (not in the baseline) are reported. Use --fail-on-new to
 fail the CI pipeline when new violations appear.
 
+A finding is resolved only when its asset was seen and the control passes. If
+the asset is missing from the newest snapshot of its collector, the finding is
+in not_seen; if a field is missing, it is in undecided. Make the evaluation and
+the baseline with 'stave apply --include-atomic'.
+
 Use --warn-on-resolved to emit a warning when baseline findings disappear.
 Disappearing findings may indicate data loss rather than remediation.
 
 Inputs:
   --in               Path to current evaluation JSON
   --baseline         Path to saved baseline JSON
-  --fail-on-new      Exit 3 when new findings detected (default: true)
+  --fail-on-new      Exit 3 for new findings and 5 when safety is not proven;
+                     false only reports and exits 0 (default: true)
   --warn-on-resolved Warn when baseline findings disappear (default: false)
 
 Exit Codes:
@@ -117,16 +130,17 @@ Exit Codes:
   2    Input error (missing or invalid files)
   3    New findings detected (when --fail-on-new is true)
   4    Internal error
-  5    No new findings, but the evaluation has indeterminate results
-       (data missing, safety not proven; when --fail-on-new is true)`,
+  5    No new findings, but some are not seen or undecided, or the evaluation has
+       indeterminate results: safety not proven (when --fail-on-new is true)`,
 		Example: `  stave ci baseline check --in output/evaluation.json --baseline output/baseline.json
   stave ci baseline check --in output/evaluation.json --baseline output/baseline.json --fail-on-new=false
   stave ci baseline check --in output/evaluation.json --baseline output/baseline.json --warn-on-resolved`,
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			out, hasNew, err := ciops.BaselineCheck(cmd.Context(), inPath, baselinePath, failOnNew)
+			out, verdict, err := ciops.BaselineCheck(cmd.Context(), inPath, baselinePath, failOnNew, cliflags.GetGlobalFlags(cmd).GetSanitizer())
 			if err != nil {
 				if errors.Is(err, stave.ErrInvalidInput) {
 					return &ui.UserError{Err: err}
@@ -139,20 +153,8 @@ Exit Codes:
 			if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
 				return fmt.Errorf("write output: %w", werr)
 			}
-			if hasNew {
-				return ui.ErrViolationsFound
-			}
-			if failOnNew {
-				// Same rule as `stave ci gate`: no new findings over an
-				// evaluation that proved nothing is not a pass.
-				n, ierr := ciops.EvaluationIndeterminateCount(cmd.Context(), inPath)
-				if ierr != nil {
-					return ierr //nolint:wrapcheck // facade already wrapped.
-				}
-				if n > 0 {
-					fmt.Fprintf(cmd.ErrOrStderr(), "No new findings, but %d indeterminate results (data missing): safety not proven.\n", n)
-					return ui.ErrIndeterminateOnly
-				}
+			if verdict != nil {
+				return cmdutil.PrintUnproven(cmd.ErrOrStderr(), verdict)
 			}
 			return nil
 		},
@@ -160,10 +162,10 @@ Exit Codes:
 
 	cmd.Flags().StringVar(&inPath, "in", "", "Path to evaluation JSON (required)")
 	cmd.Flags().StringVar(&baselinePath, "baseline", "", "Path to baseline JSON (required)")
-	cmd.Flags().BoolVar(&failOnNew, "fail-on-new", failOnNew, "Return exit code 3 when new findings are detected")
+	cmd.Flags().BoolVar(&failOnNew, "fail-on-new", failOnNew, "Return exit code 3 for new findings, and 5 when safety is not proven; false only reports")
 	cmd.Flags().BoolVar(&warnOnResolved, "warn-on-resolved", false, "Warn when baseline findings disappear (may indicate data loss)")
-	_ = cmd.MarkFlagRequired("in")
-	_ = cmd.MarkFlagRequired("baseline")
+	cliflags.MustMarkRequired(cmd, "in")
+	cliflags.MustMarkRequired(cmd, "baseline")
 
 	return cmd
 }

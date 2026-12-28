@@ -9,19 +9,30 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
+func reportWith(fs []evaluation.Finding) *evaluation.ComplianceReport {
+	return &evaluation.ComplianceReport{Findings: fs}
+}
+
+// passing is a report in which control passes on the asset.
+func passing(control kernel.ControlID, id asset.ID) *evaluation.ComplianceReport {
+	return &evaluation.ComplianceReport{Checks: []evaluation.ResourceCheck{{ControlID: control, AssetID: id, Verdict: evaluation.VerdictPass}}}
+}
+
 func TestCompare_NoFindings(t *testing.T) {
 	result, err := Compare(CompareRequest{
+		Baseline:     reportWith(nil),
+		Target:       reportWith(nil),
 		EvalTime:     time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
 		SLAThreshold: 24 * time.Hour,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.OpenCount != 0 {
-		t.Fatalf("open = %d", result.OpenCount)
+	if result.Attestation.Summary.Open != 0 {
+		t.Fatalf("open = %d", result.Attestation.Summary.Open)
 	}
-	if result.RegressionCount != 0 {
-		t.Fatalf("regressions = %d", result.RegressionCount)
+	if result.Attestation.Summary.Regressions != 0 {
+		t.Fatalf("regressions = %d", result.Attestation.Summary.Regressions)
 	}
 }
 
@@ -30,8 +41,8 @@ func TestCompare_AllRemediated(t *testing.T) {
 		{ControlID: kernel.ControlID("CTL.TEST.001"), AssetID: asset.ID("bucket-a")},
 	}
 	result, err := Compare(CompareRequest{
-		BaselineFindings:  before,
-		TargetFindings:    nil,
+		Baseline:          reportWith(before),
+		Target:            passing("CTL.TEST.001", "bucket-a"),
 		BaselineSnapshots: 2,
 		TargetSnapshots:   2,
 		EvalTime:          time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
@@ -40,14 +51,11 @@ func TestCompare_AllRemediated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.OpenCount != 0 {
-		t.Fatalf("open = %d", result.OpenCount)
+	if result.Attestation.Summary.Open != 0 {
+		t.Fatalf("open = %d", result.Attestation.Summary.Open)
 	}
-	if result.RegressionCount != 0 {
-		t.Fatalf("regressions = %d", result.RegressionCount)
-	}
-	if result.Attestation == nil {
-		t.Fatal("attestation should not be nil")
+	if result.Attestation.Summary.Regressions != 0 {
+		t.Fatalf("regressions = %d", result.Attestation.Summary.Regressions)
 	}
 	if result.Attestation.Summary.Remediated != 1 {
 		t.Fatalf("remediated = %d, want 1", result.Attestation.Summary.Remediated)
@@ -60,8 +68,8 @@ func TestCompare_WithOpen(t *testing.T) {
 		AssetID:   asset.ID("bucket-a"),
 	}
 	result, err := Compare(CompareRequest{
-		BaselineFindings:  []evaluation.Finding{finding},
-		TargetFindings:    []evaluation.Finding{finding},
+		Baseline:          reportWith([]evaluation.Finding{finding}),
+		Target:            reportWith([]evaluation.Finding{finding}),
 		BaselineSnapshots: 2,
 		TargetSnapshots:   2,
 		EvalTime:          time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
@@ -70,17 +78,17 @@ func TestCompare_WithOpen(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.OpenCount != 1 {
-		t.Fatalf("open = %d, want 1", result.OpenCount)
+	if result.Attestation.Summary.Open != 1 {
+		t.Fatalf("open = %d, want 1", result.Attestation.Summary.Open)
 	}
 }
 
 func TestCompare_WithRegressions(t *testing.T) {
 	result, err := Compare(CompareRequest{
-		BaselineFindings: nil,
-		TargetFindings: []evaluation.Finding{
+		Baseline: reportWith(nil),
+		Target: reportWith([]evaluation.Finding{
 			{ControlID: kernel.ControlID("CTL.NEW.001"), AssetID: asset.ID("bucket-new")},
-		},
+		}),
 		BaselineSnapshots: 2,
 		TargetSnapshots:   2,
 		EvalTime:          time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
@@ -89,8 +97,8 @@ func TestCompare_WithRegressions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.RegressionCount != 1 {
-		t.Fatalf("regressions = %d, want 1", result.RegressionCount)
+	if result.Attestation.Summary.Regressions != 1 {
+		t.Fatalf("regressions = %d, want 1", result.Attestation.Summary.Regressions)
 	}
 }
 
@@ -99,11 +107,11 @@ func TestCompare_WithSanitizer(t *testing.T) {
 		{ControlID: kernel.ControlID("CTL.TEST.001"), AssetID: asset.ID("bucket-a")},
 	}
 	result, err := Compare(CompareRequest{
-		BaselineFindings: before,
-		TargetFindings:   nil,
-		EvalTime:         time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
-		SLAThreshold:     24 * time.Hour,
-		Sanitizer:        testSanitizer{},
+		Baseline:     reportWith(before),
+		Target:       passing("CTL.TEST.001", "bucket-a"),
+		EvalTime:     time.Date(2026, 3, 1, 0, 0, 0, 0, time.UTC),
+		SLAThreshold: 24 * time.Hour,
+		Sanitizer:    testSanitizer{},
 	})
 	if err != nil {
 		t.Fatal(err)

@@ -68,10 +68,6 @@ type Config struct {
 	// Disabled by default for determinism.
 	Timestamps bool
 
-	// Timings enables duration logging for major steps.
-	// Disabled by default for determinism.
-	Timings bool
-
 	// FullPaths logs full file paths instead of base names.
 	// Disabled by default for privacy.
 	FullPaths bool
@@ -80,6 +76,9 @@ type Config struct {
 	// control, bucket, arn, account) from log attributes. Enabled when
 	// the --sanitize CLI flag is active.
 	SanitizeInfraKeys bool
+
+	// SanitizeWords are masked in every value when SanitizeInfraKeys is on.
+	SanitizeWords []string
 
 	// SuppressWarnings counts Warn-level records instead of emitting
 	// them. A summary line is printed at exit. Enabled by default when
@@ -109,7 +108,6 @@ func DefaultConfig() Config {
 		Level:      LevelWarn,
 		LogFile:    "",
 		Timestamps: false,
-		Timings:    false,
 		FullPaths:  false,
 	}
 }

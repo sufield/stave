@@ -43,7 +43,6 @@ func (g *globalFlagsType) LoggingConfig() logging.Config {
 	cfg.Format = logging.ParseFormat(string(g.LogFormat))
 	cfg.LogFile = fsutil.CleanUserPath(g.LogFile)
 	cfg.Timestamps = g.LogTimestamps
-	cfg.Timings = g.LogTimings
 	cfg.AllowSymlink = g.AllowSymlinkOut
 	cfg.SanitizeInfraKeys = g.Sanitize
 	return cfg
@@ -60,19 +59,15 @@ func (g *globalFlagsType) ProfilerConfig() (cpuPath, memPath string) {
 // globalFlagsType groups all persistent CLI flags into a single struct,
 // following the same pattern as applyFlagsType in cmd/apply/command.go.
 type globalFlagsType struct {
-	Quiet           bool                  // suppress non-essential output
-	Yes             bool                  // auto-confirm all interactive prompts
+	Quiet           bool                  // hide the result
 	Verbosity       int                   // -v count (0=WARN, 1=INFO, 2+=DEBUG)
 	LogLevel        logging.LevelFlag     // explicit log level override
 	LogFormat       logging.Format        // "text" or "json"
 	LogFile         string                // optional log file path
 	LogTimestamps   bool                  // enable timestamps (breaks determinism)
-	LogTimings      bool                  // enable timing logs (breaks determinism)
 	Sanitize        bool                  // sanitize infrastructure identifiers from output
 	PathMode        cliflags.PathModeFlag // "base" (default) or "full" — controls path rendering; validated at parse time
-	Force           bool                  // allow overwriting existing output files
 	AllowSymlinkOut bool                  // allow writing through symlinks
-	Strict          bool                  // enable strict runtime integrity checks
 	NoColor         bool                  // disable colored output even on TTY
 	CPUProfile      string                // write CPU profile to file
 	MemProfile      string                // write heap profile to file
@@ -197,13 +192,14 @@ func NewApp() (*App, error) {
 
 	app.Root.Version = Version()
 	wireHelpGroups(app.Root)
-	wrapArgsValidators(app.Root)
 	// Man-page-style, paged --help across the tree (installed after groups so the
 	// group-aware template renders them) + a hidden gen-man that emits real *.1
 	// pages.
 	ApplyManStyle(app.Root)
 	overrideHelpRun(app.Root)
 	app.Root.AddCommand(NewGenManCmd(app.Root, Version()))
+	wrapArgsValidators(app.Root)
+	cliflags.AddEnvHelp(app.Root)
 	return app, nil
 }
 
@@ -223,6 +219,7 @@ func (a *App) initSanitizer() {
 	a.sanitizer = sanitize.Policy{
 		SanitizeIDs: a.Flags.Sanitize,
 		PathMode:    cliflags.ParsePathMode(string(a.Flags.PathMode)),
+		Words:       a.typedWords(),
 	}.NewSanitizer()
 }
 

@@ -1,20 +1,34 @@
 package output
 
 import (
+	"slices"
+
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/reporting"
+	"github.com/sufield/stave/internal/sanitize"
 )
+
+// SanitizeComparison masks, in place, the findings that a comparison of two
+// evaluations lists.
+func SanitizeComparison(s *sanitize.Sanitizer, lists ...[]reporting.BaselineFinding) {
+	for _, list := range lists {
+		for i := range list {
+			list[i].AssetID = s.ID(list[i].AssetID)
+			list[i].FindingID = s.ID(list[i].FindingID) // a hash of the asset ID
+		}
+	}
+}
 
 // SanitizeBaselineEntries returns copies with asset IDs sanitized.
 func SanitizeBaselineEntries(s kernel.Sanitizer, entries []evaluation.BaselineEntry) []evaluation.BaselineEntry {
 	if s == nil || len(entries) == 0 {
 		return entries
 	}
-	res := make([]evaluation.BaselineEntry, len(entries))
-	for i, e := range entries {
-		e.AssetID = asset.ID(s.ID(string(e.AssetID)))
-		res[i] = e
+	res := slices.Clone(entries)
+	for i := range res {
+		res[i].AssetID = asset.ID(s.ID(string(res[i].AssetID)))
 	}
 	return res
 }

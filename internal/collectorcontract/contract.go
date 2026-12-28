@@ -23,7 +23,7 @@ type Contract struct {
 // Entry is a single contracted field with its type, postcondition, and consumers.
 type Entry struct {
 	Field          string   `yaml:"field"`
-	Type           string   `yaml:"type"`
+	Type           string   `yaml:"type"` // "" when any value will do
 	Postcondition  string   `yaml:"postcondition"`
 	HAZOPReference string   `yaml:"hazop_reference,omitempty"`
 	Consumers      []string `yaml:"consumers,omitempty"`

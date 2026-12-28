@@ -17,7 +17,6 @@ import (
 	predicates "github.com/sufield/stave/internal/adapters/predicate"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
-	"github.com/sufield/stave/internal/env"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/logging"
 )
@@ -61,10 +60,31 @@ func (a *App) phaseContext(cmd *cobra.Command) error {
 	return a.validateBuiltins()
 }
 
-// phaseConfig resolves flag defaults from env vars.
+// phaseConfig fills the flags that were not given from their variables.
 func (a *App) phaseConfig(cmd *cobra.Command) error {
-	a.resolveEnvVarDefaults(cmd)
+	if isShellCompletion(cmd) {
+		return nil // a bad variable must not break the Tab key
+	}
+	if err := checkGlobalFlags(cmd); err != nil {
+		return err
+	}
+	if err := cliflags.ApplyEnv(cmd, refusedGlobalFlags(cmd)...); err != nil {
+		return err //nolint:wrapcheck // names the variable.
+	}
+	if err := cliflags.CheckValues(cmd); err != nil {
+		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+	}
+	for _, warning := range cliflags.MisspelledEnv(os.Environ()) {
+		fmt.Fprintln(cmd.ErrOrStderr(), warning)
+	}
+	if a.Flags.Quiet {
+		a.Root.SetOut(io.Discard) // every command writes its result to cmd.OutOrStdout()
+	}
 	return nil
+}
+
+func isShellCompletion(cmd *cobra.Command) bool {
+	return cmd.Name() == cobra.ShellCompRequestCmd || cmd.Name() == cobra.ShellCompNoDescRequestCmd
 }
 
 // phaseValidate rejects --sanitize on commands that don't implement it.
@@ -72,12 +92,18 @@ func (a *App) phaseValidate(cmd *cobra.Command) error {
 	return a.checkSanitizeSupported(cmd)
 }
 
+// checkSanitizeSupported stops a command that would print real names. The
+// variable covers every command, so one that reads no names just runs.
 func (a *App) checkSanitizeSupported(cmd *cobra.Command) error {
-	if !a.Flags.Sanitize {
+	if !a.Flags.Sanitize || cmd.Annotations[cmdutil.AnnotationSanitizeAware] == "true" {
 		return nil
 	}
-	if hasAnnotation(cmd, cmdutil.AnnotationSanitizeAware) {
-		return nil
+	source := cliflags.Source(cmd, cliflags.FlagSanitize)
+	if source != "--"+cliflags.FlagSanitize {
+		if cmd.Annotations[cmdutil.AnnotationNoNames] == "true" {
+			return nil
+		}
+		return &ui.UserError{Err: fmt.Errorf("%s is set, but %q can't mask names; pass --sanitize=false to run it with the real ones", source, cmd.Name())}
 	}
 	return &ui.UserError{
 		Err: fmt.Errorf("--sanitize is not supported by %q", cmd.Name()),
@@ -99,31 +125,6 @@ func (a *App) phaseEnrich(cmd *cobra.Command) error {
 	ctx := cmdctx.WithLogger(cmd.Context(), a.Logger)
 	cmd.SetContext(ctx)
 	return nil
-}
-
-// resolveEnvVarDefaults fills global persistent flags from STAVE_* environment
-// variables when the user did not set them explicitly on the command line.
-// Precedence: CLI flag > env var > default.
-func (a *App) resolveEnvVarDefaults(cmd *cobra.Command) {
-	p := cmd.Root().PersistentFlags()
-
-	if !p.Changed(cliflags.FlagQuiet) {
-		if env.Quiet.IsTrue() {
-			a.Flags.Quiet = true
-		}
-	}
-}
-
-// hasAnnotation returns true if the command or any ancestor has the given
-// annotation set to "true". This allows parent commands to mark all children
-// as config-optional.
-func hasAnnotation(cmd *cobra.Command, key string) bool {
-	for c := cmd; c != nil; c = c.Parent() {
-		if v, ok := c.Annotations[key]; ok && v == "true" {
-			return true
-		}
-	}
-	return false
 }
 
 // releaseResources stops the CPU profile, writes the memory profile,
@@ -306,7 +307,9 @@ func (a *App) validateBuiltins() error {
 
 // initLogger initializes the App logger based on flags.
 func (a *App) initLogger() error {
-	lc, err := logging.NewLogger(a.Flags.LoggingConfig())
+	cfg := a.Flags.LoggingConfig()
+	cfg.SanitizeWords = a.typedWords()
+	lc, err := logging.NewLogger(cfg)
 	if err != nil {
 		return fmt.Errorf("failed to initialize logger: %w", err)
 	}

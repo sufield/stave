@@ -1,6 +1,11 @@
 package remediation
 
-import "github.com/sufield/stave/internal/core/evaluation"
+import (
+	"maps"
+	"slices"
+
+	"github.com/sufield/stave/internal/core/evaluation"
+)
 
 // BaselineEntriesFromFindings converts findings to deduplicated, sorted baseline entries.
 func BaselineEntriesFromFindings(findings []Finding) []evaluation.BaselineEntry {
@@ -15,11 +20,7 @@ func BaselineEntriesFromFindings(findings []Finding) []evaluation.BaselineEntry 
 		unique[entry.Key()] = entry
 	}
 
-	entries := make([]evaluation.BaselineEntry, 0, len(unique))
-	for _, e := range unique {
-		entries = append(entries, e)
-	}
-
+	entries := slices.Collect(maps.Values(unique))
 	evaluation.SortBaselineEntries(entries)
 	return entries
 }

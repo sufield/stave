@@ -1,10 +1,16 @@
 package builtin
 
 import (
+	"io/fs"
+	"reflect"
 	"slices"
+	"strings"
 	"testing"
+	"testing/fstest"
 
 	"github.com/sufield/stave/internal/adapters/predicate"
+	"github.com/sufield/stave/internal/contracts/validator"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -159,5 +165,64 @@ func TestControlIDsMatchTheLoadedControls(t *testing.T) {
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("%d file names, %d control IDs, and they differ: name each control's file <id>.yaml", len(got), len(want))
+	}
+}
+
+// The program doesn't check its own controls against the schema on every run,
+// so this test does, over the whole catalog.
+func TestEmbeddedControlsMatchTheSchema(t *testing.T) {
+	t.Parallel()
+	v := validator.New()
+	files, err := controlFiles(EmbeddedFS(), "embedded")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range files {
+		data, err := fs.ReadFile(EmbeddedFS(), path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		issues, err := v.ValidateControlYAML(data, validator.WithPrefix(path))
+		if err != nil {
+			t.Errorf("%s: %v", path, err)
+		} else if issues.Failed() {
+			t.Errorf("%s: %v", path, issues)
+		}
+	}
+	if len(files) < 3000 {
+		t.Errorf("checked only %d controls", len(files))
+	}
+}
+
+// A control that can't be read stops the program, for the catalog and for one ID.
+func TestUnreadableEmbeddedControlIsAnError(t *testing.T) {
+	t.Parallel()
+	store := NewControlStore(fstest.MapFS{
+		"embedded/CTL.TEST.BAD.001.yaml": {Data: []byte("id: [not closed")},
+	}, "embedded")
+	if _, err := store.All(); err == nil || !strings.Contains(err.Error(), "CTL.TEST.BAD.001.yaml") {
+		t.Errorf("All: %v, want an error that names the file", err)
+	}
+	if _, err := store.ByID("CTL.TEST.BAD.001"); err == nil || !strings.Contains(err.Error(), "CTL.TEST.BAD.001.yaml") {
+		t.Errorf("ByID: %v, want an error that names the file", err)
+	}
+}
+
+func TestByIDReadsOnlyThatControl(t *testing.T) {
+	t.Parallel()
+	all, err := testRegistry().All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(all, func(c policy.ControlDefinition) bool { return c.UnsafePredicateAlias != "" })
+	one, err := testRegistry().ByID(all[i].ID)
+	if err != nil || one == nil || !reflect.DeepEqual(one.UnsafePredicate, all[i].UnsafePredicate) {
+		t.Errorf("ByID(%s) = %v, %v; want the control of the catalog", all[i].ID, one, err)
+	}
+	store := NewControlStore(fstest.MapFS{
+		"embedded/CTL.TEST.BAD.001.yaml": {Data: []byte("id: [not closed")},
+	}, "embedded")
+	if one, err := store.ByID("CTL.TEST.OTHER.001"); one != nil || err != nil {
+		t.Errorf("unknown ID: %v, %v; want nil and no error, without reading the other file", one, err)
 	}
 }

@@ -103,9 +103,9 @@ func kindOnlyBranches(branches []policy.PredicateRule) (policy.PredicateRule, bo
 
 func builtinByIDOrFatal(t *testing.T, id string) *policy.ControlDefinition {
 	t.Helper()
-	ctl, ok := builtinByID(kernel.ControlID(id))
-	if !ok {
-		t.Fatalf("built-in control %s not found", id)
+	ctl, err := builtinStore().ByID(kernel.ControlID(id))
+	if err != nil || ctl == nil {
+		t.Fatalf("built-in control %s: %v, %v", id, ctl, err)
 	}
 	return ctl
 }

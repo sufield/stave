@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/spf13/cobra"
+
+	"github.com/sufield/stave/cmd/cmdutil"
 )
 
 // TestCligCompliance verifies that all Stave commands follow CLIG.dev
@@ -70,7 +72,7 @@ func TestCligCompliance(t *testing.T) {
 
 			t.Run("documents_exit_codes", func(t *testing.T) {
 				// Only leaf commands that execute logic need exit code docs.
-				if cmd.RunE == nil && cmd.Run == nil {
+				if cmd.RunE == nil && cmd.Run == nil || cmd.Annotations[cmdutil.AnnotationGroup] != "" {
 					t.Skip("group command")
 				}
 				long := strings.TrimSpace(cmd.Long)
@@ -83,7 +85,7 @@ func TestCligCompliance(t *testing.T) {
 			})
 
 			t.Run("has_examples", func(t *testing.T) {
-				if cmd.RunE == nil && cmd.Run == nil {
+				if cmd.RunE == nil && cmd.Run == nil || cmd.Annotations[cmdutil.AnnotationGroup] != "" {
 					t.Skip("group command")
 				}
 				if strings.TrimSpace(cmd.Example) == "" {

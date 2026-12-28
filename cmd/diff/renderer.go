@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"time"
 
 	diffops "github.com/sufield/stave/internal/cli/ops/diff"
 )
@@ -34,21 +35,48 @@ func (TextRenderer) Render(w io.Writer, resp *diffops.CIDiffResponse) error {
 	fmt.Fprintf(w, "  Current findings:   %d\n", resp.Summary.CurrentFindings)
 	fmt.Fprintf(w, "  New:                %d\n", resp.Summary.NewFindings)
 	fmt.Fprintf(w, "  Resolved:           %d\n", resp.Summary.ResolvedFindings)
-	fmt.Fprintf(w, "  Unchanged:          %d\n\n", resp.Summary.UnchangedFindings)
+	fmt.Fprintf(w, "  Unchanged:          %d\n", resp.Summary.UnchangedFindings)
+	fmt.Fprintf(w, "  Not seen:           %d\n", resp.Summary.NotSeenFindings)
+	fmt.Fprintf(w, "  Undecided:          %d\n\n", resp.Summary.UndecidedFindings)
 
 	if resp.HasRegressions() {
 		fmt.Fprintf(w, "New findings:\n")
-		for _, f := range resp.NewFindings {
-			writeFinding(w, f)
+		for i := range resp.NewFindings {
+			writeFinding(w, resp.NewFindings[i])
 		}
 		fmt.Fprintln(w)
 	}
 	if resp.HasResolvedFindings() {
 		fmt.Fprintf(w, "Resolved findings:\n")
-		for _, f := range resp.ResolvedFindings {
-			writeFinding(w, f)
+		for i := range resp.ResolvedFindings {
+			writeFinding(w, resp.ResolvedFindings[i])
 		}
 		fmt.Fprintln(w)
+	}
+	if len(resp.NotSeenFindings) > 0 {
+		fmt.Fprintf(w, "Not seen (the asset is missing from the newest snapshot):\n")
+		for i := range resp.NotSeenFindings {
+			f := &resp.NotSeenFindings[i]
+			writeFinding(w, *f)
+			if !f.LastSeenAt.IsZero() {
+				fmt.Fprintf(w, "    Last seen %s\n", f.LastSeenAt.UTC().Format(time.RFC3339))
+			}
+		}
+		fmt.Fprintln(w)
+	}
+	if len(resp.UndecidedFindings) > 0 {
+		fmt.Fprintf(w, "Undecided (data is missing):\n")
+		for i := range resp.UndecidedFindings {
+			f := &resp.UndecidedFindings[i]
+			writeFinding(w, *f)
+			if len(f.MissingFields) > 0 {
+				fmt.Fprintf(w, "    Missing: %s\n", strings.Join(f.MissingFields, ", "))
+			}
+		}
+		fmt.Fprintln(w)
+	}
+	if resp.Note != "" {
+		fmt.Fprintf(w, "Note: %s\n", resp.Note)
 	}
 	return nil
 }

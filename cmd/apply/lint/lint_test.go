@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -119,19 +118,6 @@ func TestDiagnoseHelpText(t *testing.T) {
 	}
 	if !strings.Contains(help, "Examples:") && strings.TrimSpace(cmd.Example) == "" {
 		t.Error("diagnose help missing examples (expected in Long or Example field)")
-	}
-}
-
-// TestQuietModeOutputs tests that quiet mode suppresses text stdout output
-// but preserves JSON output for scripting.
-func TestQuietModeOutputs(t *testing.T) {
-	out := compose.ResolveStdout(nil, true, "text")
-	if out != io.Discard {
-		t.Error("quiet+text mode should return io.Discard")
-	}
-	out = compose.ResolveStdout(nil, true, "json")
-	if out == io.Discard {
-		t.Error("quiet+json mode should preserve stdout (fallback to os.Stdout) for piping")
 	}
 }
 

@@ -1,29 +1,33 @@
 {
+  "schema_version": "out.v0.1",
   "kind": "ATTESTATION",
-  "open": [],
-  "regressions": [],
+  "run": {
+    "sla_threshold": "168h0m0s",
+    "tool_version": "edge-20261227T220957Z-0fa215f-dirty",
+    "offline": true,
+    "eval_time": "2026-01-11T00:00:00Z",
+    "before_snapshots": 2,
+    "after_snapshots": 2
+  },
+  "summary": {
+    "previous_violations": 1,
+    "current_violations": 0,
+    "remediated": 1,
+    "open": 0,
+    "regressions": 0,
+    "not_seen": 0,
+    "undecided": 0
+  },
   "remediated": [
     {
-      "asset_id": "patient-records-bucket",
-      "asset_type": "aws_s3_bucket",
       "control_id": "CTL.S3.PUBLIC.001",
-      "control_name": "No Public S3 Bucket Read"
+      "control_name": "No Public S3 Bucket Read",
+      "asset_id": "patient-records-bucket",
+      "asset_type": "aws_s3_bucket"
     }
   ],
-  "run": {
-    "after_snapshots": 2,
-    "before_snapshots": 2,
-    "eval_time": "2026-01-11T00:00:00Z",
-    "offline": true,
-    "sla_threshold": "168h0m0s",
-    "tool_version": "edge"
-  },
-  "schema_version": "out.v0.1",
-  "summary": {
-    "current_violations": 0,
-    "open": 0,
-    "previous_violations": 1,
-    "regressions": 0,
-    "remediated": 1
-  }
+  "open": [],
+  "regressions": [],
+  "not_seen": [],
+  "undecided": []
 }

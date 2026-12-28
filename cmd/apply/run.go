@@ -13,7 +13,7 @@ import (
 // All CLI state has already been extracted into cs. Context flows as the
 // first parameter per Go convention.
 func runApply(ctx context.Context, opts *Options, cs cobraState) error {
-	if err := runStrictIntegrityCheck(cs.GlobalFlags.Strict, cs.Stdout, cs.Stderr); err != nil {
+	if err := runStrictIntegrityCheck(opts.Strict, cs.Stdout, cs.Stderr); err != nil {
 		return err // already wrapped inside runStrictIntegrityCheck
 	}
 

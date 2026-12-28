@@ -8,13 +8,19 @@ description: |-
       Two observation directories   Evaluates both with the same controls and
                                     writes a verification report (JSON). Use it
                                     after a fix to confirm it worked without
-                                    introducing new findings. Compound chains
-                                    that opened are listed in new_chains (a
-                                    regression, exit 3), closed ones in
-                                    closed_chains.
+                                    introducing new findings. A finding is
+                                    remediated only when the newest snapshot of
+                                    the asset's collector shows the asset and the
+                                    control passes. If the asset is missing
+                                    there, it is in not_seen; if a field is
+                                    missing, it is in undecided. Compound chains are listed the
+                                    same way: closed_chains, open_chains,
+                                    new_chains, not_seen_chains and
+                                    undecided_chains.
       Two evaluation JSON files     Compares the findings of two
                                     `stave apply --format json` outputs, for
-                                    example main against a pull request.
+                                    example main against a pull request. Make
+                                    both with `stave apply --include-atomic`.
       --drift with two snapshot     Compares the snapshots without evaluating them:
       files, or with none           assets added, removed and modified, with
                                     property-level changes. With no arguments it
@@ -32,7 +38,8 @@ description: |-
 
       Evaluation files only:
       --format, -f        Output format: json or text (default: json)
-      --fail-on-new       Return exit code 3 when new findings are detected (default: true)
+      --fail-on-new       Exit 3 for new findings and 5 when safety is not proven;
+                          false only reports and exits 0 (default: true)
 
       --drift only:
       --observations, -o  Snapshot directory, when no files are given (default: observations)
@@ -47,10 +54,12 @@ description: |-
       stderr              Error messages (if any)
 
     Exit Codes:
-      0   - Directories: all findings resolved. Files: no new findings. --drift: report written
+      0   - Directories: everything was seen and is fixed. Files: no new findings, and safety is proven (or --fail-on-new=false). --drift: report written
       2   - Input error
-      3   - Directories: findings remain or were introduced. Files: new findings (with --fail-on-new)
+      3   - Directories: findings or chains remain, or new ones appeared. Files: new findings (with --fail-on-new)
       4   - Internal error
+      5   - Neither, but some are not seen or undecided. Files: also when the new evaluation has
+            indeterminate results (with --fail-on-new)
       130 - Interrupted (SIGINT)
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
@@ -69,14 +78,14 @@ options:
       shorthand: i
       default_value: '[]'
       usage: |
-        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls (env: STAVE_CONTROLS)
     - name: drift
       default_value: "false"
       usage: |
         Compare snapshots for asset changes (added, removed, modified) without evaluating them
     - name: eval-time
       usage: |
-        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)
+        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only) (env: STAVE_EVAL_TIME)
     - name: exclude-controls
       default_value: '[]'
       usage: |
@@ -84,19 +93,20 @@ options:
     - name: fail-on-new
       default_value: "true"
       usage: |
-        Return exit code 3 when new findings are detected (evaluation files only)
+        Return exit code 3 for new findings, and 5 when safety is not proven; false only reports (evaluation files only)
     - name: format
       shorthand: f
       default_value: json
       usage: |
-        Output format: json or text (evaluation files: default json; --drift: default text)
+        Output format: json or text (evaluation files: default json; --drift: default text) (env: STAVE_FORMAT)
     - name: help
       shorthand: h
       default_value: "false"
       usage: help for diff
     - name: max-unsafe
+      default_value: 168h
       usage: |
-        Maximum allowed unsafe duration (observation directories only) Resolved default may come from STAVE_* env vars, else built-in.
+        Maximum allowed unsafe duration (observation directories only) (env: STAVE_MAX_UNSAFE)
     - name: no-pager
       default_value: "false"
       usage: 'With --drift: never page output, even on a terminal'
@@ -104,18 +114,16 @@ options:
       shorthand: o
       default_value: observations
       usage: |
-        With --drift and no arguments: compare the latest two snapshots in this directory
+        With --drift and no arguments: compare the latest two snapshots in this directory (env: STAVE_OBSERVATIONS)
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
-      usage: 'Allow writing output through symlinks (default: refuse)'
+      usage: |
+        Allow writing files through symlinks; without it, that is an error
     - name: cpu-profile
       usage: Write CPU profile to file
-    - name: force
-      default_value: "false"
-      usage: Allow overwriting existing output files
     - name: log-file
-      usage: 'Write logs to file (default: stderr)'
+      usage: Write logs to file instead of stderr
     - name: log-format
       default_value: text
       usage: 'Log format: text|json'
@@ -124,9 +132,6 @@ inherited_options:
     - name: log-timestamps
       default_value: "false"
       usage: Include timestamps in logs (breaks determinism)
-    - name: log-timings
-      default_value: "false"
-      usage: Include timing information (breaks determinism)
     - name: mem-profile
       usage: Write heap profile to file
     - name: no-color
@@ -134,28 +139,19 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
+        Paths in the report: base (last part only, the default) or full (for apply, diff and ci baseline check) (env: STAVE_PATH_MODE)
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
+        Hide the result, in every format; errors and warnings stay (not for version and completion) (env: STAVE_QUIET)
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
-    - name: strict
-      default_value: "false"
-      usage: |
-        Enable strict integrity checks for embedded registries and references
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output (env: STAVE_SANITIZE)
     - name: verbose
       shorthand: v
       default_value: "0"
       usage: Increase verbosity (-v=INFO, -vv=DEBUG)
-    - name: "yes"
-      shorthand: "y"
-      default_value: "false"
-      usage: |
-        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
       # Did the fix work? Compare observations before and after remediation
       stave diff ./obs-before ./obs-after --controls ./controls \

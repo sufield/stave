@@ -100,6 +100,7 @@ func writeFindingHeader(d *drawer, num int, f *remediation.Finding) {
 	writeAccepted(d, "   ", &f.Finding)
 	d.f("   %s\n", f.ControlName)
 	d.f("   Asset: %s (%s/%s)\n", f.AssetID, f.AssetVendor, f.AssetType)
+	writeLastSeen(d, "   ", "", f.AssetLastSeenAt)
 }
 
 func writeFindingSource(d *drawer, f *remediation.Finding) {

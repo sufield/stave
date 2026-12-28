@@ -26,7 +26,7 @@ contracts:
 392 fields across 4,113 lines. Each entry defines:
 
 - **field** — dotted path into the properties bag
-- **type** — data type (usually boolean)
+- **type** — data type (usually boolean); left out when controls only test whether the field is present or missing, so any value will do
 - **postcondition** — prose contract the collector must satisfy
 - **consumers** — which controls depend on this field
 

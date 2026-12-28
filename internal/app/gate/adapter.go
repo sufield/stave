@@ -124,8 +124,8 @@ func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath,
 	}
 	bc := b.compare(b.sanitizer, base.Findings, eval.BaselineEntries())
 	newCompound := 0
-	for _, e := range bc.Comparison.New {
-		if e.IsCompound() {
+	for i := range bc.Comparison.New {
+		if bc.Comparison.New[i].IsCompound() {
 			newCompound++
 		}
 	}

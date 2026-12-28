@@ -2,8 +2,6 @@ package compose
 
 import (
 	"fmt"
-	"io"
-	"os"
 
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
 	outsarif "github.com/sufield/stave/internal/adapters/output/sarif"
@@ -25,15 +23,4 @@ func DefaultFindingWriter(format appcontracts.OutputFormat, verbose bool) (appco
 	default:
 		return nil, &ui.UserError{Err: fmt.Errorf("invalid --format %q (use text, json, or sarif)", format)}
 	}
-}
-
-// ResolveStdout returns a writer based on quiet settings and format.
-func ResolveStdout(w io.Writer, quiet bool, format appcontracts.OutputFormat) io.Writer {
-	if quiet && !format.IsMachineReadable() {
-		return io.Discard
-	}
-	if w == nil {
-		return os.Stdout
-	}
-	return w
 }

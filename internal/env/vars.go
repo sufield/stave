@@ -17,6 +17,23 @@ type Entry struct {
 	Description  string `json:"description"`
 	Category     string `json:"category"`
 	DefaultValue string `json:"default_value,omitempty"`
+	// Flag is the flag that the variable stands for, without dashes. Every
+	// command that has the flag reads the variable (cliflags.ApplyEnv).
+	Flag string `json:"flag,omitempty"`
+}
+
+// Raw returns the variable as set, trimmed. Empty means not set.
+func (e Entry) Raw() string { return strings.TrimSpace(os.Getenv(e.Name)) }
+
+// ParseBool reads a yes/no value. Anything that isn't clearly one is an error.
+func ParseBool(v string) (bool, error) {
+	switch strings.ToLower(v) {
+	case "yes", "y", "on":
+		return true, nil
+	case "no", "n", "off":
+		return false, nil
+	}
+	return strconv.ParseBool(v) //nolint:wrapcheck // the caller names the variable.
 }
 
 // Value returns the effective value: the environment variable if set,
@@ -56,9 +73,10 @@ func (e Entry) IsTrue() bool {
 var (
 	CIFailurePolicy = Entry{
 		Name:         "STAVE_CI_FAILURE_POLICY",
-		Description:  "Override CI gate failure policy",
+		Description:  "CI gate failure policy when --policy is not set",
 		Category:     "config",
 		DefaultValue: "fail_on_any_violation",
+		Flag:         "policy",
 	}
 	DocsURL = Entry{
 		Name:        "STAVE_DOCS_URL",
@@ -78,36 +96,53 @@ var (
 	}
 	MaxUnsafe = Entry{
 		Name:         "STAVE_MAX_UNSAFE",
-		Description:  "Override default max-unsafe duration threshold",
+		Description:  "Maximum allowed unsafe duration when --max-unsafe is not set",
 		Category:     "config",
 		DefaultValue: "168h",
+		Flag:         "max-unsafe",
 	}
 
-	// CLI flag override env vars — resolved as: CLI flag > env var > default.
 	Format = Entry{
 		Name:        "STAVE_FORMAT",
-		Description: "Default output format (text, json, sarif) when --format is not set",
+		Description: "Output format when --format is not set; each command accepts its own formats",
 		Category:    "config",
+		Flag:        "format",
 	}
 	Controls = Entry{
 		Name:        "STAVE_CONTROLS",
-		Description: "Default controls directory path when --controls is not set",
+		Description: "Control sources (comma-separated) when --controls is not set",
 		Category:    "config",
+		Flag:        "controls",
 	}
 	Observations = Entry{
 		Name:        "STAVE_OBSERVATIONS",
-		Description: "Default observations directory path when --observations is not set",
+		Description: "Observations directory when --observations is not set",
 		Category:    "config",
+		Flag:        "observations",
 	}
 	Quiet = Entry{
 		Name:        "STAVE_QUIET",
 		Description: "Suppress output (exit code only) when --quiet is not set",
 		Category:    "config",
+		Flag:        "quiet",
+	}
+	Sanitize = Entry{
+		Name:        "STAVE_SANITIZE",
+		Description: "Mask names (assets, ARNs, accounts) in the output when --sanitize is not set",
+		Category:    "config",
+		Flag:        "sanitize",
+	}
+	PathMode = Entry{
+		Name:        "STAVE_PATH_MODE",
+		Description: "Paths in the report, base or full, when --path-mode is not set",
+		Category:    "config",
+		Flag:        "path-mode",
 	}
 	EvalTime = Entry{
 		Name:        "STAVE_EVAL_TIME",
-		Description: "Override evaluation time (RFC3339) when --eval-time is not set",
+		Description: "Evaluation time (RFC3339) when --eval-time is not set",
 		Category:    "config",
+		Flag:        "eval-time",
 	}
 )
 
@@ -139,7 +174,9 @@ var all = []Entry{
 	MaxUnsafe,
 	EvalTime,
 	Observations,
+	PathMode,
 	Quiet,
+	Sanitize,
 }
 
 // All returns every registered STAVE_* variable in deterministic order:

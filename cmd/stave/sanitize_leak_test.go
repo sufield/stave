@@ -16,6 +16,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/spf13/cobra"
+
+	"github.com/sufield/stave/cmd"
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/internal/adapters/output/dto"
 )
 
@@ -28,10 +32,10 @@ var (
 	accountRe = regexp.MustCompile(`\b\d{12}\b`)
 )
 
-// TestSanitizeLeaksNothing runs every command that accepts --sanitize, in
-// every format, and fails if an asset ID, ARN, account ID or name from the
-// input is anywhere in stdout, stderr or the trace file. It does so with the
-// ARNs of each AWS partition.
+// TestSanitizeLeaksNothing runs every command of the command tree that can
+// print a name, in every format, and fails if an asset ID, ARN, account ID or
+// name from the input is anywhere in stdout, stderr or the trace file. It does
+// so with the ARNs of each AWS partition, and with STAVE_SANITIZE too.
 func TestSanitizeLeaksNothing(t *testing.T) {
 	t.Parallel()
 	if testing.Short() {
@@ -109,7 +113,16 @@ func testLeaks(t *testing.T, partition string) {
 	driftFiles := []string{"diff", "--drift", "obs/2026-01-09T000000Z.json", "obs/2026-01-11T000000Z.json"}
 	lint := []string{"lint", "--observations", "obs", "--controls", "builtin,./controls", "--eval-time", "2026-01-15T00:00:00Z", "--all"}
 
-	for name, args := range map[string][]string{
+	trace := []string{"diagnose", "trace", "--controls", "./controls", "--control", "CTL.TEST.SHAPES.001",
+		"--observation", "obs/2026-01-11T000000Z.json", "--asset-id", "arn:" + partition + ":s3:::canary-phi-bucket"}
+	traceNames := slices.Clone(trace)
+	traceNames[slices.Index(trace, "CTL.TEST.SHAPES.001")] = "CTL.TEST.NAMES.001"
+	bisect := []string{"diagnose", "bisect", "--observations", "obs", "--controls", "./controls", "--control-id", "CTL.TEST.SHAPES.001",
+		"--resource", "arn:" + partition + ":s3:::canary-phi-bucket", "--eval-time", "2026-01-15T00:00:00Z"}
+	baseline := filepath.Join(dir, "baseline.json")
+	runStave(t, "ci", "baseline", "save", "--in", before, "--out", baseline)
+
+	runs := map[string][]string{
 		"apply json":                with(apply, "--include-atomic", "-f", "json"),
 		"apply json compound only":  with(apply, "-f", "json"),
 		"apply sarif":               with(apply, "--include-atomic", "-f", "sarif"),
@@ -137,28 +150,163 @@ func testLeaks(t *testing.T, partition string) {
 		"lint sarif":                with(lint, "-f", "sarif"),
 		"lint contract check":       with(lint, "--check", "collector-contract"),
 		"lint one observation file": {"lint", "--kind", "observation", "--in", "obs/2026-01-11T000000Z.json"},
-	} {
-		t.Run(name, func(t *testing.T) {
-			t.Parallel()
-			stdout, stderr := runStave(t, with(args, "--sanitize")...)
+		"trace text":                trace,
+		"trace json":                with(trace, "-f", "json"),
+		"trace names text":          traceNames,
+		"trace names json":          with(traceNames, "-f", "json"),
+		"bisect text":               bisect,
+		"bisect json":               with(bisect, "-f", "json"),
+		"bisect scan text":          with(bisect, "--mode", "scan"),
+		"bisect scan json":          with(bisect, "--mode", "scan", "-f", "json"),
+		"baseline check":            {"ci", "baseline", "check", "--in", after, "--baseline", baseline},
+		"gate any":                  {"ci", "gate", "--policy", "fail_on_any_violation", "--in", after},
+		"gate new":                  {"ci", "gate", "--policy", "fail_on_new_violation", "--in", after, "--baseline", baseline},
+		"gate overdue":              with([]string{"ci", "gate", "--policy", "fail_on_overdue_upcoming"}, eval...),
+		"gate any json":             {"ci", "gate", "--policy", "fail_on_any_violation", "--in", after, "-f", "json"},
+		"gate new json":             {"ci", "gate", "--policy", "fail_on_new_violation", "--in", after, "--baseline", baseline, "-f", "json"},
+		"gate overdue json":         with([]string{"ci", "gate", "--policy", "fail_on_overdue_upcoming", "-f", "json"}, eval...),
+		"plan observations text":    {"plan", "--observations", "obs", "--controls", "./controls"},
+		"plan observations json":    {"plan", "--observations", "obs", "--controls", "./controls", "-f", "json"},
+	}
+	for name, args := range runs {
+		check := func(t *testing.T, stdout, stderr []byte) {
+			t.Helper()
 			if len(stdout)+len(stderr) == 0 {
 				t.Fatal("no output to check")
 			}
 			reportLeaks(t, "stdout", stdout, secrets)
 			reportLeaks(t, "stderr", stderr, secrets)
+		}
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			stdout, stderr := runStave(t, with(args, "--sanitize")...)
+			check(t, stdout, stderr)
 		})
+		if partition != "aws" || !slices.Contains([]string{"apply text", "lint text", "diagnose text", "diagnose finding text", "diff directories json", "trace text", "trace json", "bisect text", "baseline check", "gate overdue", "plan observations text"}, name) {
+			continue // the variable sets the same flag: one run for each command is enough
+		}
+		t.Run(name+" by variable", func(t *testing.T) {
+			t.Parallel()
+			stdout, stderr := runStaveEnv(t, fixture, []string{"STAVE_SANITIZE=1"}, args...)
+			check(t, stdout, stderr)
+		})
+	}
+	if partition == "aws" {
+		requireEveryCommand(t, runs)
 	}
 
 	t.Run("apply trace file", func(t *testing.T) {
 		t.Parallel()
-		trace := filepath.Join(t.TempDir(), "trace.json")
-		runStave(t, with(apply, "--trace", trace, "--sanitize")...)
-		data, err := os.ReadFile(trace)
+		file := filepath.Join(t.TempDir(), "trace.json")
+		runStave(t, with(apply, "--trace", file, "--sanitize")...)
+		data, err := os.ReadFile(file)
 		if err != nil {
 			t.Fatal(err)
 		}
 		reportLeaks(t, "trace", data, secrets)
 	})
+}
+
+// refusesSanitize are the commands that keep names: they write them to a file
+// that must hold the real ones, or list that file. Under --sanitize and
+// STAVE_SANITIZE they stop before they print or write anything.
+var refusesSanitize = map[string][]string{
+	"stave ci baseline save":   {"--in", "canary.json", "--out", "canary-out.json"},
+	"stave exempt acknowledge": {"--control-id", "CTL.A.B.001", "--asset-id", "canary", "--reason", "r", "--approver", "a", "--expires", "2099-01-01", "--file", "canary-out.json"},
+	"stave exempt except":      {"--control-id", "CTL.A.B.001", "--asset-id", "canary", "--file", "canary-out.json"},
+	"stave exempt asset":       {"--pattern", "canary", "--file", "canary-out.json"},
+	"stave exempt list":        {"--file", "acceptance.yaml"},
+	"stave exempt remove":      {"--id", "CTL.A.B.001@canary", "--file", "acceptance.yaml"},
+}
+
+// readsNoNames are the commands that read no snapshot and no file made from one.
+var readsNoNames = map[string][]string{
+	"stave version":              nil,
+	"stave completion":           {"bash"},
+	"stave gen-man":              {"."},
+	"stave diagnose control":     {"CTL.S3.PUBLIC.001"},
+	"stave diagnose fingerprint": {"--controls", "./controls"},
+}
+
+// requireEveryCommand fails when a command of the tree is in none of the lists.
+func requireEveryCommand(t *testing.T, runs map[string][]string) {
+	t.Helper()
+	app, err := cmd.NewApp()
+	if err != nil {
+		t.Fatal(err)
+	}
+	checked := map[string]bool{}
+	for _, args := range runs {
+		c, _, err := app.Root.Find(args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		checked[c.CommandPath()] = true
+	}
+	walkRunnable(app.Root, func(c *cobra.Command) {
+		p := c.CommandPath()
+		_, refuses := refusesSanitize[p]
+		_, nameless := readsNoNames[p]
+		if !checked[p] && !refuses && !nameless {
+			t.Errorf("%s is not checked for leaks: add a run to testLeaks, or an entry to refusesSanitize or readsNoNames", p)
+		}
+	})
+}
+
+func walkRunnable(c *cobra.Command, visit func(*cobra.Command)) {
+	if c.Runnable() && c.Annotations[cmdutil.AnnotationGroup] == "" {
+		visit(c)
+	}
+	for _, sub := range c.Commands() {
+		walkRunnable(sub, visit)
+	}
+}
+
+// staveCmd returns the program with args, in dir, with extra variables.
+func staveCmd(t *testing.T, dir string, vars []string, args ...string) *exec.Cmd {
+	t.Helper()
+	c := exec.CommandContext(t.Context(), "stave", args...)
+	c.Dir = dir
+	c.Env = slices.Concat(os.Environ(), []string{"STAVE_DISABLE_ASSESSMENT_CACHE=1"}, vars)
+	return c
+}
+
+func TestSanitizeRefusedWhereNamesAreKept(t *testing.T) {
+	t.Parallel()
+	for path, flags := range refusesSanitize {
+		args := append(strings.Fields(path)[1:], flags...)
+		for source, c := range map[string]func(string) *exec.Cmd{
+			"--sanitize":     func(dir string) *exec.Cmd { return staveCmd(t, dir, nil, append(slices.Clone(args), "--sanitize")...) },
+			"STAVE_SANITIZE": func(dir string) *exec.Cmd { return staveCmd(t, dir, []string{"STAVE_SANITIZE=1"}, args...) },
+		} {
+			t.Run(path+" "+source, func(t *testing.T) {
+				t.Parallel()
+				dir := copyFixture(t, "aws")
+				run := c(dir)
+				out, _ := run.CombinedOutput()
+				if code := run.ProcessState.ExitCode(); code != 2 || !strings.Contains(string(out), source) {
+					t.Errorf("exit %d, want 2 and %s in the message:\n%s", code, source, out)
+				}
+				reportLeaks(t, "output", out, []string{"canary"})
+				if _, err := os.Stat(filepath.Join(dir, "canary-out.json")); err == nil {
+					t.Error("wrote a file")
+				}
+			})
+		}
+	}
+}
+
+func TestSanitizeVariableWhereNoNamesAreRead(t *testing.T) {
+	t.Parallel()
+	for path, flags := range readsNoNames {
+		t.Run(path, func(t *testing.T) {
+			t.Parallel()
+			c := staveCmd(t, copyFixture(t, "aws"), []string{"STAVE_SANITIZE=1"}, append(strings.Fields(path)[1:], flags...)...)
+			if out, err := c.CombinedOutput(); err != nil {
+				t.Errorf("%v\n%s", err, out)
+			}
+		})
+	}
 }
 
 // TestSanitizeLeaksNothingInErrors does the same for commands that fail.
@@ -174,6 +322,13 @@ func TestSanitizeLeaksNothingInErrors(t *testing.T) {
 			`{"schema_version":"obs.v0.1","captured_at":"2026-01-01T00:00:00Z","source":"deployed","assets":[`+assets+`]}`))
 		return dir
 	}
+	// Two files that disagree about one asset, under a key that is its name.
+	conflicting := func() string {
+		dir := snapshot(strings.Replace(asset, `"properties":{`, `"properties":{"canarybucket":1,`, 1))
+		data := readFile(t, filepath.Join(dir, "a.json"))
+		writeFile(t, filepath.Join(dir, "b.json"), []byte(strings.Replace(data, `"canarybucket":1`, `"canarybucket":2`, 1)))
+		return dir
+	}
 	finding := func(id string) []string {
 		return []string{"diagnose", "finding", "--observations", "obs", "--controls", "./controls", "--control-id", "CTL.TEST.REGION.001", "--asset-id", id}
 	}
@@ -185,7 +340,14 @@ func TestSanitizeLeaksNothingInErrors(t *testing.T) {
 		"one word name":  finding("canarybucket"),
 		"missing folder": {"apply", "--observations", "/home/canary-user/424242424242/obs"},
 		"asset twice":    {"apply", "--observations", snapshot(asset + "," + asset)},
+		"two versions":   {"apply", "--observations", snapshot(asset + "," + strings.Replace(asset, "bucket\"}", "table\"}", 1))},
+		"apply conflict": {"apply", "--observations", conflicting()},
+		"lint conflict":  {"lint", "--observations", conflicting()},
 		"wrong type":     {"apply", "--observations", snapshot(strings.Replace(asset, `"properties":{`, `"properties":"canary","x":{`, 1))},
+		"trace unknown":  {"diagnose", "trace", "--controls", "./controls", "--control", "CTL.TEST.SHAPES.001", "--observation", "obs/2026-01-11T000000Z.json", "--asset-id", "canary-none"},
+		"gate conflict":  {"ci", "gate", "--policy", "fail_on_overdue_upcoming", "--observations", conflicting()},
+		"plan conflict":  {"plan", "--observations", conflicting()},
+		"extra word":     {"apply", "arn:aws:s3:::canary-none"},
 		"no vendor":      {"apply", "--observations", snapshot(strings.Replace(asset, `"vendor":"aws",`, "", 1))},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -393,10 +555,13 @@ func reportLeaks(t *testing.T, where string, out []byte, secrets []string) {
 
 func runStaveIn(t *testing.T, dir string, args ...string) (stdout, stderr []byte) {
 	t.Helper()
+	return runStaveEnv(t, dir, nil, args...)
+}
+
+func runStaveEnv(t *testing.T, dir string, vars []string, args ...string) (stdout, stderr []byte) {
+	t.Helper()
 	var out, errOut bytes.Buffer
-	c := exec.CommandContext(t.Context(), "stave", args...)
-	c.Dir = dir
-	c.Env = append(os.Environ(), "STAVE_DISABLE_ASSESSMENT_CACHE=1")
+	c := staveCmd(t, dir, vars, args...)
 	c.Stdout, c.Stderr = &out, &errOut
 	err := c.Run()
 	// 1 and 3 mean findings, 5 undecided; lint also exits 2 on what it found.

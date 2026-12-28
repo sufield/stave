@@ -15,7 +15,7 @@ func TestPrepareModes(t *testing.T) {
 	}{
 		{"services", options{services: []string{"s3"}, format: "text"}, ""},
 		{"pack", options{pack: "entropy", format: "text"}, ""},
-		{"observations", options{observations: "obs", format: "json"}, ""},
+		{"observations", options{observations: ".", format: "json"}, ""},
 		{"packs", options{packs: true, format: "text"}, ""},
 		{"none", options{format: "text"}, "provide --services"},
 		{"two modes", options{packs: true, services: []string{"s3"}, format: "text"}, "only one of"},

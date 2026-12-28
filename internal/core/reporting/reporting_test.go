@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/report"
 )
@@ -82,24 +84,24 @@ func TestBaselineSave(t *testing.T) {
 
 func TestBaselineCheck(t *testing.T) {
 	base := []BaselineFinding{{ControlID: "CTL.A", AssetID: "b"}}
-	curr := []BaselineFinding{{ControlID: "CTL.A", AssetID: "b"}, {ControlID: "CTL.B", AssetID: "c"}}
+	curr := &report.Assessment{Findings: []remediation.Finding{{Finding: evaluation.Finding{ControlID: "CTL.A", AssetID: "b"}}, {Finding: evaluation.Finding{ControlID: "CTL.B", AssetID: "c"}}}}
 	t.Run("happy", func(t *testing.T) {
-		resp, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockEvalLoader{findings: curr}, BaselineLoader: &mockBaselineLoader{findings: base}, Clock: fixedClock})
+		resp, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockReportLoader{data: curr}, BaselineLoader: &mockBaselineLoader{findings: base}, Clock: fixedClock})
 		assertNoErr(t, err)
 		if resp.Summary.NewFindings != 1 {
 			t.Errorf("NewFindings: got %d", resp.Summary.NewFindings)
 		}
 	})
 	t.Run("eval error", func(t *testing.T) {
-		_, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockEvalLoader{err: errors.New("fail")}, BaselineLoader: &mockBaselineLoader{}, Clock: fixedClock})
+		_, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockReportLoader{err: errors.New("fail")}, BaselineLoader: &mockBaselineLoader{}, Clock: fixedClock})
 		assertErr(t, err)
 	})
 	t.Run("baseline error", func(t *testing.T) {
-		_, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockEvalLoader{findings: curr}, BaselineLoader: &mockBaselineLoader{err: errors.New("fail")}, Clock: fixedClock})
+		_, err := BaselineCheck(context.Background(), BaselineCheckRequest{EvaluationPath: "e.json", BaselinePath: "b.json"}, BaselineCheckDeps{EvalLoader: &mockReportLoader{data: curr}, BaselineLoader: &mockBaselineLoader{err: errors.New("fail")}, Clock: fixedClock})
 		assertErr(t, err)
 	})
 	t.Run("ctx", func(t *testing.T) {
-		_, err := BaselineCheck(canceled(), BaselineCheckRequest{}, BaselineCheckDeps{EvalLoader: &mockEvalLoader{}, BaselineLoader: &mockBaselineLoader{}, Clock: fixedClock})
+		_, err := BaselineCheck(canceled(), BaselineCheckRequest{}, BaselineCheckDeps{EvalLoader: &mockReportLoader{}, BaselineLoader: &mockBaselineLoader{}, Clock: fixedClock})
 		assertCanceled(t, err)
 	})
 }
@@ -108,19 +110,19 @@ func TestBaselineCheck(t *testing.T) {
 
 func TestCIDiff(t *testing.T) {
 	t.Run("happy", func(t *testing.T) {
-		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: &mockEvalLoader{}, BaselineLoader: &mockEvalLoader{}, Clock: fixedClock})
+		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: &mockReportLoader{data: &report.Assessment{}}, BaselineLoader: &mockReportLoader{data: &report.Assessment{}}, Clock: fixedClock})
 		assertNoErr(t, err)
 	})
 	t.Run("current error", func(t *testing.T) {
-		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json"}, CIDiffDeps{CurrentLoader: &mockEvalLoader{err: errors.New("fail")}, BaselineLoader: &mockEvalLoader{}, Clock: fixedClock})
+		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json"}, CIDiffDeps{CurrentLoader: &mockReportLoader{err: errors.New("fail")}, BaselineLoader: &mockReportLoader{data: &report.Assessment{}}, Clock: fixedClock})
 		assertErr(t, err)
 	})
 	t.Run("baseline error", func(t *testing.T) {
-		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: &mockEvalLoader{}, BaselineLoader: &mockEvalLoader{err: errors.New("fail")}, Clock: fixedClock})
+		_, err := CIDiff(context.Background(), CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: &mockReportLoader{data: &report.Assessment{}}, BaselineLoader: &mockReportLoader{err: errors.New("fail")}, Clock: fixedClock})
 		assertErr(t, err)
 	})
 	t.Run("ctx", func(t *testing.T) {
-		_, err := CIDiff(canceled(), CIDiffRequest{}, CIDiffDeps{CurrentLoader: &mockEvalLoader{}, BaselineLoader: &mockEvalLoader{}, Clock: fixedClock})
+		_, err := CIDiff(canceled(), CIDiffRequest{}, CIDiffDeps{CurrentLoader: &mockReportLoader{data: &report.Assessment{}}, BaselineLoader: &mockReportLoader{data: &report.Assessment{}}, Clock: fixedClock})
 		assertCanceled(t, err)
 	})
 }
@@ -156,6 +158,11 @@ func (m *cancelingLoader) LoadFindings(_ context.Context, _ string) ([]BaselineF
 	return m.findings, nil
 }
 
+func (m *cancelingLoader) LoadEvaluation(_ context.Context, _ string) (*report.Assessment, error) {
+	m.cancel()
+	return &report.Assessment{}, nil
+}
+
 func TestBaselineSave_MidCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	loader := &cancelingLoader{findings: []BaselineFinding{{ControlID: "A"}}, cancel: cancel}
@@ -173,7 +180,7 @@ func TestBaselineCheck_MidCancel(t *testing.T) {
 func TestCIDiff_MidCancel(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	loader := &cancelingLoader{findings: []BaselineFinding{}, cancel: cancel}
-	_, err := CIDiff(ctx, CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: loader, BaselineLoader: &mockEvalLoader{}, Clock: fixedClock})
+	_, err := CIDiff(ctx, CIDiffRequest{CurrentPath: "c.json", BaselinePath: "b.json"}, CIDiffDeps{CurrentLoader: loader, BaselineLoader: &mockReportLoader{data: &report.Assessment{}}, Clock: fixedClock})
 	assertCanceled(t, err)
 }
 

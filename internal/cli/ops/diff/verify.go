@@ -42,27 +42,37 @@ type VerifyConfig struct {
 	Progress func(label string) func()
 }
 
+// VerifyOutcome sums up a verification.
+type VerifyOutcome string
+
+// The outcomes of a verification.
+const (
+	VerifyFixed      VerifyOutcome = "fixed"      // everything was seen and is fixed
+	VerifyViolations VerifyOutcome = "violations" // findings remain or appeared
+	VerifyUnproven   VerifyOutcome = "unproven"   // none remain, but some are not seen or undecided
+)
+
 // VerifyRemediation runs the same controls against the before- and after-
 // remediation observation directories and renders the attestation report
-// (resolved / remaining / introduced findings) as JSON, returning the
-// rendered bytes and whether any remaining-or-introduced violations exist
-// (the caller maps that to exit 3; the report is rendered regardless).
+// (resolved / remaining / introduced findings, and those not known to be
+// fixed) as JSON, returning the rendered bytes and the outcome, which the
+// caller maps to the exit code; the report is rendered regardless.
 // Load/parse/evaluation failures stay plain (exit 4). It is the library
 // entry point behind `stave diff` on two observation directories.
-func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, hasViolations bool, err error) {
+func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, outcome VerifyOutcome, err error) {
 	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
 	if err != nil {
-		return nil, false, fmt.Errorf("parse max-unsafe duration: %w", err)
+		return nil, "", fmt.Errorf("parse max-unsafe duration: %w", err)
 	}
 
 	clock, err := resolveVerifyClock(cfg.EvalTime)
 	if err != nil {
-		return nil, false, err
+		return nil, "", err
 	}
 
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
-		return nil, false, fmt.Errorf("init CEL evaluator: %w", err)
+		return nil, "", fmt.Errorf("init CEL evaluator: %w", err)
 	}
 
 	sanitizer := sanitize.Policy{SanitizeIDs: cfg.SanitizeIDs, PathMode: sanitize.PathMode(cfg.PathMode)}.NewSanitizer()
@@ -70,14 +80,14 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 	// The embedded chain catalog, as stave apply uses by default.
 	chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
 	if err != nil {
-		return nil, false, fmt.Errorf("load embedded chains: %w", err)
+		return nil, "", fmt.Errorf("load embedded chains: %w", err)
 	}
 
 	// These chains are built in: they may name built-in controls that
 	// --controls did not load.
 	unloaded, err := cfg.Controls.UnloadedBuiltinIDs()
 	if err != nil {
-		return nil, false, err //nolint:wrapcheck // already says what failed
+		return nil, "", err //nolint:wrapcheck // already says what failed
 	}
 
 	var buf bytes.Buffer
@@ -104,13 +114,15 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ha
 		Stdout:          &buf,
 		PredicateEval:   celEval,
 	})
-	if perr != nil {
-		if errors.Is(perr, appcontracts.ErrViolationsFound) {
-			return buf.Bytes(), true, nil
-		}
-		return nil, false, perr //nolint:wrapcheck // app layer already wrapped; preserve exit 4.
+	switch {
+	case perr == nil:
+		return buf.Bytes(), VerifyFixed, nil
+	case errors.Is(perr, appcontracts.ErrViolationsFound):
+		return buf.Bytes(), VerifyViolations, nil
+	case errors.Is(perr, appattest.ErrUnproven):
+		return buf.Bytes(), VerifyUnproven, nil
 	}
-	return buf.Bytes(), false, nil
+	return nil, "", perr //nolint:wrapcheck // app layer already wrapped; preserve exit 4.
 }
 
 // resolveVerifyClock mirrors the CLI clock resolution: empty defers to the

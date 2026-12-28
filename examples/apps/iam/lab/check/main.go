@@ -1,9 +1,11 @@
 // Command check sets labs up on the AWS emulator one after the other, runs the
 // pipeline on each, compares its findings with the lab's entry in lab/labs.go,
-// and removes the lab. It tests the pipeline: it prints no fix and runs none.
+// and removes the lab. Then it refuses each AWS call that the pipeline makes, and
+// cuts long lists off, to check that the run stops, and checks that every
+// permissions boundary is collected. It prints no fix and runs none.
 //
-// Exit codes: 0 every lab's problem was found, 1 at least one was not, 2 bad
-// input, setup, collection or evaluation failed, or Ctrl-C.
+// Exit codes: 0 every check passed, 1 if not, 2 bad input, setup, collection or
+// evaluation failed, or Ctrl-C.
 package main
 
 import (
@@ -56,6 +58,7 @@ func main() {
 		fail(err)
 	}
 	conn.Region, conn.Retries = ps.Region, ps.Retries
+	os.Setenv("STEAMPIPE_LOG_LEVEL", "OFF") // it logs every refused call; Run's error names it
 	if err := utils.RestartClean(conn); err != nil {
 		fail(err)
 	}
@@ -76,8 +79,38 @@ func main() {
 		}
 		fmt.Printf("%-9s  %s\n", result, l.Name)
 	}
+	calls, wrong, err := checkRefused(ctx, ps, ls, conn)
+	if err != nil {
+		fail(fmt.Errorf("refused calls: %w", err))
+	}
+	for _, w := range wrong {
+		fmt.Printf("%-9s  %s\n", "NOT SAFE", w)
+	}
+	if len(wrong) == 0 {
+		fmt.Printf("%-9s  %d AWS calls, each refused in %d ways: every run stopped\n", "refused", calls, len(answers))
+	}
+	cut, err := checkCut(ctx, ps, ls, conn)
+	if err != nil {
+		fail(fmt.Errorf("cut lists: %w", err))
+	}
+	for _, c := range cut {
+		fmt.Printf("%-9s  %s\n", "NOT SAFE", c)
+	}
+	if len(cut) == 0 {
+		fmt.Printf("%-9s  %d lists, each cut off after its first page: every run stopped\n", "cut off", len(cutLists))
+	}
+	boundaries, err := checkBoundaries(ctx, ps, ls, conn)
+	if err != nil {
+		fail(fmt.Errorf("boundaries: %w", err))
+	}
+	for _, b := range boundaries {
+		fmt.Printf("%-9s  %s\n", "NOT SAFE", b)
+	}
+	if len(boundaries) == 0 {
+		fmt.Printf("%-9s  4 permissions boundaries, on users and on roles: each one was applied\n", "boundary")
+	}
 	fmt.Printf("\n%d of %d labs detected\n", detected, len(labs))
-	if detected < len(labs) {
+	if detected < len(labs) || len(wrong)+len(cut)+len(boundaries) > 0 {
 		os.Exit(1)
 	}
 }

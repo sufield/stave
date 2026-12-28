@@ -114,6 +114,11 @@ type Finding struct {
 	// entries referenced by ChainID.
 	ChainMembership []ChainMembershipEntry
 
+	// AssetLastSeenAt is when the asset was last captured, if the newest
+	// snapshot of its collector lacks it: it was deleted, or not covered.
+	// Zero when the asset was seen.
+	AssetLastSeenAt time.Time
+
 	// Reachability carries IAM-graph context for this finding —
 	// populated when the snapshot includes identity data and the
 	// reachability annotator has run. Nil when no IAM context was

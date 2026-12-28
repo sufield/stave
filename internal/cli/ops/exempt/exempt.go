@@ -38,7 +38,7 @@ type ExceptionInput struct {
 // AddAcknowledgment appends a formal risk acceptance to the acceptance file
 // and saves it with an audit trail. It is the library entry point behind
 // `stave exempt acknowledge`.
-func AddAcknowledgment(file string, in AcknowledgmentInput) error {
+func AddAcknowledgment(file string, allowSymlink bool, in AcknowledgmentInput) error {
 	f, err := appexempt.Load(file)
 	if err != nil {
 		return fmt.Errorf("load acceptance file: %w", err)
@@ -63,7 +63,7 @@ func AddAcknowledgment(file string, in AcknowledgmentInput) error {
 	}, time.Now().UTC().Format(time.RFC3339)); addErr != nil {
 		return fmt.Errorf("add acknowledgment: %w", addErr)
 	}
-	if saveErr := appexempt.Save(file, f, "stave exempt acknowledge", time.Now().UTC().Format(time.RFC3339)); saveErr != nil {
+	if saveErr := appexempt.Save(file, f, "stave exempt acknowledge", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
 		return fmt.Errorf("save acceptance file: %w", saveErr)
 	}
 	return nil
@@ -94,7 +94,7 @@ func computeReviewBy(cadence string, now time.Time) string {
 
 // AddException appends an operational suppression to the acceptance file. It
 // is the library entry point behind `stave exempt except`.
-func AddException(file string, in ExceptionInput) error {
+func AddException(file string, allowSymlink bool, in ExceptionInput) error {
 	f, err := appexempt.Load(file)
 	if err != nil {
 		return fmt.Errorf("load acceptance file: %w", err)
@@ -108,7 +108,7 @@ func AddException(file string, in ExceptionInput) error {
 	}, ts); addErr != nil {
 		return fmt.Errorf("add exception: %w", addErr)
 	}
-	if saveErr := appexempt.Save(file, f, "stave exempt except", ts); saveErr != nil {
+	if saveErr := appexempt.Save(file, f, "stave exempt except", ts, allowSymlink); saveErr != nil {
 		return fmt.Errorf("save acceptance file: %w", saveErr)
 	}
 	return nil
@@ -116,7 +116,7 @@ func AddException(file string, in ExceptionInput) error {
 
 // AddAssetExemption appends a scope exclusion (exempted asset pattern) to the
 // acceptance file. It is the library entry point behind `stave exempt asset`.
-func AddAssetExemption(file, pattern, reason string) error {
+func AddAssetExemption(file string, allowSymlink bool, pattern, reason string) error {
 	f, err := appexempt.Load(file)
 	if err != nil {
 		return fmt.Errorf("load acceptance file: %w", err)
@@ -127,7 +127,7 @@ func AddAssetExemption(file, pattern, reason string) error {
 	}); addErr != nil {
 		return fmt.Errorf("add exemption: %w", addErr)
 	}
-	if saveErr := appexempt.Save(file, f, "stave exempt asset", time.Now().UTC().Format(time.RFC3339)); saveErr != nil {
+	if saveErr := appexempt.Save(file, f, "stave exempt asset", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
 		return fmt.Errorf("save acceptance file: %w", saveErr)
 	}
 	return nil
@@ -136,7 +136,7 @@ func AddAssetExemption(file, pattern, reason string) error {
 // RemoveAcceptance marks an acknowledgment (control_id@asset_id) as revoked,
 // preserving it with an audit trail. It is the library entry point behind
 // `stave exempt remove`.
-func RemoveAcceptance(file, id string) error {
+func RemoveAcceptance(file string, allowSymlink bool, id string) error {
 	f, err := appexempt.Load(file)
 	if err != nil {
 		return fmt.Errorf("load acceptance file: %w", err)
@@ -144,7 +144,7 @@ func RemoveAcceptance(file, id string) error {
 	if rmErr := f.Remove(id, time.Now().UTC().Format(time.RFC3339)); rmErr != nil {
 		return fmt.Errorf("revoke entry: %w", rmErr)
 	}
-	if saveErr := appexempt.Save(file, f, "stave exempt remove", time.Now().UTC().Format(time.RFC3339)); saveErr != nil {
+	if saveErr := appexempt.Save(file, f, "stave exempt remove", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
 		return fmt.Errorf("save acceptance file: %w", saveErr)
 	}
 	return nil
@@ -159,7 +159,7 @@ func ListAcceptances(file, format, listType string, showExpired bool) ([]byte, e
 		return nil, fmt.Errorf("load acceptance file: %w", err)
 	}
 	var buf bytes.Buffer
-	if err := appexempt.WriteList(&buf, f, format, listType, showExpired); err != nil {
+	if err := appexempt.WriteList(&buf, f, format, listType, showExpired, time.Now().UTC()); err != nil {
 		return nil, fmt.Errorf("write list: %w", err)
 	}
 	return buf.Bytes(), nil

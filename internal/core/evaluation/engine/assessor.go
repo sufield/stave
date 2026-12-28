@@ -526,6 +526,7 @@ func (s *assessmentSession) applyControl(
 		if check.Verdict == evaluation.VerdictInconclusive && len(findings) == 0 && !ctl.IsMarker() {
 			if f := newBaseFinding(ctl, lifecycle); f != nil {
 				f.InconclusiveReason = cmp.Or(check.Reason, "the check could not decide")
+				f.PassesNow = check.ShortCoverage && len(f.MissingFields()) == 0 && !s.foundUnsafe(ctl, lifecycle, check, nil)
 				findings = []*evaluation.Finding{f}
 			}
 		}
@@ -619,6 +620,10 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	// would race silently.
 	snap := s.collector.Snapshot()
 
+	unseen := asset.Snapshots(s.snapshots).Unseen()
+	for i := range snap.Findings {
+		snap.Findings[i].AssetLastSeenAt = unseen[snap.Findings[i].AssetID]
+	}
 	evaluation.SortFindings(snap.Findings)
 
 	slices.SortFunc(snap.ExemptedAssets, func(a, b asset.ExemptedAsset) int {
@@ -702,6 +707,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		Findings:              confirmedFindings,
 		IndeterminateFindings: indeterminateFindings,
 		UnevaluatedAssets:     unevaluated,
+		Assets:                seenAssets(s.snapshots, unseen),
 		MarkerFindings:        markerFindings,
 		UndecidedMarkers:      undecidedMarkers,
 		SkippedControls:       snap.SkippedControls,
@@ -735,6 +741,17 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	}
 
 	return report
+}
+
+// seenAssets lists every asset, and which are unseen.
+func seenAssets(snapshots asset.Snapshots, unseen map[asset.ID]time.Time) []evaluation.SeenAsset {
+	var out []evaluation.SeenAsset
+	for id, at := range snapshots.LastSeen() {
+		_, missing := unseen[id]
+		out = append(out, evaluation.SeenAsset{AssetID: id, LastSeenAt: at, NotSeen: missing})
+	}
+	slices.SortFunc(out, func(a, b evaluation.SeenAsset) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	return out
 }
 
 // partitionIndeterminateFindings splits findings into confirmed violations
@@ -1089,8 +1106,8 @@ func evaluatedState(snapshots []asset.Snapshot) string {
 	return string(state)
 }
 
-// unevaluatedAssets lists the assets of the latest snapshot that no
-// control evaluated. An asset counts as evaluated when it has a check
+// unevaluatedAssets lists the assets of the latest snapshots (all those
+// captured at the newest time) that no control evaluated. An asset counts as evaluated when it has a check
 // from a control that reads at least one field the asset has, or a
 // skipped check (an exemption the user chose). A check from a control
 // that reads none of its fields passed vacuously and does not count.
@@ -1098,12 +1115,14 @@ func (s *assessmentSession) unevaluatedAssets(checks []evaluation.ResourceCheck)
 	if len(s.snapshots) == 0 {
 		return nil
 	}
-	latest := slices.MaxFunc(s.snapshots, func(a, b asset.Snapshot) int {
-		return a.CapturedAt.Compare(b.CapturedAt)
-	})
-	byID := make(map[asset.ID]asset.Asset, len(latest.Assets))
-	for _, a := range latest.Assets {
-		byID[a.ID] = a
+	_, latest := asset.Snapshots(s.snapshots).TemporalBounds()
+	byID := map[asset.ID]asset.Asset{}
+	for i := range s.snapshots {
+		if s.snapshots[i].CapturedAt.Equal(latest) {
+			for _, a := range s.snapshots[i].Assets {
+				byID[a.ID] = a
+			}
+		}
 	}
 	controls := s.assessor.Controls()
 	ctlByID := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
@@ -1125,7 +1144,7 @@ func (s *assessmentSession) unevaluatedAssets(checks []evaluation.ResourceCheck)
 	}
 
 	var out []evaluation.UnevaluatedAsset
-	for _, a := range latest.Assets {
+	for _, a := range byID {
 		if !evaluated[a.ID] {
 			out = append(out, evaluation.UnevaluatedAsset{AssetID: a.ID, AssetType: a.Type})
 		}

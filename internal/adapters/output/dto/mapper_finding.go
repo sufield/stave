@@ -33,6 +33,7 @@ func FromFinding(f *remediation.Finding) FindingDTO {
 		AssetID:             f.AssetID,
 		AssetType:           f.AssetType,
 		AssetVendor:         f.AssetVendor,
+		AssetLastSeenAt:     f.AssetLastSeenAt,
 		Evidence:            fromEvidence(f.Evidence),
 		ControlSeverity:     f.SeverityLabel(),
 		ControlCompliance:   complianceToStrings(f.ControlCompliance),

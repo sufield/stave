@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"sync"
@@ -31,7 +32,7 @@ import (
 )
 
 // checkLookups wires the control checks to the collector contract, the
-// asset-type schemas, the built-in catalog and the engine.
+// asset-type schemas and the engine. LintControl adds the built-in control.
 var checkLookups = sync.OnceValues(func() (controlcheck.Lookups, error) {
 	contractType, err := ctlyaml.ContractFieldType()
 	if err != nil {
@@ -45,27 +46,9 @@ var checkLookups = sync.OnceValues(func() (controlcheck.Lookups, error) {
 		ContractType: contractType,
 		AssetField:   schemas.AssetField,
 		FieldPaths:   schemas.AssetFieldPaths,
-		Builtin:      builtinByID,
 		Verdict:      testVerdict(eval),
 	}, nil
 })
-
-var builtinIndex = sync.OnceValue(func() map[kernel.ControlID]*policy.ControlDefinition {
-	ctls, err := builtinCatalog()
-	if err != nil {
-		return nil
-	}
-	idx := make(map[kernel.ControlID]*policy.ControlDefinition, len(ctls))
-	for i := range ctls {
-		idx[ctls[i].ID] = &ctls[i]
-	}
-	return idx
-})
-
-func builtinByID(id kernel.ControlID) (*policy.ControlDefinition, bool) {
-	c, ok := builtinIndex()[id]
-	return c, ok
-}
 
 // testVerdict evaluates one embedded test case the way stave apply does:
 // the fixture goes through the observation loader (schema check, and the
@@ -138,6 +121,10 @@ func testVerdict(eval policy.PredicateEval) func(*policy.ControlDefinition, poli
 	}
 }
 
+// errBuiltinControl means that a control inside the program can't be read. It
+// stops the run: it is never the user's control that is wrong.
+var errBuiltinControl = errors.New("read built-in control")
+
 // LintControl runs every control check that needs no observations on one
 // control file. Each finding carries file, line and control_id.
 func LintControl(data []byte, file string) ([]diag.Finding, error) {
@@ -153,6 +140,11 @@ func LintControl(data []byte, file string) ([]diag.Finding, error) {
 	}
 	findings := ctlyaml.PrepareControl(&ctl, builtinpredicate.ResolverFunc())
 	if !hasRule(findings, diag.RuleControlLoadFailed) {
+		builtin, err := builtinStore().ByID(ctl.ID)
+		if err != nil {
+			return nil, fmt.Errorf("%w: %w", errBuiltinControl, err)
+		}
+		lk.Builtin = func(kernel.ControlID) (*policy.ControlDefinition, bool) { return builtin, builtin != nil }
 		findings = append(findings, controlcheck.Check(&ctl, controlcheck.Lint, lk)...)
 	}
 	return ctlyaml.Locate(data, file, findings), nil

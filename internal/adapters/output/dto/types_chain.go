@@ -3,6 +3,7 @@ package dto
 import (
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -13,18 +14,20 @@ import (
 // JSON tags must remain identical to the source type — the
 // schema is part of the out.v0.1 contract.
 type ChainFindingDTO struct {
-	FindingID          kernel.FindingID     `json:"finding_id"`
-	ChainID            kernel.ChainID       `json:"chain"`
-	AssetID            asset.ID             `json:"asset_id,omitempty"`
-	ScopeID            string               `json:"scope_id,omitempty"`
-	ScopeField         string               `json:"scope_field,omitempty"`
-	ContributingAssets []asset.ID           `json:"contributing_assets,omitempty"`
-	Description        string               `json:"description,omitempty"`
-	ControlsFailing    []kernel.ControlID   `json:"controls_failing"`
-	MissingSafeguards  []kernel.ControlID   `json:"missing_safeguards,omitempty"`
-	Severity           string               `json:"severity"`
-	Narrative          string               `json:"narrative"`
-	AttackStages       []kernel.AttackStage `json:"attack_stages,omitempty"`
+	FindingID          kernel.FindingID `json:"finding_id"`
+	ChainID            kernel.ChainID   `json:"chain"`
+	AssetID            asset.ID         `json:"asset_id,omitempty"`
+	ScopeID            string           `json:"scope_id,omitempty"`
+	ScopeField         string           `json:"scope_field,omitempty"`
+	ContributingAssets []asset.ID       `json:"contributing_assets,omitempty"`
+	// UnseenAssets are missing from the newest snapshot.
+	UnseenAssets      []findings.UnseenAsset `json:"unseen_assets,omitempty"`
+	Description       string                 `json:"description,omitempty"`
+	ControlsFailing   []kernel.ControlID     `json:"controls_failing"`
+	MissingSafeguards []kernel.ControlID     `json:"missing_safeguards,omitempty"`
+	Severity          string                 `json:"severity"`
+	Narrative         string                 `json:"narrative"`
+	AttackStages      []kernel.AttackStage   `json:"attack_stages,omitempty"`
 	// DependencyDiagnostics: an implicit dependency of the chain (e.g. a
 	// Soufflé relation) did not run or produced nothing.
 	DependencyDiagnostics []string                 `json:"dependency_diagnostics,omitempty"`

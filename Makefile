@@ -68,7 +68,7 @@ tools:
 ## `make test-integration` before opening a PR. Use `make test-safe` if
 ## your machine is constrained. CI runs `test-ci` as a final gate.
 ##
-## test: Run all tests with race detector (includes dev-only packages via build tag)
+## test: Run all tests, most with the race detector (includes dev-only packages via build tag)
 ##
 ## Assumes goldens are current. Use `make test-ci` for CI runs that
 ## regenerate goldens fresh, or `make test-fast` for the fast dev loop.
@@ -81,8 +81,19 @@ tools:
 ## fixtures, comparing JSON), so over-subscribing GOMAXPROCS hides
 ## per-test latency rather than CPU work. Race-enabled binaries do extra
 ## bookkeeping per goroutine but the I/O wait dominates.
+##
+## The NO_RACE packages run without -race, as in CI: they start the program
+## again and again, or only read source code. All parts run, and the target
+## fails if one of them fails.
+NO_RACE = ^github.com/sufield/stave/(e2e|cmd/stave|architecture)$$
 test:
-	$(GOTEST) -tags integration -race -v -p $(TEST_P) -timeout 30m -parallel 16 ./...
+	@race=$$($(GOCMD) list -tags integration ./... | grep -vE '$(NO_RACE)') || exit 1; \
+	plain=$$($(GOCMD) list -tags integration ./... | grep -E '$(NO_RACE)') || exit 1; \
+	code=0; \
+	$(GOTEST) -tags integration -race -v -p $(TEST_P) -timeout 30m -parallel 16 $$race || code=1; \
+	$(GOTEST) -tags integration -race -v -timeout 5m -run '^TestProgramSmall$$' ./cmd/stave || code=1; \
+	$(GOTEST) -tags integration -v -p $(TEST_P) -timeout 30m -parallel 16 $$plain || code=1; \
+	exit $$code
 
 ## test-fast: Sub-minute dev feedback loop.
 ##

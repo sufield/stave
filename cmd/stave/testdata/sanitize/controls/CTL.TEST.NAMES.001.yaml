@@ -1,0 +1,17 @@
+dsl_version: ctrl.v1
+id: CTL.TEST.NAMES.001
+name: A map key and a list that hold plain names
+description: Test control.
+domain: exposure
+severity: high
+classification: state_assertion
+type: unsafe_state
+applicable_asset_types: [aws_s3_bucket]
+unsafe_predicate:
+  all:
+    - field: properties.storage.shapes.by_bucket
+      op: present
+      value: true
+    - field: properties.source_evidence.policy_public_statements
+      op: contains
+      value: somebody

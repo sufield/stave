@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The Go library says when an asset was last seen.** `Finding.AssetLastSeenAt`
+  and `ChainFinding.UnseenAssets` are set when the newest snapshot of the
+  asset's collector lacks it, and empty when the asset was seen.
 - **The `stave-verify` action can fail on undecided controls.** Set the new input
   `fail-on-undecided: "true"`. The check then fails when Stave could not decide
   everything because data is missing, even if there are no findings. It is off
@@ -77,6 +80,142 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Flags that Stave removed, moved or refuses now. A script that passes one of
+  them stops with exit 2, and the message says what to do.** Before, Stave
+  accepted these flags and ignored them.
+
+  Removed, because they did nothing. Delete them:
+  - `--yes`, `-y` and `--log-timings`, in every command.
+  - `apply --baseline`. To fail only on new findings, use `stave ci gate
+    --policy fail_on_new_violation`.
+  - `apply --freshness-threshold` and `--skip-freshness`. No report showed their
+    result. To stop on old snapshots, use `--assert-recent`.
+
+  Moved from every command to the ones that use them. Put them after the command:
+  - `--strict`: `stave apply --strict` and `stave lint --strict`.
+  - `--force`: `stave ci baseline save --force`. It now works: it overwrites
+    the file that `--out` names. Before, the save failed.
+
+  Refused where they have no effect:
+  - `--path-mode`, except in `apply`, `diff` and `ci baseline check`. The check
+    now follows it: it prints file names, and whole paths with `full`.
+  - `--quiet` in `version` and `completion`.
+  - `--allow-symlink-output` in a run that writes no file. It now also works for
+    `ci baseline save` (with `--force`, if the file exists) and for `exempt`.
+  - `ci gate`: flags that the policy doesn't use. `--baseline` needs
+    `--policy fail_on_new_violation`; with the default policy it never compared
+    anything.
+  - `apply --all` with `--format`, `--pack`, `--services`, `--include-atomic`,
+    `--findings-only` or `--indeterminate-only`. `--all --indeterminate-only`
+    printed "All evaluated controls passed" when they had not.
+  - `apply --observations -` with `--assert-recent`.
+  - `lint --in` with flags for a whole folder, such as `--assert-recent`;
+    `lint --exempt-file` with any other input or output flag;
+    `lint --schema-version` without `--in`.
+  - `--template` with `--format`, in `lint`, `diagnose` and `diagnose finding`.
+  - `plan --chains` and `--no-pager` without `--observations`.
+
+  `STAVE_QUIET` and `STAVE_PATH_MODE` can stay set: a command that can't use one
+  doesn't read it.
+- **`--quiet` hides the result in every command and every format, and nothing
+  else.** Before, `diagnose control`, `exempt list`, `ci baseline` and others
+  ignored it, and JSON was still printed. **`stave apply --quiet --format json >
+  file` now writes an empty file: remove `--quiet`.** Warnings, such as "assets
+  were not evaluated", now stay.
+- **`stave ci baseline check`, and `stave diff` on two evaluation files, end with
+  exit 5 when nothing is new, but something is not seen or undecided.** Before,
+  they could end with 0. Exit 3 still wins when something is new. With
+  `--fail-on-new=false` both only report, and end with 0.
+- **`exempt list` hides what is past its expiry date, and marks it `EXPIRED` with
+  `--expired`.** Before, such an entry was still listed as `ACTIVE`.
+- **A value that Stave doesn't know is an error (exit 2) in every command.**
+  Before, `lint --check`, `apply --exclude-lifecycle`, `diagnose --case`
+  and `exempt list --format` and `--type` accepted any word and gave a result
+  that looked right.
+- **An extra word is an error (exit 2) in every command.** `exempt list extra`
+  ignored it, and `stave ci gaet` printed the help and ended with 0.
+- **`exempt list --format json` follows `--type` and `--expired`, like the
+  table.** Before, it listed every entry. To get revoked and expired entries
+  too, add `--expired`.
+- **`apply --verbose` also shows the warnings,** as the message "Run with
+  --verbose to view" says. Before, it only added evidence to the report.
+- `diagnose finding --template` works. Before, it was ignored.
+- **Every command reads the same environment variables.** Each variable stands
+  for one flag, and every command that has the flag reads it. The flag wins.
+  Before, `apply` read `STAVE_OBSERVATIONS`, `STAVE_FORMAT` and
+  `STAVE_EVAL_TIME`, and `lint`, `diagnose`, `plan`, `diff` and `ci gate`
+  ignored them.
+  **If you have one of these set, results can change:**
+  - A command that ignored the variable now uses it.
+  - A bad value stops the run (exit 2) and names the variable. Before,
+    `STAVE_QUIET=maybe` was ignored and `STAVE_FORMAT=bogus` ended with 4. Each
+    command accepts its own formats, so `STAVE_FORMAT=sarif` works with `apply`
+    and `lint` and stops the others.
+  - A name that looks misspelled, such as `STAVE_SANITISE`, gives a warning.
+
+  The help names the variable of each flag, such as `(env: STAVE_FORMAT)`.
+- **A missing observations folder is an input error (exit 2) in every command.**
+  `ci gate` ended with 4.
+- **`stave lint` and `stave apply` start faster.** `lint` no longer loads all
+  built-in controls just to see if one of your IDs is also a built-in one: on a
+  small folder it takes 0.2 s instead of 0.7 s. The built-in controls are
+  checked against the schema when Stave is tested, not again on every run.
+  Your own controls are still checked every time. Output and exit codes don't
+  change.
+- **`stave diff` calls something a fix only when it saw the fix. Scripts that
+  use it may now get exit 3 or 5 instead of 0.** This is about two observation
+  folders:
+  - A finding is in `remediated` only when the newest snapshot of the asset's
+    collector shows the asset and the control passes. Before, a finding was also
+    "remediated" when its asset or a field was missing.
+  - New list `not_seen`: the asset isn't in the newest snapshot, with the time
+    it was last seen. New list `undecided`: the asset is there, but data is
+    missing. Chains get `open_chains`, `not_seen_chains` and
+    `undecided_chains`.
+  - Exit 3: findings or chains remain, or new ones appeared. Findings that
+    remained used to give exit 0, although the help said 3. Exit 5: none
+    remain, but some are not seen or undecided. Exit 0: everything was seen and
+    is fixed.
+  - Old files in the "after" folder no longer change the result.
+  - "Newest" is per collector, grouped as for `--assert-recent`. Teams that
+    share a folder can collect at different times.
+- **`stave diff` on two evaluation files** has the same new lists, `not_seen`
+  and `undecided`. Make both files with
+  `stave apply --include-atomic`. A file that doesn't list its assets, such as
+  an older one, gets a note, because a missing asset can't be told from a fix.
+- **`stave ci baseline check` calls a finding `resolved` only when it saw the
+  fix.** Before, a finding was also "resolved" when its asset or a field was
+  missing. It has the same new lists as `stave diff`, `not_seen` and
+  `undecided`. Make the evaluation with
+  `stave apply --include-atomic`, and save the baseline again: an older one
+  doesn't say which controls and assets a chain was made of, and you get a
+  note. `--warn-on-resolved` also warns about findings that are not seen.
+- **`stave apply` says when an asset is missing from the newest snapshot.** It
+  still keeps the finding. Text, JSON (`asset_last_seen_at`, `unseen_assets`)
+  and SARIF now show when the asset was last seen. With `--include-atomic`, the
+  JSON also lists all `assets`, with the time each was last seen. An undecided check has `passes_now` when only
+  its history is too short.
+- **`--assert-recent` checks every collector. A run that passed before can
+  fail.** It used to look only at the newest file in the folder, so one team's
+  fresh file hid that another team's collector had stopped. `stave apply` and
+  `stave lint` now group the files by who made them (`source_type`, `tool`,
+  `provider` and `collected_by` in `generated_by`) and check the newest file of
+  each group. The error (exit 2) names every group that is too old, with its
+  age. To fix it, collect again, allow more time, or remove the files of a
+  collector you no longer use. Teams that use the same tool need a different
+  `collected_by`.
+- **Two files that contradict each other now stop the run. A run that passed
+  before can fail.** When two observation files have the same `captured_at` and
+  describe the same asset or identity differently, `stave apply`, `stave lint`
+  and the other commands that read the folder stop with exit 2. The error names
+  the asset, both files and the fields that differ. Before, the file name
+  decided which one counted. To fix it, delete the wrong file or collect again.
+  Identical copies are fine, and with different times the newest still wins.
+- **File names no longer change a result.** Stave now orders snapshots by
+  capture time, not by file name. Before, when names and times didn't sort the
+  same way, attack chains could use an older snapshot. Assets that no control
+  evaluated are now listed from every file of the newest time, not only the
+  first. `stave lint` no longer warns with `SNAPSHOTS_UNSORTED` about a folder.
 - **`docs/extractor-prompt.md` is now a prompt.** Paste it into a local
   language model with your AWS JSON to get an `obs.v0.1` snapshot, then check
   the result with the commands on the page. The overview of the Lean
@@ -234,6 +373,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Names leaked although you asked to hide them.**
+  - `STAVE_SANITIZE=1` did nothing: the help promised it, but the variable
+    didn't exist, so every real name was printed without a warning. It now
+    works like `--sanitize`, for every command. `--sanitize=false` still wins.
+    A value that isn't clearly yes or no stops the run (exit 2).
+  - `stave diagnose trace --sanitize` and `stave diagnose bisect --sanitize`
+    printed real names. They now mask them, in text, JSON and errors.
+  - The first folder of a relative path stayed in errors and logs, such as
+    `canary-corp/<redacted>`, and so did parts of a path with spaces or a
+    Windows path. Now every folder is masked.
+  - An error about the command line itself ignored `--sanitize`, such as
+    `stave apply my-bucket --sanitize`. Now an error never repeats a word that
+    you typed, unless it is a command, a flag or a control ID.
+  - The "Help" link of an error could quote a name.
+
+  If you shared output made with the variable or with those two commands,
+  check it for real names. `ci baseline check`, `ci gate` and `plan` accept
+  `--sanitize` now. `ci baseline save` and `exempt` still refuse it, because
+  their files need the real names; they refuse the variable too.
+- **`STAVE_PATH_MODE` works,** as the help said. It stands for `--path-mode`.
+- **`stave diff` on two evaluation files follows `--path-mode`.** It printed the
+  whole path of both files. It now prints only the file names, like `apply`;
+  use `--path-mode full` for the whole paths.
+- **`stave lint` no longer asks for `true` or `false` where an ARN belongs.** The
+  collector contract said "boolean" for 23 fields that controls only test for
+  being present or missing, such as `ai.knowledge_base.target_bucket_arn`.
+  Following that advice stopped the chain that joins resources by this field.
+  22 of these fields now have no type, so lint accepts any value.
+  `ai.knowledge_base.target_bucket_arn` is a string.
 - **`classified_data_unprotected_storage` fires only on classified buckets.
   Results may change.** Any two of its storage controls used to complete it, so
   it fired on buckets with no sign of classified data. It now needs the bucket's

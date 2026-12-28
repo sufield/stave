@@ -12,7 +12,7 @@ const (
 )
 
 func TestSingleSnapshotFile_Diff(t *testing.T) {
-	if _, err := DiffSnapshotBundles(singleSnapBefore, singleSnapAfter, "json", false); err != nil {
+	if _, err := DiffSnapshotBundles(singleSnapBefore, singleSnapAfter, "json", nil); err != nil {
 		t.Fatalf("DiffSnapshotBundles on single snapshots: %v", err)
 	}
 }

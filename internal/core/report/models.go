@@ -35,6 +35,7 @@ type AssessmentRequest struct {
 	Findings              []remediation.Finding
 	IndeterminateFindings []remediation.Finding
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset
+	Assets                []evaluation.SeenAsset
 	MarkerFindings        []remediation.Finding
 	ChainFindings         []findings.CompoundFinding
 	NearMissChains        []findings.NearMissChain
@@ -138,6 +139,7 @@ type Assessment struct {
 	Findings              []remediation.Finding         `json:"findings"`
 	IndeterminateFindings []remediation.Finding         `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
+	Assets                []evaluation.SeenAsset        `json:"assets,omitempty"`
 	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
 	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
@@ -219,6 +221,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		Findings:              emptyIfNil(req.Findings),
 		IndeterminateFindings: req.IndeterminateFindings,
 		UnevaluatedAssets:     req.UnevaluatedAssets,
+		Assets:                req.Assets,
 		MarkerFindings:        req.MarkerFindings,
 		ChainFindings:         req.ChainFindings,
 		NearMissChains:        req.NearMissChains,
@@ -242,10 +245,19 @@ type Attestation struct {
 	Remediated    []AttestationEntry `json:"remediated"`
 	Open          []AttestationEntry `json:"open"`
 	Regressions   []AttestationEntry `json:"regressions"`
+	// NotSeen are findings whose asset the newest after snapshot doesn't
+	// show; Undecided those it can't decide. Neither is known to be fixed.
+	NotSeen   []AttestationEntry `json:"not_seen"`
+	Undecided []AttestationEntry `json:"undecided"`
 	// NewChains are compound chains open after but not before;
 	// ClosedChains the reverse. A new chain is a regression.
 	NewChains    []AttestationChainEntry `json:"new_chains,omitempty"`
 	ClosedChains []AttestationChainEntry `json:"closed_chains,omitempty"`
+	// OpenChains are open in both. NotSeenChains and UndecidedChains are as
+	// NotSeen and Undecided.
+	OpenChains      []AttestationChainEntry `json:"open_chains,omitempty"`
+	NotSeenChains   []AttestationChainEntry `json:"not_seen_chains,omitempty"`
+	UndecidedChains []AttestationChainEntry `json:"undecided_chains,omitempty"`
 }
 
 // AttestationChainEntry is one compound chain that opened or closed
@@ -255,6 +267,8 @@ type AttestationChainEntry struct {
 	Chain           kernel.ChainID     `json:"chain"`
 	AssetID         asset.ID           `json:"asset_id,omitempty"`
 	ControlsFailing []kernel.ControlID `json:"controls_failing"`
+	// UnseenAssets are the chain's assets that weren't seen.
+	UnseenAssets []findings.UnseenAsset `json:"unseen_assets,omitempty"`
 }
 
 // AttestationRunInfo contains metadata for the verification process.
@@ -291,6 +305,8 @@ type AttestationSummary struct {
 	Remediated         int `json:"remediated"`
 	Open               int `json:"open"`
 	Regressions        int `json:"regressions"`
+	NotSeen            int `json:"not_seen"`
+	Undecided          int `json:"undecided"`
 }
 
 // HasRegressions reports whether any regressions were introduced.
@@ -347,31 +363,45 @@ type AttestationEntry struct {
 	ControlName string           `json:"control_name"`
 	AssetID     asset.ID         `json:"asset_id"`
 	AssetType   kernel.AssetType `json:"asset_type"`
+	// LastSeenAt is set in NotSeen; MissingFields and Reason in Undecided.
+	LastSeenAt    time.Time `json:"last_seen_at,omitzero"`
+	MissingFields []string  `json:"missing_fields,omitempty"`
+	Reason        string    `json:"reason,omitempty"`
 }
 
 // AttestationRequest bundles inputs for constructing an Attestation.
 type AttestationRequest struct {
-	Run          AttestationRunInfo
-	Summary      AttestationSummary
-	Remediated   []AttestationEntry
-	Open         []AttestationEntry
-	Regressions  []AttestationEntry
-	NewChains    []AttestationChainEntry
-	ClosedChains []AttestationChainEntry
+	Run             AttestationRunInfo
+	Summary         AttestationSummary
+	Remediated      []AttestationEntry
+	Open            []AttestationEntry
+	Regressions     []AttestationEntry
+	NotSeen         []AttestationEntry
+	Undecided       []AttestationEntry
+	NewChains       []AttestationChainEntry
+	ClosedChains    []AttestationChainEntry
+	OpenChains      []AttestationChainEntry
+	NotSeenChains   []AttestationChainEntry
+	UndecidedChains []AttestationChainEntry
 }
 
 // NewAttestation constructs an Attestation with normalized slices.
 func NewAttestation(req AttestationRequest) *Attestation {
 	return &Attestation{
-		SchemaVersion: kernel.SchemaOutput,
-		Kind:          KindAttestation,
-		Run:           req.Run,
-		Summary:       req.Summary,
-		Remediated:    emptyIfNil(req.Remediated),
-		Open:          emptyIfNil(req.Open),
-		Regressions:   emptyIfNil(req.Regressions),
-		NewChains:     req.NewChains,
-		ClosedChains:  req.ClosedChains,
+		SchemaVersion:   kernel.SchemaOutput,
+		Kind:            KindAttestation,
+		Run:             req.Run,
+		Summary:         req.Summary,
+		Remediated:      emptyIfNil(req.Remediated),
+		Open:            emptyIfNil(req.Open),
+		Regressions:     emptyIfNil(req.Regressions),
+		NotSeen:         emptyIfNil(req.NotSeen),
+		Undecided:       emptyIfNil(req.Undecided),
+		NewChains:       req.NewChains,
+		ClosedChains:    req.ClosedChains,
+		OpenChains:      req.OpenChains,
+		NotSeenChains:   req.NotSeenChains,
+		UndecidedChains: req.UndecidedChains,
 	}
 }
 

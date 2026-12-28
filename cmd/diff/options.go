@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"strings"
 
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 
@@ -50,8 +49,6 @@ type options struct {
 	NoPager         bool
 }
 
-// newOptions initializes options with zero values for config-derived fields.
-// Call resolveConfigDefaults after flag parsing to fill in project-config defaults.
 func newOptions() *options {
 	return &options{
 		FailOnNew:       true,
@@ -60,19 +57,13 @@ func newOptions() *options {
 	}
 }
 
-// resolveConfigDefaults fills --max-unsafe from STAVE_MAX_UNSAFE when the
-// user did not set it on the command line.
-func (o *options) resolveConfigDefaults(cmd *cobra.Command) {
-	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
-}
-
 func (o *options) BindFlags(cmd *cobra.Command) {
 	f := cmd.Flags()
 
 	o.Controls.Register(cmd, true)
-	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration (observation directories only)"))
+	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", cliflags.EnvDefault("max-unsafe"), "Maximum allowed unsafe duration (observation directories only)")
 	f.StringVar(&o.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (observation directories only)")
-	f.BoolVar(&o.FailOnNew, "fail-on-new", o.FailOnNew, "Return exit code 3 when new findings are detected (evaluation files only)")
+	f.BoolVar(&o.FailOnNew, "fail-on-new", o.FailOnNew, "Return exit code 3 for new findings, and 5 when safety is not proven; false only reports (evaluation files only)")
 	f.StringVarP(&o.Format, "format", "f", o.Format, "Output format: json or text (evaluation files: default json; --drift: default text)")
 	f.BoolVar(&o.Drift, "drift", false, "Compare snapshots for asset changes (added, removed, modified) without evaluating them")
 	f.StringVarP(&o.ObservationsDir, "observations", "o", o.ObservationsDir, "With --drift and no arguments: compare the latest two snapshots in this directory")
@@ -85,24 +76,21 @@ func (o *options) BindFlags(cmd *cobra.Command) {
 // resolveDrift picks the --drift comparison from the argument count: two
 // snapshot files, or none to compare the latest two in --observations.
 func (o *options) resolveDrift(cmd *cobra.Command, args []string) error {
-	if err := rejectFlags(cmd, "snapshots for drift", "controls", "exclude-controls", "max-unsafe", "eval-time", "fail-on-new"); err != nil {
-		return err
+	if err := cliflags.RejectFlags(cmd, "--drift", "controls", "exclude-controls", "max-unsafe", "eval-time", "fail-on-new"); err != nil {
+		return err //nolint:wrapcheck // names both flags (exit 2).
 	}
-	if !cmd.Flags().Changed("format") {
+	if !cliflags.IsSet(cmd, "format") {
 		o.Format = "text"
-	}
-	if o.Format != "text" && o.Format != "json" {
-		return &ui.UserError{Err: fmt.Errorf("unsupported --format %q with --drift: use text or json", o.Format)}
 	}
 	switch len(args) {
 	case 0:
 		o.mode = modeDriftLatest
 		o.ObservationsDir = fsutil.CleanUserPath(o.ObservationsDir)
-		return nil
+		return compose.CheckObservations(cmd, o.ObservationsDir) //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 	case 2:
 		o.mode = modeDriftFiles
 		o.Before, o.After = fsutil.CleanUserPath(args[0]), fsutil.CleanUserPath(args[1])
-		return rejectFlags(cmd, "two snapshot files", "observations", "change-type", "asset-type", "asset-id")
+		return cliflags.RejectFlags(cmd, "two snapshot files", "observations", "change-type", "asset-type", "asset-id") //nolint:wrapcheck // names both flags (exit 2).
 	}
 	return &ui.UserError{Err: fmt.Errorf("--drift takes two snapshot files, or no arguments with --observations; got %d argument(s)", len(args))}
 }
@@ -128,14 +116,14 @@ func (o *options) resolveMode(cmd *cobra.Command) error {
 	switch {
 	case beforeDir && afterDir:
 		o.mode = modeObservations
-		if err = rejectFlags(cmd, "two observation directories", "fail-on-new", "format"); err != nil {
-			return err
+		if err = cliflags.RejectFlags(cmd, "two observation directories", "fail-on-new", "format"); err != nil {
+			return err //nolint:wrapcheck // names both flags (exit 2).
 		}
 		o.spec, err = o.Controls.Spec(cmd)
 		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 	case !beforeDir && !afterDir:
 		o.mode = modeEvaluations
-		return rejectFlags(cmd, "two evaluation files", "controls", "exclude-controls", "max-unsafe", "eval-time")
+		return cliflags.RejectFlags(cmd, "two evaluation files", "controls", "exclude-controls", "max-unsafe", "eval-time") //nolint:wrapcheck // names both flags (exit 2).
 	}
 	return &stave.FixableError{
 		Err:    fmt.Errorf("%s and %s: one is a directory and the other a file", o.Before, o.After),
@@ -157,23 +145,6 @@ func isDir(path string) (bool, error) {
 		return false, fmt.Errorf("stat %s: %w", path, err)
 	}
 	return info.IsDir(), nil
-}
-
-func rejectFlags(cmd *cobra.Command, what string, names ...string) error {
-	var set []string
-	for _, n := range names {
-		if cmd.Flags().Changed(n) {
-			set = append(set, "--"+n)
-		}
-	}
-	if len(set) == 0 {
-		return nil
-	}
-	return &stave.FixableError{
-		Err:    fmt.Errorf("%s does not apply when comparing %s", strings.Join(set, ", "), what),
-		Fix:    "Remove " + strings.Join(set, ", ") + ".",
-		Reason: "`stave diff` uses those flags only for the other kind of input, so they would have no effect.",
-	}
 }
 
 // validate ensures all required paths exist and are accessible.

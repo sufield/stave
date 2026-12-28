@@ -26,7 +26,10 @@ CI runs, always set `--eval-time` explicitly.
 
 ## Snapshot Ordering
 
-Observation snapshots are evaluated in ascending `captured_at` order.
+Observation snapshots are evaluated in ascending `captured_at` order. File
+names never decide a result. When an asset is in several snapshots, the newest
+one counts. When two snapshots of the same time describe an asset or identity
+differently, Stave stops with exit 2.
 
 - Duration checks use elapsed time across ordered snapshots.
 - Recurrence checks count unsafe exposure windows in the configured window.
@@ -60,6 +63,35 @@ how the timeline interprets state changes:
   explicit evidence of safety (an observed unsafe→safe transition). A window
   still unsafe at the final snapshot remains open and is not treated as a
   completed, closed window.
+
+### Assets missing from the newest snapshot
+
+Stave can't tell a deleted asset from one that the newest snapshot doesn't
+cover. So "not seen" means only that: nobody has seen a fix.
+
+- `stave apply` keeps the finding and says when the asset was last seen
+  (`asset_last_seen_at` on a finding, `unseen_assets` on a chain).
+- `stave diff` and `stave ci baseline check` list it under `not_seen`, never
+  under `remediated` or `resolved`. They end with exit 5, unless something is
+  new (exit 3). For evaluation files, `--fail-on-new=false` only reports and
+  ends with 0.
+
+An asset is seen if it is in the newest file of its collector. Teams can share
+a folder and collect at different times:
+
+- The collector is `source_type`, `tool`, `provider` and `collected_by` in
+  `generated_by`, as for `--assert-recent`. Files without `generated_by` count
+  as one collector. Teams that use the same tool need a different
+  `collected_by`.
+- If several files of one collector have the newest time, they all count.
+- If two collectors list an asset and only one has dropped it, it is seen.
+- If a collector has stopped, its last file still counts, so its assets are
+  seen as they were then. `--assert-recent` finds such a collector.
+
+**If the asset is really gone:** check that in your cloud account, then collect
+a complete snapshot into a new folder and run `stave apply` on that folder.
+Keep the old folder as evidence. `stave diff` between the two keeps listing the
+asset under `not_seen` (exit 5), because no snapshot can prove a deletion.
 
 ### Duration of the current exposure window
 

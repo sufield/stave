@@ -150,6 +150,7 @@ stave.UncheckedChain
 stave.UnevaluatedAsset
 stave.UniqueGap
 stave.UnsafePredicate
+stave.UnseenAsset
 stave.Validate
 stave.ValidateConfig
 stave.ValidationFinding

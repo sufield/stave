@@ -8,7 +8,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil"
-	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	packlist "github.com/sufield/stave/cmd/pack"
 	"github.com/sufield/stave/cmd/readiness"
 	applyops "github.com/sufield/stave/internal/cli/ops/apply"
@@ -76,9 +75,6 @@ func catalogMeta(ctx context.Context, o *options) ([]pack.ControlMeta, map[strin
 
 func run(cmd *cobra.Command, o *options) error {
 	out := cmd.OutOrStdout()
-	if cliflags.GetGlobalFlags(cmd).Quiet {
-		out = io.Discard
-	}
 	switch {
 	case o.packs:
 		if err := packlist.List(cmd.Context(), out, o.spec, o.format); err != nil {

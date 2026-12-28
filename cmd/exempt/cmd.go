@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	exemptops "github.com/sufield/stave/internal/cli/ops/exempt"
 	"github.com/sufield/stave/pkg/stave"
@@ -58,8 +59,9 @@ func newAcknowledgeCmd() *cobra.Command {
 	opts := acknowledgeOptions{File: defaultFile}
 
 	cmd := &cobra.Command{
-		Use:   "acknowledge",
-		Short: "Add a formal risk acceptance",
+		Use:         "acknowledge",
+		Annotations: map[string]string{cmdutil.AnnotationWritesFile: "true"},
+		Short:       "Add a formal risk acceptance",
 		Long: `Add a formal risk acceptance (acknowledgment) for a specific finding.
 Requires approver identity, rationale, and expiry date.
 The entry is written to the acceptance YAML file with a full audit trail.
@@ -76,8 +78,9 @@ Exit Codes:
     --expires 2026-09-01`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if err := exemptops.AddAcknowledgment(opts.File, exemptops.AcknowledgmentInput{
+			if err := exemptops.AddAcknowledgment(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.AcknowledgmentInput{
 				ControlID:     stave.ControlID(opts.ControlID),
 				AssetID:       opts.AssetID,
 				Reason:        opts.Reason,
@@ -127,8 +130,9 @@ func newExceptCmd() *cobra.Command {
 	opts := exceptOptions{File: defaultFile}
 
 	cmd := &cobra.Command{
-		Use:   "except",
-		Short: "Add an operational suppression",
+		Use:         "except",
+		Annotations: map[string]string{cmdutil.AnnotationWritesFile: "true"},
+		Short:       "Add an operational suppression",
 		Long: `Add an operational suppression (exception) for a specific control and asset pair.
 
 Exit Codes:
@@ -138,8 +142,9 @@ Exit Codes:
 		Example:       `  stave exempt except --control-id CTL.IAM.MFA.001 --asset-id arn:aws:iam::123:user/svc`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		RunE: func(_ *cobra.Command, _ []string) error {
-			return exemptops.AddException(opts.File, exemptops.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+		Args:          cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return exemptops.AddException(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 				ControlID: stave.ControlID(opts.ControlID),
 				AssetID:   opts.AssetID,
 				Expires:   opts.Expires,
@@ -172,8 +177,9 @@ func newExemptSubCmd() *cobra.Command {
 	opts := assetOptions{File: defaultFile}
 
 	cmd := &cobra.Command{
-		Use:   "asset",
-		Short: "Add a scope exclusion (exemption)",
+		Use:         "asset",
+		Annotations: map[string]string{cmdutil.AnnotationWritesFile: "true"},
+		Short:       "Add a scope exclusion (exemption)",
 		Long: `Add a scope exclusion (exemption) for an asset or asset pattern.
 Exempted assets are excluded from all control evaluation.
 
@@ -184,8 +190,9 @@ Exit Codes:
 		Example:       `  stave exempt asset --pattern "arn:aws:s3:::sandbox-*" --reason "sandbox"`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
-		RunE: func(_ *cobra.Command, _ []string) error {
-			return exemptops.AddAssetExemption(opts.File, opts.Pattern, opts.Reason) //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+		Args:          cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return exemptops.AddAssetExemption(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, opts.Pattern, opts.Reason) //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 		},
 	}
 
@@ -222,6 +229,7 @@ Exit Codes:
 		Example:       "  stave exempt list\n  stave exempt list --format json --expired",
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out, err := exemptops.ListAcceptances(opts.File, opts.Format, opts.ListType, opts.ShowExpired)
 			if err != nil {
@@ -233,8 +241,10 @@ Exit Codes:
 	}
 
 	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
-	cmd.Flags().StringVarP(&opts.Format, "format", "f", opts.Format, "output format: table | json")
+	cmd.Flags().StringVarP(&opts.Format, "format", "f", opts.Format, "output format: table (or text) | json")
+	cliflags.MustComplete(cmd, "format", "table", "text", "json")
 	cmd.Flags().StringVar(&opts.ListType, "type", opts.ListType, "filter by type: acknowledgment | exception | exemption | all")
+	cliflags.MustComplete(cmd, "type", "acknowledgment", "exception", "exemption", "all")
 	cmd.Flags().BoolVar(&opts.ShowExpired, "expired", false, "include expired/revoked entries")
 
 	return cmd
@@ -251,8 +261,9 @@ func newRemoveCmd() *cobra.Command {
 	opts := removeOptions{File: defaultFile}
 
 	cmd := &cobra.Command{
-		Use:   "remove",
-		Short: "Mark an acknowledgment as revoked",
+		Use:         "remove",
+		Annotations: map[string]string{cmdutil.AnnotationWritesFile: "true"},
+		Short:       "Mark an acknowledgment as revoked",
 		Long: `Mark an acknowledgment as revoked. The entry is preserved with audit trail — not deleted.
 
 Exit Codes:
@@ -262,8 +273,9 @@ Exit Codes:
 		Example:       `  stave exempt remove --id "CTL.S3.PUBLIC.001@arn:aws:s3:::bucket"`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
+		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			if err := exemptops.RemoveAcceptance(opts.File, opts.ID); err != nil {
+			if err := exemptops.RemoveAcceptance(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, opts.ID); err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
 			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Revoked: %s\n", opts.ID); err != nil {

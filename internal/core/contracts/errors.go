@@ -1,6 +1,11 @@
 package contracts
 
-import "errors"
+import (
+	"errors"
+	"strings"
+
+	"github.com/sufield/stave/internal/core/kernel"
+)
 
 // ErrViolationsFound signals that the operation completed but violations were detected.
 var ErrViolationsFound = errors.New("violations found")
@@ -37,6 +42,9 @@ type FixableError struct {
 	Err    error
 	Fix    string
 	Reason string
+	// Sanitized returns Err's message with the names in it masked, for
+	// --sanitize. Nil when the message holds no names.
+	Sanitized func(kernel.Sanitizer) string
 }
 
 // NewFixableError wraps err with the user's fix and the reason for it.
@@ -48,3 +56,13 @@ func (e *FixableError) Error() string { return e.Err.Error() }
 
 // Unwrap exposes the cause and ErrInvalidInput, so errors.Is matches both.
 func (e *FixableError) Unwrap() []error { return []error{e.Err, ErrInvalidInput} }
+
+// SanitizedMessage returns err's message with the names a FixableError in it
+// knows about masked.
+func SanitizedMessage(err error, s kernel.Sanitizer) string {
+	msg := err.Error()
+	if fe, ok := errors.AsType[*FixableError](err); ok && fe.Sanitized != nil {
+		msg = strings.Replace(msg, fe.Error(), fe.Sanitized(s), 1)
+	}
+	return msg
+}

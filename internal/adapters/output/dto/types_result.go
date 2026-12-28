@@ -62,6 +62,8 @@ type IndeterminateDTO struct {
 	MissingFields []string `json:"missing_fields"`
 	GapCause      string   `json:"gap_cause"`
 	Reason        string   `json:"reason,omitempty"`
+	// PassesNow: the newest snapshot passes; only the history falls short.
+	PassesNow bool `json:"passes_now,omitempty"`
 }
 
 // ResultDTO is the top-level evaluation output envelope content.
@@ -78,16 +80,18 @@ type ResultDTO struct {
 	Findings              []FindingDTO          `json:"findings"`
 	Indeterminate         []IndeterminateDTO    `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
-	MarkerFindings        []FindingDTO          `json:"marker_findings,omitempty"`
-	ChainFindings         []ChainFindingDTO     `json:"chain_findings,omitempty"`
-	NearMissChains        []NearMissChainDTO    `json:"near_miss_chains,omitempty"`
-	UncheckedChains       []UncheckedChainDTO   `json:"unchecked_chains,omitempty"`
-	Issues                []IssueDTO            `json:"issues,omitempty"`
-	RemediationGroups     []RemediationGroupDTO `json:"remediation_groups,omitempty"`
-	SkippedControls       []SkippedControlDTO   `json:"skipped_controls,omitempty"`
-	ExemptedAssets        []ExemptedAssetDTO    `json:"exempted_assets,omitempty"`
-	CoveragePosture       CoveragePostureDTO    `json:"coverage_posture,omitempty"`
-	Extensions            *ExtensionsDTO        `json:"extensions,omitempty"`
+	// Assets is listed with --include-atomic, for stave diff.
+	Assets            []evaluation.SeenAsset `json:"assets,omitempty"`
+	MarkerFindings    []FindingDTO           `json:"marker_findings,omitempty"`
+	ChainFindings     []ChainFindingDTO      `json:"chain_findings,omitempty"`
+	NearMissChains    []NearMissChainDTO     `json:"near_miss_chains,omitempty"`
+	UncheckedChains   []UncheckedChainDTO    `json:"unchecked_chains,omitempty"`
+	Issues            []IssueDTO             `json:"issues,omitempty"`
+	RemediationGroups []RemediationGroupDTO  `json:"remediation_groups,omitempty"`
+	SkippedControls   []SkippedControlDTO    `json:"skipped_controls,omitempty"`
+	ExemptedAssets    []ExemptedAssetDTO     `json:"exempted_assets,omitempty"`
+	CoveragePosture   CoveragePostureDTO     `json:"coverage_posture,omitempty"`
+	Extensions        *ExtensionsDTO         `json:"extensions,omitempty"`
 }
 
 // UnevaluatedAssetDTO is an asset that no control evaluated: no control

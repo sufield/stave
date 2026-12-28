@@ -21,37 +21,6 @@ import (
 	"github.com/sufield/stave/internal/platform/crypto"
 )
 
-// messagePathRe matches absolute POSIX-style paths embedded inside free-form
-// strings (e.g. wrapped error messages), capturing the basename as group 1.
-// messagePathRe alternates: branch 1 matches a URL (kept verbatim);
-// branch 2 matches an absolute path with a captured basename. The
-// alternation lets ScrubMessage pass URLs through unchanged while
-// still scrubbing credential-style paths. The earlier shape was
-// path-only, which corrupted URLs like `http://example.com/secret`
-// into `http://example.comsecret` — the `/secret` was matched and
-// replaced, eating the slash that separated host from path.
-//
-// Single-component absolute paths (e.g. `/secret`) match too — the
-// previous shape required at least one intermediate directory and
-// let those slip through, which is the exact form a leaked secret-
-// token filename takes in error messages from CI runners that mount
-// tokens at the root.
-// Trailing-slash paths (e.g. `/run/secrets/`) are handled by the
-// basename branch leaving the trailing `/` in place: for
-// `failed to read /run/secrets/`, the basename branch matches
-// `/run/secrets` and the literal `/` after `secrets` is preserved
-// in the output, producing `failed to read secrets/`. A previous
-// version added a third regex alternative for the trailing-slash
-// case; that alternative was unreachable under RE2's leftmost-
-// first matching rule (the basename branch matches at the same
-// starting position with non-zero length and wins) AND attempts
-// to reorder it ahead of the basename branch caused
-// `/home/user/data/obs.json` to mis-match by greedy directory
-// consumption. The two-branch form below is the simplest correct
-// shape; the trailing-slash test cases below pin that the
-// observable output is what operators expect.
-var messagePathRe = regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.\-]*://[^\s]+)|/(?:[^\s:]+/)*([^\s:/]+)/?`)
-
 // ARNPartition matches the start of an ARN in every AWS partition: aws,
 // aws-us-gov, aws-cn, aws-iso-b and those that AWS adds.
 const ARNPartition = `arn:aws[a-z0-9-]*:`
@@ -78,6 +47,8 @@ type Sanitizer struct {
 	// tokenKey keys every token (HMAC), so a token cannot be
 	// recomputed from a guessed name. Nil means the per-process key.
 	tokenKey []byte
+	// words matches what the user typed, see WithWords.
+	words *regexp.Regexp
 	// names holds the asset IDs and names given to AddNames.
 	names map[string]struct{}
 }
@@ -155,6 +126,9 @@ func (s *Sanitizer) String() string {
 	return fmt.Sprintf("Sanitizer(ids=%t, path=%s)", s.sanitizeIDs, mode)
 }
 
+// MasksNames reports whether s replaces names, as under --sanitize.
+func (s *Sanitizer) MasksNames() bool { return s != nil && s.sanitizeIDs }
+
 // ID sanitizes a plain string identifier. Implements kernel.Sanitizer.
 func (s *Sanitizer) ID(id string) string {
 	if s == nil || !s.sanitizeIDs || id == "" {
@@ -188,108 +162,6 @@ func (s *Sanitizer) Path(p string) string {
 		return p
 	}
 	return filepath.Base(p)
-}
-
-// ScrubMessage replaces absolute paths in a free-form string (e.g. an
-// error message) with their basenames.
-//
-// Basename-only is intentional: intermediate path segments
-// (e.g. `/run/secrets/token` → `/token`) are dropped on purpose because
-// the directory layout itself can leak deployment topology — the
-// presence of `/run/secrets/` reveals the operator is using a specific
-// secrets-management convention, the depth reveals nesting, and the
-// sibling sub-paths leak adjacent secret names through autocomplete or
-// repeat-error scenarios. Preserving an intermediate marker like
-// `/.../basename` would still reveal "this was a multi-segment path",
-// which is more than the redaction intends to disclose. If a future
-// caller wants to keep more structure, add a separate Scrub mode
-// rather than relaxing this default.
-//
-// PathMode no longer gates this redaction. PathFull is about how
-// the operator-supplied paths render in user-facing output; it is
-// not about whether credentials embedded in error messages get
-// scrubbed. The previous shape conflated the two and let secrets
-// like `/secret/token` slip through whenever the operator had set
-// `--path-mode=full` for any other reason. Credential-style paths
-// in error messages are always reduced to their basename.
-//
-// If a future caller needs fine-grained control (e.g. "I'm in dev
-// and want full paths in error messages too"), add a separate
-// ScrubCredentialPaths flag rather than re-tying this to PathMode.
-func (s *Sanitizer) ScrubMessage(msg string) string {
-	if s == nil {
-		return msg
-	}
-	if msg == "" {
-		return msg
-	}
-	msg = scrubIPv4(msg)
-	msg = messageARNRe.ReplaceAllString(msg, "[REDACTED]")
-	msg = messageAccountIDRe.ReplaceAllString(msg, "[REDACTED]")
-	return messagePathRe.ReplaceAllStringFunc(msg, func(match string) string {
-		// Re-match to recover capture groups: ReplaceAllStringFunc
-		// gives only the full match, so we have to ask the regex
-		// for sub-groups against the same input slice.
-		groups := messagePathRe.FindStringSubmatch(match)
-		// groups[1] is the URL branch, groups[2] is the
-		// credential-style path's terminal segment. Exactly one is
-		// non-empty per match.
-		if len(groups) > 1 && groups[1] != "" {
-			return groups[1] // URL — preserve verbatim
-		}
-		if len(groups) > 2 && groups[2] != "" {
-			// Credential-style path — preserve the leading slash so
-			// the surrounding error message reads grammatically:
-			// "open /[BASENAME]: permission denied" rather than
-			// "open [BASENAME]: permission denied" which loses the
-			// "this is an absolute path" signal. Relative-path
-			// matches don't reach this branch (the regex requires
-			// the leading "/").
-			//
-			// Three named leak categories, ordered by specificity.
-			// Order is foundational: a single-component
-			// trailing-slash path like "/secret/" matches Case 1
-			// but would also satisfy isRootLevelFile after stripping
-			// the slash — putting Case 1 first ensures the
-			// directory-leak treatment wins.
-			basename := groups[2]
-			trailingSlash := strings.HasSuffix(match, "/")
-			isRootLevelFile := match == "/"+basename
-			switch {
-			case trailingSlash:
-				// Case 1: Directory leak (e.g. /run/secrets/).
-				// The directory NAME (`secrets`, `keys`, `creds`)
-				// is the secret-revealing component, betraying
-				// the secret-management convention.
-				return "/<redacted>/"
-			case isRootLevelFile:
-				// Case 2: Direct file leak (e.g. /token).
-				// basename equals the entire path, so the
-				// basename-retention rule below would round-trip
-				// the leaked filename. The package doc cites
-				// CI-runner mounted secrets as the canonical
-				// shape this case prevents.
-				return "/<redacted>"
-			default:
-				// Case 3: Multi-component path (e.g. /home/user/.ssh/id_rsa).
-				// The basename is informational; the intermediate
-				// directories are the leak. Keep the basename,
-				// strip the directory traversal.
-				return "/" + basename
-			}
-		}
-		// The two-branch regex is exhaustive over its alternation,
-		// so reaching here would mean the regex matched but no
-		// capture group did — typically the result of a regex edit
-		// that adds a new alternative without updating the handler.
-		// Return [REDACTED] rather than the verbatim match so the
-		// failure mode is "scrubbed even though we didn't recognize
-		// the form" rather than "leaked because we didn't classify".
-		// slog so the gap surfaces during triage.
-		slog.Warn("sanitize: ScrubMessage regex matched but no capture group fired; emitting [REDACTED]",
-			"match", match)
-		return "[REDACTED]"
-	})
 }
 
 // sanitizeRaw applies prefix-aware sanitization to a raw identifier string.

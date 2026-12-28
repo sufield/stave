@@ -41,33 +41,6 @@ func TestParseRFC3339_Invalid(t *testing.T) {
 	}
 }
 
-func TestWithDynamicDefaultHelp(t *testing.T) {
-	base := "Some help text"
-	got := WithDynamicDefaultHelp(base)
-	if !strings.HasPrefix(got, base) {
-		t.Fatalf("expected prefix %q, got %q", base, got)
-	}
-	if !strings.Contains(got, "STAVE_*") {
-		t.Fatalf("expected dynamic default suffix, got: %q", got)
-	}
-}
-
-func TestGlobalFlags_TextOutputEnabled(t *testing.T) {
-	tests := []struct {
-		quiet bool
-		want  bool
-	}{
-		{false, true},
-		{true, false},
-	}
-	for _, tt := range tests {
-		gf := GlobalFlags{Quiet: tt.quiet}
-		if got := gf.TextOutputEnabled(); got != tt.want {
-			t.Errorf("TextOutputEnabled(quiet=%v) = %v, want %v", tt.quiet, got, tt.want)
-		}
-	}
-}
-
 func TestGlobalFlags_GetSanitizer(t *testing.T) {
 	gf := GlobalFlags{Sanitize: true}
 	s := gf.GetSanitizer()
@@ -86,7 +59,7 @@ func TestGlobalFlags_GetSanitizer_Default(t *testing.T) {
 
 func TestGetGlobalFlags_NilCmd(t *testing.T) {
 	gf := GetGlobalFlags(nil)
-	if gf.Quiet || gf.Force || gf.Sanitize {
+	if gf.Quiet || gf.Sanitize {
 		t.Fatalf("expected all-false flags for nil cmd, got: %+v", gf)
 	}
 }

@@ -10,19 +10,21 @@ import (
 
 // FindingDTO mirrors remediation.Finding for JSON output.
 type FindingDTO struct {
-	FindingID          string            `json:"finding_id"`
-	ControlID          kernel.ControlID  `json:"control_id"`
-	ControlName        string            `json:"control_name"`
-	ControlDescription string            `json:"control_description"`
-	AssetID            asset.ID          `json:"asset_id"`
-	AssetType          kernel.AssetType  `json:"asset_type"`
-	AssetVendor        kernel.Vendor     `json:"asset_vendor"`
-	Source             *SourceRefDTO     `json:"source,omitempty"`
-	Evidence           EvidenceDTO       `json:"evidence"`
-	ControlSeverity    string            `json:"control_severity,omitempty"`
-	ControlCompliance  map[string]string `json:"control_compliance,omitempty"`
-	ControlCCMV4       []string          `json:"control_compliance_ccm_v4,omitempty"`
-	Exposure           *ExposureDTO      `json:"exposure,omitempty"`
+	FindingID          string           `json:"finding_id"`
+	ControlID          kernel.ControlID `json:"control_id"`
+	ControlName        string           `json:"control_name"`
+	ControlDescription string           `json:"control_description"`
+	AssetID            asset.ID         `json:"asset_id"`
+	AssetType          kernel.AssetType `json:"asset_type"`
+	AssetVendor        kernel.Vendor    `json:"asset_vendor"`
+	// AssetLastSeenAt: only when the asset is missing from the newest snapshot.
+	AssetLastSeenAt   time.Time         `json:"asset_last_seen_at,omitzero"`
+	Source            *SourceRefDTO     `json:"source,omitempty"`
+	Evidence          EvidenceDTO       `json:"evidence"`
+	ControlSeverity   string            `json:"control_severity,omitempty"`
+	ControlCompliance map[string]string `json:"control_compliance,omitempty"`
+	ControlCCMV4      []string          `json:"control_compliance_ccm_v4,omitempty"`
+	Exposure          *ExposureDTO      `json:"exposure,omitempty"`
 	// Status is SUPPRESSED when an acknowledgment or exception covers the
 	// finding, and absent otherwise; gates do not count suppressed findings.
 	Status                     evaluation.FindingStatus  `json:"status,omitempty"`

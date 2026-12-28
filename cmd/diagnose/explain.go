@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil"
+	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
 	"github.com/sufield/stave/internal/cli/ui"
@@ -97,6 +98,7 @@ Exit Codes:
 		Example: `  stave diagnose control CTL.S3.PUBLIC.001
   stave diagnose control CTL.S3.PUBLIC.001 --controls controls/s3 --format json`,
 		Args:          cobra.ExactArgs(1),
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -130,6 +132,7 @@ Exit Codes:
 
 	controls.Register(cmd, true)
 	cmd.Flags().StringVarP(&format, "format", "f", "text", "Output format: text or json")
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSON...)
 
 	return cmd
 }

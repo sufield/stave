@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/evaluation"
@@ -37,7 +38,7 @@ type BaselineSaveDeps struct {
 
 // BaselineCheckDeps represents a baselinecheckdeps value.
 type BaselineCheckDeps struct {
-	EvalLoader     EvaluationLoaderPort
+	EvalLoader     ReportEvaluationLoaderPort
 	BaselineLoader BaselineLoaderPort
 	Clock          ports.Clock
 }
@@ -80,7 +81,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: %w", err)
 	}
 
-	current, err := deps.EvalLoader.LoadFindings(ctx, req.EvaluationPath)
+	eval, err := deps.EvalLoader.LoadEvaluation(ctx, req.EvaluationPath)
 	if err != nil {
 		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: load evaluation %s: %w", req.EvaluationPath, err)
 	}
@@ -94,10 +95,13 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: load baseline %s: %w", req.BaselinePath, err)
 	}
 
-	newFindings, resolved, unchanged := compareFindings(baseline, current)
+	current := FindingsOf(eval)
+	newFindings, gone, kept := compareFindings(baseline, current)
+	c := classify(eval, gone, kept)
+	notes := slices.DeleteFunc([]string{OldBaselineNote(baseline, recordsCompound, newFindings), c.note}, func(n string) bool { return n == "" })
 
 	return BaselineCheckResponse{
-		Note:         OldBaselineNote(baseline, recordsCompound, newFindings),
+		Note:         strings.Join(notes, "; "),
 		BaselineFile: req.BaselinePath,
 		Evaluation:   req.EvaluationPath,
 		CheckedAt:    deps.Clock.Now().UTC(),
@@ -105,20 +109,24 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 			BaselineFindings:  len(baseline),
 			CurrentFindings:   len(current),
 			NewFindings:       len(newFindings),
-			ResolvedFindings:  len(resolved),
-			UnchangedFindings: len(unchanged),
+			ResolvedFindings:  len(c.resolved),
+			UnchangedFindings: len(c.unchanged),
+			NotSeenFindings:   len(c.notSeen),
+			UndecidedFindings: len(c.undecided),
 		},
 		NewFindings:       newFindings,
-		ResolvedFindings:  resolved,
-		UnchangedFindings: unchanged,
+		ResolvedFindings:  c.resolved,
+		UnchangedFindings: c.unchanged,
+		NotSeenFindings:   c.notSeen,
+		UndecidedFindings: c.undecided,
 		HasNew:            len(newFindings) > 0,
 	}, nil
 }
 
 // CIDiffDeps groups the port interfaces for the CI diff use case.
 type CIDiffDeps struct {
-	CurrentLoader  EvaluationLoaderPort
-	BaselineLoader EvaluationLoaderPort
+	CurrentLoader  ReportEvaluationLoaderPort
+	BaselineLoader ReportEvaluationLoaderPort
 	Clock          ports.Clock
 }
 
@@ -128,7 +136,7 @@ func CIDiff(ctx context.Context, req CIDiffRequest, deps CIDiffDeps) (CIDiffResp
 		return CIDiffResponse{}, fmt.Errorf("ci_diff: %w", err)
 	}
 
-	current, err := deps.CurrentLoader.LoadFindings(ctx, req.CurrentPath)
+	current, err := deps.CurrentLoader.LoadEvaluation(ctx, req.CurrentPath)
 	if err != nil {
 		return CIDiffResponse{}, fmt.Errorf("ci_diff: load current %s: %w", req.CurrentPath, err)
 	}
@@ -137,27 +145,34 @@ func CIDiff(ctx context.Context, req CIDiffRequest, deps CIDiffDeps) (CIDiffResp
 		return CIDiffResponse{}, fmt.Errorf("ci_diff: %w", ctxErr)
 	}
 
-	baseline, err := deps.BaselineLoader.LoadFindings(ctx, req.BaselinePath)
+	baseline, err := deps.BaselineLoader.LoadEvaluation(ctx, req.BaselinePath)
 	if err != nil {
 		return CIDiffResponse{}, fmt.Errorf("ci_diff: load baseline %s: %w", req.BaselinePath, err)
 	}
 
-	newFindings, resolved, unchanged := compareFindings(baseline, current)
+	before, after := FindingsOf(baseline), FindingsOf(current)
+	newFindings, gone, kept := compareFindings(before, after)
+	c := classify(current, gone, kept)
 
 	return CIDiffResponse{
+		Note:               c.note,
 		CurrentEvaluation:  req.CurrentPath,
 		BaselineEvaluation: req.BaselinePath,
 		ComparedAt:         deps.Clock.Now().UTC(),
 		Summary: CIDiffSummary{
-			BaselineFindings:  len(baseline),
-			CurrentFindings:   len(current),
+			BaselineFindings:  len(before),
+			CurrentFindings:   len(after),
 			NewFindings:       len(newFindings),
-			ResolvedFindings:  len(resolved),
-			UnchangedFindings: len(unchanged),
+			ResolvedFindings:  len(c.resolved),
+			UnchangedFindings: len(c.unchanged),
+			NotSeenFindings:   len(c.notSeen),
+			UndecidedFindings: len(c.undecided),
 		},
 		NewFindings:       newFindings,
-		ResolvedFindings:  resolved,
-		UnchangedFindings: unchanged,
+		ResolvedFindings:  c.resolved,
+		UnchangedFindings: c.unchanged,
+		NotSeenFindings:   c.notSeen,
+		UndecidedFindings: c.undecided,
 		HasNew:            len(newFindings) > 0,
 	}, nil
 }
@@ -182,31 +197,31 @@ func compareFindings(baseline, current []BaselineFinding) (newFindings, resolved
 	}
 
 	baseMap := make(map[key]BaselineFinding, len(baseline))
-	for _, f := range baseline {
-		baseMap[keyOf(f)] = f
+	for i := range baseline {
+		baseMap[keyOf(baseline[i])] = baseline[i]
 	}
 
 	curMap := make(map[key]BaselineFinding, len(current))
-	for _, f := range current {
-		curMap[keyOf(f)] = f
+	for i := range current {
+		curMap[keyOf(current[i])] = current[i]
 	}
 
 	newFindings = make([]BaselineFinding, 0)
 	unchanged = make([]BaselineFinding, 0)
-	for k, f := range curMap {
+	for k := range curMap {
 		if _, exists := baseMap[k]; !exists {
-			newFindings = append(newFindings, f)
+			newFindings = append(newFindings, curMap[k])
 		} else {
-			unchanged = append(unchanged, f)
+			unchanged = append(unchanged, curMap[k])
 		}
 	}
 	slices.SortFunc(newFindings, compareBaselineFindings)
 	slices.SortFunc(unchanged, compareBaselineFindings)
 
 	resolved = make([]BaselineFinding, 0)
-	for k, f := range baseMap {
+	for k := range baseMap {
 		if _, exists := curMap[k]; !exists {
-			resolved = append(resolved, f)
+			resolved = append(resolved, baseMap[k])
 		}
 	}
 	slices.SortFunc(resolved, compareBaselineFindings)
@@ -260,6 +275,8 @@ type BaselineCheckResponse struct {
 	NewFindings       []BaselineFinding    `json:"new"`
 	ResolvedFindings  []BaselineFinding    `json:"resolved"`
 	UnchangedFindings []BaselineFinding    `json:"unchanged"`
+	NotSeenFindings   []BaselineFinding    `json:"not_seen"`  // see CIDiffResponse
+	UndecidedFindings []BaselineFinding    `json:"undecided"` // see CIDiffResponse
 	HasNew            bool                 `json:"has_new"`
 	Note              string               `json:"note,omitempty"`
 }
@@ -271,6 +288,8 @@ type BaselineCheckSummary struct {
 	NewFindings       int `json:"new_findings"`
 	ResolvedFindings  int `json:"resolved_findings"`
 	UnchangedFindings int `json:"unchanged_findings"`
+	NotSeenFindings   int `json:"not_seen_findings"`
+	UndecidedFindings int `json:"undecided_findings"`
 }
 
 // BaselineFinding represents a baselinefinding value.
@@ -282,8 +301,16 @@ type BaselineFinding struct {
 	// FindingID identifies a compound (chain) finding; Chain names its chain.
 	FindingID string `json:"finding_id,omitempty"`
 	Chain     string `json:"chain,omitempty"`
+	// LastSeenAt is set when the asset is missing from the newest snapshot,
+	// MissingFields when they keep the finding undecided.
+	LastSeenAt    time.Time `json:"last_seen_at,omitzero"`
+	MissingFields []string  `json:"missing_fields,omitempty"`
 	// ChainDescription is for text output only.
 	ChainDescription string `json:"-"`
+	// Assets and Controls are what a finding is about, for classify. A
+	// single-control finding has no Controls.
+	Assets   []evaluation.SeenAsset `json:"-"`
+	Controls []string               `json:"-"`
 }
 
 // OldBaselineNote explains why compound findings count as new against a
@@ -291,8 +318,8 @@ type BaselineFinding struct {
 func OldBaselineNote(baseline []BaselineFinding, recordsCompound bool, newFindings []BaselineFinding) string {
 	records := recordsCompound || slices.ContainsFunc(baseline, func(b BaselineFinding) bool { return b.FindingID != "" })
 	newCompound := 0
-	for _, f := range newFindings {
-		if f.FindingID != "" {
+	for i := range newFindings {
+		if newFindings[i].FindingID != "" {
 			newCompound++
 		}
 	}

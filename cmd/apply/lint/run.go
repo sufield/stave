@@ -19,7 +19,7 @@ import (
 // command imports only pkg/stave, cmd/cmdutil, and the exempt CLI helpers.
 type Input struct {
 	Stdin    io.Reader
-	Out      io.Writer // already quiet/format-resolved via compose.ResolveStdout
+	Out      io.Writer
 	Stderr   io.Writer
 	Format   string
 	Quiet    bool
@@ -73,8 +73,8 @@ func runValidateProject(ctx context.Context, in Input) error {
 
 	// Staleness (--assert-recent) trips after the report prints, mapping to
 	// exit 2 via UserError — matching the command's pre-facade behavior.
-	if res.StaleMessage != "" {
-		return &ui.UserError{Err: errors.New(res.StaleMessage)}
+	if res.StaleErr != nil {
+		return &ui.UserError{Err: res.StaleErr}
 	}
 
 	if res.ExitErr == nil && !in.Quiet {

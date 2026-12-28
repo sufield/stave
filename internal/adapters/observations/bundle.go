@@ -42,6 +42,7 @@ func (l *ObservationLoader) parseBundle(data []byte) ([]asset.Snapshot, error) {
 		return nil, errors.New("observation bundle contains no snapshots (expected a top-level `snapshots` array)")
 	}
 	snaps := make([]asset.Snapshot, 0, len(bundle.Snapshots))
+	sources := make([]string, 0, len(bundle.Snapshots))
 	for i, raw := range bundle.Snapshots {
 		entry, err := withObservationSchema(raw)
 		if err != nil {
@@ -67,6 +68,10 @@ func (l *ObservationLoader) parseBundle(data []byte) ([]asset.Snapshot, error) {
 			return nil, err
 		}
 		snaps = append(snaps, snap)
+		sources = append(sources, source)
+	}
+	if err := appcontracts.RejectConflicts(snaps, sources); err != nil {
+		return nil, err //nolint:wrapcheck // the caller adds the bundle's name.
 	}
 	return snaps, nil
 }

@@ -58,11 +58,9 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 	}
 
 	// --all evaluates the full catalog and renders findings grouped per service
-	// then compound, so any --pack/--services scoping is ignored and the report
-	// format is JSON internally (re-rendered staged below).
+	// then compound; the report format is JSON internally (re-rendered staged below).
 	reportFormat := string(sio.Format)
 	if opts.AllStaged {
-		packAllow = nil
 		reportFormat = "json"
 	}
 
@@ -81,14 +79,12 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 		SanitizeIDs:        cs.GlobalFlags.Sanitize,
 		PathMode:           string(cs.GlobalFlags.PathMode),
 		Format:             reportFormat,
-		Verbose:            opts.Verbose,
+		Verbose:            cs.GlobalFlags.Verbose,
 		AckFile:            opts.AcknowledgmentFile,
 		IntegrityManifest:  opts.IntegrityManifest,
 		IntegrityPublicKey: opts.IntegrityPublicKey,
 		TracePath:          opts.TracePath,
 		AssertRecent:       opts.AssertRecent,
-		FreshnessThreshold: opts.FreshnessThreshold,
-		SkipFreshness:      opts.SkipFreshness,
 		Stdin:              cs.Stdin,
 		IncludeAtomic:      opts.IncludeAtomic || opts.AllStaged,
 		FindingsOnly:       opts.FindingsOnly,

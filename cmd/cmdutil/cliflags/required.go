@@ -26,3 +26,12 @@ func MustMarkRequired(cmd *cobra.Command, flag string) {
 		panic(fmt.Sprintf("cliflags.MustMarkRequired: flag %q: %v", flag, err))
 	}
 }
+
+// MustComplete registers the fixed values of a flag, for shell completion and
+// for ApplyEnv. A misspelled flag name panics at startup, as in
+// MustMarkRequired.
+func MustComplete(cmd *cobra.Command, flag string, values ...string) {
+	if err := cmd.RegisterFlagCompletionFunc(flag, CompleteFixed(values...)); err != nil {
+		panic(fmt.Sprintf("cliflags.MustComplete: flag %q: %v", flag, err))
+	}
+}

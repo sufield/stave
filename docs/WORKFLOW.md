@@ -76,7 +76,7 @@ Remediate the criticals first (each finding carries a `remediation` hint and a d
 stave diff testdata/e2e/e2e-01-violation/observations testdata/e2e/e2e-01-violation/observations --controls internal/controls
 ```
 
-Reports **RESOLVED / STILL-FAILING / NEW**. Each `--after` can become the next `--before`.
+Reports `remediated`, `open`, `regressions`, `not_seen` and `undecided`. Exit 0 means everything was seen and is fixed, 3 that findings remain or appeared, 5 that some are not seen or undecided. Each `--after` can become the next `--before`.
 
 ## Step 8 — Repeat
 

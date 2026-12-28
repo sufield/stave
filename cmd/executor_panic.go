@@ -3,20 +3,17 @@ package cmd
 import (
 	"fmt"
 	"log/slog"
-	"regexp"
 	"runtime/debug"
-	"strconv"
-	"strings"
 
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
-	"github.com/sufield/stave/internal/sanitize"
 )
 
 func (a *App) recoverExecutePanic() {
 	if recovered := recover(); recovered != nil {
 		stack := debug.Stack()
 
+		a.prepareSanitizer()
 		panicMsg := panicMessageFromValue(recovered)
 		sanitized := a.sanitizeExecuteMessage(panicMsg)
 
@@ -82,96 +79,14 @@ func panicMessageFromValue(recovered any) string {
 	}
 }
 
-// sanitizeExecuteMessage redacts panic message contents before they
-// reach the structured log. The sanitizer is initialized in bootstrap
-// phaseLogging — a panic in an earlier phase (validate, config,
-// context) reaches here with a nil sanitizer.
-//
-// Security note: when the operator passed --sanitize but the panic
-// fired before bootstrap could wire the sanitizer, returning the raw
-// message would leak the very identifiers --sanitize was meant to
-// protect. Apply a conservative fallback redactor that strips the
-// patterns most likely to carry sensitive data — bucket ARNs, account
-// IDs, IP addresses, file paths — so the panic event can still be
-// logged without disclosing what the operator explicitly asked to be
-// hidden. Operators who did not request sanitization see the raw
-// message unchanged.
-//
-// The bootstrap pipeline wires a.sanitizer unconditionally, so the
-// flag check below is what distinguishes "sanitization requested" from
-// "sanitizer happens to exist." Without it, every error message had
-// its user-supplied paths redacted to `<redacted>` regardless of the
-// flag — making first-time debugging impossible because the user
-// could not see the path they had just typed.
+// sanitizeExecuteMessage masks a message if the user asked for it. Without
+// --sanitize it stays whole, so the user sees the path they typed.
 func (a *App) sanitizeExecuteMessage(message string) string {
 	if !a.Flags.Sanitize {
 		return message
 	}
-	if a.sanitizer != nil {
-		return a.sanitizer.ScrubMessage(message)
+	if a.sanitizer == nil {
+		a.initSanitizer()
 	}
-	return fallbackScrubMessage(message)
-}
-
-// fallbackScrubMessage applies a minimal set of redactions for the
-// pre-bootstrap panic path. Conservative on purpose — better to over-
-// redact in this rare path than to leak through it.
-var fallbackScrubPatterns = []*regexp.Regexp{
-	regexp.MustCompile(sanitize.ARNPartition + `[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:[^\s"'<>]+`),
-	regexp.MustCompile(`\b\d{12}\b`), // account IDs
-	// Absolute paths: at least one `/segment/` followed by a non-slash
-	// terminal segment. The earlier `{2,}` minimum required two
-	// intermediate components, so single-deep paths like `/etc/passwd`
-	// or `/tmp/foo` slipped through unredacted in the pre-bootstrap
-	// panic path. `+` matches both shallow and deep paths.
-	regexp.MustCompile(`/(?:[^/\s:"'<>]+/)+[^/\s:"'<>]+`),
-}
-
-// ipv4Candidate matches a four-octet dotted candidate. The regex is
-// permissive on its own: each octet is 1-3 digits without range
-// validation. The accompanying scrubber routine rejects matches that
-// fail octet-range validation (any octet > 255) or that look like
-// software version strings (preceded by `v` or followed by another
-// dotted numeric segment, suggesting a fifth piece). The earlier
-// shape was a single `\b\d{1,3}(?:\.\d{1,3}){3}\b` that produced
-// false-positives on version strings (`1.12.3.4` → `[REDACTED]`)
-// and false-negatives on URL-embedded IPs (`10.0.0.1:8080` was
-// caught only because `:` is not `\w`, but `https://10.0.0.1` has
-// alphanumeric context that `\b` already ignores).
-var ipv4Candidate = regexp.MustCompile(`(\bv?)(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(\.\d+)?`)
-
-func fallbackScrubMessage(s string) string {
-	// Octet-validated IPv4 redaction first so the absolute-path
-	// regex below can't eat an IP-looking suffix.
-	s = ipv4Candidate.ReplaceAllStringFunc(s, func(m string) string {
-		groups := ipv4Candidate.FindStringSubmatch(m)
-		if len(groups) < 4 {
-			return m
-		}
-		// Version-string heuristics:
-		//   - `v` prefix (group 1 == "v"): treat as a version.
-		//   - Trailing `.<digits>` (group 3 non-empty): suggests a
-		//     5+ segment number, also a version.
-		if groups[1] == "v" || groups[3] != "" {
-			return m
-		}
-		// Octet range validation: every part must fit 0..255 to
-		// be a real IPv4.
-		for octet := range strings.SplitSeq(groups[2], ".") {
-			n, err := strconv.Atoi(octet)
-			if err != nil || n > 255 {
-				return m
-			}
-		}
-		// groups[3] (trailing .digits) is empty for normal IPv4-like
-		// matches but a defensive concatenation preserves any
-		// non-sensitive suffix that survives the version-string
-		// early-return — keeps grammar around the redaction point
-		// intact rather than silently truncating the original input.
-		return groups[1] + "[REDACTED]" + groups[3]
-	})
-	for _, re := range fallbackScrubPatterns {
-		s = re.ReplaceAllString(s, "[REDACTED]")
-	}
-	return s
+	return a.sanitizer.ScrubMessage(message)
 }

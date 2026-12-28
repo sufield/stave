@@ -13,6 +13,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -165,8 +166,11 @@ func (a *App) installInterruptHandler() func() {
 
 func (a *App) executeRootCommand() {
 	if cmd, err := a.Root.ExecuteC(); err != nil {
+		if gone := goneFlagBeforeCommand(os.Args[1:]); gone != nil {
+			err = gone
+		}
 		err = a.suggestCommandIfUnknown(err)
-		err = requiredFlagsError(cmd, err)
+		err = cliflags.FlagGroupError(requiredFlagsError(cmd, err))
 		a.handleExecutionError(err)
 	}
 }
@@ -207,7 +211,17 @@ func collectVisibleCommandNames(root *cobra.Command) []string {
 	return names
 }
 
+// prepareSanitizer makes the sanitizer for a failure before bootstrap: masking
+// must not depend on how far the command got.
+func (a *App) prepareSanitizer() {
+	if a.sanitizer == nil {
+		a.Flags.Sanitize = sanitizeRequested(os.Args[1:])
+		a.initSanitizer()
+	}
+}
+
 func (a *App) handleExecutionError(err error) {
+	a.prepareSanitizer()
 	exitCode := ExitCode(err)
 
 	// Log only the root error message, not presentation decoration
@@ -223,7 +237,7 @@ func (a *App) handleExecutionError(err error) {
 		// code.
 		logger = slog.Default()
 	}
-	msg := err.Error()
+	msg := a.errorMessage(err)
 	if idx := strings.Index(msg, "\n"); idx > 0 {
 		msg = msg[:idx]
 	}
@@ -346,11 +360,8 @@ func (a *App) finalizeExecute() {
 
 // printWarningSummary emits a single stderr line when the default
 // warning-suppression mode accumulated any Warn-level records.
-// Skipped in quiet mode (exit-code-only) and when no LogCloser exists.
+// Skipped when no LogCloser exists.
 func (a *App) printWarningSummary() {
-	if a.Flags.Quiet {
-		return
-	}
 	a.bootstrapMu.Lock()
 	closer := a.LogCloser
 	a.bootstrapMu.Unlock()

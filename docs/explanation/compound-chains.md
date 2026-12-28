@@ -36,8 +36,10 @@ A required control is often a marker (`type: marker`). A marker records a fact, 
 
 `stave apply` also reports chains that came close:
 
-- **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place.
+- **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place. A chain that lacks a required marker isn't a near miss: it is about something this asset isn't.
 - **Not fully checked** (`unchecked_chains`): at least one control fails, and enough others are undecided that the chain may already be complete.
+
+A chain that fired may include an asset that is missing from the newest snapshot. `unseen_assets` names it and says when it was last seen. See [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
 
 ## Capabilities and Attack Path Edges
 

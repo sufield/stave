@@ -2,6 +2,7 @@ package stave
 
 import (
 	"slices"
+	"time"
 
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/findings"
@@ -51,6 +52,18 @@ type ChainFinding struct {
 	// AssetID is one representative contributing asset; empty when the
 	// chain spans several assets with no single anchor.
 	AssetID AssetID
+
+	// UnseenAssets lists the chain's assets that the newest snapshot of their
+	// collector lacks, and when each was last captured. Empty when every
+	// asset was seen.
+	UnseenAssets []UnseenAsset
+}
+
+// UnseenAsset is an asset that is missing from the newest snapshot of its
+// collector: it was deleted, or not covered.
+type UnseenAsset struct {
+	AssetID    AssetID
+	LastSeenAt time.Time
 }
 
 // UncheckedChain is a chain that did not fire but may be complete: at least
@@ -108,6 +121,10 @@ type ChainMembershipEntry struct {
 // the library's ChainFinding shape, applying the typed-ChainID
 // conversion at the boundary.
 func convertCompoundFinding(cf *findings.CompoundFinding) ChainFinding {
+	var unseen []UnseenAsset
+	for _, u := range cf.UnseenAssets {
+		unseen = append(unseen, UnseenAsset(u))
+	}
 	return ChainFinding{
 		ChainID:           cf.ChainID,
 		Description:       cf.Description,
@@ -117,6 +134,7 @@ func convertCompoundFinding(cf *findings.CompoundFinding) ChainFinding {
 		Narrative:         cf.Narrative,
 		AttackStages:      attackStagesToStrings(cf.AttackStages),
 		AssetID:           cf.AssetID,
+		UnseenAssets:      unseen,
 	}
 }
 

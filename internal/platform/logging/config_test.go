@@ -88,9 +88,6 @@ func TestDefaultConfig(t *testing.T) {
 	if cfg.Timestamps {
 		t.Error("DefaultConfig().Timestamps should be false")
 	}
-	if cfg.Timings {
-		t.Error("DefaultConfig().Timings should be false")
-	}
 }
 
 func TestNewLogger_TextFormat(t *testing.T) {

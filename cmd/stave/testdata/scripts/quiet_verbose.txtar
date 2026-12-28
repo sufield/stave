@@ -1,9 +1,10 @@
 # Verify --quiet and --verbose flags (clig.dev § Verbosity)
 
-# --quiet suppresses non-essential output
+# --quiet hides the result in every format, but not the warnings
 exec stave apply --controls controls --observations observations-clean --max-unsafe 168h --eval-time 2026-01-11T00:00:00Z --quiet --format json
+! stdout .
 ! stderr 'No violations'
-stdout '"schema_version"'
+stderr 'warnings suppressed'
 
 # --quiet with violations still exits 3
 ! exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --quiet --format json

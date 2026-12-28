@@ -7,6 +7,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -14,8 +15,8 @@ func requiredFlagsCmd() *cobra.Command {
 	c := &cobra.Command{Use: "asff", RunE: func(*cobra.Command, []string) error { return nil }}
 	c.Flags().String("assessment", "", "stave apply JSON output (required)")
 	c.Flags().String("out", "", "Write the `file` here")
-	_ = c.MarkFlagRequired("assessment")
-	_ = c.MarkFlagRequired("out")
+	cliflags.MustMarkRequired(c, "assessment")
+	cliflags.MustMarkRequired(c, "out")
 	return c
 }
 

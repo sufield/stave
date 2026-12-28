@@ -2,6 +2,7 @@
 package observations
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -55,8 +56,8 @@ func NewObservationLoader(opts ...LoaderOption) *ObservationLoader {
 }
 
 // LoadSnapshots loads all JSON snapshots from the given directory.
-// It processes files in sorted order for deterministic loading and supports
-// context cancellation for interruptible operations.
+// The snapshots are ordered by capture time, then by file content, so file
+// names never change a result. Supports context cancellation.
 // The returned LoadResult includes SHA-256 hashes of each file for auditability.
 func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appcontracts.LoadResult, error) {
 	if err := ctx.Err(); err != nil {
@@ -83,7 +84,12 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 		obsFiles = append(obsFiles, fileData{entry.Name(), path, data})
 	}
 
-	var snapshots []asset.Snapshot
+	type entry struct {
+		snap asset.Snapshot
+		file string
+		hash string
+	}
+	var loaded []entry
 	fileHashes := make(map[string]string, len(obsFiles))
 	total := len(obsFiles)
 
@@ -96,10 +102,24 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 		if err != nil {
 			return appcontracts.LoadResult{}, fmt.Errorf("load snapshot %s: %w", f.path, err)
 		}
-		snapshots = append(snapshots, snaps...)
+		for _, snap := range snaps {
+			loaded = append(loaded, entry{snap, f.name, hash})
+		}
 		fileHashes[f.name] = hash
 
 		l.onProgress(i+1, total)
+	}
+
+	slices.SortStableFunc(loaded, func(a, b entry) int {
+		return cmp.Or(a.snap.CapturedAt.Compare(b.snap.CapturedAt), strings.Compare(a.hash, b.hash))
+	})
+	snapshots := make([]asset.Snapshot, len(loaded))
+	names := make([]string, len(loaded))
+	for i := range loaded {
+		snapshots[i], names[i] = loaded[i].snap, loaded[i].file
+	}
+	if err := appcontracts.RejectConflicts(snapshots, names); err != nil {
+		return appcontracts.LoadResult{}, err //nolint:wrapcheck // names both files already.
 	}
 
 	hashes := buildInputHashes(fileHashes)

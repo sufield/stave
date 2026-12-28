@@ -49,7 +49,7 @@ func TestGateRenderResult_NonEmptyOutput(t *testing.T) {
 	}
 	for _, format := range []string{"json", "text"} {
 		t.Run(format, func(t *testing.T) {
-			out, err := gateRenderResult(format, false, result)
+			out, err := gateRenderResult(format, result)
 			if err != nil {
 				t.Fatalf("gateRenderResult(%q): unexpected error: %v", format, err)
 			}
@@ -57,31 +57,5 @@ func TestGateRenderResult_NonEmptyOutput(t *testing.T) {
 				t.Errorf("gateRenderResult(%q) produced empty output", format)
 			}
 		})
-	}
-}
-
-func TestGateRenderResult_QuietSuppressesText(t *testing.T) {
-	result := &stave.GateResult{
-		Policy: stave.GateFailOnAnyViolation,
-		Passed: true,
-		Reason: "no violations",
-	}
-	out, err := gateRenderResult("text", true, result)
-	if err != nil {
-		t.Fatalf("gateRenderResult(text, quiet): unexpected error: %v", err)
-	}
-	if len(out) != 0 {
-		t.Errorf("quiet text render should suppress output, got %q", out)
-	}
-}
-
-func TestGateRenderResult_JSONAlwaysEmits(t *testing.T) {
-	result := &stave.GateResult{Policy: stave.GateFailOnAnyViolation, Passed: true, Reason: "ok"}
-	out, err := gateRenderResult("json", true, result)
-	if err != nil {
-		t.Fatalf("gateRenderResult(json, quiet): unexpected error: %v", err)
-	}
-	if len(out) == 0 {
-		t.Error("json render should always emit, even when quiet")
 	}
 }

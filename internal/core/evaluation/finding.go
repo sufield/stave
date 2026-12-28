@@ -84,14 +84,20 @@ const (
 // Finding represents a detected control violation.
 // A Finding is purely factual: evidence + classification, no advice.
 type Finding struct {
-	FindingID          kernel.FindingID         `json:"finding_id"`
-	ControlID          kernel.ControlID         `json:"control_id"`
-	ControlName        string                   `json:"control_name"`
-	ControlDescription string                   `json:"control_description"`
-	AssetID            asset.ID                 `json:"asset_id"`
-	AssetType          kernel.AssetType         `json:"asset_type"`
-	AssetVendor        kernel.Vendor            `json:"asset_vendor"`
-	ObservedAt         time.Time                `json:"observed_at,omitzero"`
+	FindingID          kernel.FindingID `json:"finding_id"`
+	ControlID          kernel.ControlID `json:"control_id"`
+	ControlName        string           `json:"control_name"`
+	ControlDescription string           `json:"control_description"`
+	AssetID            asset.ID         `json:"asset_id"`
+	AssetType          kernel.AssetType `json:"asset_type"`
+	AssetVendor        kernel.Vendor    `json:"asset_vendor"`
+	ObservedAt         time.Time        `json:"observed_at,omitzero"`
+	// ListedMissingFields is set only on a finding read back from a report,
+	// which lists the fields but not the evidence.
+	ListedMissingFields []string `json:"missing_fields,omitempty"`
+	// AssetLastSeenAt is set only when the asset is missing from the newest
+	// snapshot: when it was last captured.
+	AssetLastSeenAt    time.Time                `json:"asset_last_seen_at,omitzero"`
 	Source             *asset.SourceRef         `json:"source,omitempty"`
 	Evidence           Evidence                 `json:"evidence"`
 	ControlSeverity    policy.Severity          `json:"control_severity,omitempty"`
@@ -105,8 +111,11 @@ type Finding struct {
 	// InconclusiveReason is set when the check ran but could not decide
 	// (e.g. snapshots too far apart to prove a duration bound). Such a
 	// finding is indeterminate: safety is not proven.
-	InconclusiveReason string            `json:"inconclusive_reason,omitempty"`
-	ScopeTags          []kernel.ScopeTag `json:"scope_tags,omitempty"`
+	InconclusiveReason string `json:"inconclusive_reason,omitempty"`
+	// PassesNow is set on an inconclusive check whose control passes on the
+	// newest snapshot: only the history is too short or has gaps.
+	PassesNow bool              `json:"passes_now,omitempty"`
+	ScopeTags []kernel.ScopeTag `json:"scope_tags,omitempty"`
 
 	// ChainMembership is non-empty when this finding is a member
 	// of one or more chains that are currently firing.
@@ -142,7 +151,6 @@ type Finding struct {
 	// Confidence qualifies the certainty of this finding's verdict.
 	Confidence      ConfidenceLevel `json:"confidence,omitempty"`
 	ConfidenceBasis ConfidenceBasis `json:"confidence_basis,omitempty"`
-	FreshnessReason string          `json:"freshness_reason,omitempty"`
 
 	// ReasoningTrace lists the predicate leaf clauses that the engine
 	// evaluated to produce this finding, each paired with the observed
@@ -261,6 +269,9 @@ func isAbsenceOperator(op predicate.Operator) bool {
 // properties when this finding was produced. Only meaningful when
 // IsIndeterminate returns true.
 func (f *Finding) MissingFields() []string {
+	if f.ListedMissingFields != nil {
+		return f.ListedMissingFields
+	}
 	confirmed := policy.ConfirmedDisjunctions(f.Evidence.Misconfigurations)
 
 	var fields []string

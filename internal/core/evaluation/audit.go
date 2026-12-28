@@ -141,15 +141,13 @@ type UnevaluatedAsset struct {
 	AssetType kernel.AssetType `json:"asset_type"`
 }
 
-// InputFreshness summarises the age of the input snapshots relative to
-// a staleness threshold. Populated by the post-eval freshness pass
-// (FM-034). Nil when --skip-freshness is active or no threshold applies.
-type InputFreshness struct {
-	MostRecent     string  `json:"most_recent"`
-	AgeHours       float64 `json:"age_hours"`
-	ThresholdHours float64 `json:"threshold_hours"`
-	Stale          bool    `json:"stale"`
-	StaleFindings  int     `json:"stale_findings"`
+// SeenAsset says when an asset was last captured, so that a comparison can tell
+// a fixed asset from one that is missing.
+type SeenAsset struct {
+	AssetID    asset.ID  `json:"asset_id"`
+	LastSeenAt time.Time `json:"last_seen_at,omitzero"`
+	// NotSeen: it is missing from its collector's newest snapshot.
+	NotSeen bool `json:"not_seen,omitempty"`
 }
 
 // SkippedControl identifies a control that was ignored during the run.
@@ -177,6 +175,7 @@ type ComplianceReport struct {
 	Findings              []Finding               `json:"findings"`
 	IndeterminateFindings []Finding               `json:"indeterminate_findings,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAsset      `json:"unevaluated_assets,omitempty"`
+	Assets                []SeenAsset             `json:"assets,omitempty"`
 	MarkerFindings        []Finding               `json:"marker_findings,omitempty"`
 	// UndecidedMarkers are markers whose field is missing. Chain detection
 	// reads them; no report lists them.
@@ -186,7 +185,6 @@ type ComplianceReport struct {
 	NearMissChains     []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
 	UncheckedChains    []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
 	AttackStageSummary map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
-	InputFreshness     *InputFreshness               `json:"input_freshness,omitempty"`
 	SkippedControls    []SkippedControl              `json:"skipped_controls,omitempty"`
 	ExemptedAssets     []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
 	Metadata           Metadata                      `json:"-"`

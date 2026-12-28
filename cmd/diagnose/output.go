@@ -12,7 +12,6 @@ import (
 )
 
 // Presenter handles formatting and writing diagnostic results.
-// The writer W must be pre-resolved by the caller (use io.Discard for quiet mode).
 type Presenter struct {
 	W        io.Writer
 	Format   cmdutil.OutputFormat
@@ -39,6 +38,12 @@ func (p *Presenter) RenderReport(report *diagops.DiagnosisReport) error {
 
 // RenderDetail writes a single-finding deep-dive result.
 func (p *Presenter) RenderDetail(detail *diagops.FindingDetail) error {
+	if p.Template != "" {
+		if err := ui.ExecuteTemplate(p.W, p.Template, detail); err != nil {
+			return fmt.Errorf("execute template: %w", err)
+		}
+		return nil
+	}
 	renderer, err := NewDetailRenderer(p.Format)
 	if err != nil {
 		return err

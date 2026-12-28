@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations/schema"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
+	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // Sentinel errors for observation normalization.
@@ -53,10 +54,14 @@ func normalizeSnapshotTypes(snapshot *asset.Snapshot) error {
 		id := snapshot.Assets[i].ID
 		if j, ok := first[id]; ok {
 			if !reflect.DeepEqual(snapshot.Assets[j], snapshot.Assets[i]) {
+				msg := func(id string) string {
+					return fmt.Sprintf("snapshot captured at %s lists asset %q twice with different contents", snapshot.CapturedAt.Format(time.RFC3339), id)
+				}
 				return &appcontracts.FixableError{
-					Err:    fmt.Errorf("snapshot captured at %s lists asset %q twice with different contents", snapshot.CapturedAt.Format(time.RFC3339), id),
-					Fix:    "List each asset once per snapshot: remove or merge the conflicting entry in the collector output.",
-					Reason: "With two different entries for one asset, Stave would evaluate only one of them and could miss findings on the other.",
+					Err:       errors.New(msg(string(id))),
+					Fix:       "List each asset once per snapshot: remove or merge the conflicting entry in the collector output.",
+					Reason:    "With two different entries for one asset, Stave would evaluate only one of them and could miss findings on the other.",
+					Sanitized: func(s kernel.Sanitizer) string { return msg(s.ID(string(id))) },
 				}
 			}
 			continue

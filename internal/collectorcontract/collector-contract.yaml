@@ -15,6 +15,9 @@
 # "the collector did not evaluate this field." It does NOT mean
 # false. Predicates that test `op: eq, value: false` will not
 # match null — this is by design.
+#
+# An entry without a type is a field that controls only test for being
+# present or missing. Any value will do, so lint accepts any type.
 
 version: "1.0"
 
@@ -569,7 +572,7 @@ contracts:
       - CTL.BEDROCK.KB.OVERPERM.S3.001
 
   - field: ai.knowledge_base.target_bucket_arn
-    type: boolean
+    type: string
     consumers:
       - CTL.BEDROCK.KB.MARKER.INDEXES.001
 
@@ -1644,17 +1647,14 @@ contracts:
       - CTL.K8S.APISERVER.AUTHZ.001
 
   - field: apiserver.client_ca_file
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.CLIENT.CA.001
 
   - field: apiserver.encryption_provider_config
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.ENCRYPT.PROV.001
 
   - field: apiserver.etcd_certfile
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.ETCD.CERT.001
 
@@ -1664,7 +1664,6 @@ contracts:
       - CTL.K8S.APISERVER.INSECURE.PORT.001
 
   - field: apiserver.kubelet_certificate_authority
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.KUBELET.CERT.001
 
@@ -1674,17 +1673,14 @@ contracts:
       - CTL.K8S.APISERVER.PROFILING.001
 
   - field: apiserver.service_account_key_file
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.SA.KEY.001
 
   - field: apiserver.tls_cert_file
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.TLS.CERT.001
 
   - field: apiserver.token_auth_file
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.TOKEN.AUTH.001
 
@@ -3933,7 +3929,6 @@ contracts:
       - CTL.CLOUDFRONT.HTTPS.ONLY.001
 
   - field: cdn.waf_web_acl_id
-    type: boolean
     consumers:
       - CTL.CLOUDFRONT.WAF.001
 
@@ -8082,7 +8077,6 @@ contracts:
       - CTL.K8S.CM.PROFILING.001
 
   - field: controller_manager.root_ca_file
-    type: boolean
     consumers:
       - CTL.K8S.CM.ROOT.CA.001
 
@@ -8092,7 +8086,6 @@ contracts:
       - CTL.K8S.CM.ROTATE.CERTS.001
 
   - field: controller_manager.service_account_private_key_file
-    type: boolean
     consumers:
       - CTL.K8S.CM.SA.KEY.001
 
@@ -8327,7 +8320,6 @@ contracts:
       - CTL.KMS.STATE.PENDINGIMPORT.001
 
   - field: cryptography.kms_key_id
-    type: boolean
     consumers:
       - CTL.KMS.ISOLATION.001
 
@@ -10162,7 +10154,6 @@ contracts:
       - CTL.K8S.ETCD.AUTO.TLS.001
 
   - field: etcd.cert_file
-    type: boolean
     consumers:
       - CTL.K8S.ETCD.CERT.001
 
@@ -10172,7 +10163,6 @@ contracts:
       - CTL.K8S.ETCD.CLIENT.AUTH.001
 
   - field: etcd.key_file
-    type: boolean
     consumers:
       - CTL.K8S.ETCD.CERT.001
 
@@ -10182,12 +10172,10 @@ contracts:
       - CTL.K8S.ETCD.PEER.AUTO.TLS.001
 
   - field: etcd.peer_cert_file
-    type: boolean
     consumers:
       - CTL.K8S.ETCD.PEER.CERT.001
 
   - field: etcd.peer_key_file
-    type: boolean
     consumers:
       - CTL.K8S.ETCD.PEER.KEY.001
 
@@ -14883,7 +14871,6 @@ contracts:
       - CTL.LIFECYCLE.STAGING.STALE.001
 
   - field: identity.tags.role-type
-    type: boolean
     consumers:
       - CTL.IAM.ROLE.INTENTMISMATCH.001
       - CTL.IAM.ROLE.INTENTTAG.001
@@ -16262,7 +16249,6 @@ contracts:
       - CTL.K8S.KUBELET.AUTHZ.001
 
   - field: kubelet.client_ca_file
-    type: boolean
     consumers:
       - CTL.K8S.KUBELET.CLIENT.CA.001
 
@@ -16272,7 +16258,6 @@ contracts:
       - CTL.K8S.KUBELET.EVENTRECORD.001
 
   - field: kubelet.hostname_override
-    type: boolean
     consumers:
       - CTL.K8S.KUBELET.HOSTNAME.001
 
@@ -16302,7 +16287,6 @@ contracts:
       - CTL.K8S.KUBELET.STREAMING.001
 
   - field: kubelet.tls_cert_file
-    type: boolean
     consumers:
       - CTL.K8S.KUBELET.TLS.001
 
@@ -23422,7 +23406,6 @@ contracts:
       - CTL.S3.VERSION.002
 
   - field: storage.tags.compliance
-    type: boolean
     consumers:
       - CTL.S3.LOCK.001
       - CTL.S3.REPLICATION.001
@@ -23454,7 +23437,6 @@ contracts:
       - CTL.S3.REPLICATION.002
 
   - field: storage.tags.data-retention
-    type: boolean
     consumers:
       - CTL.S3.LIFECYCLE.001
 
@@ -23474,7 +23456,6 @@ contracts:
       - CTL.S3.TENANT.ISOLATION.001
 
   - field: storage.tags.tenant_prefix
-    type: boolean
     consumers:
       - CTL.S3.TENANT.ISOLATION.001
 

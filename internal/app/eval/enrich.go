@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"cmp"
 	"errors"
 	"slices"
 	"strings"
@@ -129,6 +130,14 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		}
 		r.UnevaluatedAssets = unevaluated
 	}
+	if len(r.Assets) > 0 {
+		r.Assets = slices.Clone(r.Assets)
+		for i := range r.Assets {
+			r.Assets[i].AssetID = asset.ID(s.ID(string(r.Assets[i].AssetID)))
+		}
+		// The order must not hint at the names.
+		slices.SortFunc(r.Assets, func(a, b evaluation.SeenAsset) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	}
 	if r.Metadata.ResolvedPaths.Controls != "" {
 		r.Metadata.ResolvedPaths.Controls = s.Path(r.Metadata.ResolvedPaths.Controls)
 	}
@@ -150,6 +159,10 @@ func sanitizeChainFindings(s kernel.Sanitizer, in []findings.CompoundFinding) []
 				contrib[j] = asset.ID(s.ID(string(a)))
 			}
 			cf.ContributingAssets = contrib
+		}
+		cf.UnseenAssets = slices.Clone(cf.UnseenAssets)
+		for j := range cf.UnseenAssets {
+			cf.UnseenAssets[j].AssetID = asset.ID(s.ID(string(cf.UnseenAssets[j].AssetID)))
 		}
 		out[i] = cf
 	}

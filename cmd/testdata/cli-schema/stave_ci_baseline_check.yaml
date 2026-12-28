@@ -6,13 +6,19 @@ description: |-
     New findings (not in the baseline) are reported. Use --fail-on-new to
     fail the CI pipeline when new violations appear.
 
+    A finding is resolved only when its asset was seen and the control passes. If
+    the asset is missing from the newest snapshot of its collector, the finding is
+    in not_seen; if a field is missing, it is in undecided. Make the evaluation and
+    the baseline with 'stave apply --include-atomic'.
+
     Use --warn-on-resolved to emit a warning when baseline findings disappear.
     Disappearing findings may indicate data loss rather than remediation.
 
     Inputs:
       --in               Path to current evaluation JSON
       --baseline         Path to saved baseline JSON
-      --fail-on-new      Exit 3 when new findings detected (default: true)
+      --fail-on-new      Exit 3 for new findings and 5 when safety is not proven;
+                         false only reports and exits 0 (default: true)
       --warn-on-resolved Warn when baseline findings disappear (default: false)
 
     Exit Codes:
@@ -20,15 +26,16 @@ description: |-
       2    Input error (missing or invalid files)
       3    New findings detected (when --fail-on-new is true)
       4    Internal error
-      5    No new findings, but the evaluation has indeterminate results
-           (data missing, safety not proven; when --fail-on-new is true)
+      5    No new findings, but some are not seen or undecided, or the evaluation has
+           indeterminate results: safety not proven (when --fail-on-new is true)
 usage: stave ci baseline check [flags]
 options:
     - name: baseline
       usage: Path to baseline JSON (required)
     - name: fail-on-new
       default_value: "true"
-      usage: Return exit code 3 when new findings are detected
+      usage: |
+        Return exit code 3 for new findings, and 5 when safety is not proven; false only reports
     - name: help
       shorthand: h
       default_value: "false"
@@ -42,14 +49,12 @@ options:
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
-      usage: 'Allow writing output through symlinks (default: refuse)'
+      usage: |
+        Allow writing files through symlinks; without it, that is an error
     - name: cpu-profile
       usage: Write CPU profile to file
-    - name: force
-      default_value: "false"
-      usage: Allow overwriting existing output files
     - name: log-file
-      usage: 'Write logs to file (default: stderr)'
+      usage: Write logs to file instead of stderr
     - name: log-format
       default_value: text
       usage: 'Log format: text|json'
@@ -58,9 +63,6 @@ inherited_options:
     - name: log-timestamps
       default_value: "false"
       usage: Include timestamps in logs (breaks determinism)
-    - name: log-timings
-      default_value: "false"
-      usage: Include timing information (breaks determinism)
     - name: mem-profile
       usage: Write heap profile to file
     - name: no-color
@@ -68,28 +70,19 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
+        Paths in the report: base (last part only, the default) or full (for apply, diff and ci baseline check) (env: STAVE_PATH_MODE)
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
+        Hide the result, in every format; errors and warnings stay (not for version and completion) (env: STAVE_QUIET)
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
-    - name: strict
-      default_value: "false"
-      usage: |
-        Enable strict integrity checks for embedded registries and references
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output (env: STAVE_SANITIZE)
     - name: verbose
       shorthand: v
       default_value: "0"
       usage: Increase verbosity (-v=INFO, -vv=DEBUG)
-    - name: "yes"
-      shorthand: "y"
-      default_value: "false"
-      usage: |
-        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
       stave ci baseline check --in output/evaluation.json --baseline output/baseline.json
       stave ci baseline check --in output/evaluation.json --baseline output/baseline.json --fail-on-new=false

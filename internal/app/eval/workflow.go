@@ -374,8 +374,12 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 		scopeResolver := risk.NewScopeResolverFromSnapshots(snapshots)
 		report.ChainFindings = risk.DetectChains(failures, chainDefs, controlLookup, scopeResolver)
 		report.ChainFindings = risk.AnnotateDependencies(report.ChainFindings, chainDefs, deps)
+		unseen := asset.Snapshots(snapshots).Unseen()
+		for i := range report.ChainFindings {
+			report.ChainFindings[i].MarkUnseen(unseen)
+		}
 		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, controlLookup, scopeResolver)
-		passed, undecided := collectVerdicts(report)
+		passed, undecided := report.CollectVerdicts()
 		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), scopeResolver)
 		report.UncheckedChains = risk.DetectUncheckedChains(failures, undecided, chainDefs, scopeResolver)
 	}
@@ -451,30 +455,6 @@ func collectFailures(report *evaluation.ComplianceReport) ([]risk.FailingControl
 		failures = append(failures, report.MarkerFindings[i].ToFailingControl())
 	}
 	return failures, violationCount
-}
-
-// collectVerdicts returns the control/asset pairs that passed and those that
-// could not be decided because data is missing, with the missing fields.
-// Missing fields are reported as indeterminate findings, too few snapshots as
-// inconclusive checks.
-func collectVerdicts(report *evaluation.ComplianceReport) (passed []risk.FailingControl, undecided map[risk.FailingControl][]string) {
-	undecided = map[risk.FailingControl][]string{}
-	for i := range report.Checks {
-		c := &report.Checks[i]
-		pair := risk.FailingControl{ControlID: c.ControlID, AssetID: c.AssetID}
-		switch c.Verdict {
-		case evaluation.VerdictPass:
-			passed = append(passed, pair)
-		case evaluation.VerdictInconclusive:
-			undecided[pair] = nil
-		}
-	}
-	for _, list := range [][]evaluation.Finding{report.IndeterminateFindings, report.UndecidedMarkers} {
-		for i := range list {
-			undecided[list[i].ToFailingControl()] = list[i].MissingFields()
-		}
-	}
-	return passed, undecided
 }
 
 // chainMembers matches a chain to its findings: the same control, on an asset

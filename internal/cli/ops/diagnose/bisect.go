@@ -13,6 +13,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
 
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
+	"github.com/sufield/stave/internal/adapters/output"
 	appbisect "github.com/sufield/stave/internal/app/bisect"
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -21,6 +22,7 @@ import (
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/platform/crypto"
 	"github.com/sufield/stave/internal/platform/fsutil"
+	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/internal/util/jsonutil"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -36,6 +38,7 @@ type BisectInput struct {
 	EvalTime    string
 	ResourceARN string
 	Logger      *slog.Logger
+	Sanitizer   *sanitize.Sanitizer
 }
 
 // BisectOutput carries the rendered result of [BisectControl]: the report
@@ -112,6 +115,14 @@ func BisectControl(ctx context.Context, in BisectInput) (BisectOutput, error) {
 		return BisectOutput{}, fmt.Errorf("run bisect engine: %w", err)
 	}
 
+	if in.Sanitizer.MasksNames() {
+		in.Sanitizer.AddNames(snapshots...)
+		result.ResourceARN = in.Sanitizer.Asset(result.ResourceARN)
+		if result.Delta != nil {
+			delta := output.SanitizeObservationDelta(in.Sanitizer, *result.Delta)
+			result.Delta = &delta
+		}
+	}
 	return renderBisect(result, in.Format)
 }
 

@@ -36,7 +36,6 @@ Logging:
   --log-format    Format: text|json (default: text)
   --log-file      Write logs to file instead of stderr
   --log-timestamps  Include timestamps (breaks determinism)
-  --log-timings   Include timing information (breaks determinism)
 
 Sharing:
   --sanitize     Sanitize infrastructure identifiers from output

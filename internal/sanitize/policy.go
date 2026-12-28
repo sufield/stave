@@ -53,9 +53,12 @@ type Policy struct {
 	// matched property values, and source evidence in findings output.
 	SanitizeIDs bool
 
-	// PathMode controls rendering of file paths in errors and logs.
+	// PathMode controls rendering of file paths in reports.
 	// Zero value (PathBase) strips directory prefixes; PathFull preserves them.
 	PathMode PathMode
+
+	// Words are masked in messages, see WithWords.
+	Words []string
 }
 
 // NewSanitizer returns a sanitizer configured from the policy.
@@ -63,5 +66,6 @@ func (p Policy) NewSanitizer() *Sanitizer {
 	return New(
 		WithPathMode(p.PathMode),
 		WithIDSanitization(p.SanitizeIDs),
+		WithWords(p.Words),
 	)
 }

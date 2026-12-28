@@ -14,16 +14,6 @@ import (
 	"github.com/sufield/stave/internal/platform/metadata"
 )
 
-// resolveEnvVarDefaults fills shared flag values from STAVE_* environment
-// variables when the user did not set them explicitly on the command line.
-// Precedence: CLI flag > env var > default.
-func (o *SharedOptions) resolveEnvVarDefaults(cmd *cobra.Command) {
-	o.Format = cmdutil.OutputFormat(cliflags.ResolveFormatEnv(cmd, string(o.Format)))
-	o.ObservationsDir = cliflags.ResolveObservationsEnv(cmd, o.ObservationsDir)
-	o.EvalTimeRaw = cliflags.ResolveEvalTimeEnv(cmd, o.EvalTimeRaw)
-	o.MaxUnsafeDuration = cliflags.ResolveMaxUnsafeEnv(cmd, o.MaxUnsafeDuration)
-}
-
 // SharedOptions contains flags common to both plan and apply.
 type SharedOptions struct {
 	Controls          compose.ControlFlags
@@ -36,12 +26,8 @@ type SharedOptions struct {
 	AllStaged         bool     // --all: evaluate the full catalog, output grouped per service then compound
 	ExcludeLifecycle  []string // --exclude-lifecycle: drop controls with these lifecycle statuses
 
-	// formatSet / obsSet track whether the respective flag was explicitly
-	// set by the user. Both are derived from Cobra in PreRunE and read
-	// thereafter as plain data; downstream code never calls
-	// cmd.Flags().Changed() itself.
-	formatSet bool
-	obsSet    bool
+	// obsSource names what gave ObservationsDir: the flag or its variable.
+	obsSource string
 
 	// spec is the resolved --controls / --exclude-controls.
 	spec compose.ControlSpec
@@ -56,7 +42,7 @@ func (o *SharedOptions) bindCommon(cmd *cobra.Command, defaultFormat cmdutil.Out
 	f.StringSliceVar(&o.Services, "services", nil, "Scope evaluation to controls for these AWS services (comma-separated). Example: stave apply --services iam,s3 -o snapshot/")
 	f.BoolVar(&o.AllStaged, "all", false, "Evaluate the full catalog and print findings grouped per service, then compound, then a summary")
 	f.StringSliceVar(&o.ExcludeLifecycle, "exclude-lifecycle", nil, "Exclude controls with these lifecycle statuses (e.g. eol,sunset)")
-	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", "", cliflags.WithDynamicDefaultHelp("Maximum allowed unsafe duration"))
+	f.StringVar(&o.MaxUnsafeDuration, "max-unsafe", cliflags.EnvDefault("max-unsafe"), "Maximum allowed unsafe duration")
 	f.StringVar(&o.EvalTimeRaw, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
 	o.Format = defaultFormat
 	f.VarP(&o.Format, "format", "f", "Output format (text, json, or sarif)")
@@ -78,31 +64,31 @@ type Options struct {
 	IntegrityManifest  string
 	IntegrityPublicKey string
 	TracePath          string
-	SARIFBaseline      string
 	AssertRecent       string
-	FreshnessThreshold string
-	SkipFreshness      bool
-	Verbose            bool
 	IncludeAtomic      bool   // --include-atomic: show per-control findings alongside compound
 	FindingsOnly       bool   // --findings-only: show only confirmed findings, suppress indeterminate
 	IndeterminateOnly  bool   // --indeterminate-only: show only indeterminate results, suppress findings
 	VerifyKey          string // --verify-key: Ed25519 public key PEM for snapshot attestation verification
+	Strict             bool   // --strict: check the built-in packs first
 	RequireSigned      bool   // --require-signed: refuse to evaluate unsigned snapshots
 }
 
-// Prepare resolves environment/config defaults, normalizes paths,
+// Prepare resolves the control sources, normalizes paths,
 // and validates flags. Called from PreRunE — the single method that
 // connects all Options fields into one cohesive pipeline.
 func (o *Options) Prepare(cmd *cobra.Command) error {
-	o.formatSet = cmd.Flags().Changed("format")
-	o.obsSet = cmd.Flags().Changed("observations")
+	o.obsSource = cliflags.Source(cmd, "observations")
 	spec, err := o.Controls.Spec(cmd)
 	if err != nil {
 		return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 	}
 	o.spec = spec
 	o.normalize()
-	o.resolveEnvVarDefaults(cmd)
+	if o.ObservationsDir == "-" {
+		if err := cliflags.RejectFlags(cmd, "--observations - (stdin)", "assert-recent"); err != nil {
+			return err //nolint:wrapcheck // names both flags (exit 2).
+		}
+	}
 	return o.validate()
 }
 
@@ -111,7 +97,6 @@ func (o *Options) normalize() {
 	o.AcknowledgmentFile = fsutil.CleanUserPath(o.AcknowledgmentFile)
 	o.IntegrityManifest = fsutil.CleanUserPath(o.IntegrityManifest)
 	o.IntegrityPublicKey = fsutil.CleanUserPath(o.IntegrityPublicKey)
-	o.SARIFBaseline = fsutil.CleanUserPath(o.SARIFBaseline)
 	o.VerifyKey = fsutil.CleanUserPath(o.VerifyKey)
 }
 
@@ -135,9 +120,11 @@ Inputs:
                             (comma-separated, e.g. iam,s3 — see "stave plan")
   --all                     Evaluate the full catalog; print findings grouped per
                             service, then compound, then a summary
-  --max-unsafe              Maximum allowed unsafe duration; 0 allows no time (default: STAVE_MAX_UNSAFE, else 7d)
+  --max-unsafe              Maximum allowed unsafe duration; 0 allows no time (default: 168h)
   --eval-time                     Evaluation reference timestamp (RFC3339) for deterministic output
   --format, -f              Output format: text, json, or sarif (default: text)
+  --verbose, -v             Also show the evidence, the trace and the fix of each
+                            finding in text output, and the warnings
   --acknowledgment-file     Acceptance file written by "stave exempt": acknowledgments,
                             exceptions and asset exemptions
 
@@ -161,7 +148,7 @@ Remediation scope:
   AI-prompt-ready context in findings[].remediation_context). It
   does NOT execute remediation. Pipe apply output to downstream
   tooling — AI prompts, CI/CD pipelines, ticket systems — for fix
-  generation. There is no --apply-fixes flag and no auto-fix mode;
+  generation. No flag makes Stave change your cloud;
   the boundary is the data, not the change.` + metadata.OfflineHelpSuffix,
 		Example: `  # Standard evaluation
   stave apply --controls ./controls --observations ./obs --format json
@@ -196,9 +183,8 @@ Remediation scope:
 	opts.bindCommon(cmd, cmdutil.FormatText)
 	opts.bindApplySpecific(cmd)
 	markMutuallyExclusive(cmd)
-	// Completion registration is best-effort — if it fails, help output
-	// loses tab completion but the command still works.
-	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed(cliflags.FormatsTextJSONSARIF...))
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSONSARIF...)
+	cliflags.MustComplete(cmd, "exclude-lifecycle", "active", "maintenance", "sunset", "eol")
 
 	return cmd
 }
@@ -209,15 +195,12 @@ func (o *Options) bindApplySpecific(cmd *cobra.Command) {
 	f.StringVar(&o.IntegrityManifest, "integrity-manifest", "", "Path to manifest JSON containing expected hashes")
 	f.StringVar(&o.IntegrityPublicKey, "integrity-public-key", "", "Path to Ed25519 public key for signed manifests")
 	f.StringVar(&o.TracePath, "trace", "", "Write full step-by-step audit trace to file. Every finding already emits a compact reasoning_trace inline (rendered as prose in text output, as raw DSL in JSON/SARIF); this flag writes the full Assessment.Steps[] superset to a separate file for users who want the precise predicate-DSL form or per-step timing.")
-	f.StringVar(&o.SARIFBaseline, "baseline", "", "SARIF baseline file for baseline state comparison")
-	f.StringVar(&o.AssertRecent, "assert-recent", "", "Fail if no snapshot newer than this duration (e.g. 48h)")
-	f.StringVar(&o.FreshnessThreshold, "freshness-threshold", "24h", "Snapshot age beyond which finding confidence is downgraded to LOW (e.g. 24h, 168h)")
-	f.BoolVar(&o.SkipFreshness, "skip-freshness", false, "Disable snapshot freshness qualification (all findings report original confidence)")
-	f.BoolVarP(&o.Verbose, "verbose", "v", false, "Show full evidence, reasoning, and remediation for each finding")
-	f.BoolVar(&o.IncludeAtomic, "include-atomic", false, "Include per-control (atomic) findings in output (default: compound findings only)")
+	f.StringVar(&o.AssertRecent, "assert-recent", "", "Fail if the newest snapshot of any collector is older than this duration (e.g. 48h)")
+	f.BoolVar(&o.IncludeAtomic, "include-atomic", false, "Include per-control (atomic) findings in output, not only compound findings")
 	f.BoolVar(&o.FindingsOnly, "findings-only", false, "Show only confirmed findings, suppress indeterminate results")
 	f.BoolVar(&o.IndeterminateOnly, "indeterminate-only", false, "Show only indeterminate results, suppress confirmed findings")
 	f.StringVar(&o.VerifyKey, "verify-key", "", "Path to Ed25519 public key PEM for snapshot attestation verification")
+	f.BoolVar(&o.Strict, "strict", false, "Check the built-in control packs before the evaluation, and stop if one is damaged")
 	f.BoolVar(&o.RequireSigned, "require-signed", false, "Refuse to evaluate unsigned (unattested) snapshots")
 }
 
@@ -231,4 +214,8 @@ func (o *Options) validate() error {
 // markMutuallyExclusive registers flag groups that cannot be combined.
 func markMutuallyExclusive(cmd *cobra.Command) {
 	cmd.MarkFlagsMutuallyExclusive("findings-only", "indeterminate-only")
+	// --all covers the whole catalog, in its own layout.
+	for _, f := range []string{"pack", "services", "format", "include-atomic", "findings-only", "indeterminate-only"} {
+		cmd.MarkFlagsMutuallyExclusive("all", f)
+	}
 }

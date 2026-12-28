@@ -16,7 +16,7 @@ description: |-
     doesn't change the result.
 
     Inputs:
-      --policy          CI failure policy mode (default: STAVE_CI_FAILURE_POLICY, else fail_on_any_violation)
+      --policy          CI failure policy mode (default: fail_on_any_violation)
       --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
       --baseline        Path to baseline JSON (required for fail_on_new_violation)
       --controls, -i    Control sources for fail_on_overdue_upcoming: a control
@@ -55,10 +55,10 @@ options:
       shorthand: i
       default_value: '[]'
       usage: |
-        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls (env: STAVE_CONTROLS)
     - name: eval-time
       usage: |
-        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (env: STAVE_EVAL_TIME)
     - name: exclude-controls
       default_value: '[]'
       usage: |
@@ -66,7 +66,7 @@ options:
     - name: format
       shorthand: f
       default_value: text
-      usage: 'Output format: text or json'
+      usage: 'Output format: text or json (env: STAVE_FORMAT)'
     - name: help
       shorthand: h
       default_value: "false"
@@ -76,27 +76,27 @@ options:
       usage: |
         Path to evaluation JSON, or - for stdin (required for fail_on_any_violation and fail_on_new_violation)
     - name: max-unsafe
+      default_value: 168h
       usage: |
-        How long an asset may stay unsafe, for controls without their own limit (used by fail_on_overdue_upcoming) Resolved default may come from STAVE_* env vars, else built-in.
+        How long an asset may stay unsafe, for controls without their own limit (used by fail_on_overdue_upcoming) (env: STAVE_MAX_UNSAFE)
     - name: observations
       shorthand: o
       default_value: observations
       usage: |
-        Path to observation snapshots directory (used by fail_on_overdue_upcoming)
+        Path to observation snapshots directory (used by fail_on_overdue_upcoming) (env: STAVE_OBSERVATIONS)
     - name: policy
+      default_value: fail_on_any_violation
       usage: |
-        CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming Resolved default may come from STAVE_* env vars, else built-in.
+        CI failure policy mode: fail_on_any_violation, fail_on_new_violation, fail_on_overdue_upcoming (env: STAVE_CI_FAILURE_POLICY)
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
-      usage: 'Allow writing output through symlinks (default: refuse)'
+      usage: |
+        Allow writing files through symlinks; without it, that is an error
     - name: cpu-profile
       usage: Write CPU profile to file
-    - name: force
-      default_value: "false"
-      usage: Allow overwriting existing output files
     - name: log-file
-      usage: 'Write logs to file (default: stderr)'
+      usage: Write logs to file instead of stderr
     - name: log-format
       default_value: text
       usage: 'Log format: text|json'
@@ -105,9 +105,6 @@ inherited_options:
     - name: log-timestamps
       default_value: "false"
       usage: Include timestamps in logs (breaks determinism)
-    - name: log-timings
-      default_value: "false"
-      usage: Include timing information (breaks determinism)
     - name: mem-profile
       usage: Write heap profile to file
     - name: no-color
@@ -115,28 +112,19 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
+        Paths in the report: base (last part only, the default) or full (for apply, diff and ci baseline check) (env: STAVE_PATH_MODE)
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
+        Hide the result, in every format; errors and warnings stay (not for version and completion) (env: STAVE_QUIET)
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
-    - name: strict
-      default_value: "false"
-      usage: |
-        Enable strict integrity checks for embedded registries and references
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output (env: STAVE_SANITIZE)
     - name: verbose
       shorthand: v
       default_value: "0"
       usage: Increase verbosity (-v=INFO, -vv=DEBUG)
-    - name: "yes"
-      shorthand: "y"
-      default_value: "false"
-      usage: |
-        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
 example: |4-
       # Fail on any findings in evaluation output
       stave ci gate --policy fail_on_any_violation --in output/evaluation.json

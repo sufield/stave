@@ -1,6 +1,8 @@
 package bisect
 
 import (
+	"bytes"
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -10,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )
 
 // LoadSnapshotDir reads all JSON snapshot files from a directory, parses
@@ -22,7 +25,12 @@ func LoadSnapshotDir(dir string, readFile func(string) ([]byte, error), logger *
 		return nil, fmt.Errorf("read snapshot directory %q: %w", dir, err)
 	}
 
-	var snapshots []asset.Snapshot
+	type loaded struct {
+		snap asset.Snapshot
+		name string
+		data []byte
+	}
+	var files []loaded
 	for _, entry := range entries {
 		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".json") {
 			continue
@@ -43,16 +51,25 @@ func LoadSnapshotDir(dir string, readFile func(string) ([]byte, error), logger *
 			logger.Warn("skipping snapshot without captured_at", "path", path)
 			continue
 		}
-		snapshots = append(snapshots, snap)
+		files = append(files, loaded{snap, entry.Name(), data})
 	}
 
-	if len(snapshots) == 0 {
+	if len(files) == 0 {
 		return nil, fmt.Errorf("no valid snapshots found in %q", dir)
 	}
 
-	slices.SortFunc(snapshots, func(a, b asset.Snapshot) int {
-		return a.CapturedAt.Compare(b.CapturedAt)
+	// At equal times the content decides the order, so file names never do.
+	slices.SortFunc(files, func(a, b loaded) int {
+		return cmp.Or(a.snap.CapturedAt.Compare(b.snap.CapturedAt), bytes.Compare(a.data, b.data))
 	})
+	snapshots := make([]asset.Snapshot, len(files))
+	names := make([]string, len(files))
+	for i := range files {
+		snapshots[i], names[i] = files[i].snap, files[i].name
+	}
+	if err := appcontracts.RejectConflicts(snapshots, names); err != nil {
+		return nil, err //nolint:wrapcheck // names both files already.
+	}
 
 	return snapshots, nil
 }

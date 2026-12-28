@@ -15,9 +15,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	"github.com/sufield/stave/internal/app/capabilities"
-	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/util/jsonutil"
@@ -191,18 +191,10 @@ Examples:
   stave version --capabilities | jq '.observation_support.schemas'` + OfflineHelpSuffix,
 		Example:       `  stave version --verify`,
 		Args:          cobra.NoArgs,
+		Annotations:   map[string]string{cmdutil.AnnotationNoNames: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			set := 0
-			for _, on := range []bool{caps, sbom, verify, verbose} {
-				if on {
-					set++
-				}
-			}
-			if set > 1 {
-				return &ui.UserError{Err: errors.New("use only one of --capabilities, --sbom, --verify and --details")}
-			}
 			if caps {
 				return jsonutil.WriteIndented(cmd.OutOrStdout(), capabilities.Summarize(Version()))
 			}
@@ -223,6 +215,7 @@ Examples:
 	cmd.Flags().BoolVar(&verify, "verify", false, "Print binary and policy library integrity hashes")
 	cmd.Flags().BoolVar(&sbom, "sbom", false, "Output CycloneDX JSON Software Bill of Materials")
 	cmd.Flags().BoolVar(&caps, "capabilities", false, "Print supported input types and version constraints as JSON")
+	cmd.MarkFlagsMutuallyExclusive("capabilities", "sbom", "verify", "details")
 	return cmd
 }
 

@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -330,6 +331,9 @@ func buildFindingProperties(f *remediation.Finding, alts []map[string]any) map[s
 	if sev := f.SeverityLabel(); sev != "" {
 		props["stave/severity"] = sev
 	}
+	if !f.AssetLastSeenAt.IsZero() {
+		props["stave/asset_last_seen_at"] = f.AssetLastSeenAt.UTC().Format(time.RFC3339)
+	}
 	if f.HasExploitability() {
 		props["stave/exploitability"] = string(f.Exploitability)
 	}
@@ -501,6 +505,9 @@ func buildChainProperties(cf *findings.CompoundFinding) map[string]any {
 			ids[j] = string(cid)
 		}
 		props["stave/controls_failing"] = ids
+	}
+	if len(cf.UnseenAssets) > 0 {
+		props["stave/unseen_assets"] = cf.UnseenAssets
 	}
 	if cf.HasMissingSafeguards() {
 		ids := make([]string, len(cf.MissingSafeguards))

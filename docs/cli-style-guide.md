@@ -39,7 +39,7 @@ Recommended example order:
   - `--controls` / `-i`
   - `--observations` / `-o`
   - `--format` / `-f` when applicable
-  - `--force` for destructive overwrite behavior
+  - `--force` only on a command that overwrites a file, never as a global flag
   - `--dry-run` for side-effect commands
 
 ## Output format policy

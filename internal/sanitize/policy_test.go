@@ -184,3 +184,34 @@ func TestSanitizer_ScrubMessage_IPv4(t *testing.T) {
 		}
 	}
 }
+
+// No folder name survives, however the path is written.
+func TestScrubMessageMasksEveryFolder(t *testing.T) {
+	s := Policy{SanitizeIDs: true, Words: []string{"my corp/obs", "json"}}.NewSanitizer()
+	for in, want := range map[string]string{
+		"open corp/nope: no such file":              "open <redacted>/nope: no such file",
+		"open corp/team/a.json: no such file":       "open <redacted>/a.json: no such file",
+		"open ../corp/nope: x":                      "open <redacted>/nope: x",
+		"open ./nope: x":                            "open ./nope: x",
+		"open ../../nope: x":                        "open ../../nope: x",
+		"open a corp/b team/nope: x":                "open <redacted>/nope: x",
+		"open /a corp/b team/nope: x":               "open /nope: x",
+		`cannot read "a corp/b team/nope" twice`:    `cannot read "<redacted>/nope" twice`,
+		`cannot read '/a corp/b team/nope'`:         `cannot read '/nope'`,
+		`open C:\Users\a corp\nope: x`:              `open <redacted>\nope: x`,
+		`cannot read "C:\\Users\\corp\\nope"`:       `cannot read "<redacted>\nope"`,
+		`read \\server\corp\nope failed`:            `read <redacted>\nope failed`,
+		"use --in=corp/nope":                        "use --in=<redacted>/nope",
+		"folder corp/ is empty":                     "folder <redacted>/ is empty",
+		`the "a" field, not "b", in x`:              `the "a" field, not "b", in x`,
+		"see https://example.com/a/b and corp/nope": "see https://example.com/a/b and <redacted>/nope",
+		"ratio 3/4": "ratio 3/4",
+		// Words that the user typed.
+		"load my corp/obs/a.json failed": "load <redacted>/a.json failed",
+		"got json, not jsonl":            "got <redacted>, not jsonl",
+	} {
+		if got := s.ScrubMessage(in); got != want {
+			t.Errorf("ScrubMessage(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

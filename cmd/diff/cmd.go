@@ -7,12 +7,12 @@ package diff
 import (
 	"errors"
 	"fmt"
-	"io"
 
 	"github.com/spf13/cobra"
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	ciops "github.com/sufield/stave/internal/cli/ops/ci"
 	diffops "github.com/sufield/stave/internal/cli/ops/diff"
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
@@ -32,13 +32,19 @@ resolved, which remain, and which are new. What you pass picks the comparison:
   Two observation directories   Evaluates both with the same controls and
                                 writes a verification report (JSON). Use it
                                 after a fix to confirm it worked without
-                                introducing new findings. Compound chains
-                                that opened are listed in new_chains (a
-                                regression, exit 3), closed ones in
-                                closed_chains.
+                                introducing new findings. A finding is
+                                remediated only when the newest snapshot of
+                                the asset's collector shows the asset and the
+                                control passes. If the asset is missing
+                                there, it is in not_seen; if a field is
+                                missing, it is in undecided. Compound chains are listed the
+                                same way: closed_chains, open_chains,
+                                new_chains, not_seen_chains and
+                                undecided_chains.
   Two evaluation JSON files     Compares the findings of two
                                 ` + "`stave apply --format json`" + ` outputs, for
-                                example main against a pull request.
+                                example main against a pull request. Make
+                                both with ` + "`stave apply --include-atomic`" + `.
   --drift with two snapshot     Compares the snapshots without evaluating them:
   files, or with none           assets added, removed and modified, with
                                 property-level changes. With no arguments it
@@ -56,7 +62,8 @@ Inputs:
 
   Evaluation files only:
   --format, -f        Output format: json or text (default: json)
-  --fail-on-new       Return exit code 3 when new findings are detected (default: true)
+  --fail-on-new       Exit 3 for new findings and 5 when safety is not proven;
+                      false only reports and exits 0 (default: true)
 
   --drift only:
   --observations, -o  Snapshot directory, when no files are given (default: observations)
@@ -71,10 +78,12 @@ Outputs:
   stderr              Error messages (if any)
 
 Exit Codes:
-  0   - Directories: all findings resolved. Files: no new findings. --drift: report written
+  0   - Directories: everything was seen and is fixed. Files: no new findings, and safety is proven (or --fail-on-new=false). --drift: report written
   2   - Input error
-  3   - Directories: findings remain or were introduced. Files: new findings (with --fail-on-new)
+  3   - Directories: findings or chains remain, or new ones appeared. Files: new findings (with --fail-on-new)
   4   - Internal error
+  5   - Neither, but some are not seen or undecided. Files: also when the new evaluation has
+        indeterminate results (with --fail-on-new)
   130 - Interrupted (SIGINT)` + metadata.OfflineHelpSuffix,
 		Example: `  # Did the fix work? Compare observations before and after remediation
   stave diff ./obs-before ./obs-after --controls ./controls \
@@ -97,11 +106,10 @@ Exit Codes:
 			if len(args) != 2 {
 				return &ui.UserError{Err: fmt.Errorf("diff needs <before> and <after>; got %d argument(s)", len(args))}
 			}
-			if err := rejectFlags(cmd, "findings", driftOnly...); err != nil {
-				return err
+			if err := cliflags.RequireWith(cmd, "drift", driftOnly...); err != nil {
+				return err //nolint:wrapcheck // names both flags (exit 2).
 			}
 			opts.Before, opts.After = args[0], args[1]
-			opts.resolveConfigDefaults(cmd)
 			opts.normalize()
 			if err := opts.resolveMode(cmd); err != nil {
 				return err
@@ -123,14 +131,15 @@ Exit Codes:
 	}
 
 	opts.BindFlags(cmd)
-	_ = cmd.RegisterFlagCompletionFunc("change-type", cliflags.CompleteFixed(diffops.ObservationDriftChangeTypes()...))
+	cliflags.MustComplete(cmd, "change-type", diffops.ObservationDriftChangeTypes()...)
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSON...)
 	return cmd
 }
 
 func runObservations(cmd *cobra.Command, rt *ui.Runtime, opts *options) error {
 	gf := cliflags.GetGlobalFlags(cmd)
 
-	out, hasViolations, err := diffops.VerifyRemediation(cmd.Context(), diffops.VerifyConfig{
+	out, outcome, err := diffops.VerifyRemediation(cmd.Context(), diffops.VerifyConfig{
 		BeforeDir:   opts.Before,
 		AfterDir:    opts.After,
 		Controls:    opts.spec,
@@ -147,8 +156,11 @@ func runObservations(cmd *cobra.Command, rt *ui.Runtime, opts *options) error {
 	if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
 		return fmt.Errorf("write verification report: %w", werr)
 	}
-	if hasViolations {
+	switch outcome {
+	case diffops.VerifyViolations:
 		return ui.ErrViolationsFound
+	case diffops.VerifyUnproven:
+		return ui.ErrIndeterminateOnly
 	}
 	return nil
 }
@@ -158,7 +170,7 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 	if rerr != nil {
 		return &ui.UserError{Err: rerr}
 	}
-	resp, err := diffops.CIDiffResult(cmd.Context(), opts.After, opts.Before, opts.FailOnNew, cliflags.GetGlobalFlags(cmd).Sanitize)
+	resp, err := diffops.CIDiffResult(cmd.Context(), opts.After, opts.Before, opts.FailOnNew, cliflags.GetGlobalFlags(cmd).GetSanitizer())
 	if err != nil {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return &ui.UserError{Err: err}
@@ -168,10 +180,14 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 	if rerr := renderer.Render(cmd.OutOrStdout(), resp); rerr != nil {
 		return fmt.Errorf("write output: %w", rerr)
 	}
-	if opts.FailOnNew && resp.HasRegressions() {
-		return ui.ErrViolationsFound
+	if !opts.FailOnNew {
+		return nil
 	}
-	return nil
+	verdict, err := ciops.ComparisonVerdict(cmd.Context(), opts.After, resp.HasRegressions(), len(resp.NotSeenFindings), len(resp.UndecidedFindings))
+	if err != nil {
+		return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+	}
+	return cmdutil.PrintUnproven(cmd.ErrOrStderr(), verdict) //nolint:wrapcheck // exit-code sentinel.
 }
 
 // runDrift compares snapshots without evaluating them: the latest two in
@@ -179,9 +195,6 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 func runDrift(cmd *cobra.Command, opts *options) error {
 	gf := cliflags.GetGlobalFlags(cmd)
 	out := cmd.OutOrStdout()
-	if !gf.TextOutputEnabled() {
-		out = io.Discard
-	}
 	var rendered []byte
 	var err error
 	if opts.mode == modeDriftFiles {
@@ -189,7 +202,7 @@ func runDrift(cmd *cobra.Command, opts *options) error {
 		if format == "text" {
 			format = "table" // the files comparison's text form
 		}
-		rendered, err = diffops.DiffSnapshotBundles(opts.Before, opts.After, format, gf.Sanitize)
+		rendered, err = diffops.DiffSnapshotBundles(opts.Before, opts.After, format, gf.GetSanitizer())
 	} else {
 		progress := ui.NewRuntime(out, cmd.ErrOrStderr())
 		progress.Quiet = gf.Quiet

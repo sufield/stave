@@ -20,7 +20,7 @@ import (
 // requested format ("json", or "table"/"" for the text table). A load failure or an empty
 // bundle wraps [ErrInvalidInput]. It is the library entry point behind
 // `stave diff` (snapshot mode).
-func DiffSnapshotBundles(beforePath, afterPath, format string, sanitizeIDs bool) ([]byte, error) {
+func DiffSnapshotBundles(beforePath, afterPath, format string, s *sanitize.Sanitizer) ([]byte, error) {
 	beforeSnaps, err := observations.LoadFile(beforePath)
 	if err != nil {
 		return nil, fmt.Errorf("load before snapshot: %w: %w", err, stave.ErrInvalidInput)
@@ -42,8 +42,7 @@ func DiffSnapshotBundles(beforePath, afterPath, format string, sanitizeIDs bool)
 	after := afterSnaps[len(afterSnaps)-1]
 
 	result := snapshotdiff.Diff(before, after)
-	if sanitizeIDs {
-		s := sanitize.Policy{SanitizeIDs: true}.NewSanitizer()
+	if s.MasksNames() {
 		s.AddNames(before, after)
 		result.Sanitize(s)
 	}

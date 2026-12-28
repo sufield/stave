@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
@@ -81,6 +82,9 @@ Exit Codes:
 			if err != nil {
 				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
 			}
+			if err = compose.CheckObservations(cmd, opts.ObsDir); err != nil {
+				return err //nolint:wrapcheck // names the flag and carries the fix (exit 2).
+			}
 			out, err := diagops.BisectControl(compose.CommandContext(cmd), diagops.BisectInput{
 				Controls:    spec,
 				ObsDir:      opts.ObsDir,
@@ -90,6 +94,7 @@ Exit Codes:
 				EvalTime:    opts.EvalTime,
 				ResourceARN: opts.ResourceARN,
 				Logger:      cmdctx.LoggerFromCmd(cmd),
+				Sanitizer:   cliflags.GetGlobalFlags(cmd).GetSanitizer(),
 			})
 			if err != nil {
 				if errors.Is(err, stave.ErrInvalidInput) {
@@ -111,6 +116,7 @@ Exit Codes:
 			}
 			return nil
 		},
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 	}
@@ -123,8 +129,8 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.EvalTime, "eval-time", "", "Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.")
 	cmd.Flags().StringVar(&opts.ResourceARN, "resource", "", "Scope to a specific resource ARN")
 	cliflags.MustMarkRequired(cmd, "control-id")
-	_ = cmd.RegisterFlagCompletionFunc("format", cliflags.CompleteFixed("text", "json"))
-	_ = cmd.RegisterFlagCompletionFunc("mode", cliflags.CompleteFixed("bisect", "scan"))
+	cliflags.MustComplete(cmd, "format", cliflags.FormatsTextJSON...)
+	cliflags.MustComplete(cmd, "mode", "bisect", "scan")
 
 	return cmd
 }

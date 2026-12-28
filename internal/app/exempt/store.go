@@ -256,14 +256,16 @@ func Load(path string) (*AcceptanceFile, error) {
 }
 
 // Save writes the acceptance file to disk. Caller sets LastModified.
-func Save(path string, f *AcceptanceFile, modifiedBy, timestamp string) error {
+func Save(path string, f *AcceptanceFile, modifiedBy, timestamp string, allowSymlink bool) error {
 	f.LastModified = timestamp
 	f.LastModifiedBy = modifiedBy
 	data, err := yaml.Marshal(f)
 	if err != nil {
 		return fmt.Errorf("marshal: %w", err)
 	}
-	if err = fsutil.SafeWriteFile(path, data, fsutil.ConfigWriteOpts()); err != nil {
+	opts := fsutil.ConfigWriteOpts()
+	opts.AllowSymlink = allowSymlink
+	if err = fsutil.SafeWriteFile(path, data, opts); err != nil {
 		return fmt.Errorf("write acceptance file: %w", err)
 	}
 	return nil

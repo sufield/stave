@@ -21,7 +21,6 @@ type Config struct {
 	PreviousOutput    string
 	MaxUnsafeDuration time.Duration
 	Format            cmdutil.OutputFormat
-	Quiet             bool
 	Cases             []string
 	SignalContains    string
 	Template          string
@@ -167,7 +166,7 @@ func (r *Runner) buildAuditRequest(cfg Config, maxDuration time.Duration) (diago
 
 func (r *Runner) newPresenter(cfg Config) *Presenter {
 	return &Presenter{
-		W:        compose.ResolveStdout(cfg.Stdout, cfg.Quiet, cfg.Format),
+		W:        cfg.Stdout,
 		Format:   cfg.Format,
 		Template: cfg.Template,
 	}

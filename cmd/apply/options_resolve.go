@@ -1,6 +1,7 @@
 package apply
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"os"
@@ -21,7 +22,7 @@ func Resolve(o *Options, _ cobraState) (RunConfig, error) {
 		return RunConfig{}, err
 	}
 	if observationsDir != "-" {
-		if err := dircheck.ValidateFlagDir("--observations", observationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
+		if err := dircheck.ValidateFlagDir(cmp.Or(o.obsSource, "--observations"), observationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
 			return RunConfig{}, fmt.Errorf("validate observations directory: %w", err)
 		}
 	}

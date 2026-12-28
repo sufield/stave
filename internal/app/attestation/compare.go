@@ -2,11 +2,14 @@ package attestation
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"time"
 
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/evaluation/risk"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
@@ -23,10 +26,11 @@ func (c SnapshotCount) Int() int {
 
 // CompareRequest defines the inputs for a baseline/target comparison.
 type CompareRequest struct {
-	BaselineFindings  []evaluation.Finding
-	TargetFindings    []evaluation.Finding
-	BaselineChains    []findings.CompoundFinding
-	TargetChains      []findings.CompoundFinding
+	Baseline *evaluation.ComplianceReport
+	Target   *evaluation.ComplianceReport
+	// Unseen are the assets that the newest target snapshot doesn't show, and
+	// when each was last seen.
+	Unseen            map[asset.ID]time.Time
 	BaselineSnapshots SnapshotCount
 	TargetSnapshots   SnapshotCount
 	SLAThreshold      time.Duration
@@ -36,28 +40,36 @@ type CompareRequest struct {
 
 // CompareResult holds the comparison outcome.
 type CompareResult struct {
-	Attestation     *report.Attestation
-	OpenCount       int
-	RegressionCount int
+	Attestation *report.Attestation
 }
 
-// HasRegressions reports whether any regression findings were introduced.
+// HasRegressions reports whether a finding or chain appeared.
 func (cr CompareResult) HasRegressions() bool {
-	return cr.RegressionCount > 0
+	a := cr.Attestation
+	return a.HasRegressions() || len(a.NewChains) > 0
+}
+
+// HasViolations reports whether a finding or chain remains or appeared.
+func (cr CompareResult) HasViolations() bool {
+	a := cr.Attestation
+	return cr.HasRegressions() || a.HasViolations() || len(a.OpenChains) > 0
+}
+
+// HasUnproven reports whether a finding or chain was not seen or is undecided.
+func (cr CompareResult) HasUnproven() bool {
+	a := cr.Attestation
+	return len(a.NotSeen)+len(a.Undecided)+len(a.NotSeenChains)+len(a.UndecidedChains) > 0
 }
 
 // Compare runs a baseline/target finding comparison and produces an
-// attestation report, as `stave diff BEFORE AFTER` prints it.
+// attestation report, as `stave diff BEFORE AFTER` prints it. A finding is
+// remediated only when the target shows its asset and the control passes.
 func Compare(req CompareRequest) (CompareResult, error) {
-	diff := evaluation.CompareVerificationFindings(req.BaselineFindings, req.TargetFindings)
+	diff := evaluation.CompareVerificationFindings(req.Baseline.Findings, req.Target.Findings)
+	now := newTargetState(req.Target)
+	entry := func(f *evaluation.Finding) report.AttestationEntry { return findingToEntry(req.Sanitizer, f) }
 
-	remediated := findingsToEntries(req.Sanitizer, diff.Resolved)
-	open := findingsToEntries(req.Sanitizer, diff.Remaining)
-	regressions := findingsToEntries(req.Sanitizer, diff.Introduced)
-	newChains := chainsOnlyIn(req.Sanitizer, req.TargetChains, req.BaselineChains)
-	closedChains := chainsOnlyIn(req.Sanitizer, req.BaselineChains, req.TargetChains)
-
-	v := report.NewAttestation(report.AttestationRequest{
+	out := report.AttestationRequest{
 		Run: report.AttestationRunInfo{
 			ToolVersion:     staveversion.String,
 			Offline:         true,
@@ -66,53 +78,163 @@ func Compare(req CompareRequest) (CompareResult, error) {
 			BeforeSnapshots: req.BaselineSnapshots.Int(),
 			AfterSnapshots:  req.TargetSnapshots.Int(),
 		},
-		Summary: report.AttestationSummary{
-			PreviousViolations: len(req.BaselineFindings),
-			CurrentViolations:  len(req.TargetFindings),
-			Remediated:         len(remediated),
-			Open:               len(open),
-			Regressions:        len(regressions),
-		},
-		Remediated:   remediated,
-		Open:         open,
-		Regressions:  regressions,
-		NewChains:    newChains,
-		ClosedChains: closedChains,
-	})
+		Regressions: findingsToEntries(req.Sanitizer, diff.Introduced),
+	}
+	before := slices.Concat(diff.Remaining, diff.Resolved)
+	evaluation.SortFindings(before)
+	for i := range before {
+		f := &before[i]
+		e, pair := entry(f), f.ToFailingControl()
+		missing, undecided := now.undecided[pair]
+		switch at, unseen := req.Unseen[f.AssetID]; {
+		case unseen:
+			e.LastSeenAt = at
+			out.NotSeen = append(out.NotSeen, e)
+		case now.failing[pair]:
+			out.Open = append(out.Open, e)
+		case !undecided && now.passed[pair]:
+			out.Remediated = append(out.Remediated, e)
+		default:
+			e.MissingFields, e.Reason = missing, now.reasons[pair]
+			out.Undecided = append(out.Undecided, e)
+		}
+	}
+	compareChains(&req, now, &out)
+	out.Summary = report.AttestationSummary{
+		PreviousViolations: len(req.Baseline.Findings),
+		CurrentViolations:  len(req.Target.Findings),
+		Remediated:         len(out.Remediated),
+		Open:               len(out.Open),
+		Regressions:        len(out.Regressions),
+		NotSeen:            len(out.NotSeen),
+		Undecided:          len(out.Undecided),
+	}
 
+	v := report.NewAttestation(out)
 	if err := contractvalidator.ValidateAttestation(v); err != nil {
 		return CompareResult{}, fmt.Errorf("validate attestation: %w", err)
 	}
-
-	return CompareResult{
-		Attestation:     v,
-		OpenCount:       len(open),
-		RegressionCount: len(regressions) + len(newChains),
-	}, nil
+	return CompareResult{Attestation: v}, nil
 }
 
-// chainsOnlyIn returns the chains in a whose finding ID is not in b. The
-// ID is stable for the same chain on the same assets.
-func chainsOnlyIn(san kernel.Sanitizer, a, b []findings.CompoundFinding) []report.AttestationChainEntry {
-	inB := make(map[kernel.FindingID]bool, len(b))
-	for i := range b {
-		inB[b[i].FindingID] = true
+// targetState is what the target says about each control on each asset.
+type targetState struct {
+	// failing also has controls that fail, but not yet for too long, and
+	// markers.
+	failing   map[risk.FailingControl]bool
+	undecided map[risk.FailingControl][]string // the missing fields
+	passed    map[risk.FailingControl]bool
+	reasons   map[risk.FailingControl]string // why a check with no missing field is undecided
+}
+
+func newTargetState(r *evaluation.ComplianceReport) targetState {
+	passed, undecided := r.CollectVerdicts()
+	s := targetState{failing: map[risk.FailingControl]bool{}, undecided: undecided, passed: map[risk.FailingControl]bool{}, reasons: map[risk.FailingControl]string{}}
+	for _, p := range passed {
+		s.passed[p] = true
 	}
-	var out []report.AttestationChainEntry
-	for i := range a {
-		c := &a[i]
-		if inB[c.FindingID] {
+	for _, list := range [][]evaluation.Finding{r.Findings, r.MarkerFindings} {
+		for i := range list {
+			s.failing[list[i].ToFailingControl()] = true
+		}
+	}
+	for i := range r.RiskSignals {
+		s.failing[risk.FailingControl{ControlID: r.RiskSignals[i].ControlID, AssetID: r.RiskSignals[i].AssetID}] = true
+	}
+	for i := range r.IndeterminateFindings {
+		if f := &r.IndeterminateFindings[i]; f.PassesNow {
+			delete(undecided, f.ToFailingControl())
+			s.passed[f.ToFailingControl()] = true
+		} else {
+			s.reasons[f.ToFailingControl()] = f.InconclusiveReason
+		}
+	}
+	return s
+}
+
+// compareChains sorts the chains of both reports into the lists of out. A
+// chain's finding ID is stable for the same chain on the same assets.
+func compareChains(req *CompareRequest, now targetState, out *report.AttestationRequest) {
+	open := chainsByID(req.Target.ChainFindings)
+	before := chainsByID(req.Baseline.ChainFindings)
+	for _, id := range slices.Sorted(maps.Keys(open)) {
+		if before[id] == nil {
+			out.NewChains = append(out.NewChains, chainToEntry(req.Sanitizer, open[id], req.Unseen))
+		}
+	}
+	for _, id := range slices.Sorted(maps.Keys(before)) {
+		c := before[id]
+		stillOpen := open[id] != nil
+		if !stillOpen && now.closed(c) {
+			out.ClosedChains = append(out.ClosedChains, chainToEntry(req.Sanitizer, c, nil))
 			continue
 		}
-		assetID, findingID := c.AssetID, c.FindingID
-		if san != nil && assetID != "" {
-			assetID = asset.ID(san.ID(string(assetID)))
-			findingID = kernel.FindingID(san.ID(string(findingID))) // a hash of the asset ID
+		entry := chainToEntry(req.Sanitizer, c, req.Unseen)
+		switch {
+		case len(entry.UnseenAssets) > 0:
+			out.NotSeenChains = append(out.NotSeenChains, entry)
+		case stillOpen:
+			out.OpenChains = append(out.OpenChains, entry)
+		default:
+			out.UndecidedChains = append(out.UndecidedChains, entry)
 		}
-		out = append(out, report.AttestationChainEntry{FindingID: findingID, Chain: c.ChainID, AssetID: assetID, ControlsFailing: c.ControlsFailing})
-		inB[c.FindingID] = true // one entry per chain finding
+	}
+}
+
+// closed reports whether so many of the chain's controls pass that it can't
+// be complete: a required one, or enough to stay below its threshold.
+func (s targetState) closed(c *findings.CompoundFinding) bool {
+	required := slices.Concat(c.RequiredFixes, c.RequiredFacts)
+	maybe := 0
+	for _, control := range slices.Concat(c.ControlsFailing, c.MissingSafeguards) {
+		if s.holds(control, c.AllAssets(), slices.Contains(c.ControlsFailing, control)) {
+			if slices.Contains(required, control) {
+				return true
+			}
+			continue
+		}
+		maybe++
+	}
+	return maybe < c.EscalationThreshold
+}
+
+// holds reports whether control passes on every one of assets it was checked
+// on. One that failed before must have been checked.
+func (s targetState) holds(control kernel.ControlID, assets []asset.ID, failed bool) bool {
+	checked := false
+	for _, id := range assets {
+		pair := risk.FailingControl{ControlID: control, AssetID: id}
+		if _, undecided := s.undecided[pair]; undecided || s.failing[pair] {
+			return false
+		}
+		checked = checked || s.passed[pair]
+	}
+	return checked || !failed
+}
+
+func chainsByID(chains []findings.CompoundFinding) map[kernel.FindingID]*findings.CompoundFinding {
+	out := make(map[kernel.FindingID]*findings.CompoundFinding, len(chains))
+	for i := range chains {
+		out[chains[i].FindingID] = &chains[i]
 	}
 	return out
+}
+
+func chainToEntry(san kernel.Sanitizer, c *findings.CompoundFinding, unseen map[asset.ID]time.Time) report.AttestationChainEntry {
+	marked := *c
+	marked.MarkUnseen(unseen)
+	e := report.AttestationChainEntry{FindingID: c.FindingID, Chain: c.ChainID, AssetID: c.AssetID, ControlsFailing: c.ControlsFailing, UnseenAssets: marked.UnseenAssets}
+	if san == nil {
+		return e
+	}
+	e.FindingID = kernel.FindingID(san.ID(string(e.FindingID))) // a hash of the asset ID
+	if e.AssetID != "" {
+		e.AssetID = asset.ID(san.ID(string(e.AssetID)))
+	}
+	for i := range e.UnseenAssets {
+		e.UnseenAssets[i].AssetID = asset.ID(san.ID(string(e.UnseenAssets[i].AssetID)))
+	}
+	return e
 }
 
 // AttestationEntries is a domain collection of report.AttestationEntry items with query methods.
@@ -126,17 +248,20 @@ func findingsToEntries(san kernel.Sanitizer, findings []evaluation.Finding) Atte
 	}
 	entries := make(AttestationEntries, 0, len(findings))
 	for i := range findings {
-		f := &findings[i]
-		assetID := f.AssetID
-		if san != nil {
-			assetID = asset.ID(san.ID(string(assetID)))
-		}
-		entries = append(entries, report.AttestationEntry{
-			ControlID:   f.ControlID,
-			ControlName: f.ControlName,
-			AssetID:     assetID,
-			AssetType:   f.AssetType,
-		})
+		entries = append(entries, findingToEntry(san, &findings[i]))
 	}
 	return entries
+}
+
+func findingToEntry(san kernel.Sanitizer, f *evaluation.Finding) report.AttestationEntry {
+	assetID := f.AssetID
+	if san != nil {
+		assetID = asset.ID(san.ID(string(assetID)))
+	}
+	return report.AttestationEntry{
+		ControlID:   f.ControlID,
+		ControlName: f.ControlName,
+		AssetID:     assetID,
+		AssetType:   f.AssetType,
+	}
 }

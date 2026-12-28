@@ -59,8 +59,6 @@ type StandardRequest struct {
 	IntegrityPublicKey string
 	TracePath          string
 	AssertRecent       string    // --assert-recent: fail fast if newest snapshot older than this
-	FreshnessThreshold string    // --freshness-threshold: downgrade confidence when stale ("" means DefaultFreshnessThreshold)
-	SkipFreshness      bool      // --skip-freshness: disable confidence downgrade
 	Stdin              io.Reader // used only when ObservationsDir == "-" (stdin observations)
 
 	// ControlIDAllowlist scopes evaluation to only these control IDs
@@ -119,12 +117,10 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 	}
 
 	// Staleness gate (--assert-recent): run before evaluation so a stale
-	// snapshot fails fast. A breach maps to exit 2 via ErrInvalidInput.
+	// collector fails fast. A breach is an input error (exit 2).
 	if req.AssertRecent != "" && req.ObservationsDir != "-" {
-		if msg, stale, serr := checkStaleness(ctx, req.ObservationsDir, req.AssertRecent, now); serr != nil {
-			return StandardResult{}, serr
-		} else if stale {
-			return StandardResult{}, fmt.Errorf("%s: %w", msg, ErrInvalidInput)
+		if err = requireRecent(ctx, req.ObservationsDir, req.AssertRecent, now); err != nil {
+			return StandardResult{}, err
 		}
 	}
 
@@ -173,7 +169,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		report.Metadata.Attestation = req.AttestationStatus
 	}
 
-	if err = annotateReport(ctx, report, req, now); err != nil {
+	if err = annotateReachability(report, req.ObservationsDir); err != nil {
 		return StandardResult{}, err
 	}
 
@@ -247,13 +243,6 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 // false), silently changing durations, security_state, gating, and the exit
 // code on every no---eval-time run. --eval-time is normalized to UTC to match the
 // pre-facade parseEvalTime, so non-UTC offsets render byte-identically.
-func annotateReport(ctx context.Context, report *evaluation.ComplianceReport, req StandardRequest, now time.Time) error {
-	if err := annotateReachability(report, req.ObservationsDir); err != nil {
-		return err
-	}
-	return annotateFreshness(ctx, report, req.ObservationsDir, req.FreshnessThreshold, req.SkipFreshness, now)
-}
-
 func parseStandardTimes(maxUnsafeStr, nowStr string) (time.Duration, time.Time, error) {
 	// Parse unconditionally: the pre-facade appeval.parseMaxUnsafeDuration
 	// rejected an empty value (kernel.ParseDuration → ErrEmptyDuration → exit
@@ -273,23 +262,18 @@ func parseStandardTimes(maxUnsafeStr, nowStr string) (time.Duration, time.Time, 
 	return maxUnsafe, t.UTC(), nil
 }
 
-// checkStaleness loads snapshots and applies the --assert-recent threshold.
-// Returns (message, stale, error); a malformed duration is surfaced as a
-// stale message so the command maps it to exit 2.
-func checkStaleness(ctx context.Context, obsDir, assertRecent string, now time.Time) (string, bool, error) {
+// requireRecent loads the snapshots and applies the --assert-recent threshold
+// to each collector.
+func requireRecent(ctx context.Context, obsDir, assertRecent string, now time.Time) error {
 	threshold, err := time.ParseDuration(assertRecent)
 	if err != nil {
-		return fmt.Sprintf("parse --assert-recent %q: %v", assertRecent, err), true, nil
+		return fmt.Errorf("parse --assert-recent %q: %w: %w", assertRecent, err, ErrInvalidInput)
 	}
 	loaded, err := observations.NewObservationLoader().LoadSnapshots(ctx, obsDir)
 	if err != nil {
-		return "", false, fmt.Errorf("load snapshots for staleness check: %w", err)
+		return fmt.Errorf("load snapshots for staleness check: %w", err)
 	}
-	sr := staleness.Check(loaded.Snapshots, threshold, now)
-	if sr.IsStale() {
-		return sr.Message, true, nil
-	}
-	return "", false, nil
+	return staleness.RequireRecent(loaded.Snapshots, threshold, now) //nolint:wrapcheck // names the flag and carries the fix.
 }
 
 // RenderJSON returns report as out.v0.1 JSON with every finding included,
@@ -337,6 +321,9 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 				atomicFailures, rep.ChainFindings, controlLookup)
 			enriched.Findings = nil
 			enriched.MarkerFindings = nil
+		}
+		if !includeAtomic { // only a comparison needs the list, and it needs all findings
+			enriched.Result.Assets = nil
 		}
 		if findingsOnly {
 			enriched.IndeterminateFindings = nil
@@ -407,75 +394,6 @@ func annotateReachability(report *evaluation.ComplianceReport, obsDir string) er
 		report.Findings[i].Reachability = remFindings[i].Reachability
 	}
 	return nil
-}
-
-// DefaultFreshnessThreshold is the snapshot age past which findings are
-// downgraded to LOW confidence when the request leaves FreshnessThreshold
-// empty. It matches the `stave apply --freshness-threshold` default.
-const DefaultFreshnessThreshold = "24h"
-
-// annotateFreshness runs the FM-034 post-eval freshness pass: if the
-// most recent snapshot is older than the threshold, downgrade every
-// finding's Confidence to LOW and record the reason. Verdicts, exit
-// codes, and SecurityState are unaffected.
-func annotateFreshness(ctx context.Context, report *evaluation.ComplianceReport, obsDir string, thresholdStr string, skip bool, now time.Time) error {
-	if skip || obsDir == "" || obsDir == "-" {
-		return nil
-	}
-	if thresholdStr == "" {
-		thresholdStr = DefaultFreshnessThreshold
-	}
-	threshold, err := time.ParseDuration(thresholdStr)
-	if err != nil {
-		return fmt.Errorf("parse --freshness-threshold %q: %w: %w", thresholdStr, err, ErrInvalidInput)
-	}
-
-	loaded, err := observations.NewObservationLoader().LoadSnapshots(ctx, obsDir)
-	if err != nil {
-		slog.Warn("freshness check: could not load snapshots", "error", err)
-		return nil
-	}
-	if len(loaded.Snapshots) == 0 {
-		return nil
-	}
-
-	sr := staleness.Check(loaded.Snapshots, threshold, now)
-
-	staleCount := applyFreshnessConfidence(report, sr)
-
-	report.InputFreshness = &evaluation.InputFreshness{
-		MostRecent:     sr.MostRecent.Format(time.RFC3339),
-		AgeHours:       sr.StalenessHrs.Value(),
-		ThresholdHours: sr.ThresholdHrs.Value(),
-		Stale:          sr.Stale,
-		StaleFindings:  staleCount,
-	}
-	return nil
-}
-
-func applyFreshnessConfidence(report *evaluation.ComplianceReport, sr *staleness.Result) int {
-	if sr.IsStale() {
-		for i := range report.Findings {
-			report.Findings[i].Confidence = evaluation.ConfidenceLow
-			report.Findings[i].FreshnessReason = sr.Message
-		}
-		for i := range report.ChainFindings {
-			report.ChainFindings[i].Confidence = string(evaluation.ConfidenceLow)
-			report.ChainFindings[i].FreshnessReason = sr.Message
-		}
-		return len(report.Findings)
-	}
-	for i := range report.Findings {
-		if report.Findings[i].Confidence == "" {
-			report.Findings[i].Confidence = evaluation.ConfidenceHigh
-		}
-	}
-	for i := range report.ChainFindings {
-		if report.ChainFindings[i].Confidence == "" {
-			report.ChainFindings[i].Confidence = string(evaluation.ConfidenceHigh)
-		}
-	}
-	return 0
 }
 
 // loadAcceptance reads the acceptance file `stave exempt` writes. An

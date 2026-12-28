@@ -18,15 +18,16 @@ observations. Treat manual JSON edits as test-only. See
 ## Snapshots as time-series
 
 Each `.json` file in an observations directory is one point-in-time snapshot.
-The engine reads all `.json` files in the directory in sorted-filename order
-and evaluates controls across the time-series, enabling duration-based
+The engine reads all `.json` files in the directory in `captured_at` order
+(file names don't matter) and evaluates controls across the time-series, enabling duration-based
 detection ("bucket has been public for more than 24 hours") and drift
 detection ("MFA was disabled between snapshot T1 and T2").
 
 Each file carries its own `captured_at` and `generated_by` metadata. Files
-sharing a `captured_at` trigger duplicate-timestamp warnings; the engine
-expects distinct moments per file. Do not split one collection event across
-multiple files. It is not supported. To grow
+that share a `captured_at` get a duplicate-timestamp warning. If two of them
+describe the same asset or identity differently, Stave stops with exit 2 and
+names the asset, both files and the fields that differ: it can't tell which
+file is right. Identical copies are fine. To grow
 observation history, add new files from new collection runs.
 
 See [obs.v0.1 § File Layout](https://www.systeminvariant.dev/docs/reference/schema-obs#file-layout) for the
@@ -92,6 +93,14 @@ bundle parser, which carries its own shape contract.
 | `provider` | string | Cloud provider (`"aws"`) |
 | `provider_version` | string | Provider API version |
 | `collected_by` | string | Principal that collected the snapshot, e.g. an IAM role ARN (Stave warns when it is missing) |
+
+`--assert-recent 48h` (on `stave apply` and `stave lint`) uses these fields to
+tell collectors apart. Files with the same `source_type`, `tool`, `provider`
+and `collected_by` are one collector, and the newest file of each collector
+must be recent enough. Files without `generated_by` count as one collector.
+Teams that share a folder and use the same tool need a different
+`collected_by`. Otherwise Stave can't tell them apart, and a fresh file from one
+team hides that the other team's collector stopped.
 
 ---
 

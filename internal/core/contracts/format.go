@@ -60,8 +60,7 @@ func (f OutputFormat) IsMarkdown() bool { return f == FormatMarkdown }
 func (f OutputFormat) IsText() bool { return f == FormatText }
 
 // IsMachineReadable reports whether the format is intended for machine
-// consumption (JSON or SARIF). When true, stdout output should be
-// preserved even in quiet mode.
+// consumption (JSON or SARIF).
 func (f OutputFormat) IsMachineReadable() bool { return f == FormatJSON || f == FormatSARIF }
 
 // RenderFunc renders a value into w in a specific output format.

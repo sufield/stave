@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20261227T224312Z-a50bb9a-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "05c0217ba086b6e2d1704fcefb8bb10aff54ec7815ae468056b25577bf72ad90",
+    "policy_fingerprint": "cf9caca664934a931fa196ee91f15a62c9e522adc7708bc70b09eb1127af42cd",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -175,6 +175,12 @@
         "cebf190e2be5",
         "6f2b2267387a"
       ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "api-staging.shopify.com",
+      "last_seen_at": "2026-01-11T00:00:00Z"
     }
   ],
   "chain_findings": [

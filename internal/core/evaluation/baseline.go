@@ -20,6 +20,10 @@ type BaselineEntry struct {
 	AssetType   kernel.AssetType `json:"asset_type,omitempty"`
 	FindingID   kernel.FindingID `json:"finding_id,omitempty"`
 	ChainID     kernel.ChainID   `json:"chain,omitempty"`
+	// Assets are those the finding is about, and ControlsFailing the controls
+	// of a chain, so that a later check can tell whether it was fixed.
+	Assets          []SeenAsset        `json:"assets,omitempty"`
+	ControlsFailing []kernel.ControlID `json:"controls_failing,omitempty"`
 	// ChainDescription is for display only; a baseline file doesn't keep it.
 	ChainDescription string `json:"-"`
 }
@@ -125,29 +129,29 @@ func BaselineEntryFromFinding(f *Finding) BaselineEntry {
 func CompareBaseline(baseEntries, curEntries []BaselineEntry) BaselineComparisonResult {
 	// Pre-allocate maps for lookups to ensure O(N+M) complexity
 	baseMap := make(map[BaselineEntryKey]BaselineEntry, len(baseEntries))
-	for _, b := range baseEntries {
-		baseMap[b.Key()] = b
+	for i := range baseEntries {
+		baseMap[baseEntries[i].Key()] = baseEntries[i]
 	}
 
 	curMap := make(map[BaselineEntryKey]BaselineEntry, len(curEntries))
-	for _, c := range curEntries {
-		curMap[c.Key()] = c
+	for i := range curEntries {
+		curMap[curEntries[i].Key()] = curEntries[i]
 	}
 
 	newFindings := make([]BaselineEntry, 0)
 	resolvedFindings := make([]BaselineEntry, 0)
 
 	// Find items in current that are not in base (New)
-	for key, entry := range curMap {
+	for key := range curMap {
 		if _, exists := baseMap[key]; !exists {
-			newFindings = append(newFindings, entry)
+			newFindings = append(newFindings, curMap[key])
 		}
 	}
 
 	// Find items in base that are not in current (Resolved)
-	for key, entry := range baseMap {
+	for key := range baseMap {
 		if _, exists := curMap[key]; !exists {
-			resolvedFindings = append(resolvedFindings, entry)
+			resolvedFindings = append(resolvedFindings, baseMap[key])
 		}
 	}
 

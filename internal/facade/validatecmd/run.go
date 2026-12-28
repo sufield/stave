@@ -8,6 +8,7 @@ package validatecmd
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"slices"
@@ -63,9 +64,9 @@ type Result struct {
 	// contracts.ErrValidationWarnings, or nil. The command returns it so the
 	// global exit-code map produces the right code.
 	ExitErr error
-	// StaleMessage, when non-empty, means --assert-recent tripped (or its
-	// duration failed to parse); the command wraps it in ui.UserError (exit 2).
-	StaleMessage string
+	// StaleErr, when set, means --assert-recent tripped (or its duration
+	// failed to parse); the command wraps it in ui.UserError (exit 2).
+	StaleErr error
 }
 
 // renderFormatStr resolves the effective renderer key: a non-empty template
@@ -135,13 +136,13 @@ func Run(ctx context.Context, req Request, label LabelFunc, tmpl TemplateFunc) (
 	// Staleness check: --assert-recent. Output is already rendered above; a
 	// stale result becomes a command-side UserError after the report prints.
 	if req.AssertRecent != "" {
-		stale, msg, serr := checkStaleness(ctx, req, params)
-		if serr != nil {
-			return Result{}, serr
+		stale, err := checkStaleness(ctx, req, params)
+		if err != nil {
+			return Result{}, err
 		}
-		if stale {
-			res.StaleMessage = msg
-			return res, nil
+		if stale != nil {
+			res.StaleErr = stale
+			return res, nil //nolint:nilerr // the caller reports StaleErr after the output.
 		}
 	}
 
@@ -216,7 +217,11 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	var controlFindings []diag.Finding
 	if dirs := req.Controls.Dirs(); len(dirs) > 0 {
 		for _, dir := range dirs {
-			if fs, err := lintControlsDir(ctx, dir); err == nil {
+			fs, err := lintControlsDir(ctx, dir)
+			if errors.Is(err, errBuiltinControl) {
+				return nil, err
+			}
+			if err == nil {
 				controlFindings = append(controlFindings, fs...)
 			}
 		}
@@ -246,7 +251,11 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 		cfg.MaxUnsafeDuration = *params.maxUnsafe
 	}
 	if !req.Controls.BuiltinOnly() && len(req.Controls.Dirs()) < len(req.Controls.Sources) {
-		cfg.IsBuiltin = func(id kernel.ControlID) bool { _, ok := builtinByID(id); return ok }
+		ids, idErr := ctlbuiltin.ControlIDs()
+		if idErr != nil {
+			return nil, idErr //nolint:wrapcheck // already says what failed.
+		}
+		cfg.IsBuiltin = func(id kernel.ControlID) bool { _, ok := slices.BinarySearch(ids, id); return ok }
 	}
 
 	result, err := runner.Execute(ctx, cfg)
@@ -262,14 +271,13 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	return result, nil
 }
 
-// checkStaleness loads snapshots and applies the --assert-recent threshold.
-// Returns (stale, message, error); a malformed duration is surfaced as a
-// stale message so the command maps it to exit 2 (matching the prior
-// ui.UserError on a bad --assert-recent value).
-func checkStaleness(ctx context.Context, req Request, params validateParams) (bool, string, error) {
+// checkStaleness loads snapshots and applies the --assert-recent threshold to
+// each collector. stale says who is too old, or that the duration is malformed;
+// both are exit 2.
+func checkStaleness(ctx context.Context, req Request, params validateParams) (stale, err error) {
 	threshold, parseErr := time.ParseDuration(req.AssertRecent)
 	if parseErr != nil {
-		return true, fmt.Sprintf("parse --assert-recent: %v", parseErr), nil
+		return fmt.Errorf("parse --assert-recent: %w", parseErr), nil
 	}
 	now := time.Now().UTC()
 	if params.nowTime != (time.Time{}) {
@@ -278,13 +286,9 @@ func checkStaleness(ctx context.Context, req Request, params validateParams) (bo
 	repo := observations.NewObservationLoader()
 	loaded, err := repo.LoadSnapshots(ctx, req.ObservationsDir)
 	if err != nil {
-		return false, "", fmt.Errorf("load snapshots for staleness check: %w", err)
+		return nil, fmt.Errorf("load snapshots for staleness check: %w", err)
 	}
-	sr := staleness.Check(loaded.Snapshots, threshold, now)
-	if sr.IsStale() {
-		return true, sr.Message, nil
-	}
-	return false, "", nil
+	return staleness.RequireRecent(loaded.Snapshots, threshold, now), nil //nolint:wrapcheck // names the flag and carries the fix.
 }
 
 // runContractCheck loads observations and validates them against the embedded
@@ -368,13 +372,16 @@ func ContractViolationCount(ctx context.Context, obsDir string) (int, error) {
 // alias resolver — the "--controls absent" fallback. Equivalent to
 // pkg/stave.builtinControls.
 func builtinCatalog() ([]policy.ControlDefinition, error) {
-	store := ctlbuiltin.NewControlStore(
-		ctlbuiltin.EmbeddedFS(), "embedded",
-		ctlbuiltin.WithAliasResolver(builtinpredicate.ResolverFunc()),
-	)
-	controls, err := store.All()
+	controls, err := builtinStore().All()
 	if err != nil {
 		return nil, fmt.Errorf("load builtin controls: %w", err)
 	}
 	return controls, nil
+}
+
+func builtinStore() *ctlbuiltin.ControlStore {
+	return ctlbuiltin.NewControlStore(
+		ctlbuiltin.EmbeddedFS(), "embedded",
+		ctlbuiltin.WithAliasResolver(builtinpredicate.ResolverFunc()),
+	)
 }

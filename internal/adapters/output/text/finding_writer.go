@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -109,6 +110,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 		d.f("\nCompound Chains: %d\n", len(result.ChainFindings))
 		for i := range result.ChainFindings {
 			d.f("  [%s] %s\n", result.ChainFindings[i].Severity, result.ChainFindings[i].ChainID)
+			writeUnseenAssets(d, "    ", result.ChainFindings[i].UnseenAssets)
 		}
 	}
 	writeConciseNearMiss(d, &result)
@@ -201,11 +203,26 @@ func writeConciseRow(d *drawer, num int, f *appcontracts.EnrichedFinding, hasMIT
 			num, f.ControlSeverity, control, assetName)
 	}
 	writeAccepted(d, "       ", &f.Finding)
+	writeLastSeen(d, "       ", "", f.AssetLastSeenAt)
 	if f.ControlName != "" {
 		d.f("  %4s %s\n", "", f.ControlName)
 	}
 	if f.Defect != "" {
 		d.f("  %4s Trigger: %s\n", "", f.Defect)
+	}
+}
+
+// writeLastSeen says when an asset that is missing from the newest snapshot was
+// last seen, and nothing for one that is in it.
+func writeLastSeen(d *drawer, indent, who string, at time.Time) {
+	if !at.IsZero() {
+		d.f("%s%sLast seen %s, not in the newest snapshot\n", indent, who, at.UTC().Format(time.RFC3339))
+	}
+}
+
+func writeUnseenAssets(d *drawer, indent string, assets []findings.UnseenAsset) {
+	for _, a := range assets {
+		writeLastSeen(d, indent, stripControlChars(string(a.AssetID))+": ", a.LastSeenAt)
 	}
 }
 

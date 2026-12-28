@@ -23,6 +23,7 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/cobra/doc"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -107,6 +108,7 @@ func overrideHelpRun(root *cobra.Command) {
 	root.SetHelpCommand(&cobra.Command{
 		Use:           "help [command]",
 		Short:         "Help about any command",
+		Annotations:   map[string]string{cmdutil.AnnotationNoNames: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Run: func(c *cobra.Command, args []string) {
@@ -141,6 +143,7 @@ Exit codes:
 		Example:       "  stave gen-man ./man\n  man ./man/stave-apply.1",
 		Hidden:        true,
 		Args:          cobra.ExactArgs(1),
+		Annotations:   map[string]string{cmdutil.AnnotationNoNames: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(_ *cobra.Command, args []string) error {

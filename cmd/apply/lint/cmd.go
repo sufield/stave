@@ -27,7 +27,7 @@ What it checks:
   - Duration format and feasibility
 
 Inputs:
-  --controls, -i       Path to control definitions (default: controls)
+  --controls, -i       Path to control definitions (default: builtin)
   --observations, -o   Path to observation snapshots (default: observations)
   --in                 Single input file or '-' for stdin
   --kind               Contract kind: control|observation|finding (requires --in)
@@ -40,7 +40,7 @@ Inputs:
   --strict             Treat warnings as errors (exit 2)
   --fix-hints          Print remediation hints after issues
   --check              Additional checks: collector-contract
-  --quiet              Suppress output
+  --quiet              Hide the report; errors and warnings stay
   --template           Custom output template
 
 Outputs:
@@ -92,7 +92,7 @@ func NewCmd(rt *ui.Runtime) *cobra.Command {
 				return fmt.Errorf("resolve output format: %w", fmtErr)
 			}
 			gf := cliflags.GetGlobalFlags(cmd)
-			out := compose.ResolveStdout(cmd.OutOrStdout(), gf.Quiet, resolvedFormat)
+			out := cmd.OutOrStdout()
 			return runValidate(compose.CommandContext(cmd), Input{
 				Stdin:    cmd.InOrStdin(),
 				Out:      out,

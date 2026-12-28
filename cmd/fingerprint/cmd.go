@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 
 	"github.com/spf13/cobra"
@@ -43,6 +44,7 @@ Exit codes:
 		Example: `  stave diagnose fingerprint
   stave diagnose fingerprint --controls ./my-controls --format json`,
 		Args:          cobra.NoArgs,
+		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -55,6 +57,7 @@ Exit codes:
 	}
 	opts.Controls.Register(cmd, true)
 	cmd.Flags().StringVarP(&opts.Format, cliflags.FlagFormat, "f", "text", "output format: text | json")
+	cliflags.MustComplete(cmd, cliflags.FlagFormat, cliflags.FormatsTextJSON...)
 	return cmd
 }
 

@@ -1,6 +1,7 @@
 package asset
 
 import (
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/kernel"
@@ -141,6 +142,83 @@ func (s Snapshots) TemporalBounds() (earliest, latest time.Time) {
 		}
 	}
 	return earliest, latest
+}
+
+// LastSeen returns, for each asset, when it was last captured.
+func (s Snapshots) LastSeen() map[ID]time.Time {
+	seen := map[ID]time.Time{}
+	for i := range s {
+		for _, a := range s[i].Assets {
+			if s[i].CapturedAt.After(seen[a.ID]) {
+				seen[a.ID] = s[i].CapturedAt
+			}
+		}
+	}
+	return seen
+}
+
+// Collector identifies who made a snapshot. The versions are left out, so an
+// upgraded tool stays the same collector. The zero value stands for snapshots
+// without generated_by.
+type Collector struct {
+	SourceType, Tool, Provider, CollectedBy string
+}
+
+// Collector returns who made the snapshot.
+func (s Snapshot) Collector() Collector {
+	g := s.GeneratedBy
+	if g == nil {
+		return Collector{}
+	}
+	return Collector{string(g.SourceType), g.Tool, g.Provider, g.CollectedBy}
+}
+
+func (c Collector) String() string {
+	if c == (Collector{}) {
+		return "files without generated_by"
+	}
+	var parts []string
+	for _, f := range [][2]string{{"source_type", c.SourceType}, {"tool", c.Tool}, {"provider", c.Provider}, {"collected_by", c.CollectedBy}} {
+		if f[1] != "" {
+			parts = append(parts, f[0]+"="+f[1])
+		}
+	}
+	return strings.Join(parts, " ")
+}
+
+// NewestPerCollector returns the newest snapshots of each collector: all those
+// with the newest time, if there are several. The collectors are in the order
+// of their first snapshot.
+func (s Snapshots) NewestPerCollector() []Snapshots {
+	index := map[Collector]int{}
+	var newest []Snapshots
+	for i := range s {
+		c := s[i].Collector()
+		n, ok := index[c]
+		switch {
+		case !ok:
+			index[c] = len(newest)
+			newest = append(newest, Snapshots{s[i]})
+		case s[i].CapturedAt.After(newest[n][0].CapturedAt):
+			newest[n] = Snapshots{s[i]}
+		case s[i].CapturedAt.Equal(newest[n][0].CapturedAt):
+			newest[n] = append(newest[n], s[i])
+		}
+	}
+	return newest
+}
+
+// Unseen returns the assets that are in none of the collectors' newest
+// snapshots, and when each was last seen. Whether such an asset was deleted, or
+// is only not covered, can't be told.
+func (s Snapshots) Unseen() map[ID]time.Time {
+	unseen := s.LastSeen()
+	for _, newest := range s.NewestPerCollector() {
+		for id := range newest.LastSeen() {
+			delete(unseen, id)
+		}
+	}
+	return unseen
 }
 
 // UniqueAssetCount returns the number of distinct asset IDs across all snapshots.

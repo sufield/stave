@@ -7,7 +7,7 @@
   },
   "assets": [
     {
-      "id": "arn:aws:iam::111122223333:role/MfaWithAuthAge",
+      "id": "arn:aws:iam::111122223333:role/MfaPresentOnly",
       "type": "aws_iam_role",
       "vendor": "aws",
       "properties": {

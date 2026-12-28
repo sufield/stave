@@ -14,7 +14,7 @@ collect → transform → apply → triage → fix → check → repeat
 4. **Triage**: read findings, prioritize by severity and chain membership
 5. **Fix**: follow `remediation.action`, apply the change
 6. **Check**: `stave diff obs/ obs-fixed/` → verify
-7. **Repeat**: new snapshot, `stave ci gate --baseline baseline.json`
+7. **Repeat**: new snapshot, `stave ci gate --policy fail_on_new_violation --baseline baseline.json`
 
 ## In CI/CD
 

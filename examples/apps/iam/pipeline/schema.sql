@@ -14,7 +14,9 @@ CREATE TABLE iam_role (
   assume_role_policy TEXT,
   inline_policies TEXT CHECK (json_type(inline_policies) = 'array'),
   attached_policy_arns TEXT CHECK (json_type(attached_policy_arns) = 'array'),
-  permissions_boundary_arn TEXT, account_id TEXT
+  permissions_boundary_arn TEXT, account_id TEXT,
+  was_read INTEGER NOT NULL -- by GetRole, which gives the boundary
+    CONSTRAINT "GetRole did not find a role that ListRoles did; if it was just deleted, run again" CHECK (was_read)
 );
 CREATE TABLE iam_group (
   arn TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL,

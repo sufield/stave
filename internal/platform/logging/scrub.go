@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/sanitize"
 )
 
@@ -26,8 +27,12 @@ func (c Config) Scrub(groups []string, a slog.Attr) slog.Attr {
 	if c.isSensitiveLogKey(groups, a.Key) {
 		return slog.String(a.Key, sanitize.SanitizedValue)
 	}
-	if _, isError := a.Value.Any().(error); c.SanitizeInfraKeys && (isError || a.Value.Kind() == slog.KindString) {
-		return slog.String(a.Key, sanitize.New().ScrubMessage(a.Value.String()))
+	if err, isError := a.Value.Any().(error); c.SanitizeInfraKeys && (isError || a.Value.Kind() == slog.KindString) {
+		s, msg := sanitize.New(sanitize.WithIDSanitization(true), sanitize.WithWords(c.SanitizeWords)), a.Value.String()
+		if isError {
+			msg = appcontracts.SanitizedMessage(err, s)
+		}
+		return slog.String(a.Key, s.ScrubMessage(msg))
 	}
 
 	return a

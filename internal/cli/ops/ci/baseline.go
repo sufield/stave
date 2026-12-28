@@ -10,10 +10,13 @@ import (
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	infrabaseline "github.com/sufield/stave/internal/adapters/baseline"
+	"github.com/sufield/stave/internal/adapters/output"
 	infragate "github.com/sufield/stave/internal/app/gate"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fileout"
+	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/internal/util/jsonutil"
 )
 
@@ -21,9 +24,9 @@ import (
 // baseline file at outputPath and returns the human-readable confirmation
 // line. It is the library entry point behind `stave ci baseline save`.
 // Failures stay plain (exit 4).
-func BaselineSave(ctx context.Context, evaluationPath, outputPath string) ([]byte, error) {
+func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwrite, allowSymlink bool) ([]byte, error) {
 	writer, err := infrabaseline.NewWriter(func(path string) (*os.File, error) {
-		return fileout.OpenOutputFile(path, fileout.FileOptions{DirPerms: 0o755})
+		return fileout.OpenOutputFile(path, fileout.FileOptions{DirPerms: 0o755, Overwrite: overwrite, AllowSymlinks: allowSymlink})
 	})
 	if err != nil {
 		return nil, fmt.Errorf("wire baseline writer: %w", err)
@@ -46,11 +49,10 @@ func BaselineSave(ctx context.Context, evaluationPath, outputPath string) ([]byt
 
 // BaselineCheck compares the findings in an evaluation artifact against a
 // saved baseline and renders the new/resolved report as indented JSON. It
-// returns the rendered bytes and whether new findings were introduced AND
-// failOnNew was set (the caller maps that to exit 3 — the report is still
-// rendered). Failures stay plain (exit 4). It is the library entry point
+// returns the rendered bytes and the verdict, which is an exit code (see
+// ComparisonVerdict) and nil when failOnNew is off. Failures stay plain (exit 4). It is the library entry point
 // behind `stave ci baseline check`.
-func BaselineCheck(ctx context.Context, evaluationPath, baselinePath string, failOnNew bool) ([]byte, bool, error) {
+func BaselineCheck(ctx context.Context, evaluationPath, baselinePath string, failOnNew bool, s *sanitize.Sanitizer) (out []byte, verdict, err error) {
 	resp, err := reporting.BaselineCheck(ctx, reporting.BaselineCheckRequest{
 		EvaluationPath: evaluationPath,
 		BaselinePath:   baselinePath,
@@ -61,14 +63,51 @@ func BaselineCheck(ctx context.Context, evaluationPath, baselinePath string, fai
 		Clock:          ports.RealClock{},
 	})
 	if err != nil {
-		return nil, false, fmt.Errorf("check baseline: %w", err)
+		return nil, nil, fmt.Errorf("check baseline: %w", err)
+	}
+
+	resp.Evaluation, resp.BaselineFile = s.Path(resp.Evaluation), s.Path(resp.BaselineFile)
+	if s.MasksNames() {
+		output.SanitizeComparison(s, resp.NewFindings, resp.ResolvedFindings, resp.UnchangedFindings, resp.NotSeenFindings, resp.UndecidedFindings)
 	}
 
 	var buf bytes.Buffer
-	if err := jsonutil.WriteIndented(&buf, resp); err != nil {
-		return nil, false, fmt.Errorf("write output: %w", err)
+	if err = jsonutil.WriteIndented(&buf, resp); err != nil {
+		return nil, nil, fmt.Errorf("write output: %w", err)
 	}
-	return buf.Bytes(), failOnNew && resp.HasNew, nil
+	if failOnNew {
+		verdict, err = ComparisonVerdict(ctx, evaluationPath, resp.HasNew, len(resp.NotSeenFindings), len(resp.UndecidedFindings))
+	}
+	return buf.Bytes(), verdict, err
+}
+
+// UnprovenError is the verdict of a comparison with no new findings that still
+// proves nothing about some of them (exit 5).
+type UnprovenError struct{ NotSeen, Undecided, Indeterminate int }
+
+func (e *UnprovenError) Error() string {
+	return fmt.Sprintf("No new findings, but safety is not proven: %d not seen, %d undecided, %d indeterminate results in the evaluation.",
+		e.NotSeen, e.Undecided, e.Indeterminate)
+}
+
+// Unwrap gives it the exit code of a run without a verdict.
+func (e *UnprovenError) Unwrap() error { return ui.ErrIndeterminateOnly }
+
+// ComparisonVerdict is the exit rule for comparing two sets of findings, shared
+// by `stave ci baseline check` and `stave diff` on two evaluation files: new
+// findings first, then what the new evaluation can't tell, else nil.
+func ComparisonVerdict(ctx context.Context, evaluationPath string, hasNew bool, notSeen, undecided int) (verdict, err error) {
+	if hasNew {
+		return ui.ErrViolationsFound, nil
+	}
+	indeterminate, err := evaluationIndeterminateCount(ctx, evaluationPath)
+	if err != nil {
+		return nil, err
+	}
+	if notSeen+undecided+indeterminate > 0 {
+		return &UnprovenError{notSeen, undecided, indeterminate}, nil
+	}
+	return nil, nil
 }
 
 // BaselineWarnResolved parses the check output and emits a warning
@@ -79,6 +118,7 @@ func BaselineWarnResolved(w io.Writer, checkOutput []byte) {
 	var resp struct {
 		Summary struct {
 			ResolvedFindings int `json:"resolved_findings"`
+			NotSeenFindings  int `json:"not_seen_findings"`
 		} `json:"summary"`
 	}
 	if err := json.Unmarshal(checkOutput, &resp); err != nil {
@@ -88,14 +128,16 @@ func BaselineWarnResolved(w io.Writer, checkOutput []byte) {
 		fmt.Fprintf(w, "warning: %d baseline finding(s) resolved — verify this reflects remediation, not data loss\n",
 			resp.Summary.ResolvedFindings)
 	}
+	if resp.Summary.NotSeenFindings > 0 {
+		fmt.Fprintf(w, "warning: %d baseline finding(s) not seen — the asset is missing from the newest snapshot, which is no proof of a fix\n",
+			resp.Summary.NotSeenFindings)
+	}
 }
 
-// EvaluationIndeterminateCount returns how many results in an
+// evaluationIndeterminateCount returns how many results in an
 // evaluation artifact are indeterminate (data missing, safety not
-// proven), using the same count as the CI gate. `stave ci baseline
-// check` uses it so "no new findings" over an evaluation that proved
-// nothing does not exit 0. The file is schema-validated.
-func EvaluationIndeterminateCount(ctx context.Context, evaluationPath string) (int, error) {
+// proven), using the same count as the CI gate. The file is schema-validated.
+func evaluationIndeterminateCount(ctx context.Context, evaluationPath string) (int, error) {
 	counter, err := infragate.NewFindingsCounter(artifact.NewStrictLoader().Evaluation)
 	if err != nil {
 		return 0, fmt.Errorf("wire indeterminate counter: %w", err)

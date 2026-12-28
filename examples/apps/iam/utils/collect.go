@@ -3,6 +3,7 @@ package utils
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -35,7 +36,7 @@ func takeSnapshot(ctx context.Context, db *sql.DB, c Connection, version string,
 	if err := configureSteampipe(ctx, db, c); err != nil {
 		return "", err
 	}
-	for _, table := range []string{"iam_user", "iam_role", "iam_group", "iam_policy"} { // iam_policy reads the first two
+	for _, table := range []string{"iam_user", "iam_role", "iam_group", "iam_policy"} {
 		query, err := fs.ReadFile(queries, table+".sql")
 		if err != nil {
 			return "", err
@@ -44,8 +45,11 @@ func takeSnapshot(ctx context.Context, db *sql.DB, c Connection, version string,
 			return "", fmt.Errorf("Steampipe query %s: %w", table, err)
 		}
 	}
-	if err := addPolicyVersions(ctx, db, c); err != nil {
-		return "", fmt.Errorf("policy versions: %w", err)
+	if err := addBoundaries(ctx, db); err != nil {
+		return "", fmt.Errorf("permissions boundaries: %w", err)
+	}
+	if err := addAuthorizationDetails(ctx, db, c); err != nil {
+		return "", fmt.Errorf("authorization details: %w", err)
 	}
 	// schema.sql sets schema_version.
 	if _, err := db.ExecContext(ctx, `INSERT INTO _snapshot_meta (captured_at, account_id, plugin_version) VALUES (?, ?, ?)`,
@@ -56,6 +60,30 @@ func takeSnapshot(ctx context.Context, db *sql.DB, c Connection, version string,
 		return "", fmt.Errorf("caller identity: %w", err)
 	}
 	return collector, nil
+}
+
+// addBoundaries adds each permissions boundary that is not attached anywhere to
+// iam_policy. It runs one query for each: Steampipe answers only the first
+// lookup of a query, so a join of all boundaries lost the others.
+func addBoundaries(ctx context.Context, db *sql.DB) error {
+	var list string
+	if err := db.QueryRowContext(ctx, `
+		SELECT json_group_array(arn) FROM (
+			SELECT permissions_boundary_arn AS arn FROM iam_user WHERE permissions_boundary_arn <> ''
+			UNION SELECT permissions_boundary_arn FROM iam_role WHERE permissions_boundary_arn <> ''
+			EXCEPT SELECT arn FROM iam_policy)`).Scan(&list); err != nil {
+		return err
+	}
+	var arns []string
+	if err := json.Unmarshal([]byte(list), &arns); err != nil {
+		return err
+	}
+	for _, arn := range arns {
+		if _, err := db.ExecContext(ctx, `INSERT INTO iam_policy SELECT arn, name, policy FROM aws_iam_policy WHERE arn = ?`, arn); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // CreateDatabase makes a new database at path with schema's tables.

@@ -7,8 +7,10 @@ import (
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
 )
 
@@ -65,11 +67,25 @@ func LocateResource(snapshot *asset.Snapshot, id asset.ID, source string) (*asse
 			return &snapshot.Assets[i], nil
 		}
 	}
-	available := make([]string, 0, len(snapshot.Assets))
-	for _, a := range snapshot.Assets {
-		available = append(available, a.ID.String())
+	message := func(s kernel.Sanitizer) string {
+		name := func(id asset.ID) string {
+			if s == nil {
+				return id.String()
+			}
+			return s.ID(id.String())
+		}
+		available := make([]string, 0, len(snapshot.Assets))
+		for _, a := range snapshot.Assets {
+			available = append(available, name(a.ID))
+		}
+		slices.Sort(available)
+		return fmt.Sprintf("resource %q not found in observations %s\nAvailable IDs: %s",
+			name(id), source, strings.Join(available, ", "))
 	}
-	slices.Sort(available)
-	return nil, fmt.Errorf("resource %q not found in observations %s\nAvailable IDs: %s",
-		id, source, strings.Join(available, ", "))
+	return nil, &contracts.FixableError{
+		Err:       errors.New(message(nil)),
+		Fix:       "Pass one of these IDs as --asset-id.",
+		Reason:    "a trace follows one control on one asset of the observation file.",
+		Sanitized: message,
+	}
 }

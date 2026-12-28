@@ -4,11 +4,14 @@ package attestation
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"time"
 
 	appeval "github.com/sufield/stave/internal/app/eval"
+	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
@@ -45,6 +48,10 @@ type Request struct {
 	PredicateEval   policy.PredicateEval
 }
 
+// ErrUnproven means that no finding remains, but for some it isn't known
+// whether they were fixed: the asset wasn't seen, or a field is missing.
+var ErrUnproven = errors.New("some findings are not seen or undecided")
+
 // PerformAttestation executes the baseline-vs-target comparison to verify remediation.
 func PerformAttestation(ctx context.Context, deps WorkflowDeps, req Request) error {
 	beginStage := deps.BeginStage
@@ -63,14 +70,14 @@ func PerformAttestation(ctx context.Context, deps WorkflowDeps, req Request) err
 
 	// 2. Conduct assessments
 	baseline, err := executeStage(beginStage, "analyzing baseline snapshots", func() (assessmentState, error) {
-		return conductAssessment(ctx, deps, req, controls, req.BaselineSource)
+		return conductAssessment(ctx, deps, req, controls, req.BaselineSource, nil)
 	})
 	if err != nil {
 		return fmt.Errorf("baseline assessment failed: %w", err)
 	}
 
 	target, err := executeStage(beginStage, "analyzing target snapshots", func() (assessmentState, error) {
-		return conductAssessment(ctx, deps, req, controls, req.TargetSource)
+		return conductAssessment(ctx, deps, req, controls, req.TargetSource, baseline.snapshots)
 	})
 	if err != nil {
 		return fmt.Errorf("target assessment failed: %w", err)
@@ -84,12 +91,11 @@ func PerformAttestation(ctx context.Context, deps WorkflowDeps, req Request) err
 
 	// 3. Compare states
 	comparison, err := Compare(CompareRequest{
-		BaselineFindings:  baseline.report.Findings,
-		TargetFindings:    target.report.Findings,
-		BaselineChains:    baseline.report.ChainFindings,
-		TargetChains:      target.report.ChainFindings,
-		BaselineSnapshots: SnapshotCount(baseline.snapshotCount),
-		TargetSnapshots:   SnapshotCount(target.snapshotCount),
+		Baseline:          baseline.report,
+		Target:            target.report,
+		Unseen:            unseenIn(target, baseline),
+		BaselineSnapshots: SnapshotCount(len(baseline.snapshots)),
+		TargetSnapshots:   SnapshotCount(len(target.snapshots)),
 		SLAThreshold:      req.SLAThreshold,
 		EvalTime:          evalTime,
 		Sanitizer:         req.Sanitizer,
@@ -109,18 +115,31 @@ func PerformAttestation(ctx context.Context, deps WorkflowDeps, req Request) err
 // --- Internal ---
 
 type assessmentState struct {
-	report        *evaluation.ComplianceReport
-	snapshotCount int
+	report    *evaluation.ComplianceReport
+	snapshots []asset.Snapshot
 }
 
-func conductAssessment(ctx context.Context, deps WorkflowDeps, req Request, controls []policy.ControlDefinition, src string) (assessmentState, error) {
+// unseenIn returns the assets that target didn't see, and when each was last
+// seen, there or in baseline.
+func unseenIn(target, baseline assessmentState) map[asset.ID]time.Time {
+	unseen := asset.Snapshots(slices.Concat(target.snapshots, baseline.snapshots)).LastSeen()
+	for _, a := range target.report.Assets {
+		if !a.NotSeen {
+			delete(unseen, a.AssetID)
+		}
+	}
+	return unseen
+}
+
+func conductAssessment(ctx context.Context, deps WorkflowDeps, req Request, controls []policy.ControlDefinition, src string, earlier []asset.Snapshot) (assessmentState, error) {
 	loader, err := deps.NewObservationRepo()
 	if err != nil {
 		return assessmentState{}, err
 	}
 
-	res, count, err := appeval.RunDirectoryEvaluation(ctx, appeval.DirectoryEvaluationRequest{
+	res, snapshots, err := appeval.RunDirectoryEvaluation(ctx, appeval.DirectoryEvaluationRequest{
 		ObservationsDir:   src,
+		Earlier:           earlier,
 		Controls:          controls,
 		MaxUnsafeDuration: req.SLAThreshold,
 		Clock:             req.Clock,
@@ -133,12 +152,15 @@ func conductAssessment(ctx context.Context, deps WorkflowDeps, req Request, cont
 	if err != nil {
 		return assessmentState{}, fmt.Errorf("run directory evaluation: %w", err)
 	}
-	return assessmentState{report: res, snapshotCount: count}, nil
+	return assessmentState{report: res, snapshots: snapshots}, nil
 }
 
 func evaluateSuccess(outcome CompareResult) error {
-	if outcome.HasRegressions() {
+	switch {
+	case outcome.HasViolations():
 		return appcontracts.ErrViolationsFound
+	case outcome.HasUnproven():
+		return ErrUnproven
 	}
 	return nil
 }

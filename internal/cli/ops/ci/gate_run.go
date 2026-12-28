@@ -32,7 +32,6 @@ type GateRunConfig struct {
 	AcceptanceFile  string // file written by stave exempt; "" = none
 	EvalTime        string // RFC3339 reference time for the verdict; empty = wall clock
 	Format          string // text | json
-	Quiet           bool
 }
 
 // EnforcementGatePolicies returns the supported CI failure policy names (for
@@ -106,7 +105,7 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		return nil, nil, nil, fmt.Errorf("run gate: %w", err)
 	}
 
-	out, err := gateRenderResult(format, cfg.Quiet, result)
+	out, err := gateRenderResult(format, result)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -129,7 +128,7 @@ type gateJSONDoc struct {
 
 // gateRenderResult renders the gate verdict. Text honors quiet (exit-code
 // only); JSON always emits its wire format so downstream gates can parse it.
-func gateRenderResult(format string, quiet bool, result *stave.GateResult) ([]byte, error) {
+func gateRenderResult(format string, result *stave.GateResult) ([]byte, error) {
 	var buf bytes.Buffer
 	switch format {
 	case "json":
@@ -147,17 +146,15 @@ func gateRenderResult(format string, quiet bool, result *stave.GateResult) ([]by
 			return nil, fmt.Errorf("write output: %w", err)
 		}
 	case "text":
-		if !quiet {
-			if _, err := fmt.Fprintf(&buf, "Gate %s (%s): %s\n", result.PassLabel(), result.Policy, result.Reason); err != nil {
-				return nil, err
+		if _, err := fmt.Fprintf(&buf, "Gate %s (%s): %s\n", result.PassLabel(), result.Policy, result.Reason); err != nil {
+			return nil, err
+		}
+		if n := result.UnevaluatedAssets; n > 0 {
+			noun := "assets are"
+			if n == 1 {
+				noun = "asset is"
 			}
-			if n := result.UnevaluatedAssets; n > 0 {
-				noun := "assets are"
-				if n == 1 {
-					noun = "asset is"
-				}
-				fmt.Fprintf(&buf, "%d %s not evaluated by any control, so this verdict says nothing about them\n", n, noun)
-			}
+			fmt.Fprintf(&buf, "%d %s not evaluated by any control, so this verdict says nothing about them\n", n, noun)
 		}
 	}
 	return buf.Bytes(), nil

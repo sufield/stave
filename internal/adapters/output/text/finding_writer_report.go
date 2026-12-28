@@ -19,6 +19,7 @@ func (w *FindingWriter) writeChainFindings(d *drawer, result *evaluation.Complia
 		if cf.HasDescription() {
 			d.f("  %s\n", strings.TrimSpace(cf.Description))
 		}
+		writeUnseenAssets(d, "  ", cf.UnseenAssets)
 		d.f("  Failing:    %s\n", strings.Join(controlIDStrings(cf.ControlsFailing), ", "))
 		d.f("  Fix %s\n", cf.FixGuidance())
 		if cf.HasAttackStages() {

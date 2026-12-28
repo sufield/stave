@@ -47,8 +47,8 @@ type ThresholdItem struct {
 	DueAt          time.Time
 	Status         ThresholdStatus
 	Remaining      time.Duration
-	ControlID      kernel.ControlID
-	AssetID        asset.ID
+	ControlID      kernel.ControlID `json:"control_id"`
+	AssetID        asset.ID         `json:"asset_id"`
 	AssetType      kernel.AssetType
 	FirstUnsafeAt  time.Time
 	LastSeenUnsafe time.Time

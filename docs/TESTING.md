@@ -10,7 +10,7 @@ that covers the change you made; reach higher only when needed.
 | `make test-fast` | `-short` across `./...` | sub-minute (cold), seconds (cached) | While iterating on a single change |
 | `make test-integration` | `./internal`, `./cmd/apply` (no `-short`) | 1–3 minutes | Before opening a PR |
 | `make test-e2e` | Builds the binary and runs `./e2e` + `./cmd/stave` testscript fixtures | about 2 minutes | Before merging when you touched eval, output, or fixture-driven paths |
-| `make test` | Everything, with `-race`, `-parallel 16` | 10–30 minutes | Final pre-merge check on a fast machine |
+| `make test` | Everything, `-parallel 16`; with `-race` except the packages in `NO_RACE` | 10–30 minutes | Final pre-merge check on a fast machine |
 | `make test-ci` | `regenerate-goldens` + `golden-update-all` + `make test` | 30+ minutes | Reproduce CI locally |
 
 Embedded data (controls, chains, schemas, alternatives inventories) is
@@ -166,8 +166,11 @@ CI (`.github/workflows/ci.yml`) is structured as parallel jobs:
   weighted by measured runtimes. Each shard regenerates goldens
   fresh; goldens are discarded at job end so fingerprint churn
   never lands on PR diffs.
-- **`race`** — full suite under the race detector; nightly +
-  push events only.
+- **`race`** — the suite under the race detector; nightly +
+  push events only. `./e2e`, `./cmd/stave` and `./architecture` run
+  without it, in `e2e` and `test`: they start the program again and
+  again, or only read source code. `TestProgramSmall` still runs one
+  `apply` and one `lint` of the real program under the detector.
 - **`e2e`** — binary-driven golden suite (`-tags e2e`), one job; push
   to main, nightly and manual runs only.
 

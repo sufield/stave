@@ -25,6 +25,8 @@ type Reporter struct {
 	Stderr  io.Writer
 	Runtime *ui.Runtime
 	Quiet   bool
+	// WarningsInReport: see StandardIO.
+	WarningsInReport bool
 }
 
 // NewReporter constructs a Reporter from the standard CLI IO bundle.
@@ -34,10 +36,11 @@ type Reporter struct {
 // quiet flag from the bundle.
 func NewReporter(sio StandardIO, rt *ui.Runtime) *Reporter {
 	return &Reporter{
-		Stdout:  sio.Stdout,
-		Stderr:  sio.Stderr,
-		Runtime: rt,
-		Quiet:   sio.Quiet,
+		Stdout:           sio.Stdout,
+		Stderr:           sio.Stderr,
+		Runtime:          rt,
+		Quiet:            sio.Quiet,
+		WarningsInReport: sio.WarningsInReport,
 	}
 }
 
@@ -59,7 +62,17 @@ func (r *Reporter) Emit(w io.Writer, msg string) {
 // primitive StandardResult; the diagnose hint + next steps are built
 // command-side from the security state and resolved dirs.
 func (r *Reporter) ReportApply(res applyops.StandardResult) error {
-	if res.SummaryMessage != "" {
+	// --quiet hides "No violations found", but not what makes that unsafe to believe.
+	warn := func(msg string) {
+		if r != nil && !r.WarningsInReport {
+			_, _ = fmt.Fprintln(r.Stderr, msg)
+		}
+	}
+	switch {
+	case res.SummaryMessage == "":
+	case res.Gate == gateAdvisory:
+		warn(res.SummaryMessage)
+	default:
 		r.Emit(r.Stderr, res.SummaryMessage)
 	}
 
@@ -67,7 +80,7 @@ func (r *Reporter) ReportApply(res applyops.StandardResult) error {
 	// chatter on every run is noise (and trained users to ignore stderr).
 	// `stave diagnose` and the other follow-ups are documented in --help.
 	if (res.Gate == gateAllow || res.Gate == gateAdvisory) && res.UnevaluatedCount > 0 {
-		r.Emit(r.Stderr, fmt.Sprintf("%d asset(s) were not evaluated: no control in the catalog reads their configuration, "+
+		warn(fmt.Sprintf("%d asset(s) were not evaluated: no control in the catalog reads their configuration, "+
 			"so a clean result says nothing about them. They are listed under unevaluated_assets in the JSON output. "+
 			"Check that each asset's type and property paths match what a control expects "+
 			"(stave diagnose control <control-id> shows the control's asset type and the fields it reads), "+

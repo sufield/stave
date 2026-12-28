@@ -221,6 +221,30 @@ func (f *Finding) ChainMembershipEntries() []ChainMembershipEntry {
 	return f.ChainMembership
 }
 
+// CollectVerdicts returns the control/asset pairs that passed and those that
+// could not be decided because data is missing, with the missing fields.
+// Missing fields are reported as indeterminate findings, too few snapshots as
+// inconclusive checks.
+func (r *ComplianceReport) CollectVerdicts() (passed []risk.FailingControl, undecided map[risk.FailingControl][]string) {
+	undecided = map[risk.FailingControl][]string{}
+	for i := range r.Checks {
+		c := &r.Checks[i]
+		pair := risk.FailingControl{ControlID: c.ControlID, AssetID: c.AssetID}
+		switch c.Verdict {
+		case VerdictPass:
+			passed = append(passed, pair)
+		case VerdictInconclusive:
+			undecided[pair] = nil
+		}
+	}
+	for _, list := range [][]Finding{r.IndeterminateFindings, r.UndecidedMarkers} {
+		for i := range list {
+			undecided[list[i].ToFailingControl()] = list[i].MissingFields()
+		}
+	}
+	return passed, undecided
+}
+
 // ToFailingControl projects the finding to the (control, asset) pair
 // the chain / attack-stage analysis consumes. Centralising the field
 // extraction here means a future addition to FailingControl (e.g. a

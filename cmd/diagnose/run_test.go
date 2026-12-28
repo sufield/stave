@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -137,14 +136,6 @@ func TestRunnerBuildAppConfig(t *testing.T) {
 	}
 	if appCfg.BaselineReport != nil {
 		t.Fatalf("expected BaselineReport nil, got %#v", appCfg.BaselineReport)
-	}
-
-	var buf bytes.Buffer
-	if compose.ResolveStdout(&buf, true, "text") != io.Discard {
-		t.Fatal("ResolveStdout(quiet=true, text) should return io.Discard")
-	}
-	if compose.ResolveStdout(&buf, true, "json") == io.Discard {
-		t.Fatal("ResolveStdout(quiet=true, json) should preserve stdout for piping")
 	}
 }
 

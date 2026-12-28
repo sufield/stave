@@ -56,12 +56,15 @@ stave diff \
   "current_violations": 0,
   "remediated": 1,
   "open": 0,
-  "regressions": 0
+  "regressions": 0,
+  "not_seen": 0,
+  "undecided": 0
 }
 ```
 
 `remediated: 1, regressions: 0`. The fix resolved the finding without
-introducing new violations. This is proof, not hope.
+introducing new violations. `not_seen: 0, undecided: 0`: the newest snapshot
+shows the role and every field the control reads. This is proof, not hope.
 
 ## The Loop
 

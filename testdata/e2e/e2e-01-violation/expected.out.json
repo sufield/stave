@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261224T192049Z-4b3ac1a-dirty",
+    "tool_version": "edge-20261227T220957Z-0fa215f-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,7 +14,7 @@
       },
       "overall": "b96a4282c1b5973ad2d48e94acead3c1ef17ad1ad4f97ddf57acbce52eef29ef"
     },
-    "policy_fingerprint": "e350c4f475ef2ca3ec0e6fe21b9155af2f5c84565bbe5a1afe1bb743aed8d15d",
+    "policy_fingerprint": "597c194dbbec1bb5887b2a7fe0bf17451de1526417e081118e6c1b1c6f46d72e",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -134,7 +134,8 @@
       "verdict": "INDETERMINATE",
       "missing_fields": null,
       "gap_cause": "inconclusive",
-      "reason": "maximum observation gap 216h0m0s exceeds threshold 168h0m0s"
+      "reason": "maximum observation gap 216h0m0s exceeds threshold 168h0m0s",
+      "passes_now": true
     }
   ],
   "issues": [

@@ -26,6 +26,7 @@ func FromEvaluation(e *report.Assessment) (ResultDTO, error) {
 		Findings:              fromFindings(e.Findings),
 		Indeterminate:         fromIndeterminateFindings(e.IndeterminateFindings),
 		UnevaluatedAssets:     fromUnevaluatedAssets(e.UnevaluatedAssets),
+		Assets:                e.Assets,
 		MarkerFindings:        fromFindings(e.MarkerFindings),
 		ChainFindings:         fromCompoundFindings(e.ChainFindings, e.Findings),
 		NearMissChains:        fromNearMissChains(e.NearMissChains),
@@ -60,6 +61,7 @@ func fromIndeterminateFindings(fs []remediation.Finding) []IndeterminateDTO {
 		}
 		if f.InconclusiveReason != "" {
 			out[i].GapCause, out[i].Reason = "inconclusive", f.InconclusiveReason
+			out[i].PassesNow = f.PassesNow
 		}
 	}
 	return out

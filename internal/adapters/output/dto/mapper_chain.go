@@ -39,6 +39,7 @@ func fromCompoundFinding(c *findings.CompoundFinding, idx map[findingKey]*remedi
 		ScopeID:               c.ScopeID,
 		ScopeField:            c.ScopeField,
 		ContributingAssets:    c.ContributingAssets,
+		UnseenAssets:          c.UnseenAssets,
 		Description:           c.Description,
 		ControlsFailing:       c.ControlsFailing,
 		MissingSafeguards:     c.MissingSafeguards,

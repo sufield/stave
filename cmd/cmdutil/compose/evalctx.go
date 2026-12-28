@@ -1,6 +1,7 @@
 package compose
 
 import (
+	"cmp"
 	"fmt"
 	"time"
 
@@ -17,14 +18,12 @@ import (
 type EvalContextRequest struct {
 	// Directory paths (raw flag values).
 	ObservationsDir string
-	ObsChanged      bool
+	ObsSource       string // --observations, or the variable that gave the value
 
 	// Common flag values (raw strings).
 	MaxUnsafeDuration string
 	EvalTimeRaw       string
 	Format            string
-	FormatChanged     bool
-	IsJSONMode        bool
 
 	// Options — control which resolution steps run.
 	SkipDirChecks              bool // take paths as given: no builtin fallback, no dir checks (single-file lint)
@@ -74,7 +73,7 @@ func resolvePaths(ec *EvalContext, req EvalContextRequest) error {
 	if req.SkipDirChecks || req.SkipObservationsValidation {
 		return nil
 	}
-	if err := dircheck.ValidateFlagDir("--observations", ec.ObservationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
+	if err := dircheck.ValidateFlagDir(cmp.Or(req.ObsSource, "--observations"), ec.ObservationsDir, ui.ErrHintObservationsNotAccessible); err != nil {
 		return fmt.Errorf("validate observations dir: %w", err)
 	}
 	return nil

@@ -14,9 +14,11 @@ description: |-
                                 (comma-separated, e.g. iam,s3 — see "stave plan")
       --all                     Evaluate the full catalog; print findings grouped per
                                 service, then compound, then a summary
-      --max-unsafe              Maximum allowed unsafe duration; 0 allows no time (default: STAVE_MAX_UNSAFE, else 7d)
+      --max-unsafe              Maximum allowed unsafe duration; 0 allows no time (default: 168h)
       --eval-time                     Evaluation reference timestamp (RFC3339) for deterministic output
       --format, -f              Output format: text, json, or sarif (default: text)
+      --verbose, -v             Also show the evidence, the trace and the fix of each
+                                finding in text output, and the warnings
       --acknowledgment-file     Acceptance file written by "stave exempt": acknowledgments,
                                 exceptions and asset exemptions
 
@@ -40,7 +42,7 @@ description: |-
       AI-prompt-ready context in findings[].remediation_context). It
       does NOT execute remediation. Pipe apply output to downstream
       tooling — AI prompts, CI/CD pipelines, ticket systems — for fix
-      generation. There is no --apply-fixes flag and no auto-fix mode;
+      generation. No flag makes Stave change your cloud;
       the boundary is the data, not the change.
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.
@@ -54,17 +56,16 @@ options:
       usage: |
         Evaluate the full catalog and print findings grouped per service, then compound, then a summary
     - name: assert-recent
-      usage: Fail if no snapshot newer than this duration (e.g. 48h)
-    - name: baseline
-      usage: SARIF baseline file for baseline state comparison
+      usage: |
+        Fail if the newest snapshot of any collector is older than this duration (e.g. 48h)
     - name: controls
       shorthand: i
       default_value: '[]'
       usage: |
-        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls (env: STAVE_CONTROLS)
     - name: eval-time
       usage: |
-        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock.
+        Evaluation reference timestamp (RFC3339). Durations and temporal risk are measured against this time. Defaults to wall clock. (env: STAVE_EVAL_TIME)
     - name: exclude-controls
       default_value: '[]'
       usage: |
@@ -79,11 +80,7 @@ options:
     - name: format
       shorthand: f
       default_value: text
-      usage: Output format (text, json, or sarif)
-    - name: freshness-threshold
-      default_value: 24h
-      usage: |
-        Snapshot age beyond which finding confidence is downgraded to LOW (e.g. 24h, 168h)
+      usage: 'Output format (text, json, or sarif) (env: STAVE_FORMAT)'
     - name: help
       shorthand: h
       default_value: "false"
@@ -91,7 +88,7 @@ options:
     - name: include-atomic
       default_value: "false"
       usage: |
-        Include per-control (atomic) findings in output (default: compound findings only)
+        Include per-control (atomic) findings in output, not only compound findings
     - name: indeterminate-only
       default_value: "false"
       usage: Show only indeterminate results, suppress confirmed findings
@@ -100,12 +97,13 @@ options:
     - name: integrity-public-key
       usage: Path to Ed25519 public key for signed manifests
     - name: max-unsafe
-      usage: |
-        Maximum allowed unsafe duration Resolved default may come from STAVE_* env vars, else built-in.
+      default_value: 168h
+      usage: 'Maximum allowed unsafe duration (env: STAVE_MAX_UNSAFE)'
     - name: observations
       shorthand: o
       default_value: observations
-      usage: Path to observation snapshots directory
+      usage: |
+        Path to observation snapshots directory (env: STAVE_OBSERVATIONS)
     - name: pack
       default_value: '[]'
       usage: |
@@ -117,32 +115,25 @@ options:
       default_value: '[]'
       usage: |
         Scope evaluation to controls for these AWS services (comma-separated). Example: stave apply --services iam,s3 -o snapshot/
-    - name: skip-freshness
+    - name: strict
       default_value: "false"
       usage: |
-        Disable snapshot freshness qualification (all findings report original confidence)
+        Check the built-in control packs before the evaluation, and stop if one is damaged
     - name: trace
       usage: |
         Write full step-by-step audit trace to file. Every finding already emits a compact reasoning_trace inline (rendered as prose in text output, as raw DSL in JSON/SARIF); this flag writes the full Assessment.Steps[] superset to a separate file for users who want the precise predicate-DSL form or per-step timing.
-    - name: verbose
-      shorthand: v
-      default_value: "false"
-      usage: |
-        Show full evidence, reasoning, and remediation for each finding
     - name: verify-key
       usage: |
         Path to Ed25519 public key PEM for snapshot attestation verification
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"
-      usage: 'Allow writing output through symlinks (default: refuse)'
+      usage: |
+        Allow writing files through symlinks; without it, that is an error
     - name: cpu-profile
       usage: Write CPU profile to file
-    - name: force
-      default_value: "false"
-      usage: Allow overwriting existing output files
     - name: log-file
-      usage: 'Write logs to file (default: stderr)'
+      usage: Write logs to file instead of stderr
     - name: log-format
       default_value: text
       usage: 'Log format: text|json'
@@ -151,9 +142,6 @@ inherited_options:
     - name: log-timestamps
       default_value: "false"
       usage: Include timestamps in logs (breaks determinism)
-    - name: log-timings
-      default_value: "false"
-      usage: Include timing information (breaks determinism)
     - name: mem-profile
       usage: Write heap profile to file
     - name: no-color
@@ -161,24 +149,19 @@ inherited_options:
       usage: Disable ANSI colors in output
     - name: path-mode
       usage: |
-        Path rendering in errors/logs: base (basename only) or full (absolute paths) Resolved default may come from STAVE_* env vars, else built-in.
+        Paths in the report: base (last part only, the default) or full (for apply, diff and ci baseline check) (env: STAVE_PATH_MODE)
     - name: quiet
       default_value: "false"
       usage: |
-        Suppress output (exit code only) Resolved default may come from STAVE_* env vars, else built-in.
+        Hide the result, in every format; errors and warnings stay (not for version and completion) (env: STAVE_QUIET)
     - name: sanitize
       default_value: "false"
       usage: |
-        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output Resolved default may come from STAVE_* env vars, else built-in.
-    - name: strict
-      default_value: "false"
-      usage: |
-        Enable strict integrity checks for embedded registries and references
-    - name: "yes"
-      shorthand: "y"
-      default_value: "false"
-      usage: |
-        Auto-confirm all interactive prompts (distinct from --force which controls file overwriting)
+        Sanitize infrastructure identifiers (bucket names, ARNs, policies) from output (env: STAVE_SANITIZE)
+    - name: verbose
+      shorthand: v
+      default_value: "0"
+      usage: Increase verbosity (-v=INFO, -vv=DEBUG)
 example: |4-
       # Standard evaluation
       stave apply --controls ./controls --observations ./obs --format json

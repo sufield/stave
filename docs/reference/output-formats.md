@@ -53,6 +53,7 @@ After the findings table, the output shows:
 
 - **Indeterminate** findings (controls that could not decide: data missing from the observation snapshot, or snapshots that do not cover the control's window) — text output lists each control **once**, with the assets it could not be evaluated on (`N assets: a, b, c`, truncated after 5 as `+N more`) and the missing fields merged across those assets; a check that ran but could not decide prints its reason on an `Undecided:` line. The heading counts unique controls and the assets they span, e.g. `Indeterminate (16 controls on 7 assets)`. Text output caps display at 3 controls by default and prints `... and N more controls (use --indeterminate-only to see all)`. Pass `--indeterminate-only` to see all indeterminate controls. JSON and SARIF outputs always include every indeterminate finding, one entry per control and asset.
 - **Compound Chains** and **Near-Miss Chains** (when present). Only the highest-severity near-miss chain is shown, marked `(undecided: data is missing)` or `(not evaluated)` when its missing control is not known to pass; when there are more, the output prints the count and the command to list them all: `stave apply <same flags> --format json | jq '.near_miss_chains'`
+- **Last seen** (when the asset is missing from the newest snapshot): when it was last captured, on each finding and chain. SARIF has it as `stave/asset_last_seen_at` and `stave/unseen_assets`. See [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
 - **Chains not fully checked** (when present): chains that did not fire, but may be complete because data is missing. At least one control fails, the failing and undecided controls together reach the chain's `escalation_threshold`, and none of its `required_controls` holds. Only the most severe one is shown; list them all with `jq '.unchecked_chains'`. They don't change the exit code, and `--findings-only` hides them
 
 Pass `--verbose` for the full view with evidence, reasoning, remediation actions, and exploitability tiers. For each compound chain it lists the failing controls and how many of them to fix to break the chain (`Fix any of` or `Fix at least N of`). A required control is enough on its own, so it is named first.
@@ -73,7 +74,8 @@ Indeterminate results are emitted as `kind: "review"`, `level: "warning"`, with 
 stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --quiet
 ```
 
-Suppresses all output. Use the exit code to determine the result:
+Hides the result, in every format, also JSON. Errors and warnings still go to
+stderr. Use the exit code to determine the result:
 - `0` = no violations and no data gaps
 - `3` = violations found
 - `5` = no violations, but some controls are indeterminate (data missing or a check undecided) or some assets were not evaluated
@@ -143,6 +145,14 @@ stave lint --in testdata/e2e/e2e-01-violation/controls --kind control --format s
 | 5 | Inconclusive (no violations, but some checks are undecided or some assets were not evaluated) |
 | 6 | Attestation failed (tampered or unsigned when required) |
 | 130 | Interrupted (SIGINT) |
+
+`stave diff` on two folders uses the same codes:
+
+| Code | Meaning |
+|------|---------|
+| 0 | Everything was seen and is fixed |
+| 3 | Findings or chains remain, or new ones appeared |
+| 5 | None remain or appeared, but some are in `not_seen` or `undecided` |
 
 Exit 3 is a success — it means the tool found what it was looking for.
 
