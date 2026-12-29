@@ -1,0 +1,58 @@
+// facts: written by the encoder. rx columns are anchored regular expressions.
+.decl principal(p:symbol, kind:symbol)
+.decl stmt(p:symbol, layer:symbol, s:symbol, eff:symbol, na:symbol, nr:symbol)  // layer: id | bnd
+.decl act(s:symbol, rx:symbol)
+.decl res(s:symbol, rx:symbol)
+.decl bounded(p:symbol)
+.decl cand(p:symbol, path:symbol, t:symbol)
+.decl need(path:symbol, a:symbol, on:symbol)  // on: "target" or a fixed resource
+.decl path(path:symbol, ctl:symbol)
+.decl trust(r:symbol, p:symbol, how:symbol)
+.decl admin(p:symbol)  // decided by the parser, see ALREADY_ADMIN
+.input principal, stmt, act, res, bounded, cand, need, path, trust, admin
+.decl ask(p:symbol, a:symbol, r:symbol)
+ask(p,a,t) :- cand(p,w,t), need(w,a,"target").
+ask(p,a,r) :- cand(p,w,_), need(w,a,r), r != "target".
+ask(p,"sts:assumerole",r) :- trust(r,p,_).
+.decl amatch(s:symbol,a:symbol)
+amatch(s,a) :- act(s,x), ask(_,a,_), match(x,a).
+.decl rmatch(s:symbol,r:symbol)
+rmatch(s,r) :- res(s,x), ask(_,_,r), match(x,r).
+.decl hit(p:symbol,l:symbol,e:symbol,a:symbol,r:symbol)
+.decl aok(s:symbol,a:symbol)
+.decl rok(s:symbol,r:symbol)
+aok(s,a) :- stmt(_,_,s,_,"0",_), amatch(s,a).
+aok(s,a) :- stmt(_,_,s,_,"1",_), ask(_,a,_), !amatch(s,a).
+rok(s,r) :- stmt(_,_,s,_,_,"0"), rmatch(s,r).
+rok(s,r) :- stmt(_,_,s,_,_,"1"), ask(_,_,r), !rmatch(s,r).
+hit(p,l,e,a,r) :- ask(p,a,r), stmt(p,l,s,e,_,_), aok(s,a), rok(s,r).
+.decl lay(p:symbol,l:symbol,a:symbol,r:symbol)
+lay(p,l,a,r) :- hit(p,l,"Allow",a,r), !hit(p,l,"Deny",a,r).
+.decl eff(p:symbol,a:symbol,r:symbol)
+eff(p,a,r) :- lay(p,"id",a,r), !bounded(p).
+eff(p,a,r) :- lay(p,"id",a,r), lay(p,"bnd",a,r).
+.decl on(w:symbol,a:symbol,t:symbol,r:symbol)
+on(w,a,t,t) :- cand(_,w,t), need(w,a,"target").
+on(w,a,t,r) :- cand(_,w,t), need(w,a,r), r != "target".
+.decl lacks(p:symbol,w:symbol,t:symbol)
+lacks(p,w,t) :- cand(p,w,t), on(w,a,t,r), !eff(p,a,r).
+.decl can(p:symbol,ctl:symbol,t:symbol)
+can(p,c,t) :- cand(p,w,t), path(w,c), !lacks(p,w,t).
+// trust: a role trusted by name needs only its boundary; a user by name needs nothing
+.decl assume(p:symbol,r:symbol)
+assume(p,r) :- trust(r,p,"root"), eff(p,"sts:assumerole",r).
+assume(p,r) :- trust(r,p,"named"), principal(p,"user"), !hit(p,"id","Deny","sts:assumerole",r).
+assume(p,r) :- trust(r,p,"named"), principal(p,"role"), !bounded(p), !hit(p,"id","Deny","sts:assumerole",r).
+assume(p,r) :- trust(r,p,"named"), principal(p,"role"), lay(p,"bnd","sts:assumerole",r), !hit(p,"id","Deny","sts:assumerole",r).
+can(p,"CTL.IAM.ESCALATE.ASSUMEROLE.001",r) :- assume(p,r).
+.decl finding(p:symbol,c:symbol)
+finding(p,c) :- can(p,c,_), !admin(p).
+// realised paths to an admin already in the snapshot
+.decl edge(p:symbol,q:symbol)
+edge(p,q) :- can(p,_,q), principal(q,_), p != q.
+.decl reach(p:symbol,q:symbol)
+reach(p,q) :- edge(p,q).
+reach(p,q) :- reach(p,m), edge(m,q).
+.decl toadmin(p:symbol)
+toadmin(p) :- reach(p,q), admin(q), !admin(p).
+.output finding, can, edge, toadmin

@@ -1,0 +1,59 @@
+name: Example reason app
+
+# examples/apps/reason is its own Go module, so the main build's ./... skips it.
+# This job installs the three engines, at the versions the encoding was tested
+# with, and runs every test on the saved .db files. It needs no emulator.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'examples/apps/reason/**'
+      - 'examples/apps/privesc/demo/testdata/**'
+      - '.github/workflows/example-reason.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'examples/apps/reason/**'
+      - 'examples/apps/privesc/demo/testdata/**'
+      - '.github/workflows/example-reason.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-24.04 # the Soufflé package is for this version
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          check-latest: true
+          cache-dependency-path: examples/apps/reason/go.sum
+      - name: Install Z3, cvc5 and Soufflé
+        run: |
+          mkdir "$RUNNER_TEMP/engines" && cd "$RUNNER_TEMP/engines"
+          curl -fsSL --retry 3 -o cvc5.zip https://github.com/cvc5/cvc5/releases/download/cvc5-1.5.0/cvc5-Linux-x86_64-static.zip
+          curl -fsSL --retry 3 -o souffle.deb https://github.com/souffle-lang/souffle/releases/download/2.5/x86_64-ubuntu-2404-souffle-2.5-Linux.deb
+          sha256sum -c <<'SUMS'
+          1627d6a1debbb64d1f7ae3659233d8e14e1ac53db22c1f4e5663da8972ddd6a6  cvc5.zip
+          c7e9dd1349506bbb23c4dcf89e87396198006235f79b1cc516c0a2b67ac067bc  souffle.deb
+          SUMS
+          echo 'z3-solver==5.5.0.0 --hash=sha256:fd14a8733748c4e5a6f8aa458ab592753436c97ee0900a17bcfd6f618bc7d060' > z3.txt
+          python3 -m venv z3
+          z3/bin/pip install --quiet --only-binary :all: --require-hashes -r z3.txt
+          unzip -q cvc5.zip
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ./souffle.deb
+          mkdir bin && ln -s "$PWD/z3/bin/z3" "$PWD/cvc5-Linux-x86_64-static/bin/cvc5" bin/
+          echo "$PWD/bin" >> "$GITHUB_PATH"
+          bin/z3 --version && bin/cvc5 --version | head -1 && souffle --version
+      - name: Run the gate
+        working-directory: examples/apps/reason
+        run: make gate

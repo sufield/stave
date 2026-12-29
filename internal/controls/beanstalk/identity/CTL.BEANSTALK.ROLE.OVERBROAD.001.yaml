@@ -34,6 +34,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
+  - aws_elasticbeanstalk_environment
   - aws_elastic_beanstalk_environment
 params:
   attack_stage: privilege_escalation

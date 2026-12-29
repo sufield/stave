@@ -1,0 +1,223 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_route53_record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_route53_record observations. 24 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "dns": {
+          "additionalProperties": true,
+          "properties": {
+            "alias_evaluate_health": {
+              "description": "Read by control(s): CTL.ROUTE53.RECORD.ALIAS.NOHEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "failover_role": {
+              "description": "Read by control(s): CTL.ROUTE53.FAILOVER.NOSECONDARY.001, CTL.ROUTE53.FAILOVER.SECONDARYNOHEALTH.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "geo_has_default": {
+              "description": "Read by control(s): CTL.ROUTE53.ROUTING.GEO.NODEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_alias": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.ALIAS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_amplify_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.AMPLIFY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_apigateway_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.APIGATEWAY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_apprunner_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.APPRUNNER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_beanstalk_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.BEANSTALK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_cloudfront_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.CLOUDFRONT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_ec2_ip": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.EC2.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_eip": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.EIP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_elb_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.ELB.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_globalaccelerator_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.GLOBALACCELERATOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_ip": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_lightsail_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.LIGHTSAIL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_mx": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.MX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_dangling_s3_target": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_failover_secondary": {
+              "description": "Read by control(s): CTL.ROUTE53.FAILOVER.NOSECONDARY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_aws_target": {
+              "description": "Read by control(s): CTL.ROUTE53.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_health_check": {
+              "description": "Read by control(s): CTL.ROUTE53.FAILOVER.SECONDARYNOHEALTH.001, CTL.ROUTE53.HEALTH.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_lame_delegation": {
+              "description": "Read by control(s): CTL.ROUTE53.DANGLING.NS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_alias": {
+              "description": "Read by control(s): CTL.ROUTE53.RECORD.ALIAS.NOHEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_verification_token": {
+              "description": "Read by control(s): CTL.ROUTE53.LIFECYCLE.STALE.TXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ns_external": {
+              "description": "Read by control(s): CTL.ROUTE53.ZONE.DELEGATION.UNVERIFIED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "record_type": {
+              "description": "Read by control(s): CTL.ROUTE53.LIFECYCLE.STALE.TXT.001, CTL.ROUTE53.ZONE.DELEGATION.UNVERIFIED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "routing_policy": {
+              "description": "Read by 4 controls: CTL.ROUTE53.FAILOVER.NOSECONDARY.001, CTL.ROUTE53.FAILOVER.SECONDARYNOHEALTH.001, CTL.ROUTE53.HEALTH.MISSING.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "target_is_database": {
+              "description": "Read by control(s): CTL.ROUTE53.RECORD.A.DATABASE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "verification_stale": {
+              "description": "Read by control(s): CTL.ROUTE53.LIFECYCLE.STALE.TXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 24 controls: CTL.ROUTE53.DANGLING.001, CTL.ROUTE53.DANGLING.ALIAS.001, CTL.ROUTE53.DANGLING.AMPLIFY.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_route53_record Properties",
+  "type": "object"
+}

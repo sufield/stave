@@ -112,15 +112,6 @@ func TestExtractFacts_EmitsCrossAccountTriple(t *testing.T) {
 	t.Errorf("cross_account_assumes triple missing; facts=%v", facts)
 }
 
-
-
-
-
-
-
-
-
-
 // cognitoFixture returns a synthetic SIR document that exercises
 // the new chain-edge extractors: a Cognito identity pool
 // allowing unauthenticated identities, mapped to an IAM role
@@ -1461,8 +1452,3 @@ func TestStringifiedPolicyFacts_EmitsActionAndPrincipalWithoutCondition(t *testi
 		t.Error("missing resource_policy_action on no-condition Statement")
 	}
 }
-
-
-
-
-

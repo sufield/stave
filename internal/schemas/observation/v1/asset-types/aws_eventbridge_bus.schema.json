@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_eventbridge_bus",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_eventbridge_bus observations. 18 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_eventbridge_bus observations. 20 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "governance": {
       "additionalProperties": true,
@@ -26,6 +26,20 @@
             },
             "alarm_remove_targets_configured": {
               "description": "Read by control(s): CTL.EVENTBRIDGE.ALARM.REMOVETARGETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bus_cross_account_unrestricted": {
+              "description": "Read by control(s): CTL.EVENTBRIDGE.BUS.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "bus_policy_public": {
+              "description": "Read by control(s): CTL.EVENTBRIDGE.BUS.PUBLIC.001",
               "type": [
                 "boolean",
                 "null"
@@ -202,7 +216,7 @@
           }
         },
         "kind": {
-          "description": "Read by 18 controls: CTL.EVENTBRIDGE.ALARM.DELETE.001, CTL.EVENTBRIDGE.ALARM.POLICYCHANGE.001, CTL.EVENTBRIDGE.ALARM.REMOVETARGETS.001, …",
+          "description": "Read by 20 controls: CTL.EVENTBRIDGE.ALARM.DELETE.001, CTL.EVENTBRIDGE.ALARM.POLICYCHANGE.001, CTL.EVENTBRIDGE.ALARM.REMOVETARGETS.001, …",
           "type": [
             "string",
             "null"

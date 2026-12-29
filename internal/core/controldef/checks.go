@@ -3,9 +3,12 @@ package controldef
 import (
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/diag"
+	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 // MissingParamReferences identifies parameter names used in rules but
@@ -72,6 +75,94 @@ func isTriggered(ctl *ControlDefinition, snapshots []asset.Snapshot, eval Predic
 		}
 	}
 	return false
+}
+
+// NamedAssetTypes returns the asset types that controls list. A control that
+// lists none applies to every type, so it says nothing about which are known.
+func NamedAssetTypes(controls []ControlDefinition) map[kernel.AssetType]bool {
+	named := make(map[kernel.AssetType]bool)
+	for i := range controls {
+		for _, t := range controls[i].ApplicableAssetTypes {
+			named[t] = true
+		}
+	}
+	return named
+}
+
+// UnknownAssetTypes returns, sorted, the types of the snapshots' assets that
+// no control applies to. A control that lists no types applies to a type when
+// it reads a field of one of its assets.
+func UnknownAssetTypes(controls []ControlDefinition, snapshots []asset.Snapshot) []kernel.AssetType {
+	named := NamedAssetTypes(controls)
+	var untyped []*ControlDefinition
+	for i := range controls {
+		if !controls[i].HasApplicableAssetTypes() {
+			untyped = append(untyped, &controls[i])
+		}
+	}
+	unknown := make(map[kernel.AssetType]bool)
+	for i := range snapshots {
+		for _, a := range snapshots[i].Assets {
+			if named[a.Type] {
+				continue
+			}
+			if slices.ContainsFunc(untyped, func(c *ControlDefinition) bool { return c.ReadsAnyFieldOf(a) }) {
+				named[a.Type] = true
+				delete(unknown, a.Type)
+				continue
+			}
+			unknown[a.Type] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(unknown))
+}
+
+// AssetTypesByKind returns, for each asset type that no control lists, the kinds
+// of its assets that controls require, with the asset types those controls list
+// (sorted). A control requires a kind with a top-level "all" rule on a field
+// that ends in ".kind"; the asset must have the same value in the same field.
+func AssetTypesByKind(controls []ControlDefinition, snapshots []asset.Snapshot) map[kernel.AssetType]map[string][]kernel.AssetType {
+	type fieldKind struct{ field, kind string }
+	required := make(map[fieldKind][]kernel.AssetType)
+	fields := make(map[string][]string) // field -> its parts
+	for i := range controls {
+		for j := range controls[i].UnsafePredicate.All {
+			r := &controls[i].UnsafePredicate.All[j]
+			kind, ok := r.Value.Raw().(string)
+			field := r.Field.String()
+			if ok && r.Op == predicate.OpEq && strings.HasSuffix(field, ".kind") && controls[i].HasApplicableAssetTypes() {
+				key := fieldKind{field, kind}
+				required[key] = append(required[key], controls[i].ApplicableAssetTypes...)
+				fields[field] = r.Field.Parts()
+			}
+		}
+	}
+
+	named := NamedAssetTypes(controls)
+	out := make(map[kernel.AssetType]map[string][]kernel.AssetType)
+	for i := range snapshots {
+		for _, a := range snapshots[i].Assets {
+			if named[a.Type] {
+				continue
+			}
+			props := a.Map()
+			for field, parts := range fields {
+				v, _ := resolvePropertyValue(props, parts)
+				kind, _ := v.(string)
+				types := required[fieldKind{field, kind}]
+				if len(types) == 0 {
+					continue
+				}
+				if out[a.Type] == nil {
+					out[a.Type] = make(map[string][]kernel.AssetType)
+				}
+				all := slices.Concat(out[a.Type][kind], types)
+				slices.Sort(all)
+				out[a.Type][kind] = slices.Compact(all)
+			}
+		}
+	}
+	return out
 }
 
 // --- Recursive Traversal Methods ---

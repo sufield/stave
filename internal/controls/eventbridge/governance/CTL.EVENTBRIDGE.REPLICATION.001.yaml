@@ -19,7 +19,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_eventbridge_rule]
+applicable_asset_types: [aws_eventbridge_global_endpoint]
 params:
   attack_stage: resilience
 remediation:

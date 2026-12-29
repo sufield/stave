@@ -33,6 +33,7 @@ const (
 	RuleSpanLessThanMaxUnsafe      RuleID = "SPAN_LESS_THAN_MAX_UNSAFE"
 	RuleAssetIDReusedTypes         RuleID = "ASSET_ID_REUSED_TYPES"
 	RuleAssetSingleAppearance      RuleID = "ASSET_SINGLE_APPEARANCE"
+	RuleUnknownAssetType           RuleID = "UNKNOWN_ASSET_TYPE"
 	RuleAmbiguousTags              RuleID = "AMBIGUOUS_TAGS"
 
 	// Contract/schema validation.

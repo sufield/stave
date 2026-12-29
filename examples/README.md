@@ -197,6 +197,7 @@ an attack path exists, enumerate reachability, or quantify risk.
 |---|---|---|---|
 | [compare-engines](compare-engines/) | Stave alone | All | Multi-engine comparison harness across all fixtures. Alone, it compares only Stave; the other engines need `stave-reason` |
 | [z3-public-exposure](z3-public-exposure/) | Go, Z3 | Z3 | Go program using Stave library, piping SMT-LIB into z3 |
+| [apps/reason](apps/reason/) | Go, Z3, cvc5, Soufflé | Z3, cvc5, Soufflé | Three engines check 29 IAM escalation controls on saved snapshots, and must agree with each other and with Stave |
 | [z3-overpermission-fixture](z3-overpermission-fixture/) | `stave-reason` | Z3 | First end-to-end SMT consumer proving export round-trips |
 | [z3-compound-overperm-assumable](z3-compound-overperm-assumable/) | `stave-reason` | Z3 | First compound query: overpermission + assumable role |
 | [z3-multi-hop-can-assume](z3-multi-hop-can-assume/) | `stave-reason` | Z3 | 1-to-3 hop sts:AssumeRole reachability with reciprocal trust |

@@ -16,12 +16,15 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
 
+	schemas "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/findings"
@@ -34,6 +37,12 @@ import (
 type FindingWriter struct {
 	Verbose              bool
 	ShowAllIndeterminate bool
+	// Controls are the controls of the run. They tell an asset type that no
+	// control applies to from one whose controls read none of its fields.
+	Controls []policy.ControlDefinition
+	// Snapshots hold the kinds of the assets, for the hint on an asset type
+	// that no control applies to.
+	Snapshots []asset.Snapshot
 }
 
 var _ appcontracts.FindingMarshaler = (*FindingWriter)(nil)
@@ -63,6 +72,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
+		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -78,6 +88,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	w.writeAttackStageSummary(d, &result)
 	w.writeRemediationGroups(d, remFindings)
 	w.writeIndeterminate(d, enriched)
+	w.writeUnevaluated(d, result.UnevaluatedAssets)
 	w.writeSkippedControls(d, &result)
 	writeExemptedAssets(d, enriched)
 
@@ -96,6 +107,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
+		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -105,6 +117,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 
 	w.writeConciseTable(d, enriched)
 	w.writeIndeterminate(d, enriched)
+	w.writeUnevaluated(d, result.UnevaluatedAssets)
 
 	if result.HasChainFindings() {
 		d.f("\nCompound Chains: %d\n", len(result.ChainFindings))
@@ -538,6 +551,39 @@ func (w *FindingWriter) writeIndeterminate(d *drawer, enriched *appcontracts.Enr
 			plural(total-limit, "more control", "more controls"))
 	}
 	d.f("\n  Collect the missing fields (or snapshots close enough together) to convert these to confirmed findings or passes.\n")
+}
+
+// writeUnevaluated lists the assets that no control evaluated, one line per
+// asset type; Verbose adds the asset IDs.
+func (w *FindingWriter) writeUnevaluated(d *drawer, assets []evaluation.UnevaluatedAsset) {
+	if len(assets) == 0 {
+		return
+	}
+	byType := map[kernel.AssetType][]string{}
+	for _, a := range assets {
+		byType[a.AssetType] = append(byType[a.AssetType], string(a.AssetID))
+	}
+	named := policy.NamedAssetTypes(w.Controls)
+	byKind := policy.AssetTypesByKind(w.Controls, w.Snapshots)
+	d.f("\nNot evaluated: %s — safety not proven\n", plural(len(assets), "asset", "assets"))
+	d.ln(strings.Repeat("-", 50))
+	for _, t := range slices.Sorted(maps.Keys(byType)) {
+		reason := "its controls read none of the fields it has"
+		if !named[t] {
+			reason = "no control applies to this type"
+			if hint := schemas.AssetTypeHint(string(t), byKind[t]); hint != "" {
+				reason += ". " + hint
+			}
+		}
+		ids := byType[t]
+		d.f("  %s (%s): %s\n", t, plural(len(ids), "asset", "assets"), reason)
+		if w.Verbose {
+			slices.Sort(ids) // sanitized IDs must not keep the order of the real ones
+			for _, id := range ids {
+				d.f("    %s\n", id)
+			}
+		}
+	}
 }
 
 // assetSummary renders a group's assets: the name alone for one asset,

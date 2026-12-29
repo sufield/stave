@@ -23,9 +23,10 @@ import (
 // replace Findings — the report emits both findings[] (per-control
 // emission) and issues[] (consolidated view).
 type Issue struct {
-	// IssueID is a stable hash over (asset, sorted shared keys,
-	// headline control). The same Issue on the same asset across
-	// runs produces the same ID.
+	// IssueID is a hash over (asset, sorted shared keys, headline
+	// control). It stays the same across runs while those do. Fixing
+	// one of several findings can change it, so track an Issue across
+	// runs by MemberFindingIDs, not by IssueID.
 	IssueID kernel.IssueID `json:"issue_id"`
 
 	// AssetID is the asset the Issue is rooted on. Issues are

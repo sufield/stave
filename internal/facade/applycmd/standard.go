@@ -26,6 +26,7 @@ import (
 	"github.com/sufield/stave/internal/app/exemptlapse"
 	"github.com/sufield/stave/internal/app/reachability"
 	"github.com/sufield/stave/internal/app/staleness"
+	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
@@ -180,7 +181,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 	}
 	sanitizer := sanitize.Policy{SanitizeIDs: req.SanitizeIDs, PathMode: sanitize.PathMode(req.PathMode)}.NewSanitizer()
 	sanitizer.AddNames(result.Snapshots...)
-	out, err = renderReport(ctx, req.Format, req.Verbose, req.IncludeAtomic, req.FindingsOnly, req.IndeterminateOnly, sanitizer, report, result.Controls)
+	out, err = renderReport(ctx, req.Format, req.Verbose, req.IncludeAtomic, req.FindingsOnly, req.IndeterminateOnly, sanitizer, report, result.Controls, result.Snapshots)
 	if err != nil {
 		return StandardResult{}, err
 	}
@@ -281,14 +282,14 @@ func requireRecent(ctx context.Context, obsDir, assertRecent string, now time.Ti
 // writer validates them against the output schema and each finding against
 // finding.v1; a failure wraps ErrOutputContractFailed.
 func RenderJSON(ctx context.Context, report *evaluation.ComplianceReport, controls []policy.ControlDefinition) ([]byte, error) {
-	return renderReport(ctx, "json", false, true, false, false, nil, report, controls)
+	return renderReport(ctx, "json", false, true, false, false, nil, report, controls, nil)
 }
 
 // renderReport runs the output pipeline (marshaler + enricher + coverage)
 // into a byte buffer. When includeAtomic is false, per-control findings are
 // suppressed from the output (compound-only default mode).
-func renderReport(ctx context.Context, format string, verbose bool, includeAtomic bool, findingsOnly bool, indeterminateOnly bool, sanitizer kernel.Sanitizer, report *evaluation.ComplianceReport, controls []policy.ControlDefinition) ([]byte, error) {
-	marshaler, err := buildFindingWriter(format, verbose, indeterminateOnly)
+func renderReport(ctx context.Context, format string, verbose bool, includeAtomic bool, findingsOnly bool, indeterminateOnly bool, sanitizer kernel.Sanitizer, report *evaluation.ComplianceReport, controls []policy.ControlDefinition, snapshots []asset.Snapshot) ([]byte, error) {
+	marshaler, err := buildFindingWriter(format, verbose, indeterminateOnly, controls, snapshots)
 	if err != nil {
 		return nil, err
 	}

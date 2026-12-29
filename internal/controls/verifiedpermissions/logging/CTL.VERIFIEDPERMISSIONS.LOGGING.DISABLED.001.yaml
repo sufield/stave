@@ -30,6 +30,7 @@ type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
   - aws_verifiedpermissions_policystore
+  - aws_verifiedpermissions_policy_store
 params:
   attack_stage: detection_evasion
 remediation:

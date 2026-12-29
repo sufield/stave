@@ -2,10 +2,14 @@ id: route53_dns_compromise
 description: >
   Route53 domain without transfer lock and with dangling IP records.
   The domain is vulnerable to both hijacking via unauthorized transfer
-  and subdomain takeover via dangling DNS records.
+  and subdomain takeover via dangling DNS records. The record's zone_name
+  must be the domain's asset ID (example.com).
 controls:
   - CTL.ROUTE53.TRANSFER.001
   - CTL.ROUTE53.DANGLING.001
+scope: account
+scope_field: properties.network.dns.zone_name
+linked_by_id: [CTL.ROUTE53.TRANSFER.001]
 escalation_threshold: 2
 compound_severity: critical
 preconditions:

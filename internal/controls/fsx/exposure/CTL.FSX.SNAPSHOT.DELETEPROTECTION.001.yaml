@@ -28,6 +28,7 @@ type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
   - aws_fsx_file_system
+  - aws_fsx_filesystem
 params:
   attack_stage: resilience
 observation_fields:

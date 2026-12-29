@@ -42,6 +42,19 @@ func AssetField(assetType, field string) (typ string, declared, known bool) {
 	return jsonType(node["type"]), true, true
 }
 
+// AssetTypes lists every asset type that has a schema, sorted.
+func AssetTypes() []string {
+	entries, err := fs.ReadDir(FS, "observation/v1/asset-types")
+	if err != nil {
+		return nil // embedded, so it can't fail
+	}
+	out := make([]string, len(entries))
+	for i, e := range entries {
+		out[i] = strings.TrimSuffix(e.Name(), ".schema.json")
+	}
+	return out
+}
+
 // AssetFieldPaths lists every leaf path the asset type's schema declares.
 func AssetFieldPaths(assetType string) []string {
 	root := assetSchema(assetType)

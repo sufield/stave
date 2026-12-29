@@ -20,6 +20,7 @@ subtractive_category:
   - S10
 applicable_asset_types:
   - aws_efs_file_system
+  - aws_efs_filesystem
 type: unsafe_state
 classification: state_assertion
 params: {}

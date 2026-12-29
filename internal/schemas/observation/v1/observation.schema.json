@@ -2873,6 +2873,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_eventbridge_schema_registry"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_eventbridge_schema_registry"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_fms_admin_account"
               }
             },
@@ -4374,6 +4393,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_route53_domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_route53_domain"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_route53_hosted_zone"
               }
             },
@@ -4385,6 +4423,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_route53_hosted_zone"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_route53_record"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_route53_record"
               }
             }
           }

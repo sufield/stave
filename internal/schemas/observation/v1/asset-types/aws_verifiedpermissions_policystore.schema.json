@@ -2,8 +2,27 @@
   "$id": "urn:stave:schema:asset-type:aws_verifiedpermissions_policystore",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_verifiedpermissions_policystore observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_verifiedpermissions_policystore observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "auth": {
+      "additionalProperties": true,
+      "properties": {
+        "deletion_protection_enabled": {
+          "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.DELETION.PROTECTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.VERIFIEDPERMISSIONS.DELETION.PROTECTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "authz": {
       "additionalProperties": true,
       "properties": {

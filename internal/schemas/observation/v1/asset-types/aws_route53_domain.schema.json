@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_route53_domain",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_route53_domain observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "domain": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_renew_enabled": {
+              "description": "Read by control(s): CTL.ROUTE53.DOMAIN.AUTORENEW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "privacy_protection_enabled": {
+              "description": "Read by control(s): CTL.ROUTE53.PRIVACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "transfer_lock_enabled": {
+              "description": "Read by control(s): CTL.ROUTE53.TRANSFER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ROUTE53.DOMAIN.AUTORENEW.001, CTL.ROUTE53.PRIVACY.001, CTL.ROUTE53.TRANSFER.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_route53_domain Properties",
+  "type": "object"
+}

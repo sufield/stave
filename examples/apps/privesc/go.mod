@@ -14,7 +14,7 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/sufield/evidence v0.0.0-00010101000000-000000000000
 	github.com/sufield/stave v0.0.0-00010101000000-000000000000
-	github.com/sufield/transform v0.0.0-20261224191408-d5846aa4cf49
+	github.com/sufield/transform v0.0.0-20261228164511-bd7b64b9f954
 )
 
 require (

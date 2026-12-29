@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Text output says which assets were not evaluated.** The new section "Not
+  evaluated" lists each asset type with the number of assets and the reason,
+  also when there are violations. For a type that no control applies to, it
+  suggests the closest known type of the same service, e.g. `aws_rds_instance`
+  for `aws_rds_db_instance`, or of any service if the one in the name isn't
+  known, e.g. `aws_elb` for `aws_alb`. `--verbose` adds the asset IDs. The JSON and the exit
+  codes don't change.
+- **For an asset type that no control applies to, Stave names the types that
+  controls for the asset's kind apply to**, in the text output and in `stave
+  lint` (`UNKNOWN_ASSET_TYPE`). Example: "Controls for kind rds_cluster apply to
+  aws_rds_instance." With more than three types, it gives the number. This hint
+  replaces the suggestion by spelling when both exist.
+- **`stave lint` warns about asset types that no control applies to:
+  `UNKNOWN_ASSET_TYPE`**, once per type, with the same suggestion. With
+  `--controls`, it checks against those controls. Like every warning, it exits 2
+  with `--strict`.
 - **The Go library says when an asset was last seen.** `Finding.AssetLastSeenAt`
   and `ChainFinding.UnseenAssets` are set when the newest snapshot of the
   asset's collector lacks it, and empty when the asset was seen.
@@ -441,6 +457,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Seven EventBridge and Route 53 controls now check the resource they
+  describe, so new findings may appear.** They listed the type of another
+  resource, and the problem they describe was never reported:
+  `CTL.EVENTBRIDGE.BUS.PUBLIC.001` and `CTL.EVENTBRIDGE.BUS.CROSSACCOUNT.001`
+  now apply to `aws_eventbridge_bus`, `CTL.EVENTBRIDGE.SCHEMA.PUBLIC.001` to
+  `aws_eventbridge_schema_registry`, `CTL.EVENTBRIDGE.REPLICATION.001` to
+  `aws_eventbridge_global_endpoint`, and `CTL.ROUTE53.TRANSFER.001`,
+  `CTL.ROUTE53.DOMAIN.AUTORENEW.001` and `CTL.ROUTE53.PRIVACY.001` to
+  `aws_route53_domain`. They no longer apply to `aws_eventbridge_rule` and
+  `aws_route53_hosted_zone`.
+- **The chain `route53_dns_compromise` can fire.** It needed an unlocked domain
+  and a dangling DNS record on one asset, which never happens. It now links the
+  record to its domain: the record's `network.dns.zone_name` must be the asset ID
+  of the domain, such as `example.com`. New critical chain findings may appear.
+  A record without `zone_name` puts the chain in `unchecked_chains`.
+- **DNS records typed `aws_route53_record` are now checked, so new findings may
+  appear.** The 24 controls for records, such as `CTL.ROUTE53.DANGLING.001`,
+  listed only `aws_route53_hosted_zone`, so a dangling record with its own type
+  was never reported. They now list both types. The chain
+  `route53_dns_compromise` can fire for such a record too.
+- **EFS, FSx, Elastic Beanstalk and Verified Permissions assets reach all their
+  controls under both spellings** of their type, such as `aws_efs_file_system`
+  and `aws_efs_filesystem`. Before, each spelling reached only some of the
+  controls, so more findings and undecided controls may appear.
 - **Three controls no longer fire when the setting is `false`.**
   `CTL.LIFECYCLE.STAGING.STALE.001` fired on resources that are in use,
   `CTL.RDS.ALARM.REPLICATION.001` on instances without a read replica, and

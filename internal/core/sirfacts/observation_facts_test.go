@@ -176,5 +176,3 @@ func TestObservationFacts_Deterministic(t *testing.T) {
 		}
 	}
 }
-
-

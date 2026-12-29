@@ -153,7 +153,7 @@ func TestLocalControlsFire(t *testing.T) {
 	}
 	doc := `{"Statement":[{"Effect":"Allow","Action":["iam:AttachUserPolicy","iam:PutUserPolicy","iam:CreateAccessKey"],"Resource":"arn:aws:iam::000000000000:user/privesc4-*"}]}`
 	for _, q := range []string{
-		`INSERT INTO iam_role (arn, name, assume_role_policy, inline_policies, attached_policy_arns) VALUES ('arn:aws:iam::000000000000:role/lateral', 'lateral', '{}', json_array(json_object('PolicyName','p','PolicyDocument',json('` + doc + `'))), '[]')`,
+		`INSERT INTO iam_role (arn, name, assume_role_policy, inline_policies, attached_policy_arns) VALUES ('arn:aws:iam::000000000000:role/lateral', 'lateral', '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ec2.amazonaws.com"},"Action":"sts:AssumeRole"}]}', json_array(json_object('PolicyName','p','PolicyDocument',json('` + doc + `'))), '[]')`,
 	} {
 		if _, err := w.Exec(q); err != nil {
 			t.Fatal(err)
@@ -167,6 +167,56 @@ func TestLocalControlsFire(t *testing.T) {
 	for _, c := range []string{"CTL.IAM.ESCALATE.ATTACHUSERPOLICY.ACCESSKEY.001", "CTL.IAM.ESCALATE.PUTUSERPOLICY.ACCESSKEY.001"} {
 		if !strings.Contains(out, "role/lateral "+c+"\n") {
 			t.Errorf("%s did not fire on the role:\n%s", c, out)
+		}
+	}
+}
+
+// A user who can only manage their own access keys, login profile or password
+// is not escalating; a role that can do it to that user is.
+func TestOwnCredentialsAreNotEscalation(t *testing.T) {
+	for lab, action := range map[string]string{
+		"privesc4": "iam:CreateAccessKey",
+		"privesc5": "iam:CreateLoginProfile",
+		"privesc6": "iam:UpdateLoginProfile",
+	} {
+		for name, resource := range map[string]string{
+			"variable": "arn:aws:iam::000000000000:user/${aws:username}",
+			"own ARN":  "", // filled in below
+		} {
+			t.Run(lab+" "+name, func(t *testing.T) {
+				db := filepath.Join(t.TempDir(), "s.db")
+				copyFile(t, filepath.Join("..", "..", "testdata", "labs", lab+".db"), db)
+				w, err := sql.Open("sqlite3", db)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var user, policy string
+				if err := w.QueryRow(`SELECT arn, json_extract(attached_policy_arns, '$[0]') FROM iam_user WHERE name LIKE ? || '-%'`, lab).Scan(&user, &policy); err != nil {
+					t.Fatal(err)
+				}
+				want := 0
+				if resource == "" {
+					resource, want = user, 1 // the lab's role reaches the user
+				}
+				doc := `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"` + action + `","Resource":"` + resource + `"}]}`
+				if _, err := w.Exec(`UPDATE iam_policy SET policy = ? WHERE arn = ?`, doc, policy); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := w.Exec(`UPDATE iam_policy_version SET document = ? WHERE policy_arn = ? AND is_default`, doc, policy); err != nil {
+					t.Fatal(err)
+				}
+				w.Close()
+				code, out, stderr := runMain(t, "evaluate", db)
+				if code != 0 {
+					t.Fatalf("exit %d: %s", code, stderr)
+				}
+				if strings.Contains(out, user+" CTL.") {
+					t.Errorf("%s is reported for their own credentials:\n%s", user, out)
+				}
+				if got := strings.Count(out, " CTL.IAM.ESCALATE."); got != want {
+					t.Errorf("%d findings, want %d:\n%s", got, want, out)
+				}
+			})
 		}
 	}
 }

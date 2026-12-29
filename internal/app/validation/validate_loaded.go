@@ -4,6 +4,7 @@ import (
 	"slices"
 	"time"
 
+	schemas "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/kernel"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -118,6 +119,22 @@ func ValidateLoaded(input Input) Report {
 			checked = slices.DeleteFunc(slices.Clone(checked), func(c policy.ControlDefinition) bool { return input.IsBuiltin(c.ID) })
 		}
 		issues.RecordAll(policy.CheckEffectiveness(checked, input.Snapshots, input.PredicateEval))
+	}
+
+	if len(input.Controls) > 0 {
+		byKind := policy.AssetTypesByKind(input.Controls, input.Snapshots)
+		for _, t := range policy.UnknownAssetTypes(input.Controls, input.Snapshots) {
+			fix := "Correct the asset type in the snapshot, or add a control for this type"
+			if hint := schemas.AssetTypeHint(string(t), byKind[t]); hint != "" {
+				fix = hint + " " + fix
+			}
+			issues.Record(diag.NewFinding(diag.RuleUnknownAssetType).
+				Warning().
+				Message("No control applies to this asset type, so its assets are not evaluated").
+				Remediation(fix).
+				Attribute("asset_type", string(t)).
+				Build())
+		}
 	}
 
 	return Report{
