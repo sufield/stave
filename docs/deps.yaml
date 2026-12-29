@@ -16,7 +16,7 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        sources_fingerprint: "e497b5c62137880656f056f9cd38352247d33d9b"
+        sources_fingerprint: "295e31e169b2729d3f0cd7e9d2228cdf8d2d98c1"
 
   - sources: ["cmd/apply/*.go"]
     docs:

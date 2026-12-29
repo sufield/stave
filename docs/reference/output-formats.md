@@ -91,7 +91,7 @@ Treat anything other than `0` as not passing in a gate.
 ## Writing Output to a File
 
 ```bash
-stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations > evaluation.json
+stave apply --controls testdata/e2e/e2e-01-violation/controls --observations testdata/e2e/e2e-01-violation/observations --format json > evaluation.json
 ```
 
 Redirect stdout to persist output. Errors and logs still go to stderr.
