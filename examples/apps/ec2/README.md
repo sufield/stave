@@ -150,6 +150,6 @@ aws ec2 modify-instance-metadata-options --region REGION --instance-id INSTANCE_
 - **User data:** the chain can also include secrets in user data. This app does not collect it.
 - **Whether the role is an admin:** it names the instance profile, not what its role may do. [`apps/iam`](../iam) checks roles.
 - **Security groups:** a public IP does not prove that a port is open.
-- **Everything else:** Stave could not decide 49 other EC2 controls on this data. `CTL.EC2.INCOMPLETE.001`, which says disk encryption was not collected, is in the `findings` table but not printed.
+- **Everything else:** Stave could not decide 49 other EC2 controls on this data. Findings for controls outside `EC2_CONTROLS` (such as `CTL.EC2.INCOMPLETE.001`, which says disk encryption was not collected) are skipped and not saved in the `findings` table.
 
 No findings, or a chain that is gone, does not mean the account is safe.

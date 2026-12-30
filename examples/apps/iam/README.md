@@ -161,7 +161,7 @@ Whatever `IAM_ENDPOINT` says, the programs refuse anything but the emulator.
 
 ## What this app does not check
 
-- **Other paths:** Stave has 65 privilege-escalation controls (`CTL.IAM.ESCALATE.*`), and transform decides 37 of them. The others need data this app does not collect, such as Lambda layers, KMS key policies or S3 bucket policies. They never count as passed.
+- **Other paths:** Stave has 63 `CTL.IAM.ESCALATE.*` privilege-escalation controls (the `internal/controls/iam/escalation/` directory also holds two `CTL.IAM.MANAGED.ACCOUNTMGMT.*` controls), and transform decides 37 of them. The others need data this app does not collect, such as Lambda layers, KMS key policies or S3 bucket policies. They never count as passed.
 - **Who else needs the access:** the fix can take it from other users and roles too. On a real account, read what to check first in `details`.
 
 No findings, or `FIXED`, does not mean the account is safe.
