@@ -79,7 +79,8 @@ type Config struct {
 
 	// AcknowledgmentRules suppresses findings for control/asset
 	// pairs explicitly accepted as residual risk. Acknowledged
-	// findings remain in the findings array with status SUPPRESSED.
+	// findings remain in the findings array with status SUPPRESSED; see
+	// [Finding.IsSuppressed]. [LoadAcceptance] reads them from a file.
 	AcknowledgmentRules *AcknowledgmentConfig
 
 	// ExceptionRules suppresses findings for control/asset pairs until

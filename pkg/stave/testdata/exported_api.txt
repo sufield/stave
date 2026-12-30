@@ -1,5 +1,6 @@
 # Exported pkg/stave API. See api_ratchet_test.go: this list can only shrink.
 stave.AbsenceCheck
+stave.Acceptance
 stave.AcknowledgmentConfig
 stave.AcknowledgmentRule
 stave.AggregateCheck
@@ -60,6 +61,7 @@ stave.FieldPath
 stave.Finding
 stave.Finding.Frameworks
 stave.Finding.HasTemporalEvidence
+stave.Finding.IsSuppressed
 stave.FindingID
 stave.FixableError
 stave.FrameworkProfile
@@ -78,6 +80,7 @@ stave.KindBool
 stave.KindNull
 stave.KindNumber
 stave.KindString
+stave.LoadAcceptance
 stave.LoadAssessment
 stave.LoadSnapshots
 stave.MatchedClause
@@ -141,6 +144,7 @@ stave.StatusAtRisk
 stave.StatusCompliant
 stave.StatusInconclusive
 stave.StatusNonCompliant
+stave.Suppression
 stave.ThresholdAll
 stave.ThresholdAny
 stave.ThresholdMode

@@ -101,6 +101,11 @@ type Finding struct {
 	// recommended prefix schema; see DOCTRINE.md for examples.
 	CorpusReference string
 
+	// Suppression is the record that accepts this finding: who, why and until
+	// when. Nil when nobody accepted it. An expired record stays here, so
+	// use [Finding.IsSuppressed] to know if it still counts.
+	Suppression *Suppression
+
 	// Delta is the mechanically-derived set of fix paths. Each
 	// DeltaPath is an independent change that eliminates this
 	// finding. For AND predicates, any single path suffices. Nil
@@ -198,6 +203,15 @@ func (f Finding) HasTemporalEvidence() bool {
 	return !f.FirstUnsafeAt.IsZero() ||
 		!f.LastSeenUnsafeAt.IsZero() ||
 		f.UnsafeDurationHours > 0
+}
+
+// Suppression records who accepted a finding, why and until when.
+type Suppression = evaluation.Suppression
+
+// IsSuppressed reports whether the finding is an accepted risk. Such a
+// finding is not a violation and doesn't change the exit code of the CLI.
+func (f Finding) IsSuppressed() bool {
+	return f.Suppression != nil && f.Suppression.Valid
 }
 
 // Reachability is the IAM-graph context for a finding. Carries the

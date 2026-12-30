@@ -102,6 +102,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The Go library reads accepted findings.** `stave.LoadAcceptance` loads the
+  file that `stave exempt` writes, for `Config.AcknowledgmentRules`,
+  `ExceptionRules` and `ExemptionRules`. `Finding.IsSuppressed()` says that a
+  finding is accepted, and `Finding.Suppression` by whom, why and until when.
 - **Text output says which assets were not evaluated.** The new section "Not
   evaluated" lists each asset type with the number of assets and the reason,
   also when there are violations. For a type that no control applies to, it

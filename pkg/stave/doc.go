@@ -69,6 +69,7 @@
 //	Readiness          — control fire/blocked forecast + action plan.
 //	DiffAssessments    — new/resolved findings between two assessments.
 //	LoadAssessment     — read a saved `stave apply --format json` file.
+//	LoadAcceptance     — read the file that `stave exempt` writes.
 //	LoadSnapshots      — read observation snapshots from a directory.
 //	ObservationSchemaVersion — the obs.v0.1 schema_version string (const).
 //	ControlSchemaVersion — the ctrl.v1 dsl_version string (const).

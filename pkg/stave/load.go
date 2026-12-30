@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/sufield/stave/internal/adapters/acknowledgment"
 	"github.com/sufield/stave/internal/core/report"
-
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
@@ -26,6 +26,22 @@ func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 		return nil, fmt.Errorf("read assessment: %w", err)
 	}
 	return parseAssessment(data)
+}
+
+// Acceptance is what an acceptance file accepts. Its fields go into the
+// [Config] fields AcknowledgmentRules, ExceptionRules and ExemptionRules; a
+// nil field means that the file has no entries of that kind.
+type Acceptance = acknowledgment.Acceptance
+
+// LoadAcceptance reads the file that `stave exempt` writes, by default
+// stave-acknowledgments.yaml, as `stave apply --acknowledgment-file` does.
+// A finding that it accepts stays in the result: see [Finding.IsSuppressed].
+func LoadAcceptance(path string) (Acceptance, error) {
+	acc, err := acknowledgment.Load(path)
+	if err != nil {
+		return Acceptance{}, fmt.Errorf("load acceptance file %q: %w", path, err)
+	}
+	return acc, nil
 }
 
 // SnapshotID returns the deterministic snapshot identifier callers

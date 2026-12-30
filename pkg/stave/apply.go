@@ -189,6 +189,7 @@ func convertFinding(f *evaluation.Finding) Finding {
 		Failure:                    f.Failure,
 		ControlScope:               f.Scope,
 		CorpusReference:            f.CorpusReference,
+		Suppression:                f.Suppression,
 		Delta:                      convertDelta(f.Delta),
 		LifecycleEscalatedSeverity: Severity(f.LifecycleEscalatedSeverityValue().String()),
 		FirstUnsafeAt:              f.Evidence.FirstUnsafeAt,
