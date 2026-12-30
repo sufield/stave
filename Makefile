@@ -535,8 +535,8 @@ check: fmt vet lint arch-lint stale-terminology-check check-unsafe-writes deadco
 semantic-diff: stave-utils-present
 	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/semantic-diff $(ARGS)
 
-## ci: CI pipeline (tidy, check, build)
-ci: tidy check build
+## ci: CI pipeline (tidy, check, build, agent tool wrapper)
+ci: tidy check build test-agent-tools
 
 ## regenerate-goldens: Batch-regenerate all fixture goldens and report a categorized diff
 ##

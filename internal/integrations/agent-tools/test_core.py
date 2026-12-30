@@ -1,6 +1,8 @@
 """Tests for the framework-agnostic Stave verify core."""
 import os
+import shutil
 import sys
+import tempfile
 
 import stave_verify_core as c
 
@@ -10,7 +12,7 @@ STAVE_BIN = os.path.abspath(os.path.join(HERE, "..", "..", "..", "stave"))
 SNAP = os.path.join(HERE, "testdata", "snapshot")
 NOW = "2026-06-03T12:00:00Z"
 # The user isn't an admin yet, so this control finds nothing.
-SAFE = os.path.join(HERE, "..", "..", "controls", "iam", "admin")
+SAFE_CONTROL = os.path.join(HERE, "..", "..", "controls", "iam", "policy", "CTL.IAM.POLICY.ADMIN.001.yaml")
 
 
 def _verify(**kw):
@@ -41,13 +43,16 @@ def test_undecided_is_not_a_pass():
 
 
 def test_pass():
-    r = _verify(controls=SAFE)
+    with tempfile.TemporaryDirectory() as controls:
+        shutil.copy(SAFE_CONTROL, controls)
+        r = _verify(controls=controls)
+        text = c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW, controls=controls)
     assert r["status"] == "pass" and r["finding_count"] == 0, r
+    assert text.startswith("PASS"), text
 
 
 def test_verify_text_surfaces():
     assert c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW).startswith("FAIL")
-    assert c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW, controls=SAFE).startswith("PASS")
 
 
 def test_error_path_is_explicit():

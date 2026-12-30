@@ -2,6 +2,7 @@ package architecture_test
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"maps"
@@ -39,6 +40,9 @@ func TestAssetTypesAreListed(t *testing.T) {
 		}
 	}
 	for _, dir := range []string{"testdata", "internal", "examples", "cmd", "pkg", "formal"} {
+		if _, err := os.Stat(filepath.Join("..", dir)); dir == "formal" && errors.Is(err, fs.ErrNotExist) {
+			continue // make sync leaves it out of the public repo
+		}
 		addSnapshotTypes(t, filepath.Join("..", dir), inTests, wrongKinds)
 	}
 
