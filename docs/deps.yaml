@@ -16,19 +16,19 @@ dependencies:
   - sources: ["internal/adapters/output/**/*.go"]
     docs:
       - path: docs/reference/output-formats.md
-        sources_fingerprint: "295e31e169b2729d3f0cd7e9d2228cdf8d2d98c1"
+        sources_fingerprint: "02833f6a8587ac3339fb4c9a362c7fbe659cd497"
 
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "91e6ee721accca91715f271752a110e40839f939"
+        sources_fingerprint: "4f55fc944ab342a5b5cca1d071abcfc3be050f23"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: "396794e2b0ae7e91a50ea147f6965a58ef063cd5"
+        sources_fingerprint: "d196f90377d87a5869eb554fc5af18049546d3fe"
       - path: docs/explanation/compound-chains.md
-        sources_fingerprint: "396794e2b0ae7e91a50ea147f6965a58ef063cd5"
+        sources_fingerprint: "d196f90377d87a5869eb554fc5af18049546d3fe"
 
   - sources: ["internal/platform/providers/aws/iam/resolve.go"]
     docs:
