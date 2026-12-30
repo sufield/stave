@@ -2,68 +2,8 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_user",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_user observations. 184 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_user observations. 157 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
-    "access_analyzer": {
-      "additionalProperties": true,
-      "properties": {
-        "enabled": {
-          "description": "Read by control(s): CTL.IAM.ANALYZER.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      }
-    },
-    "compute": {
-      "additionalProperties": true,
-      "properties": {
-        "userdata_contains_credentials": {
-          "description": "Read by control(s): CTL.IAM.CREDENTIAL.USERDATA.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      }
-    },
-    "governance": {
-      "additionalProperties": true,
-      "properties": {
-        "cfn": {
-          "additionalProperties": true,
-          "properties": {
-            "contains_credentials": {
-              "description": "Read by control(s): CTL.IAM.CREDENTIAL.CFN.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "ghost": {
-          "additionalProperties": true,
-          "properties": {
-            "has_temporal_ghost": {
-              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
     "iam": {
       "additionalProperties": true,
       "properties": {
@@ -86,18 +26,6 @@
     "identity": {
       "additionalProperties": true,
       "properties": {
-        "access": {
-          "additionalProperties": true,
-          "properties": {
-            "perimeter_only": {
-              "description": "Read by control(s): CTL.IAM.ZT.PERIMETER.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "access_advisor": {
           "additionalProperties": true,
           "properties": {
@@ -136,51 +64,6 @@
             }
           }
         },
-        "account": {
-          "additionalProperties": true,
-          "properties": {
-            "has_iam_users_in_management": {
-              "description": "Read by control(s): CTL.IAM.IDENTITY.ROOTACCOUNT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "admin_user_count": {
-          "description": "Read by control(s): CTL.IAM.ADMIN.COUNT.001",
-          "type": [
-            "number",
-            "null"
-          ]
-        },
-        "analyzer": {
-          "additionalProperties": true,
-          "properties": {
-            "has_org_analyzer": {
-              "description": "Read by control(s): CTL.IAM.ANALYZER.ORG.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_unused_access_analyzer": {
-              "description": "Read by control(s): CTL.IAM.ANALYZER.UNUSEDACCESS.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_actively_monitored": {
-              "description": "Read by control(s): CTL.IAM.ANALYZER.MONITOR.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "chain": {
           "additionalProperties": true,
           "properties": {
@@ -198,37 +81,6 @@
             }
           }
         },
-        "cicd": {
-          "additionalProperties": true,
-          "properties": {
-            "ai_provider": {
-              "additionalProperties": true,
-              "properties": {
-                "is_long_lived": {
-                  "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.AI.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "key_present": {
-                  "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.AI.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                }
-              }
-            },
-            "uses_long_lived_keys": {
-              "description": "Read by control(s): CTL.IAM.CREDENTIAL.CICD.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "console_access": {
           "additionalProperties": true,
           "properties": {
@@ -240,7 +92,7 @@
               ]
             },
             "mfa_enabled": {
-              "description": "Read by control(s): CTL.IAM.CONSOLE.MFA.001, CTL.IAM.CROSSCLOUD.MFA.001, CTL.IAM.MFA.ACCESSKEY.BYPASS.001",
+              "description": "Read by control(s): CTL.IAM.CONSOLE.MFA.001, CTL.IAM.MFA.ACCESSKEY.BYPASS.001",
               "type": [
                 "boolean",
                 "null"
@@ -295,25 +147,6 @@
               "description": "Read by control(s): CTL.IAM.CRED.UNUSED45.001",
               "type": [
                 "number",
-                "null"
-              ]
-            },
-            "uses_short_lived": {
-              "description": "Read by control(s): CTL.IAM.ZT.SHORTLIVED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "delegated": {
-          "additionalProperties": true,
-          "properties": {
-            "account_permissions_excessive": {
-              "description": "Read by control(s): CTL.IAM.ORG.DELEGATED.001",
-              "type": [
-                "boolean",
                 "null"
               ]
             }
@@ -1043,30 +876,6 @@
             }
           }
         },
-        "federation": {
-          "additionalProperties": true,
-          "properties": {
-            "has_stale_provider": {
-              "description": "Read by control(s): CTL.IAM.TRUST.GHOST.SAML.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "group": {
-          "additionalProperties": true,
-          "properties": {
-            "has_policies_no_members": {
-              "description": "Read by control(s): CTL.IAM.GROUP.EMPTY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "iam": {
           "additionalProperties": true,
           "properties": {
@@ -1080,7 +889,7 @@
           }
         },
         "kind": {
-          "description": "Read by 68 controls: CTL.GHOST.TEMPORAL.PERMISSION.001, CTL.IAM.ADMIN.COUNT.001, CTL.IAM.AMPLIFY.ADMIN.001, …",
+          "description": "Read by 55 controls: CTL.IAM.AMPLIFY.ADMIN.001, CTL.IAM.APPRUNNER.ADMIN.001, CTL.IAM.BEANSTALK.ADMIN.001, …",
           "type": [
             "string",
             "null"
@@ -1448,13 +1257,6 @@
                 "null"
               ]
             },
-            "has_broadened_scope": {
-              "description": "Read by control(s): CTL.GHOST.TEMPORAL.PERMISSION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "has_broader_inactive_version": {
               "description": "Read by control(s): CTL.IAM.POLICY.VERSIONS.001",
               "type": [
@@ -1650,49 +1452,11 @@
             }
           }
         },
-        "roles_anywhere": {
-          "additionalProperties": true,
-          "properties": {
-            "crl_configured": {
-              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.CRL.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "source_type": {
-              "description": "Read by control(s): CTL.IAM.ROLESANYWHERE.SELFSIGNED.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        },
         "root": {
           "additionalProperties": true,
           "properties": {
             "recent_api_activity": {
               "description": "Read by control(s): CTL.IAM.ROOT.RECUR.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "sso": {
-          "additionalProperties": true,
-          "properties": {
-            "delegated_admin_configured": {
-              "description": "Read by control(s): CTL.IAM.SSO.DELEGATED.ADMIN.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_admin_policy": {
-              "description": "Read by control(s): CTL.IAM.SSO.PERMSET.ADMIN.001",
               "type": [
                 "boolean",
                 "null"
@@ -1810,37 +1574,6 @@
             "number",
             "null"
           ]
-        },
-        "user_count_excessive": {
-          "description": "Read by control(s): CTL.IAM.IDENTITY.USERS.EXCESSIVE.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        }
-      }
-    },
-    "organization": {
-      "additionalProperties": true,
-      "properties": {
-        "kind": {
-          "description": "Read by control(s): CTL.IAM.RCP.DENY.EXTERNAL.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "rcp": {
-          "additionalProperties": true,
-          "properties": {
-            "has_external_deny": {
-              "description": "Read by control(s): CTL.IAM.RCP.DENY.EXTERNAL.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         }
       }
     },
@@ -1864,27 +1597,6 @@
     "scp": {
       "additionalProperties": true,
       "properties": {
-        "denies_trail_disruption": {
-          "description": "Read by control(s): CTL.IAM.SCP.TRAIL.PROTECT.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "has_create_account_restriction": {
-          "description": "Read by control(s): CTL.IAM.SCP.CREATEACCOUNT.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "has_dangerous_allows": {
-          "description": "Read by control(s): CTL.IAM.SCP.DANGEROUS.ALLOWS.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
         "production_ou_missing_restrictive_scp": {
           "description": "Read by control(s): CTL.IAM.SCP.OU.COVERAGE.001",
           "type": [

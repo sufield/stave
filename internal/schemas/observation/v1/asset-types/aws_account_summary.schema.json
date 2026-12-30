@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_account_summary",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_account_summary observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_account_summary observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "account": {
       "additionalProperties": true,
@@ -75,8 +75,27 @@
     "identity": {
       "additionalProperties": true,
       "properties": {
+        "account": {
+          "additionalProperties": true,
+          "properties": {
+            "has_iam_users_in_management": {
+              "description": "Read by control(s): CTL.IAM.IDENTITY.ROOTACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "nhi_ratio_excessive": {
           "description": "Read by control(s): CTL.IAM.IDENTITY.RATIO.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "user_count_excessive": {
+          "description": "Read by control(s): CTL.IAM.IDENTITY.USERS.EXCESSIVE.001",
           "type": [
             "boolean",
             "null"

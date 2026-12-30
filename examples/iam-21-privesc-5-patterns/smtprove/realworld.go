@@ -270,7 +270,7 @@ func loadRealWorldFixture(snapshotsDir string) (realWorldFixture, error) {
 					vpcID:     a.Properties.SecurityGroup.VPCID,
 					hasEgress: len(a.Properties.SecurityGroup.EgressRules) > 0,
 				})
-			case "aws_ec2_subnet":
+			case "aws_vpc_subnet":
 				f.subnets = append(f.subnets, subnet{
 					subnetID: a.Properties.Subnet.SubnetID,
 					vpcID:    a.Properties.Subnet.VPCID,

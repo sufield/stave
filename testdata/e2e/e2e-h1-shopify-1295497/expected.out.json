@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T224312Z-a50bb9a-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "cf9caca664934a931fa196ee91f15a62c9e522adc7708bc70b09eb1127af42cd",
+    "policy_fingerprint": "cdf7bd7860e3d04ff8e002c5bdef7f099bd5c5a5f9d3ec344a0dd6e2ba5dc510",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -251,6 +251,116 @@
   ],
   "near_miss_chains": [
     {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.DNS.DANGLING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.APIGATEWAY.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.BEANSTALK.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.CLOUDFRONT.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.EC2.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.ELB.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.MX.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.NS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.DANGLING.S3.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
+      "chain": "r53_dangling_cert_issuance",
+      "description": "Dangling DNS record allows subdomain takeover AND no CAA record restricts certificate issuance. An attacker who takes over a subdomain via any reclaimable dangling CNAME (S3 bucket, CloudFront distribution, Elastic Beanstalk, EIP, or NS delegation) can then use automated DNS validation to issue a TLS certificate for the subdomain from any certificate authority. The valid certificate enables the attacker to serve phishing content under the trusted domain with the browser lock icon — indistinguishable from legitimate HTTPS to end users. CAA records restrict which CAs can issue certificates for the domain. Without CAA, any of 100+ public CAs will issue a certificate to whoever controls the DNS record. Combined: subdomain takeover + unrestricted cert issuance = complete domain impersonation with valid HTTPS. Linked incidents: Silent Push \"Danglegeddon\" (July 2026, 4,000 subdomains taken over across government, banking, pharma, automotive).\n",
+      "controls_failing": [
+        "CTL.ROUTE53.DANGLING.EIP.001"
+      ],
+      "missing_control": "CTL.ROUTE53.ZONE.CAA.MISSING.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "api-staging.shopify.com"
+    },
+    {
       "chain": "r53_multi_dangling",
       "description": "Two or more dangling DNS records across different resource types, indicating a systematic DNS cleanup failure rather than an isolated oversight. S3 dangling (CTL.ROUTE53.DANGLING.S3.001), CloudFront dangling (CTL.ROUTE53.DANGLING.CLOUDFRONT.001), ELB dangling (CTL.ROUTE53.DANGLING.ELB.001), EIP dangling (CTL.ROUTE53.DANGLING.EIP.001), EC2 dangling (CTL.ROUTE53.DANGLING.EC2.001), API Gateway dangling (CTL.ROUTE53.DANGLING.APIGATEWAY.001), or Elastic Beanstalk dangling (CTL.ROUTE53.DANGLING.BEANSTALK.001). Threshold of 2 reflects that a single dangling record is an operational failure; two or more across different resource types describes an organization where DNS cleanup is not part of the decommissioning process. Every resource deletion creates a dangling record. The attacker who finds one dangling record in automated scanning will find all of them — the combination amplifies the attack surface. Multiple dangling records indicate that the DNS hygiene problem is systemic, not incidental.\n",
       "controls_failing": [
@@ -446,7 +556,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens1601000324",
       "observations": "observations"
     }
   }

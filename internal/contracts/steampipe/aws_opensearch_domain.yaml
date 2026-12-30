@@ -17,7 +17,7 @@ vendor: aws
 operations:
   - kind: static
     path: properties.search_service.kind
-    value: opensearch_domain
+    value: domain
 
   - kind: field
     path: properties.search_service.id

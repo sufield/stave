@@ -19,7 +19,6 @@ severity: high
 compliance:
   nist_800_53_r5: "CM-7"
   fedramp_moderate: "CM-7"
-  hipaa: "164.312(b)"
   pci_dss_v4.0: "12.5.2"
   soc2: "CC7.1"
   gdpr: "Art.32"

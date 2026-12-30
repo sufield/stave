@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:k8s_cluster_role",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for k8s_cluster_role observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "k8s": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rbac": {
+          "additionalProperties": true,
+          "properties": {
+            "has_webhook_config_access": {
+              "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "k8s_cluster_role Properties",
+  "type": "object"
+}

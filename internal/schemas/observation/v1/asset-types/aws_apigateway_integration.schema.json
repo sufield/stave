@@ -1,0 +1,107 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_integration",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_integration observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "integration": {
+          "additionalProperties": true,
+          "properties": {
+            "backend_appears_private": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.VPCLINK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "backend_is_private": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_lambda": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.LAMBDA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_vpc_link": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.VPCLINK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production_stage": {
+              "description": "Read by control(s): CTL.APIGATEWAY.MOCK.PRODUCTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lambda_arn": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.LAMBDA.SCOPE.001"
+            },
+            "lambda_permission_scoped": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.LAMBDA.SCOPE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "strips_sensitive_headers": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.SENSITIVE.HEADERS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "timeout_at_maximum": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.TIMEOUT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tls_validation_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.TLS.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "type": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001, CTL.APIGATEWAY.INTEGRATION.HTTP.SENSITIVE.HEADERS.001, CTL.APIGATEWAY.INTEGRATION.HTTP.TLS.UNVALIDATED.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_http": {
+              "description": "Read by control(s): CTL.APIGATEWAY.INTEGRATION.HTTP.PLAINTEXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 9 controls: CTL.APIGATEWAY.GHOST.LAMBDA.001, CTL.APIGATEWAY.INTEGRATION.HTTP.BACKEND.PUBLIC.001, CTL.APIGATEWAY.INTEGRATION.HTTP.PLAINTEXT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_integration Properties",
+  "type": "object"
+}

@@ -49,7 +49,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "iam_role",
+        "kind": "role",
         "tags": {
           "role-type": "readonly"
         },
@@ -64,9 +64,14 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: iam_role
-    - field: properties.identity.tags.role-type
-      op: present
+      value: role
+    - any:
+        - field: properties.identity.tags.role-type
+          op: present
+        # If the tag list wasn't collected, this is undecided.
+        - field: properties.identity.tags
+          op: eq
+          value: ""
     - field: properties.identity.intent_match.has_intent_mismatch
       op: eq
       value: true
@@ -75,11 +80,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/correct"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           tags:
             role-type: application
           intent_match:
@@ -90,11 +95,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:iam::123:role/mismatched"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           tags:
             role-type: readonly
           intent_match:

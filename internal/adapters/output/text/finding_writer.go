@@ -73,6 +73,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
+		w.writeUnlistedKinds(d, result.UnlistedKinds)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -89,6 +90,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	w.writeRemediationGroups(d, remFindings)
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
+	w.writeUnlistedKinds(d, result.UnlistedKinds)
 	w.writeSkippedControls(d, &result)
 	writeExemptedAssets(d, enriched)
 
@@ -108,6 +110,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 		w.writeNoViolationsSummary(d)
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
+		w.writeUnlistedKinds(d, result.UnlistedKinds)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -118,6 +121,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	w.writeConciseTable(d, enriched)
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
+	w.writeUnlistedKinds(d, result.UnlistedKinds)
 
 	if result.HasChainFindings() {
 		d.f("\nCompound Chains: %d\n", len(result.ChainFindings))
@@ -583,6 +587,28 @@ func (w *FindingWriter) writeUnevaluated(d *drawer, assets []evaluation.Unevalua
 				d.f("    %s\n", id)
 			}
 		}
+	}
+}
+
+// writeUnlistedKinds lists the kinds that no control asks for, with the assets
+// that have them and what is expected instead.
+func (w *FindingWriter) writeUnlistedKinds(d *drawer, kinds []evaluation.UnlistedKind) {
+	if len(kinds) == 0 {
+		return
+	}
+	assets := map[string][]string{}
+	for _, k := range kinds {
+		line := fmt.Sprintf("%s has %s %q, expected %s", k.AssetType, k.Field, k.Value, strings.Join(k.Expected, " or "))
+		id := string(k.AssetID)
+		if !w.Verbose {
+			id = shortAssetID(id)
+		}
+		assets[line] = append(assets[line], id)
+	}
+	d.f("\nWrong kind: %s — controls that depend on it are undecided\n", plural(len(kinds), "value", "values"))
+	d.ln(strings.Repeat("-", 50))
+	for _, line := range slices.Sorted(maps.Keys(assets)) {
+		d.f("  %s: %s\n", line, assetSummary(assets[line]))
 	}
 }
 

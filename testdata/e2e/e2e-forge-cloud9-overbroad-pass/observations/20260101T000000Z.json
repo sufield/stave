@@ -2,7 +2,7 @@
   "assets": [
     {
       "id": "arn:aws:cloud9:us-east-1:123456789012:environment:env-abc123",
-      "properties": {"compute": {"kind": "cloud9_env", "cloud9": {"role_exceeds_required": false}}},
+      "properties": {"compute": {"kind": "cloud9_environment", "cloud9": {"role_exceeds_required": false}}},
       "type": "aws_cloud9_environment",
       "vendor": "aws"
     }

@@ -383,7 +383,8 @@ testdata/e2e/<name>/
   expected.out.json   Golden output
   expected.list_lengths.json  Lengths of named output lists (optional)
   expected.findings.count
-  expected.exit       Expected exit code
+  expected.exit       Expected exit code (required)
+  expected.controls.txt  Control IDs with a finding, sorted, written by hand (optional)
 ```
 
 ### Determinism

@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_lambda_function",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_lambda_function observations. 72 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_lambda_function observations. 71 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "api": {
       "additionalProperties": true,
@@ -806,29 +806,10 @@
         "data_classification": {
           "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001"
         },
-        "ghost": {
-          "additionalProperties": true,
-          "properties": {
-            "has_temporal_ghost": {
-              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "is_sensitive_service": {
           "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
           "type": [
             "boolean",
-            "null"
-          ]
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
-          "type": [
-            "string",
             "null"
           ]
         }
@@ -870,14 +851,6 @@
                   ]
                 }
               }
-            }
-          }
-        },
-        "tags": {
-          "additionalProperties": true,
-          "properties": {
-            "environment": {
-              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
             }
           }
         }

@@ -15,7 +15,7 @@ vendor: aws
 operations:
   - kind: static
     path: properties.cryptography.kind
-    value: kms_key
+    value: key
 
   - kind: field
     path: properties.cryptography.id

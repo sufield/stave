@@ -2,7 +2,7 @@
   "assets": [
     {
       "id": "arn:aws:sns:us-east-1:111122223333:alerts-topic",
-      "properties": {"messaging": {"kind": "sns_topic", "sns": {"signature_version_sha256": true}}},
+      "properties": {"messaging": {"kind": "topic", "sns": {"signature_version_sha256": true}}},
       "type": "aws_sns_topic",
       "vendor": "aws"
     }

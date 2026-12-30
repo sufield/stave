@@ -2,19 +2,19 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
     "input_hashes": {
       "files": {
-        "fail.json": "0597d681d9bb274b54659224050747b19bc10ba6b2c1713fb7f2c26361b3d8ca",
-        "no-netpol.json": "2f3da2c31d809bb8c110a87971ca92125f7c5985302843ec18033b7b55fab2aa",
-        "pass.json": "4d2c7c19b36c91df372e1d2174bb4fff385eaca9d617838344d4e0d5f65c9cb9"
+        "fail.json": "254d73739710fff033cf8b8836948df9f110faa27da704550d0f259835f9070a",
+        "no-netpol.json": "363746c35f8be37599385581cf0544367fea816c9619c630bbd92d54bd80668e",
+        "pass.json": "e500b07c3949aa557339e698507b6be5b6fbf82da233ebac24be2a113692dccc"
       },
-      "overall": "bd49ea33d36e888fe31897260f974b68308fbe3b51a7c73b38e6995e2d8a7000"
+      "overall": "bf404c276e4f4682c8cda24713014e6470a32f61786cc9cc6f0e431800334c6d"
     },
-    "policy_fingerprint": "2fb47a273d0ae99c2cdade70b93e6c62f71647b12531d786eec3bf23b796858a",
+    "policy_fingerprint": "0bfe359ee5a88b4fa13ccaad20f7cfb2bd2f5ffb7f6490c2b116ff90aa986f93",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -22,7 +22,7 @@
     {
       "control_id": "CTL.EKS.VPC.CNI.NETPOL.TTL.001",
       "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-      "asset_type": "eks_cluster",
+      "asset_type": "aws_eks_cluster",
       "status": "UPCOMING",
       "due_at": "2026-01-17T00:00:00Z",
       "remaining_hours": 144,
@@ -37,7 +37,7 @@
       "control_name": "EKS VPC CNI NetworkPolicy Must Have Completed Pod Firewall Cleanup",
       "control_description": "EKS clusters with VPC CNI NetworkPolicy enforcement must have completed pod firewall rule cleanup configured. VPC CNI creates per-IP firewall rules on nodes. Pod completion does not trigger rule removal — only pod deletion does. Without TTL controller or explicit flush, completed pod IPs are recycled with stale rules.\n",
       "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-      "asset_type": "eks_cluster",
+      "asset_type": "aws_eks_cluster",
       "asset_vendor": "aws",
       "evidence": {
         "first_unsafe_at": "2026-01-10T00:00:00Z",
@@ -88,10 +88,22 @@
         "id": "fix-b5217c2577417847",
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-          "asset_type": "eks_cluster"
+          "asset_type": "aws_eks_cluster"
         }
       },
-      "exploitability": "reachable",
+      "exploitability": "one_away",
+      "near_miss_chains": [
+        {
+          "chain_id": "eks_stale_netpol_ip_reuse_path",
+          "chain_severity": "high",
+          "missing_control": "CTL.K8S.JOB.TTL.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.EKS.VPC.CNI.NETPOL.TTL.001"
+          ],
+          "description": "VPC CNI NetworkPolicy enforcement is active but completed pod firewall rules are not flushed, AND Jobs in NetworkPolicy namespaces have no TTL configured. Completed pods accumulate with stale firewall rules. Their IPs are recycled and new pods silently inherit the original pod's network access — a reliable lateral movement path.\n"
+        }
+      ],
       "reasoning_trace": [
         {
           "predicate_expr": "addons.vpc_cni.enable_network_policy eq true",
@@ -118,7 +130,7 @@
       "remediation_context": {
         "asset": {
           "id": "arn:aws:eks:us-east-1:123:cluster/staging",
-          "type": "eks_cluster",
+          "type": "aws_eks_cluster",
           "vendor": "aws",
           "arn": "arn:aws:eks:us-east-1:123:cluster/staging",
           "region": "us-east-1"
@@ -195,13 +207,26 @@
         }
       ],
       "contributing_fact_ids": [
-        "545b67a16ff3",
+        "ff5758c8d9ec",
         "01b0657676c5",
         "bf9afd633948",
         "491c044f6c08",
         "0cde9e236454",
         "696eb4b3a1ce"
       ]
+    }
+  ],
+  "near_miss_chains": [
+    {
+      "chain": "eks_stale_netpol_ip_reuse_path",
+      "description": "VPC CNI NetworkPolicy enforcement is active but completed pod firewall rules are not flushed, AND Jobs in NetworkPolicy namespaces have no TTL configured. Completed pods accumulate with stale firewall rules. Their IPs are recycled and new pods silently inherit the original pod's network access — a reliable lateral movement path.\n",
+      "controls_failing": [
+        "CTL.EKS.VPC.CNI.NETPOL.TTL.001"
+      ],
+      "missing_control": "CTL.K8S.JOB.TTL.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "high",
+      "scope_id": "arn:aws:eks:us-east-1:123:cluster/staging"
     }
   ],
   "issues": [
@@ -223,12 +248,12 @@
   "remediation_groups": [
     {
       "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-      "asset_type": "eks_cluster",
+      "asset_type": "aws_eks_cluster",
       "fix_plan": {
         "id": "fix-b5217c2577417847",
         "target": {
           "asset_id": "arn:aws:eks:us-east-1:123:cluster/staging",
-          "asset_type": "eks_cluster"
+          "asset_type": "aws_eks_cluster"
         }
       },
       "contributing_controls": [
@@ -321,7 +346,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens321054349",
       "observations": "observations"
     }
   }

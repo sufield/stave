@@ -6,6 +6,7 @@
   "properties": {
     "apiserver": {
       "additionalProperties": true,
+      "description": "Read by 8 controls: CTL.K8S.APISERVER.AUTHZ.001, CTL.K8S.APISERVER.CLIENT.CA.001, CTL.K8S.APISERVER.ENCRYPT.PROV.001, …",
       "properties": {
         "admission_always_pull_images": {
           "description": "Read by control(s): CTL.K8S.APISERVER.ADM.CTRL.001",

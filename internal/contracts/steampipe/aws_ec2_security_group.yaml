@@ -40,7 +40,7 @@ _unmatched_paths:
 operations:
   - kind: static
     path: properties.network.kind
-    value: ec2_security_group
+    value: security_group
 
   - kind: field
     path: properties.network.id

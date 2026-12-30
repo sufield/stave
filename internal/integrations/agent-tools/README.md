@@ -19,7 +19,8 @@ verify_text("security/snapshots")     # -> compact text for an LLM tool result
 
 Each finding: `control_id`, `resource`, `severity`, `description`, `evidence`, `engine`
 (`cel`/`souffle`), `remediation_hint`. Findings are **deterministic** — same snapshot, same
-result. Exit 3 (violations found) is handled as success; tool errors surface in `error`.
+result. Exit 3 (violations found) is handled as success; tool errors surface in `error`, and
+so does exit 5: no violation, but the snapshot lacks data to decide.
 
 ## LangChain
 
@@ -63,5 +64,5 @@ can pass the gate.
 ## Tests
 
 ```bash
-python3 test_core.py    # 6 tests — needs the stave binary built
+make test-agent-tools    # from the stave folder; builds stave first
 ```

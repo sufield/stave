@@ -139,7 +139,7 @@ func TestFixtureExtraction(t *testing.T) {
 	// escalation-specific fixtures use a different schema (identity.escalation).
 	fixtureDir := "../../../testdata/e2e/e2e-iam-recon-victim-selection"
 	if _, err := os.Stat(fixtureDir); err != nil {
-		t.Skipf("fixture not found: %v", err)
+		t.Fatalf("fixture not found: %v", err)
 	}
 
 	cases, err := extractFromFixture(fixtureDir)

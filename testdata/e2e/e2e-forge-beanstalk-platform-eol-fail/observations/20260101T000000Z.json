@@ -3,7 +3,7 @@
     {
       "id": "arn:aws:elasticbeanstalk:us-east-1:111122223333:environment/app/prod",
       "properties": {"compute": {"kind": "beanstalk_environment", "platform": {"is_retired": true}}},
-      "type": "aws_beanstalk_environment",
+      "type": "aws_elastic_beanstalk_environment",
       "vendor": "aws"
     }
   ],

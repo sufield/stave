@@ -10,7 +10,7 @@
           }
         }
       },
-      "type": "aws_task_definition",
+      "type": "aws_ecs_task_definition",
       "vendor": "aws"
     }
   ],

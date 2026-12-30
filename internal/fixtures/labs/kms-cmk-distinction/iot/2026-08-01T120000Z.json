@@ -12,7 +12,7 @@
       "vendor": "aws",
       "properties": {
         "iot": {
-          "kind": "iot_account",
+          "kind": "account_settings",
           "encryption": {
             "uses_cmk": false
           }
@@ -25,7 +25,7 @@
       "vendor": "aws",
       "properties": {
         "iot": {
-          "kind": "iot_account",
+          "kind": "account_settings",
           "encryption": {
             "uses_cmk": true
           }
@@ -38,7 +38,7 @@
       "vendor": "aws",
       "properties": {
         "iot": {
-          "kind": "iot_account"
+          "kind": "account_settings"
         }
       }
     }

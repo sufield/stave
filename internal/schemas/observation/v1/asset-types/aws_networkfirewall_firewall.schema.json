@@ -38,8 +38,22 @@
                 "null"
               ]
             },
+            "dns_bypass_possible": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DNS.BYPASS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_allow_all_rule": {
               "description": "Read by control(s): CTL.NETFIREWALL.RULES.PERMISSIVE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_domain_rules": {
+              "description": "Read by control(s): CTL.NETFIREWALL.DNS.BYPASS.001",
               "type": [
                 "boolean",
                 "null"
@@ -123,23 +137,6 @@
             "string",
             "null"
           ]
-        },
-        "rule_group": {
-          "additionalProperties": true,
-          "properties": {
-            "encryption_configuration": {
-              "additionalProperties": true,
-              "properties": {
-                "type": {
-                  "description": "Read by control(s): CTL.NETFIREWALL.RULEGROUP.ENCRYPT.001",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                }
-              }
-            }
-          }
         }
       }
     }

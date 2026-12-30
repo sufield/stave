@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_elb",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_elb observations. 78 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_elb observations. 60 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -17,8 +17,8 @@
                 "null"
               ]
             },
-            "backend_direct_access": {
-              "description": "Read by control(s): CTL.ELB.BACKEND.DIRECT.ACCESS.001",
+            "certificate_chain_complete": {
+              "description": "Read by control(s): CTL.ELB.CERT.CHAIN.INCOMPLETE.001",
               "type": [
                 "boolean",
                 "null"
@@ -220,50 +220,8 @@
                 "null"
               ]
             },
-            "stickiness_type": {
-              "description": "Read by control(s): CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "sticky_cookie_secure": {
-              "description": "Read by control(s): CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "subnets_same_az": {
               "description": "Read by control(s): CTL.ELB.AZ.SAME.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "tg_backend_plaintext": {
-              "description": "Read by control(s): CTL.ELB.TG.BACKEND.PLAINTEXT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "tg_healthcheck_protocol_mismatch": {
-              "description": "Read by control(s): CTL.ELB.TG.HEALTHCHECK.PROTOCOL.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "tg_healthcheck_timeout_overlaps": {
-              "description": "Read by control(s): CTL.ELB.TG.HEALTHCHECK.TIMEOUT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "waf_coverage_consistent": {
-              "description": "Read by control(s): CTL.ELB.WAF.CONSISTENCY.001",
               "type": [
                 "boolean",
                 "null"
@@ -300,9 +258,21 @@
           }
         },
         "kind": {
-          "description": "Read by 34 controls: CTL.ELB.ALB.DESYNC.MODE.001, CTL.ELB.ALB.DROP.INVALID.HEADERS.001, CTL.ELB.ALB.IDLE.TIMEOUT.LONG.001, …",
+          "description": "Read by 29 controls: CTL.ELB.ALB.DESYNC.MODE.001, CTL.ELB.ALB.DROP.INVALID.HEADERS.001, CTL.ELB.ALB.IDLE.TIMEOUT.LONG.001, …",
           "type": [
             "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "dns_service": {
+      "additionalProperties": true,
+      "properties": {
+        "is_private_zone": {
+          "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+          "type": [
+            "boolean",
             "null"
           ]
         }
@@ -341,7 +311,7 @@
               ]
             },
             "tls_1_2_or_higher": {
-              "description": "Read by control(s): CTL.ELB.TLS.001",
+              "description": "Read by control(s): CTL.ELB.INCOMPLETE.001, CTL.ELB.TLS.001",
               "type": [
                 "boolean",
                 "null"
@@ -402,13 +372,6 @@
                 "null"
               ]
             },
-            "acm_renewal_failing": {
-              "description": "Read by control(s): CTL.ELB.CERT.RENEWAL.FAILING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "alarm_5xx": {
               "description": "Read by control(s): CTL.ELB.ALARM.5XX.001",
               "type": [
@@ -444,50 +407,8 @@
                 "null"
               ]
             },
-            "associated_with_listener": {
-              "description": "Read by control(s): CTL.ELB.TARGET.EMPTY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "auth_allows_unauthenticated": {
-              "description": "Read by control(s): CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "auth_rule_shadowed": {
-              "description": "Read by control(s): CTL.ELB.ROUTING.RULESHADOW.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "auth_type": {
-              "description": "Read by control(s): CTL.ELB.AUTH.COGNITO.GHOST.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
             "connection_draining_enabled": {
               "description": "Read by control(s): CTL.ELB.CLB.DRAINING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "default_forwards_to_auth_target": {
-              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "default_forwards_without_auth": {
-              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
               "type": [
                 "boolean",
                 "null"
@@ -528,43 +449,8 @@
                 "null"
               ]
             },
-            "has_ghost_cert": {
-              "description": "Read by control(s): CTL.ELB.CERT.GHOST.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_ghost_cognito": {
-              "description": "Read by control(s): CTL.ELB.AUTH.COGNITO.GHOST.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_ghost_lambda_target": {
-              "description": "Read by control(s): CTL.ELB.GHOST.TARGET.LAMBDA.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_ghost_listener_rule": {
-              "description": "Read by control(s): CTL.ELB.LISTENER.GHOST.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "has_ghost_sg": {
               "description": "Read by control(s): CTL.ELB.SG.GHOST.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_ghost_targets": {
-              "description": "Read by control(s): CTL.ELB.TARGET.GHOST.001",
               "type": [
                 "boolean",
                 "null"
@@ -577,36 +463,8 @@
                 "null"
               ]
             },
-            "has_no_targets": {
-              "description": "Read by control(s): CTL.ELB.TARGET.EMPTY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_zero_healthy": {
-              "description": "Read by control(s): CTL.ELB.TARGET.NOHEALTHY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "health_check_configured": {
               "description": "Read by control(s): CTL.ELB.CLB.HEALTHCHECK.MISSING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "healthy_target_count": {
-              "description": "Read by control(s): CTL.ELB.TARGET.SINGLEAZ.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            },
-            "is_acm_certificate": {
-              "description": "Read by control(s): CTL.ELB.CERT.NOTACM.001, CTL.ELB.CERT.RENEWAL.FAILING.001",
               "type": [
                 "boolean",
                 "null"
@@ -641,7 +499,7 @@
               ]
             },
             "is_internet_facing": {
-              "description": "Read by control(s): CTL.ELB.NETWORK.INTERNETFACING.PRIVATESUBNET.001",
+              "description": "Read by control(s): CTL.ELB.NETWORK.INTERNETFACING.PRIVATESUBNET.001, CTL.SHIELD.PROTECTION.MISSING.001",
               "type": [
                 "boolean",
                 "null"
@@ -649,13 +507,6 @@
             },
             "is_single_az": {
               "description": "Read by control(s): CTL.ELB.NETWORK.SINGLEAZ.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "listener_has_auth_rules": {
-              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
               "type": [
                 "boolean",
                 "null"
@@ -679,41 +530,6 @@
               "description": "Read by control(s): CTL.ELB.NETWORK.INTERNAL.PUBLICSUBNET.001",
               "type": [
                 "boolean",
-                "null"
-              ]
-            },
-            "target_group_associated": {
-              "description": "Read by control(s): CTL.ELB.LIFECYCLE.ORPHAN.TARGETGROUP.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "target_sg_allows_non_elb": {
-              "description": "Read by control(s): CTL.ELB.WAF.BYPASS.DIRECT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "targets_single_az": {
-              "description": "Read by control(s): CTL.ELB.TARGET.SINGLEAZ.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "tg_path_controls_inconsistent": {
-              "description": "Read by control(s): CTL.ELB.ROUTING.PATHEQUIV.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "total_target_count": {
-              "description": "Read by control(s): CTL.ELB.TARGET.NOHEALTHY.001",
-              "type": [
-                "number",
                 "null"
               ]
             },
@@ -755,11 +571,54 @@
           }
         },
         "kind": {
-          "description": "Read by 38 controls: CTL.ELB.ACCESSLOG.PERMISSION.001, CTL.ELB.ALARM.5XX.001, CTL.ELB.ALARM.REJECTEDCONNECTION.001, …",
+          "description": "Read by 22 controls: CTL.ELB.ACCESSLOG.PERMISSION.001, CTL.ELB.ALARM.5XX.001, CTL.ELB.ALARM.REJECTEDCONNECTION.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "load_balancer": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "description": "Read by control(s): CTL.NLB.MTLS.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "listener": {
+              "additionalProperties": true,
+              "properties": {
+                "mutual_tls_enabled": {
+                  "description": "Read by control(s): CTL.NLB.MTLS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "protocol": {
+                  "description": "Read by control(s): CTL.NLB.MTLS.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "shield": {
+          "additionalProperties": true,
+          "properties": {
+            "protected": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

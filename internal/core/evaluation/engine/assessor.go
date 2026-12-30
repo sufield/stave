@@ -707,6 +707,7 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 		Findings:              confirmedFindings,
 		IndeterminateFindings: indeterminateFindings,
 		UnevaluatedAssets:     unevaluated,
+		UnlistedKinds:         unlistedKinds(s.snapshots),
 		Assets:                seenAssets(s.snapshots, unseen),
 		MarkerFindings:        markerFindings,
 		UndecidedMarkers:      undecidedMarkers,
@@ -741,6 +742,26 @@ func (s *assessmentSession) compileReport() evaluation.ComplianceReport {
 	}
 
 	return report
+}
+
+// unlistedKinds lists, once each, the kinds that the loader took out of the
+// assets.
+func unlistedKinds(snapshots asset.Snapshots) []evaluation.UnlistedKind {
+	var out []evaluation.UnlistedKind
+	seen := map[[3]string]bool{}
+	for i := range snapshots {
+		for j := range snapshots[i].Assets {
+			a := &snapshots[i].Assets[j]
+			for _, k := range a.UnlistedKinds {
+				if key := [3]string{string(a.ID), k.Field, k.Value}; !seen[key] {
+					seen[key] = true
+					out = append(out, evaluation.UnlistedKind{AssetID: a.ID, AssetType: a.Type, UnlistedKind: k})
+				}
+			}
+		}
+	}
+	slices.SortStableFunc(out, func(a, b evaluation.UnlistedKind) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	return out
 }
 
 // seenAssets lists every asset, and which are unseen.

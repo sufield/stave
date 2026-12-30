@@ -47,9 +47,14 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 const stavePath = "./stave"
+
+var loadCases = sync.OnceValues(func() (*casecontrols.Cases, error) { return casecontrols.Load(".") })
+
 const nowFlag = "2026-01-11T00:00:00Z"
 const maxUnsafe = "168h"
 
@@ -191,7 +196,7 @@ func main() {
 // Heuristic mapping (after stripping the cwd's repo-relative prefix):
 //   - controls/<domain>/...                              → affects domain
 //   - internal/controls/<dom>/...                        → affects domain
-//   - internal/builtin/pack/embedded/packs/<pack>.yaml   → affects pack
+//   - internal/adapters/controls/pack/embedded/packs/<pack>.yaml → affects pack
 //   - chains/<word>_*.yaml                               → affects word
 //
 // Generated artifacts derived from the embedded controls are ignored:
@@ -295,6 +300,9 @@ func affectedDomains(baseRef string) (map[string]struct{}, error) {
 	return domains, nil
 }
 
+// packDir holds one YAML file per control pack.
+const packDir = "internal/adapters/controls/pack/embedded/packs/"
+
 func classifyChangedPaths(combined, prefix string) (domains map[string]struct{}, outOfScope []string) {
 	domains = map[string]struct{}{}
 	for raw := range strings.SplitSeq(combined, "\n") {
@@ -320,7 +328,7 @@ func classifyChangedPaths(combined, prefix string) (domains map[string]struct{},
 			if len(parts) >= 4 {
 				domains[strings.ToLower(parts[2])] = struct{}{}
 			}
-		case strings.HasPrefix(line, "internal/builtin/pack/embedded/packs/"):
+		case strings.HasPrefix(line, packDir):
 			pack := strings.TrimSuffix(filepath.Base(line), ".yaml")
 			if pack != "" {
 				domains[strings.ToLower(pack)] = struct{}{}
@@ -389,16 +397,22 @@ func fixtureIntersectsAffected(fixDir string, affected map[string]struct{}) bool
 }
 
 // fixtureDomains returns the set of domain tokens loaded by the fixture's
-// controls dir, derived from the `id: CTL.<DOMAIN>.*` line in each YAML.
+// controls, derived from the IDs in controls.txt and the
+// `id: CTL.<DOMAIN>.*` line in each YAML.
 // Returns nil to indicate the fixture has no inspectable controls dir
 // (caller should treat as "always affected").
 func fixtureDomains(fixDir string) map[string]struct{} {
 	dir := filepath.Join(fixDir, "controls")
-	st, err := os.Stat(dir)
-	if err != nil || !st.IsDir() {
+	names, err := os.ReadFile(filepath.Join(fixDir, "controls.txt"))
+	if err != nil && !exists(dir) {
 		return nil
 	}
 	out := map[string]struct{}{}
+	for id := range strings.FieldsSeq(string(names)) {
+		if parts := strings.Split(id, "."); parts[0] == "CTL" && len(parts) > 1 {
+			out[strings.ToLower(parts[1])] = struct{}{}
+		}
+	}
 	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil || d.IsDir() {
 			return nil
@@ -456,15 +470,15 @@ func joinSorted(set map[string]struct{}) string {
 
 // isRunnableFixture reports whether the directory matches one of the two
 // invocation shapes that runStave supports: command.txt, or default apply
-// (controls/ + observations/). Directories that don't match either shape
-// (e.g. graph-ontology's experiment subdirs) are skipped silently.
+// (controls.txt or controls/, + observations/). Directories that don't match either shape
+// are skipped silently.
 func isRunnableFixture(fixDir string) bool {
 	if exists(filepath.Join(fixDir, "command.txt")) {
 		return true
 	}
-	controlsDir := filepath.Join(fixDir, "controls")
+	hasControls := exists(filepath.Join(fixDir, "controls.txt")) || exists(filepath.Join(fixDir, "controls"))
 	observationsDir := filepath.Join(fixDir, "observations")
-	return exists(controlsDir) && exists(observationsDir)
+	return hasControls && exists(observationsDir)
 }
 
 func collectSkippedPlaceholders(entries []os.DirEntry, root string, filterRE *regexp.Regexp, affected map[string]struct{}) []fixtureReport {
@@ -615,6 +629,18 @@ func validateStdoutJSON(goldens []string, stdout []byte, exitCode int) error {
 // or default apply with args.txt) and returns stdout + exit.
 func runStave(fixDir string) ([]byte, int, error) {
 	cmdFile := filepath.Join(fixDir, "command.txt")
+	cases, err := loadCases()
+	if err != nil {
+		return nil, 0, err
+	}
+	controls, err := os.MkdirTemp("", "regengoldens")
+	if err != nil {
+		return nil, 0, err
+	}
+	defer os.RemoveAll(controls)
+	if err := cases.Write(fixDir, controls); err != nil {
+		return nil, 0, err
+	}
 
 	switch {
 	case exists(cmdFile):
@@ -622,7 +648,8 @@ func runStave(fixDir string) ([]byte, int, error) {
 		if err != nil {
 			return nil, 0, err
 		}
-		expanded := strings.ReplaceAll(strings.TrimSpace(string(content)), "$CASE_DIR", fixDir)
+		expanded := strings.ReplaceAll(strings.TrimSpace(string(content)), "$CASE_DIR/controls", controls)
+		expanded = strings.ReplaceAll(expanded, "$CASE_DIR", fixDir)
 		// Match the e2e harness's pre-run cleanup so enforce-style fixtures
 		// don't inherit a stale outdir that flips the exit code.
 		os.RemoveAll(filepath.Join(fixDir, "outdir"))
@@ -635,7 +662,7 @@ func runStave(fixDir string) ([]byte, int, error) {
 		// via args.txt, which is appended after this flag and so wins.
 		args := []string{
 			"apply",
-			"--controls", filepath.Join(fixDir, "controls"),
+			"--controls", controls,
 			"--observations", filepath.Join(fixDir, "observations"),
 			"--max-unsafe", maxUnsafe,
 			"--eval-time", nowFlag,

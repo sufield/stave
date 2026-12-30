@@ -11,7 +11,7 @@ domain: exposure
 severity: critical
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_kms_key]
+applicable_asset_types: [aws_s3_bucket]
 scope_tags:
   - aws
   - kms
@@ -63,8 +63,34 @@ remediation:
     }
 unsafe_predicate:
   all:
-    - field: properties.cryptography.kms_key_id
-      op: present
+    - any:
+        - field: properties.cryptography.kms_key_id
+          op: present
+        # If nothing about its encryption was collected, this is undecided.
+        - field: properties.cryptography
+          op: eq
+          value: ""
     - field: properties.cryptography.key_isolation.is_exclusive_to_domain
       op: eq
       value: false
+tests:
+  - name: "nothing collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+  - name: "a bucket without a KMS key passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+        cryptography:
+          algorithm: "AES256"

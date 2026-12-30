@@ -93,10 +93,6 @@ The list is long, because this script reads only the basics and Stave has many
 more S3 controls. To check one control, search the list for its ID. No finding
 and not on the list means that it passed, or doesn't apply to this bucket.
 
-Two controls read a missing field as "not set": `CTL.S3.GOVERNANCE.001` (tags)
-and `CTL.S3.OWNERSHIP.001` (object ownership). If the script couldn't read
-those, it tells you to ignore the finding.
-
 The exit code is 3 with findings and 5 with only undecided controls.
 
 **Next:** for the whole account, see

@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_lambda_edge_function",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_lambda_edge_function observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lambda_edge": {
+          "additionalProperties": true,
+          "properties": {
+            "association_count": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_lambda_edge_function Properties",
+  "type": "object"
+}

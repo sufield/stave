@@ -1,7 +1,7 @@
 // Package plan implements `stave plan`: a read-only coverage preview. Before
 // collection it shows which controls would evaluate for a set of AWS services
 // or a pack; after collection (--observations) it reports what the catalog
-// can and cannot evaluate; --packs lists the concern packs. It never runs an
+// can and cannot evaluate; --packs lists the packs. It never runs an
 // evaluation and never touches AWS.
 package plan
 
@@ -21,7 +21,7 @@ func NewCmd() *cobra.Command {
 
   --services iam,s3   Before collecting: what a transform must emit. One
   --pack <name>       row per control that would evaluate for these
-                      services (or a concern pack), asset type it applies
+                      services (or a pack), asset type it applies
                       to, and observation field it reads.
   --observations DIR  After collecting: the observed asset types and, per
                       control and per chain, whether it can fire against
@@ -29,7 +29,7 @@ func NewCmd() *cobra.Command {
                       blocks it, plus missing_fields: one row per control,
                       observed asset type and field it reads that no
                       snapshot carries. Rows only; aggregate downstream.
-  --packs             List the concern packs and, in JSON, the controls each
+  --packs             List the concern and framework packs and, in JSON, the controls each
                       resolves to.
 
 Plan reports rows only; count or group them downstream (e.g. DuckDB on
@@ -58,7 +58,7 @@ Exit codes: 0 = success, 2 = input error, 4 = internal, 130 = SIGINT.`,
   # What can the catalog evaluate against collected snapshots?
   stave plan --observations ./my-snapshot --format json
 
-  # List concern packs
+  # List the packs
   stave plan --packs`,
 		Args:          cobra.NoArgs,
 		Annotations:   map[string]string{cmdutil.AnnotationSanitizeAware: "true"},

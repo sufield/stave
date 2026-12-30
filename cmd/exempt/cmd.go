@@ -139,7 +139,7 @@ Exit Codes:
   0   Exception added
   2   Invalid input
   4   Internal error`,
-		Example:       `  stave exempt except --control-id CTL.IAM.MFA.001 --asset-id arn:aws:iam::123:user/svc`,
+		Example:       `  stave exempt except --control-id CTL.IAM.CONSOLE.MFA.001 --asset-id arn:aws:iam::123:user/svc`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,

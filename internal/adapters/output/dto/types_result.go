@@ -81,6 +81,8 @@ type ResultDTO struct {
 	Findings              []FindingDTO          `json:"findings"`
 	Indeterminate         []IndeterminateDTO    `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
+	// UnlistedKinds are the assets with a kind that no control asks for.
+	UnlistedKinds []evaluation.UnlistedKind `json:"unlisted_kinds,omitempty"`
 	// Assets is listed with --include-atomic, for stave diff.
 	Assets          []evaluation.SeenAsset `json:"assets,omitempty"`
 	MarkerFindings  []FindingDTO           `json:"marker_findings,omitempty"`

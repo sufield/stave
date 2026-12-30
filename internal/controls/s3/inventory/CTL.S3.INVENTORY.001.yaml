@@ -13,7 +13,6 @@ description: >
 domain: exposure
 severity: medium
 compliance:
-  hipaa: "164.312(b)"
   soc2: "CC7.2"
   nist_800_53_r5: "CM-8"
   fedramp_moderate: "CM-8"

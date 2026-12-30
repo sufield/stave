@@ -20,7 +20,6 @@ compliance:
   nist_800_53_r5: "SC-13, SC-28"
   pci_dss_v4.0: "3.5.1"
   fedramp_moderate: "SC-13, SC-28"
-  hipaa: "164.312(a)(2)(iv), 164.312(e)(2)(ii)"
   iso_27001_2022: "A.8.24"
   ccm_v4: ["CEK-03", "CEK-09"]
 scope_tags:
@@ -35,7 +34,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudwatch_alarm]
+applicable_asset_types: [aws_cloudwatch_log_group]
 params:
   attack_stage: collection
   blast_radius:
@@ -104,7 +103,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/checkout"
-      asset_type: aws_log_group
+      asset_type: aws_cloudwatch_log_group
       vendor: aws
       properties:
         monitoring:
@@ -116,7 +115,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/checkout"
-      asset_type: aws_log_group
+      asset_type: aws_cloudwatch_log_group
       vendor: aws
       properties:
         monitoring:

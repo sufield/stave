@@ -51,7 +51,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "sso_instance",
+        "kind": "sso_config",
         "sso": {
           "account_access_app_count": 1
         }
@@ -61,7 +61,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: sso_instance
+      value: sso_config
     - field: properties.identity.sso.account_access_app_count
       op: gt
       value: 3

@@ -1,0 +1,91 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_custom_domain",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_custom_domain observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "cert": {
+          "additionalProperties": true,
+          "properties": {
+            "days_until_expiry": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.CERT.EXPIRY.WARN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "issued_by_acm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.CERT.NOTACM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "custom_domain": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_cert": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.CERT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_truststore": {
+              "description": "Read by control(s): CTL.APIGATEWAY.TLS.MTLS.TRUSTSTORE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mtls_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.TLS.MTLS.TRUSTSTORE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "domain": {
+          "additionalProperties": true,
+          "properties": {
+            "base_path_mapping_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.CUSTOMDOMAIN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.APIGATEWAY.DOMAIN.CERT.EXPIRY.WARN.001, CTL.APIGATEWAY.DOMAIN.CERT.NOTACM.001, CTL.APIGATEWAY.DOMAIN.TLS.POLICY.STALE.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tls": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_is_current": {
+              "description": "Read by control(s): CTL.APIGATEWAY.DOMAIN.TLS.POLICY.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_custom_domain Properties",
+  "type": "object"
+}

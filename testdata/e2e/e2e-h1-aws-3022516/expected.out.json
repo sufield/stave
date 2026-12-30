@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "96cc4081531724cdbae76e58a5b24fad596f1e979a3b9e493a3e343f18965c14"
     },
-    "policy_fingerprint": "8f3d54bbbf9674de2ae37e1fe869e4178856ce5da1b54dd47701a42f0b4c5d38",
+    "policy_fingerprint": "9fa3fccfcec2ea7736b03e9e3d1440c39822bd79d14b82b69c8524321339beaa",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -118,6 +118,56 @@
           "description": "S3 bucket hosting CloudFormation templates allows untrusted write access AND CloudTrail is not enabled. The Pacu cfn__resource_injection module exploits exactly this: an attacker with PutObject on the template bucket injects a malicious resource (IAM role, Lambda function, EC2 instance) into the template. On the next stack update, CloudFormation deploys the injected resource with the stack's service role permissions. Without CloudTrail, the PutObject call to the template bucket AND the UpdateStack API call are both invisible — the supply chain compromise leaves no audit trail. Either control alone mitigates: restricting template bucket write access blocks the injection; enabling CloudTrail records the suspicious PutObject and UpdateStack calls.\n"
         },
         {
+          "chain_id": "confused_deputy_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.TRUST.CONFUSEDDEPUTY.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "Cross-account IAM role lacks ExternalId condition on its trust policy, the role has overprivileged permissions, and CloudTrail is not capturing STS AssumeRole events. An attacker who compromises any trusted third-party can assume the victim's role without knowing the account ID, operate with broad permissions, and leave no audit trail in the victim's account.\n"
+        },
+        {
+          "chain_id": "confused_deputy_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.TRUST.EXTERNALID.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "Cross-account IAM role lacks ExternalId condition on its trust policy, the role has overprivileged permissions, and CloudTrail is not capturing STS AssumeRole events. An attacker who compromises any trusted third-party can assume the victim's role without knowing the account ID, operate with broad permissions, and leave no audit trail in the victim's account.\n"
+        },
+        {
+          "chain_id": "detection_blindness",
+          "chain_severity": "critical",
+          "missing_control": "CTL.CONFIG.ENABLED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n"
+        },
+        {
+          "chain_id": "detection_blindness",
+          "chain_severity": "critical",
+          "missing_control": "CTL.GUARDDUTY.ENABLED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n"
+        },
+        {
+          "chain_id": "detection_blindness",
+          "chain_severity": "critical",
+          "missing_control": "CTL.VPC.FLOWLOG.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n"
+        },
+        {
           "chain_id": "elasticache_broad_access_no_audit",
           "chain_severity": "critical",
           "missing_control": "CTL.ELASTICACHE.SG.BROAD.001",
@@ -156,6 +206,26 @@
             "CTL.CLOUDTRAIL.ENABLED.001"
           ],
           "description": "An AWS account where all four governance pillars are absent: no CloudTrail (no API audit trail), no Config recording (no configuration change history), no tag policy enforcement (no resource classification), and not a member of an organization (no SCP guardrails). Any two missing creates a meaningful blind spot. All four missing is a completely ungoverned account where any resource can be created, any action can be taken, and nobody will know.\n"
+        },
+        {
+          "chain_id": "waf_blind_evasion",
+          "chain_severity": "critical",
+          "missing_control": "CTL.WAF.EVASION.OBSERVE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "WAF evasion observability is absent and detection layers are also failing. Evasion attempts using encoding or parser confusion succeed without generating any observable signal across any detection layer. The attack is invisible from detection through investigation.\n"
+        },
+        {
+          "chain_id": "waf_blind_evasion",
+          "chain_severity": "critical",
+          "missing_control": "CTL.WAF.RULES.OWASP.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.ENABLED.001"
+          ],
+          "description": "WAF evasion observability is absent and detection layers are also failing. Evasion attempts using encoding or parser confusion succeed without generating any observable signal across any detection layer. The attack is invisible from detection through investigation.\n"
         }
       ],
       "reasoning_trace": [
@@ -263,6 +333,61 @@
       "scope_id": "__global__"
     },
     {
+      "chain": "confused_deputy_path",
+      "description": "Cross-account IAM role lacks ExternalId condition on its trust policy, the role has overprivileged permissions, and CloudTrail is not capturing STS AssumeRole events. An attacker who compromises any trusted third-party can assume the victim's role without knowing the account ID, operate with broad permissions, and leave no audit trail in the victim's account.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.IAM.TRUST.CONFUSEDDEPUTY.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
+      "chain": "confused_deputy_path",
+      "description": "Cross-account IAM role lacks ExternalId condition on its trust policy, the role has overprivileged permissions, and CloudTrail is not capturing STS AssumeRole events. An attacker who compromises any trusted third-party can assume the victim's role without knowing the account ID, operate with broad permissions, and leave no audit trail in the victim's account.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.IAM.TRUST.EXTERNALID.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
+      "chain": "detection_blindness",
+      "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.CONFIG.ENABLED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
+      "chain": "detection_blindness",
+      "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.GUARDDUTY.ENABLED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
+      "chain": "detection_blindness",
+      "description": "Multiple detection and monitoring controls disabled simultaneously. When CloudTrail, GuardDuty, Config, and VPC Flow Logs are all absent, every other violation in the account is invisible — the blast radius of any single misconfiguration becomes unbounded because there is no evidence trail.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.VPC.FLOWLOG.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
       "chain": "elasticache_broad_access_no_audit",
       "description": "ElastiCache cluster security group allows broad ingress (0.0.0.0/0 on cache ports) AND CloudTrail is not enabled. Broad ingress means any host with network connectivity can reach the cache endpoint. Without CloudTrail, API calls that modify the cluster configuration (ModifyReplicationGroup, CreateSnapshot, DeleteCacheCluster) leave no audit record. The combination is a wide-open cache endpoint with invisible control-plane activity — an attacker can snapshot the cluster for offline data extraction and the API call is never logged. Either control alone mitigates: restricting the security group limits who can reach the endpoint; enabling CloudTrail records configuration changes for detection and forensics.\n",
       "controls_failing": [
@@ -305,6 +430,28 @@
       "missing_control_state": "not_evaluated",
       "severity": "critical",
       "scope_id": "__global__"
+    },
+    {
+      "chain": "waf_blind_evasion",
+      "description": "WAF evasion observability is absent and detection layers are also failing. Evasion attempts using encoding or parser confusion succeed without generating any observable signal across any detection layer. The attack is invisible from detection through investigation.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.WAF.EVASION.OBSERVE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
+    },
+    {
+      "chain": "waf_blind_evasion",
+      "description": "WAF evasion observability is absent and detection layers are also failing. Evasion attempts using encoding or parser confusion succeed without generating any observable signal across any detection layer. The attack is invisible from detection through investigation.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.ENABLED.001"
+      ],
+      "missing_control": "CTL.WAF.RULES.OWASP.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:123456789012:trail/org-trail"
     }
   ],
   "issues": [
@@ -422,7 +569,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens4272558601",
       "observations": "observations"
     }
   }

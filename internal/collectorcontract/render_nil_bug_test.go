@@ -31,9 +31,6 @@ func TestReport_NilReportGuards(t *testing.T) {
 	if r.HasWarnings() {
 		t.Errorf("expected HasWarnings false for nil report")
 	}
-	if r.ViolationCount() != 0 {
-		t.Errorf("expected ViolationCount 0 for nil report")
-	}
 	if r.CoveragePercent() != 0 {
 		t.Errorf("expected CoveragePercent 0 for nil report")
 	}

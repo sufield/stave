@@ -10,7 +10,7 @@
           }
         }
       },
-      "type": "aws_ec2_eip",
+      "type": "aws_ec2_elastic_ip",
       "vendor": "aws"
     }
   ],

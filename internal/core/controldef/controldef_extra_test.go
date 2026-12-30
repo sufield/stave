@@ -521,6 +521,30 @@ func TestExtractMisconfigurationsNil(t *testing.T) {
 	}
 }
 
+// An object compared with "" only asks whether it was collected: it isn't
+// evidence, and "change tags to empty" isn't a fix. Not collected stays, so
+// that the result is undecided.
+func TestExtractMisconfigurationsCollectedGuard(t *testing.T) {
+	t.Parallel()
+	pred := &UnsafePredicate{All: []PredicateRule{
+		{Field: predicate.NewFieldPath("properties.storage.tags"), Op: predicate.OpNe, Value: Str("")},
+	}}
+	for name, tc := range map[string]struct {
+		storage map[string]any
+		want    int
+	}{
+		"collected":     {map[string]any{"tags": map[string]any{"a": "b"}}, 0},
+		"empty":         {map[string]any{"tags": map[string]any{}}, 0},
+		"not collected": {map[string]any{}, 1},
+		"a text":        {map[string]any{"tags": "x"}, 1},
+	} {
+		ctx := &EvalContext{properties: map[string]any{"storage": tc.storage}}
+		if got := ExtractMisconfigurations(pred, ctx); len(got) != tc.want {
+			t.Errorf("%s: %v, want %d", name, got, tc.want)
+		}
+	}
+}
+
 func TestExtractMisconfigurationsEmpty(t *testing.T) {
 	t.Parallel()
 	pred := &UnsafePredicate{}

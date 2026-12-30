@@ -34,7 +34,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_dynamodb_table]
+applicable_asset_types: [aws_dax_cluster]
 params:
   attack_stage: resilience
 remediation:

@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudwatch_log_metric_filter",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudwatch_log_metric_filter observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "monitoring": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudwatch": {
+          "additionalProperties": true,
+          "properties": {
+            "has_default_value": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.METRICFILTER.NODEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_log_group": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.GHOST.METRICFILTER.LOGGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_decommissioned_filter": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.METRICFILTER.DECOMMISSIONED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "metric_has_alarm": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.METRICFILTER.NOALARM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.CLOUDWATCH.GHOST.METRICFILTER.LOGGROUP.001, CTL.CLOUDWATCH.METRICFILTER.DECOMMISSIONED.001, CTL.CLOUDWATCH.METRICFILTER.NOALARM.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_cloudwatch_log_metric_filter Properties",
+  "type": "object"
+}

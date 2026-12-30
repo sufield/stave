@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ecs_task_definition_family",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ecs_task_definition_family observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "container": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.ECS.TASKDEF.REVISION.STALE.SECRETS.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision_history": {
+          "additionalProperties": true,
+          "properties": {
+            "stale_credential_revision_count": {
+              "description": "Read by control(s): CTL.ECS.TASKDEF.REVISION.STALE.SECRETS.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ecs_task_definition_family Properties",
+  "type": "object"
+}

@@ -102,7 +102,7 @@ SageMaker endpoint configuration does not specify a customer- managed KMS key fo
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
 
 SageMaker endpoint configurations with encryption must use a customer-managed KMS key, not the AWS-managed default. Endpoints serve inference on potentially sensitive inputs — the AWS-managed key has a key policy the customer cannot edit and cannot be revoked or rotated on the customer's schedule. Customer-managed keys provide per-tenant key-policy control and per-incident key-revocation capability for data at rest on inference instances.
 
@@ -132,7 +132,7 @@ SageMaker endpoint configuration must enable network isolation to prevent model 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.312(b); nist_800_53_r5: AU-2, CM-3; owasp_nhi: NHI8; soc2: CC7.2;
+- **Compliance:** nist_800_53_r5: AU-2, CM-3; owasp_nhi: NHI8; soc2: CC7.2;
 
 SageMaker endpoint configuration has no model monitoring schedule attached. Without a monitoring schedule (data quality, model quality, bias drift, or feature attribution), a deployed endpoint can drift, be silently replaced, or serve adversarial inputs without detection. Model monitoring is the equivalent of CloudTrail for ML inference: the audit surface that distinguishes "the model is doing what it promised" from "the model is doing something useful enough for the dashboard to look healthy."
 
@@ -432,7 +432,7 @@ SageMaker notebook instances with volume encryption must use a customer-managed 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.312(a)(2)(ii); nist_800_53_r5: AC-2(3); owasp_nhi: NHI1; soc2: CC6.1;
+- **Compliance:** nist_800_53_r5: AC-2(3); owasp_nhi: NHI1; soc2: CC6.1;
 
 SageMaker notebook instance has been idle for more than 30 days. An idle notebook keeps an interactive identity active with cached credentials, attached EBS volumes containing research data, and any IAM role permissions the notebook carries. The cost is real (notebook compute is billed per running hour) but the security cost is larger: stale notebooks accumulate forgotten data, credentials become unrotated, and the notebook becomes an offboarding gap when the data scientist who owned it leaves. The collector pre-computes the boolean idle assessment from the instance's LastModifiedTime / NotebookInstanceStatus fields.
 
@@ -567,7 +567,7 @@ SageMaker notebook instances must be deployed in a VPC with subnet and security 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.1;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.1;
 
 SageMaker pipeline must encrypt artifacts and intermediate data with a customer-managed KMS key. Without CMK encryption, pipeline outputs — trained models, processed datasets, evaluation results — are encrypted only with the default AWS-managed key, which the organization cannot rotate, audit, or revoke independently.
 
@@ -582,7 +582,7 @@ SageMaker pipeline must encrypt artifacts and intermediate data with a customer-
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
 
 SageMaker pipelines with encryption must use a customer-managed KMS key, not the AWS-managed default. Pipelines chain multiple processing stages, each with its own storage for artifacts, intermediate data, and model outputs. The AWS-managed key has a key policy the customer cannot edit and cannot be revoked or rotated on the customer's schedule. Customer-managed keys provide per-tenant key-policy control and per-incident key-revocation capability across all pipeline stages.
 
@@ -672,7 +672,7 @@ SageMaker Studio space is configured with non-private sharing. A shared space al
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: AC-4, AC-6; owasp_nhi: NHI6; soc2: CC6.1, CC6.6;
+- **Compliance:** nist_800_53_r5: AC-4, AC-6; owasp_nhi: NHI6; soc2: CC6.1, CC6.6;
 
 SageMaker training job's InputDataConfig references an S3 bucket in a different AWS account. Cross-account training data ingestion expands the trust boundary of the model artifacts: the resulting model encodes whatever the source account exposes. If the source bucket is compromised — or legitimately owned by a third party with weaker controls — the model can be poisoned, attribute leakage in inference outputs becomes a cross-account exfil channel, or the trained weights inherit data the local account never approved. Cross-account sources are sometimes legitimate (third-party labelled datasets, partner data exchange) but require explicit scoping that this control surfaces.
 
@@ -702,7 +702,7 @@ SageMaker training job ingests its InputDataConfig data source without encryptio
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6.1; soc2: CC6.7;
 
 SageMaker training job volumes with encryption must use a customer-managed KMS key, not the AWS-managed default. Training jobs process entire datasets — if the training data is PHI, the volume encryption key determines whether the organization can independently rotate, audit, and revoke access. The AWS-managed key has a key policy the customer cannot edit and cannot be revoked on the customer's schedule.
 

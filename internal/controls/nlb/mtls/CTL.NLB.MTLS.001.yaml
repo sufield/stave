@@ -27,7 +27,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_network_load_balancer
+  - aws_elb
 params:
   attack_stage: initial_access
 observation_fields:
@@ -70,7 +70,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/prod-nlb/abc123/listener/ghi789"
-      asset_type: aws_network_load_balancer
+      asset_type: aws_elb
       vendor: aws
       properties:
         network:
@@ -83,7 +83,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/net/prod-nlb/abc123/listener/ghi789"
-      asset_type: aws_network_load_balancer
+      asset_type: aws_elb
       vendor: aws
       properties:
         network:

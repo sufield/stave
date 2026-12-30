@@ -207,7 +207,7 @@ EventBridge archive replicates to a second region (cross- region archive copy) w
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AC-3, SC-7; iso_27001_2022: A.5.15, A.8.20, A.8.24; nist_800_53_r5: AC-3, AC-4, AC-21, SC-7; soc2: CC6.1, CC6.6, P4.0;
+- **Compliance:** fedramp_moderate: AC-3, SC-7; iso_27001_2022: A.5.15, A.8.20, A.8.24; nist_800_53_r5: AC-3, AC-4, AC-21, SC-7; soc2: CC6.1, CC6.6;
 
 EventBridge archive is attached to the account's default bus. The default bus carries every AWS service event in the account plus any application events any team has pushed to the default bus rather than to a dedicated bus. An archive on the default bus captures all of it — cross-tenant data mixing, sensitive service events (Health, GuardDuty, Config), and any application data flowing through the default bus all land in one archive. Replay then re-injects all of that, creating a cross-tenant exfiltration vector.
 
@@ -252,7 +252,7 @@ EventBridge archive has no EventPattern set — the archive captures every event
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** fedramp_moderate: AU-11, SI-12; gdpr: Art-5(1)(e); hipaa: 164.530(j); iso_27001_2022: A.5.33, A.8.10; nist_800_53_r5: AU-11, SI-12; soc2: CC6.5, P4.0;
+- **Compliance:** fedramp_moderate: AU-11, SI-12; gdpr: Art-5(1)(e); hipaa: 164.530(j); iso_27001_2022: A.5.33, A.8.10; nist_800_53_r5: AU-11, SI-12; soc2: CC6.5, P4.2;
 
 EventBridge archive retention is set to indefinite (RetentionDays unset / 0) or to a value greater than 730 days (2 years) without documented compliance rationale. Long-retained archives accumulate PII, audit-grade event detail, and stale operational metadata. GDPR Article 5(1)(e) and HIPAA's minimum-necessary standard both push toward "no longer than necessary" retention; long defaults without explicit rationale create regulatory exposure with no operational benefit.
 
@@ -432,7 +432,7 @@ EventBridge schema discoverer's SourceArn points to an event bus that has been d
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AC-3, SI-12; iso_27001_2022: A.5.15, A.8.16, A.8.24; nist_800_53_r5: AC-3, AC-21, SI-12; soc2: CC6.1, CC6.6, P4.0;
+- **Compliance:** fedramp_moderate: AC-3, SI-12; iso_27001_2022: A.5.15, A.8.16, A.8.24; nist_800_53_r5: AC-3, AC-21, SI-12; soc2: CC6.1, CC6.6;
 
 EventBridge schema discoverer is enabled on a bus whose source filter or known traffic includes sensitive event sources (aws.guardduty, aws.health, aws.config, aws.iam, application events with PII detail fields). The discoverer infers schemas from event bodies — every shape it sees becomes a registered schema definition, including PII field names, account-scoped IDs, and finding-detail layouts. The schema registry then carries those shapes for anyone with DescribeSchema access to read.
 

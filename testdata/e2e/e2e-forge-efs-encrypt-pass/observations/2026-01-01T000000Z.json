@@ -10,7 +10,7 @@
           }
         }
       },
-      "type": "aws_efs_filesystem",
+      "type": "aws_efs_file_system",
       "vendor": "aws"
     }
   ],

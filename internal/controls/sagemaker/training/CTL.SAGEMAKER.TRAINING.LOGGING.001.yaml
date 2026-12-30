@@ -29,7 +29,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_sagemaker_training
+  - aws_sagemaker_training_job
 params:
   attack_stage: detection_evasion
 remediation:
@@ -65,7 +65,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:training-job/bert-finetune-2026"
-      asset_type: aws_sagemaker_training
+      asset_type: aws_sagemaker_training_job
       vendor: aws
       properties:
         compute:
@@ -76,7 +76,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:training-job/bert-finetune-2026"
-      asset_type: aws_sagemaker_training
+      asset_type: aws_sagemaker_training_job
       vendor: aws
       properties:
         compute:

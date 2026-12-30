@@ -1,0 +1,62 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_delivery_channel",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_delivery_channel observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "delivery_s3_policy_denies_delete": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.S3.NODELETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_delivery_s3": {
+              "description": "Read by control(s): CTL.CONFIG.GHOST.DELIVERY.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_delivery_sns": {
+              "description": "Read by control(s): CTL.CONFIG.GHOST.DELIVERY.SNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_sns_topic": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOSNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "snapshot_delivery_stale": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.SNAPSHOT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.CONFIG.DELIVERY.NOSNS.001, CTL.CONFIG.DELIVERY.S3.NODELETE.001, CTL.CONFIG.GHOST.DELIVERY.S3.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_delivery_channel Properties",
+  "type": "object"
+}

@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_rds_proxy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_rds_proxy observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 4 controls: CTL.RDS.GHOST.PROXYSECRET.001, CTL.RDS.PROXY.EXPOSURE.001, CTL.RDS.PROXY.IAM.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proxy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_proxy_secret": {
+              "description": "Read by control(s): CTL.RDS.GHOST.PROXYSECRET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "require_tls_backend": {
+              "description": "Read by control(s): CTL.RDS.PROXY.TLS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "requires_iam": {
+              "description": "Read by control(s): CTL.RDS.PROXY.IAM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "sg_broad": {
+              "description": "Read by control(s): CTL.RDS.PROXY.EXPOSURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_rds_proxy Properties",
+  "type": "object"
+}

@@ -18,8 +18,7 @@ subtractive_category:
   - S08
   - S10
 applicable_asset_types:
-  - aws_elb_load_balancer
-  - aws_elbv2_load_balancer
+  - aws_elb
 type: unsafe_state
 classification: absence_check
 params: {}

@@ -17,7 +17,6 @@ compliance:
   owasp_nhi: "NHI8"
   nist_800_53_r5: "AU-2, CM-3"
   soc2: "CC7.2"
-  hipaa: "164.312(b)"
   ccm_v4: ["LOG-01"]
 scope_tags:
   - aws
@@ -30,7 +29,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_endpoint_config]
 params:
   attack_stage: detection_evasion
 remediation:

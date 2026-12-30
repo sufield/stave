@@ -41,7 +41,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "snapshot",
+        "kind": "ebs_snapshot",
         "encryption": {
           "encrypted": true
         }
@@ -51,7 +51,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: snapshot
+      value: ebs_snapshot
     - field: properties.compute.encryption.encrypted
       op: eq
       value: false

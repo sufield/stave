@@ -1,15 +1,11 @@
 id: elb_ghost_cascade
 description: >
-  Two or more ELB ghost references. Multiple load
-  balancer dependencies have been deleted — terminated
-  targets, deleted listener-rule target groups, expired
-  or deleted certificates, ghost WAF web ACLs, ghost
-  access-log S3 buckets, or ghost Lambda targets. One
-  ghost reference is a single missed decommission;
-  multiple ghost references on the same load balancer
-  indicate a systematic failure in the decommissioning
-  pipeline. Threshold of 2 fires when distinct ghost
-  surfaces coexist on the perimeter.
+  At least two of these are true for one load balancer: a target group has
+  deleted targets; a listener rule sends to a deleted target group; a
+  listener uses a deleted or expired certificate; its access logs go to a
+  deleted bucket; its WAF web ACL is deleted; a target group sends to a
+  deleted Lambda function. Several at once suggest that deleting a
+  resource doesn't include the load balancer that uses it.
 controls:
   - CTL.ELB.TARGET.GHOST.001
   - CTL.ELB.LISTENER.GHOST.001
@@ -19,6 +15,11 @@ controls:
   - CTL.ELB.GHOST.TARGET.LAMBDA.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.network.elb.load_balancer_arn
+linked_by_id:
+  - CTL.ELB.GHOST.ACCESSLOG.001
+  - CTL.ELB.GHOST.WAF.001
 preconditions:
   - internet_access
 postconditions:

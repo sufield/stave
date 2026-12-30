@@ -1,0 +1,100 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_rds_cluster",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_rds_cluster observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudwatch_logs_export": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.RDS.CLUSTER.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "cluster": {
+          "additionalProperties": true,
+          "properties": {
+            "backtrack_enabled": {
+              "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_reader": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_aurora": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_serverless_v1": {
+              "description": "Read by control(s): CTL.RDS.AURORA.SERVERLESS.V1.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "deletion_protection": {
+          "description": "Read by control(s): CTL.RDS.CLUSTER.DELETION.PROTECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "engine": {
+          "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "global": {
+          "additionalProperties": true,
+          "properties": {
+            "is_global_database": {
+              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "secondary_encrypted": {
+              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.RDS.AURORA.BACKTRACK.001, CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001, CTL.RDS.AURORA.SERVERLESS.V1.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_rds_cluster Properties",
+  "type": "object"
+}

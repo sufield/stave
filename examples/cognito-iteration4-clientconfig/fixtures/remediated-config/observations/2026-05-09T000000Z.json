@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_acmePool/client/4goodclient1",
-      "type": "aws_cognito_user_pool_client",
+      "type": "aws_cognito_app_client",
       "vendor": "aws",
       "properties": {
         "identity": {

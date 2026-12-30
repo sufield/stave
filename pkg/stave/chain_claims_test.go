@@ -11,6 +11,8 @@ import (
 	yamladapter "github.com/sufield/stave/internal/adapters/controls/yaml"
 )
 
+var saysChoice = regexp.MustCompile(`and at least one of|[Aa]t least two of`)
+
 var functionPolicy = regexp.MustCompile(`, "policy": \{[^}]*\}`)
 
 // chain_claims.json has, for each of these chains, a snapshot on which it used
@@ -31,8 +33,8 @@ func TestChainsShowTheirClaim(t *testing.T) {
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 76 {
-		t.Fatalf("%d chains, want 76", len(cases))
+	if len(cases) != 93 {
+		t.Fatalf("%d chains, want 93", len(cases))
 	}
 	chains, err := yamladapter.LoadChains("../../internal/chains", nil)
 	if err != nil {
@@ -71,8 +73,8 @@ func TestChainsShowTheirClaim(t *testing.T) {
 			// With a choice of other controls, the text must not state them all.
 			// Snowflake has none: a stale admin always has unused credentials.
 			choice := len(c.Claims) > 1 && chains[i].ID != "snowflake_credential_path"
-			if says := strings.Contains(strings.Join(strings.Fields(chains[i].Description), " "), "and at least one of"); says != choice {
-				t.Errorf("the text says \"and at least one of\": %v, want %v", says, choice)
+			if says := saysChoice.MatchString(strings.Join(strings.Fields(chains[i].Description), " ")); says != choice {
+				t.Errorf("the text says \"and at least one of\" or \"at least two of\": %v, want %v", says, choice)
 			}
 			for _, claim := range c.Claims {
 				for _, id := range chains[i].RequiredControls {

@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:ecs:us-east-1:123456789012:task-definition/api:5/container/web-logpass",
-      "type": "aws_ecs_task_definition_container",
+      "type": "aws_ecs_task_definition",
       "vendor": "aws",
       "properties": {
         "container": {

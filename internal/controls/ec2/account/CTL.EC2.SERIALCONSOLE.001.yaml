@@ -10,9 +10,8 @@ description: >
   permission and instance-level access can use serial console to
   interact with the instance OS outside the network path that
   monitoring tools observe. This gap was discovered through
-  cross-cloud transposition — GCP has CTL.GCP.COMPUTE.SERIALPORT.001
-  in the Stave catalog but no AWS analog existed despite AWS
-  offering the same capability via EnableSerialConsoleAccess.
+  cross-cloud transposition — GCP has serial port access, and AWS
+  offers the same capability via EnableSerialConsoleAccess.
   Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
 domain: exposure
 severity: medium
@@ -32,7 +31,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_ec2_instance]
+applicable_asset_types: [aws_ec2_account]
 params:
   attack_stage: lateral_movement
 remediation:

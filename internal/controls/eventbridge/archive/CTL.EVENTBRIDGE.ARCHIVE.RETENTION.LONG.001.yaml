@@ -13,7 +13,7 @@ description: >
 domain: governance
 severity: medium
 compliance:
-  soc2: "CC6.5, P4.0"
+  soc2: "CC6.5, P4.2"
   nist_800_53_r5: "AU-11, SI-12"
   hipaa: "164.530(j)"
   gdpr: "Art-5(1)(e)"

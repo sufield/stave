@@ -38,11 +38,14 @@ func WriteText(w io.Writer, r *Report, fixHints bool) error {
 	}
 
 	if r.HasViolations() {
-		fmt.Fprintf(w, "\nResult: %d contract violation%s found (exit 2)\n",
-			r.ViolationCount(), plural(r.ViolationCount()))
+		fmt.Fprintf(w, "\nResult: %d field%s with the wrong type (exit 2)\n",
+			r.WrongType, plural(r.WrongType))
 	} else if r.HasWarnings() {
 		fmt.Fprintf(w, "\nResult: %d field%s not evaluated (warnings)\n",
 			r.Null, plural(r.Null))
+	} else if r.Missing > 0 {
+		fmt.Fprintf(w, "\nResult: %d field%s not collected. Controls that need them are undecided; --fix-hints lists them\n",
+			r.Missing, plural(r.Missing))
 	} else {
 		fmt.Fprintf(w, "\nResult: collector contract clean\n")
 	}

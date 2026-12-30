@@ -1,6 +1,8 @@
 package risk
 
 import (
+	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -509,6 +511,53 @@ func TestDetectChains_AccountScope_MissingAccountID(t *testing.T) {
 	}
 }
 
+// A resource without account_id is its own group: it is in one account,
+// whichever that is. Two such resources are never joined.
+func TestAccountScope_ResourceWithoutAccountIDIsItsOwnGroup(t *testing.T) {
+	chains := []policy.ChainDefinition{{
+		ID: "c", ControlIDs: []kernel.ControlID{"CTL.A", "CTL.B", "CTL.C"},
+		Scope: policy.ScopeAccount, EscalationThreshold: 2, CompoundSeverity: policy.SeverityHigh,
+	}}
+	resolver := accountResolver(map[asset.ID]string{"known-1": "111122223333", "known-2": "111122223333"})
+	fail := func(pairs ...string) (out []FailingControl) {
+		for i := 0; i < len(pairs); i += 2 {
+			out = append(out, FailingControl{ControlID: kernel.ControlID(pairs[i]), AssetID: asset.ID(pairs[i+1])})
+		}
+		return out
+	}
+	for name, tc := range map[string]struct {
+		failures []FailingControl
+		fired    []string // the resources of each finding
+	}{
+		"enough on one resource":        {fail("CTL.A", "x", "CTL.B", "x"), []string{"[x]"}},
+		"the same failure listed twice": {fail("CTL.A", "x", "CTL.A", "x"), nil},
+		"split over two resources":      {fail("CTL.A", "x", "CTL.B", "y"), nil},
+		"enough on each of two":         {fail("CTL.A", "x", "CTL.B", "x", "CTL.A", "y", "CTL.B", "y"), []string{"[x]", "[y]"}},
+		"not joined to a known account": {
+			fail("CTL.A", "x", "CTL.B", "x", "CTL.A", "known-1", "CTL.B", "known-2"),
+			[]string{"[x]", "[known-1 known-2]"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var fired []string
+			for _, f := range DetectChains(tc.failures, chains, nil, resolver) {
+				fired = append(fired, fmt.Sprint(f.Assets))
+				if f.Assets[0] == "x" && (f.ScopeID != "" || f.ScopeField != "") {
+					t.Errorf("names account %q, but nothing shows it", f.ScopeID)
+				}
+			}
+			if !slices.Equal(fired, tc.fired) {
+				t.Errorf("fired for %v, want %v", fired, tc.fired)
+			}
+			// A chain that fired for a resource isn't also unchecked for it.
+			unchecked := DetectUncheckedChains(tc.failures, nil, chains, resolver)
+			if want := name == "split over two resources"; (len(unchecked) == 1) != want || len(unchecked) > 1 {
+				t.Errorf("unchecked: %v, want one: %v", unchecked, want)
+			}
+		})
+	}
+}
+
 func TestDetectNearMisses_AccountScope_MissingAccountID(t *testing.T) {
 	chain := []policy.ChainDefinition{{
 		ID:                  "blind_region",
@@ -523,7 +572,7 @@ func TestDetectNearMisses_AccountScope_MissingAccountID(t *testing.T) {
 	}
 	resolver := accountResolver(map[asset.ID]string{
 		"org-1": "111122223333",
-		// gd-1 has no account_id — drops out
+		// gd-1 has no account_id: its own group
 	})
 	nearMisses := DetectNearMisses(failures, chain, nil, resolver)
 	// org-1 is alone in the "111122223333" bucket: 1 of 2 = near-miss
@@ -557,7 +606,7 @@ func TestDetectChains_AccountScope_NilResolver(t *testing.T) {
 	}
 	findings := DetectChains(failures, chain, lookup, nil)
 	if len(findings) != 0 {
-		t.Errorf("expected 0 findings (nil resolver, account scope → nothing evaluable), got %d", len(findings))
+		t.Errorf("expected 0 findings (nil resolver: each resource is its own group), got %d", len(findings))
 	}
 }
 

@@ -54,7 +54,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:auditmanager:us-east-1:111122223333:account"
-      asset_type: aws_audit_manager
+      asset_type: aws_auditmanager_assessment
       vendor: aws
       properties:
         governance:
@@ -65,7 +65,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:auditmanager:us-east-1:111122223333:account"
-      asset_type: aws_audit_manager
+      asset_type: aws_auditmanager_assessment
       vendor: aws
       properties:
         governance:

@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/research-notebook",
-      "type": "aws_sagemaker_notebook",
+      "type": "aws_sagemaker_notebook_instance",
       "vendor": "aws",
       "properties": {
         "compute": {

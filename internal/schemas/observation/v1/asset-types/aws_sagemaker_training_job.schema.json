@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_sagemaker_training_job",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sagemaker_training_job observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sagemaker_training_job observations. 12 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -10,6 +10,13 @@
         "encryption": {
           "additionalProperties": true,
           "properties": {
+            "inter_container_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.INTERCONTAINER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "kms_key_managed_by": {
               "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.CMK.001",
               "type": [
@@ -18,7 +25,7 @@
               ]
             },
             "volume_encrypted": {
-              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.CMK.001",
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.CMK.001, CTL.SAGEMAKER.TRAINING.ENCRYPT.VOLUME.001",
               "type": [
                 "boolean",
                 "null"
@@ -26,12 +33,110 @@
             }
           }
         },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_logging_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "has_broad_s3_access": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.OVERPERM.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_passrole": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.OVERPERM.PASSROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ENCRYPT.CMK.001",
+          "description": "Read by 12 controls: CTL.SAGEMAKER.GHOST.OUTPUT.S3.001, CTL.SAGEMAKER.TRAINING.DATA.CROSSACCOUNT.001, CTL.SAGEMAKER.TRAINING.DATA.UNENCRYPTED.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "in_vpc": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.VPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "network_isolation_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "sagemaker": {
+          "additionalProperties": true,
+          "properties": {
+            "output": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.GHOST.OUTPUT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "training": {
+          "additionalProperties": true,
+          "properties": {
+            "data_source_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.DATA.UNENCRYPTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "data_source_is_cross_account": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.DATA.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "output_s3_kms_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.TRAINING.OUTPUT.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

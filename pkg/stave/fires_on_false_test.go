@@ -15,9 +15,8 @@ import (
 // field is present.
 func TestControlsFireOnlyOnTrue(t *testing.T) {
 	const (
-		stale     = "lifecycle/staging/CTL.LIFECYCLE.STAGING.STALE.001"
-		replica   = "rds/monitoring/CTL.RDS.ALARM.REPLICATION.001"
-		analytics = "azure/loganalytics/CTL.AZURE.LOGANALYTICS.ACCESS.001"
+		stale   = "lifecycle/staging/CTL.LIFECYCLE.STAGING.STALE.001"
+		replica = "rds/monitoring/CTL.RDS.ALARM.REPLICATION.001"
 	)
 	for _, tc := range []struct{ name, control, assetType, properties, value string }{
 		{"unused API", stale, "aws_apigateway_rest_api", `{"api":{"tags":{"environment":"staging"},"lifecycle":{%s}}}`, `"appears_unused":%v,"last_deployment_days":1`},
@@ -25,7 +24,6 @@ func TestControlsFireOnlyOnTrue(t *testing.T) {
 		{"unused bucket", stale, "aws_s3_bucket", `{"storage":{"tags":{"environment":"staging"},"lifecycle":{%s}}}`, `"appears_unused":%v,"last_request_days":1`},
 		{"dormant function", stale, "aws_lambda_function", `{"compute":{"tags":{"environment":"staging"},"lifecycle":{%s}}}`, `"is_dormant":%v,"last_invocation_days":1`},
 		{"read replicas", replica, "aws_rds_instance", `{"database":{"kind":"rds_instance","monitoring":{"alarm_replication_configured":false%s}}}`, `,"has_read_replicas":%[1]v,"is_read_replica":%[1]v`},
-		{"internet access", analytics, "azure_resource", `{"azure":{"monitoring":{"kind":"log_analytics","loganalytics":{%s}}}}`, `"internet_ingestion_enabled":%[1]v,"internet_query_enabled":%[1]v`},
 	} {
 		for _, want := range []struct{ value, result string }{{"true", "finding"}, {"false", "pass"}, {"", "undecided"}} {
 			t.Run(tc.name+"/"+want.value, func(t *testing.T) {

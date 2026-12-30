@@ -16,7 +16,7 @@ taxonomy:
 subtractive_category:
   - S08
 applicable_asset_types:
-  - aws_backup_plan
+  - aws_backup_vault
 type: unsafe_state
 classification: absence_check
 params: {}

@@ -1,7 +1,12 @@
 # NIST SP 800-53 Rev 5 — Control Catalog
 
-Complete mapping of NIST 800-53 Rev 5 control families to Stave
-control definitions. One YAML file per control family.
+Ten NIST 800-53 Rev 5 control families and the Stave controls for them, one
+YAML file per family. Other families aren't in this list, and 16 of the 78
+requirements need a manual check.
+
+Mapped doesn't mean covered. It says that at least one Stave control looks at
+part of the requirement. An exit code of 0 means that no violation was found
+and nothing was undecided, not that you are compliant.
 
 ## Coverage
 
@@ -23,6 +28,6 @@ control definitions. One YAML file per control family.
 
 - **MAPPED (62)**: Already covered by existing HIPAA, CIS v3.0, SOC 2,
   or PCI-DSS v4.0 controls. Require `nist_800_53_r5:` tag on existing controls.
-- **NEW (0)**: All NIST requirements map to existing controls.
+- **NEW (0)**: No requirement in this list waits for a new control.
 - **MANUAL (16)**: Organizational processes (policies, procedures, training,
   risk assessments, media sanitization).

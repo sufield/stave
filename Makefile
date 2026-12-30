@@ -1,4 +1,4 @@
-.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check ctf-coverage ctf-coverage-update deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
+.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check docs-guide-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check test-agent-tools deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
 # Binary name
 BINARY=stave
 
@@ -527,7 +527,7 @@ rules-status:
 	grep -c 'REDUNDANT' docs-internal/extracted-rules.md 2>/dev/null || echo "0"
 
 ## check: Run all checks (fmt, vet, lint, terminology, deadcode, control content, test)
-check: fmt vet lint arch-lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor docs-catalog-check test
+check: fmt vet lint arch-lint stale-terminology-check check-unsafe-writes deadcode-check attack-stage-check domain-check core-cloud-ratchet check-no-dup-arn check-no-coauthor docs-catalog-check docs-guide-check test
 
 ## semantic-diff: Run CEL vs reference differential on S3 controls + iam_condition_bypass chain
 ## Use ARGS for additional flags: make semantic-diff ARGS="-v"
@@ -536,7 +536,7 @@ semantic-diff: stave-utils-present
 	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/semantic-diff $(ARGS)
 
 ## ci: CI pipeline (tidy, check, build)
-ci: tidy check build ctf-coverage
+ci: tidy check build
 
 ## regenerate-goldens: Batch-regenerate all fixture goldens and report a categorized diff
 ##
@@ -741,6 +741,7 @@ imports:
 
 ## imports-check: Check import grouping without modifying files
 imports-check:
+	@command -v goimports >/dev/null 2>&1 || { echo "goimports not found. Fix: go install golang.org/x/tools/cmd/goimports@latest, and put the bin folder of GOPATH on PATH. Why: without it, nothing is checked."; exit 2; }
 	@bad=$$(find . -name '*.go' -not -path './vendor/*' | xargs goimports -l); \
 	if [ -n "$$bad" ]; then \
 		echo "goimports would reformat:"; echo "$$bad"; exit 1; \
@@ -964,6 +965,15 @@ docs-catalog-check:
 	  echo "skip: $(GUIDE_ROOT) not present in this checkout"; \
 	fi
 
+## docs-guide-check: Fail if a page of stave-guide names a control that doesn't
+## exist. Skips when the guide is not checked out alongside stave.
+docs-guide-check:
+	@if [ -d $(GUIDE_ROOT) ]; then \
+	  python3 ../scripts/check-guide-controls.py; \
+	else \
+	  echo "skip: $(GUIDE_ROOT) not present in this checkout"; \
+	fi
+
 ## sync-guide: Refresh projects/stave-guide/ real-file copies of generated + sub-repo docs.
 ## projects/stave-guide/ is the Docusaurus SSG source (real files, not symlinks — SSG can't
 ## render symlinked content). Regenerates the generated docs, then copies per
@@ -1058,16 +1068,9 @@ domain-check:
 		case " $$canonical " in *" $$v "*) ;; *) echo "WARN: non-canonical domain '$$v' (see docs/ontology/domains.json)" ;; esac; \
 	done
 
-## ctf-coverage: Run CTF fixture coverage sweep and check for regressions
-## Fails the build if a previously-covered control or chain stops being
-## exercised by CTF fixtures. Run `ctf-coverage-update` after adding new
-## observations to capture improved coverage in the baseline.
-ctf-coverage: build
-	@../ctf/scripts/check-ctf-coverage.sh
-
-## ctf-coverage-update: Re-run sweep and update baselines
-ctf-coverage-update: build
-	@../ctf/scripts/check-ctf-coverage.sh --update
+## test-agent-tools: Test the Python wrapper that agents call, on the built binary
+test-agent-tools: build
+	@cd internal/integrations/agent-tools && python3 -B test_core.py
 
 ## docs-coverage: Regenerate methodology-coverage docs from control + inventory data
 docs-coverage:

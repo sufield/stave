@@ -2,11 +2,23 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc_flow_log",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc_flow_log observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc_flow_log observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
+        "flow_log": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_s3_destination": {
+              "description": "Read by control(s): CTL.VPC.FLOWLOG.GHOST.S3.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "flowlog": {
           "additionalProperties": true,
           "properties": {
@@ -62,7 +74,7 @@
           }
         },
         "kind": {
-          "description": "Read by 4 controls: CTL.VPC.FLOWLOG.BIDIRECTIONAL.001, CTL.VPC.FLOWLOG.DESTINATION.SECURE.001, CTL.VPC.FLOWLOG.FORMAT.001, …",
+          "description": "Read by 5 controls: CTL.VPC.FLOWLOG.BIDIRECTIONAL.001, CTL.VPC.FLOWLOG.DESTINATION.SECURE.001, CTL.VPC.FLOWLOG.FORMAT.001, …",
           "type": [
             "string",
             "null"

@@ -8,11 +8,12 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"errors"
-	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 
 	"github.com/sufield/stave/internal/adapters/integrity"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"

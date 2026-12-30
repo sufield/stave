@@ -45,7 +45,7 @@ remediation:
   example: |
     {
       "messaging": {
-        "kind": "mq_broker",
+        "kind": "broker",
         "engine_type": "ACTIVEMQ",
         "engine_version": {
           "is_eol": false
@@ -59,7 +59,7 @@ unsafe_predicate:
   all:
     - field: properties.messaging.kind
       op: eq
-      value: mq_broker
+      value: broker
     - field: properties.messaging.engine_type
       op: eq
       value: ACTIVEMQ

@@ -1,18 +1,11 @@
 id: rds_ghost_cascade
 description: >
-  Two or more of the database's infrastructure dependencies have
-  been deleted without updating the database configuration:
-  subnet group references a deleted subnet, parameter group is
-  deleted, event subscription's SNS topic is deleted, or attached
-  security group is deleted. Any single ghost is medium-to-high
-  severity on its own; the combination is a systematic
-  decommissioning failure in the supporting infrastructure. The
-  database keeps running on whatever residual state AWS still
-  resolves, the security review reads green because every
-  component looks valid in isolation, and the failures arrive
-  only at the moment each ghost is actually exercised
-  (failover, parameter change, event delivery, network rule
-  evaluation).
+  At least two of these are true in the same account: a subnet group has a
+  deleted subnet; a database uses a deleted parameter group; an event
+  subscription sends to a deleted SNS topic; a database uses a deleted
+  security group. Nothing shows that they concern the same database. Each
+  problem appears only when the deleted resource is needed, such as in a
+  failover or a restart.
 controls:
   - CTL.RDS.GHOST.SUBNETGROUP.001
   - CTL.RDS.GHOST.PARAMGROUP.001
@@ -20,6 +13,7 @@ controls:
   - CTL.RDS.GHOST.SG.001
 escalation_threshold: 2
 compound_severity: high
+scope: account
 preconditions:
   - network_access_rds
 postconditions:

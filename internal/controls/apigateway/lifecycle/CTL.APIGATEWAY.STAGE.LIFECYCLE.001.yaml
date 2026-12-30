@@ -18,7 +18,6 @@ severity: high
 compliance:
   nist_800_53_r5: "CM-7"
   fedramp_moderate: "CM-7"
-  hipaa: "164.312(a)(1)"
   pci_dss_v4.0: "6.3.2"
   soc2: "CC7.1"
   ccm_v4: ["AIS-01", "CCC-04"]

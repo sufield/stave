@@ -56,7 +56,7 @@ Without the fix it prints `NOT FIXED`, and what is gone and still open. Run it a
 
 An object can have public access of its own, and this app doesn't read objects. Where that is possible, both programs say so: `Could not check: <bucket>. Its objects can have their own public access, which this app doesn't read.`
 
-When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` also removes both.
+When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` does the same.
 
 ## How it works
 
@@ -105,7 +105,7 @@ sqlite3 lab/out/after.db "SELECT line FROM details"
 | 2 | an error, a refused AWS call or Ctrl-C; the lab is removed | the same, or no bucket at all, or no lab: `Run make demo first.` |
 | 5 | found none, but could not check a bucket; the lab is removed | neither: the bucket is `UNDECIDED`, or `NOT FOUND` in the new snapshot |
 
-These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0.
+These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. Ctrl-C before the program starts gives 130. However often you press Ctrl-C during `make demo`, the lab is removed; if that fails, for example because Docker stopped, it says so.
 
 `make check-lab` tests that a snapshot is complete or there is none: it refuses each AWS call, one at a time, and cuts the list of buckets off after its first page, which is all that Steampipe reads. Every run must stop. It first removes the lab of `make demo`.
 

@@ -3,7 +3,12 @@
 Federal Financial Institutions Examination Council (FFIEC) mapping for
 Stave. Covers the Cybersecurity Assessment Tool (CAT), Information
 Security Handbook (ISH), Business Continuity Planning (BCP) Handbook,
-and Outsourcing Technology Services (OTS) Handbook.
+and Outsourcing Technology Services (OTS) Handbook. 15 of the 52 requirements
+need a manual check.
+
+Mapped doesn't mean covered. It says that at least one Stave control looks at
+part of the requirement. An exit code of 0 means that no violation was found
+and nothing was undecided, not that you are compliant.
 
 ## Coverage
 

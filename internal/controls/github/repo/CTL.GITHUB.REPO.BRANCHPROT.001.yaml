@@ -10,7 +10,7 @@ severity: critical
 compliance:
   nist_800_53_r5: "CM-3"
   nist_ssdf: "PW.1"
-  pci_dss_v4: "6.3"
+  pci_dss_v4.0: "6.3"
   soc2: "CC8.1"
   slsa: "Level 2"
 scope_tags: [github]

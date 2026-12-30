@@ -8,10 +8,14 @@ description: >
   unintended cross-account or public resource sharing goes
   undetected.
 domain: detection
-severity: low
+severity: high
 compliance:
   nist_800_53_r5: "AU-2, SI-4"
-  soc2: "CC7.2"
+  soc2: "CC6.1, CC7.2"
+  cis_aws_v3.0: "1.20"
+  pci_dss_v4.0: "11.3.1"
+  fedramp_moderate: "SI-4"
+  ccm_v4: ["CCC-07", "IAM-03"]
 scope_tags:
   - aws
   - accessanalyzer
@@ -68,3 +72,12 @@ tests:
         detection:
           kind: access_analyzer
           enabled: true
+  - name: Access Analyzer state not collected is undecided
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:access-analyzer:us-east-1:123456789012:analyzer/my-analyzer"
+      asset_type: aws_accessanalyzer_analyzer
+      vendor: aws
+      properties:
+        detection:
+          kind: access_analyzer

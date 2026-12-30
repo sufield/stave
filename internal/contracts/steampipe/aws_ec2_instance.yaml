@@ -15,7 +15,7 @@ vendor: aws
 operations:
   - kind: static
     path: properties.compute.kind
-    value: ec2_instance
+    value: instance
 
   - kind: field
     path: properties.compute.id

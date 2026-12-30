@@ -26,12 +26,12 @@ remediation:
   description: Amazon MQ broker is publicly accessible.
   action: Disable public accessibility on the broker.
   example: |
-    {"messaging": {"kind": "mq_broker", "access": {"publicly_accessible": false}}}
+    {"messaging": {"kind": "broker", "access": {"publicly_accessible": false}}}
 unsafe_predicate:
   all:
     - field: properties.messaging.kind
       op: eq
-      value: mq_broker
+      value: broker
     - field: properties.messaging.access.publicly_accessible
       op: eq
       value: true

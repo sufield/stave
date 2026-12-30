@@ -1,13 +1,17 @@
 id: dms_migration_exposure
 description: >
-  Public DMS replication instance with no SSL enforcement. Migration
-  data is exposed to internet access and transmitted in plaintext
-  between the replication instance and databases.
+  A DMS replication instance is publicly accessible, and an endpoint that
+  it uses doesn't enforce SSL. The instance can be reached from the
+  internet, and the data between it and that database isn't encrypted.
 controls:
   - CTL.DMS.PUBLIC.001
   - CTL.DMS.SSL.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.database.dms.replication_instance_arn
+linked_by_id:
+  - CTL.DMS.PUBLIC.001
 preconditions:
   - internet_access
 postconditions:

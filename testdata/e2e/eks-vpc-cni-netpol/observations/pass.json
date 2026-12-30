@@ -6,7 +6,7 @@
   "assets": [
     {
       "id": "arn:aws:eks:us-east-1:123:cluster/prod",
-      "type": "eks_cluster",
+      "type": "aws_eks_cluster",
       "vendor": "aws",
       "properties": {
         "addons": {

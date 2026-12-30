@@ -27,7 +27,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_organization]
+applicable_asset_types: [aws_control_tower]
 params:
   attack_stage: initial_access
   blast_radius:

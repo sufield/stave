@@ -13,7 +13,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "iam_role",
+          "kind": "role",
           "role_name": "AppDataReader",
           "role_arn": "arn:aws:iam::111122223333:role/AppDataReader",
           "role_age_days": 365,

@@ -118,7 +118,7 @@
     },
     {
       "id": "arn:aws:cloudtrail:us-east-1:444444444444:trail/main-trail/lake",
-      "type": "aws_cloudtrail_trail",
+      "type": "aws_cloudtrail_event_data_store",
       "vendor": "aws",
       "properties": {
         "logging": {
@@ -212,7 +212,7 @@
     },
     {
       "id": "arn:aws:guardduty:us-east-1:444444444444:detector/org",
-      "type": "aws_guardduty_detector",
+      "type": "aws_guardduty_organization",
       "vendor": "aws",
       "properties": {
         "threat_detection": {
@@ -279,7 +279,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/rules",
-      "type": "aws_config_recorder",
+      "type": "aws_config_rule",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -299,7 +299,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/conformance",
-      "type": "aws_config_recorder",
+      "type": "aws_config_conformance_pack",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -315,7 +315,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/remediation",
-      "type": "aws_config_recorder",
+      "type": "aws_config_remediation",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -340,11 +340,11 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/org",
-      "type": "aws_config_recorder",
+      "type": "aws_config_organization",
       "vendor": "aws",
       "properties": {
         "compliance": {
-          "kind": "config_org",
+          "kind": "config_organization",
           "config": {
             "is_org_account": true,
             "delegated_admin_configured": false,
@@ -360,7 +360,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/account",
-      "type": "aws_config_recorder",
+      "type": "aws_config_account",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -387,7 +387,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/delivery",
-      "type": "aws_config_recorder",
+      "type": "aws_config_delivery_channel",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -408,7 +408,7 @@
       "vendor": "aws",
       "properties": {
         "compliance": {
-          "kind": "recorder",
+          "kind": "config_recorder",
           "recording_enabled": false,
           "has_active_rules": false
         }
@@ -416,7 +416,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/config-organization",
-      "type": "aws_config_recorder",
+      "type": "aws_config_organization",
       "vendor": "aws",
       "properties": {
         "compliance": {
@@ -446,11 +446,11 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/org-with-rules",
-      "type": "aws_config_recorder",
+      "type": "aws_config_organization",
       "vendor": "aws",
       "properties": {
         "compliance": {
-          "kind": "config_org",
+          "kind": "config_organization",
           "config": {
             "is_org_account": true,
             "has_org_rules": true,
@@ -461,7 +461,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:444444444444:recorder/default/config-organization-with-rules",
-      "type": "aws_config_recorder",
+      "type": "aws_config_organization",
       "vendor": "aws",
       "properties": {
         "compliance": {

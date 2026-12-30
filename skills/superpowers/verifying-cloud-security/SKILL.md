@@ -217,7 +217,7 @@ Z3 returns:
 The scope qualifier matters. The SIR covers 13 top-level configuration
 domains today (IAM, Cognito, S3 storage policies, Bedrock AI, delegation,
 credential lifecycle, trail logging, network, parts of compute/k8s).
-Properties in uncovered domains (Azure, GCP, M365, databases, messaging,
+Properties in uncovered domains (M365, databases, messaging,
 secrets, monitoring, and others) are evaluated by CEL inside `stave apply`
 but are not in the export, so the proof is silent about chains whose
 members live in those domains. See `stave export sir --help` and the

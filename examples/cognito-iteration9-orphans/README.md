@@ -16,7 +16,7 @@ control per type (mostly). No compound chain.
 | `CTL.COGNITO.ORPHAN.NOCLIENTS.001` | `aws_cognito_user_pool` (`kind: user_pool`) | `has_app_clients == false` |
 | `CTL.COGNITO.ORPHAN.NOUSERS.001`   | `aws_cognito_user_pool` (`kind: user_pool`) | `is_user_pool_dormant == true` (90+ days no logins) |
 | `CTL.COGNITO.ORPHAN.TRIGGERS.001`  | `aws_cognito_user_pool` (`kind: user_pool`) | `has_orphan_triggers == true` (Lambda triggers on dormant pool) |
-| `CTL.COGNITO.ORPHAN.CLIENT.001`    | `aws_cognito_user_pool_client` (`kind: cognito_app_client`) | `is_app_client_dormant == true` |
+| `CTL.COGNITO.ORPHAN.CLIENT.001`    | `aws_cognito_app_client` (`kind: cognito_app_client`) | `is_app_client_dormant == true` |
 | `CTL.COGNITO.ORPHAN.IDPOOL.001`    | `aws_cognito_identity_pool` (`kind: cognito_identity_pool`) | `has_identity_providers == false` |
 | `CTL.COGNITO.ORPHAN.RESOURCESRV.001` | `aws_cognito_resource_server` (`kind: cognito_resource_server`) | `is_resource_server_orphan == true` |
 
@@ -49,7 +49,7 @@ remediated  → 0, 0
 Iteration 9 introduces two asset types not seen in earlier
 iterations:
 
-- `aws_cognito_user_pool_client` — first appeared in Iteration
+- `aws_cognito_app_client` — first appeared in Iteration
   4 for OAuth-flow / token / callback-URL controls; reused
   here for the dormant-client check.
 - `aws_cognito_resource_server` — **new**. The catalog adds

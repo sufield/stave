@@ -37,7 +37,7 @@ remediation:
   example: |
     {
       "container": {
-        "kind": "service",
+        "kind": "ecs_service",
         "governance": {
           "region_authorized": true
         }
@@ -47,7 +47,7 @@ unsafe_predicate:
   all:
     - field: properties.container.kind
       op: eq
-      value: service
+      value: ecs_service
     - field: properties.container.governance.region_authorized
       op: eq
       value: false
@@ -60,7 +60,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: service
+          kind: ecs_service
           governance:
             region_authorized: false
   - name: service in authorized region passes
@@ -71,6 +71,6 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: service
+          kind: ecs_service
           governance:
             region_authorized: true

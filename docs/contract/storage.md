@@ -2,7 +2,7 @@
 
 Contract fields for object storage services. S3 buckets, S3 Express
 Directory Buckets, S3 Tables Table Buckets, S3 Vectors Vector Buckets,
-GCS buckets, and single-region S3 Access Points. Namespace prefix:
+and single-region S3 Access Points. Namespace prefix:
 `storage.*`. Also covers `s3_ref.*` (bucket reference / takeover
 detection) and `s3_upload.*` (upload policy scope).
 
@@ -191,32 +191,6 @@ single-region Access Points are top-level `aws_s3_access_point` assets with
 | `storage.policy_is_public` | bool | Access Point policy evaluates as public under AWS `PolicyStatus.IsPublic` semantics — a wildcard principal without a restricting Condition on `aws:SourceVpc`, `aws:SourceVpce`, `aws:PrincipalOrgID`, `aws:PrincipalArn`, or a narrow `aws:SourceIp`. Mirrors the MRAP field `storage.mrap_policy_is_public`. |
 
 ---
-
-## GCS Domain (storage.*)
-
-GCS uses the same `storage.*` namespace as S3 where semantics align.
-GCP-specific properties use fields that don't exist in the S3 contract.
-
-### Bucket-level (`gcp_gcs_bucket`)
-
-| Field | Type | Description |
-|-------|------|-------------|
-| `storage.kind` | string | `"bucket"` — discriminator (shared with S3) |
-| `storage.access.public_read` | bool | Public read via IAM bindings (allUsers) |
-| `storage.access.public_list` | bool | Public list via IAM bindings |
-| `storage.access.public_write` | bool | Public write via IAM bindings |
-| `storage.controls.uniform_access_enabled` | bool | Uniform bucket-level access (GCP-specific) |
-| `storage.encryption.at_rest_enabled` | bool | Encryption enabled (always true for GCS) |
-| `storage.encryption.cmek_enabled` | bool | Customer-managed key via Cloud KMS (GCP-specific) |
-| `storage.logging.enabled` | bool | Access logging enabled |
-| `storage.versioning.enabled` | bool | Object versioning enabled |
-
-**Cross-cloud shared fields:** `storage.kind`, `storage.access.public_read`,
-`storage.access.public_list`, `storage.encryption.at_rest_enabled`,
-`storage.logging.enabled`, `storage.versioning.enabled`.
-
-**GCP-specific fields:** `storage.controls.uniform_access_enabled`,
-`storage.encryption.cmek_enabled`.
 
 ## S3 sub-namespace bucket types
 

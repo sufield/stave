@@ -26,7 +26,7 @@ domain: access
 severity: high
 compliance:
   nist_800_53_r5: "AC-3"
-  pci_dss_v4: "7.2"
+  pci_dss_v4.0: "7.2"
   ccm_v4: ["IAM-08", "DSP-17"]
 scope_tags: [aws, lambda]
 taxonomy:

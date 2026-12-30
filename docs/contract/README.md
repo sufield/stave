@@ -87,7 +87,7 @@ bundle parser, which carries its own shape contract.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `source_type` | string | Extractor kind (`"aws-s3-snapshot"`, `"gcp.asset_inventory"`, `"custom.script"`) |
+| `source_type` | string | Extractor kind (`"aws-s3-snapshot"`, `"aws.config_api"`, `"custom.script"`) |
 | `tool` | string | Tool name (`"stave-extract"`) |
 | `tool_version` | string | Semantic version |
 | `provider` | string | Cloud provider (`"aws"`) |
@@ -137,7 +137,7 @@ These property namespaces are the stability surface. Fields within these
 namespaces will not be removed or have their semantics changed without a
 schema version bump.
 
-### Storage domain (S3 + GCS)
+### Storage domain (S3)
 
 - `storage.kind` — shared discriminator (`"bucket"`, `"access_point"`)
 - `storage.access.*` — access control properties
@@ -213,7 +213,7 @@ conventions above apply across all domain files.
 
 | File | Scope |
 |---|---|
-| [storage.md](storage.md) | `storage.*` (S3 + GCS + Access Points + CDN-origin), `s3_ref.*`, `s3_upload.*` |
+| [storage.md](storage.md) | `storage.*` (S3 + Access Points + CDN-origin), `s3_ref.*`, `s3_upload.*` |
 | [identity.md](identity.md) | `identity.*` — IAM users/roles/accounts/password policy, privilege escalation, blast radius, trust policies, shadow logic, service-wildcard grants, vendor trust, entitlement entropy, cross-environment pivot |
 | [reachability.md](reachability.md) | `reachability.*` — anonymous paths, exfiltration paths, sovereignty |
 | [cors.md](cors.md) | Cross-service CORS namespace (S3, API Gateway v2, CloudFront, Lambda Function URL) |

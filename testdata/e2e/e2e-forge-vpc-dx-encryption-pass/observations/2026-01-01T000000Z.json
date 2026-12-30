@@ -12,7 +12,7 @@
           }
         }
       },
-      "type": "aws_dx_connection",
+      "type": "aws_directconnect_connection",
       "vendor": "aws"
     }
   ],

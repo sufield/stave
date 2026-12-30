@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:network-firewall:us-east-1:111122223333:firewall/main",
-      "type": "aws_networkfirewall",
+      "type": "aws_networkfirewall_firewall",
       "vendor": "aws",
       "properties": {
         "network": {

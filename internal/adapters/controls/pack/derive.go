@@ -3,7 +3,9 @@ package pack
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/kernel"
@@ -14,8 +16,9 @@ import (
 // control YAML file. This avoids importing the full control definition type
 // and keeps the derivation self-contained within the pack package.
 type controlHeader struct {
-	ID   string `yaml:"id"`
-	Name string `yaml:"name"`
+	ID         string         `yaml:"id"`
+	Name       string         `yaml:"name"`
+	Compliance map[string]any `yaml:"compliance"`
 }
 
 // DeriveControlRefs walks the embedded filesystem under root and builds a
@@ -55,8 +58,9 @@ func DeriveControlRefs(fsys fs.FS, root string) (map[kernel.ControlID]ControlRef
 			return fmt.Errorf("duplicate control ID %q: defined in %s and %s", hdr.ID, existing.Path, p)
 		}
 		refs[key] = ControlRef{
-			Path:    p,
-			Summary: hdr.Name,
+			Path:       p,
+			Summary:    hdr.Name,
+			Frameworks: slices.Sorted(maps.Keys(hdr.Compliance)),
 		}
 		return nil
 	})

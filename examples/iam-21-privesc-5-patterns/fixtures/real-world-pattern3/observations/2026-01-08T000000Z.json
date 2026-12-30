@@ -97,7 +97,7 @@
     },
     {
       "id": "arn:aws:ec2:us-east-1:111122223333:subnet/subnet-a213as8c",
-      "type": "aws_ec2_subnet",
+      "type": "aws_vpc_subnet",
       "vendor": "aws",
       "properties": {
         "subnet": {

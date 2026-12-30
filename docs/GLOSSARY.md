@@ -18,7 +18,7 @@ This glossary maps Stave's internal terminology to security industry standards
 
 | Term | Definition |
 |---|---|
-| **Assessor** | The core evaluation engine (`internal/core/evaluation/engine/`). Evaluates controls against asset snapshots. Cloud-agnostic — knows nothing about AWS, GCP, or any specific service. |
+| **Assessor** | The core evaluation engine (`internal/core/evaluation/engine/`). Evaluates controls against asset snapshots. Cloud-agnostic — knows nothing about AWS or any other specific service. |
 | **Unsafe State** | A condition where an asset's configuration matches a control's `unsafe_predicate`. The most common control type. |
 | **Unsafe Duration** | How long an asset has been in an unsafe state across snapshots. Compared against the SLA threshold (`--max-unsafe`). |
 | **Exposure Window** | A continuous period during which an asset is in an unsafe state. Bounded by the first and last observation where the predicate matches. |
@@ -42,7 +42,7 @@ This glossary maps Stave's internal terminology to security industry standards
 
 | Term | Definition |
 |---|---|
-| **Domain** | A grouping of controls by service area: `s3` (AWS S3 storage), `iam` (AWS IAM identity), `gcs` (GCP Cloud Storage), `dns` (DNS records). |
+| **Domain** | A grouping of controls by service area: `s3` (AWS S3 storage), `iam` (AWS IAM identity), `k8s` (Kubernetes), `dns` (DNS records). |
 | **Property Namespace** | The `properties.*` path structure for a domain. S3 uses `properties.storage.*`, IAM uses `properties.identity.*`, DNS uses `properties.dns.*`. |
 | **Kind** | A discriminator within a property namespace. `storage.kind: "bucket"`, `identity.kind: "user"`, `identity.kind: "account"`. |
 | **Vendor** | The cloud provider or service hosting the asset. Open string — accepts `aws`, `gcp`, `azure`, `cloudflare`, `namecheap`, or any value. Controls never evaluate vendor. |
@@ -62,7 +62,7 @@ This glossary maps Stave's internal terminology to security industry standards
 
 | Term | Definition |
 |---|---|
-| **Profile** | A named set of controls for a compliance framework: `aws-s3`, `aws-iam`, `gcp-gcs`, `hipaa`. |
+| **Profile** | A named set of controls for a compliance framework: `aws-s3`, `aws-iam`, `hipaa`. |
 | **Compound Risk** | A dangerous combination of individual control results (e.g., public access + wildcard actions = lateral movement). Detected after individual evaluation. |
 | **Acknowledged Exception** | A declared, documented risk acceptance recorded with `stave exempt acknowledge` and applied with `stave apply --acknowledgment-file`. |
 | **Compensating Control** | A control that must pass for an exception to be valid. If it fails, the original finding stands. |
@@ -74,7 +74,7 @@ This glossary maps Stave's internal terminology to security industry standards
 |---|---|
 | **Extractor** | An external program (any language) that produces `obs.v0.1` JSON from cloud infrastructure. Not part of Stave. |
 | **Semantic Alias** | A named shorthand for a predicate (e.g., `s3.is_public_readable`). Resolved at control load time. |
-| **Pack** | A named collection of controls (e.g., `s3`, `iam`, `gcs`, `dns`, `hipaa`). Registered in `index.yaml`. |
+| **Pack** | A named collection of controls (e.g., `s3`, `iam`, `dns`, `hipaa`). Registered in `index.yaml`. |
 | **Policy Hash** | Deterministic SHA-256 of all embedded control YAML files. Printed by `stave version --verify`. |
 
 ## Architecture Terms
@@ -108,8 +108,8 @@ These terms were used during development and have been replaced. Do not use them
 ### AssetID vs AssetURN
 
 `AssetID` is a local identifier within a single observation snapshot (e.g.,
-`my-phi-bucket`). For globally unique identifiers, cloud-native URNs (ARN, GCP
-resource name) appear in the observation's `id` field. The `AssetID` type
+`my-phi-bucket`). For globally unique identifiers, cloud-native URNs (such as an
+ARN) appear in the observation's `id` field. The `AssetID` type
 intentionally avoids prescribing a format — it accepts whatever the observation
 source provides.
 

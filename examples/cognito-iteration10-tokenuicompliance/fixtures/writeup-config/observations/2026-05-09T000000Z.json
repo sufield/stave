@@ -47,7 +47,7 @@
     },
     {
       "id": "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_iter10Pool/client/Aiter10cli12",
-      "type": "aws_cognito_user_pool_client",
+      "type": "aws_cognito_app_client",
       "vendor": "aws",
       "properties": {
         "identity": {

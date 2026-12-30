@@ -26,7 +26,12 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_shield_subscription]
+applicable_asset_types:
+  - aws_cloudfront_distribution
+  - aws_ec2_elastic_ip
+  - aws_elb
+  - aws_globalaccelerator_accelerator
+  - aws_route53_hosted_zone
 params:
   attack_stage: resilience
   base_impact: 7
@@ -57,3 +62,93 @@ unsafe_predicate:
     - field: properties.network.shield.protected
       op: eq
       value: false
+    # Load balancers and hosted zones can be private; the others are always public.
+    - any:
+        - field: type
+          op: in
+          value: [aws_cloudfront_distribution, aws_ec2_elastic_ip, aws_globalaccelerator_accelerator]
+        - all:
+            - field: type
+              op: eq
+              value: aws_elb
+            - field: properties.network.elb.is_internet_facing
+              op: eq
+              value: true
+        - all:
+            - field: type
+              op: eq
+              value: aws_route53_hosted_zone
+            - field: properties.dns_service.is_private_zone
+              op: eq
+              value: false
+tests:
+  - name: "unprotected distribution fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}}
+  - name: "unprotected accelerator fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_globalaccelerator_accelerator
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}}
+  - name: "unprotected Elastic IP fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_ec2_elastic_ip
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}}
+  - name: "protected distribution passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"network": {"shield": {"protected": true}}}
+  - name: "unprotected public load balancer fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_elb
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}, "elb": {"is_internet_facing": true}}}
+  - name: "unprotected internal load balancer passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_elb
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}, "elb": {"is_internet_facing": false}}}
+  - name: "unprotected load balancer, public or internal not collected, is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_elb
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}}
+  - name: "unprotected public hosted zone fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_route53_hosted_zone
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}, "dns_service": {"is_private_zone": false}}
+  - name: "unprotected private hosted zone passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_route53_hosted_zone
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}, "dns_service": {"is_private_zone": true}}
+  - name: "unprotected hosted zone, public or private not collected, is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_route53_hosted_zone
+      vendor: aws
+      properties: {"network": {"shield": {"protected": false}}}

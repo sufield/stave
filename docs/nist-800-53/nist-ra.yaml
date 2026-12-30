@@ -7,7 +7,7 @@ controls:
   title: IAM Access Analyzer enabled
   nist_control: "RA-5"
   mapped_to_existing: true
-  existing_control: CIS CTL.IAM.ANALYZER.001
+  existing_control: CIS CTL.ACCESSANALYZER.ENABLED.001
   note: Detects unintended external access to resources.
 
 - id: NIST.RA.2

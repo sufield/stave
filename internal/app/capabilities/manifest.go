@@ -65,7 +65,7 @@ func (m *featureManifest) complianceSupport() ComplianceSupport {
 //
 // The slot exists because newFeatureManifest needs the embedded
 // pack list to populate policyLibrary, but the capabilities
-// package must not import internal/builtin/pack directly (an
+// package must not import internal/adapters/controls/pack directly (an
 // adapter package). Injection through the contract keeps app/
 // vendor-neutral.
 var (
@@ -112,7 +112,6 @@ func newFeatureManifest(lib contracts.PolicyLibrary) *featureManifest {
 		{Type: "aws-rds-snapshot", Description: "AWS RDS Database Configuration"},
 		{Type: "aws-ecr-snapshot", Description: "AWS ECR Container Registry"},
 		{Type: "aws-waf-snapshot", Description: "AWS WAF Web ACL Configuration"},
-		{Type: "gcp-gcs-snapshot", Description: "GCP Cloud Storage Bucket Configuration"},
 		{Type: "dns-record-snapshot", Description: "DNS Record Configuration (vendor-agnostic)"},
 		{Type: "kubernetes.rbac", Description: "Kubernetes RBAC Configuration"},
 		{Type: "microsoft.ad", Description: "Active Directory / LDAP Configuration"},

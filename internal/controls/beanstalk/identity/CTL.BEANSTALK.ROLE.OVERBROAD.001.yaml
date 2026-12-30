@@ -34,7 +34,6 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_elasticbeanstalk_environment
   - aws_elastic_beanstalk_environment
 params:
   attack_stage: privilege_escalation
@@ -54,7 +53,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "beanstalk_env",
+        "kind": "beanstalk_environment",
         "beanstalk": {
           "role_exceeds_required": false,
           "role_arn": "arn:aws:iam::111122223333:role/beanstalk-app-scoped"
@@ -65,7 +64,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: beanstalk_env
+      value: beanstalk_environment
     - field: properties.compute.beanstalk.role_exceeds_required
       op: eq
       value: true
@@ -92,7 +91,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: beanstalk_env
+          kind: beanstalk_environment
           beanstalk:
             role_exceeds_required: true
             role_arn: "arn:aws:iam::111122223333:role/aws-elasticbeanstalk-ec2-role"
@@ -108,7 +107,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: beanstalk_env
+          kind: beanstalk_environment
           beanstalk:
             role_exceeds_required: false
             role_arn: "arn:aws:iam::111122223333:role/beanstalk-app-scoped"

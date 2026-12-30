@@ -19,7 +19,7 @@ compliance:
   nist_800_53_r5: "SC-13"
   pci_dss_v4.0: "3.6.1"
   soc2: "CC6.1"
-  hipaa: "164.312(a)(2)(iv)"
+  hipaa: "164.312(a)(1)"
   ccm_v4: ["CEK-01"]
 scope_tags:
   - aws

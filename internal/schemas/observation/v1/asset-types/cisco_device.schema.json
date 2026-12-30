@@ -27,18 +27,10 @@
       "additionalProperties": true,
       "properties": {
         "aaa_accounting_exec": {
-          "description": "Read by control(s): CTL.CISCO.AUTH.ACCOUNTING.001",
-          "type": [
-            "string",
-            "null"
-          ]
+          "description": "Read by control(s): CTL.CISCO.AUTH.ACCOUNTING.001"
         },
         "aaa_authentication_login": {
-          "description": "Read by control(s): CTL.CISCO.AUTH.LOGIN.001",
-          "type": [
-            "string",
-            "null"
-          ]
+          "description": "Read by control(s): CTL.CISCO.AUTH.LOGIN.001"
         },
         "aaa_new_model_enabled": {
           "description": "Read by control(s): CTL.CISCO.AUTH.AAA.001",

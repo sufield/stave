@@ -33,6 +33,7 @@ type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
   - aws_waf_classic_web_acl
+  - aws_wafv2_web_acl
 params:
   attack_stage: initial_access
 observation_fields:

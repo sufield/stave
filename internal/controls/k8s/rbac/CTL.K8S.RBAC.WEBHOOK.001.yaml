@@ -21,7 +21,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [k8s_cluster]
+applicable_asset_types: [k8s_cluster_role]
 params:
   attack_stage: persistence
 remediation:
@@ -37,3 +37,18 @@ unsafe_predicate:
     - field: properties.k8s.rbac.has_webhook_config_access
       op: eq
       value: true
+tests:
+  - name: "write access to webhook settings fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: k8s_cluster_role
+      vendor: kubernetes
+      properties: {"k8s": {"kind": "cluster_role", "rbac": {"has_webhook_config_access": true}}}
+  - name: "no access passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: k8s_cluster_role
+      vendor: kubernetes
+      properties: {"k8s": {"kind": "cluster_role", "rbac": {"has_webhook_config_access": false}}}

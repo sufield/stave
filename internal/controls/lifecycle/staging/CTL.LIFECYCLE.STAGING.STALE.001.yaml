@@ -50,8 +50,8 @@ remediation:
     intentionally idle (sprint demo retained for review, ephemeral
     QA harness): tag the resource with `reviewed_at: <RFC3339>` and
     document the expected idle duration. 3) Verify whether the
-    resource is publicly reachable (CTL.LIFECYCLE.STAGING.EXPOSED.001
-    will fire if so) — public exposure on stale non-production
+    resource is publicly reachable (the public-access
+    controls of its service will fire if so) — public exposure on stale non-production
     infrastructure is the canonical NHI-offboarding failure mode.
   example: |
     {

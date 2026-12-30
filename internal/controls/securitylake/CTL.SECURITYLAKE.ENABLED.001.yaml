@@ -61,7 +61,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:securitylake:us-east-1:111122223333:data-lake"
-      asset_type: aws_security_lake
+      asset_type: aws_securitylake_data_lake
       vendor: aws
       properties:
         logging:
@@ -72,7 +72,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:securitylake:us-east-1:111122223333:data-lake"
-      asset_type: aws_security_lake
+      asset_type: aws_securitylake_data_lake
       vendor: aws
       properties:
         logging:

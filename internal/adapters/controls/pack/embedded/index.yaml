@@ -82,8 +82,6 @@ packs:
     path: packs/elb.yaml
   - id: dns
     path: packs/dns.yaml
-  - id: gcs
-    path: packs/gcs.yaml
   - id: iam
     path: packs/iam.yaml
   - id: s3

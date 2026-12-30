@@ -32,6 +32,10 @@ unsafe_predicate:
     - field: type
       op: eq
       value: k8s_kubelet
+    # If the component's settings weren't collected, this is undecided.
+    - field: properties.kubelet
+      op: ne
+      value: ""
     - field: properties.kubelet.client_ca_file
       op: missing
       value: true

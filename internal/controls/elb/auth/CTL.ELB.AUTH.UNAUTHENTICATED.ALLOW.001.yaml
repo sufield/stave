@@ -33,7 +33,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_listener_rule]
 params:
   attack_stage: initial_access
   blast_radius:
@@ -104,7 +104,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener-rule/app/prod-alb/abc/def/ghi"
-      asset_type: aws_listener_rule
+      asset_type: aws_elb_listener_rule
       vendor: aws
       properties:
         network:
@@ -117,7 +117,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener-rule/app/prod-alb/abc/def/ghi"
-      asset_type: aws_listener_rule
+      asset_type: aws_elb_listener_rule
       vendor: aws
       properties:
         network:
@@ -130,7 +130,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener-rule/app/prod-alb/abc/def/ghi"
-      asset_type: aws_listener_rule
+      asset_type: aws_elb_listener_rule
       vendor: aws
       properties:
         network:

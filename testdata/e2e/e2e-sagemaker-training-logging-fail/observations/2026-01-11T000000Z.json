@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:sagemaker:us-east-1:111122223333:training-job/bert-finetune-2026",
-      "type": "aws_sagemaker_training",
+      "type": "aws_sagemaker_training_job",
       "vendor": "aws",
       "properties": {
         "compute": {

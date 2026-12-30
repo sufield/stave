@@ -32,7 +32,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_waf_web_acl
+  - aws_wafv2_rule_group
 params:
   attack_stage: initial_access
   blast_radius:
@@ -89,7 +89,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/rulegroup/shared-owasp/abc123"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_rule_group
       vendor: aws
       properties:
         waf:
@@ -102,7 +102,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/rulegroup/shared-owasp/abc123"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_rule_group
       vendor: aws
       properties:
         waf:
@@ -115,7 +115,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/rulegroup/internal-rules/def456"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_rule_group
       vendor: aws
       properties:
         waf:

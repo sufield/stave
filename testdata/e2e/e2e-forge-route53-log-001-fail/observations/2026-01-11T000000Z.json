@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "network": {
-          "kind": "route53_hosted_zone",
+          "kind": "route53_zone",
           "dns": {
             "query_logging_enabled": false
           }

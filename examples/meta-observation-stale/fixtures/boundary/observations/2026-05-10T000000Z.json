@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "stave://meta/observation",
-      "type": "aws_observation_meta",
+      "type": "stave_meta",
       "vendor": "aws",
       "properties": {
         "meta": {

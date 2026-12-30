@@ -29,7 +29,7 @@ subtractive_category:
   - S05
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_account]
 params:
   attack_stage: detection_evasion
   blast_radius:

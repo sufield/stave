@@ -10,7 +10,7 @@
           }
         }
       },
-      "type": "aws_waf_rule_group",
+      "type": "aws_wafv2_rule_group",
       "vendor": "aws"
     }
   ],

@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudformation_stack",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudformation_stack observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudformation_stack observations. 12 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "cfn": {
       "additionalProperties": true,
@@ -28,25 +28,6 @@
                   ]
                 }
               }
-            }
-          }
-        },
-        "template_source": {
-          "additionalProperties": true,
-          "properties": {
-            "allows_untrusted_write": {
-              "description": "Read by control(s): CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "kind": {
-              "description": "Read by control(s): CTL.CLOUDFORMATION.TEMPLATE.S3.INJECTION.001",
-              "type": [
-                "string",
-                "null"
-              ]
             }
           }
         }
@@ -103,6 +84,18 @@
     "governance": {
       "additionalProperties": true,
       "properties": {
+        "cfn": {
+          "additionalProperties": true,
+          "properties": {
+            "contains_credentials": {
+              "description": "Read by control(s): CTL.IAM.CREDENTIAL.CFN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "config": {
           "additionalProperties": true,
           "properties": {
@@ -147,7 +140,7 @@
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by control(s): CTL.CLOUDFORMATION.ROLLBACK.001, CTL.CLOUDFORMATION.STATE.001",
+          "description": "Read by control(s): CTL.CLOUDFORMATION.ROLLBACK.001",
           "type": [
             "string",
             "null"
@@ -155,13 +148,6 @@
         },
         "rollback_disabled": {
           "description": "Read by control(s): CTL.CLOUDFORMATION.ROLLBACK.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "state_versioned": {
-          "description": "Read by control(s): CTL.CLOUDFORMATION.STATE.001",
           "type": [
             "boolean",
             "null"

@@ -1,10 +1,12 @@
 package controlcheck
 
 import (
+	"slices"
 	"testing"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/diag"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/predicate"
 )
 
@@ -38,5 +40,54 @@ func TestContractConflicts(t *testing.T) {
 	}
 	if row := Row(f); row != "CONTRACT_TYPE_CONFLICT\tsecret.sensitivity\tcontract boolean; literal string" {
 		t.Errorf("row = %q", row)
+	}
+}
+
+// A control may only ask for the kinds that the list of types allows. A field
+// that the list doesn't have is reported in the catalog, not in lint.
+func TestKindNotListed(t *testing.T) {
+	kinds := map[string]map[string][]string{
+		"role": {"identity.kind": {"role"}},
+		"zone": {"network.kind": {"record", "zone"}},
+		"key":  {},
+	}
+	lk := Lookups{AssetKinds: func(t string) map[string][]string { return kinds[t] }}
+	eq := func(field, kind string) policy.PredicateRule {
+		return rule("properties."+field, predicate.OpEq, policy.Str(kind))
+	}
+	for name, tc := range map[string]struct {
+		types      []kernel.AssetType
+		any        bool
+		rules      []policy.PredicateRule
+		gate, lint []string
+	}{
+		"allowed":                  {types: []kernel.AssetType{"role"}, rules: []policy.PredicateRule{eq("identity.kind", "role")}},
+		"wrong value":              {types: []kernel.AssetType{"role"}, rules: []policy.PredicateRule{eq("identity.kind", "iam_role")}, gate: []string{"identity.kind iam_role"}, lint: []string{"identity.kind iam_role"}},
+		"one of two values":        {types: []kernel.AssetType{"zone"}, rules: []policy.PredicateRule{eq("network.kind", "zone")}},
+		"another type's":           {types: []kernel.AssetType{"role", "zone"}, rules: []policy.PredicateRule{eq("identity.kind", "role"), eq("network.kind", "nothing")}, gate: []string{"network.kind nothing", "zone"}, lint: []string{"network.kind nothing", "zone"}},
+		"a branch per type":        {types: []kernel.AssetType{"role", "zone"}, any: true, rules: []policy.PredicateRule{eq("identity.kind", "role"), eq("network.kind", "zone")}},
+		"type left out":            {types: []kernel.AssetType{"role", "zone"}, rules: []policy.PredicateRule{eq("identity.kind", "role")}, gate: []string{"zone"}},
+		"field not listed":         {types: []kernel.AssetType{"key"}, rules: []policy.PredicateRule{eq("security.kind", "key")}, gate: []string{"security.kind key"}},
+		"a type of the user's own": {types: []kernel.AssetType{"mine"}, rules: []policy.PredicateRule{eq("identity.kind", "x")}},
+		"every type":               {rules: []policy.PredicateRule{eq("identity.kind", "x")}},
+	} {
+		ctl := policy.ControlDefinition{ID: "CTL.A.001", ApplicableAssetTypes: tc.types, UnsafePredicate: policy.UnsafePredicate{All: tc.rules}}
+		if tc.any {
+			ctl.UnsafePredicate = policy.UnsafePredicate{Any: tc.rules}
+		}
+		for mode, want := range map[Mode][]string{Gate: tc.gate, Lint: tc.lint} {
+			var got []string
+			for _, f := range Check(&ctl, mode, lk) {
+				if f.RuleID != diag.RuleControlKindTypeMismatch || !f.IsError() {
+					t.Errorf("%s: %s %s", name, f.RuleID, f.Message)
+				}
+				d, _ := f.Resource.Get(AttrDetail)
+				got = append(got, d)
+			}
+			slices.Sort(got)
+			if !slices.Equal(got, want) {
+				t.Errorf("%s, mode %d: %q, want %q", name, mode, got, want)
+			}
+		}
 	}
 }

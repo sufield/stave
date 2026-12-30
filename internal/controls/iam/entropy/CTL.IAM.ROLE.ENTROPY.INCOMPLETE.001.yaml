@@ -38,7 +38,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "iam_role",
+        "kind": "role",
         "access_advisor": { "available": true }
       }
     }
@@ -46,7 +46,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: iam_role
+      value: role
     - field: properties.identity.access_advisor.available
       op: ne
       value: true
@@ -55,21 +55,21 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/observable"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           access_advisor:
             available: true
   - name: "role missing access advisor fails"
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:iam::123:role/blind"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           access_advisor:
             available: false

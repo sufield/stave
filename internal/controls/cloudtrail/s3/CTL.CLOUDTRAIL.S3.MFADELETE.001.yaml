@@ -11,7 +11,7 @@ description: >
   with s3:DeleteObject" to "compromise IAM credentials AND
   physical access to the root MFA device." Fires only when
   versioning is enabled (MFA Delete only applies to
-  versioned buckets); CTL.S3.VERSIONING.001 catches the
+  versioned buckets); CTL.S3.VERSION.001 catches the
   underlying versioning gap.
 domain: governance
 severity: high

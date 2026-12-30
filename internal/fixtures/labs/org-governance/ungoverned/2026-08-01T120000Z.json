@@ -85,7 +85,7 @@
     },
     {
       "id": "o-ungoverned/scp-objectlock",
-      "type": "aws_organizations_scp",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "organization": {
@@ -175,7 +175,7 @@
     },
     {
       "id": "o-ungoverned/control-tower",
-      "type": "aws_organization",
+      "type": "aws_control_tower",
       "vendor": "aws",
       "properties": {
         "governance": {
@@ -312,7 +312,7 @@
       "vendor": "aws",
       "properties": {
         "compliance": {
-          "kind": "recorder",
+          "kind": "config_recorder",
           "recording_enabled": false
         }
       }

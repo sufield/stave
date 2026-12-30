@@ -20,7 +20,6 @@ domain: governance
 severity: medium
 compliance:
   nist_800_53_r5: "SI-12"
-  hipaa: "164.312(c)(2)"
   soc2: "CC6.1"
   ccm_v4: ["DSP-01", "DSP-07"]
 scope_tags:

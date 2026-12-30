@@ -10,7 +10,7 @@
           "kind": "access_analyzer"
         }
       },
-      "type": "aws_iam_access_analyzer",
+      "type": "aws_accessanalyzer_analyzer",
       "vendor": "aws"
     }
   ],

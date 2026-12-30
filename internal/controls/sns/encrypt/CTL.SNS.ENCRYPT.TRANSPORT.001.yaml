@@ -10,7 +10,7 @@ description: >
   .CMK.001) protects the message after it lands in the
   topic; this control protects the message while it is on
   the wire from publisher to SNS. Same enforcement pattern
-  as CTL.S3.TLS.001 and CTL.SQS.ENCRYPT.TRANSPORT.001 — a
+  as CTL.S3.ENCRYPT.002 and CTL.SQS.ENCRYPT.TRANSPORT.001 — a
   Deny statement with aws:SecureTransport: false is the
   canonical SNS HTTPS enforcement.
 domain: exposure

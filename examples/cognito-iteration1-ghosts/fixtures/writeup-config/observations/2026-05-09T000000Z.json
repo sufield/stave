@@ -197,11 +197,11 @@
     },
     {
       "id": "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_acmeApp_idchain/client/3rd1abc",
-      "type": "aws_cognito_user_pool_client",
+      "type": "aws_cognito_app_client",
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "cognito_user_pool_client",
+          "kind": "cognito_app_client",
           "cognito": {
             "client_id": "3rd1abc",
             "user_pool_id": "us-east-1_acmeApp_idchain",

@@ -21,7 +21,7 @@
     {
       "control_id": "CTL.EFS.ENCRYPT.001",
       "asset_id": "test-efs-filesystem",
-      "asset_type": "aws_efs_filesystem",
+      "asset_type": "aws_efs_file_system",
       "status": "OVERDUE",
       "due_at": "2026-01-08T00:00:00Z",
       "remaining_hours": -72,
@@ -36,7 +36,7 @@
       "control_name": "EFS File System Must Be Encrypted at Rest",
       "control_description": "EFS file systems must have encryption at rest enabled. Data stored on unencrypted file systems is readable if the underlying storage is compromised. EFS encryption uses AWS KMS and must be enabled at creation time — it cannot be enabled on existing file systems.\n",
       "asset_id": "test-efs-filesystem",
-      "asset_type": "aws_efs_filesystem",
+      "asset_type": "aws_efs_file_system",
       "asset_vendor": "aws",
       "evidence": {
         "first_unsafe_at": "2026-01-01T00:00:00Z",

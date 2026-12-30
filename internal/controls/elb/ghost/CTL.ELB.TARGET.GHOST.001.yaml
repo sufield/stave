@@ -30,7 +30,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_target_group]
 params:
   attack_stage: persistence
 observation_fields:

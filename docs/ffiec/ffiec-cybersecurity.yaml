@@ -42,7 +42,7 @@ controls:
   title: IAM Access Analyzer enabled
   ffiec_reference: "CAT-D3.DC.TVM.B.1"
   mapped_to_existing: true
-  existing_control: CIS CTL.IAM.ANALYZER.001
+  existing_control: CIS CTL.ACCESSANALYZER.ENABLED.001
   note: External access detection.
 
 - id: FFIEC.CYBER.7

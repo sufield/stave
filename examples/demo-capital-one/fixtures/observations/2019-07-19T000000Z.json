@@ -4,11 +4,11 @@
   "source": "deployed",
   "assets": [
     { "id": "i-0waf42", "type": "aws_ec2_instance", "vendor": "aws",
-      "properties": { "compute": { "kind": "ec2_instance",
+      "properties": { "compute": { "kind": "instance",
         "imds": { "v2_required": false, "hop_limit": 2 },
         "network": { "public_ip": true } } } },
     { "id": "arn:aws:iam::111122223333:role/WAF-Role", "type": "aws_iam_role", "vendor": "aws",
-      "properties": { "identity": { "kind": "iam_role",
+      "properties": { "identity": { "kind": "role",
         "internet_facing": true, "reaches_sensitive": true } } },
     { "id": "arn:aws:s3:::cardholder-data", "type": "aws_s3_bucket", "vendor": "aws",
       "properties": { "storage": { "kind": "bucket",

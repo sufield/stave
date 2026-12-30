@@ -40,15 +40,19 @@ def verify(snapshot_path: str, *, pack: str = "", controls: str = "", now: str =
         ], error: str|None}
     """
     binary = shutil.which(stave_bin) or stave_bin
-    cmd = [binary, "apply", "-o", snapshot_path, "--format", "json"]
+    cmd = [binary, "apply", "-o", snapshot_path, "--format", "json", "--include-atomic"]
     if pack:
         cmd += ["--pack", pack]
     if controls:
         cmd += ["--controls", controls]
     if now:
-        cmd += ["--now", now]
+        cmd += ["--eval-time", now]
 
     p = subprocess.run(cmd, capture_output=True, text=True)
+    if p.returncode == 5:
+        return {"status": "error", "finding_count": 0, "findings": [],
+                "error": "Stave found no violation but could not decide every control: "
+                         "the snapshot lacks data. Collect it and run again."}
     if p.returncode not in (0, 3):  # 3 = violations found = a successful eval, not an error
         return {"status": "error", "finding_count": 0, "findings": [],
                 "error": (p.stderr or p.stdout or f"stave exited {p.returncode}")[:500]}
@@ -66,7 +70,7 @@ def verify(snapshot_path: str, *, pack: str = "", controls: str = "", now: str =
             "remediation_hint": _remediation_hint(f),
         })
     return {
-        "status": "fail" if findings else "pass",
+        "status": "fail" if p.returncode == 3 else "pass",
         "finding_count": len(findings),
         "findings": findings,
         "error": None,

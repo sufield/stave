@@ -1,24 +1,17 @@
 id: cloudwatch_crossaccount_ungoverned
 description: >
-  Cross-account logging infrastructure is open
-  and ungoverned: the centralized destination
-  accepts subscription streams from any account,
-  no centralized logging is in place at all
-  (despite Organizations being active), or log
-  group resource policies grant cross-account
-  access without organizational boundary
-  verification. Two or more of these together
-  describe an organization's log aggregation as
-  both injectable and either fragmented or
-  ungoverned. Threshold of 2 because the
-  dangerous compound is when openness meets
-  governance failure.
+  At least two of these are true in the same account: a log destination
+  accepts log streams from any account; the account is in an organization
+  that has no centralized logging; the policy of a log group lets other
+  accounts in without checking their organization. Nothing shows that they
+  concern the same logs.
 controls:
   - CTL.CLOUDWATCH.CROSSACCOUNT.DESTINATION.OPEN.001
   - CTL.CLOUDWATCH.CROSSACCOUNT.NOCENTRALIZED.001
   - CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001
 escalation_threshold: 2
 compound_severity: high
+scope: account
 preconditions:
   - ungoverned_operation
 postconditions:

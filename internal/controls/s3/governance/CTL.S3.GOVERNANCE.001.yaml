@@ -48,6 +48,52 @@ unsafe_predicate:
     - field: properties.storage.kind
       op: eq
       value: bucket
+    # If the tag list wasn't collected, this is undecided.
+    - field: properties.storage.tags
+      op: ne
+      value: ""
     - field: properties.storage.tags.data-classification
       op: missing
       value: true
+tests:
+  - name: "tags not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+  - name: "no tags fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags: {}
+  - name: "other tags fail"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            owner: "web"
+  - name: "classified passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            data-classification: "public"

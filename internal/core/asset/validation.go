@@ -36,11 +36,8 @@ func (s Snapshots) analyze() *validationCtx {
 		assetTypes:  make(map[ID]assetTypeSet),
 	}
 
-	timeCounts := make(map[time.Time]int, len(s))
 	for _, snap := range s {
 		ctx.lifecycle.observe(snap.CapturedAt)
-
-		timeCounts[snap.CapturedAt.UTC()]++
 
 		seenInSnap := make(map[ID]struct{})
 		for _, r := range snap.Assets {
@@ -58,7 +55,7 @@ func (s Snapshots) analyze() *validationCtx {
 		}
 	}
 
-	ctx.lifecycle.finalize(timeCounts)
+	ctx.lifecycle.finalize()
 	return ctx
 }
 
@@ -90,10 +87,9 @@ func (s assetTypeSet) List() []string {
 }
 
 type snapshotLifecycle struct {
-	earliest       time.Time
-	latest         time.Time
-	span           time.Duration
-	duplicateTimes []time.Time
+	earliest time.Time
+	latest   time.Time
+	span     time.Duration
 }
 
 func newSnapshotTimeline(seed time.Time) *snapshotLifecycle {
@@ -118,33 +114,12 @@ func (t *snapshotLifecycle) observe(capturedAt time.Time) {
 	}
 }
 
-func (t *snapshotLifecycle) finalize(timeCounts map[time.Time]int) {
-	for ts, count := range timeCounts {
-		if count > 1 {
-			t.duplicateTimes = append(t.duplicateTimes, ts)
-		}
-	}
-	slices.SortFunc(t.duplicateTimes, func(a, b time.Time) int {
-		return a.Compare(b)
-	})
+func (t *snapshotLifecycle) finalize() {
 	t.span = t.latest.Sub(t.earliest)
 }
 
 func (t *snapshotLifecycle) hasInsufficientSpan(required time.Duration) bool {
 	return t.span < required
-}
-
-func (t *snapshotLifecycle) HasDuplicates() bool {
-	return t != nil && len(t.duplicateTimes) > 0
-}
-
-func (t *snapshotLifecycle) DuplicateTimes() []time.Time {
-	if t == nil || len(t.duplicateTimes) == 0 {
-		return nil
-	}
-	out := make([]time.Time, len(t.duplicateTimes))
-	copy(out, t.duplicateTimes)
-	return out
 }
 
 func (t *snapshotLifecycle) IsAheadOf(other time.Time) bool {
@@ -243,7 +218,9 @@ func (s Snapshots) checkTagSanity() (issues []diag.Finding) {
 	return issues
 }
 
-// checkTimeSanity validates time ordering and uniqueness.
+// checkTimeSanity validates time ordering. Snapshots with the same time are
+// fine: several collectors can share one moment, and the loader rejects those
+// that contradict each other.
 func (s Snapshots) checkTimeSanity(ctx *validationCtx, now time.Time) (issues []diag.Finding) {
 	if unsorted, ok := s.FindFirstUnsortedPair(); ok {
 		issues = append(issues, diag.NewFinding(diag.RuleSnapshotsUnsorted).
@@ -255,18 +232,6 @@ func (s Snapshots) checkTimeSanity(ctx *validationCtx, now time.Time) (issues []
 
 	if ctx == nil || ctx.lifecycle == nil {
 		return issues
-	}
-
-	if ctx.lifecycle.HasDuplicates() {
-		for _, ts := range ctx.lifecycle.DuplicateTimes() {
-			issues = append(issues, diag.NewFinding(diag.RuleDuplicateTimestamp).
-				Warning().
-				Remediation("Each snapshot should have a unique captured_at timestamp").
-				Attributes(map[string]string{
-					"timestamp": ts.Format(time.RFC3339),
-				}).
-				Build())
-		}
 	}
 
 	if ctx.lifecycle.IsAheadOf(now.UTC()) {

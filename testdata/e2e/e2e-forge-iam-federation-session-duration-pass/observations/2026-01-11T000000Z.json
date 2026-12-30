@@ -4,7 +4,10 @@
       "id": "arn:aws:iam::444455556666:role/FederatedReadOnly",
       "properties": {
         "identity": {
-          "kind": "federated_role",
+          "kind": "role",
+          "trust_policy": {
+            "has_identity_federation_trust": true
+          },
           "federation": {
             "session_exceeds_threshold": false
           }

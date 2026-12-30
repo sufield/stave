@@ -22,7 +22,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_ssm_parameter]
+applicable_asset_types: [aws_ssm_document]
 params:
   attack_stage: collection
 remediation:

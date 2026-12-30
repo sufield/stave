@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_route53_hosted_zone",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_route53_hosted_zone observations. 54 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_route53_hosted_zone observations. 47 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "dns_service": {
       "additionalProperties": true,
@@ -16,13 +16,6 @@
         },
         "has_external_vpc": {
           "description": "Read by control(s): CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "has_ghost_forwarder": {
-          "description": "Read by control(s): CTL.ROUTE53.RESOLVER.GHOST.FORWARDER.001",
           "type": [
             "boolean",
             "null"
@@ -49,27 +42,8 @@
             "null"
           ]
         },
-        "healthcheck": {
-          "additionalProperties": true,
-          "properties": {
-            "health_check_referenced": {
-              "description": "Read by control(s): CTL.ROUTE53.LIFECYCLE.ORPHANHEALTH.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "target_exists": {
-              "description": "Read by control(s): CTL.ROUTE53.HEALTHCHECK.GHOST.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "is_private_zone": {
-          "description": "Read by 4 controls: CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001, CTL.ROUTE53.PRIVATE.NOVPC.001, CTL.ROUTE53.PRIVATE.PUBLICRECORDS.001, …",
+          "description": "Read by 5 controls: CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001, CTL.ROUTE53.PRIVATE.NOVPC.001, CTL.ROUTE53.PRIVATE.PUBLICRECORDS.001, …",
           "type": [
             "boolean",
             "null"
@@ -83,7 +57,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 11 controls: CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001, CTL.ROUTE53.HEALTHCHECK.GHOST.001, CTL.ROUTE53.LIFECYCLE.ORPHANHEALTH.001, …",
+          "description": "Read by 7 controls: CTL.ROUTE53.CROSSACCOUNT.PRIVATEASSOC.001, CTL.ROUTE53.PRIVATE.NOVPC.001, CTL.ROUTE53.PRIVATE.PUBLICRECORDS.001, …",
           "type": [
             "string",
             "null"
@@ -119,13 +93,6 @@
         },
         "resolver_query_logging": {
           "description": "Read by control(s): CTL.ROUTE53.QUERYLOG.PRIVATE.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "resolver_single_az": {
-          "description": "Read by control(s): CTL.ROUTE53.RESOLVER.SINGLEAZ.001",
           "type": [
             "boolean",
             "null"
@@ -449,37 +416,11 @@
             }
           }
         },
-        "domain": {
+        "elb": {
           "additionalProperties": true,
           "properties": {
-            "auto_renew_enabled": {
-              "description": "Read by control(s): CTL.ROUTE53.DOMAIN.AUTORENEW.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "privacy_protection_enabled": {
-              "description": "Read by control(s): CTL.ROUTE53.PRIVACY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "transfer_lock_enabled": {
-              "description": "Read by control(s): CTL.ROUTE53.TRANSFER.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "health_check": {
-          "additionalProperties": true,
-          "properties": {
-            "alarm_configured": {
-              "description": "Read by control(s): CTL.ROUTE53.HEALTH.NOALARM.001",
+            "is_internet_facing": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
               "type": [
                 "boolean",
                 "null"
@@ -488,11 +429,23 @@
           }
         },
         "kind": {
-          "description": "Read by 41 controls: CTL.ROUTE53.DANGLING.001, CTL.ROUTE53.DANGLING.ALIAS.001, CTL.ROUTE53.DANGLING.AMPLIFY.001, …",
+          "description": "Read by 37 controls: CTL.ROUTE53.DANGLING.001, CTL.ROUTE53.DANGLING.ALIAS.001, CTL.ROUTE53.DANGLING.AMPLIFY.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "shield": {
+          "additionalProperties": true,
+          "properties": {
+            "protected": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

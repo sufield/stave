@@ -14,7 +14,7 @@ controls:
   title: IAM Access Analyzer for risk identification
   csf_function: "ID.RA"
   mapped_to_existing: true
-  existing_control: CIS CTL.IAM.ANALYZER.001
+  existing_control: CIS CTL.ACCESSANALYZER.ENABLED.001
   note: Identifies unintended external access to resources.
 
 - id: CSF.ID.3

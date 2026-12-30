@@ -34,6 +34,11 @@ unsafe_predicate:
     - field: type
       op: eq
       value: k8s_apiserver
-    - field: properties.apiserver.token_auth_file
-      op: missing
-      value: false
+    - any:
+        - field: properties.apiserver.token_auth_file
+          op: missing
+          value: false
+        # If the component's settings weren't collected, this is undecided.
+        - field: properties.apiserver
+          op: eq
+          value: ""

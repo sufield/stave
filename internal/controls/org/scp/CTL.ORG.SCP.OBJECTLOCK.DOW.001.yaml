@@ -32,7 +32,7 @@ payer_compensating_control: null
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_organizations_scp
+  - aws_organization
 params:
   attack_stage: impact
   base_impact: 8
@@ -78,7 +78,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "o-abc123/scp-set"
-      asset_type: aws_organizations_scp
+      asset_type: aws_organization
       vendor: aws
       properties:
         organization:
@@ -89,7 +89,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "o-abc123/scp-set"
-      asset_type: aws_organizations_scp
+      asset_type: aws_organization
       vendor: aws
       properties:
         organization:

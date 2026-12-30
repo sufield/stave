@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"testing"
+
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 func TestVerifyOutputByteIdentical(t *testing.T) {
@@ -28,7 +30,7 @@ func TestVerifyOutputByteIdentical(t *testing.T) {
 	fixtureDir := filepath.Join(projectRoot, "testdata", "e2e", "e2e-s3-verify")
 	beforeDir := filepath.Join(fixtureDir, "before")
 	afterDir := filepath.Join(fixtureDir, "after")
-	ctlDir := filepath.Join(fixtureDir, "controls")
+	ctlDir := casecontrols.Dir(t, projectRoot, "e2e-s3-verify")
 
 	args := []string{
 		"diff", beforeDir, afterDir,

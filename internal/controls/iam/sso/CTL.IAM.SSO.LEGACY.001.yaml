@@ -27,7 +27,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_iam_sso_config
+  - aws_sso_instance
 params:
   attack_stage: initial_access
 observation_fields:

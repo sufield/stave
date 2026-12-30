@@ -2,75 +2,11 @@
   "$id": "urn:stave:schema:asset-type:aws_ecs_task_definition",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_ecs_task_definition observations. 58 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_ecs_task_definition observations. 45 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "container": {
       "additionalProperties": true,
       "properties": {
-        "alarms": {
-          "additionalProperties": true,
-          "properties": {
-            "failed_launch_alarm": {
-              "description": "Read by control(s): CTL.ECS.ALARM.FAILEDLAUNCH.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "running_task_count_alarm": {
-              "description": "Read by control(s): CTL.ECS.ALARM.TASKCOUNT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "behind_load_balancer": {
-          "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "cluster_config": {
-          "additionalProperties": true,
-          "properties": {
-            "allows_docker_socket_mount": {
-              "description": "Read by control(s): CTL.ECS.CLUSTER.DOCKERSOCKET.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "deployment": {
-          "additionalProperties": true,
-          "properties": {
-            "circuit_breaker_enabled": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.001, CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "circuit_breaker_rollback": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "min_healthy_percent": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.MINHEALTHY.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
-        },
         "efs": {
           "additionalProperties": true,
           "properties": {
@@ -94,7 +30,7 @@
           "additionalProperties": true,
           "properties": {
             "has_plaintext_secrets": {
-              "description": "Read by control(s): CTL.ECS.SECRETS.001",
+              "description": "Read by control(s): CTL.ECS.INCOMPLETE.001, CTL.ECS.SECRETS.001",
               "type": [
                 "boolean",
                 "null"
@@ -108,39 +44,6 @@
             "boolean",
             "null"
           ]
-        },
-        "exec": {
-          "additionalProperties": true,
-          "properties": {
-            "audit_logging_enabled": {
-              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "enabled": {
-              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "enabled_in_production": {
-              "description": "Read by control(s): CTL.ECS.EXEC.001, CTL.ECS.EXEC.LOGGING.DESTINATION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "logging_enabled": {
-              "description": "Read by control(s): CTL.ECS.EXEC.LOGGING.DESTINATION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         },
         "execution_role": {
           "additionalProperties": true,
@@ -166,6 +69,13 @@
           "properties": {
             "readonly_root": {
               "description": "Read by control(s): CTL.ECS.TASKDEF.READONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "readonly_root_bypassed_by_mount": {
+              "description": "Read by control(s): CTL.ECS.SECURITY.ROOTFS.MOUNT.BYPASS.001",
               "type": [
                 "boolean",
                 "null"
@@ -219,7 +129,7 @@
           }
         },
         "kind": {
-          "description": "Read by 57 controls: CTL.ECS.ALARM.FAILEDLAUNCH.001, CTL.ECS.ALARM.TASKCOUNT.001, CTL.ECS.CLUSTER.DOCKERSOCKET.001, …",
+          "description": "Read by 44 controls: CTL.ECS.CONTAINER.SECCOMP.UNCONFINED.001, CTL.ECS.EPHEMERAL.KMS.001, CTL.ECS.ESCALATION.CHAIN.001, …",
           "type": [
             "string",
             "null"
@@ -284,18 +194,6 @@
             }
           }
         },
-        "monitoring": {
-          "additionalProperties": true,
-          "properties": {
-            "container_insights_enabled": {
-              "description": "Read by control(s): CTL.ECS.MONITORING.INSIGHTS.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "mount": {
           "additionalProperties": true,
           "properties": {
@@ -311,13 +209,6 @@
         "network": {
           "additionalProperties": true,
           "properties": {
-            "has_ghost_subnet": {
-              "description": "Read by control(s): CTL.ECS.GHOST.SUBNET.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "host_mode": {
               "description": "Read by control(s): CTL.ECS.NETWORK.001",
               "type": [
@@ -393,43 +284,12 @@
             }
           }
         },
-        "revision_history": {
-          "additionalProperties": true,
-          "properties": {
-            "stale_credential_revision_count": {
-              "description": "Read by control(s): CTL.ECS.TASKDEF.REVISION.STALE.SECRETS.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
-        },
         "roles_identical": {
           "description": "Read by control(s): CTL.ECS.TASKROLE.SEPARATION.001",
           "type": [
             "boolean",
             "null"
           ]
-        },
-        "scaling": {
-          "additionalProperties": true,
-          "properties": {
-            "configured": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001, CTL.ECS.SERVICE.SCALING.MISSING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "min_capacity": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
         },
         "secrets": {
           "additionalProperties": true,
@@ -475,18 +335,6 @@
             "string",
             "null"
           ]
-        },
-        "service_security_group": {
-          "additionalProperties": true,
-          "properties": {
-            "allows_beyond_lb": {
-              "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         },
         "ssm_parameters": {
           "additionalProperties": true,

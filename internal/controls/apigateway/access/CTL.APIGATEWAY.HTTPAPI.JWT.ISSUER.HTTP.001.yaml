@@ -37,7 +37,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigateway_authorizer]
 params:
   attack_stage: credential_access
 remediation:

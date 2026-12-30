@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_guardduty_detector",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_guardduty_detector observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_guardduty_detector observations. 16 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "detection": {
       "additionalProperties": true,
@@ -31,13 +31,6 @@
     "guardduty": {
       "additionalProperties": true,
       "properties": {
-        "enabled_all_active_regions": {
-          "description": "Read by control(s): CTL.GUARDDUTY.REGION.COVERAGE.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
         "has_broad_suppression": {
           "description": "Read by control(s): CTL.GUARDDUTY.SUPPRESSION.001",
           "type": [
@@ -103,20 +96,6 @@
         "guardduty": {
           "additionalProperties": true,
           "properties": {
-            "auto_enable_new_accounts": {
-              "description": "Read by control(s): CTL.GUARDDUTY.ORG.AUTOENABLE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "delegated_admin_configured": {
-              "description": "Read by control(s): CTL.GUARDDUTY.ORG.NODELEGATED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "detection_method_count": {
               "description": "Read by control(s): CTL.GUARDDUTY.FINDING.CONSISTENCY.001",
               "type": [
@@ -139,7 +118,7 @@
           }
         },
         "kind": {
-          "description": "Read by 14 controls: CTL.GUARDDUTY.ECS.RUNTIME.001, CTL.GUARDDUTY.EKSPROTECTION.001, CTL.GUARDDUTY.EXPORT.001, …",
+          "description": "Read by 12 controls: CTL.GUARDDUTY.ECS.RUNTIME.001, CTL.GUARDDUTY.EKSPROTECTION.001, CTL.GUARDDUTY.EXPORT.001, …",
           "type": [
             "string",
             "null"

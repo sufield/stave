@@ -54,7 +54,7 @@ func analyze(ctl *policy.ControlDefinition) contracts.ExplainResult {
 		Type:               ctl.Type.String(),
 		MatchedFields:      fields,
 		Rules:              rules,
-		MinimalObservation: buildMinimalObservation(fields, rules),
+		MinimalObservation: buildMinimalObservation(ctl, fields, rules),
 	}
 }
 
@@ -141,7 +141,25 @@ func resolveRuleValue(r policy.PredicateRule, params policy.ControlParams) (valu
 	return value, comment
 }
 
-func buildMinimalObservation(fields []string, rules []contracts.ExplainRule) map[string]any {
+// sampleAsset returns an asset type and vendor that the control applies to. A
+// control for every type gets a bucket.
+func sampleAsset(ctl *policy.ControlDefinition) (kernel.AssetType, kernel.Vendor) {
+	if !ctl.HasApplicableAssetTypes() {
+		return "aws_s3_bucket", "aws"
+	}
+	assetType := ctl.ApplicableAssetTypes[0]
+	prefix, _, _ := strings.Cut(string(assetType), "_")
+	vendor := kernel.Vendor(prefix)
+	for _, tag := range ctl.ScopeTags {
+		if kernel.AppliesToVendor(ctl.ScopeTags, vendor) {
+			break
+		}
+		vendor = kernel.Vendor(tag)
+	}
+	return assetType, vendor
+}
+
+func buildMinimalObservation(ctl *policy.ControlDefinition, fields []string, rules []contracts.ExplainRule) map[string]any {
 	props := map[string]any{}
 	valueByPath := map[string]any{}
 	for _, r := range rules {
@@ -162,6 +180,7 @@ func buildMinimalObservation(fields []string, rules []contracts.ExplainRule) map
 		setNested(props, trimmed, valueByPath[fullPath])
 	}
 
+	assetType, vendor := sampleAsset(ctl)
 	return map[string]any{
 		"schema_version": string(kernel.SchemaObservation),
 		"generated_by": map[string]any{
@@ -172,8 +191,8 @@ func buildMinimalObservation(fields []string, rules []contracts.ExplainRule) map
 		"assets": []map[string]any{
 			{
 				"id":         "example-asset",
-				"type":       "aws_s3_bucket",
-				"vendor":     "aws",
+				"type":       string(assetType),
+				"vendor":     string(vendor),
 				"properties": props,
 			},
 		},
@@ -183,6 +202,9 @@ func buildMinimalObservation(fields []string, rules []contracts.ExplainRule) map
 func sampleValue(r contracts.ExplainRule) any {
 	if r.Op == predicate.OpMissing {
 		return nil
+	}
+	if list, ok := r.Value.([]any); ok && r.Op == predicate.OpIn && len(list) > 0 {
+		return list[0]
 	}
 	if r.Value != nil {
 		return r.Value

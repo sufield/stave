@@ -2,7 +2,7 @@
   "assets": [
     {
       "id": "arn:aws:elasticbeanstalk:us-east-1:123456789012:environment/my-app/my-env",
-      "properties": {"compute": {"kind": "beanstalk_env", "beanstalk": {"role_exceeds_required": false}}},
+      "properties": {"compute": {"kind": "beanstalk_environment", "beanstalk": {"role_exceeds_required": false}}},
       "type": "aws_elastic_beanstalk_environment",
       "vendor": "aws"
     }

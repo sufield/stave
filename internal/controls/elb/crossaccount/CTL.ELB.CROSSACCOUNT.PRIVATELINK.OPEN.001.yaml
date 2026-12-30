@@ -102,7 +102,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/svc-nlb/abc"
-      asset_type: aws_load_balancer
+      asset_type: aws_elb
       vendor: aws
       properties:
         network:
@@ -115,7 +115,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:loadbalancer/net/svc-nlb/abc"
-      asset_type: aws_load_balancer
+      asset_type: aws_elb
       vendor: aws
       properties:
         network:

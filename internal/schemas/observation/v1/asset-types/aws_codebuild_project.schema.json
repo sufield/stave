@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_codebuild_project",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_codebuild_project observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_codebuild_project observations. 12 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -65,13 +65,6 @@
         "encryption": {
           "additionalProperties": true,
           "properties": {
-            "export_encrypted": {
-              "description": "Read by control(s): CTL.CODEBUILD.ENCRYPT.REPORTS.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "s3_logs_encrypted": {
               "description": "Read by control(s): CTL.CODEBUILD.ENCRYPT.S3LOGS.001",
               "type": [
@@ -82,7 +75,7 @@
           }
         },
         "kind": {
-          "description": "Read by 13 controls: CTL.CODEBUILD.BUILDSPEC.USERCONTROLLED.001, CTL.CODEBUILD.ENCRYPT.REPORTS.001, CTL.CODEBUILD.ENCRYPT.S3LOGS.001, …",
+          "description": "Read by 12 controls: CTL.CODEBUILD.BUILDSPEC.USERCONTROLLED.001, CTL.CODEBUILD.ENCRYPT.S3LOGS.001, CTL.CODEBUILD.GITHUB.TRUST.001, …",
           "type": [
             "string",
             "null"

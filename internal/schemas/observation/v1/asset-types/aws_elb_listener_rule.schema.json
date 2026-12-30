@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elb_listener_rule",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elb_listener_rule observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "auth_allows_unauthenticated": {
+              "description": "Read by control(s): CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "auth_type": {
+              "description": "Read by control(s): CTL.ELB.AUTH.COGNITO.GHOST.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_ghost_cognito": {
+              "description": "Read by control(s): CTL.ELB.AUTH.COGNITO.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_listener_rule": {
+              "description": "Read by control(s): CTL.ELB.LISTENER.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ELB.AUTH.COGNITO.GHOST.001, CTL.ELB.AUTH.UNAUTHENTICATED.ALLOW.001, CTL.ELB.LISTENER.GHOST.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_elb_listener_rule Properties",
+  "type": "object"
+}

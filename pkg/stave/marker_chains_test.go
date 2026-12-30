@@ -110,12 +110,12 @@ func TestMarkerWithMissingFieldIsUndecided(t *testing.T) {
 	}
 	const phi = `,"tags":{"data-classification":"phi"}`
 	const pool = `{"id":"pool","type":"aws_cognito_identity_pool","vendor":"aws","properties":{"identity":{"kind":"cognito_identity_pool","access":{"allow_unauthenticated":true},"cognito":{"unauth_role_has_s3":true,"target_bucket_arn":"arn:aws:s3:::box"}}}}`
-	const notebook = `{"id":"nb","type":"aws_sagemaker_notebook","vendor":"aws","properties":{"compute":{"kind":"sagemaker_notebook","identity":{"execution_role":{"has_assume_role_unscoped":true,"assumable_role_arn":"arn:aws:iam::111122223333:role/prod"}}}}}`
+	const notebook = `{"id":"nb","type":"aws_sagemaker_notebook_instance","vendor":"aws","properties":{"compute":{"kind":"sagemaker_notebook","identity":{"execution_role":{"has_assume_role_unscoped":true,"assumable_role_arn":"arn:aws:iam::111122223333:role/prod"}}}}}`
 	role := func(tags string) string {
 		return `{"id":"arn:aws:iam::111122223333:role/prod","type":"aws_iam_role","vendor":"aws","properties":{"identity":{"kind":"role","tags":{` + tags + `}}}}`
 	}
 	lambda := func(tool string) string {
-		return `{"id":"fn","type":"aws_lambda_function","vendor":"aws","properties":{"compute":{"kind":"lambda_function","bedrock":{"role_reaches_phi_bucket":true` + tool + `}}}}`
+		return `{"id":"fn","type":"aws_lambda_function","vendor":"aws","properties":{"compute":{"kind":"function","bedrock":{"role_reaches_phi_bucket":true` + tool + `}}}}`
 	}
 	type snapshot = []string
 	for _, tc := range []struct {
@@ -139,7 +139,8 @@ func TestMarkerWithMissingFieldIsUndecided(t *testing.T) {
 			fired, unchecked bool
 		}{
 			{"missing", tc.missing, false, true},
-			{"another value", tc.other, false, false},
+			// A kind that isn't in the list of types counts as missing.
+			{"another value", tc.other, false, strings.HasSuffix(tc.field, ".kind")},
 			{"right value", tc.right, true, false},
 		} {
 			t.Run(tc.chain+"/"+c.name, func(t *testing.T) {
@@ -211,7 +212,7 @@ func TestClassifiedDataUnprotectedStorage(t *testing.T) {
 // vpc_id does too.
 func TestBuiltinChainsWithoutTheirLink(t *testing.T) {
 	notebook := func(link string) string {
-		return `{"id":"nb","type":"aws_sagemaker_notebook","vendor":"aws","properties":{"compute":{"kind":"sagemaker_notebook","identity":{"execution_role":{"has_assume_role_unscoped":true` + link + `}}}}}`
+		return `{"id":"nb","type":"aws_sagemaker_notebook_instance","vendor":"aws","properties":{"compute":{"kind":"sagemaker_notebook","identity":{"execution_role":{"has_assume_role_unscoped":true` + link + `}}}}}`
 	}
 	const role = `{"id":"arn:aws:iam::111122223333:role/prod","type":"aws_iam_role","vendor":"aws","properties":{"identity":{"kind":"role","tags":{"environment":"production"}}}}`
 	const group = `{"id":"sg","type":"aws_ec2_security_group","vendor":"aws","properties":{"network":{"kind":"security_group","vpc_id":"vpc-1","egress":{"unrestricted_all_ports":true}}}}`

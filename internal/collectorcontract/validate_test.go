@@ -121,6 +121,9 @@ func TestValidateSnapshots_MissingApplicable(t *testing.T) {
 	if r.Missing != 1 {
 		t.Errorf("expected 1 missing, got %d", r.Missing)
 	}
+	if r.HasViolations() {
+		t.Error("a field that wasn't collected is no violation")
+	}
 }
 
 func TestValidateSnapshots_MissingNotApplicable(t *testing.T) {

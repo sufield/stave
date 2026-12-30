@@ -56,48 +56,28 @@ func TestControlsApplyToTheResourceTheyDescribe(t *testing.T) {
 		{"CTL.ROUTE53.TRANSFER.001", "aws_route53_domain", `{"network":{"kind":"route53_domain","domain":{"transfer_lock_enabled":false}}}`},
 		{"CTL.ROUTE53.DOMAIN.AUTORENEW.001", "aws_route53_domain", `{"network":{"kind":"route53_domain","domain":{"auto_renew_enabled":false}}}`},
 		{"CTL.ROUTE53.PRIVACY.001", "aws_route53_domain", `{"network":{"kind":"route53_domain","domain":{"privacy_protection_enabled":false}}}`},
+		// These listed a second name for the same resource.
+		{"CTL.CONFIG.ORG.NORULES.001", "aws_config_organization", `{"compliance":{"kind":"config_organization","config":{"is_org_account":true,"has_org_rules":false}}}`},
+		{"CTL.INSPECTOR.DELIVERY.HEALTH.001", "aws_inspector2_config", `{"detection":{"kind":"inspector","inspector":{"scan_delivering":false}}}`},
+		{"CTL.GLOBALACCELERATOR.EXISTS.001", "aws_globalaccelerator_accelerator", `{"network":{"kind":"accelerator","global_accelerator":{"exists":true,"approved":false}}}`},
+		{"CTL.COGNITO.GHOST.RESOURCESRV.001", "aws_cognito_app_client", `{"identity":{"kind":"cognito_app_client","cognito":{"has_ghost_resource_server":true}}}`},
 	}
 	var assets []string
 	for _, c := range cases {
 		assets = append(assets, `{"id":"`+c.control+`","type":"`+c.assetType+`","vendor":"aws","properties":`+c.properties+`}`)
 	}
+	for _, typ := range []string{"aws_elb", "aws_securityhub_hub"} {
+		assets = append(assets, `{"id":"`+typ+`","type":"`+typ+`","vendor":"aws","properties":{}}`)
+	}
 	failed, _ := applyAssets(t, assets...)
+	for typ, id := range map[string]string{"aws_elb": "CTL.ELB.INCOMPLETE.001", "aws_securityhub_hub": "CTL.SECURITYHUB.INCOMPLETE.001"} {
+		if !slices.Contains(failed[typ], id) {
+			t.Errorf("%s: no finding on an empty %s", id, typ)
+		}
+	}
 	for _, c := range cases {
 		if !slices.Contains(failed[c.control], c.control) {
 			t.Errorf("%s: no finding on an unsafe %s", c.control, c.assetType)
-		}
-	}
-}
-
-// Collectors spell these types both ways, so both must reach the same controls.
-func TestBothSpellingsReachTheSameControls(t *testing.T) {
-	t.Parallel()
-	if testing.Short() {
-		t.Skip("runs the stave binary")
-	}
-	pairs := []struct {
-		a, b string
-		want int // undecided controls; 0: only that both agree
-	}{
-		{"aws_efs_file_system", "aws_efs_filesystem", 18},
-		{"aws_fsx_file_system", "aws_fsx_filesystem", 0},
-		{"aws_elasticbeanstalk_environment", "aws_elastic_beanstalk_environment", 0},
-		{"aws_verifiedpermissions_policystore", "aws_verifiedpermissions_policy_store", 0},
-	}
-	var assets []string
-	for _, p := range pairs {
-		for _, typ := range []string{p.a, p.b} {
-			assets = append(assets, `{"id":"`+typ+`","type":"`+typ+`","vendor":"aws","properties":{}}`)
-		}
-	}
-	_, undecided := applyAssets(t, assets...)
-	for _, p := range pairs {
-		a, b := undecided[p.a], undecided[p.b]
-		if len(a) == 0 || !slices.Equal(a, b) {
-			t.Errorf("%s: %v\n%s: %v", p.a, a, p.b, b)
-		}
-		if p.want != 0 && len(a) != p.want {
-			t.Errorf("%s: %d undecided controls, want %d: %v", p.a, len(a), p.want, a)
 		}
 	}
 }
@@ -127,6 +107,52 @@ func TestRecordsReachTheirControlsUnderBothTypes(t *testing.T) {
 	for _, id := range record {
 		if !slices.Contains(zone, id) {
 			t.Errorf("%s fails on the record type only", id)
+		}
+	}
+}
+
+// Two type names became one. A single resource must reach the controls that
+// listed the old name and those that listed the name that stays.
+func TestMergedTypesReachTheControlsOfBothNames(t *testing.T) {
+	t.Parallel()
+	if testing.Short() {
+		t.Skip("runs the stave binary")
+	}
+	cases := []struct {
+		assetType, properties string
+		controls              []string // of the old name, then of the name that stays
+	}{
+		{
+			"aws_elb",
+			`{"compute":{"kind":"elb","elb":{"has_listeners":false}},"network":{"load_balancer":{"kind":"nlb","listener":{"protocol":"TLS","mutual_tls_enabled":false}}}}`,
+			[]string{"CTL.NLB.MTLS.001", "CTL.ELB.ORPHAN.NOLISTENER.001"},
+		},
+		{
+			"aws_inspector2_config",
+			`{"governance":{"kind":"inspector_config","scanner":{"enabled":false},"inspector":{"encryption":{"uses_cmk":false}}}}`,
+			[]string{"CTL.INSPECTOR.ENCRYPT.CMK.001", "CTL.INSPECTOR.ENABLED.001"},
+		},
+		{
+			"aws_ecs_task_definition",
+			`{"container":{"kind":"task_definition","filesystem":{"readonly_root_bypassed_by_mount":true},"task_role":{"has_self_deploy_capability":true},"network":{"nfw_proxy_enabled":true,"proxy_env_configured":false},"launch_type":"EC2","security":{"seccomp_unconfined":true}}}`,
+			[]string{"CTL.ECS.SECURITY.ROOTFS.MOUNT.BYPASS.001", "CTL.ECS.TASKROLE.SELFDEPLOY.001", "CTL.ECS.PROXY.BYPASS.001", "CTL.ECS.CONTAINER.SECCOMP.UNCONFINED.001"},
+		},
+		{
+			"aws_macie_config",
+			`{"detection":{"kind":"macie","macie":{"discovery_delivering":false}},"governance":{"kind":"macie_config","scanner":{"enabled":false}}}`,
+			[]string{"CTL.MACIE.DELIVERY.HEALTH.001", "CTL.MACIE.ENABLED.001"},
+		},
+	}
+	var assets []string
+	for _, c := range cases {
+		assets = append(assets, `{"id":"`+c.assetType+`","type":"`+c.assetType+`","vendor":"aws","properties":`+c.properties+`}`)
+	}
+	failed, _ := applyAssets(t, assets...)
+	for _, c := range cases {
+		for _, id := range c.controls {
+			if !slices.Contains(failed[c.assetType], id) {
+				t.Errorf("%s: no finding on an unsafe %s", id, c.assetType)
+			}
 		}
 	}
 }

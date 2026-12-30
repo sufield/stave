@@ -21,7 +21,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_detective]
+applicable_asset_types: [aws_detective_graph]
 params:
   attack_stage: discovery
 remediation:
@@ -50,7 +50,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:detective:us-east-1:123456789012:graph:abc123"
-      asset_type: aws_detective
+      asset_type: aws_detective_graph
       vendor: aws
       properties:
         detection:
@@ -60,7 +60,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:detective:us-east-1:123456789012:graph:abc123"
-      asset_type: aws_detective
+      asset_type: aws_detective_graph
       vendor: aws
       properties:
         detection:

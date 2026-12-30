@@ -1,0 +1,62 @@
+{
+  "$id": "urn:stave:schema:asset-type:cloudflare_dns_record",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for cloudflare_dns_record observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cloudflare": {
+      "additionalProperties": true,
+      "properties": {
+        "dns": {
+          "additionalProperties": true,
+          "properties": {
+            "cname_target_dangling": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.DANGLING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exposes_internal_ip": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.INTERNALIP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_wildcard": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.WILDCARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kind": {
+              "description": "Read by 5 controls: CTL.CLOUDFLARE.DNS.DANGLING.001, CTL.CLOUDFLARE.DNS.GHOST.001, CTL.CLOUDFLARE.DNS.INTERNALIP.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "proxied": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.PROXY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_ip_in_inventory": {
+              "description": "Read by control(s): CTL.CLOUDFLARE.DNS.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "cloudflare_dns_record Properties",
+  "type": "object"
+}

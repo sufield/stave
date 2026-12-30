@@ -16,7 +16,7 @@ taxonomy:
 subtractive_category:
   - S08
 applicable_asset_types:
-  - aws_ecs_service
+  - aws_ecs_task_definition
 type: unsafe_state
 classification: absence_check
 params: {}

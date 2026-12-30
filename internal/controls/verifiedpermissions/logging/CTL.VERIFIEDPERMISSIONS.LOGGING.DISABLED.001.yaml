@@ -29,7 +29,6 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_verifiedpermissions_policystore
   - aws_verifiedpermissions_policy_store
 params:
   attack_stage: detection_evasion
@@ -84,7 +83,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:verifiedpermissions::111122223333:policy-store/ps-abc123"
-      asset_type: aws_verifiedpermissions_policystore
+      asset_type: aws_verifiedpermissions_policy_store
       vendor: aws
       properties:
         authz:
@@ -95,7 +94,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:verifiedpermissions::111122223333:policy-store/ps-abc123"
-      asset_type: aws_verifiedpermissions_policystore
+      asset_type: aws_verifiedpermissions_policy_store
       vendor: aws
       properties:
         authz:

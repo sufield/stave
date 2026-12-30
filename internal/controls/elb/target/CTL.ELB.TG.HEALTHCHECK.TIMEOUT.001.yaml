@@ -26,7 +26,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_target_group]
 params:
   attack_stage: resilience
   blast_radius:

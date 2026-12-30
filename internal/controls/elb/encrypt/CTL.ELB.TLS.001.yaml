@@ -39,7 +39,7 @@ remediation:
   example: |
     {
       "loadbalancer": {
-        "kind": "alb",
+        "kind": "application",
         "encryption": {
           "tls_minimum_version": "TLSv1.2"
         }

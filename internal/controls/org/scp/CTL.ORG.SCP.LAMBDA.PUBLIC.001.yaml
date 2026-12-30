@@ -4,7 +4,7 @@ name: "SCP Does Not Prevent Public Lambda Invocability"
 description: >
   No SCP prevents Lambda functions from being made publicly
   invocable or using unauthenticated Function URLs. Existing
-  controls (CTL.LAMBDA.PUBLIC.001, CTL.LAMBDA.FUNCURL.AUTH.001)
+  controls (CTL.LAMBDA.INVOKE.PUBLIC.001, CTL.LAMBDA.URL.AUTH.001)
   detect public Lambda AFTER the fact; this SCP control prevents
   the configuration from being created. The SCP should deny
   lambda:AddPermission when lambda:Principal is "*" and deny

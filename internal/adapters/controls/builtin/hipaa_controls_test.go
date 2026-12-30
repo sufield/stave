@@ -55,8 +55,8 @@ func TestHIPAAControlsLoadAndParse(t *testing.T) {
 		severity policy.Severity
 		hipaa    string
 	}{
-		{"CTL.S3.NETWORK.VPC.001", policy.SeverityHigh, "164.312(e)(1)"},
-		{"CTL.S3.NETWORK.POLICY.001", policy.SeverityHigh, "164.312(e)(1)"},
+		{"CTL.S3.NETWORK.VPC.001", policy.SeverityHigh, "164.312(a)(1)"},
+		{"CTL.S3.NETWORK.POLICY.001", policy.SeverityHigh, "164.312(a)(1)"},
 		{"CTL.S3.PRESIGNED.001", policy.SeverityMedium, "164.312(a)(1)"},
 		{"CTL.S3.AUDIT.OBJECTLEVEL.001", policy.SeverityHigh, "164.312(b)"},
 	}

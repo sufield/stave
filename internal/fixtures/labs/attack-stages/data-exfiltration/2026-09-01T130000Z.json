@@ -87,7 +87,7 @@
     },
     {
       "id": "firehose-exfil-ghost-dest",
-      "type": "aws_kinesis_firehose",
+      "type": "aws_kinesis_firehose_delivery_stream",
       "vendor": "aws",
       "properties": {
         "streaming": {

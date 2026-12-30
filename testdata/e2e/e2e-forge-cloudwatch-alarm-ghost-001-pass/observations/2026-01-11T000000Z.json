@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "monitoring": {
-          "kind": "cloudwatch_alarm",
+          "kind": "alarm",
           "alarm": {
             "has_ghost_action": false
           }

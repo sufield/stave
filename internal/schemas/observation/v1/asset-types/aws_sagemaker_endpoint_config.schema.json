@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_sagemaker_endpoint_config",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sagemaker_endpoint_config observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sagemaker_endpoint_config observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -17,6 +17,13 @@
                 "null"
               ]
             },
+            "uses_customer_kms": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "volume_encrypted": {
               "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ENCRYPT.CMK.001",
               "type": [
@@ -26,8 +33,58 @@
             }
           }
         },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "data_capture_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.DATACAPTURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_model_artifact": {
+              "description": "Read by control(s): CTL.SAGEMAKER.GHOST.MODEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_model_monitor": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.MONITOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_idle": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "has_broad_s3_access": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.OVERPERM.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ENCRYPT.CMK.001, CTL.SAGEMAKER.ENDPOINT.VPC.001",
+          "description": "Read by 10 controls: CTL.SAGEMAKER.ENDPOINT.DATACAPTURE.001, CTL.SAGEMAKER.ENDPOINT.ENCRYPT.001, CTL.SAGEMAKER.ENDPOINT.ENCRYPT.CMK.001, …",
           "type": [
             "string",
             "null"
@@ -38,6 +95,25 @@
           "properties": {
             "in_vpc": {
               "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.VPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "network_isolation_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.ISOLATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "resilience": {
+          "additionalProperties": true,
+          "properties": {
+            "multi_instance": {
+              "description": "Read by control(s): CTL.SAGEMAKER.ENDPOINT.REDUNDANCY.001",
               "type": [
                 "boolean",
                 "null"

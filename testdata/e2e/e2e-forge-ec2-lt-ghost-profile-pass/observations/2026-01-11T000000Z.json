@@ -1,6 +1,6 @@
 {
   "assets": [
-    {"id": "lt-profile-live", "properties": {"compute": {"kind": "launch_template", "lt": {"id": "lt-0proflive001", "instance_profile_arn": "arn:aws:iam::111122223333:instance-profile/app-tier-prod", "instance_profile_exists": true, "has_ghost_profile": false}}}, "type": "aws_launch_template", "vendor": "aws"}
+    {"id": "lt-profile-live", "properties": {"compute": {"kind": "launch_template", "lt": {"id": "lt-0proflive001", "instance_profile_arn": "arn:aws:iam::111122223333:instance-profile/app-tier-prod", "instance_profile_exists": true, "has_ghost_profile": false}}}, "type": "aws_ec2_launch_template", "vendor": "aws"}
   ],
   "captured_at": "2026-01-11T00:00:00Z",
   "generated_by": {"source_type": "aws.config_api", "tool": "stave-test", "tool_version": "1.0.0"},

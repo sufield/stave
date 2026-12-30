@@ -12,7 +12,6 @@ severity: medium
 compliance:
   nist_800_53_r5: "SC-28"
   soc2: "CC6.1"
-  hipaa: "164.312(a)(2)(iv)"
   ccm_v4: ["DSP-10", "CEK-01"]
 scope_tags:
   - aws
@@ -26,7 +25,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_pipeline]
 params:
   attack_stage: collection
 remediation:

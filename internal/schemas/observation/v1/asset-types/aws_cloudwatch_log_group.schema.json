@@ -2,13 +2,17 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudwatch_log_group",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudwatch_log_group observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudwatch_log_group observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "log_group": {
       "additionalProperties": true,
       "properties": {
         "has_retention_policy": {
-          "description": "Read by control(s): CTL.CLOUDWATCH.INCOMPLETE.001"
+          "description": "Read by control(s): CTL.CLOUDWATCH.INCOMPLETE.001, CTL.CLOUDWATCH.RETENTION.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "is_orphaned_lambda": {
           "description": "Read by control(s): CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
@@ -18,9 +22,127 @@
           ]
         },
         "kind": {
-          "description": "Read by control(s): CTL.CLOUDWATCH.INCOMPLETE.001, CTL.LAMBDA.LIFECYCLE.ORPHANLOG.001",
+          "description": "Read by 4 controls: CTL.CLOUDWATCH.INCOMPLETE.001, CTL.CLOUDWATCH.LOG.RETENTION365.001, CTL.CLOUDWATCH.RETENTION.001, …",
           "type": [
             "string",
+            "null"
+          ]
+        },
+        "retention_days": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.LOG.RETENTION365.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "logging": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.LOG.DATAPROTECTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "log_group": {
+          "additionalProperties": true,
+          "properties": {
+            "data_protection_policy_configured": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOG.DATAPROTECTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "monitoring": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudwatch": {
+          "additionalProperties": true,
+          "properties": {
+            "encrypted_cmk": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_orphan_service": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.ORPHAN.LOGGROUP.SERVICE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_retention_policy": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.RETENTION.SHORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_dormant": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.ORPHAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resource_policy_cross_account": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resource_policy_has_org": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.POLICY.CROSSACCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "resource_policy_public": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.POLICY.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_compliant": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.LOGGROUP.RETENTION.SHORT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "export_restricted": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.LOG.EXPORT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by 8 controls: CTL.CLOUDWATCH.LOG.EXPORT.001, CTL.CLOUDWATCH.LOG.RETENTION.001, CTL.CLOUDWATCH.LOGGROUP.ENCRYPT.CMK.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retention_days": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.LOG.RETENTION.001",
+          "type": [
+            "number",
             "null"
           ]
         }

@@ -32,7 +32,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_ecs_container
+  - aws_ecs_task_definition
 params:
   attack_stage: persistence
 observation_fields:
@@ -52,7 +52,7 @@ remediation:
   example: |
     {
       "container": {
-        "kind": "ecs_container",
+        "kind": "task_definition",
         "filesystem": {
           "readonly_root_bypassed_by_mount": false
         }
@@ -62,7 +62,7 @@ unsafe_predicate:
   all:
     - field: properties.container.kind
       op: eq
-      value: ecs_container
+      value: task_definition
     - field: properties.container.filesystem.readonly_root_bypassed_by_mount
       op: eq
       value: true
@@ -71,21 +71,21 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:ecs:us-east-1:111122223333:task-definition/app:7/app"
-      asset_type: aws_ecs_container
+      asset_type: aws_ecs_task_definition
       vendor: aws
       properties:
         container:
-          kind: ecs_container
+          kind: task_definition
           filesystem:
             readonly_root_bypassed_by_mount: true
   - name: "readonly root with no writable host mount — passes"
     verdict: PASS
     asset:
       asset_id: "arn:aws:ecs:us-east-1:111122223333:task-definition/app:7/worker"
-      asset_type: aws_ecs_container
+      asset_type: aws_ecs_task_definition
       vendor: aws
       properties:
         container:
-          kind: ecs_container
+          kind: task_definition
           filesystem:
             readonly_root_bypassed_by_mount: false

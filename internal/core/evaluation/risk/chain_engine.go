@@ -125,9 +125,6 @@ func DetectChains(
 }
 
 func bucketFailure(f *FailingControl, buckets []*chainBuckets, ci int, scope string, resolved bool) {
-	if scope == "" {
-		return
-	}
 	b := buckets[ci]
 	if b == nil {
 		b = &chainBuckets{
@@ -256,8 +253,8 @@ const accountField = "account_id"
 // applies when the resolver is nil — defensive for tests and any caller
 // that has no asset properties at hand.
 //
-// scope: account returns ("", false) when the asset has no account_id —
-// a not-evaluable signal. Callers must skip entries where key is "".
+// scope: account does the same: an asset without account_id is its own
+// group, because one asset is in one account, whichever that is.
 func groupingKey(chain *policy.ChainDefinition, assetID asset.ID, resolver ScopeResolver) (string, bool) {
 	if chain.Scope.IsGlobal() {
 		return "__global__", true
@@ -268,14 +265,10 @@ func groupingKey(chain *policy.ChainDefinition, assetID asset.ID, resolver Scope
 		}
 		return string(assetID), false
 	}
-	if chain.Scope.IsAccount() {
-		if resolver == nil {
-			return "", false
-		}
+	if chain.Scope.IsAccount() && resolver != nil {
 		if v, ok := resolver(assetID, accountField); ok && v != "" {
 			return v, true
 		}
-		return "", false
 	}
 	return string(assetID), false
 }
@@ -608,7 +601,7 @@ func bucketFailuresByChain(
 }
 
 // bucketBy groups failures by chain and by the scope that key returns, with
-// whether a property gave that scope. A failure with scope "" is left out.
+// whether a property gave that scope.
 func bucketBy(failures []FailingControl, chains []policy.ChainDefinition, key func(ci int, f *FailingControl) (string, bool)) []*chainBuckets {
 	controlToChains := make(map[kernel.ControlID][]int, len(chains))
 	for i := range chains {

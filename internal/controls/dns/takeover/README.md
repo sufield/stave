@@ -14,7 +14,7 @@ and remediation for high-impact resource types.
 | ID | Scope | Fires on |
 |----|-------|----------|
 | CTL.DNS.DANGLING.001 | **Any** DNS record → any unclaimed resource | Released Elastic IPs, deleted instances, deprovisioned load balancers, unclaimed buckets — any target |
-| CTL.DNS.DANGLING.002 | DNS → cloud storage (S3, GCS, Azure Blob) | Bucket names are globally unique — a deleted bucket can be claimed by any account |
+| CTL.DNS.DANGLING.002 | DNS → cloud storage (for example S3) | Bucket names are globally unique — a deleted bucket can be claimed by any account |
 | CTL.DNS.DANGLING.003 | DNS → software distribution endpoints | Package repos, binary downloads, update servers — supply chain risk |
 
 For a dangling A record to a released Elastic IP (e.g., Shopify `turn.shopify.com`),

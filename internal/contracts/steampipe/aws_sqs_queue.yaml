@@ -16,7 +16,7 @@ vendor: aws
 operations:
   - kind: static
     path: properties.messaging.kind
-    value: sqs_queue
+    value: queue
 
   - kind: field
     path: properties.messaging.id

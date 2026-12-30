@@ -1,0 +1,39 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_networkfirewall_rule_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_networkfirewall_rule_group observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.NETFIREWALL.RULEGROUP.ENCRYPT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rule_group": {
+          "additionalProperties": true,
+          "properties": {
+            "encryption_configuration": {
+              "additionalProperties": true,
+              "properties": {
+                "type": {
+                  "description": "Read by control(s): CTL.NETFIREWALL.RULEGROUP.ENCRYPT.001",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_networkfirewall_rule_group Properties",
+  "type": "object"
+}

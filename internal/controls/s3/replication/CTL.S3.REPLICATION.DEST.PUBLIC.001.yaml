@@ -11,7 +11,7 @@ description: >
 domain: exposure
 severity: critical
 compliance:
-  hipaa: "164.312(e)"
+  hipaa: "164.312(a)(1)"
   nist_800_53_r5: "SC-28"
   pci_dss_v4.0: "3.4.1"
   soc2: "CC6.1"

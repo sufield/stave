@@ -82,7 +82,7 @@ failure: >
   Attacker with admin access disables account-level S3 BPA, then
   sets a bucket policy granting public read. Data exfiltration via
   public S3 URL. Or disables AMI BPA and shares a backdoored AMI
-  publicly. The BPA controls (CTL.S3.BPA.001, CTL.EC2.BPA.001) fire
+  publicly. The BPA controls (CTL.S3.ACCOUNT.PAB.001, CTL.EC2.AMI.BLOCKPUBLIC.001) fire
   AFTER the fact — this control prevents the disable action itself.
 tests:
   - name: "no BPA protection fires"

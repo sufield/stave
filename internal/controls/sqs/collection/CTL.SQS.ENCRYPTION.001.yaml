@@ -40,7 +40,7 @@ remediation:
   example: |
     {
       "messaging": {
-        "kind": "sqs_queue",
+        "kind": "queue",
         "encryption_enabled": true
       }
     }
@@ -48,7 +48,7 @@ unsafe_predicate:
   all:
     - field: properties.messaging.kind
       op: eq
-      value: sqs_queue
+      value: queue
     - field: properties.messaging.encryption_enabled
       op: eq
       value: false

@@ -7,10 +7,13 @@
           "shield": {
             "protected": true,
             "protection_id": "shield-prot-abc123"
+          },
+          "elb": {
+            "is_internet_facing": true
           }
         }
       },
-      "type": "aws_load_balancer",
+      "type": "aws_elb",
       "vendor": "aws"
     }
   ],

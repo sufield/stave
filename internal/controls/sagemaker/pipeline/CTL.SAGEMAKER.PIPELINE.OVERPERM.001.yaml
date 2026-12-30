@@ -26,7 +26,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_pipeline]
 params:
   attack_stage: privilege_escalation
   blast_radius:

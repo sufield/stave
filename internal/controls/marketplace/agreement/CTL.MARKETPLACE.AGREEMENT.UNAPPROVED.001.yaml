@@ -66,8 +66,13 @@ unsafe_predicate:
     - field: properties.marketplace.agreement.status
       op: eq
       value: ACTIVE
-    - field: properties.marketplace.agreement.proposer_account_id
-      op: present
+    - any:
+        - field: properties.marketplace.agreement.proposer_account_id
+          op: present
+        # If the agreement wasn't collected, this is undecided.
+        - field: properties.marketplace.agreement.status
+          op: eq
+          value: ""
 defect: >
   Active agreement with a third-party Marketplace seller.
 infection: >

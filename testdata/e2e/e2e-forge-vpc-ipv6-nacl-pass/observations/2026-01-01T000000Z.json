@@ -1,6 +1,6 @@
 {
   "assets": [
-    {"id": "nacl-dual-stack", "properties": {"network": {"kind": "network_acl", "nacl": {"has_ipv4_restrictions": true, "has_ipv6_parity": true, "ipv6_rules_missing": []}}}, "type": "aws_network_acl", "vendor": "aws"}
+    {"id": "nacl-dual-stack", "properties": {"network": {"kind": "network_acl", "nacl": {"has_ipv4_restrictions": true, "has_ipv6_parity": true, "ipv6_rules_missing": []}}}, "type": "aws_vpc_network_acl", "vendor": "aws"}
   ],
   "captured_at": "2026-01-01T00:00:00Z",
   "generated_by": {"source_type": "aws.config_api", "tool": "stave-test", "tool_version": "1.0.0"},

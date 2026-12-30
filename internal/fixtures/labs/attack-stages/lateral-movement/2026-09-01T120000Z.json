@@ -68,7 +68,7 @@
     },
     {
       "id": "rds-lateral-public",
-      "type": "aws_rds_db_instance",
+      "type": "aws_rds_instance",
       "vendor": "aws",
       "properties": {
         "database": {
@@ -81,7 +81,7 @@
     },
     {
       "id": "rds-lateral-proxy-ghost",
-      "type": "aws_rds_db_instance",
+      "type": "aws_rds_proxy",
       "vendor": "aws",
       "properties": {
         "database": {
@@ -94,7 +94,7 @@
     },
     {
       "id": "rds-lateral-ghost-sg",
-      "type": "aws_rds_db_instance",
+      "type": "aws_rds_instance",
       "vendor": "aws",
       "properties": {
         "database": {

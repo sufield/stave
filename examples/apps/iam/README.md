@@ -82,7 +82,7 @@ FIXED  Every problem is gone
 
 Otherwise it prints `NOT FIXED`, what is gone, still open or new, and the fix for that. Some labs need a second round. Run it as often as you like.
 
-`make demo LAB=13` sets another lab up, by number or name; `make demo LAB=help` lists all 31. When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` also removes the lab.
+`make demo LAB=13` sets another lab up, by number or name; `make demo LAB=help` lists all 31. When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` does the same.
 
 ## How it works
 
@@ -144,7 +144,7 @@ sqlite3 lab/out/before.db "SELECT line FROM details"
 | 1 | did not find it; the lab is removed | `NOT FIXED` | not so for at least one |
 | 2 | an error or Ctrl-C; the lab is removed | an error, or no lab: `Run make demo first.` | an error or Ctrl-C |
 
-These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. A second Ctrl-C during `make demo` quits at once and leaves the lab; `make clean` removes it.
+These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. Ctrl-C before the program starts gives 130. However often you press Ctrl-C during `make demo`, the lab is removed; if that fails, for example because Docker stopped, it says so.
 
 ## Test the pipeline
 

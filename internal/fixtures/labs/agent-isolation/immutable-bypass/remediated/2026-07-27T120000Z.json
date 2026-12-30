@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:ecs:us-east-1:111122223333:service/prod/api-service",
-      "type": "aws_ecs_task_definition",
+      "type": "aws_ecs_service",
       "vendor": "aws",
       "properties": {
         "container": {

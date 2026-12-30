@@ -2,7 +2,7 @@
 
 Compound-risk chain definitions. Each YAML file describes a combination of single-resource controls that, when co-failing, produce a risk greater than any individual violation.
 
-634 chains covering AWS, Azure, GCP, Kubernetes, Cisco, and cross-service attack paths.
+Chains covering AWS, Kubernetes, Cisco, and cross-service attack paths.
 
 ## How Chains Work
 
@@ -48,7 +48,7 @@ admin) must not fire without a control that shows it. `TestChainClaimsAreShown` 
 
 ## File Naming
 
-Files are named `<domain>_<scenario>.yaml`. The domain prefix groups chains by service or attack surface (e.g. `iam_`, `s3_`, `apigw_`, `lambda_`, `azure_`, `gcp_`, `k8s_`).
+Files are named `<domain>_<scenario>.yaml`. The domain prefix groups chains by service or attack surface (e.g. `iam_`, `s3_`, `apigw_`, `lambda_`, `k8s_`).
 
 ## Usage
 

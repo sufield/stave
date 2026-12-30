@@ -24,7 +24,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_inspector2_account]
+applicable_asset_types: [aws_inspector2_config]
 params:
   attack_stage: initial_access
 observation_fields:
@@ -71,7 +71,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:inspector2:us-east-1:111122223333:inspector/partial"
-      asset_type: aws_inspector_config
+      asset_type: aws_inspector2_config
       vendor: aws
       properties:
         governance:
@@ -84,7 +84,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:inspector2:us-east-1:111122223333:inspector/full"
-      asset_type: aws_inspector_config
+      asset_type: aws_inspector2_config
       vendor: aws
       properties:
         governance:

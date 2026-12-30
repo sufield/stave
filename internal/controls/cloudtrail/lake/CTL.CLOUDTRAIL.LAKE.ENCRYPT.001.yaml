@@ -26,7 +26,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudtrail_trail]
+applicable_asset_types: [aws_cloudtrail_event_data_store]
 params:
   attack_stage: collection
 remediation:
@@ -58,7 +58,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:cloudtrail:us-east-1:111122223333:eventdatastore/abc-123"
-      asset_type: aws_cloudtrail_lake
+      asset_type: aws_cloudtrail_event_data_store
       vendor: aws
       properties:
         logging:
@@ -69,7 +69,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:cloudtrail:us-east-1:111122223333:eventdatastore/def-456"
-      asset_type: aws_cloudtrail_lake
+      asset_type: aws_cloudtrail_event_data_store
       vendor: aws
       properties:
         logging:

@@ -37,7 +37,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_config_recorder]
+applicable_asset_types: [aws_config_conformance_pack]
 params:
   attack_stage: detection_evasion
   blast_radius:

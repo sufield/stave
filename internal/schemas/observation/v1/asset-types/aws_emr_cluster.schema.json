@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_emr_cluster",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_emr_cluster observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_emr_cluster observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -44,7 +44,7 @@
           }
         },
         "kind": {
-          "description": "Read by 10 controls: CTL.EMR.ENCRYPT.001, CTL.EMR.ENCRYPT.CMK.001, CTL.EMR.IMDS.V1.001, …",
+          "description": "Read by 9 controls: CTL.EMR.ENCRYPT.001, CTL.EMR.ENCRYPT.CMK.001, CTL.EMR.IMDS.V1.001, …",
           "type": [
             "string",
             "null"
@@ -77,13 +77,6 @@
         "network": {
           "additionalProperties": true,
           "properties": {
-            "block_public_access_enabled": {
-              "description": "Read by control(s): CTL.EMR.PUBLIC.BLOCK.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "in_private_subnet": {
               "description": "Read by control(s): CTL.EMR.PRIVATE.SUBNET.001",
               "type": [

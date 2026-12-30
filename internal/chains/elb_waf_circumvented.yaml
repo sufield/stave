@@ -1,18 +1,22 @@
 id: elb_waf_circumvented
 description: >
-  WAF bypass via direct backend access plus either no
-  WAF associated or WAF is a ghost. The backend is
-  reachable directly AND either the ALB has no WAF or
-  the WAF web ACL has been deleted. The perimeter
-  defense is both bypassable AND absent or
-  non-functional. Threshold of 2 fires when the
-  bypass surface compounds with a missing/broken WAF.
+  The targets of a load balancer accept traffic that doesn't come from it,
+  and at least one of these is true for that load balancer: it has no WAF
+  web ACL, or its web ACL is deleted. No WAF inspects the traffic, and a
+  WAF on the load balancer alone could be bypassed.
 controls:
   - CTL.ELB.WAF.BYPASS.DIRECT.001
   - CTL.ELB.WAF.001
   - CTL.ELB.GHOST.WAF.001
+required_controls:
+  - CTL.ELB.WAF.BYPASS.DIRECT.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.network.elb.load_balancer_arn
+linked_by_id:
+  - CTL.ELB.WAF.001
+  - CTL.ELB.GHOST.WAF.001
 preconditions:
   - ungoverned_operation
 postconditions:

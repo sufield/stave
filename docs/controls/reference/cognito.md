@@ -513,7 +513,7 @@ CloudWatch log group receiving Cognito authentication event logs has retention s
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 1.16; fedramp_moderate: SC-12, SC-13, SC-28; hipaa: 164.312(a)(2)(iv), 164.312(e)(2)(ii); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 1.16; fedramp_moderate: SC-12, SC-13, SC-28; iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
 
 Cognito user pool processing PII does not use a customer-managed KMS key for encryption. Default AWS-managed encryption protects data at rest but the customer has no key-policy control, no audit visibility into decryption, and no revocation path.
 

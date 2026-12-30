@@ -28,7 +28,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role, aws_sso_instance]
+applicable_asset_types: [aws_sso_instance]
 params:
   attack_stage: privilege_escalation
 remediation:
@@ -43,7 +43,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "sso_instance",
+        "kind": "sso_config",
         "sso": {
           "delegated_admin_configured": true
         }
@@ -53,7 +53,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: sso_instance
+      value: sso_config
     - field: properties.identity.sso.delegated_admin_configured
       op: ne
       value: true

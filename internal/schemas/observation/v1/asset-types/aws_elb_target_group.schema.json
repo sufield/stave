@@ -1,0 +1,163 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elb_target_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elb_target_group observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compute": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "backend_direct_access": {
+              "description": "Read by control(s): CTL.ELB.BACKEND.DIRECT.ACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stickiness_type": {
+              "description": "Read by control(s): CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sticky_cookie_secure": {
+              "description": "Read by control(s): CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tg_backend_plaintext": {
+              "description": "Read by control(s): CTL.ELB.TG.BACKEND.PLAINTEXT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tg_healthcheck_protocol_mismatch": {
+              "description": "Read by control(s): CTL.ELB.TG.HEALTHCHECK.PROTOCOL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tg_healthcheck_timeout_overlaps": {
+              "description": "Read by control(s): CTL.ELB.TG.HEALTHCHECK.TIMEOUT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.ELB.ALB.STICKY.COOKIE.INSECURE.001, CTL.ELB.BACKEND.DIRECT.ACCESS.001, CTL.ELB.TG.BACKEND.PLAINTEXT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "associated_with_listener": {
+              "description": "Read by control(s): CTL.ELB.TARGET.EMPTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_lambda_target": {
+              "description": "Read by control(s): CTL.ELB.GHOST.TARGET.LAMBDA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_targets": {
+              "description": "Read by control(s): CTL.ELB.TARGET.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_no_targets": {
+              "description": "Read by control(s): CTL.ELB.TARGET.EMPTY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_zero_healthy": {
+              "description": "Read by control(s): CTL.ELB.TARGET.NOHEALTHY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "healthy_target_count": {
+              "description": "Read by control(s): CTL.ELB.TARGET.SINGLEAZ.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "target_group_associated": {
+              "description": "Read by control(s): CTL.ELB.LIFECYCLE.ORPHAN.TARGETGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_sg_allows_non_elb": {
+              "description": "Read by control(s): CTL.ELB.WAF.BYPASS.DIRECT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "targets_single_az": {
+              "description": "Read by control(s): CTL.ELB.TARGET.SINGLEAZ.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tg_path_controls_inconsistent": {
+              "description": "Read by control(s): CTL.ELB.ROUTING.PATHEQUIV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "total_target_count": {
+              "description": "Read by control(s): CTL.ELB.TARGET.NOHEALTHY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 8 controls: CTL.ELB.GHOST.TARGET.LAMBDA.001, CTL.ELB.LIFECYCLE.ORPHAN.TARGETGROUP.001, CTL.ELB.ROUTING.PATHEQUIV.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_elb_target_group Properties",
+  "type": "object"
+}

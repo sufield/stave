@@ -35,7 +35,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_snapshot]
 params:
   attack_stage: collection
 remediation:

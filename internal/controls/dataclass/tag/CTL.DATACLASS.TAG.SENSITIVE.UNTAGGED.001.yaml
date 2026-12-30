@@ -38,7 +38,7 @@ applicable_asset_types:
   - aws_rds_instance
   - aws_secretsmanager_secret
   - aws_lambda_function
-  - aws_sagemaker_notebook
+  - aws_sagemaker_notebook_instance
   - aws_opensearch_domain
   - aws_redshift_cluster
 params:

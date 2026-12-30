@@ -15,7 +15,7 @@
           }
         }
       },
-      "type": "aws_network_firewall",
+      "type": "aws_networkfirewall_firewall",
       "vendor": "aws"
     }
   ],

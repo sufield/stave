@@ -130,10 +130,13 @@ func write(t *testing.T, path, content string, mode os.FileMode) {
 
 func flatten(prefix string, v map[string]any, out map[string]any) {
 	for k, e := range v {
-		if m, ok := e.(map[string]any); ok {
+		if m, ok := e.(map[string]any); ok && len(m) > 0 {
 			flatten(prefix+k+".", m, out)
 		} else {
 			out[prefix+k] = e
+			if ok {
+				out[prefix+k] = "{}" // collected, and empty
+			}
 		}
 	}
 }
@@ -156,6 +159,8 @@ func TestSnapshotS3Bucket(t *testing.T) {
 		pab + "block_public_policy": false, pab + "restrict_public_buckets": false,
 		"controls.public_access_fully_blocked": false, "controls.account_public_access_fully_blocked": false,
 		"encryption.at_rest_enabled": false, "versioning.enabled": false, "logging.enabled": false,
+		// AWS has neither: without a setting, ACLs work and the uploader owns the object.
+		"object_ownership.rule": "ObjectWriter", "tags": "{}",
 	}
 	private := map[string]any{
 		"kind": "bucket", "name": "my-bucket",
@@ -206,8 +211,8 @@ func TestSnapshotS3BucketFailedCalls(t *testing.T) {
 		{encryption, []string{"encryption.at_rest_enabled"}},
 		{versioning, []string{"versioning.enabled"}},
 		{logging, []string{"logging.enabled"}},
-		{ownership, nil}, // absent before the change too: checked below
-		{tagging, nil},
+		{ownership, []string{"object_ownership.rule"}},
+		{tagging, []string{"tags"}},
 	} {
 		for name, failure := range map[string]string{"AccessDenied": denied, "other": "\nCould not connect to the endpoint URL\n"} {
 			t.Run(tc.call+"/"+name, func(t *testing.T) {
@@ -243,8 +248,15 @@ func TestSnapshotS3BucketFailedCalls(t *testing.T) {
 		tagging:   {"storage.tags", "CTL.S3.GOVERNANCE.001"},
 	} {
 		res := mustSnapshot(t, "private", map[string]string{call: denied})
-		if !strings.Contains(res.output, want.field) || !strings.Contains(res.output, want.control) {
-			t.Errorf("%s: the output must name %s and %s:\n%s", call, want.field, want.control, res.output)
+		if !strings.Contains(res.output, want.field) {
+			t.Errorf("%s: the output must name %s:\n%s", call, want.field, res.output)
+		}
+		if got := res.verdict(want.control); got != "UNDECIDED" {
+			t.Errorf("%s refused: %s is %s, want UNDECIDED", call, want.control, got)
+		}
+		// AWS says that nothing is set: ACLs are on, and there are no tags.
+		if got := mustSnapshot(t, "public", nil).verdict(want.control); got != "VIOLATION" {
+			t.Errorf("%s not configured: %s is %s, want VIOLATION", call, want.control, got)
 		}
 	}
 	if got := mustSnapshot(t, "public", map[string]string{policy: denied}).verdict("CTL.S3.PUBLIC.001"); got != "UNDECIDED" {

@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:dax:us-east-1:123456789012:cluster/role-ghost",
-      "type": "aws_dynamodb_dax_cluster",
+      "type": "aws_dax_cluster",
       "vendor": "aws",
       "properties": {
         "database": {

@@ -14,7 +14,7 @@
           }
         }
       },
-      "type": "aws_security_group",
+      "type": "aws_ec2_security_group",
       "vendor": "aws"
     }
   ],

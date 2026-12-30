@@ -128,7 +128,7 @@
     },
     {
       "id": "account-cascade-lightsail",
-      "type": "aws_account",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "account": {
@@ -146,7 +146,7 @@
     },
     {
       "id": "account-cascade-evs",
-      "type": "aws_account",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "account": {
@@ -164,7 +164,7 @@
     },
     {
       "id": "accountsummary-cascade-standalone",
-      "type": "aws_account_summary",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "account": {
@@ -228,7 +228,7 @@
     },
     {
       "id": "securityhub-cascade-org",
-      "type": "aws_securityhub_hub",
+      "type": "aws_securityhub_organization",
       "vendor": "aws",
       "properties": {
         "security_hub": {

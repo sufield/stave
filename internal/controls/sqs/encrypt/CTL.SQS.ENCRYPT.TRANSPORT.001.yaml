@@ -11,7 +11,7 @@ description: >
   encryption (CTL.SQS.ENCRYPT.001 / .CMK.001) protects the
   message after it lands; this control protects the message
   while it is on the wire. Same enforcement pattern as
-  CTL.S3.TLS.001 — a Deny statement with
+  CTL.S3.ENCRYPT.002 — a Deny statement with
   aws:SecureTransport: false is the canonical SQS HTTPS
   enforcement.
 domain: exposure

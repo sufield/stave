@@ -35,6 +35,7 @@ type AssessmentRequest struct {
 	Findings              []remediation.Finding
 	IndeterminateFindings []remediation.Finding
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset
+	UnlistedKinds         []evaluation.UnlistedKind
 	Assets                []evaluation.SeenAsset
 	MarkerFindings        []remediation.Finding
 	ChainFindings         []findings.CompoundFinding
@@ -140,6 +141,7 @@ type Assessment struct {
 	Findings              []remediation.Finding         `json:"findings"`
 	IndeterminateFindings []remediation.Finding         `json:"indeterminate,omitempty"`
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
+	UnlistedKinds         []evaluation.UnlistedKind     `json:"unlisted_kinds,omitempty"`
 	Assets                []evaluation.SeenAsset        `json:"assets,omitempty"`
 	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
@@ -244,6 +246,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		Findings:              emptyIfNil(req.Findings),
 		IndeterminateFindings: req.IndeterminateFindings,
 		UnevaluatedAssets:     req.UnevaluatedAssets,
+		UnlistedKinds:         req.UnlistedKinds,
 		Assets:                req.Assets,
 		MarkerFindings:        req.MarkerFindings,
 		ChainFindings:         req.ChainFindings,

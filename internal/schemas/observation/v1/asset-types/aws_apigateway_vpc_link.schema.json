@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_vpc_link",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_vpc_link observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 4 controls: CTL.APIGATEWAY.GHOST.VPCLINK.001, CTL.APIGATEWAY.ORPHAN.VPCLINK.001, CTL.APIGATEWAY.VPCLINK.SG.BROAD.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "vpc_link": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_target": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.VPCLINK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "integration_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.VPCLINK.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nlb_az_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VPCLINK.SINGLEAZ.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "nlb_sg_restricted_to_apigateway": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VPCLINK.SG.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_vpc_link Properties",
+  "type": "object"
+}

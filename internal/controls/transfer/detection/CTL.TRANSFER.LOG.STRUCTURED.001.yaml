@@ -37,7 +37,7 @@ remediation:
   example: |
     {
       "transfer": {
-        "kind": "server",
+        "kind": "transfer_server",
         "logging": {
           "structured_logging_enabled": true
         }
@@ -47,7 +47,7 @@ unsafe_predicate:
   all:
     - field: properties.transfer.kind
       op: eq
-      value: server
+      value: transfer_server
     - field: properties.transfer.logging.structured_logging_enabled
       op: ne
       value: true
@@ -60,7 +60,7 @@ tests:
       vendor: aws
       properties:
         transfer:
-          kind: server
+          kind: transfer_server
           logging:
             structured_logging_enabled: false
   - name: structured logging enabled passes
@@ -71,6 +71,6 @@ tests:
       vendor: aws
       properties:
         transfer:
-          kind: server
+          kind: transfer_server
           logging:
             structured_logging_enabled: true

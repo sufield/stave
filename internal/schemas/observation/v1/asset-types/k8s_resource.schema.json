@@ -2,27 +2,8 @@
   "$id": "urn:stave:schema:asset-type:k8s_resource",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for k8s_resource observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for k8s_resource observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
-    "audit": {
-      "additionalProperties": true,
-      "properties": {
-        "audit_logging_enabled": {
-          "description": "Read by control(s): CTL.K8S.AUDIT.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.K8S.AUDIT.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
     "auth": {
       "additionalProperties": true,
       "properties": {

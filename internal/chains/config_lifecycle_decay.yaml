@@ -1,22 +1,22 @@
 id: config_lifecycle_decay
 description: >
-  Never-triggered rule plus either never-
-  executed remediation or disabled rule. Multiple
-  lifecycle decay indicators stack: rules that
-  don't evaluate AND either remediation that
-  doesn't execute or rules that are off. The
-  compliance evaluation system is decaying.
-  Threshold of 2 because the dangerous compound
-  is when configured-but-unused signals stack —
-  individually each is governance clutter,
-  together they describe a system nobody is
-  maintaining.
+  An AWS Config rule is disabled, and at least one of these is true for
+  that rule: it has never evaluated anything in more than 30 days, or its
+  remediation has never run although resources are noncompliant. The rule
+  looks like a check, but it doesn't check or correct anything.
 controls:
   - CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001
   - CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001
   - CTL.CONFIG.RULE.DISABLED.001
+required_controls:
+  - CTL.CONFIG.RULE.DISABLED.001
 escalation_threshold: 2
 compound_severity: high
+scope: account
+scope_field: properties.compliance.config.rule_arn
+linked_by_id:
+  - CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001
+  - CTL.CONFIG.RULE.DISABLED.001
 preconditions:
   - ungoverned_operation
 postconditions:

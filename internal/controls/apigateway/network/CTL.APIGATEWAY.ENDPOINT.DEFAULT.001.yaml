@@ -33,7 +33,7 @@ subtractive_category:
   - S04
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigateway_rest_api, aws_apigatewayv2_api]
 params:
   attack_stage: initial_access
 remediation:
@@ -79,3 +79,52 @@ unsafe_predicate:
         - field: properties.api.endpoint.default_endpoint_enabled
           op: eq
           value: true
+tests:
+  - name: "rest_api fires"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test-api"
+      asset_type: aws_apigateway_rest_api
+      vendor: aws
+      properties:
+        api:
+          kind: rest_api
+          endpoint:
+            has_custom_domain: true
+            default_endpoint_enabled: true
+  - name: "rest_api passes"
+    verdict: PASS
+    asset:
+      asset_id: "test-api"
+      asset_type: aws_apigateway_rest_api
+      vendor: aws
+      properties:
+        api:
+          kind: rest_api
+          endpoint:
+            has_custom_domain: true
+            default_endpoint_enabled: false
+  - name: "http_api fires"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test-api"
+      asset_type: aws_apigatewayv2_api
+      vendor: aws
+      properties:
+        api:
+          kind: http_api
+          endpoint:
+            has_custom_domain: true
+            default_endpoint_enabled: true
+  - name: "http_api passes"
+    verdict: PASS
+    asset:
+      asset_id: "test-api"
+      asset_type: aws_apigatewayv2_api
+      vendor: aws
+      properties:
+        api:
+          kind: http_api
+          endpoint:
+            has_custom_domain: true
+            default_endpoint_enabled: false

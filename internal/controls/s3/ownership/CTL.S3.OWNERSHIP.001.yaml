@@ -59,15 +59,43 @@ unsafe_predicate:
     - field: properties.storage.kind
       op: eq
       value: bucket
-    - any:
-        - field: properties.storage.object_ownership.rule
-          op: missing
-          value: true
-        - field: properties.storage.object_ownership.rule
-          op: ne
-          value: BucketOwnerEnforced
+    - field: properties.storage.object_ownership.rule
+      op: ne
+      value: BucketOwnerEnforced
 alternatives:
   - tool: prowler
     check_id: s3_bucket_acl_prohibited
     coverage: covered
     note: Both check object_ownership.rule = BucketOwnerEnforced.
+tests:
+  - name: "ownership not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+  - name: "ObjectWriter fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          object_ownership:
+            rule: "ObjectWriter"
+  - name: "ACLs off passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          object_ownership:
+            rule: "BucketOwnerEnforced"

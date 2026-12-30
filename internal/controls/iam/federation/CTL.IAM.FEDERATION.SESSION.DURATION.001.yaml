@@ -27,11 +27,12 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_iam_federated_role
+  - aws_iam_role
 params:
   attack_stage: persistence
 observation_fields:
   - identity.kind
+  - identity.trust_policy.has_identity_federation_trust
   - identity.federation.session_exceeds_threshold
 remediation:
   description: >
@@ -45,7 +46,8 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "federated_role",
+        "kind": "role",
+        "trust_policy": {"has_identity_federation_trust": true},
         "federation": {
           "session_exceeds_threshold": false
         }
@@ -55,9 +57,10 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: federated_role
-    - field: properties.identity.federation.session_exceeds_threshold
-      op: present
+      value: role
+    - field: properties.identity.trust_policy.has_identity_federation_trust
+      op: eq
+      value: true
     - field: properties.identity.federation.session_exceeds_threshold
       op: eq
       value: true
@@ -70,7 +73,9 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: federated_role
+          kind: role
+          trust_policy:
+            has_identity_federation_trust: true
           federation:
             session_exceeds_threshold: true
   - name: Federated role session within 4-hour threshold
@@ -81,6 +86,43 @@ tests:
       vendor: aws
       properties:
         identity:
-          kind: federated_role
+          kind: role
+          trust_policy:
+            has_identity_federation_trust: true
           federation:
             session_exceeds_threshold: false
+  - name: The role trusts no identity provider
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:iam::444455556666:role/app"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          trust_policy:
+            has_identity_federation_trust: false
+          federation:
+            session_exceeds_threshold: true
+  - name: Not known whether the role trusts an identity provider
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:iam::444455556666:role/app"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          federation:
+            session_exceeds_threshold: true
+  - name: Federated role, session_exceeds_threshold not collected
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:iam::444455556666:role/app"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          trust_policy:
+            has_identity_federation_trust: true

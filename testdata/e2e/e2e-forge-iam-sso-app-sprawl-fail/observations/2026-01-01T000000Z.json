@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "sso_instance",
+          "kind": "sso_config",
           "sso": {
             "account_access_app_count": 5
           }

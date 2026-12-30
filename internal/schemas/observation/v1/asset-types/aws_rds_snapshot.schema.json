@@ -2,13 +2,20 @@
   "$id": "urn:stave:schema:asset-type:aws_rds_snapshot",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_rds_snapshot observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_rds_snapshot observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "database": {
       "additionalProperties": true,
       "properties": {
+        "encrypted": {
+          "description": "Read by control(s): CTL.RDS.SNAPSHOT.ENCRYPT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
         "kind": {
-          "description": "Read by control(s): CTL.RDS.SNAPSHOT.KEYORIGIN.001",
+          "description": "Read by 7 controls: CTL.RDS.ORPHAN.SNAPSHOT.001, CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001, CTL.RDS.SNAPSHOT.CROSSENV.001, …",
           "type": [
             "string",
             "null"
@@ -21,6 +28,67 @@
               "description": "Read by control(s): CTL.RDS.SNAPSHOT.KEYORIGIN.001",
               "type": [
                 "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "snapshot": {
+          "additionalProperties": true,
+          "properties": {
+            "contains_prod_data": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.RDS.ORPHAN.SNAPSHOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_stale": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001, CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_unencrypted": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "shared_with_nonprod": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "snapshot_type": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uses_aws_managed_key": {
+              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001",
+              "type": [
+                "boolean",
                 "null"
               ]
             }

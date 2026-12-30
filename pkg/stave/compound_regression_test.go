@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sufield/stave/internal/tools/casecontrols"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -89,7 +90,7 @@ func TestCompoundRegression_RhinoPassRoleCreateFunction(t *testing.T) {
 func TestCompoundRegression_IAMEscalateChainFires(t *testing.T) {
 	a, err := stave.Apply(context.Background(), stave.Config{
 		SnapshotsDir: "../../testdata/e2e/e2e-forge-iam-escalate-chain-fail/observations",
-		ControlsDir:  "../../testdata/e2e/e2e-forge-iam-escalate-chain-fail/controls",
+		ControlsDir:  casecontrols.Dir(t, "../..", "e2e-forge-iam-escalate-chain-fail"),
 		EvalTime:     compoundNow,
 	})
 	if err != nil {
@@ -104,7 +105,7 @@ func TestCompoundRegression_IAMEscalateChainFires(t *testing.T) {
 func TestCompoundRegression_IAMEscalateChainSafe(t *testing.T) {
 	a, err := stave.Apply(context.Background(), stave.Config{
 		SnapshotsDir: "../../testdata/e2e/e2e-forge-iam-escalate-chain-pass/observations",
-		ControlsDir:  "../../testdata/e2e/e2e-forge-iam-escalate-chain-pass/controls",
+		ControlsDir:  casecontrols.Dir(t, "../..", "e2e-forge-iam-escalate-chain-pass"),
 		EvalTime:     compoundNow,
 	})
 	if err != nil {

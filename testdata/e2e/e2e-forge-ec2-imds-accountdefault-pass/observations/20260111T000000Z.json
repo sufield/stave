@@ -12,7 +12,7 @@
           }
         }
       },
-      "type": "aws_ec2_account_settings",
+      "type": "aws_ec2_account",
       "vendor": "aws"
     }
   ],

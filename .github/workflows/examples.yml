@@ -34,4 +34,6 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
+      # examples/compliance-evidence reads YAML with the python3 of the system.
+      - run: sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends python3-yaml
       - run: make examples-check

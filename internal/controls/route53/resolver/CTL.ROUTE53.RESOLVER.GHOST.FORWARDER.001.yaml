@@ -37,7 +37,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_route53_hosted_zone]
+applicable_asset_types: [aws_route53_resolver_rule]
 params:
   attack_stage: resilience
 remediation:

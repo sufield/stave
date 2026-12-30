@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "api": {
-        "kind": "apigateway_rest_api",
+        "kind": "rest_api",
         "endpoint": {
           "type": "EDGE",
           "fronted_by_customer_cloudfront": true
@@ -65,7 +65,7 @@ unsafe_predicate:
   all:
     - field: properties.api.kind
       op: eq
-      value: apigateway_rest_api
+      value: rest_api
     - field: properties.api.endpoint.type
       op: eq
       value: EDGE

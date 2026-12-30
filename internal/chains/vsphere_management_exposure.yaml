@@ -1,14 +1,19 @@
 id: vsphere_management_exposure
 description: >
-  Remote display enabled on VMs combined with promiscuous mode on
-  the distributed switch and no host firewall creates a path from
-  VM compromise to full hypervisor and inter-VM traffic visibility.
+  At least two of these are true for one ESXi host: a VM on it has its
+  remote display on; a VM on it uses a switch in promiscuous mode, so it
+  can see the traffic of other VMs; its firewall is off. Someone who
+  controls one VM or the management network can see or reach more than
+  they should.
 controls:
   - CTL.VSPHERE.VM.REMOTEDISP.001
   - CTL.VSPHERE.VDS.PROMISC.001
   - CTL.VSPHERE.FIREWALL.ENABLED.001
 escalation_threshold: 2
 compound_severity: critical
+scope_field: properties.vm.host
+linked_by_id:
+  - CTL.VSPHERE.FIREWALL.ENABLED.001
 preconditions:
   - network_access_vpc
 postconditions:

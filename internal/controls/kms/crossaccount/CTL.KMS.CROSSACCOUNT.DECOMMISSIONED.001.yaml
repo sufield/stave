@@ -18,7 +18,7 @@ description: >
   reconciled. Same incomplete-decommission family as
   CTL.KMS.GRANT.ORPHAN.001 (orphan grant principal),
   CTL.KMS.ALIAS.ORPHAN.001 (alias orphan), and
-  CTL.IAM.ROLE.GHOST.001 — debris that survives the
+  CTL.IAM.TRUST.GHOST.ACCOUNT.001 — debris that survives the
   decommission of its referent.
 domain: exposure
 severity: medium

@@ -205,7 +205,7 @@ func TestNoDeadAssetScopedChains(t *testing.T) {
 	}
 
 	for _, ch := range chains {
-		if ch.Scope != "" && ch.Scope != policy.ScopeAsset {
+		if ch.IsScopeGrouped() {
 			continue
 		}
 

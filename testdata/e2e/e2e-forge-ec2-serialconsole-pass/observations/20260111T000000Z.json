@@ -7,7 +7,7 @@
           "serial_console_access_enabled": false
         }
       },
-      "type": "aws_ec2_account_settings",
+      "type": "aws_ec2_account",
       "vendor": "aws"
     }
   ],

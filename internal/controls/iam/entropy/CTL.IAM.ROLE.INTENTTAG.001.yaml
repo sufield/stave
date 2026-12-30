@@ -42,7 +42,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "iam_role",
+        "kind": "role",
         "tags": {
           "role-type": "application"
         }
@@ -52,28 +52,51 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: iam_role
+      value: role
+    # If the tag list wasn't collected, this is undecided.
+    - field: properties.identity.tags
+      op: ne
+      value: ""
     - field: properties.identity.tags.role-type
       op: missing
 tests:
+  - name: "tags not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: "role"
+  - name: "null tags are undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: "role"
+          tags: null
   - name: "role with intent tag passes"
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/tagged"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           tags:
             role-type: application
   - name: "role without intent tag fails"
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:iam::123:role/untagged"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           tags: {}

@@ -189,8 +189,8 @@ aws configservice select-resource-config \
 | Tool | Best for | Multi-cloud |
 |---|---|---|
 | **Lean 4 extractors** | Formal verification, analysis algorithms | AWS (extensible) |
-| **Steampipe** | Ad-hoc queries, 150+ plugins | AWS, GCP, Azure, K8s |
-| **CloudQuery** | Scheduled pipelines, historical snapshots | AWS, GCP, Azure, K8s |
+| **Steampipe** | Ad-hoc queries, 150+ plugins | AWS, K8s |
+| **CloudQuery** | Scheduled pipelines, historical snapshots | AWS, K8s |
 | **AWS Config** | Teams already using Config | AWS only |
 | **Custom script** | Niche sources, exact field control | Anything |
 

@@ -12,7 +12,6 @@ severity: high
 compliance:
   nist_800_53_r5: "SI-10"
   soc2: "CC6.1"
-  hipaa: "164.312(a)(1)"
   ccm_v4: ["DSP-17", "AIS-06"]
 scope_tags:
   - aws

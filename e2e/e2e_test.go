@@ -12,16 +12,23 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 const e2eCaseTimeout = 90 * time.Second
 
 // TestE2E discovers and runs all e2e test cases under testdata/e2e/.
-// Each subdirectory is a test case with controls, observations, and expected output files.
+// Each subdirectory is a test case: controls.txt names its catalog controls,
+// controls/ has the test-only ones, and next to them are the observations and
+// the expected output files.
 //
 // Usage:
 //
@@ -40,10 +47,21 @@ func TestE2E(t *testing.T) {
 	bin := buildBinary(t)
 	root := findE2ERoot(t)
 
+	controls, err := casecontrols.Load(findRepoRoot(t))
+	if err != nil {
+		t.Fatal(err)
+	}
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		t.Fatalf("read e2e directory: %v", err)
 	}
+
+	var ran atomic.Int64
+	t.Cleanup(func() { // runs after the parallel cases
+		if ran.Load() == 0 {
+			t.Errorf("no e2e case ran from %s", root)
+		}
+	})
 
 	for _, entry := range entries {
 		if !entry.IsDir() {
@@ -51,6 +69,7 @@ func TestE2E(t *testing.T) {
 		}
 		name := entry.Name()
 		t.Run(name, func(t *testing.T) {
+			ran.Add(1)
 			t.Parallel()
 			// Heartbeat logs frame each subtest so a CI timeout points
 			// at exactly the case that hung. Without these, the
@@ -88,7 +107,7 @@ func TestE2E(t *testing.T) {
 					t.Logf(">>> COMPLETED E2E CASE: %s", name)
 				}
 			}()
-			runE2ECase(t, bin, filepath.Join(root, name))
+			runE2ECase(t, bin, filepath.Join(root, name), controls)
 		})
 	}
 }
@@ -116,7 +135,7 @@ func buildBinary(t *testing.T) string {
 	return bin
 }
 
-func findRepoRoot(t *testing.T) string {
+func findRepoRoot(t testing.TB) string {
 	t.Helper()
 	dir, err := os.Getwd()
 	if err != nil {
@@ -143,10 +162,65 @@ func findE2ERoot(t *testing.T) string {
 	return root
 }
 
-func runE2ECase(t *testing.T, bin, caseDir string) {
+func runE2ECase(t *testing.T, bin, caseDir string, controls *casecontrols.Cases) {
+	t.Helper()
+	runCase(t, bin, caseDir, controls.Write)
+	if name := filepath.Base(caseDir); controls.HasCopies(name) && passes(t, func(t testing.TB) {
+		runCase(t, bin, caseDir, controls.WriteWithoutCopies)
+	}) {
+		t.Errorf("%s passes with the catalog's controls: name them in its controls.txt, delete the copies in controls/, and remove it from %s", name, casecontrols.CopiesFile)
+	}
+}
+
+// quietTB is a test whose failure is only remembered.
+type quietTB struct {
+	testing.TB
+	failed bool
+}
+
+func (q *quietTB) Error(...any)          { q.failed = true }
+func (q *quietTB) Errorf(string, ...any) { q.failed = true }
+func (q *quietTB) Fatal(...any)          { q.failed = true; runtime.Goexit() }
+func (q *quietTB) Fatalf(string, ...any) { q.failed = true; runtime.Goexit() }
+func (q *quietTB) Logf(string, ...any)   {}
+
+// passes tells whether run ends without a failure, and doesn't fail t.
+func passes(t *testing.T, run func(testing.TB)) bool {
+	t.Helper()
+	q := &quietTB{TB: t}
+	done := make(chan struct{})
+	go func() { // Goexit ends its own goroutine
+		defer close(done)
+		run(q)
+	}()
+	<-done
+	return !q.failed
+}
+
+func TestPasses(t *testing.T) {
+	for name, tc := range map[string]struct {
+		run  func(testing.TB)
+		want bool
+	}{
+		"passes": {func(testing.TB) {}, true},
+		"errors": {func(t testing.TB) { t.Errorf("x") }, false},
+		"stops":  {func(t testing.TB) { t.Fatalf("x"); panic("went on after Fatalf") }, false},
+	} {
+		if got := passes(t, tc.run); got != tc.want {
+			t.Errorf("%s: %v, want %v", name, got, tc.want)
+		}
+	}
+}
+
+// runCase runs stave on a case with the controls that write puts together, and
+// compares the result with the expected files.
+func runCase(t testing.TB, bin, caseDir string, write func(caseDir, dir string) error) {
 	t.Helper()
 
-	ctlDir := filepath.Join(caseDir, "controls")
+	ctlDir := t.TempDir()
+	if err := write(caseDir, ctlDir); err != nil {
+		t.Fatal(err)
+	}
 	obsDir := filepath.Join(caseDir, "observations")
 	now := "2026-01-11T00:00:00Z"
 
@@ -157,7 +231,6 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 
 	// Use paths relative to repo root (matches golden file expectations)
 	relCaseDir, _ := filepath.Rel(repoRoot, caseDir)
-	relCtlDir, _ := filepath.Rel(repoRoot, ctlDir)
 	relObsDir, _ := filepath.Rel(repoRoot, obsDir)
 
 	ctx, cancel := context.WithTimeout(context.Background(), e2eCaseTimeout)
@@ -166,13 +239,14 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 	var cmd *exec.Cmd
 	if cmdFile := filepath.Join(caseDir, "command.txt"); fileExists(cmdFile) {
 		content := readFileTrimmed(t, cmdFile)
+		content = strings.ReplaceAll(content, "$CASE_DIR/controls", ctlDir)
 		content = strings.ReplaceAll(content, "$CASE_DIR", relCaseDir)
 		parts := strings.Fields(content)
 		cmd = exec.CommandContext(ctx, bin, parts...)
 	} else {
 		args := []string{
 			"apply",
-			"--controls", relCtlDir,
+			"--controls", ctlDir,
 			"--observations", relObsDir,
 			"--max-unsafe", "168h",
 			"--eval-time", now,
@@ -267,6 +341,7 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 		checkSummary(t, caseDir, out)
 		checkListLengths(t, caseDir, out)
 		checkFindingsCount(t, caseDir, out)
+		checkControls(t, caseDir, out)
 		checkInputHashes(t, caseDir, out)
 		checkSourceEvidence(t, caseDir, out)
 		checkFullOutput(t, caseDir, out)
@@ -294,7 +369,7 @@ func runE2ECase(t *testing.T, bin, caseDir string) {
 // assessment that `stave apply` failed (exit 3) and requires the gate to fail
 // too. Compound-only output lists no single-control findings, so a gate that
 // counted only the findings list passed it.
-func checkGateAgrees(t *testing.T, bin, repoRoot string, applyExit int, out []byte) {
+func checkGateAgrees(t testing.TB, bin, repoRoot string, applyExit int, out []byte) {
 	t.Helper()
 	if applyExit != 3 {
 		return
@@ -325,11 +400,11 @@ func checkGateAgrees(t *testing.T, bin, repoRoot string, applyExit int, out []by
 	}
 }
 
-func checkExitCode(t *testing.T, caseDir string, got int, stdout, stderr []byte) {
+func checkExitCode(t testing.TB, caseDir string, got int, stdout, stderr []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.exit")
 	if !fileExists(path) {
-		return
+		t.Fatalf("case %s: no expected.exit: every case states the exit code it expects, or it would pass whatever stave does", caseDir)
 	}
 	want := readFileTrimmed(t, path)
 	if strconv.Itoa(got) != want {
@@ -352,7 +427,7 @@ func truncate(b []byte, n int) string {
 	return string(b[:n]) + "\n(...truncated " + strconv.Itoa(len(b)-n) + " bytes)"
 }
 
-func checkStderrPattern(t *testing.T, caseDir string, stderr string) {
+func checkStderrPattern(t testing.TB, caseDir string, stderr string) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.err.txt")
 	if !fileExists(path) {
@@ -365,7 +440,7 @@ func checkStderrPattern(t *testing.T, caseDir string, stderr string) {
 	}
 }
 
-func checkSummary(t *testing.T, caseDir string, stdout []byte) {
+func checkSummary(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.summary.json")
 	if !fileExists(path) {
@@ -382,7 +457,7 @@ func checkSummary(t *testing.T, caseDir string, stdout []byte) {
 // checkListLengths compares the length of each named top-level list in the
 // output (indeterminate, unevaluated_assets, ...) with
 // expected.list_lengths.json.
-func checkListLengths(t *testing.T, caseDir string, stdout []byte) {
+func checkListLengths(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.list_lengths.json")
 	if !fileExists(path) {
@@ -399,7 +474,7 @@ func checkListLengths(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkFindingsCount(t *testing.T, caseDir string, stdout []byte) {
+func checkFindingsCount(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.findings.count")
 	if !fileExists(path) {
@@ -413,7 +488,34 @@ func checkFindingsCount(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkInputHashes(t *testing.T, caseDir string, stdout []byte) {
+// checkControls compares the control IDs of the findings with
+// expected.controls.txt: one ID per line, sorted. It is written by hand, from
+// what the case is meant to show, and regengoldens leaves it alone.
+func checkControls(t testing.TB, caseDir string, stdout []byte) {
+	t.Helper()
+	path := filepath.Join(caseDir, "expected.controls.txt")
+	if !fileExists(path) {
+		return
+	}
+	var doc struct {
+		Findings []struct {
+			ControlID string `json:"control_id"`
+		} `json:"findings"`
+	}
+	if err := json.Unmarshal(stdout, &doc); err != nil {
+		t.Fatalf("case %s: parse stdout: %v", caseDir, err)
+	}
+	var ids []string
+	for _, f := range doc.Findings {
+		ids = append(ids, f.ControlID)
+	}
+	slices.Sort(ids)
+	if got, want := strings.Join(ids, "\n"), readFileTrimmed(t, path); got != want {
+		t.Fatalf("case %s: controls with a finding differ from %s\nexpected:\n%s\nactual:\n%s", caseDir, path, want, got)
+	}
+}
+
+func checkInputHashes(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.input_hashes.json")
 	if !fileExists(path) {
@@ -427,7 +529,7 @@ func checkInputHashes(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkSourceEvidence(t *testing.T, caseDir string, stdout []byte) {
+func checkSourceEvidence(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.source_evidence.json")
 	if !fileExists(path) {
@@ -455,7 +557,7 @@ func checkSourceEvidence(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkFullOutput(t *testing.T, caseDir string, stdout []byte) {
+func checkFullOutput(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.out.json")
 	if !fileExists(path) {
@@ -492,7 +594,7 @@ func checkFullOutput(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkSARIF(t *testing.T, caseDir string, stdout []byte) {
+func checkSARIF(t testing.TB, caseDir string, stdout []byte) {
 	t.Helper()
 	path := filepath.Join(caseDir, "expected.out.sarif")
 	if !fileExists(path) {
@@ -522,7 +624,7 @@ func checkSARIF(t *testing.T, caseDir string, stdout []byte) {
 	}
 }
 
-func checkGeneratedFile(t *testing.T, caseDir string) {
+func checkGeneratedFile(t testing.TB, caseDir string) {
 	t.Helper()
 	pathFile := filepath.Join(caseDir, "expected.generated.path")
 	hashFile := filepath.Join(caseDir, "expected.generated.sha256")
@@ -558,7 +660,7 @@ func fileExists(path string) bool {
 // expected.* file that drives a stdout-JSON validator. The set
 // covers every check that calls extractJSONPath / json.Unmarshal
 // on captured stdout (checkSummary, checkListLengths, checkFindingsCount,
-// checkInputHashes, checkSourceEvidence, checkFullOutput,
+// checkControls, checkInputHashes, checkSourceEvidence, checkFullOutput,
 // checkSARIF). Adding a new JSON-shape expected file later
 // requires extending this list; the gate just below uses the
 // same predicate.
@@ -566,6 +668,7 @@ func expectsJSONStdout(caseDir string) bool {
 	return fileExists(filepath.Join(caseDir, "expected.summary.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.list_lengths.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.findings.count")) ||
+		fileExists(filepath.Join(caseDir, "expected.controls.txt")) ||
 		fileExists(filepath.Join(caseDir, "expected.input_hashes.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.source_evidence.json")) ||
 		fileExists(filepath.Join(caseDir, "expected.out.json")) ||
@@ -593,7 +696,7 @@ func argsContainFormat(caseDir string) bool {
 	return false
 }
 
-func readFileTrimmed(t *testing.T, path string) string {
+func readFileTrimmed(t testing.TB, path string) string {
 	t.Helper()
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -602,7 +705,7 @@ func readFileTrimmed(t *testing.T, path string) string {
 	return strings.TrimSpace(string(data))
 }
 
-func readFileBytes(t *testing.T, path string) []byte {
+func readFileBytes(t testing.TB, path string) []byte {
 	t.Helper()
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -611,7 +714,7 @@ func readFileBytes(t *testing.T, path string) []byte {
 	return data
 }
 
-func canonicalJSON(t *testing.T, data []byte) string {
+func canonicalJSON(t testing.TB, data []byte) string {
 	t.Helper()
 	var v any
 	if err := json.Unmarshal(data, &v); err != nil {
@@ -620,7 +723,7 @@ func canonicalJSON(t *testing.T, data []byte) string {
 	return marshalCanonical(t, v)
 }
 
-func marshalCanonical(t *testing.T, v any) string {
+func marshalCanonical(t testing.TB, v any) string {
 	t.Helper()
 	b, err := json.Marshal(v)
 	if err != nil {
@@ -632,7 +735,7 @@ func marshalCanonical(t *testing.T, v any) string {
 	return string(sorted)
 }
 
-func extractJSONPath(t *testing.T, data []byte, keys ...string) string {
+func extractJSONPath(t testing.TB, data []byte, keys ...string) string {
 	t.Helper()
 	var current any
 	if err := json.Unmarshal(data, &current); err != nil {
@@ -648,7 +751,7 @@ func extractJSONPath(t *testing.T, data []byte, keys ...string) string {
 	return marshalCanonical(t, current)
 }
 
-func countJSONArrayPath(t *testing.T, data []byte, key string) int {
+func countJSONArrayPath(t testing.TB, data []byte, key string) int {
 	t.Helper()
 	var m map[string]any
 	if err := json.Unmarshal(data, &m); err != nil {

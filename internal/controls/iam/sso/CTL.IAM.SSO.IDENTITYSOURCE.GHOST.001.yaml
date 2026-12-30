@@ -39,7 +39,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_iam_sso_config
+  - aws_sso_instance
 params:
   attack_stage: initial_access
   blast_radius:
@@ -110,7 +110,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:sso:::instance/ssoins-ghost/config"
-      asset_type: aws_iam_sso_config
+      asset_type: aws_sso_instance
       vendor: aws
       properties:
         identity:
@@ -123,7 +123,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sso:::instance/ssoins-valid/config"
-      asset_type: aws_iam_sso_config
+      asset_type: aws_sso_instance
       vendor: aws
       properties:
         identity:
@@ -136,7 +136,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sso:::instance/ssoins-default/config"
-      asset_type: aws_iam_sso_config
+      asset_type: aws_sso_instance
       vendor: aws
       properties:
         identity:

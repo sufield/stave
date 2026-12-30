@@ -57,6 +57,7 @@ After the findings table, the output shows:
   - `its controls read none of the fields it has`: the type is right, but the asset's property paths don't match what the controls read.
 
   `stave lint` warns about the first case before you evaluate (`UNKNOWN_ASSET_TYPE`). With `--strict` that warning exits 2.
+- **Wrong kind** (`unlisted_kinds` in the JSON; when present): assets with a kind that Stave's list of asset types doesn't allow, e.g. `aws_iam_role has identity.kind "iam_role", expected role`. No control asks for such a kind, so Stave treats it as not collected, and the controls that depend on it are undecided. `stave lint` warns about it before you evaluate (`UNLISTED_ASSET_KIND`).
 - **Compound Chains** and **Near-Miss Chains** (when present). Only the highest-severity near-miss chain is shown, marked `(undecided: data is missing)` or `(not evaluated)` when its missing control is not known to pass; when there are more, the output prints the count and the command to list them all: `stave apply <same flags> --format json | jq '.near_miss_chains'`
 - **Last seen** (when the asset is missing from the newest snapshot): when it was last captured, on each finding and chain. SARIF has it as `stave/asset_last_seen_at` and `stave/unseen_assets`. See [what "not seen" means](../evaluation-semantics.md#assets-missing-from-the-newest-snapshot).
 - **Chains not fully checked** (when present): chains that did not fire, but may be complete because data is missing. At least one control fails, the failing and undecided controls together reach the chain's `escalation_threshold`, and none of its `required_controls` holds. When `Missing:` names `account_id` or a field such as `network.vpc_id`, the chain links resources by it, and they don't have it. Only the most severe one is shown; list them all with `jq '.unchecked_chains'`. They don't change the exit code, and `--findings-only` hides them
@@ -145,7 +146,6 @@ stave lint --in testdata/e2e/e2e-01-violation/controls --kind control --format s
 | Code | Meaning |
 |------|---------|
 | 0 | Success (no violations, or command completed) |
-| 1 | Security-audit gating (findings exceed `--fail-on` threshold) |
 | 2 | Invalid input (bad flags, malformed files) |
 | 3 | Violations found |
 | 4 | Internal error |

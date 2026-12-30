@@ -19,7 +19,7 @@
     },
     {
       "id": "arn:aws:config:us-east-1:111122223333:delivery-channel/default",
-      "type": "aws_config_recorder",
+      "type": "aws_config_delivery_channel",
       "vendor": "aws",
       "properties": {
         "compliance": {

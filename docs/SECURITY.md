@@ -122,7 +122,7 @@ Stave never requires, reads, or processes cloud credentials:
 - **Source type validation is local** — The `generated_by.source_type` field is validated against a built-in allowlist. Accepted source types do not imply cloud API access; all inputs are local snapshot files. Run `stave version --capabilities` to see the current allowlist.
 - **No credential environment variables** — Stave does not read `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_PROFILE`, `GOOGLE_APPLICATION_CREDENTIALS`, or any other credential-related environment variable. The only environment variable Stave reads is `NO_COLOR` (per [no-color.org](https://no-color.org/)).
 - **No credential files** — Stave does not read `~/.aws/credentials`, `~/.aws/config`, service account key files, or any credential store.
-- **No cloud API calls** — Stave never contacts AWS, GCP, Azure, or any other cloud API. All input is local files.
+- **No cloud API calls** — Stave never contacts AWS or any other cloud API. All input is local files.
 - **Snapshot export is external** — Users export configuration snapshots using their own tools (AWS CLI, Terraform) outside of Stave. Stave reads the resulting local files only.
 
 The `internal/platform/logging/sanitize.go` file contains a list of sensitive key patterns (`token`, `secret`, `password`, etc.) used to sanitize values from log output. This is **defensive log hygiene** — it prevents accidental logging of secrets that users might pass as CLI arguments. Stave does not consume or process these values.

@@ -26,7 +26,6 @@ type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
   - aws_fsx_file_system
-  - aws_fsx_filesystem
 params:
   attack_stage: exfiltration
 observation_fields:
@@ -44,7 +43,7 @@ remediation:
   example: |
     {
       "storage": {
-        "kind": "fsx_filesystem",
+        "kind": "file_system",
         "encryption": {
           "at_rest_enabled": true,
           "uses_cmk": true
@@ -55,7 +54,7 @@ unsafe_predicate:
   all:
     - field: properties.storage.kind
       op: eq
-      value: fsx_filesystem
+      value: file_system
     - field: properties.storage.encryption.at_rest_enabled
       op: eq
       value: true
@@ -67,11 +66,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:fsx:us-east-1:111122223333:file-system/fs-abc123"
-      asset_type: aws_fsx_filesystem
+      asset_type: aws_fsx_file_system
       vendor: aws
       properties:
         storage:
-          kind: fsx_filesystem
+          kind: file_system
           encryption:
             at_rest_enabled: true
             uses_cmk: false
@@ -79,11 +78,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:fsx:us-east-1:111122223333:file-system/fs-abc123"
-      asset_type: aws_fsx_filesystem
+      asset_type: aws_fsx_file_system
       vendor: aws
       properties:
         storage:
-          kind: fsx_filesystem
+          kind: file_system
           encryption:
             at_rest_enabled: true
             uses_cmk: true
@@ -91,10 +90,10 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:fsx:us-east-1:111122223333:file-system/fs-abc123"
-      asset_type: aws_fsx_filesystem
+      asset_type: aws_fsx_file_system
       vendor: aws
       properties:
         storage:
-          kind: fsx_filesystem
+          kind: file_system
           encryption:
             at_rest_enabled: true

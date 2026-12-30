@@ -5,11 +5,11 @@
   "assets": [
     {
       "id": "fs-0abc123def456",
-      "type": "aws_efs_filesystem",
+      "type": "aws_efs_file_system",
       "vendor": "aws",
       "properties": {
         "filesystem": {
-          "kind": "efs_filesystem",
+          "kind": "efs",
           "resilience": {
             "multi_az": true
           }

@@ -19,7 +19,7 @@ compliance:
   fedramp_moderate: "SC-7"
   pci_dss_v4.0: "1.2.1"
   soc2: "CC6.6"
-  hipaa: "164.312(e)(1)"
+  hipaa: "164.312(a)(1)"
   ccm_v4: ["IVS-03", "IVS-06"]
 scope_tags:
   - aws
@@ -34,7 +34,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_ec2_subnet
+  - aws_vpc_subnet
 params:
   attack_stage: initial_access
 observation_fields:

@@ -6,6 +6,7 @@
   "properties": {
     "controller_manager": {
       "additionalProperties": true,
+      "description": "Read by control(s): CTL.K8S.CM.ROOT.CA.001, CTL.K8S.CM.SA.KEY.001",
       "properties": {
         "bind_address": {
           "description": "Read by control(s): CTL.K8S.CM.BIND.ADDR.001",

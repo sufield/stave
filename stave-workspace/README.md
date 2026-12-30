@@ -57,12 +57,12 @@ The Dockerfile pins everything explicitly: Go toolchain (matches
 To bump a version, edit the `ARG` lines at the top of the Dockerfile
 and re-`coder templates push`.
 
-To install additional Steampipe plugins (e.g. GCP, Kubernetes), add
+To install additional Steampipe plugins (e.g. Kubernetes), add
 them to the Dockerfile's plugin-install step or run inside the
 workspace after creation:
 
 ```bash
-steampipe plugin install gcp
+steampipe plugin install kubernetes
 ```
 
 To skip the auto-clone of `~/stave` (e.g. you only need the
@@ -79,8 +79,8 @@ read-only `/opt/stave/` tree), edit the agent `startup_script` in
 - **It does not include AWS credentials.** Adopters configure their
   own `aws configure` inside the workspace if they want to evaluate
   their own snapshots. The bundled examples run entirely offline.
-- **It does not preinstall non-AWS Steampipe plugins.** GCP, Azure,
-  Kubernetes, and others are one `steampipe plugin install` away —
+- **It does not preinstall non-AWS Steampipe plugins.** Kubernetes
+  and others are one `steampipe plugin install` away —
   not bundled to keep the image lean.
 
 ## A note on what's verified vs. what depends on your Coder install

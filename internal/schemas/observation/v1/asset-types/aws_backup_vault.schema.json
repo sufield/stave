@@ -34,7 +34,7 @@
           ]
         },
         "has_backup": {
-          "description": "Read by 4 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
+          "description": "Read by 5 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
           "type": [
             "boolean",
             "null"
@@ -48,7 +48,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 8 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
+          "description": "Read by 9 controls: CTL.BACKUP.ENCRYPT.001, CTL.BACKUP.ENCRYPT.CMK.001, CTL.BACKUP.EXISTS.001, …",
           "type": [
             "string",
             "null"
@@ -151,35 +151,6 @@
         },
         "kind": {
           "description": "Read by control(s): CTL.BACKUP.REPLICATION.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
-    "resilience": {
-      "additionalProperties": true,
-      "properties": {
-        "backup": {
-          "additionalProperties": true,
-          "properties": {
-            "export": {
-              "additionalProperties": true,
-              "properties": {
-                "has_ghost_s3": {
-                  "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                }
-              }
-            }
-          }
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
           "type": [
             "string",
             "null"

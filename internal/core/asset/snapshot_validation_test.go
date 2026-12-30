@@ -8,29 +8,6 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
-func TestSnapshotsCheckTimeSanity_DedupesDuplicateTimestamps(t *testing.T) {
-	ts := time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC)
-	snaps := Snapshots{
-		{CapturedAt: ts},
-		{CapturedAt: ts},
-		{CapturedAt: ts},
-	}
-
-	ctx := snaps.analyze()
-	issues := snaps.checkTimeSanity(ctx, time.Time{})
-
-	dupCount := 0
-	for _, issue := range issues {
-		if issue.RuleID == diag.RuleDuplicateTimestamp {
-			dupCount++
-		}
-	}
-
-	if dupCount != 1 {
-		t.Fatalf("duplicate timestamp issue count = %d, want 1 (%v)", dupCount, issues)
-	}
-}
-
 func TestSnapshotsCheckIdentityConsistency_DeterministicOrdering(t *testing.T) {
 	snaps := Snapshots{
 		{

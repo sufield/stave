@@ -30,7 +30,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_notebook_instance]
 params:
   attack_stage: exfiltration
 remediation:
@@ -67,7 +67,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/ml-notebook"
-      asset_type: aws_sagemaker_notebook
+      asset_type: aws_sagemaker_notebook_instance
       vendor: aws
       properties:
         compute:
@@ -79,7 +79,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/ml-notebook"
-      asset_type: aws_sagemaker_notebook
+      asset_type: aws_sagemaker_notebook_instance
       vendor: aws
       properties:
         compute:
@@ -91,7 +91,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/dev-notebook"
-      asset_type: aws_sagemaker_notebook
+      asset_type: aws_sagemaker_notebook_instance
       vendor: aws
       properties:
         compute:

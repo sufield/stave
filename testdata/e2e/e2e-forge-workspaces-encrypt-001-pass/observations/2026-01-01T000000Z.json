@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "ws-abc123",
-      "type": "aws_workspace",
+      "type": "aws_workspaces_workspace",
       "vendor": "aws",
       "properties": {
         "compute": {

@@ -46,7 +46,7 @@ remediation:
   example: |
     {
       "container": {
-        "kind": "ecs_task_definition",
+        "kind": "task_definition",
         "network": {
           "nfw_proxy_enabled": true,
           "proxy_env_configured": true
@@ -57,7 +57,7 @@ unsafe_predicate:
   all:
     - field: properties.container.kind
       op: eq
-      value: ecs_task_definition
+      value: task_definition
     - field: properties.container.network.nfw_proxy_enabled
       op: eq
       value: true
@@ -73,7 +73,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: ecs_task_definition
+          kind: task_definition
           network:
             nfw_proxy_enabled: true
             proxy_env_configured: false
@@ -85,7 +85,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: ecs_task_definition
+          kind: task_definition
           network:
             nfw_proxy_enabled: true
             proxy_env_configured: true
@@ -97,7 +97,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: ecs_task_definition
+          kind: task_definition
           network:
             nfw_proxy_enabled: false
             proxy_env_configured: false

@@ -49,7 +49,7 @@
       "vendor": "aws",
       "properties": {
         "compute": {
-          "kind": "lambda_function",
+          "kind": "function",
           "bedrock": {
             "is_agent_tool": true,
             "role_reaches_phi_bucket": false

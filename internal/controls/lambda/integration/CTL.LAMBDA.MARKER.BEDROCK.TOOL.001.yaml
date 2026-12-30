@@ -43,7 +43,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: lambda_function
+      value: function
     - field: properties.compute.bedrock.is_agent_tool
       op: eq
       value: true

@@ -25,7 +25,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_backup_vault]
+applicable_asset_types: [aws_backup_plan]
 params:
   attack_stage: exfiltration
   blast_radius:

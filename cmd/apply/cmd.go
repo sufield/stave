@@ -38,7 +38,7 @@ func (o *SharedOptions) bindCommon(cmd *cobra.Command, defaultFormat cmdutil.Out
 	o.Controls.Register(cmd, true)
 
 	f.StringVarP(&o.ObservationsDir, "observations", "o", "observations", "Path to observation snapshots directory")
-	f.StringArrayVar(&o.Packs, "pack", nil, "Scope evaluation to a concern pack (repeatable). Example: stave apply --pack entropy -o snapshot/")
+	f.StringArrayVar(&o.Packs, "pack", nil, "Scope evaluation to a concern or compliance framework pack (repeatable). Example: stave apply --pack hipaa -o snapshot/")
 	f.StringSliceVar(&o.Services, "services", nil, "Scope evaluation to controls for these AWS services (comma-separated). Example: stave apply --services iam,s3 -o snapshot/")
 	f.BoolVar(&o.AllStaged, "all", false, "Evaluate the full catalog and print findings grouped per service, then compound, then a summary")
 	f.StringSliceVar(&o.ExcludeLifecycle, "exclude-lifecycle", nil, "Exclude controls with these lifecycle statuses (e.g. eol,sunset)")
@@ -114,7 +114,8 @@ Inputs:
                             (repeatable or comma-separated; default: builtin)
   --exclude-controls        Control IDs to leave out of the run (comma-separated)
   --observations, -o        Path to observation snapshots directory (default: observations)
-  --pack                    Scope evaluation to a concern pack's controls (repeatable;
+  --pack                    Scope evaluation to a pack's controls: a concern such as
+                            entropy, or a compliance framework such as hipaa (repeatable;
                             see "stave plan --packs")
   --services                Scope evaluation to controls for these AWS services
                             (comma-separated, e.g. iam,s3 — see "stave plan")
@@ -153,7 +154,7 @@ Remediation scope:
 		Example: `  # Standard evaluation
   stave apply --controls ./controls --observations ./obs --format json
 
-  # Scope evaluation to one concern pack
+  # Scope evaluation to one pack
   stave apply --pack entropy --observations ./obs
 
   # Apply acknowledgments, exceptions and exemptions from "stave exempt"

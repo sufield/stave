@@ -40,7 +40,7 @@ remediation:
   example: |
     {
       "api": {
-        "kind": "gateway",
+        "kind": "rest_api",
         "access": {
           "has_unauthenticated_routes": false
         }
@@ -50,7 +50,7 @@ unsafe_predicate:
   all:
     - field: properties.api.kind
       op: eq
-      value: gateway
+      value: rest_api
     - field: properties.api.access.has_unauthenticated_routes
       op: eq
       value: true

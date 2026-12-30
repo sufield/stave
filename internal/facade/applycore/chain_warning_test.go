@@ -14,6 +14,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	"github.com/sufield/stave/internal/chains"
 	"github.com/sufield/stave/internal/controls"
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 const orphanWarning = "chain references non-existent control — will never fire for this ID"
@@ -89,7 +90,8 @@ func TestRun_BuiltinControlsNotLoaded(t *testing.T) {
 		builtin = "CTL.EC2.IMDSV2.001"
 		missing = "CTL.EC2.DOES.NOT.EXIST.001"
 	)
-	own := controlset.Dir(fixtureGhostref + "/controls")
+	ownDir := casecontrols.Dir(t, "../../..", "e2e-forge-iam-policy-ghostref-pass")
+	own := controlset.Dir(ownDir)
 
 	t.Run("built-in chains", func(t *testing.T) {
 		if got := chainWarnings(t, Inputs{Controls: own}); len(got) != 0 {
@@ -129,7 +131,7 @@ compound_severity: high
 	// The fix that the warning gives must work.
 	t.Run("own chain after the fix", func(t *testing.T) {
 		dir := t.TempDir()
-		if err := os.CopyFS(dir, os.DirFS(fixtureGhostref+"/controls")); err != nil {
+		if err := os.CopyFS(dir, os.DirFS(ownDir)); err != nil {
 			t.Fatal(err)
 		}
 		data, err := fs.ReadFile(controls.FS, "ec2/network/"+builtin+".yaml")

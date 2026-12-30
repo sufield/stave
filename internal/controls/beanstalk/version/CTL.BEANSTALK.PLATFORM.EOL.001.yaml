@@ -29,7 +29,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elasticbeanstalk_environment, aws_elastic_beanstalk_environment]
+applicable_asset_types: [aws_elastic_beanstalk_environment]
 params:
   attack_stage: initial_access
 remediation:

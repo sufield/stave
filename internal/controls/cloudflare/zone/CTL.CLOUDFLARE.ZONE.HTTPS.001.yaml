@@ -8,7 +8,7 @@ domain: encryption
 severity: high
 compliance:
   nist_800_53_r5: "SC-8"
-  pci_dss_v4: "4.1"
+  pci_dss_v4.0: "4.1"
   soc2: "CC6.7"
 scope_tags: [cloudflare]
 taxonomy:

@@ -29,7 +29,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_organization]
 params:
   attack_stage: lateral_movement
 remediation:

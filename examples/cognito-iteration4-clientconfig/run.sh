@@ -16,7 +16,7 @@ cognito_demo_run \
     "open-redirect-config:scenario:$script_dir/fixtures/open-redirect-config/observations" \
     <<'EOF'
 Iteration 4 covers OAuth flow security, token validity, and
-callback-URL hygiene on aws_cognito_user_pool_client assets.
+callback-URL hygiene on aws_cognito_app_client assets.
 15 individual controls plus 2 catalog chains:
 cognito_client_openredirect and cognito_client_longtoken.
 

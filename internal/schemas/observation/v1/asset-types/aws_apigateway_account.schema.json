@@ -1,0 +1,53 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_account observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "account": {
+          "additionalProperties": true,
+          "properties": {
+            "throttle_reviewed": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCOUNT.THROTTLE.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "alarms": {
+          "additionalProperties": true,
+          "properties": {
+            "has_configchange_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.CONFIGCHANGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_resource_policy_change_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.RESOURCEPOLICY.CHANGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.APIGATEWAY.ACCOUNT.THROTTLE.DEFAULT.001, CTL.APIGATEWAY.ALARM.CONFIGCHANGE.001, CTL.APIGATEWAY.ALARM.RESOURCEPOLICY.CHANGE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_account Properties",
+  "type": "object"
+}

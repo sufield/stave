@@ -11,7 +11,6 @@ domain: exposure
 severity: high
 compliance:
   nist_800_53_r5: "SC-7"
-  hipaa: "164.312(e)(1)"
   fedramp_moderate: "SI-3"
   ccm_v4: ["IVS-09"]
 scope_tags:
@@ -39,6 +38,40 @@ unsafe_predicate:
     - field: properties.cdn.kind
       op: eq
       value: distribution
-    - field: properties.cdn.waf_web_acl_id
-      op: missing
-      value: true
+    # If the web ACL wasn't collected, this is undecided.
+    - any:
+        - field: properties.cdn.waf_web_acl_id
+          op: eq
+          value: ""
+        - field: properties.cdn.waf_web_acl_id
+          op: eq
+          value: null
+tests:
+  - name: "web ACL not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"cdn": {"kind": "distribution"}}
+  - name: "null: no web ACL"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"cdn": {"kind": "distribution", "waf_web_acl_id": null}}
+  - name: "empty: no web ACL"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"cdn": {"kind": "distribution", "waf_web_acl_id": ""}}
+  - name: "a web ACL passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_cloudfront_distribution
+      vendor: aws
+      properties: {"cdn": {"kind": "distribution", "waf_web_acl_id": "arn:aws:wafv2:us-east-1:111122223333:global/webacl/a/1"}}

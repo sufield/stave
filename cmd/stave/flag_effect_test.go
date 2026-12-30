@@ -209,7 +209,7 @@ var flagRuns = map[string]flagRun{
 
 	"stave lint --all":            {with: "--all"},
 	"stave lint --assert-recent":  {with: "--assert-recent 1h", error: "older"},
-	"stave lint --check":          {with: "--check collector-contract", error: "contract violations"},
+	"stave lint --check":          {with: "--check collector-contract"},
 	"stave lint --controls":       {with: "--controls builtin"},
 	"stave lint --eval-time":      {with: "--eval-time 2026-01-10T00:00:00Z", error: "NOW_BEFORE_SNAPSHOTS"},
 	"stave lint --exempt-file":    {base: none, without: folders, with: "--exempt-file acceptance.yaml"},

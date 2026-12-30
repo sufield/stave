@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_shield_subscription",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_shield_subscription observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_shield_subscription observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "account": {
       "additionalProperties": true,
@@ -47,23 +47,6 @@
             },
             "emergency_contacts_configured": {
               "description": "Read by control(s): CTL.SHIELD.CONTACTS.MISSING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        }
-      }
-    },
-    "network": {
-      "additionalProperties": true,
-      "properties": {
-        "shield": {
-          "additionalProperties": true,
-          "properties": {
-            "protected": {
-              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
               "type": [
                 "boolean",
                 "null"

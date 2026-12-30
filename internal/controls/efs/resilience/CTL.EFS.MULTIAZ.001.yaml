@@ -21,7 +21,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_efs_file_system, aws_efs_filesystem]
+applicable_asset_types: [aws_efs_file_system]
 params:
   attack_stage: resilience
 remediation:
@@ -32,7 +32,7 @@ remediation:
   example: |
     {
       "filesystem": {
-        "kind": "efs_filesystem",
+        "kind": "efs",
         "resilience": { "multi_az": true }
       }
     }
@@ -40,7 +40,7 @@ unsafe_predicate:
   all:
     - field: properties.filesystem.kind
       op: eq
-      value: efs_filesystem
+      value: efs
     - field: properties.filesystem.resilience.multi_az
       op: eq
       value: false

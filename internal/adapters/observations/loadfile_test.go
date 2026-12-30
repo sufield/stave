@@ -2,11 +2,12 @@ package observations
 
 import (
 	"errors"
-	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )

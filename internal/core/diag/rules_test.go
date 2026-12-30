@@ -31,7 +31,7 @@ func TestRuleIDs_Unique(t *testing.T) {
 		RuleNoControls, RuleControlBadIDFormat, RuleControlBadSeverity,
 		RuleControlBadType, RuleControlEmptyPredicate, RuleControlUnsupportedOperator,
 		RuleControlNeverMatches, RuleNoSnapshots, RuleSingleSnapshot,
-		RuleDuplicateAssetID, RuleSnapshotsUnsorted, RuleDuplicateTimestamp,
+		RuleDuplicateAssetID, RuleSnapshotsUnsorted,
 		RuleSpanLessThanMaxUnsafe, RuleAssetIDReusedTypes, RuleAssetSingleAppearance,
 		RuleAmbiguousTags,
 		RuleSchemaViolation, RuleUnsupportedSchemaVersion,

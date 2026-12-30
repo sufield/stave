@@ -68,7 +68,7 @@ func RejectConflicts(snapshots []asset.Snapshot, files []string) error {
 			check(key{at, "asset", a.ID}, files[i], a)
 		}
 		for _, ident := range snap.Identities {
-			check(key{at, "identity", ident.ID}, files[i], asset.Asset(ident))
+			check(key{at, "identity", ident.ID}, files[i], asset.Asset{ID: ident.ID, Type: ident.Type, Vendor: ident.Vendor, Properties: ident.Properties, Source: ident.Source})
 		}
 	}
 	if msg == nil {

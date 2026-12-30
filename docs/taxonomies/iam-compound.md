@@ -57,7 +57,7 @@ path. The unit of analysis is the tuple, not the row.
 
 ### 1.3 `principal_chain.ecs_task_public_lb_to_sensitive_data`
 
-**Asset types:** `aws_ecs_task_definition`, `aws_iam_role`, `aws_elbv2_load_balancer`, `aws_s3_bucket`
+**Asset types:** `aws_ecs_task_definition`, `aws_iam_role`, `aws_elb`, `aws_s3_bucket`
 
 **Corpus citation:** `MITRE:T1078.004`, `csa:top-threats-2024:t1`
 

@@ -226,8 +226,7 @@ func TestMeasureGhostPropertyPaths(t *testing.T) {
 	controls, _ := loadCatalog(t)
 	contract, err := collectorcontract.Load()
 	if err != nil {
-		t.Skipf("collector contract not available: %v", err)
-		return
+		t.Fatalf("load internal/collectorcontract/collector-contract.yaml: %v", err)
 	}
 	contracted := contract.FieldIndex()
 	ghosts := 0
@@ -299,8 +298,8 @@ func TestMeasureUndocumentedExports(t *testing.T) {
 // ============================================================
 
 func TestMeasureGritQLViolations(t *testing.T) {
-	if _, err := os.Stat("../.grit"); os.IsNotExist(err) {
-		t.Skip("no .grit directory")
+	if _, err := os.Stat("../.grit"); err != nil {
+		t.Fatalf("GritQL patterns: %v", err)
 	}
 	// grit check exits non-zero on violations; count lines
 	out, _ := runShell(t, "cd .. && grit check --grit-dir .grit internal/controls/ 2>&1 | grep -c 'error\\|warning' || true")
@@ -332,8 +331,7 @@ func TestMeasureBuildTime(t *testing.T) {
 	out, err := runShell(t, "cd .. && make build 2>&1")
 	elapsed := time.Since(start)
 	if err != nil {
-		t.Skipf("make build failed: %s", out)
-		return
+		t.Fatalf("make build failed: %s", out)
 	}
 	qmRecord(t, "build_time_seconds", fmt.Sprintf("%.1f", elapsed.Seconds()))
 }
@@ -346,8 +344,7 @@ func TestMeasureTestTime(t *testing.T) {
 	out, err := runShell(t, "cd .. && make test 2>&1")
 	elapsed := time.Since(start)
 	if err != nil {
-		t.Skipf("make test failed: %s", out)
-		return
+		t.Fatalf("make test failed: %s", out)
 	}
 	qmRecord(t, "test_time_seconds", fmt.Sprintf("%.1f", elapsed.Seconds()))
 }

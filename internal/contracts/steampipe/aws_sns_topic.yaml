@@ -50,7 +50,7 @@ _unmatched_paths:
 operations:
   - kind: static
     path: properties.messaging.kind
-    value: sns_topic
+    value: topic
 
   - kind: field
     path: properties.messaging.id

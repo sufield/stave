@@ -26,7 +26,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [vsphere_vm]
+applicable_asset_types: [vsphere_esxi_host]
 params:
   attack_stage: credential_access
 remediation:

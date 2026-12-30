@@ -10,7 +10,7 @@
           "kind": "route_table"
         }
       },
-      "type": "aws_route_table",
+      "type": "aws_vpc_route_table",
       "vendor": "aws"
     }
   ],

@@ -24,6 +24,17 @@ func TestIsRunnableFixture(t *testing.T) {
 			t.Fatal("fixture with controls/+observations/ should be runnable")
 		}
 	})
+	t.Run("controls.txt", func(t *testing.T) {
+		dir := t.TempDir()
+		os.WriteFile(filepath.Join(dir, "controls.txt"), []byte("CTL.S3.PUBLIC.001\n"), 0o644)
+		os.MkdirAll(filepath.Join(dir, "observations"), 0o755)
+		if !isRunnableFixture(dir) {
+			t.Fatal("fixture with controls.txt+observations/ should be runnable")
+		}
+		if _, ok := fixtureDomains(dir)["s3"]; !ok {
+			t.Fatal("controls.txt should give the fixture its domain")
+		}
+	})
 	t.Run("empty", func(t *testing.T) {
 		dir := t.TempDir()
 		if isRunnableFixture(dir) {
@@ -117,5 +128,16 @@ func TestListLengthsGolden(t *testing.T) {
 	}
 	if cat, _ := classifyDiff("expected.list_lengths.json", got, got); cat != catClean {
 		t.Fatalf("unchanged lengths must be CLEAN, got %v", cat)
+	}
+}
+
+func TestClassifyChangedPaths_Pack(t *testing.T) {
+	const pack = packDir + "s3.yaml"
+	if _, err := os.Stat("../../../" + pack); err != nil {
+		t.Fatalf("no pack at the path the tool looks for: %v", err)
+	}
+	domains, outOfScope := classifyChangedPaths("stave/"+pack+"\n", "stave/")
+	if _, ok := domains["s3"]; !ok || len(outOfScope) != 0 {
+		t.Errorf("domains %v, out of scope %v; want s3 and nothing", domains, outOfScope)
 	}
 }

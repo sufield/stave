@@ -48,7 +48,7 @@ remediation:
   example: |
     {
       "compliance": {
-        "kind": "recorder",
+        "kind": "config_recorder",
         "recording_enabled": true,
         "all_resource_types": true
       }
@@ -57,7 +57,7 @@ unsafe_predicate:
   all:
     - field: properties.compliance.kind
       op: eq
-      value: recorder
+      value: config_recorder
     - field: properties.compliance.recording_enabled
       op: eq
       value: false

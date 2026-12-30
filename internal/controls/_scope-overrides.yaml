@@ -27,7 +27,7 @@ overrides:
     rationale: >
       Multi-asset-type heuristic false-positive. The control is a
       data-completeness absence check that applies to both
-      aws_elb_load_balancer (classic) and aws_elbv2_load_balancer
+      aws_elb (classic) and aws_elb
       because the catalog targets both types — but the predicate
       reasons about a single load-balancer's TLS configuration at
       a time, not across the two types. Polymorphic, not compound.

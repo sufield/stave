@@ -46,10 +46,8 @@ var globalFixtureCache = &fixtureCache{
 // slice copy of the cached controls so a caller can mutate without
 // disturbing the cache.
 //
-// Failures are surfaced via t.Skipf — the helper exists for tests
-// that walk every fixture and want the skip-on-missing semantic.
-// Callers that need a hard error should use the underlying loader
-// directly.
+// A directory that can't be loaded fails the test: a skipped fixture
+// would look like one that passed.
 func LoadControlsFromDir(t *testing.T, dir string) []policy.ControlDefinition {
 	t.Helper()
 	abs, err := filepath.Abs(dir)
@@ -66,7 +64,7 @@ func LoadControlsFromDir(t *testing.T, dir string) []policy.ControlDefinition {
 	loader := ctlyaml.NewControlLoader(ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()))
 	controls, err := loader.LoadControls(context.Background(), abs)
 	if err != nil {
-		t.Skipf("load controls from %s: %v", abs, err)
+		t.Fatalf("load controls from %s: %v", abs, err)
 	}
 
 	globalFixtureCache.mu.Lock()

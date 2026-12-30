@@ -23,7 +23,7 @@
       "vendor": "aws",
       "properties": {
         "compliance": {
-          "kind": "recorder",
+          "kind": "config_recorder",
           "recording_enabled": false,
           "all_resource_types": false
         }

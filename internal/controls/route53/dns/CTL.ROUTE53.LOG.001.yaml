@@ -28,12 +28,12 @@ remediation:
   description: Public hosted zone query logging is disabled.
   action: Enable query logging to CloudWatch Logs.
   example: |
-    {"network": {"kind": "route53_hosted_zone", "dns": {"query_logging_enabled": true}}}
+    {"network": {"kind": "route53_zone", "dns": {"query_logging_enabled": true}}}
 unsafe_predicate:
   all:
     - field: properties.network.kind
       op: eq
-      value: route53_hosted_zone
+      value: route53_zone
     - field: properties.network.dns.query_logging_enabled
       op: eq
       value: false

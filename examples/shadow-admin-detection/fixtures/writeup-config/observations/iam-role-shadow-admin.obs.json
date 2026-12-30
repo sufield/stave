@@ -13,7 +13,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "iam_role",
+          "kind": "role",
           "role_name": "S3-ReadOnly",
           "role_arn": "arn:aws:iam::111122223333:role/S3-ReadOnly",
           "role_age_days": 730,

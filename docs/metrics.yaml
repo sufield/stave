@@ -2,17 +2,17 @@
 # Run: make metrics
 
 catalog:
-  controls: 3561
-  services: 134
+  controls: 3337
+  services: 131
 
 chains:
-  authored: 771
+  authored: 724
 
 frameworks:
   count: 15
 
 proof_class:
-  trivial: 2429
-  compound: 1132
+  trivial: 2235
+  compound: 1102
 
-updated: 2026-12-28
+updated: 2026-12-30

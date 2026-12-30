@@ -229,8 +229,8 @@ unsafe_predicate:
 func TestControlLoader_CanonicalS3DirNoDuplicates(t *testing.T) {
 	// Path from this test file to repo root: yaml/ -> controls/ -> adapters/ -> internal/ -> (repo root)
 	s3Dir := filepath.Join("..", "..", "..", "..", "internal", "controls", "s3")
-	if _, err := os.Stat(s3Dir); os.IsNotExist(err) {
-		t.Skip("controls/s3/ not found (running outside repo)")
+	if _, err := os.Stat(s3Dir); err != nil {
+		t.Fatalf("canonical S3 controls: %v", err)
 	}
 
 	loader := NewControlLoader(WithAliasResolver(predicate.ResolverFunc()))

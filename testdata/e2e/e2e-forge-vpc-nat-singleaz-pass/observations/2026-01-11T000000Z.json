@@ -14,7 +14,7 @@
           }
         }
       },
-      "type": "aws_nat_gateway",
+      "type": "aws_vpc_nat_gateway",
       "vendor": "aws"
     }
   ],

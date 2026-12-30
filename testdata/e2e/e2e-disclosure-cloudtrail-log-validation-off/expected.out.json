@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "0a22cf8aa31c9ab3ed65658af71e4ce631add5344b00c6b12e7c94f0d6400e71"
     },
-    "policy_fingerprint": "8d3c2d7fccbd660acce1b273a96ccf4cd305b716cd4f0f9a1342a2c5a153a41a",
+    "policy_fingerprint": "fdcc1982b3d8ec248ba481c2a972af7c72188c35e32c3ad8265f53680f0f9f01",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -79,7 +79,29 @@
           "asset_type": "aws_cloudtrail_trail"
         }
       },
-      "exploitability": "reachable",
+      "exploitability": "one_away",
+      "near_miss_chains": [
+        {
+          "chain_id": "ubiquiti_insider_tampering_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.SCP.CLOUDTRAIL.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.LOG.VALIDATION.001"
+          ],
+          "description": "Ubiquiti incident shape (2020): employee cloned GitHub via VPN, then altered AWS logs to hide presence and evidence. After leaking false details to a security blogger, Ubiquiti's stock lost $4B. Invariants: CloudTrail must be protected from modification by SCP, and log integrity must be verifiable. This chain fires when CloudTrail protection SCPs are absent AND critical role protection is missing.\n"
+        },
+        {
+          "chain_id": "ubiquiti_insider_tampering_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.ORG.SCP.PROTECTROLES.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.CLOUDTRAIL.LOG.VALIDATION.001"
+          ],
+          "description": "Ubiquiti incident shape (2020): employee cloned GitHub via VPN, then altered AWS logs to hide presence and evidence. After leaking false details to a security blogger, Ubiquiti's stock lost $4B. Invariants: CloudTrail must be protected from modification by SCP, and log integrity must be verifiable. This chain fires when CloudTrail protection SCPs are absent AND critical role protection is missing.\n"
+        }
+      ],
       "reasoning_trace": [
         {
           "predicate_expr": "trail.log_file_validation_enabled eq false",
@@ -141,6 +163,30 @@
         "6ccccb8f55ae",
         "2d77fefb8595"
       ]
+    }
+  ],
+  "near_miss_chains": [
+    {
+      "chain": "ubiquiti_insider_tampering_path",
+      "description": "Ubiquiti incident shape (2020): employee cloned GitHub via VPN, then altered AWS logs to hide presence and evidence. After leaking false details to a security blogger, Ubiquiti's stock lost $4B. Invariants: CloudTrail must be protected from modification by SCP, and log integrity must be verifiable. This chain fires when CloudTrail protection SCPs are absent AND critical role protection is missing.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.LOG.VALIDATION.001"
+      ],
+      "missing_control": "CTL.IAM.SCP.CLOUDTRAIL.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
+    },
+    {
+      "chain": "ubiquiti_insider_tampering_path",
+      "description": "Ubiquiti incident shape (2020): employee cloned GitHub via VPN, then altered AWS logs to hide presence and evidence. After leaking false details to a security blogger, Ubiquiti's stock lost $4B. Invariants: CloudTrail must be protected from modification by SCP, and log integrity must be verifiable. This chain fires when CloudTrail protection SCPs are absent AND critical role protection is missing.\n",
+      "controls_failing": [
+        "CTL.CLOUDTRAIL.LOG.VALIDATION.001"
+      ],
+      "missing_control": "CTL.ORG.SCP.PROTECTROLES.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:cloudtrail:us-east-1:111122223333:trail/org-audit-trail"
     }
   ],
   "issues": [
@@ -257,7 +303,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens986517593",
       "observations": "observations"
     }
   }

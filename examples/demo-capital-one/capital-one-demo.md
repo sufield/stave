@@ -47,7 +47,6 @@ on the WAF role — the Capital One shape:
 ```
 CTL.IAM.FOOTHOLD.INTERNET.SENSITIVE.001   arn:aws:iam::111122223333:role/WAF-Role
 CTL.S3.ENCRYPT.004                        arn:aws:s3:::cardholder-data
-CTL.S3.OWNERSHIP.001                      arn:aws:s3:::cardholder-data
 CTL.IAM.ROLE.INTENTTAG.001                arn:aws:iam::111122223333:role/WAF-Role
 ```
 

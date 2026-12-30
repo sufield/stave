@@ -33,6 +33,27 @@ unsafe_predicate:
     - field: type
       op: eq
       value: k8s_kubelet
+    # If the component's settings weren't collected, this is undecided.
+    - field: properties.kubelet
+      op: ne
+      value: ""
     - field: properties.kubelet.tls_cert_file
       op: missing
       value: true
+tests:
+  - name: "settings not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: k8s_kubelet
+      vendor: kubernetes
+      properties: {}
+  - name: "no certificate fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: k8s_kubelet
+      vendor: kubernetes
+      properties:
+        kubelet:
+          read_only_port: 0

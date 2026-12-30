@@ -37,7 +37,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_ecs_task_definition]
+applicable_asset_types: [aws_ecs_cluster]
 params:
   attack_stage: privilege_escalation
 remediation:

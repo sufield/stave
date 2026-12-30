@@ -154,7 +154,7 @@ compute_instance_az(C, AZ) :-
 compute_instance_az(C, AZ) :-
     compute_depends_db(C, _),
     transitive_dep(C, D),
-    has_type(D, "aws_subnet"),
+    has_type(D, "aws_vpc_subnet"),
     resource_az(D, AZ).
 
 .decl compute_az_count(compute: symbol, n: number)

@@ -70,7 +70,7 @@ remediation:
   example: |
     {
       "container": {
-        "kind": "ecs_task",
+        "kind": "task_definition",
         "task_role": {
           "has_self_deploy_capability": false
         }
@@ -80,7 +80,7 @@ unsafe_predicate:
   all:
     - field: properties.container.kind
       op: eq
-      value: ecs_task
+      value: task_definition
     - field: properties.container.task_role.has_self_deploy_capability
       op: eq
       value: true
@@ -93,7 +93,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: ecs_task
+          kind: task_definition
           task_role:
             has_self_deploy_capability: true
   - name: "task role without self-deploy passes"
@@ -104,7 +104,7 @@ tests:
       vendor: aws
       properties:
         container:
-          kind: ecs_task
+          kind: task_definition
           task_role:
             has_self_deploy_capability: false
   - name: "non-ECS task passes"

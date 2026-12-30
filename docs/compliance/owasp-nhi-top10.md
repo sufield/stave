@@ -82,10 +82,9 @@ Cognito orphans:
 - `CTL.COGNITO.ORPHAN.RESOURCESRV.001`
 - `CTL.COGNITO.ORPHAN.TRIGGERS.001`
 
-Active Directory + Azure stale identities:
+Active Directory stale identities:
 - `CTL.AD.ACCOUNT.STALE.001` — AD account inactive
 - `CTL.AD.STALE.ADMIN.001` — Inactive admin account retains privileges
-- `CTL.AZURE.IDENTITY.STALE.001` — Azure identity inactive
 
 KMS / secrets lifecycle:
 - `CTL.KMS.LIFECYCLE.DORMANT.001` — KMS key unused
@@ -171,7 +170,6 @@ configurations that don't bind to expected callers.
 - `CTL.IAM.MFA.HWKEY.001` — MFA not hardware-backed
 - `CTL.IAM.SSO.MFA.001` — SSO permission set lacks MFA enforcement
 - `CTL.IAM.POLICY.MFA.001` — Policy doesn't require MFA for sensitive ops
-- `CTL.IAM.CROSSCLOUD.MFA.001` — Cross-cloud federation lacks MFA
 - `CTL.COGNITO.MFA.001` — Cognito user pool doesn't enforce MFA
 - `CTL.COGNITO.RECOVERY.NOMFA.001` — Recovery flow bypasses MFA
 
@@ -335,15 +333,7 @@ Cert expiry (long-lived TLS material):
 - `CTL.COGNITO.DOMAIN.CERTEXPIRY.001` — Cognito domain cert expired
 - `CTL.COGNITO.TEMPPASSWORD.001` — Temporary password validity too long
 
-Azure / GCP / AD / EKS rotation:
-- `CTL.AZURE.IDENTITY.SP.EXPIRY.001` — Azure service principal credential expiring
-- `CTL.AZURE.KEYVAULT.KEY.EXPIRY.001` — Key Vault key near expiry
-- `CTL.AZURE.KEYVAULT.SECRET.EXPIRY.001` — Key Vault secret near expiry
-- `CTL.AZURE.KEYVAULT.ROTATION.001` — Key Vault rotation policy missing
-- `CTL.AZURE.STORAGE.KEYROTATION.001` — Storage account key rotation missing
-- `CTL.GCP.IAM.APIKEY.ROTATION.001` — GCP API key not rotated
-- `CTL.GCP.IAM.SA.ROTATION.001` — GCP service-account key not rotated
-- `CTL.GCP.KMS.ROTATION.001` — GCP KMS key rotation missing
+AD / EKS rotation:
 - `CTL.AD.ACCOUNT.NOEXPIRY.001` — AD account password never expires
 - `CTL.AD.KRBTGT.ROTATION.001` — krbtgt password rotation overdue
 - `CTL.AD.PASS.MAXAGE.001` — AD password max age too long

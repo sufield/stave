@@ -34,7 +34,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudformation_stack]
+applicable_asset_types: [aws_s3_bucket]
 params:
   attack_stage: privilege_escalation
 remediation:

@@ -12,7 +12,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "iam_role",
+          "kind": "role",
           "cicd_role": true,
           "effective_access": {
             "ecr": true,

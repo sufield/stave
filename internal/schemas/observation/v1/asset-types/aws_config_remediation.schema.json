@@ -1,0 +1,62 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_remediation",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_remediation observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_remediation_role": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.GHOST.ROLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_remediation_ssm": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.GHOST.SSM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noncompliant_count": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "remediation_never_executed": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "remediation_retries_exhausted": {
+              "description": "Read by control(s): CTL.CONFIG.REMEDIATION.RETRIES.EXHAUSTED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001, CTL.CONFIG.REMEDIATION.GHOST.ROLE.001, CTL.CONFIG.REMEDIATION.GHOST.SSM.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_remediation Properties",
+  "type": "object"
+}

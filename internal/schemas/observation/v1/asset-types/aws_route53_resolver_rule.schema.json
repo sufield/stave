@@ -1,0 +1,29 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_route53_resolver_rule",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_route53_resolver_rule observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "dns_service": {
+      "additionalProperties": true,
+      "properties": {
+        "has_ghost_forwarder": {
+          "description": "Read by control(s): CTL.ROUTE53.RESOLVER.GHOST.FORWARDER.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ROUTE53.RESOLVER.GHOST.FORWARDER.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_route53_resolver_rule Properties",
+  "type": "object"
+}

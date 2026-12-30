@@ -10,7 +10,7 @@ compliance:
   cis_m365_v4: "8.1"
   nist_800_53_r5: "SI-8"
   hipaa: "164.308(a)(5)(ii)(B)"
-  pci_dss_v4: "5.1"
+  pci_dss_v4.0: "5.1"
   soc2: "CC6.8"
 scope_tags: [m365]
 taxonomy:

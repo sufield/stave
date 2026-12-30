@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_appstream_fleet",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_appstream_fleet observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_appstream_fleet observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by control(s): CTL.APPSTREAM.IMAGE.DEPRECATED.001, CTL.APPSTREAM.IMDS.V1.001, CTL.APPSTREAM.INTERNET.001",
+          "description": "Read by control(s): CTL.APPSTREAM.IMDS.V1.001, CTL.APPSTREAM.INTERNET.001",
           "type": [
             "string",
             "null"
@@ -31,18 +31,6 @@
           "properties": {
             "default_internet_access": {
               "description": "Read by control(s): CTL.APPSTREAM.INTERNET.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "platform": {
-          "additionalProperties": true,
-          "properties": {
-            "is_deprecated": {
-              "description": "Read by control(s): CTL.APPSTREAM.IMAGE.DEPRECATED.001",
               "type": [
                 "boolean",
                 "null"

@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_msk_cluster",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_msk_cluster observations. 14 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_msk_cluster observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "storage": {
       "additionalProperties": true,
@@ -120,13 +120,6 @@
                 "null"
               ]
             },
-            "in_transit_tls": {
-              "description": "Read by control(s): CTL.MSK.CONNECTOR.ENCRYPT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "uses_cmk": {
               "description": "Read by control(s): CTL.MSK.ENCRYPT.REST.001",
               "type": [
@@ -137,7 +130,7 @@
           }
         },
         "kind": {
-          "description": "Read by 11 controls: CTL.MSK.AUTH.MTLS.001, CTL.MSK.AUTH.UNRESTRICTED.001, CTL.MSK.CONNECTOR.ENCRYPT.001, …",
+          "description": "Read by 10 controls: CTL.MSK.AUTH.MTLS.001, CTL.MSK.AUTH.UNRESTRICTED.001, CTL.MSK.ENCRYPT.REST.001, …",
           "type": [
             "string",
             "null"

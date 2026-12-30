@@ -7,9 +7,9 @@ The **Needs** column says what an example needs besides a built `stave`:
 
 | Needs | Examples | What to do |
 |-------|----------|------------|
-| Stave alone | 45 | Run it now. These come first in every table |
+| Stave alone | 46 | Run it now. These come first in every table |
 | Another tool, such as Z3 or Docker | 26 | Install the tool first |
-| `stave-reason` | 39 | You can't run it yet: `stave-reason` isn't published. You can still read it and, if it has fixtures, evaluate them with `stave apply` |
+| `stave-reason` | 38 | You can't run it yet: `stave-reason` isn't published. You can still read it and, if it has fixtures, evaluate them with `stave apply` |
 
 ## Run one
 
@@ -171,11 +171,11 @@ an AWS account.
 | Example | Needs | What It Demonstrates |
 |---|---|---|
 | [counterfactual-simulate](counterfactual-simulate/) | Stave alone | "What if I fixed these controls?" posture-score simulator |
+| [compliance-evidence](compliance-evidence/) | Stave alone | Turns findings into compliance packets for auditors. Needs PyYAML or `uv` |
 | [agents](agents/) | Steampipe, an LLM | Agent-driven Steampipe integration — collapses capture-to-finding pipeline to minutes |
 | [lib/lab-metrics](lib/lab-metrics/) | Go | Load a CloudGoat lab's findings and display detection metrics using only `pkg/stave` |
 | [duckdb-trends](duckdb-trends/) | DuckDB | Posture trends, churn and a 30-day forecast from `stave apply` JSON, in DuckDB SQL |
 | [compatibility-check](compatibility-check/) | Z3 | Contradiction detection in requirements via SMT |
-| [compliance-evidence](compliance-evidence/) | `stave-reason` | Proof-to-evidence translator for auditor-facing compliance packets |
 
 ## Use Stave as a Go Library
 

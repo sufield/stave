@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_apigatewayv2_api",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_apigatewayv2_api observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_apigatewayv2_api observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "api": {
       "additionalProperties": true,
@@ -19,8 +19,60 @@
             }
           }
         },
+        "cors": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_wildcard_origin": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001, CTL.APIGATEWAY.CORS.NOTCONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "credentials_allowed": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_browser_facing": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CORS.NOTCONFIGURED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "endpoint": {
+          "additionalProperties": true,
+          "properties": {
+            "default_endpoint_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ENDPOINT.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_custom_domain": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ENDPOINT.DEFAULT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.APIGW2.AUTH.001, CTL.APIGW2.LOG.001",
+          "description": "Read by 8 controls: CTL.APIGATEWAY.CORS.001, CTL.APIGATEWAY.CORS.NOTCONFIGURED.001, CTL.APIGATEWAY.ENDPOINT.DEFAULT.001, …",
           "type": [
             "string",
             "null"
@@ -31,6 +83,44 @@
           "properties": {
             "access_log_enabled": {
               "description": "Read by control(s): CTL.APIGW2.LOG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_log_dest": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.LOGDEST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "routes": {
+          "additionalProperties": true,
+          "properties": {
+            "has_default_route": {
+              "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.DEFAULT.ROUTE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "stage": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_deploy": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.AUTODEPLOY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_default": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.AUTODEPLOY.001",
               "type": [
                 "boolean",
                 "null"

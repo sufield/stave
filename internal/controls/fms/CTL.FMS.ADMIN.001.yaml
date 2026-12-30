@@ -26,7 +26,7 @@ subtractive_category:
   - S06
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_fms_policy]
+applicable_asset_types: [aws_fms_config]
 params:
   attack_stage: initial_access
   blast_radius:

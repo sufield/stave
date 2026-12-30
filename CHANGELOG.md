@@ -7,6 +7,99 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- **The Azure and GCP controls are removed**: 220 controls (`CTL.AZURE.*`,
+  `CTL.GCP.*`, `CTL.GCS.*`), the 46 chains that used only them, and the `gcs`
+  pack. Stave no longer checks Azure or GCP. `azure` and `gcp` remain valid
+  vendor names, so your own controls for them still work.
+- **One name for a resource:** `aws_network_load_balancer` is now `aws_elb`.
+- **`CTL.NLB.LISTENER.NOCONDITION.001` is removed.** The conditions of an NLB
+  listener rule match only IPv4 or IPv6, so its fix isn't possible.
+- **One name for a resource:** `aws_inspector2_account` is now
+  `aws_inspector2_config`, and its kind `inspector_config`.
+- **One name for a resource:** `aws_ecs_container` is now
+  `aws_ecs_task_definition`. Every ECS control about a task definition matches the
+  kind `task_definition`, no longer `ecs_container`, `ecs_task` or
+  `ecs_task_definition`.
+- **One name for a resource:** `aws_macie2_classification_configuration` is
+  now `aws_macie_config`.
+- **`CTL.VPC.TGW.PEERING.CROSSREGION.NOENCRYPT.001` is removed.** It fired on
+  every transit gateway peering between regions, but AWS always encrypts that
+  traffic.
+- **The chain `s3_namespace_bypass_path` is removed.** It said that a resource
+  control policy (RCP) protects S3 but not S3 Express or S3 Tables. None of its
+  controls can show that, and it fired as critical when there was no such RCP at
+  all. Its three controls stay.
+- **`CTL.IAM.ANALYZER.001` is removed.** `CTL.ACCESSANALYZER.ENABLED.001` checks
+  the same thing. It now has the severity high, no longer low, and the CIS, PCI
+  DSS, FedRAMP and CCM mappings of the removed control. The removed control
+  applied to IAM users and roles. Snapshots need an
+  `aws_accessanalyzer_analyzer` asset with `detection.kind: access_analyzer` and
+  `detection.enabled`; `access_analyzer.enabled` is no longer read.
+
+### Fixed
+
+- **Framework packs are the mappings.** `hipaa`, `soc2`, `pci_dss_v4.0`,
+  `cis_aws_v3.0`, `fedramp_moderate`, `gdpr`, `nist_csf_2.0`,
+  `iso_27001_2022` and `ffiec` are now every control with a mapping to that
+  framework. They were lists kept by hand and held far fewer.
+- **`stave apply --pack hipaa` works.** `--pack` now takes the framework packs
+  too, in `stave apply` and `stave plan`, and `stave plan --packs` lists them.
+  The docs showed it, but it ended with `unknown pack`.
+- **`docs/hipaa.md` matches the program:** counts per paragraph and service, the
+  asset types, and exit code 0, which doesn't mean compliant. The pages for
+  NIST 800-53, NIST CSF, ISO 27001 and FFIEC no longer claim full coverage.
+- **`stave lint --check collector-contract` no longer exits 2 for a field that
+  wasn't collected.** The exit code changed: 2 now means that a field has the
+  wrong type. Fields that weren't collected are still counted, and
+  `--fix-hints` and JSON list them.
+- **`stave lint` no longer warns about two files with the same `captured_at`**
+  (`DUPLICATE_TIMESTAMP`). It is a supported way to combine several collectors.
+  Files that describe one asset differently are still an error, as in
+  `stave apply`.
+- **`deciding_layer` names the policy that decides.** A finding got
+  `identity_policy` as soon as its first field was a general one, such as
+  `identity.kind`. Now a field that names a specific layer wins, e.g.
+  `CTL.IAM.SCP.ASSUMEROOT.001` gives `scp_ceiling`. The layer is where the fix
+  is made: a role that lacks a condition on SAML groups gives `trust_policy`,
+  not `federation`. A fix outside these layers, e.g. in a CloudFormation
+  template or a setting of the role, has no layer.
+- **The sample snapshot of `stave diagnose control` fits the control.** It
+  always had the type `aws_s3_bucket`. It now has an asset type and vendor that
+  the control applies to, and one value of a list instead of the whole list.
+- **`examples/compliance-evidence` no longer reports a failing account as
+  compliant.** It read `stave apply` output that leaves findings out, and
+  counted undecided controls, and controls that apply to nothing, as clean. A
+  requirement is now compliant only if a mapped control passed and none failed
+  or is undecided. The example no longer needs `stave-reason`. Its lists now
+  have every paragraph of 45 CFR 164.312 and every SOC 2 criterion that a
+  control maps to.
+- **Every PCI DSS v4.0 mapping has the key `pci_dss_v4.0`.** 52 controls used
+  `pci_dss_v4`, so a PCI DSS v4.0 report left them out.
+- **HIPAA mappings name only controls that fit the paragraph of 164.312.** A
+  setup that meets a paragraph can no longer fail it: a missing customer-managed
+  key, for example, doesn't count against (a)(2)(iv), because the data is
+  encrypted anyway. 147 controls changed: 114 have no HIPAA mapping any more, and
+  others moved, such as public access from (e)(1) to (a)(1). No control maps to
+  (c)(2) now.
+- **`CTL.SAGEMAKER.NOTEBOOK.IDLE.001` no longer maps to HIPAA.** It named the
+  emergency access procedure, which an idle notebook isn't.
+- **Four controls named a requirement that doesn't exist.**
+  `CTL.S3.REPLICATION.DEST.PUBLIC.001` now maps to 164.312(a)(1), and
+  `CTL.EVENTBRIDGE.ARCHIVE.RETENTION.LONG.001` to SOC 2 P4.2. Two other
+  EventBridge controls lose the SOC 2 value P4.0.
+- **411 controls now list the asset types that they really check.** They listed
+  the wrong resource or a second name for the right one, so they never fired on
+  a real snapshot. Example: `CTL.RDS.PROXY.IAM.001` applies to `aws_rds_proxy`,
+  not to `aws_rds_instance`. Your snapshots need the names in the collector
+  contract, e.g. `aws_vpc_subnet` instead of `aws_subnet`.
+- **25 chains that combine different resources now look at the whole account**
+  (`scope: account`), e.g. an RDS snapshot and a subnet group. Their resources
+  need `account_id`; without it, the chain is reported as unchecked.
+- **Security groups and network ACLs are compared with the subnets of their VPC**
+  when the subnets have the type `aws_vpc_subnet`.
+
 ### Added
 
 - **Text output says which assets were not evaluated.** The new section "Not
@@ -457,6 +550,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The Python wrapper for agents no longer says PASS when an attack chain
+  fires.** It left out the findings that belong to a chain, although Stave
+  exited 3. It also passed `--now`, which Stave no longer has, and now says so
+  when Stave could not decide every control.
 - **Seven EventBridge and Route 53 controls now check the resource they
   describe, so new findings may appear.** They listed the type of another
   resource, and the problem they describe was never reported:

@@ -1,0 +1,22 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_guardduty_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_guardduty_account observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "guardduty": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled_all_active_regions": {
+          "description": "Read by control(s): CTL.GUARDDUTY.REGION.COVERAGE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_guardduty_account Properties",
+  "type": "object"
+}

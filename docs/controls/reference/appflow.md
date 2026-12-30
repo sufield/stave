@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 AppFlow flow does not use a customer-managed KMS key. Flows transfer data between SaaS applications and AWS services, processing potentially sensitive business data (CRM records, financial transactions, HR data). Without a customer-managed key, the flow's kmsArn defaults to AWS-managed encryption. Connector profiles have no KMS field — encryption is flow-level.
 

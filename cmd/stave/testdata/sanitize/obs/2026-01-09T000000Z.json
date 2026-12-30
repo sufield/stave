@@ -304,6 +304,17 @@
      }
     }
    }
+  },
+  {
+   "id": "arn:aws:iam::424242424242:role/canary-wrongkind-role",
+   "type": "aws_iam_role",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "identity": {
+     "kind": "iam_role"
+    }
+   }
   }
  ]
 }

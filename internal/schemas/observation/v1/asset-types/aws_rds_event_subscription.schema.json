@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_rds_event_subscription",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_rds_event_subscription observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "events": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_event_sns": {
+              "description": "Read by control(s): CTL.RDS.GHOST.EVENTSNS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.RDS.GHOST.EVENTSNS.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_rds_event_subscription Properties",
+  "type": "object"
+}

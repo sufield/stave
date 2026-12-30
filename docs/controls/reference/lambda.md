@@ -222,7 +222,7 @@ The KMS key used to encrypt Lambda environment variables has an overly broad key
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-28; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
+- **Compliance:** fedramp_moderate: SC-28; nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
 
 Lambda functions with environment variables must encrypt them using a customer-managed KMS key, not the default AWS-managed key. Without CMK encryption, environment variable values are encrypted with a default key that any principal with lambda:GetFunction can decrypt. A CMK provides fine-grained access control over decryption — only principals with kms:Decrypt on the specific key can read the values.
 
@@ -252,7 +252,7 @@ Lambda functions should carry no more than the configured environment-variable t
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4: 3.6;
+- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4.0: 3.6;
 
 Lambda functions must not encrypt their environment variables with a KMS key owned by an AWS account other than the function's own (or an account explicitly within the same AWS Organization that the team controls). The external account holds key-policy authority — they can disable the key (every cold-start KMS:Decrypt fails and the function stops initializing), schedule the key for deletion (the failure becomes permanent at the deletion date), or modify the key policy to revoke this account's decrypt rights at any time. The function's continued operation therefore depends on a relationship the team does not control. Same architectural pattern that CTL.S3.ENCRYPT.KMS.OWNERSHIP.001 catches on S3 buckets and the RDS external-key concept catches on databases: encryption is in place, but the key-control plane is outside the team's organizational boundary. Most common origins are partner-account integrations where the partner's CMK was reused for convenience, account migrations where the function moved without re-pointing at a same-account key, and IaC modules copied across accounts that did not refresh the KMS reference.
 
@@ -267,7 +267,7 @@ Lambda functions must not encrypt their environment variables with a KMS key own
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-28; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; owasp_nhi: NHI2; pci_dss_v4.0: 3.5.1; soc2: CC6.1;
+- **Compliance:** fedramp_moderate: SC-28; nist_800_53_r5: SC-28; owasp_nhi: NHI2; pci_dss_v4.0: 3.5.1; soc2: CC6.1;
 
 Lambda function environment variables must not contain plaintext secrets such as database credentials, API keys, or tokens. Environment variables are visible in plaintext to anyone with lambda:GetFunction permission, are included in CloudTrail logs for UpdateFunctionConfiguration events, and are stored in the Lambda service's configuration store without application-level encryption. AWS Secrets Manager and SSM Parameter Store SecureString provide encrypted storage with rotation, audit logging, and fine-grained access control. Moving secrets out of environment variables is the single most impactful Lambda security improvement for most functions.
 
@@ -282,7 +282,7 @@ Lambda function environment variables must not contain plaintext secrets such as
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** secrets
-- **Compliance:** nist_800_53_r5: MP-6; owasp_nhi: NHI2; pci_dss_v4: 3.5;
+- **Compliance:** nist_800_53_r5: MP-6; owasp_nhi: NHI2; pci_dss_v4.0: 3.5;
 
 Lambda functions with multiple published versions whose older versions hold environment variables that differ from the current ($LATEST) version are surfaced for cleanup. Published Lambda versions are immutable snapshots of the function configuration — including the full environment-variable map at the moment the version was published — and the snapshot persists even after the live function rotates the credential, removes the variable, or migrates to a Secrets Manager reference. Anyone with `lambda:GetFunction` against the version- qualified ARN can read the historical environment block. A database password that was a raw value in version 3 is still readable from version 3 a year later, even if version 14 is the live one and the password has been rotated three times in the meantime. The pattern is benign for non-credential env vars (feature flags, service URLs); it is a leak when the env var ever held a credential. Published-version cleanup (DeleteFunction with version qualifier) is the remediation; the control is medium because the leak requires both `GetFunction` rights AND awareness that versions retain history.
 
@@ -463,7 +463,7 @@ All Lambda layers referenced by a function must have ARNs whose account IDs are 
 - **Domain:** exposure
 - **Compliance:** nist_800_53_r5: AC-3; soc2: CC6.1;
 
-Lambda layer version has a permission granting access to Principal "*" via lambda:AddLayerVersionPermission. A public layer can be used by any AWS account. If the layer contains proprietary code, embedded secrets, or internal API endpoints, this is a data exposure. Distinct from CTL.LAMBDA.LAYER.EXTERNAL.001 which checks whether a function USES an external layer — this control checks whether a layer IS externally shared. Scott Piper's aws_exposable_resources lists lambda:AddLayerVersionPermission as a public exposure vector.
+Lambda layer version has a permission granting access to Principal "*" via lambda:AddLayerVersionPermission. A public layer can be used by any AWS account. If the layer contains proprietary code, embedded secrets, or internal API endpoints, this is a data exposure. Distinct from CTL.LAMBDA.LAYER.ORIGIN.001 which checks whether a function USES an external layer — this control checks whether a layer IS externally shared. Scott Piper's aws_exposable_resources lists lambda:AddLayerVersionPermission as a public exposure vector.
 
 **Remediation:** Remove the public permission from the layer version. To share with specific accounts, use explicit account IDs via lambda:AddLayerVersionPermission with a specific principal.
 
@@ -581,7 +581,7 @@ Lambda functions must have CloudWatch Logs enabled. Without logging, function in
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AU-9; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: AU-9; pci_dss_v4.0: 10.3.2; soc2: CC6.1;
+- **Compliance:** fedramp_moderate: AU-9; nist_800_53_r5: AU-9; pci_dss_v4.0: 10.3.2; soc2: CC6.1;
 
 Lambda function CloudWatch log groups must be encrypted with a customer-managed KMS key. Log groups are encrypted by default with the CloudWatch service key, but a CMK provides explicit key policy control, CloudTrail-level audit on key use, and revocation capability. Lambda logs frequently contain sensitive data — request and response payloads, error stacks with PII, debug output that captures credentials. The service key cannot be revoked, has no caller-specific audit, and is shared across the account; a CMK is the only way to limit log access to specific principals and to detect anomalous access via CloudTrail key events.
 
@@ -611,7 +611,7 @@ Lambda functions must have an associated CloudWatch log group. Lambda creates th
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AU-11; hipaa: 164.312(b); nist_800_53_r5: AU-11; pci_dss_v4.0: 10.5.1; soc2: CC7.2;
+- **Compliance:** fedramp_moderate: AU-11; nist_800_53_r5: AU-11; pci_dss_v4.0: 10.5.1; soc2: CC7.2;
 
 Lambda function CloudWatch log groups must have an explicit retention policy of at least 365 days. Lambda creates the log group on first invocation but does not set a retention policy — the default is "Never expire," which accumulates storage cost indefinitely and may violate data deletion policies (GDPR right to erasure, internal retention rules requiring deletion after a period). Retention shorter than 365 days fails compliance audit windows that require log preservation across investigation cycles. Two failure modes, one control: unbounded accumulation (no retention set — cost and compliance) and premature deletion (retention below the audit window — investigation gap).
 
@@ -1090,7 +1090,7 @@ Lambda function resource policies should carry no more than the configured thres
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** nist_800_53_r5: AC-3; pci_dss_v4: 7.2;
+- **Compliance:** nist_800_53_r5: AC-3; pci_dss_v4.0: 7.2;
 
 Lambda resource policies that grant invocation rights to principals outside the function's own account must include an aws:PrincipalOrgID condition (or an equivalently scoping condition) that restricts the grant to specific AWS organizations or accounts. Without such a condition, any principal in the named external account can invoke the function — which means a compromise of any IAM identity in that account becomes a path to invoking the function and exercising the function's execution-role permissions. The pattern most often seen in the field is a one-shot AddPermission call that named an external account during a partner integration and never tightened the principal scope or added a condition; the policy remains in force long after the integration is decommissioned, the partner team has rotated, or the external account itself has changed ownership. Adding an aws:PrincipalOrgID, aws:SourceAccount, or aws:SourceArn condition limits the grant to the organization or specific source the integration actually required.
 
@@ -1180,7 +1180,7 @@ Each Lambda function must use a unique execution role not shared with other func
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: CM-6; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: CM-6; pci_dss_v4.0: 2.2.1; soc2: CC7.1;
+- **Compliance:** fedramp_moderate: CM-6; nist_800_53_r5: CM-6; pci_dss_v4.0: 2.2.1; soc2: CC7.1;
 
 Lambda functions must not run on runtimes that AWS has deprecated. Deprecated runtimes no longer receive security patches from AWS. Unlike EC2 where the operator controls patching, Lambda runtimes are AWS-managed — the only remediation is upgrading the runtime version. AWS publishes deprecation dates months in advance. A function on a deprecated runtime is running on an unpatched execution environment for every invocation. The operator has no mechanism to patch the underlying runtime independently — the runtime version is the patch level. AWS does not forcibly block invocations on deprecated runtimes immediately; functions continue working in a vulnerable state until AWS removes the runtime entirely, at which point the function breaks rather than degrading gracefully. This control detects the compliance gap during the window between deprecation and forced removal.
 
@@ -1228,7 +1228,7 @@ Infrastructure control inspired by Doyensec "SCIM Hunting — Beyond SSO".
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** secrets
-- **Compliance:** nist_800_53_r5: AC-3; owasp_nhi: NHI2; pci_dss_v4: 7.2;
+- **Compliance:** nist_800_53_r5: AC-3; owasp_nhi: NHI2; pci_dss_v4.0: 7.2;
 
 Lambda functions whose environment variables reference Secrets Manager ARNs or SSM Parameter Store names must have execution roles whose IAM policy grants the appropriate fetch action (`secretsmanager:GetSecretValue` for SM, `ssm:GetParameter` / `ssm:GetParameters` for SSM) on the referenced resource. The deployment is set up with the right reference but the wrong (or missing) permission: the env var carries the ARN, the application code calls GetSecretValue with that ARN, and the call fails with AccessDeniedException. The function then either crashes (when it does not handle the error path) or operates in a degraded mode (when it falls back to a default or skips the credential-using operation), and the failure is consistent across every cold start. The pattern is almost always a deployment misconfiguration: the secret was created and the env var was wired, but the IAM policy update that grants the fetch was either never authored (the IaC is split across teams) or was scoped to the wrong ARN (a previous version of the secret, a sibling secret, or a wildcard that intentionally excluded this one). Cross-resource reasoning: env var references are joined against role policy grants to detect the mismatch.
 
@@ -1243,7 +1243,7 @@ Lambda functions whose environment variables reference Secrets Manager ARNs or S
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** secrets
-- **Compliance:** hipaa: 164.312(d); nist_800_53_r5: IA-5; owasp_nhi: NHI2, NHI9; pci_dss_v4: 8.2;
+- **Compliance:** hipaa: 164.312(d); nist_800_53_r5: IA-5; owasp_nhi: NHI2, NHI9; pci_dss_v4.0: 8.2;
 
 Lambda functions that hold credential-shaped environment variables (DB_PASSWORD, API_KEY, SECRET_TOKEN, OAUTH_*, AUTH_TOKEN, and similar) must reference those values through Secrets Manager ARNs or SSM Parameter Store SecureString parameters at runtime, not store them as raw values in the function's environment block. Raw credentials in env vars are visible to any principal with `lambda:GetFunctionConfiguration` (a much broader set than the secrets-fetch IAM permission would be), persist immutably in every published function version (rotating the live credential leaves the old value in every historical version snapshot — see CTL.LAMBDA.ENV.VISIBLE.VERSIONS.001), are not CloudTrail-audited at the read level (only function- configuration reads are logged, not env var reads), and do not rotate without a function configuration update (which means rotation in practice happens rarely or never). Secrets Manager (and SSM SecureString) centralizes the credential, supports automatic rotation, logs every retrieval via CloudTrail with the IAM identity that fetched it, and keeps the credential value out of the function configuration entirely. Distinct from CTL.LAMBDA.ENV.SECRETS.001, which detects the pattern; this control checks for the management alternative.
 
@@ -1258,7 +1258,7 @@ Lambda functions that hold credential-shaped environment variables (DB_PASSWORD,
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** secrets
-- **Compliance:** nist_800_53_r5: SC-28; owasp_nhi: NHI2, NHI9; pci_dss_v4: 3.4;
+- **Compliance:** nist_800_53_r5: SC-28; owasp_nhi: NHI2, NHI9; pci_dss_v4.0: 3.4;
 
 Lambda functions whose environment variables reference SSM Parameter Store parameters that hold credentials must reference SecureString-typed parameters, not String-typed ones. SSM Parameter Store String type stores values in plaintext: the parameter is readable by any principal holding `ssm:GetParameter` (a much broader IAM action than the kms:Decrypt that SecureString reads require), is visible in the SSM console without an additional decrypt step, is unencrypted at rest, and provides no CloudTrail signal for its read operations distinct from generic parameter reads. SecureString-typed parameters encrypt the value with KMS, gate reads on `kms:Decrypt` against the key policy, log every decrypt in CloudTrail under the calling identity, and store ciphertext at rest. The pattern that produces this finding is a one-shot parameter creation that took the SSM default (String) for what was clearly a credential, or a refactor where the parameter was migrated to a new name without re-typing as SecureString. Same architectural pattern as the S3 / RDS / Secrets-Manager equivalence: managed storage is necessary but not sufficient — the storage type matters.
 
@@ -1288,7 +1288,7 @@ Lambda functions must not have a timeout exceeding the safe threshold (default 6
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AU-12; hipaa: 164.312(b); nist_800_53_r5: AU-12; pci_dss_v4.0: 10.2.1; soc2: CC7.1;
+- **Compliance:** fedramp_moderate: AU-12; nist_800_53_r5: AU-12; pci_dss_v4.0: 10.2.1; soc2: CC7.1;
 
 Lambda functions must have X-Ray tracing set to Active, not PassThrough. Active tracing captures downstream service calls independently of function log output — providing an audit trail of what the function actually did at the infrastructure layer. PassThrough tracing only traces requests with upstream sampling decisions, creating a detection gap exploitable by compromised functions that suppress their own log output.
 
@@ -1408,7 +1408,7 @@ Lambda functions attached to a VPC must use VPC endpoints for AWS service access
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
+- **Compliance:** fedramp_moderate: SC-7; nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
 
 Lambda functions tagged with data-classification phi or pii, or functions whose execution role grants access to RDS, DocumentDB, or DynamoDB, must be configured to run inside a VPC. Without VPC, the function executes in AWS-managed infrastructure with direct internet egress — data accessed by the function can be exfiltrated without traversing any network controls.
 

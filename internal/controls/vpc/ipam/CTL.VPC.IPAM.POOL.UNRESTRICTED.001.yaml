@@ -57,11 +57,43 @@ remediation:
     }
 unsafe_predicate:
   all:
-    - field: properties.network.ipam.pool.scope_type
-      op: present
-    - any:
-        - field: properties.network.ipam.pool.allocation_resource_tags
-          op: missing
-        - field: properties.network.ipam.pool.allocation_resource_tags
-          op: eq
-          value: {}
+    - field: properties.network.ipam.pool.allocation_resource_tags
+      op: eq
+      value: {}
+tests:
+  - name: "tags not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_ipam_pool
+      vendor: aws
+      properties:
+        network:
+          ipam:
+            pool:
+              scope_type: "private"
+  - name: "no tags fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_ipam_pool
+      vendor: aws
+      properties:
+        network:
+          ipam:
+            pool:
+              scope_type: "private"
+              allocation_resource_tags: {}
+  - name: "a tag passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_ipam_pool
+      vendor: aws
+      properties:
+        network:
+          ipam:
+            pool:
+              scope_type: "private"
+              allocation_resource_tags:
+                env: "prod"

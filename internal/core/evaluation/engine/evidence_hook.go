@@ -23,7 +23,10 @@ func buildEvidencePackage(
 ) *evidence.EvidencePackage {
 	ctlIndex := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
 	for i := range controls {
-		ctlIndex[controls[i].ID] = &controls[i]
+		// A marker records a fact about a resource. It is no evidence.
+		if !controls[i].IsMarker() {
+			ctlIndex[controls[i].ID] = &controls[i]
+		}
 	}
 
 	snapshotID := ""

@@ -25,7 +25,7 @@ domain: governance
 severity: high
 compliance:
   nist_800_53_r5: "CM-6"
-  pci_dss_v4: "1.2"
+  pci_dss_v4.0: "1.2"
   ccm_v4: ["CCC-04", "IVS-04"]
 scope_tags: [aws, rds]
 taxonomy:

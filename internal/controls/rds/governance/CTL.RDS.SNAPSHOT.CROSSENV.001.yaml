@@ -27,7 +27,7 @@ domain: governance
 severity: high
 compliance:
   nist_800_53_r5: "AC-4"
-  pci_dss_v4: "9.4"
+  pci_dss_v4.0: "9.4"
   hipaa: "164.312(a)(1)"
   ccm_v4: ["DSP-17", "DSP-18"]
 scope_tags: [aws, rds]
@@ -37,7 +37,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_snapshot]
 params:
   attack_stage: collection
 remediation:

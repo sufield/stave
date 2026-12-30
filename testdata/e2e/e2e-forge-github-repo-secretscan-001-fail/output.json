@@ -66,7 +66,7 @@
       "control_compliance": {
         "nist_800_53_r5": "SA-11",
         "nist_ssdf": "PW.7",
-        "pci_dss_v4": "6.5",
+        "pci_dss_v4.0": "6.5",
         "soc2": "CC8.1"
       },
       "posture_drift": {

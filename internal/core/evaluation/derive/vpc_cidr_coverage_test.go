@@ -191,7 +191,7 @@ func TestIsInternalCIDR(t *testing.T) {
 func makeSubnet(id, vpcID, cidr string) asset.Asset {
 	return asset.Asset{
 		ID:   asset.ID(id),
-		Type: "aws_subnet",
+		Type: "aws_vpc_subnet",
 		Properties: map[string]any{
 			"network": map[string]any{
 				"kind":       "subnet",

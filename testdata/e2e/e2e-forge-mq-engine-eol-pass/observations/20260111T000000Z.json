@@ -2,7 +2,7 @@
   "assets": [
     {
       "id": "arn:aws:mq:us-east-1:111122223333:broker:rabbitmq-prod",
-      "properties": {"messaging": {"kind": "mq_broker", "engine_version": {"is_eol": false}}},
+      "properties": {"messaging": {"kind": "broker", "engine_version": {"is_eol": false}}},
       "type": "aws_mq_broker",
       "vendor": "aws"
     }

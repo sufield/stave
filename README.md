@@ -220,8 +220,7 @@ HackerOne disclosures, public breach postmortems, AWS security
 advisories, Mandiant/GTIG incident reports, and offensive tool
 prerequisites extracted from Stratus Red Team, Pacu, and CloudFox
 source code. Supply-side: exhaustive API surface diffing against
-botocore response schemas, cross-cloud transposition from CIS
-Azure/GCP benchmarks, and formal policy-semantics analysis grounded
+botocore response schemas, and formal policy-semantics analysis grounded
 in AWS's own Zelkova research.
 
 ## Contributing

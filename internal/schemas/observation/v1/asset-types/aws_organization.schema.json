@@ -16,37 +16,6 @@
         }
       }
     },
-    "governance": {
-      "additionalProperties": true,
-      "properties": {
-        "control_tower": {
-          "additionalProperties": true,
-          "properties": {
-            "drift_detected": {
-              "description": "Read by control(s): CTL.ORG.CONTROLTOWER.DRIFT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "enabled": {
-              "description": "Read by control(s): CTL.ORG.CONTROLTOWER.ENABLED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.ORG.CONTROLTOWER.DRIFT.001, CTL.ORG.CONTROLTOWER.ENABLED.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      }
-    },
     "guardduty": {
       "additionalProperties": true,
       "properties": {
@@ -620,7 +589,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 36 controls: CTL.ORG.ALLFEATURES.001, CTL.ORG.DP.AMI.BLOCKPUBLIC.001, CTL.ORG.DP.IMDSV2.001, …",
+          "description": "Read by 38 controls: CTL.IAM.RCP.DENY.EXTERNAL.001, CTL.ORG.ALLFEATURES.001, CTL.ORG.DP.AMI.BLOCKPUBLIC.001, …",
           "type": [
             "string",
             "null"
@@ -645,6 +614,18 @@
             },
             "rules_loaded": {
               "description": "Read by control(s): CTL.ORG.MCP.NORULES.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "object_lock_retention_cap": {
+          "additionalProperties": true,
+          "properties": {
+            "has_scp": {
+              "description": "Read by control(s): CTL.ORG.SCP.OBJECTLOCK.DOW.001",
               "type": [
                 "boolean",
                 "null"
@@ -713,6 +694,13 @@
             },
             "enforces_s3_acl_disabled": {
               "description": "Read by control(s): CTL.ORG.RCP.S3.ACLDISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_external_deny": {
+              "description": "Read by control(s): CTL.IAM.RCP.DENY.EXTERNAL.001",
               "type": [
                 "boolean",
                 "null"

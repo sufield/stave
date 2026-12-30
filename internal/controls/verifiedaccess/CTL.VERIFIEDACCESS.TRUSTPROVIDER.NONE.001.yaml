@@ -50,12 +50,17 @@ unsafe_predicate:
     - field: properties.verified_access.kind
       op: eq
       value: instance
-    - any:
-        - field: properties.verified_access.trust_providers
-          op: missing
-        - field: properties.verified_access.trust_providers
-          op: list_empty
+    # If the list wasn't collected, this is undecided.
+    - field: properties.verified_access.trust_providers
+      op: list_empty
 tests:
+  - name: "trust providers not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_verified_access_instance
+      vendor: aws
+      properties: {"verified_access": {"kind": "instance"}}
   - name: "no trust provider fails"
     verdict: VIOLATION
     asset:

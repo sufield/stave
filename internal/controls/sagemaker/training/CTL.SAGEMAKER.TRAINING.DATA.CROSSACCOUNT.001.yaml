@@ -20,7 +20,6 @@ compliance:
   owasp_nhi: "NHI6"
   nist_800_53_r5: "AC-4, AC-6"
   soc2: "CC6.1, CC6.6"
-  hipaa: "164.312(e)(1)"
   ccm_v4: ["DSP-07", "IVS-04"]
 scope_tags:
   - aws
@@ -33,7 +32,7 @@ subtractive_category:
   - S05
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_training_job]
 params:
   attack_stage: lateral_movement
 remediation:

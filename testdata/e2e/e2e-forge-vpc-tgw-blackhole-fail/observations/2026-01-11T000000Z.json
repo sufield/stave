@@ -18,7 +18,7 @@
           }
         }
       },
-      "type": "aws_ec2_transit_gateway_route_table",
+      "type": "aws_transit_gateway_route_table",
       "vendor": "aws"
     }
   ],

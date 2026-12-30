@@ -74,9 +74,9 @@ func TestInterrupt(t *testing.T) {
 	if code := cmd.ProcessState.ExitCode(); code != 2 {
 		t.Errorf("exit %d, want 2", code)
 	}
-	stopping := strings.Index(got.String(), "Stopping. Removing the lab...\n")
-	command := strings.Index(got.String(), "  make clean\n")
-	if stopping < 0 || command < stopping {
+	stopping := strings.Index(got.String(), "The lab is removed either way.\n")
+	stopped := strings.Index(got.String(), "Stopped.\n")
+	if stopping < 0 || stopped < stopping {
 		t.Errorf("got:\n%s", got.String())
 	}
 }

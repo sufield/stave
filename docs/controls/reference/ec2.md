@@ -132,7 +132,7 @@ AMI does not have a cryptographic signature verifiable through AWS Signer or an 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SA-12; hipaa: 164.312(c)(2); nist_800_53_r5: SA-12; pci_dss_v4.0: 6.3.2; soc2: CC8.1;
+- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SA-12; nist_800_53_r5: SA-12; pci_dss_v4.0: 6.3.2; soc2: CC8.1;
 
 EC2 instance is running an AMI whose owner account is not in the organization, is not Amazon's published-image owner ID, and is not from the verified marketplace publisher list. The AMI's content (operating system, installed software, embedded credentials, possible backdoors) is outside organizational control. The trust boundary for AMIs is the owner account: AMIs from `amazon`, `aws-marketplace` (verified publishers), and accounts within the organization are trusted; everything else is treated as third-party software running with full instance privileges. The trusted-publisher list is configurable via deployment metadata.
 
@@ -372,7 +372,7 @@ EBS snapshot is shared with more than five external accounts. Each account with 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: AC-3, SC-12; hipaa: 164.312(a)(2)(iv), 164.312(e)(2)(ii); iso_27001_2022: A.5.15, A.8.24; nist_800_53_r5: AC-3, AC-4, SC-12, SC-28; pci_dss_v4.0: 3.4, 7.1; soc2: CC6.1, CC6.6;
+- **Compliance:** fedramp_moderate: AC-3, SC-12; iso_27001_2022: A.5.15, A.8.24; nist_800_53_r5: AC-3, AC-4, SC-12, SC-28; pci_dss_v4.0: 3.4, 7.1; soc2: CC6.1, CC6.6;
 
 EBS snapshot is encrypted and shared with an external account, but the encrypting KMS key policy does not grant kms:Decrypt to the recipient. The recipient has createVolumePermission on the snapshot but cannot decrypt it; CreateVolume fails with a KMS access error. Cross-service permission mismatch — EBS grants access, KMS blocks it.
 
@@ -417,7 +417,7 @@ EBS default encryption must be enabled at the account level to ensure all new EB
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.2.1; fedramp_moderate: SC-12, SC-13; hipaa: 164.312(a)(2)(iv); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.4, 3.5.1; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.2.1; fedramp_moderate: SC-12, SC-13; iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.4, 3.5.1; soc2: CC6.1, CC6.7;
 
 Account-level default EBS encryption is enabled (CTL.EC2.EBS.DEFAULT.001 passes), but the configured default key is the AWS-managed key (aws/ebs) rather than a customer-managed KMS key. Every new volume created without explicitly specifying a key inherits the AWS-managed key — no key policy, no audit trail, no revocation capability.
 
@@ -537,7 +537,7 @@ EBS volumes attached to EC2 instances must have encryption enabled. Unencrypted 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.2.1; fedramp_moderate: SC-12, SC-13, SC-28; hipaa: 164.312(a)(2)(iv), 164.312(e)(2)(ii); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.4, 3.5.1; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.2.1; fedramp_moderate: SC-12, SC-13, SC-28; iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.4, 3.5.1; soc2: CC6.1, CC6.7;
 
 EBS volume is encrypted (CTL.EC2.EBS.ENCRYPT.001 passes) but the encryption key is the AWS- managed key (aws/ebs) rather than a customer-managed KMS key. Default encryption exists; customer-controlled encryption does not. There is no key policy, no usage audit trail, no revocation capability — same CMK enforcement pattern as every other encrypted service.
 
@@ -1121,7 +1121,7 @@ Launch template references a subnet that has been deleted. Instance launches fai
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** network
-- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4: 1.2;
+- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2;
 
 EC2 launch templates must not set AssociatePublicIpAddress to true on their network interface configuration. The launch template's network interface block overrides the subnet's MapPublicIpOnLaunch setting: an instance launched from this template into a private subnet (MapPublicIpOnLaunch: false) still receives a public IP because the template forces it. The subnet architecture and the template architecture disagree, and the template wins. Every scale-out event, every replacement launch, every manual launch from this template produces an internet-facing instance even when the subnet was designed to preclude that. The override is invisible to subnet-level controls: AUTOPUBLIC controls report the subnet correctly configured, no NACL or route-table change is required, and the exposure surfaces only after the next launch. The control catches the override at the template level — the only level at which it is actually configured.
 
@@ -1181,7 +1181,7 @@ EC2 instances with public IPs receiving internet traffic must be behind an ALB o
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** network
-- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4: 1.4;
+- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 1.4;
 
 EC2 instances must not have network interfaces in subnets that belong to different security zones (public + private; production + development; data + application). When an instance carries ENIs in two zones, the instance IS the bridge between those zones — the network segmentation that exists between the subnets is defeated by the instance's presence in both. A compromise via the internet-facing ENI provides immediate, in-process access to the internal ENI's subnet, with no firewall rule change required and no traffic crossing a peering or transit gateway that the security team can audit. Dual-homed instances are typically introduced as shortcuts (a one-off jump host, a "temporary" management ENI, an ill-advised database access workaround) and are rarely decommissioned because the service that depends on them looks healthy; meanwhile they constitute a network-segmentation exception that the architecture diagram does not show.
 
@@ -1211,7 +1211,7 @@ EC2 instances should attach no more than the configured threshold of security gr
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** network
-- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4: 1.4;
+- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 1.4;
 
 EC2 instances that are not NAT gateways, VPN endpoints, or other network appliances must keep source/destination check enabled (the default). When source/destination check is enabled, the instance only processes traffic addressed to its own IP — it cannot act as a router, proxy, or man-in-the-middle. Disabling source/destination check is the single configuration step that turns a normal application instance into a router; it allows the instance to receive and forward traffic addressed to other IPs. On a NAT/VPN/appliance role this is intended. On a standard application instance, it allows the instance to intercept inter-instance traffic, route between subnets bypassing subnet-level controls, and operate as a covert proxy. The control whitelists instances that announce themselves as NAT, VPN, or network appliances; everything else with the check disabled is a finding.
 
@@ -1365,7 +1365,7 @@ Each EC2 instance should use a dedicated instance profile not shared with other 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v1.4.0: 5.1; fedramp_moderate: AC-3; gdpr: Art.32; hipaa: 164.312(e)(1); nist_800_53_r5: AC-3; pci_dss_v4.0: 1.3.4; soc2: CC6.6;
+- **Compliance:** cis_aws_v1.4.0: 5.1; fedramp_moderate: AC-3; gdpr: Art.32; hipaa: 164.312(a)(1); nist_800_53_r5: AC-3; pci_dss_v4.0: 1.3.4; soc2: CC6.6;
 
 EC2 instances should not have public IP addresses unless explicitly required. Public IP assignment exposes the instance to direct internet access, bypassing network perimeter controls.
 
@@ -1412,7 +1412,7 @@ EC2 instances booted in UEFI mode must enable Secure Boot. Secure Boot creates a
 - **Domain:** exposure
 - **Compliance:** nist_800_53_r5: AC-17; owasp_subtractive: S03; soc2: CC6.1; subtractive_tier: deletion;
 
-EC2 Serial Console access must be disabled at the account level unless explicitly needed for emergency debugging. Serial console provides direct TTY access to EC2 instances, bypassing SSH, security groups, NACLs, and all network-layer controls. An attacker with ec2-instance-connect:SendSerialConsoleSSHPublicKey permission and instance-level access can use serial console to interact with the instance OS outside the network path that monitoring tools observe. This gap was discovered through cross-cloud transposition — GCP has CTL.GCP.COMPUTE.SERIALPORT.001 in the Stave catalog but no AWS analog existed despite AWS offering the same capability via EnableSerialConsoleAccess. Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
+EC2 Serial Console access must be disabled at the account level unless explicitly needed for emergency debugging. Serial console provides direct TTY access to EC2 instances, bypassing SSH, security groups, NACLs, and all network-layer controls. An attacker with ec2-instance-connect:SendSerialConsoleSSHPublicKey permission and instance-level access can use serial console to interact with the instance OS outside the network path that monitoring tools observe. This gap was discovered through cross-cloud transposition — GCP has serial port access, and AWS offers the same capability via EnableSerialConsoleAccess. Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
 
 **Remediation:** Disable serial console access: aws ec2 disable-serial-console-access. If serial console is needed for emergency debugging, enable it temporarily and disable after use. Use IAM policies to restrict ec2-instance-connect:SendSerialConsoleSSHPublicKey to break-glass roles only.
 
@@ -1695,7 +1695,7 @@ Subnets configured to automatically assign public IP addresses make every instan
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.312(a)(1); nist_800_53_r5: SC-39;
+- **Compliance:** nist_800_53_r5: SC-39;
 
 EC2 instances tagged as processing sensitive data (HIPAA, PCI, CONFIDENTIAL, FedRAMP, or other compliance indicators) must run on dedicated tenancy or on a dedicated host. Default tenancy shares the underlying physical hardware with instances from other AWS customers. The Nitro hypervisor provides strong isolation, and most compliance frameworks accept default tenancy in practice; but several frameworks and many organizational policies (PCI-DSS internal interpretations, HIPAA Business Associate Agreements, FedRAMP High, and tier-1 financial customer contracts) require hardware that is not shared with other tenants. This control fires only on instances flagged as sensitive — non-sensitive workloads on shared tenancy are not unsafe by themselves. The intent is to catch the mismatch where a workload's compliance classification has tightened (a new HIPAA tag was applied to an existing fleet) without the corresponding tenancy migration.
 

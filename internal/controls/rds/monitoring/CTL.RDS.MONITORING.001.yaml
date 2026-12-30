@@ -10,7 +10,6 @@ description: >
 domain: exposure
 severity: medium
 compliance:
-  hipaa: "164.312(b)"
   soc2: "CC7.1"
   nist_800_53_r5: "SI-4"
   cis_aws_v3.0: "2.2.1"

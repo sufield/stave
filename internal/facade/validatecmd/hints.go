@@ -26,7 +26,6 @@ var hintByCode = map[diag.RuleID]hintFunc{
 	diag.RuleNoSnapshots:             hintCreateObservations,
 	diag.RuleSingleSnapshot:          hintCreateObservations,
 	diag.RuleSnapshotsUnsorted:       hintDiagnoseObservations,
-	diag.RuleDuplicateTimestamp:      hintDiagnoseObservations,
 	diag.RuleSpanLessThanMaxUnsafe:   hintValidateCoverage,
 	diag.RuleControlUndefinedParam:   hintExplainControl,
 	diag.RuleControlBadDurationParam: hintExplainControl,

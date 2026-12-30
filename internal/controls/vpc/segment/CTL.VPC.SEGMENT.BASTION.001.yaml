@@ -21,7 +21,7 @@ compliance:
   fedramp_moderate: "AC-17"
   pci_dss_v4.0: "1.3.2"
   soc2: "CC6.6"
-  hipaa: "164.312(e)(1)"
+  hipaa: "164.312(a)(1)"
   ccm_v4: ["IVS-03", "IVS-06"]
   owasp_subtractive: "S10"
   subtractive_tier: "deletion+constraint"
@@ -37,7 +37,7 @@ subtractive_category:
   - S06
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_vpc]
+applicable_asset_types: [aws_ec2_instance, aws_vpc]
 params:
   attack_stage: lateral_movement
 observation_fields:
@@ -63,7 +63,7 @@ remediation:
   example: |
     {
       "network": {
-        "kind": "ec2_instance",
+        "kind": "vpc",
         "bastion": {
           "egress_unrestricted_internal": false
         }

@@ -3,7 +3,8 @@
 #   bash scripts/snapshot-s3-bucket.sh my-bucket    -> my-snapshot/my-bucket.json
 #
 # Needs AWS CLI v2, jq and read access to the bucket. Every call is read-only.
-# What AWS reports as not configured is written as false. What this script
+# What AWS reports as not configured is written as false, or as what AWS does
+# then: ObjectWriter for object ownership, {} for tags. What this script
 # couldn't read is left out and printed, so Stave can't take it for safe.
 # Guide: docs/getting-started/first-s3-snapshot.md
 set -euo pipefail
@@ -149,7 +150,7 @@ def in_effect($name): or3(setting($pab[0]; $name); setting($account_pab[0]; $nam
     logging: {enabled: (if $logging[0] == null then null else $logging[0].LoggingEnabled != null end)}
 }
 + (if $ownership[0] == null then {object_ownership: {rule: null}}
-    elif $ownership[0].none then {}
+    elif $ownership[0].none then {object_ownership: {rule: "ObjectWriter"}} # what AWS does without a setting
     else {object_ownership: {rule: $ownership[0].OwnershipControls.Rules[0].ObjectOwnership}} end)
 + (if $tags[0] == null then {tags: null}
     else {tags: ([$tags[0].TagSet[]? | {(.Key): .Value}] | add // {}
@@ -158,15 +159,10 @@ def in_effect($name): or3(setting($pab[0]; $name); setting($account_pab[0]; $nam
    snapshot: {
     schema_version: "obs.v0.1", captured_at: $now, source: "deployed",
     assets: [{id: "arn:aws:s3:::\($bucket)", type: "aws_s3_bucket", vendor: "aws",
-        properties: {storage: walk(if type == "object" then with_entries(select(.value != null and .value != {})) else . end)}}]
+        properties: {storage: walk(if type == "object" then with_entries(select(.value != null and (.value != {} or .key == "tags"))) else . end)}}]
    }}' >"$tmp/result"
 
 mkdir -p my-snapshot
 jq .snapshot "$tmp/result" >"my-snapshot/$bucket.json"
 jq -r '.left_out | if . == [] then empty else "Left out, so Stave can'\''t decide on them: " + (map("storage." + .) | join(", ")) end' "$tmp/result"
-# These two controls read a missing field as "not set".
-jq -r '.left_out[]
-    | if . == "tags" then "Ignore CTL.S3.GOVERNANCE.001 in the result: the tags were not read."
-      elif . == "object_ownership.rule" then "Ignore CTL.S3.OWNERSHIP.001 in the result: object ownership was not read."
-      else empty end' "$tmp/result"
 echo "Wrote my-snapshot/$bucket.json"

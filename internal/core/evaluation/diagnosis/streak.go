@@ -62,7 +62,8 @@ func analyzeAssetStreak(req *assetStreakRequest) (maxStreak time.Duration, match
 	}
 	var tracker streakTracker
 
-	for _, pt := range req.Points {
+	for i := range req.Points {
+		pt := &req.Points[i]
 		unsafe, err := req.Eval(req.Control, pt.state, pt.identities)
 		if err != nil {
 			// Inconclusive evaluation — freeze the in-progress streak, do

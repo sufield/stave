@@ -33,7 +33,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudfront_distribution]
+applicable_asset_types: [aws_cloudfront_cache_policy, aws_cloudfront_response_headers_policy]
 params:
   attack_stage: resilience
 remediation:

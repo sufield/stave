@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+
+	applyops "github.com/sufield/stave/internal/cli/ops/apply"
 )
 
 // Renderer is the format-dispatch interface for `stave plan --packs`. New formats add a
@@ -39,7 +41,7 @@ type textRenderer struct{}
 
 func (textRenderer) Render(w io.Writer, payload any) error {
 	switch v := payload.(type) {
-	case []listLine:
+	case []applyops.PackControls:
 		fmt.Fprintln(w, "Available packs:")
 		for _, l := range v {
 			fmt.Fprintf(w, "  %-16s %s\n", l.Name, l.Title)

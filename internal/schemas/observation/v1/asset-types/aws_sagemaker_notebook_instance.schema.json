@@ -2,17 +2,143 @@
   "$id": "urn:stave:schema:asset-type:aws_sagemaker_notebook_instance",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sagemaker_notebook_instance observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sagemaker_notebook_instance observations. 15 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "account": {
+      "additionalProperties": true,
+      "properties": {
+        "ai_workload_authorized": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.NOTEBOOK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "compute": {
       "additionalProperties": true,
       "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "root_access_enabled": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ROOT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "volume_encrypted": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001, CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "governance": {
+          "additionalProperties": true,
+          "properties": {
+            "has_lifecycle_config": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.LIFECYCLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_idle": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.IDLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "has_admin_policy": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.OVERPERM.ADMIN.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_assume_role_unscoped": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.ASSUMEROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_broad_s3_access": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.OVERPERM.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "has_passrole": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.OVERPERM.PASSROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.SAGEMAKER.SECRET.ENV.001",
+          "description": "Read by 13 controls: CTL.SAGEMAKER.NOTEBOOK.ASSUMEROLE.001, CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.001, CTL.SAGEMAKER.NOTEBOOK.ENCRYPT.CMK.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "direct_internet_access": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.INTERNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "imds_v2_required": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.IMDS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "in_vpc": {
+              "description": "Read by control(s): CTL.SAGEMAKER.NOTEBOOK.VPC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         },
         "secrets": {
           "additionalProperties": true,
@@ -25,6 +151,33 @@
               ]
             }
           }
+        }
+      }
+    },
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "data_classification": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001"
+        },
+        "is_sensitive_service": {
+          "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "sagemaker": {
+      "additionalProperties": true,
+      "properties": {
+        "notebook_exists": {
+          "description": "Read by control(s): CTL.SAGEMAKER.SHADOW.NOTEBOOK.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     }

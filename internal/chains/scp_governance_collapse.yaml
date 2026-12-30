@@ -1,13 +1,15 @@
 id: scp_governance_collapse
 description: >
-  SCPs explicitly permit dangerous administrative actions AND production
-  OUs lack restrictive SCP coverage. Organizational guardrails have
-  failed at both the policy content level and the coverage level.
+  In one organization, an SCP allows dangerous actions, and a production
+  OU has no restrictive SCP. The organization doesn't limit what an
+  account in that OU can do.
 controls:
   - CTL.IAM.SCP.DANGEROUS.ALLOWS.001
   - CTL.IAM.SCP.OU.COVERAGE.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.scp_organization_id
 preconditions:
   - iam_credential_theft
 postconditions:

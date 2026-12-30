@@ -4,7 +4,10 @@
       "id": "arn:aws:iam::444455556666:role/FederatedTaggedRole",
       "properties": {
         "identity": {
-          "kind": "federated_role",
+          "kind": "role",
+          "trust_policy": {
+            "has_identity_federation_trust": true
+          },
           "federation": {
             "requires_session_tags": true
           }

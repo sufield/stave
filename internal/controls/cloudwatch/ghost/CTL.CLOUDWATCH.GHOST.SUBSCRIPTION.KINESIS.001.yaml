@@ -31,7 +31,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudwatch_alarm]
+applicable_asset_types: [aws_cloudwatch_log_subscription_filter]
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -100,7 +100,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:subscription-filter:SecurityEvents"
-      asset_type: aws_subscription_filter
+      asset_type: aws_cloudwatch_log_subscription_filter
       vendor: aws
       properties:
         monitoring:
@@ -115,7 +115,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:subscription-filter:SecurityEvents"
-      asset_type: aws_subscription_filter
+      asset_type: aws_cloudwatch_log_subscription_filter
       vendor: aws
       properties:
         monitoring:

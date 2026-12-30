@@ -1,0 +1,60 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_glue_catalog",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_glue_catalog observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "connection_passwords_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.PASSWORD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "kms_key_managed_by": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.CMK.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "metadata_encrypted": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.ENCRYPT.001, CTL.GLUE.CATALOG.ENCRYPT.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.GLUE.CATALOG.ENCRYPT.001, CTL.GLUE.CATALOG.ENCRYPT.CMK.001, CTL.GLUE.CATALOG.ENCRYPT.PASSWORD.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "policy": {
+          "additionalProperties": true,
+          "properties": {
+            "has_public_access": {
+              "description": "Read by control(s): CTL.GLUE.CATALOG.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_glue_catalog Properties",
+  "type": "object"
+}

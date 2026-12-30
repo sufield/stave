@@ -12,7 +12,7 @@
           }
         }
       },
-      "type": "aws_ec2_transit_gateway",
+      "type": "aws_transit_gateway",
       "vendor": "aws"
     }
   ],

@@ -11,11 +11,7 @@
           "additionalProperties": true,
           "properties": {
             "encryption_parameter": {
-              "description": "Read by control(s): CTL.EKS.STORAGECLASS.NOTENCRYPTED.001",
-              "type": [
-                "string",
-                "null"
-              ]
+              "description": "Read by control(s): CTL.EKS.STORAGECLASS.NOTENCRYPTED.001"
             },
             "has_ghost_kms_key": {
               "description": "Read by control(s): CTL.EKS.STORAGECLASS.GHOST.KMS.001",

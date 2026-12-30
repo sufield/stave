@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 
 	"github.com/spf13/cobra"
 
@@ -115,12 +117,11 @@ func runPreview(ctx context.Context, out io.Writer, o *options) error {
 	}
 
 	if o.pack != "" {
-		p, perr := pack.Load(o.pack)
+		ids, perr := applyops.SelectPacks([]string{o.pack}, slices.Collect(maps.Values(sums)))
 		if perr != nil {
 			return &ui.UserError{Err: perr} // unknown pack -> exit 2
 		}
-		add(p.Resolve(metas))
-		services = pack.ServicesForPack(p, metas)
+		add(ids)
 	} else {
 		// Every catalog control of these services, not only those some pack lists.
 		for _, m := range metas {

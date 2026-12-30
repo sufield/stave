@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_kms_key",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_kms_key observations. 48 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_kms_key observations. 47 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "cryptography": {
       "additionalProperties": true,
@@ -193,18 +193,6 @@
             }
           }
         },
-        "key_isolation": {
-          "additionalProperties": true,
-          "properties": {
-            "is_exclusive_to_domain": {
-              "description": "Read by control(s): CTL.KMS.ISOLATION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "key_rotation_enabled": {
           "description": "Read by control(s): CTL.KMS.ROTATION.001",
           "type": [
@@ -225,9 +213,6 @@
             "string",
             "null"
           ]
-        },
-        "kms_key_id": {
-          "description": "Read by control(s): CTL.KMS.ISOLATION.001"
         },
         "lifecycle": {
           "additionalProperties": true,

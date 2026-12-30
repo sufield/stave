@@ -5,10 +5,12 @@ import sys
 import stave_verify_core as c
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))   # bizacademy root
-STAVE_BIN = os.path.join(REPO, "stave", "stave")
-SNAP = os.path.join(REPO, "ctf", "bishopfox", "observations")
-NOW = "2026-05-30T12:00:00Z"
+STAVE_BIN = os.path.abspath(os.path.join(HERE, "..", "..", "..", "stave"))
+# One IAM user who may rewrite a policy that it has, and so become an admin.
+SNAP = os.path.join(HERE, "testdata", "snapshot")
+NOW = "2026-06-03T12:00:00Z"
+# The user isn't an admin yet, so this control finds nothing.
+SAFE = os.path.join(HERE, "..", "..", "controls", "iam", "admin")
 
 
 def _verify(**kw):
@@ -16,9 +18,10 @@ def _verify(**kw):
 
 
 def test_full_catalog_finds_violations():
+    # The finding belongs to a chain: without --include-atomic stave leaves it out.
     r = _verify()
-    assert r["status"] == "fail"
-    assert r["finding_count"] == 31           # matches the Bishop Fox scorecard
+    assert r["status"] == "fail", r
+    assert [f["control_id"] for f in r["findings"]] == ["CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001"], r
     assert r["error"] is None
 
 
@@ -31,15 +34,20 @@ def test_finding_shape_is_agent_friendly():
     assert f["remediation_hint"]  # populated from the control's remediation
 
 
-def test_quick_pack_scopes_down():
-    # 'quick' excludes the IAM-escalation controls -> 0 here (documented gotcha).
+def test_undecided_is_not_a_pass():
+    # 'quick' leaves out the IAM escalation controls, and the snapshot lacks what it does read.
     r = _verify(pack="quick")
-    assert r["status"] == "pass" and r["finding_count"] == 0
+    assert r["status"] == "error" and "could not decide" in r["error"], r
+
+
+def test_pass():
+    r = _verify(controls=SAFE)
+    assert r["status"] == "pass" and r["finding_count"] == 0, r
 
 
 def test_verify_text_surfaces():
     assert c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW).startswith("FAIL")
-    assert "PASS" in c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW, pack="quick")
+    assert c.verify_text(SNAP, stave_bin=STAVE_BIN, now=NOW, controls=SAFE).startswith("PASS")
 
 
 def test_error_path_is_explicit():
@@ -60,8 +68,7 @@ def test_framework_shims_import_without_frameworks():
 
 if __name__ == "__main__":
     if not os.path.exists(STAVE_BIN):
-        print(f"SKIP: stave binary not built at {STAVE_BIN}")
-        sys.exit(0)
+        sys.exit(f"no stave binary at {STAVE_BIN}: run `make build` first")
     fails = 0
     for n, fn in sorted(globals().items()):
         if n.startswith("test_") and callable(fn):

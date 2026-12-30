@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:apigateway:us-east-1::/apis/def456",
-      "type": "aws_apigateway_http_api",
+      "type": "aws_apigatewayv2_api",
       "vendor": "aws",
       "properties": {
         "api": {

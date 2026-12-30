@@ -1,14 +1,20 @@
 id: cloudflare_edge_bypass
 description: >
-  DNS not proxied plus either no WAF or internal IP exposed. The
-  origin is directly reachable and either unprotected or has its
-  internal IP leaked. Cloudflare's protection stack is bypassable.
+  A DNS record of a Cloudflare zone isn't proxied, so traffic to it
+  doesn't pass through Cloudflare, and at least one of these is true for
+  the zone: its WAF is off, or one of its records shows an internal IP
+  address.
 controls:
   - CTL.CLOUDFLARE.DNS.PROXY.001
   - CTL.CLOUDFLARE.ZONE.WAF.001
   - CTL.CLOUDFLARE.DNS.INTERNALIP.001
+required_controls:
+  - CTL.CLOUDFLARE.DNS.PROXY.001
 escalation_threshold: 2
 compound_severity: high
+scope_field: properties.cloudflare.zone_id
+linked_by_id:
+  - CTL.CLOUDFLARE.ZONE.WAF.001
 preconditions:
   - internet_access
 postconditions:

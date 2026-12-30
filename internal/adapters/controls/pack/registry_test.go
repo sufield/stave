@@ -1,10 +1,13 @@
 package pack
 
 import (
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
 	ctl "github.com/sufield/stave/internal/adapters/controls/builtin"
+	"github.com/sufield/stave/internal/adapters/predicate"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -212,7 +215,58 @@ func TestRegistry_ControlRefsReturnsClone(t *testing.T) {
 	refs[key] = ControlRef{Path: "MUTATED", Summary: "MUTATED"}
 
 	fresh := reg.ControlRefs()
-	if fresh[key] != original {
+	if !reflect.DeepEqual(fresh[key], original) {
 		t.Fatalf("control refs map mutated via caller write: got %+v want %+v", fresh[key], original)
+	}
+}
+
+// frameworkPacks are the packs that stand for a compliance framework. Their
+// names are the keys of the controls' compliance mappings.
+var frameworkPacks = []string{
+	"cis_aws_v3.0", "fedramp_moderate", "ffiec", "gdpr", "hipaa",
+	"iso_27001_2022", "nist_csf_2.0", "pci_dss_v4.0", "soc2",
+}
+
+// A framework pack is every control with a mapping to the framework, no more
+// and no less.
+func TestFrameworkPacksEqualTheMappings(t *testing.T) {
+	t.Parallel()
+	controls, err := ctl.NewControlStore(ctl.EmbeddedFS(), "embedded", ctl.WithAliasResolver(predicate.ResolverFunc())).All()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mapped := map[string][]kernel.ControlID{}
+	for i := range controls {
+		for framework := range controls[i].Compliance {
+			mapped[string(framework)] = append(mapped[string(framework)], controls[i].ID)
+		}
+	}
+	reg := testRegistry(t)
+	for _, name := range frameworkPacks {
+		p, ok := reg.LookupPack(name)
+		want := mapped[name]
+		slices.Sort(want)
+		if !ok || !slices.Equal(p.Controls, want) {
+			t.Errorf("pack %s: %d controls, %d are mapped to it", name, len(p.Controls), len(want))
+		}
+	}
+	// A new framework pack must be in the list above.
+	for _, name := range reg.PackNames() {
+		if len(mapped[name]) > 0 && !slices.Contains(frameworkPacks, name) {
+			t.Errorf("pack %s has the name of a framework but isn't tested as one", name)
+		}
+	}
+}
+
+func TestFrameworkPackErrors(t *testing.T) {
+	t.Parallel()
+	for name, pack := range map[string]string{
+		"no control is mapped": "framework: hippa",
+		"its own list as well": "framework: hipaa\n    controls: [CTL.A.B.001]",
+	} {
+		_, err := NewIndex([]byte("version: v1\npacks:\n  hipaa:\n    " + pack + "\ncontrols:\n  CTL.A.B.001:\n    path: a.yaml\n"))
+		if err == nil || !strings.Contains(err.Error(), "Fix: ") {
+			t.Errorf("%s: error %v, want one that says the fix", name, err)
+		}
 	}
 }

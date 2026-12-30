@@ -21,7 +21,7 @@ compliance:
   ccm_v4: ["GRC-03"]
 scope_tags:
   - aws
-  - fms
+  - fms_admin
 taxonomy:
   - trust-decay
   - logging
@@ -72,7 +72,7 @@ remediation:
   example: |
     {
       "detection": {
-        "kind": "fms",
+        "kind": "fms_admin",
         "fms": {
           "policy_evaluation_healthy": true,
           "member_accounts_reporting": 12,
@@ -84,7 +84,7 @@ unsafe_predicate:
   all:
     - field: properties.detection.kind
       op: eq
-      value: fms
+      value: fms_admin
     - field: properties.detection.fms.policy_evaluation_healthy
       op: eq
       value: false
@@ -97,7 +97,7 @@ tests:
       vendor: aws
       properties:
         detection:
-          kind: fms
+          kind: fms_admin
           fms:
             policy_evaluation_healthy: false
             member_accounts_reporting: 0
@@ -109,7 +109,7 @@ tests:
       vendor: aws
       properties:
         detection:
-          kind: fms
+          kind: fms_admin
           fms:
             policy_evaluation_healthy: true
             member_accounts_reporting: 12

@@ -30,7 +30,7 @@ remediation:
     {
       {
       "scaling": {
-        "kind": "auto_scaling_group",
+        "kind": "autoscaling_group",
         "availability_zone_count": 3
       }
     }

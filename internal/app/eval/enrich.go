@@ -130,6 +130,14 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		}
 		r.UnevaluatedAssets = unevaluated
 	}
+	if len(r.UnlistedKinds) > 0 {
+		r.UnlistedKinds = slices.Clone(r.UnlistedKinds)
+		for i := range r.UnlistedKinds {
+			r.UnlistedKinds[i].AssetID = asset.ID(s.ID(string(r.UnlistedKinds[i].AssetID)))
+		}
+		// The order must not hint at the names.
+		slices.SortStableFunc(r.UnlistedKinds, func(a, b evaluation.UnlistedKind) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	}
 	if len(r.Assets) > 0 {
 		r.Assets = slices.Clone(r.Assets)
 		for i := range r.Assets {

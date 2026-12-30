@@ -35,7 +35,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigateway_custom_domain]
 params:
   attack_stage: resilience
 remediation:

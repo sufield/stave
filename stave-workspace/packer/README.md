@@ -122,7 +122,7 @@ Expect ~2 weeks for the first review pass.
 - **No code-server / IDE.** The droplet is SSH-first. Adopters who
   want an editor install one inside the droplet or use the Coder
   workspace template instead.
-- **No non-AWS Steampipe plugins.** GCP / Azure / Kubernetes are
+- **No non-AWS Steampipe plugins.** Kubernetes and others are
   one `steampipe plugin install` away — not bundled to keep the
   image lean for the $6 runtime target.
 

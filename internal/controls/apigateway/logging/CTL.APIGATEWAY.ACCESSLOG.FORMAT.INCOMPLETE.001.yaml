@@ -47,7 +47,7 @@ subtractive_category:
   - S08
   - S09
 applicable_asset_types:
-  - aws_apigateway_rest_api
+  - aws_apigateway_stage
 type: unsafe_state
 classification: state_assertion
 params:
@@ -90,7 +90,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:apigateway:us-east-1::/restapis/api-no-ts/stages/prod"
-      asset_type: aws_apigateway_rest_api
+      asset_type: aws_apigateway_stage
       vendor: aws
       properties:
         api:
@@ -101,7 +101,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:apigateway:us-east-1::/restapis/api-epoch/stages/prod"
-      asset_type: aws_apigateway_rest_api
+      asset_type: aws_apigateway_stage
       vendor: aws
       properties:
         api:
@@ -112,7 +112,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:apigateway:us-east-1::/restapis/api-human-ts/stages/prod"
-      asset_type: aws_apigateway_rest_api
+      asset_type: aws_apigateway_stage
       vendor: aws
       properties:
         api:

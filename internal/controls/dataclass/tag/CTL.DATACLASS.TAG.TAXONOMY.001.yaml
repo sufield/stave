@@ -25,7 +25,6 @@ applicable_asset_types:
   - aws_opensearch_domain
   - aws_redshift_cluster
   - aws_efs_file_system
-  - aws_efs_filesystem
 params:
   attack_stage: discovery
 compliance:

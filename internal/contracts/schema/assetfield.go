@@ -18,6 +18,10 @@ func AssetField(assetType, field string) (typ string, declared, known bool) {
 	return schemas.AssetField(assetType, field)
 }
 
+// AssetKinds returns the kind fields of an asset type with their allowed values
+// (see schemas.AssetKinds).
+func AssetKinds(assetType string) map[string][]string { return schemas.AssetKinds(assetType) }
+
 // maxAssetTypeEdits is how far a misspelled asset type may be from a known one.
 const maxAssetTypeEdits = 3
 

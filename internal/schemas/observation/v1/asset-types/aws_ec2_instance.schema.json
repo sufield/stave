@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_ec2_instance",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_ec2_instance observations. 55 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_ec2_instance observations. 52 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "api": {
       "additionalProperties": true,
@@ -253,13 +253,6 @@
             "null"
           ]
         },
-        "image_block_public_access": {
-          "description": "Read by control(s): CTL.EC2.AMI.BLOCKPUBLIC.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "instance": {
           "additionalProperties": true,
           "properties": {
@@ -396,18 +389,6 @@
             }
           }
         },
-        "instance_metadata_defaults": {
-          "additionalProperties": true,
-          "properties": {
-            "http_tokens": {
-              "description": "Read by control(s): CTL.EC2.IMDS.ACCOUNTDEFAULT.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        },
         "instance_profile": {
           "additionalProperties": true,
           "properties": {
@@ -531,20 +512,6 @@
             }
           }
         },
-        "serial_console_access_enabled": {
-          "description": "Read by control(s): CTL.EC2.SERIALCONSOLE.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "snapshot_block_public_access": {
-          "description": "Read by control(s): CTL.EC2.SNAPSHOT.BLOCKPUBLIC.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
         "ssm_managed": {
           "description": "Read by control(s): CTL.EC2.SSM.MANAGED.001",
           "type": [
@@ -597,28 +564,11 @@
               ]
             }
           }
-        }
-      }
-    },
-    "governance": {
-      "additionalProperties": true,
-      "properties": {
-        "ghost": {
-          "additionalProperties": true,
-          "properties": {
-            "has_temporal_ghost": {
-              "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         },
-        "kind": {
-          "description": "Read by control(s): CTL.GHOST.TEMPORAL.RESOURCE.001",
+        "userdata_contains_credentials": {
+          "description": "Read by control(s): CTL.IAM.CREDENTIAL.USERDATA.001",
           "type": [
-            "string",
+            "boolean",
             "null"
           ]
         }
@@ -633,19 +583,6 @@
             "boolean",
             "null"
           ]
-        }
-      }
-    },
-    "identity": {
-      "additionalProperties": true,
-      "properties": {
-        "tags": {
-          "additionalProperties": true,
-          "properties": {
-            "environment": {
-              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
-            }
-          }
         }
       }
     },
@@ -669,6 +606,25 @@
     "network": {
       "additionalProperties": true,
       "properties": {
+        "bastion": {
+          "additionalProperties": true,
+          "properties": {
+            "egress_unrestricted_internal": {
+              "description": "Read by control(s): CTL.VPC.SEGMENT.BASTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identified": {
+              "description": "Read by control(s): CTL.VPC.SEGMENT.BASTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "security_group": {
           "additionalProperties": true,
           "properties": {

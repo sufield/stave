@@ -17,7 +17,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [github_repository]
+applicable_asset_types: [github_organization]
 params:
   attack_stage: initial_access
 remediation:

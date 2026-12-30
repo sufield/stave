@@ -1,0 +1,46 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_http_route",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_http_route observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.SCOPE.MISSING.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "route": {
+          "additionalProperties": true,
+          "properties": {
+            "authorization_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.SCOPE.MISSING.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "jwt": {
+              "additionalProperties": true,
+              "properties": {
+                "scopes_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.SCOPE.MISSING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_http_route Properties",
+  "type": "object"
+}

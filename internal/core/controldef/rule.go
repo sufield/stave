@@ -127,6 +127,11 @@ func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfigu
 		}
 	}
 
+	// An object compared with "" only asks whether it was collected.
+	if _, isObject := val.(map[string]any); isObject && unsafeVal == "" {
+		return misconfigurations
+	}
+
 	return append(misconfigurations, Misconfiguration{
 		Property: predicate.NewFieldPath(r.Field.TrimPrefix(propertiesPathPrefix)),
 		// Only record val when the field was actually present. The

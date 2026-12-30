@@ -17,12 +17,12 @@ import (
 	appeval "github.com/sufield/stave/internal/app/eval"
 	appvalidation "github.com/sufield/stave/internal/app/validation"
 	"github.com/sufield/stave/internal/collectorcontract"
+	contractschema "github.com/sufield/stave/internal/contracts/schema"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/controlcheck"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/diag"
-	"github.com/sufield/stave/internal/core/evaluation/derive"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/platform/crypto"
@@ -45,8 +45,15 @@ var checkLookups = sync.OnceValues(func() (controlcheck.Lookups, error) {
 	return controlcheck.Lookups{
 		ContractType: contractType,
 		AssetField:   schemas.AssetField,
-		FieldPaths:   schemas.AssetFieldPaths,
-		Verdict:      testVerdict(eval),
+		AssetType: func(assetType string) (bool, string) {
+			if slices.Contains(schemas.AssetTypes(), assetType) {
+				return true, ""
+			}
+			return false, contractschema.AssetTypeHint(assetType, nil)
+		},
+		AssetKinds: schemas.AssetKinds,
+		FieldPaths: schemas.AssetFieldPaths,
+		Verdict:    testVerdict(eval),
 	}, nil
 })
 
@@ -81,20 +88,6 @@ func testVerdict(eval policy.PredicateEval) func(*policy.ControlDefinition, poli
 			iam.NewChainPropertyEnricher().EnrichSnapshot(&s)
 			snaps = append(snaps, s)
 		}
-		if ctl.Type == policy.TypeMarker {
-			// A marker control records a fact and never yields a violation
-			// on its own, so its VIOLATION test means "the predicate
-			// matched": check the predicate for this type only.
-			last := derive.Pipeline(snaps)[1]
-			matched, err := eval(ctl, last.Assets[0], last.Identities)
-			switch {
-			case err != nil:
-				return controlcheck.Inconclusive, nil //nolint:nilerr // an unevaluable predicate is the INCONCLUSIVE verdict
-			case matched:
-				return controlcheck.Violation, nil
-			}
-			return controlcheck.Pass, nil
-		}
 		rep, err := appeval.EvaluateLoaded(context.Background(), appeval.EvaluationRequest{
 			Controls:        []policy.ControlDefinition{*ctl},
 			Snapshots:       snaps,
@@ -112,8 +105,9 @@ func testVerdict(eval policy.PredicateEval) func(*policy.ControlDefinition, poli
 				return controlcheck.Violation, nil
 			}
 		}
-		for i := range rep.IndeterminateFindings {
-			if rep.IndeterminateFindings[i].ControlID == ctl.ID {
+		undecided := slices.Concat(rep.IndeterminateFindings, rep.UndecidedMarkers)
+		for i := range undecided {
+			if undecided[i].ControlID == ctl.ID {
 				return controlcheck.Inconclusive, nil
 			}
 		}

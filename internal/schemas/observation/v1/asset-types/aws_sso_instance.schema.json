@@ -2,13 +2,13 @@
   "$id": "urn:stave:schema:asset-type:aws_sso_instance",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sso_instance observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sso_instance observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
       "properties": {
         "kind": {
-          "description": "Read by 7 controls: CTL.IAM.SSO.ACCOUNT.ACCESS.DISABLED.001, CTL.IAM.SSO.APP.SPRAWL.001, CTL.IAM.SSO.DELEGATED.ADMIN.001, …",
+          "description": "Read by 10 controls: CTL.IAM.SSO.ACCOUNT.ACCESS.DISABLED.001, CTL.IAM.SSO.APP.SPRAWL.001, CTL.IAM.SSO.DELEGATED.ADMIN.001, …",
           "type": [
             "string",
             "null"
@@ -38,6 +38,27 @@
                 "null"
               ]
             },
+            "has_legacy_iam_users": {
+              "description": "Read by control(s): CTL.IAM.SSO.LEGACY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_source_configured": {
+              "description": "Read by control(s): CTL.IAM.SSO.IDENTITYSOURCE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "identity_source_exists": {
+              "description": "Read by control(s): CTL.IAM.SSO.IDENTITYSOURCE.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "instance_configuration_type": {
               "description": "Read by control(s): CTL.IAM.SSO.ENCRYPT.MULTIREGIONKEY.001, CTL.IAM.SSO.INSTANCE.SINGLEREGION.001",
               "type": [
@@ -61,6 +82,13 @@
             },
             "member_accounts_have_console_users": {
               "description": "Read by control(s): CTL.IAM.SSO.GOVERNANCE.FALLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "mfa_enforced": {
+              "description": "Read by control(s): CTL.IAM.SSO.MFA.001",
               "type": [
                 "boolean",
                 "null"

@@ -14,7 +14,7 @@ description: >
 domain: exposure
 severity: medium
 compliance:
-  soc2: "CC6.1, CC6.6, P4.0"
+  soc2: "CC6.1, CC6.6"
   nist_800_53_r5: "AC-3, AC-21, SI-12"
   fedramp_moderate: "AC-3, SI-12"
   iso_27001_2022: "A.5.15, A.8.16, A.8.24"

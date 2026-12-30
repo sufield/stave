@@ -22,7 +22,7 @@ domain: governance
 severity: medium
 compliance:
   nist_800_53_r5: "AU-11"
-  pci_dss_v4: "10.7"
+  pci_dss_v4.0: "10.7"
   hipaa: "164.316(b)(2)(i)"
   ccm_v4: ["LOG-13"]
 scope_tags: [aws, rds]

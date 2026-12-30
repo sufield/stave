@@ -98,7 +98,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_abc/client/abc123"
-      asset_type: aws_cognito_user_pool_client
+      asset_type: aws_cognito_app_client
       vendor: aws
       properties:
         identity:
@@ -110,7 +110,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_abc/client/abc123"
-      asset_type: aws_cognito_user_pool_client
+      asset_type: aws_cognito_app_client
       vendor: aws
       properties:
         identity:

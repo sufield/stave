@@ -1,0 +1,132 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_account observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "conformance_pack_count": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.NONE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "delete_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delete_rule_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.DELETERULE.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delivery_failure_alarm": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.FAILURES.UNMONITORED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_delivery_channel": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOTCHANNEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_recorder": {
+              "description": "Read by control(s): CTL.CONFIG.DELIVERY.NOTCHANNEL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_management_account_bucket": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.AUDIT.COLOCATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_org_account": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.NOSCP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "put_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.PUTRECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "put_remediation_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.PUTREMEDIATION.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "recorder_all_regions": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.NOTALLREGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "recorder_role_trust_scoped": {
+              "description": "Read by control(s): CTL.CONFIG.RECORDER.ROLE.TRUST.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rules_all_regions": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.NOTALLREGIONS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "scp_protects_config": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.NOSCP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "stop_recorder_broadly_granted": {
+              "description": "Read by control(s): CTL.CONFIG.ACCESS.STOPRECORDER.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 13 controls: CTL.CONFIG.ACCESS.DELETERECORDER.BROAD.001, CTL.CONFIG.ACCESS.DELETERULE.BROAD.001, CTL.CONFIG.ACCESS.NOSCP.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_account Properties",
+  "type": "object"
+}

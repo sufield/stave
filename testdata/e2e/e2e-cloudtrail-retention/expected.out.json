@@ -2,18 +2,18 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge",
+    "tool_version": "edge-20261230T020626Z-5efeb93-dirty",
     "offline": true,
-    "eval_time": "0001-01-01T00:00:00Z",
+    "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
     "input_hashes": {
       "files": {
-        "2026-01-01T000000Z.json": "408d2bc5940f8d002f66aed8447ea43570a4dad8126da21052ecb03396ccf582",
-        "2026-01-10T000000Z.json": "c83193abf77d6b1e4616d2cec23c753515ac399467775bb2bc29094d5ba0586c"
+        "2026-01-01T000000Z.json": "490f395f401b72d6f374195a39876a38b1446f1dd7441db34afeb1f4c22c1a41",
+        "2026-01-10T000000Z.json": "3ba5ac6f597eea31184088c58cc41589933874106c407643e5dec6005623df03"
       },
-      "overall": "4eb07f89eb6142c26154b8614cfe2eb1d5d31cec4820c962fbdae7c65c40f85a"
+      "overall": "261378bcdba9b50123566134c09363227cf4ef9abc5f60aba184f19cbcffb7d2"
     },
-    "policy_fingerprint": "477fdc955141c981f8744f4210c090479aa1621a0e6341aac67da69fea1156d6",
+    "policy_fingerprint": "67d74baeca6084ccc8455e835f1967935b0deb511f532ce2280aaac9b0747bbb",
     "evaluated_state": "deployed"
   },
   "status": "COMPLIANT",

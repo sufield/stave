@@ -1,16 +1,21 @@
 id: hypervisor_escape_path
 description: >
-  ESXi host with SSH enabled and lockdown mode disabled combined
-  with unencrypted VMs. An attacker who reaches the management
-  network can SSH to the hypervisor, access VM memory and disk
-  directly, and exfiltrate unencrypted VM data without triggering
-  guest-level detection.
+  An ESXi host has SSH on, and at least one of these is true for that
+  host: lockdown mode is off, or a VM on it isn't encrypted. Someone who
+  can sign in to the host can control it directly, or read the disk of
+  that VM, without a trace inside the VM.
 controls:
   - CTL.VSPHERE.ESX.SSH.001
   - CTL.VSPHERE.ESX.LOCKDOWN.001
   - CTL.VSPHERE.VM.ENCRYPT.001
+required_controls:
+  - CTL.VSPHERE.ESX.SSH.001
 escalation_threshold: 2
 compound_severity: critical
+scope_field: properties.vm.host
+linked_by_id:
+  - CTL.VSPHERE.ESX.SSH.001
+  - CTL.VSPHERE.ESX.LOCKDOWN.001
 preconditions:
   - network_access_vpc
 postconditions:

@@ -56,6 +56,10 @@ unsafe_predicate:
       value: directory_bucket
     - field: properties.storage.access.external_account_ids
       op: present
+    # If the list wasn't collected, this is undecided.
+    - field: properties.storage.access.external_account_ids
+      op: ne
+      value: []
 tests:
   - name: directory bucket with external account access fires
     verdict: VIOLATION

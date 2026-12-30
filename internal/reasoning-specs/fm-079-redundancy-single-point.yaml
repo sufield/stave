@@ -107,7 +107,7 @@ fact_schema:
         notes: >
           One fact per AZ the LB is configured in. ALB/NLB only.
 
-      - resource_type: aws_subnet
+      - resource_type: aws_vpc_subnet
         api: ec2:DescribeSubnets
         path: Subnets[].AvailabilityZone
 
@@ -435,7 +435,7 @@ datalog:
             transitive_dep(C, D),
             resource_az(D, AZ),
             (has_type(D, "aws_ec2_instance");
-             has_type(D, "aws_subnet")).
+             has_type(D, "aws_vpc_subnet")).
 
         // Count distinct AZs the database spans.
         .decl db_az_count(db: symbol, n: number)

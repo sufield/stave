@@ -72,7 +72,7 @@ No CloudWatch alarm monitors CloudTrail for PutResourcePolicy or DeleteResourceP
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** detection
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: SI-4; hipaa: 164.312(a)(1); iso_27001_2022: A.5.15, A.8.16; nist_800_53_r5: AC-3, AU-6, SI-4, IR-4; pci_dss_v4.0: 8.2.4, 10.6; soc2: CC6.1, CC7.2, CC7.3;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: SI-4; hipaa: 164.312(b); iso_27001_2022: A.5.15, A.8.16; nist_800_53_r5: AC-3, AU-6, SI-4, IR-4; pci_dss_v4.0: 8.2.4, 10.6; soc2: CC6.1, CC7.2, CC7.3;
 
 No CloudWatch alarm monitors CloudTrail for PutSecretValue API calls. PutSecretValue replaces the secret's credential value — the database password, API key, or token changes. Without an alarm, credential modification is invisible. An attacker with PutSecretValue permission can replace a production database password with one they control, and every service that retrieves the secret then authenticates with the attacker's password. The alarm should ideally filter rotation-initiated PutSecretValue calls (userIdentity = rotation Lambda ARN) and alert only on manual or non-rotation modifications.
 
@@ -102,7 +102,7 @@ No monitoring tracks secrets approaching their rotation deadline — secrets whe
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** detection
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: SI-4; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.16; nist_800_53_r5: IA-5, SI-4, IR-4; owasp_nhi: NHI7; pci_dss_v4.0: 8.2.4, 10.6; soc2: CC7.2, CC7.3;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: SI-4; iso_27001_2022: A.5.16, A.8.16; nist_800_53_r5: IA-5, SI-4, IR-4; owasp_nhi: NHI7; pci_dss_v4.0: 8.2.4, 10.6; soc2: CC7.2, CC7.3;
 
 No CloudWatch alarm monitors the RotationFailed event (Secrets Manager → CloudWatch Events / EventBridge) or CloudTrail RotateSecret error events. When rotation fails the credential doesn't change, the next rotation attempt may also fail, and the credential becomes static while rotation appears configured. Companion to CTL.SECRETS.GHOST.ROTATIONLAMBDA.001 and CTL.SECRETS.ROTATION.STALE.001 (SM-1): the SM-1 controls detect rotation already broken (state); this alarm detects rotation failing now (event), enabling minutes-level response.
 
@@ -177,7 +177,7 @@ The same credential value exists in secrets in multiple accounts — the credent
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** fedramp_moderate: CM-2; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.32; nist_800_53_r5: CM-2, CM-3, CP-10, IR-4; pci_dss_v4.0: 10.6, 10.7; soc2: CC6.1, CC8.1, A1.2;
+- **Compliance:** fedramp_moderate: CM-2; iso_27001_2022: A.5.16, A.8.32; nist_800_53_r5: CM-2, CM-3, CP-10, IR-4; pci_dss_v4.0: 10.6, 10.7; soc2: CC6.1, CC8.1, A1.2;
 
 Secret is scheduled for deletion and is referenced by active resources — Lambda functions (env-var ARN), ECS task definitions (valueFrom), RDS Proxy (auth configuration), or other services. When the deletion recovery window expires, the secret is permanently deleted; every service that references it then fails: Lambda cold starts can't load the credential, ECS tasks can't launch, RDS Proxy can't authenticate. Same transversal-ghost pattern as CTL.KMS.STATE.PENDINGDELETION.001 — one resource pending deletion, multiple dependent services affected.
 
@@ -194,7 +194,7 @@ Secret is scheduled for deletion and is referenced by active resources — Lambd
 - **Domain:** governance
 - **Compliance:** fedramp_moderate: AC-3; iso_27001_2022: A.5.15, A.8.3; nist_800_53_r5: AC-3, CM-2, CM-3; pci_dss_v4.0: 7.1, 7.2; soc2: CC6.1, CC6.7;
 
-Secret resource policy grants access to an IAM principal (role or user ARN) that has been deleted. The policy statement persists. If the principal ARN is reclaimed (a new role is created with the same name), the secret policy unintentionally grants access to the new principal — the same ARN-reclamation hazard covered by CTL.SQS.GHOST.POLICY.PRINCIPAL.001 and similar SNS/IAM ghost-policy controls.
+Secret resource policy grants access to an IAM principal (role or user ARN) that has been deleted. The policy statement persists. If the principal ARN is reclaimed (a new role is created with the same name), the secret policy unintentionally grants access to the new principal — the same ARN-reclamation hazard covered by CTL.SQS.GHOST.POLICY.SOURCEARN.001 and similar SNS/IAM ghost-policy controls.
 
 **Remediation:** Edit the secret's resource policy and remove statements that reference deleted principal ARNs (aws secretsmanager put-resource-policy --secret-id <id> --resource-policy <policy>). If the access was intentional and the principal is being recreated, confirm the recreated role assumes the same trust posture before re-adding the statement.
 
@@ -207,7 +207,7 @@ Secret resource policy grants access to an IAM principal (role or user ARN) that
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12, CM-2, CM-3; owasp_nhi: NHI1; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7, CC8.1;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12, CM-2, CM-3; owasp_nhi: NHI1; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7, CC8.1;
 
 Secret has rotation enabled but the rotation Lambda function has been deleted. The console shows rotation enabled, the rotation schedule is set, the rotation ARN is present — but the Lambda function doesn't exist. When the next rotation is triggered, the invocation fails silently. The credential never rotates. The secret appears to have active rotation; it doesn't. This is the credential rotation ghost — the most dangerous ghost reference in the Secrets Manager domain because the gap is INVISIBLE to audits: the rotation configuration shows "Enabled, 30-day interval" while the credential has been static since the Lambda was deleted.
 
@@ -222,7 +222,7 @@ Secret has rotation enabled but the rotation Lambda function has been deleted. T
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12, SC-28; pci_dss_v4.0: 3.5, 8.2.4; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12, SC-28; pci_dss_v4.0: 3.5, 8.2.4; soc2: CC6.1, CC6.7;
 
 RDS instance has a master user password that is not managed by Secrets Manager. The password was set at instance creation (CloudFormation parameter, CLI, or console) and is stored somewhere outside Secrets Manager — in a CloudFormation template, deployment script, environment variable, developer's notes, or nowhere (forgotten). The password can't be rotated via Secrets Manager, can't be audited via CloudTrail data events, and can't be restricted via resource policy. Does not fire on RDS instances that use IAM database authentication (no master password in use).
 
@@ -357,7 +357,7 @@ Secret resource policy has more than 10 permission statements. Same threshold an
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** fedramp_moderate: AC-4; hipaa: 164.312(a)(1); iso_27001_2022: A.5.31, A.8.20; nist_800_53_r5: AC-4, SC-12, SC-28; pci_dss_v4.0: 1.2; soc2: CC6.1, CC6.7;
+- **Compliance:** fedramp_moderate: AC-4; iso_27001_2022: A.5.31, A.8.20; nist_800_53_r5: AC-4, SC-12, SC-28; pci_dss_v4.0: 1.2; soc2: CC6.1, CC6.7;
 
 Secrets Manager secret is replicated to a region that doesn't comply with data residency requirements. The credential value — which may be a database password, API key, or service token — exists in a region where data processing is not authorized. Same pattern as CTL.KMS.MULTIREGION.NONCOMPLIANT.REGION.001.
 
@@ -417,7 +417,7 @@ Secrets without automatic rotation retain the same credential value indefinitely
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
 
 Secret rotation interval is configured to more than 90 days. Most compliance frameworks recommend or require credential rotation within 90 days — PCI-DSS recommends 90-day rotation, NIST 800-53 recommends periodic rotation, and many organizational policies require 90 days or less. A rotation interval of 365 days means the credential is the same for an entire year. Note: some credentials don't rotate frequently (long-lived API keys for stable integrations, OAuth client secrets); the finding warrants review against credential type and compliance requirements rather than a hard reject.
 
@@ -432,7 +432,7 @@ Secret rotation interval is configured to more than 90 days. Most compliance fra
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
 
 Secret has rotation enabled but LastRotatedDate is null — rotation has never successfully completed. Rotation was configured (enabled, Lambda set, schedule set) but has never executed successfully. The credential is the same value that was stored when the secret was created. The configuration shows good intent ("rotation enabled, 30-day interval") but the credential has never actually been changed.
 
@@ -449,7 +449,7 @@ Secret has rotation enabled but LastRotatedDate is null — rotation has never s
 - **Domain:** governance
 - **Compliance:** fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.32; nist_800_53_r5: IA-5, CP-10; owasp_nhi: NHI7; pci_dss_v4.0: 8.2.4; soc2: CC6.1, A1.2;
 
-Production secret uses the single-user rotation strategy instead of the multi-user (alternating-users) strategy. Single-user rotation: changes the password for the same database user. During the brief window between password change and secret update, connections using the old password fail. Multi-user rotation: alternates between two users (e.g., app_user and app_user_clone). One is always valid while the other rotates. No downtime window. Fires only on production secrets — single-user rotation on dev/test is acceptable. Same production heuristic as CTL.APIGATEWAY.EXECLOG.LEVEL.001 and CTL.ECS.EXEC.PRODUCTION.001.
+Production secret uses the single-user rotation strategy instead of the multi-user (alternating-users) strategy. Single-user rotation: changes the password for the same database user. During the brief window between password change and secret update, connections using the old password fail. Multi-user rotation: alternates between two users (e.g., app_user and app_user_clone). One is always valid while the other rotates. No downtime window. Fires only on production secrets — single-user rotation on dev/test is acceptable. Same production heuristic as CTL.APIGATEWAY.EXECLOG.LEVEL.INFO.001 and CTL.ECS.EXEC.001.
 
 **Remediation:** Switch to multi-user rotation by creating a clone database user (same permissions, different name) and updating the rotation Lambda to alternate between the two users on each cycle. The AWS-provided rotation templates (RDS-PostgreSQL-MultiUser-Rotation, RDS-MySQL-MultiUser-Rotation) implement this pattern out of the box. After the switch, rotate the secret immediately to verify the new strategy works end-to-end.
 
@@ -462,7 +462,7 @@ Production secret uses the single-user rotation strategy instead of the multi-us
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; hipaa: 164.312(a)(1); iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.4; fedramp_moderate: IA-5; iso_27001_2022: A.5.16, A.8.5; nist_800_53_r5: IA-5, SC-12; owasp_nhi: NHI7; pci_dss_v4.0: 3.6, 8.2.4; soc2: CC6.1, CC6.7;
 
 Secret has rotation enabled but the last successful rotation was more than 2x the rotation interval ago. If the configured interval is 30 days and the last rotation was 90 days ago, rotation has been failing or stuck for 60+ days. The configuration shows "rotation enabled, 30-day interval" — the credential hasn't actually changed in 90 days. Deepens CTL.SECRETS.ROTATION.001 (which checks whether rotation is enabled) by checking whether rotation is actually WORKING.
 

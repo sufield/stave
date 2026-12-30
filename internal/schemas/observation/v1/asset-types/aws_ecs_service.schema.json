@@ -2,16 +2,93 @@
   "$id": "urn:stave:schema:asset-type:aws_ecs_service",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_ecs_service observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_ecs_service observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "container": {
       "additionalProperties": true,
       "properties": {
-        "env": {
+        "alarms": {
           "additionalProperties": true,
           "properties": {
-            "has_plaintext_secrets": {
-              "description": "Read by control(s): CTL.ECS.INCOMPLETE.001"
+            "failed_launch_alarm": {
+              "description": "Read by control(s): CTL.ECS.ALARM.FAILEDLAUNCH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "running_task_count_alarm": {
+              "description": "Read by control(s): CTL.ECS.ALARM.TASKCOUNT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "behind_load_balancer": {
+          "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deployment": {
+          "additionalProperties": true,
+          "properties": {
+            "circuit_breaker_enabled": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.001, CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "circuit_breaker_rollback": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "min_healthy_percent": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.MINHEALTHY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "exec": {
+          "additionalProperties": true,
+          "properties": {
+            "audit_logging_enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.AUDIT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled_in_production": {
+              "description": "Read by control(s): CTL.ECS.EXEC.001, CTL.ECS.EXEC.LOGGING.DESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "logging_enabled": {
+              "description": "Read by control(s): CTL.ECS.EXEC.LOGGING.DESTINATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
@@ -28,11 +105,54 @@
           }
         },
         "kind": {
-          "description": "Read by control(s): CTL.ECS.INCOMPLETE.001, CTL.ECS.REGION.UNAUTHORIZED.001",
+          "description": "Read by 13 controls: CTL.ECS.ALARM.FAILEDLAUNCH.001, CTL.ECS.ALARM.TASKCOUNT.001, CTL.ECS.EXEC.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "network": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_subnet": {
+              "description": "Read by control(s): CTL.ECS.GHOST.SUBNET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "scaling": {
+          "additionalProperties": true,
+          "properties": {
+            "configured": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001, CTL.ECS.SERVICE.SCALING.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "min_capacity": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SCALING.MINZERO.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "service_security_group": {
+          "additionalProperties": true,
+          "properties": {
+            "allows_beyond_lb": {
+              "description": "Read by control(s): CTL.ECS.SERVICE.SG.LBONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

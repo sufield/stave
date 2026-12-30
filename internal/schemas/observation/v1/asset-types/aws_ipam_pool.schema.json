@@ -19,9 +19,6 @@
                     "object",
                     "null"
                   ]
-                },
-                "scope_type": {
-                  "description": "Read by control(s): CTL.VPC.IPAM.POOL.UNRESTRICTED.001"
                 }
               }
             }

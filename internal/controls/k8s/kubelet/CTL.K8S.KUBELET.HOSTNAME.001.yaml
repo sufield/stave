@@ -36,6 +36,37 @@ unsafe_predicate:
     - field: type
       op: eq
       value: k8s_kubelet
-    - field: properties.kubelet.hostname_override
-      op: missing
-      value: false
+    - any:
+        - field: properties.kubelet.hostname_override
+          op: missing
+          value: false
+        # If the component's settings weren't collected, this is undecided.
+        - field: properties.kubelet
+          op: eq
+          value: ""
+tests:
+  - name: "settings not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: k8s_kubelet
+      vendor: kubernetes
+      properties: {}
+  - name: "no override passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: k8s_kubelet
+      vendor: kubernetes
+      properties:
+        kubelet:
+          read_only_port: 0
+  - name: "an override fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: k8s_kubelet
+      vendor: kubernetes
+      properties:
+        kubelet:
+          hostname_override: "x"

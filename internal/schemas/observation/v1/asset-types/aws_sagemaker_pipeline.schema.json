@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_sagemaker_pipeline",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_sagemaker_pipeline observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_sagemaker_pipeline observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "compute": {
       "additionalProperties": true,
@@ -18,7 +18,7 @@
               ]
             },
             "uses_customer_kms": {
-              "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.ENCRYPT.CMK.001",
+              "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.ENCRYPT.001, CTL.SAGEMAKER.PIPELINE.ENCRYPT.CMK.001",
               "type": [
                 "boolean",
                 "null"
@@ -26,8 +26,25 @@
             }
           }
         },
+        "identity": {
+          "additionalProperties": true,
+          "properties": {
+            "execution_role": {
+              "additionalProperties": true,
+              "properties": {
+                "is_overprivileged": {
+                  "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.OVERPERM.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.ENCRYPT.CMK.001",
+          "description": "Read by control(s): CTL.SAGEMAKER.PIPELINE.ENCRYPT.001, CTL.SAGEMAKER.PIPELINE.ENCRYPT.CMK.001, CTL.SAGEMAKER.PIPELINE.OVERPERM.001",
           "type": [
             "string",
             "null"

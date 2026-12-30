@@ -36,7 +36,7 @@
     },
     {
       "id": "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/ml-notebook",
-      "type": "aws_sagemaker_notebook",
+      "type": "aws_sagemaker_notebook_instance",
       "vendor": "aws",
       "properties": {
         "compute": {
@@ -50,7 +50,7 @@
     },
     {
       "id": "arn:aws:glue:us-east-1:111122223333:catalog",
-      "type": "aws_glue_job",
+      "type": "aws_glue_catalog",
       "vendor": "aws",
       "properties": {
         "governance": {

@@ -61,6 +61,6 @@ inherited_options:
       shorthand: v
       default_value: "0"
       usage: Increase verbosity (-v=INFO, -vv=DEBUG)
-example: '  stave exempt except --control-id CTL.IAM.MFA.001 --asset-id arn:aws:iam::123:user/svc'
+example: '  stave exempt except --control-id CTL.IAM.CONSOLE.MFA.001 --asset-id arn:aws:iam::123:user/svc'
 see_also:
     - stave exempt - Manage risk acceptances (acknowledgments, exceptions, exemptions)

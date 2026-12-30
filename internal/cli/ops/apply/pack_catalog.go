@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	builtinpack "github.com/sufield/stave/internal/adapters/controls/pack"
 	"github.com/sufield/stave/internal/app/fieldcov"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/facade/applycore"
@@ -21,6 +22,7 @@ type ControlSummary struct {
 	Severity   string
 	AssetTypes []string // applicable_asset_types
 	Fields     []string // property paths the predicate reads
+	Frameworks []string // keys of the compliance mappings
 }
 
 // CatalogControlSummaries returns the id, severity, asset types and read
@@ -43,15 +45,19 @@ func summarize(controls []policy.ControlDefinition) []ControlSummary {
 		for j, t := range c.ApplicableAssetTypes {
 			types[j] = string(t)
 		}
+		var frameworks []string
+		for f := range c.Compliance {
+			frameworks = append(frameworks, string(f))
+		}
 		out = append(out, ControlSummary{
 			ID: string(c.ID), Severity: c.Severity.String(),
-			AssetTypes: types, Fields: fieldcov.ReadFields(c),
+			AssetTypes: types, Fields: fieldcov.ReadFields(c), Frameworks: frameworks,
 		})
 	}
 	return out
 }
 
-// ResolvePackControls expands one or more concern-pack names into the union of
+// ResolvePackControls expands one or more pack names into the union of
 // their control IDs, resolved against the active catalog. Returns nil for an
 // empty packNames (callers then evaluate every control). An unknown pack name
 // is an ErrInvalidInput so the CLI maps it to exit 2.
@@ -63,25 +69,66 @@ func ResolvePackControls(ctx context.Context, packNames []string, spec controlse
 	if err != nil {
 		return nil, err
 	}
-	metas := make([]pack.ControlMeta, len(sums))
-	for i, s := range sums {
-		metas[i] = pack.ControlMeta{ID: s.ID, Severity: s.Severity}
+	return SelectPacks(packNames, sums)
+}
+
+// SelectPacks returns the controls of sums that are in any of the named packs.
+func SelectPacks(packNames []string, sums []ControlSummary) ([]string, error) {
+	packs, err := ListPacks(sums)
+	if err != nil {
+		return nil, err
 	}
-	seen := map[string]bool{}
 	var ids []string
 	for _, name := range packNames {
-		p, perr := pack.Load(name)
-		if perr != nil {
-			return nil, fmt.Errorf("%w: %w", stave.ErrInvalidInput, perr)
-		}
-		for _, id := range p.Resolve(metas) {
-			if !seen[id] {
-				seen[id] = true
-				ids = append(ids, id)
+		i := slices.IndexFunc(packs, func(p PackControls) bool { return p.Name == name })
+		if i < 0 {
+			names := make([]string, len(packs))
+			for j, p := range packs {
+				names[j] = p.Name
 			}
+			return nil, fmt.Errorf("%w: unknown pack %q (available: %s)", stave.ErrInvalidInput, name, strings.Join(names, ", "))
+		}
+		ids = append(ids, packs[i].Controls...)
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids), nil
+}
+
+// PackControls is a pack with the controls it selects from a catalog.
+type PackControls struct {
+	Name     string   `json:"name"`
+	Title    string   `json:"title"`
+	Controls []string `json:"controls"`
+}
+
+// ListPacks returns the concern packs, and one pack for each compliance
+// framework: every control in sums with a mapping to it.
+func ListPacks(sums []ControlSummary) ([]PackControls, error) {
+	concern, err := pack.LoadAll()
+	if err != nil {
+		return nil, fmt.Errorf("load packs: %w", err)
+	}
+	frameworks, err := builtinpack.FrameworkPacks()
+	if err != nil {
+		return nil, fmt.Errorf("load framework packs: %w", err)
+	}
+	metas := make([]pack.ControlMeta, len(sums))
+	byFramework := map[string][]string{}
+	for i, s := range sums {
+		metas[i] = pack.ControlMeta{ID: s.ID, Severity: s.Severity}
+		for _, f := range s.Frameworks {
+			byFramework[f] = append(byFramework[f], s.ID)
 		}
 	}
-	return ids, nil
+	var out []PackControls
+	for _, p := range concern {
+		out = append(out, PackControls{Name: p.Name, Title: p.Title, Controls: p.Resolve(metas)})
+	}
+	for name, title := range frameworks {
+		out = append(out, PackControls{Name: name, Title: title, Controls: byFramework[name]})
+	}
+	slices.SortFunc(out, func(a, b PackControls) int { return cmp.Compare(a.Name, b.Name) })
+	return out, nil
 }
 
 // ResolveServiceControls returns the catalog control IDs belonging to any of the

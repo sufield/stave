@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_msk_connector",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_msk_connector observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "streaming": {
+      "additionalProperties": true,
+      "properties": {
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "in_transit_tls": {
+              "description": "Read by control(s): CTL.MSK.CONNECTOR.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.MSK.CONNECTOR.ENCRYPT.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_msk_connector Properties",
+  "type": "object"
+}

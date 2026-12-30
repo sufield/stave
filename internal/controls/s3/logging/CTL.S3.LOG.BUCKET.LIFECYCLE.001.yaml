@@ -10,7 +10,6 @@ domain: exposure
 severity: medium
 compliance:
   nist_800_53_r5: "AU-11"
-  hipaa: "164.312(b)"
   ccm_v4: ["LOG-12"]
 scope_tags:
   - aws

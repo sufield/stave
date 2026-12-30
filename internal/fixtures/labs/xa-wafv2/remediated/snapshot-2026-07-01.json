@@ -10,7 +10,7 @@
   "assets": [
     {
       "id": "arn:aws:wafv2:us-east-1:111122223333:regional/rulegroup/shared-owasp/abc123",
-      "type": "aws_waf_web_acl",
+      "type": "aws_wafv2_rule_group",
       "vendor": "aws",
       "properties": {
         "waf": {

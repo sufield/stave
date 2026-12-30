@@ -6,6 +6,7 @@
   "properties": {
     "kubelet": {
       "additionalProperties": true,
+      "description": "Read by control(s): CTL.K8S.KUBELET.CLIENT.CA.001, CTL.K8S.KUBELET.HOSTNAME.001, CTL.K8S.KUBELET.TLS.001",
       "properties": {
         "anonymous_auth_enabled": {
           "description": "Read by control(s): CTL.K8S.KUBELET.ANON.001",

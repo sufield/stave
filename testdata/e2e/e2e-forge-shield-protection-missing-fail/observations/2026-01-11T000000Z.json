@@ -6,10 +6,13 @@
         "network": {
           "shield": {
             "protected": false
+          },
+          "elb": {
+            "is_internet_facing": true
           }
         }
       },
-      "type": "aws_load_balancer",
+      "type": "aws_elb",
       "vendor": "aws"
     }
   ],

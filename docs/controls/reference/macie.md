@@ -27,7 +27,7 @@ Macie automated sensitive data discovery must be enabled. Basic Macie enablement
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: RA-5; hipaa: 164.312(a)(1); nist_800_53_r5: RA-5; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
+- **Compliance:** fedramp_moderate: RA-5; nist_800_53_r5: RA-5; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
 
 Macie sensitive data discovery must be actively producing findings. Macie can be enabled with classification jobs configured and pass every other Macie control while discovery silently stops producing results. When discovery stops delivering, new S3 objects containing PII, PHI, credentials, or financial data go unclassified. The Macie console shows the service as enabled and historical findings remain visible, but no new sensitive data detections occur. This is the detection delivery pattern: the classifier appears functional but the discovery mechanism has failed.
 
@@ -57,7 +57,7 @@ Amazon Macie must be enabled for automated sensitive data discovery in S3 bucket
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(b); nist_800_53_r5: AU-6, SI-4; soc2: CC7.1, CC8.1;
+- **Compliance:** nist_800_53_r5: AU-6, SI-4; soc2: CC7.1, CC8.1;
 
 Macie classification export is configured to deliver sensitive-data findings to an S3 bucket that has been deleted. Findings are generated but silently dropped. If the bucket name is re-registered under a different account, Macie may resume delivery to attacker-controlled storage — exfiltrating a catalog of where sensitive data lives across the account.
 

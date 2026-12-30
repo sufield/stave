@@ -25,7 +25,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_iam_roles_anywhere_trust_anchor]
 params:
   attack_stage: credential_access
   blast_radius:
@@ -62,7 +62,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:rolesanywhere:us-east-1:111122223333:trust-anchor/abc-123"
-      asset_type: aws_iam_roles_anywhere
+      asset_type: aws_iam_roles_anywhere_trust_anchor
       vendor: aws
       properties:
         identity:
@@ -73,7 +73,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:rolesanywhere:us-east-1:111122223333:trust-anchor/def-456"
-      asset_type: aws_iam_roles_anywhere
+      asset_type: aws_iam_roles_anywhere_trust_anchor
       vendor: aws
       properties:
         identity:

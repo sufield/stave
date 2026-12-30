@@ -10,8 +10,8 @@ description: >
   access by disabling the key. Stave's encryption hierarchy
   for SNS: no encryption (worst) → SSE with alias/aws/sns
   (good) → SSE with a CMK (best). Same pattern as
-  CTL.S3.ENCRYPT.CMK.001, CTL.RDS.ENCRYPT.CMK.001,
-  CTL.LAMBDA.ENVIRONMENT.CMK.001, CTL.SQS.ENCRYPT.CMK.001.
+  CTL.S3.ENCRYPT.004, CTL.RDS.ENCRYPT.CMK.001,
+  CTL.LAMBDA.ENV.ENCRYPT.001, CTL.SQS.ENCRYPT.CMK.001.
 domain: exposure
 severity: medium
 compliance:
@@ -20,7 +20,6 @@ compliance:
   nist_800_53_r5: "SC-12, SC-13, SC-28"
   pci_dss_v4.0: "3.5"
   fedramp_moderate: "SC-12"
-  hipaa: "164.312(a)(2)(iv)"
   iso_27001_2022: "A.8.24"
   ccm_v4: ["CEK-03"]
 scope_tags:

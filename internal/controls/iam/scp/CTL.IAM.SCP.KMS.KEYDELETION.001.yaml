@@ -9,7 +9,7 @@ description: >
   deletion can destroy all data encrypted under every customer-managed
   KMS key in every member account. The waiting period provides a
   detection window, but only if CloudTrail alarms are configured for
-  ScheduleKeyDeletion events (CTL.KMS.ALARM.KEYDELETION.001). Without
+  ScheduleKeyDeletion events (CTL.KMS.ALARM.DELETION.001). Without
   both the SCP deny and the alarm, key deletion is a low-noise,
   high-impact destruction path. Denying ScheduleKeyDeletion by SCP
   and requiring an approval workflow through the management account

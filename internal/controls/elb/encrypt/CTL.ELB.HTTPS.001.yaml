@@ -38,7 +38,7 @@ remediation:
   example: |
     {
       "loadbalancer": {
-        "kind": "alb",
+        "kind": "application",
         "encryption": {
           "http_to_https_redirect": true
         }

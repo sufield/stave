@@ -7,7 +7,7 @@ description: >
   public layer can be used by any AWS account. If the layer
   contains proprietary code, embedded secrets, or internal
   API endpoints, this is a data exposure. Distinct from
-  CTL.LAMBDA.LAYER.EXTERNAL.001 which checks whether a
+  CTL.LAMBDA.LAYER.ORIGIN.001 which checks whether a
   function USES an external layer — this control checks
   whether a layer IS externally shared. Scott Piper's
   aws_exposable_resources lists

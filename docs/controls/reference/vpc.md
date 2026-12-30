@@ -147,7 +147,7 @@ Client VPN connection logging is not enabled. The endpoint does not record who c
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: AC-17; hipaa: 164.312(e)(1); nist_800_53_r5: AC-17; owasp_subtractive: S10; pci_dss_v4.0: 1.3.4; soc2: CC6.6; subtractive_tier: deletion+constraint;
+- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: AC-17; nist_800_53_r5: AC-17; owasp_subtractive: S10; pci_dss_v4.0: 1.3.4; soc2: CC6.6; subtractive_tier: deletion+constraint;
 
 Client VPN endpoint has split tunneling enabled. Only VPC-destined traffic routes through the VPN; all other traffic leaves the client device directly to the internet. The client is simultaneously connected to the trusted VPC and the untrusted internet. An attacker who compromises the device via the internet path (malicious website, phishing, drive-by download) can pivot directly into the VPC through the VPN — the laptop becomes the corporate network perimeter. Split tunneling is a legitimate choice for bandwidth-sensitive use cases; triage should weigh that tradeoff rather than prescribe full-tunnel unconditionally.
 
@@ -988,7 +988,7 @@ IPAM pool has no allocation resource tags restricting which accounts or OUs can 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
 
 VPC has an IPv6 CIDR block but no egress-only internet gateway. IPv6 has no NAT — every IPv6 address is globally routable by default. With only a standard Internet Gateway attached, IPv6- enabled instances are reachable from the internet on IPv6, not just able to reach out. An egress-only internet gateway is the IPv6 equivalent of a NAT gateway: it permits outbound IPv6 traffic while blocking inbound IPv6 connections from the internet. Without it, the IPv6 surface area is symmetric to the public internet — every IPv6 instance is directly addressable from anywhere.
 
@@ -1018,7 +1018,7 @@ Network ACL has IPv4 deny or restrict rules but no equivalent IPv6 rules. The NA
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
 
 Subnet is private on IPv4 — no 0.0.0.0/0 route to the Internet Gateway — but its route table contains a ::/0 → IGW entry for IPv6. Instances with IPv6 addresses (any instance in a subnet that has an IPv6 CIDR) are directly reachable from the internet despite the subnet being labeled and treated as "private." Operators inspecting route tables for IPv4 IGW routes correctly conclude the subnet has no IPv4 internet exposure, then routinely overlook the IPv6 route. The subnet is private and public simultaneously — depending on which protocol you ask about. The IPv6 route should target the egress-only internet gateway, not the standard IGW.
 
@@ -1288,7 +1288,7 @@ Both VPCs in the peering connection have route table entries pointing to each ot
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: AC-4; hipaa: 164.312(e)(1); nist_800_53_r5: AC-4; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: AC-4; hipaa: 164.312(a)(1); nist_800_53_r5: AC-4; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
 
 VPC peering connection is established with an AWS account that is not a member of the organization. Network traffic flows at the IP layer between the organization's VPC and an external account's VPC — subject only to security groups and NACLs. The external account's security posture (resources, policies, compromises) is outside organizational control. A compromised external account has direct network access to internal resources via the peering connection. Differs from CTL.RAM.EXTERNAL.001 (resource-level sharing) — peering extends the network boundary itself.
 
@@ -1333,7 +1333,7 @@ VPC peering connection is in pending-acceptance state. The peering request was s
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
 
 Route table entries for VPC peering connections must reference specific subnet CIDRs within the peered VPC, not the entire VPC CIDR. A route to the full peer VPC CIDR means any resource in the local VPC can reach any resource in the peered VPC — collapsing the network boundary between VPCs that were segmented for a reason. This is the routing-layer equivalent of east-west security group over-permissiveness (CTL.VPC.SG.EASTWEST.001). Cross-environment peering routes — production routing to development or vice versa — are a finding regardless of route specificity, as they violate environment isolation at the routing layer. CIS 5.5 requires that VPC peering route tables follow least access.
 
@@ -1423,7 +1423,7 @@ Route table (main or custom) has a 0.0.0.0/0 route to an internet gateway. Any s
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: AC-17; hipaa: 164.312(e)(1); nist_800_53_r5: AC-17; owasp_subtractive: S10; pci_dss_v4.0: 1.3.2; soc2: CC6.6; subtractive_tier: deletion+constraint;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: AC-17; hipaa: 164.312(a)(1); nist_800_53_r5: AC-17; owasp_subtractive: S10; pci_dss_v4.0: 1.3.2; soc2: CC6.6; subtractive_tier: deletion+constraint;
 
 A bastion or jump host (identified by tag or name containing "bastion"/"jump"/"jumpbox", or an instance with a public IP and SSH ingress from 0.0.0.0/0) has a security group that permits outbound to all internal subnets on management ports (SSH/22, RDP/3389). The bastion is, by design, the bridge between the public internet and the internal network — making it the highest-value lateral-movement target. A compromise of the bastion with unrestricted internal egress yields management-plane access to every instance in the VPC. The bastion's egress should be scoped to specific destination subnets and ports.
 
@@ -1453,7 +1453,7 @@ Traffic transiting the Transit Gateway between attached VPCs is not routed throu
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; owasp_subtractive: S10; pci_dss_v4.0: 1.2.1; soc2: CC6.6; subtractive_tier: deletion+constraint;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; owasp_subtractive: S10; pci_dss_v4.0: 1.2.1; soc2: CC6.6; subtractive_tier: deletion+constraint;
 
 Production and non-production (development, staging, testing) resources exist in the same VPC, or in VPCs connected via peering or Transit Gateway with route-table entries that permit cross- environment traffic. Network segmentation between environments is the primary blast-radius control: a compromised low-trust workload in development should not have a network path to production databases. When environments share a VPC or have unrestricted inter-VPC routing, that control is absent. Strengthens `CTL.VPC.ENV.ISOLATION.001` with explicit detection of mixed environments sharing a network path.
 
@@ -1498,7 +1498,7 @@ Web-facing resources (load balancers, web servers), application logic (app serve
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
+- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
 
 A security group admits ingress from both a security-group-reference source and a world CIDR (0.0.0.0/0 or ::/0) on any port. The SG-reference marks it as a chained internal tier — an application or database SG that receives traffic from an upstream SG (load balancer, bastion, application). The world CIDR bypasses the chain entirely: any internet source reaches the resource directly, rendering the tiered architecture decorative. This is the specific failure mode described in re:Inforce 2019 (~38:40–39:42): a tiered SG topology where app and db SGs contain no world CIDRs. An SG that chains by reference and simultaneously opens to the world is worse than an SG that is simply world-open — the SG-reference creates an appearance of segmentation that does not exist.
 
@@ -1573,7 +1573,7 @@ The VPC default security group is attached to one or more resources. The default
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
+- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.2; soc2: CC6.6;
 
 Security groups on private resources must not allow inbound traffic on application ports from broad internal CIDR ranges or all-port rules from internal sources. East-west over-permissiveness enables lateral movement — a compromised service in the source range inherits access to every destination that grants broad internal access. This is distinct from CTL.VPC.SG.UNRESTRICTED.001 which detects north-south exposure (0.0.0.0/0). Specific conditions: inbound rules from CIDRs broader than /28 (16 addresses), rules referencing the entire VPC CIDR range, or all-port rules from any internal source. The /28 threshold accommodates small dedicated subnets while flagging rules that effectively open access to large internal populations. NSA/CISA advisory AA23-278A identifies flat internal networks as one of the ten most exploited misconfigurations — attackers consistently use over-permissive east-west rules for lateral movement from low-privilege footholds to high-value targets.
 
@@ -1648,7 +1648,7 @@ Security group inbound and outbound rules must not reference other security grou
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
+- **Compliance:** hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
 
 Security group allows inbound traffic from 0.0.0.0/0 on ports associated with high-risk services that should never be internet- exposed: 445 (SMB), 135 (RPC), 139 (NetBIOS), 1900 (SSDP), 11211 (Memcached), 9200/9300 (Elasticsearch), 6379 (Redis), 27017 (MongoDB), 5601 (Kibana), 2375/2376 (Docker), 10250 (Kubelet).
 
@@ -1738,7 +1738,7 @@ Security group rule allows a range of more than 100 ports (e.g., 1024-65535, 800
 - **Severity:** critical
 - **Type:** unsafe_recurrence
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: IR-5; hipaa: 164.312(e)(1); nist_800_53_r5: IR-5; pci_dss_v4.0: 12.10; soc2: CC7.1;
+- **Compliance:** fedramp_moderate: IR-5; hipaa: 164.312(a)(1); nist_800_53_r5: IR-5; pci_dss_v4.0: 12.10; soc2: CC7.1;
 
 Security group has had unrestricted ingress (0.0.0.0/0 or ::/0) added, removed, and added again more than twice in 30 days. Security group rules are not accidental — adding a rule is a deliberate API call. Repeated re-addition after removal indicates either a broken change process or an attacker re-enabling their access path after detection.
 
@@ -1768,7 +1768,7 @@ Security group is attached to instances in both an isolated VPC and a non-isolat
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v1.4.0: 5.2; cis_aws_v3.0: 5.2; fedramp_moderate: AC-4; hipaa: 164.312(e)(1); nist_800_53_r5: AC-4; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v1.4.0: 5.2; cis_aws_v3.0: 5.2; fedramp_moderate: AC-4; hipaa: 164.312(a)(1); nist_800_53_r5: AC-4; pci_dss_v4.0: 1.3.1; soc2: CC6.6;
 
 Security group rules must not allow ingress from 0.0.0.0/0 on sensitive ports (SSH, RDP, database). Unrestricted ingress exposes services to the entire internet.
 
@@ -1783,7 +1783,7 @@ Security group rules must not allow ingress from 0.0.0.0/0 on sensitive ports (S
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
 
 Subnet has `MapPublicIpOnLaunch` enabled. Every resource launched in this subnet automatically receives a public IP address — without the launcher explicitly requesting one. A developer launching an EC2 instance, an ECS task, or a Lambda ENI in this subnet may not know it becomes internet-facing. Combined with a subnet route to an Internet Gateway and a permissive security group (often the default), resources become reachable from the internet without any explicit decision to make them public.
 
@@ -1798,7 +1798,7 @@ Subnet has `MapPublicIpOnLaunch` enabled. Every resource launched in this subnet
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.1; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
 
 A subnet containing RDS instances, ElastiCache clusters, or Redshift clusters has a route table with 0.0.0.0/0 pointing to an Internet Gateway. The database subnet is effectively public at the network layer — the internet route path exists. A single security group rule change is the gap between current-state safety and direct internet exposure of the database. Complements `CTL.RDS.PUBLIC.001` (which checks the RDS instance's `PubliclyAccessible` setting). Database hosts should live in subnets where an internet route is structurally absent.
 
@@ -1881,21 +1881,6 @@ Transit Gateway flow logs are not enabled. Cross-VPC traffic transiting through 
 
 ---
 
-### CTL.VPC.TGW.PEERING.CROSSREGION.NOENCRYPT.001
-
-**Cross-Region TGW Peering Without Verified Encryption**
-
-- **Severity:** low
-- **Type:** unsafe_state
-- **Domain:** audit
-- **Compliance:** fedramp_moderate: SC-8; hipaa: 164.312(e)(1); nist_800_53_r5: SC-8, SC-13; pci_dss_v4.0: 4.2.1; soc2: CC6.7;
-
-Transit Gateway peering attachment crosses AWS Regions. Cross-region TGW peering carries traffic across the AWS backbone network between regions. While AWS encrypts backbone traffic at the physical layer, cross-region peering paths should be accounted for in data classification and compliance posture. Regulated workloads traversing this path may require application-layer encryption beyond the default transport encryption.
-
-**Remediation:** Verify that workloads traversing this cross-region peering path implement application-layer encryption (TLS, IPsec) appropriate for the data classification. Document the cross-region path in your network architecture and data flow diagrams. If the peering is no longer needed, remove the attachment to eliminate the cross-region transit path.
-
----
-
 ### CTL.VPC.TGW.PROPAGATION.001
 
 **Transit Gateway Route Propagation From VPN or Direct Connect**
@@ -1918,7 +1903,7 @@ Transit Gateway has route propagation enabled from VPN or Direct Connect attachm
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
+- **Compliance:** cis_aws_v3.0: 5.5; fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.2.1; soc2: CC6.6;
 
 Transit Gateway route table has routes that allow every attached VPC to communicate with every other attached VPC. The TGW becomes a flat network bridge — no segmentation between workloads. Production, development, staging, and shared services VPCs all reach each other at the network layer. A compromised instance in any attached VPC has a direct path to every other attached VPC, defeating the blast-radius isolation that separate VPCs were created to enforce. Segmented TGW route tables (one per security zone, associated only with the VPCs in that zone) are the correct pattern.
 

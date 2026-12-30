@@ -1,21 +1,20 @@
 id: rds_decommission_incomplete
 description: >
-  An orphan snapshot persists AND either the source instance's
-  subnet group is also orphaned or the parameter group reference
-  is a ghost. Multiple artifacts from a decommissioned database
-  remain in the account: the data (snapshot), the placement
-  configuration (subnet group), and the engine settings
-  (parameter group). Each artifact alone is a cleanup miss;
-  together they prove the decommissioning workflow stopped
-  before reaching its supporting infrastructure, and the
-  resurfacing path (anyone with snapshot-restore rights can
-  rebuild the database) is intact.
+  A snapshot of a deleted RDS database still exists, and at least one of
+  these is true in the same account: a subnet group is used by no
+  database, or a database uses a deleted parameter group. Such leftovers
+  often come from a database that wasn't removed completely. Nothing shows
+  that they belonged to the same one. Whoever may restore the snapshot can
+  read its data.
 controls:
   - CTL.RDS.ORPHAN.SNAPSHOT.001
   - CTL.RDS.ORPHAN.SUBNETGROUP.001
   - CTL.RDS.GHOST.PARAMGROUP.001
+required_controls:
+  - CTL.RDS.ORPHAN.SNAPSHOT.001
 escalation_threshold: 2
 compound_severity: high
+scope: account
 preconditions:
   - network_access_rds
 postconditions:

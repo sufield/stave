@@ -23,7 +23,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudformation_stack]
+applicable_asset_types: [aws_terraform_backend]
 params:
   attack_stage: resilience
 remediation:

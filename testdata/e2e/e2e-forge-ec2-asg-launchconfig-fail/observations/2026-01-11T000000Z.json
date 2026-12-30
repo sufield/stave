@@ -7,7 +7,7 @@
       "id": "asg-0legacylc",
       "type": "aws_autoscaling_group",
       "vendor": "aws",
-      "properties": {"compute":{"kind":"asg","asg":{"uses_launch_config":true,"uses_launch_template":false,"launch_config_name":"legacy-lc-2019"}}}
+      "properties": {"compute":{"kind":"autoscaling_group","asg":{"uses_launch_config":true,"uses_launch_template":false,"launch_config_name":"legacy-lc-2019"}}}
     }
   ]
 }

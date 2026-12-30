@@ -44,11 +44,6 @@ contracts:
     consumers:
       - CTL.SAGEMAKER.MODELPACKAGE.ACCESS.001
 
-  - field: access_analyzer.enabled
-    type: boolean
-    consumers:
-      - CTL.IAM.ANALYZER.001
-
   - field: access_point.policy_allows_external
     type: boolean
     consumers:
@@ -252,7 +247,7 @@ contracts:
       - CTL.AD.ACCOUNT.NOEXPIRY.001
 
   - field: accounts.des_only_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.ACCOUNT.DESONLY.001
 
@@ -262,7 +257,7 @@ contracts:
       - CTL.AD.ACCOUNT.GUEST.001
 
   - field: accounts.inactive_admin_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.ACCOUNT.STALE.001
 
@@ -272,17 +267,17 @@ contracts:
       - CTL.AD.KRBTGT.ROTATION.001
 
   - field: accounts.password_not_required_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.ACCOUNT.NOPASSWD.001
 
   - field: accounts.reversible_encryption_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.ACCOUNT.REVENC.001
 
   - field: accounts.unconstrained_delegation_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.ACCOUNT.DELEGATION.001
 
@@ -641,7 +636,7 @@ contracts:
       - CTL.BEDROCK.VPC.ENDPOINTS.001
 
   - field: ai.payment.payment_session_expiry_seconds
-    type: boolean
+    type: integer
     consumers:
       - CTL.BEDROCK.AGENTCORE.PAYMENT.EXPIRY.001
 
@@ -712,7 +707,7 @@ contracts:
       - CTL.BEDROCK.AGENTCORE.POLICY.TEMPORAL.001
 
   - field: ai.runtime.policy_tool_coverage
-    type: boolean
+    type: number
     consumers:
       - CTL.BEDROCK.AGENTCORE.POLICY.COVERAGE.001
 
@@ -802,7 +797,7 @@ contracts:
       - CTL.APIGATEWAY.ACCESSLOG.CMK.001
 
   - field: api.access_log.log_group_retention_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ACCESSLOG.RETENTION.001
 
@@ -862,7 +857,7 @@ contracts:
       - CTL.APIGATEWAY.APIKEY.SOURCE.HEADER.LOGGED.001
 
   - field: api.apikey.usage_plan_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ORPHAN.APIKEY.001
 
@@ -989,17 +984,17 @@ contracts:
       - CTL.APIGATEWAY.TLS.MTLS.TRUSTSTORE.001
 
   - field: api.deployment.count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ORPHAN.NODEPLOYMENT.001
 
   - field: api.domain.base_path_mapping_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ORPHAN.CUSTOMDOMAIN.001
 
   - field: api.domain.custom_domain_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.API.NOCUSTOMDOMAIN.001
 
@@ -1343,12 +1338,12 @@ contracts:
       - CTL.APIGATEWAY.VALIDATION.QUERY.MISSING.001
 
   - field: api.models.open_schema_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.MODEL.ADDITIONAL.PROPERTIES.001
 
   - field: api.models.unassociated_model_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.MODEL.UNASSOCIATED.001
 
@@ -1458,7 +1453,7 @@ contracts:
       - CTL.APIGATEWAY.STAGE.AUTODEPLOY.001
 
   - field: api.tags.environment
-    type: boolean
+    type: string
     consumers:
       - CTL.LIFECYCLE.STAGING.STALE.001
 
@@ -1493,7 +1488,7 @@ contracts:
       - CTL.APIGATEWAY.USAGEPLAN.RATE.EXCESSIVE.001
 
   - field: api.usage_plan.stage_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ORPHAN.USAGEPLAN.001
 
@@ -1503,7 +1498,7 @@ contracts:
       - CTL.APIGATEWAY.GHOST.VPCLINK.001
 
   - field: api.vpc_link.integration_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.APIGATEWAY.ORPHAN.VPCLINK.001
 
@@ -1596,6 +1591,17 @@ contracts:
     consumers:
       - CTL.APIGATEWAY.THROTTLE.001
 
+  - field: apiserver
+    consumers:
+      - CTL.K8S.APISERVER.AUTHZ.001
+      - CTL.K8S.APISERVER.CLIENT.CA.001
+      - CTL.K8S.APISERVER.ENCRYPT.PROV.001
+      - CTL.K8S.APISERVER.ETCD.CERT.001
+      - CTL.K8S.APISERVER.KUBELET.CERT.001
+      - CTL.K8S.APISERVER.SA.KEY.001
+      - CTL.K8S.APISERVER.TLS.CERT.001
+      - CTL.K8S.APISERVER.TOKEN.AUTH.001
+
   - field: apiserver.admission_always_pull_images
     type: boolean
     consumers:
@@ -1642,7 +1648,6 @@ contracts:
       - CTL.K8S.APISERVER.AUDIT.MAXSIZE.001
 
   - field: apiserver.authorization_mode
-    type: boolean
     consumers:
       - CTL.K8S.APISERVER.AUTHZ.001
 
@@ -1659,7 +1664,7 @@ contracts:
       - CTL.K8S.APISERVER.ETCD.CERT.001
 
   - field: apiserver.insecure_port
-    type: boolean
+    type: integer
     consumers:
       - CTL.K8S.APISERVER.INSECURE.PORT.001
 
@@ -2243,952 +2248,6 @@ contracts:
     consumers:
       - CTL.BACKUP.MULTIAZ.001
 
-  - field: azure.api.apim.https_backend_only
-    type: boolean
-    consumers:
-      - CTL.AZURE.APIM.HTTPS.001
-
-  - field: azure.api.apim.managed_identity_type
-    type: string
-    consumers:
-      - CTL.AZURE.APIM.IDENTITY.001
-
-  - field: azure.api.apim.management_api_public
-    type: boolean
-    consumers:
-      - CTL.AZURE.APIM.MANAGEMENT.001
-
-  - field: azure.api.kind
-    type: string
-    postcondition: >
-      Which kind of azure api resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: apim_service. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.APIM.HTTPS.001
-      - CTL.AZURE.APIM.IDENTITY.001
-      - CTL.AZURE.APIM.MANAGEMENT.001
-
-  - field: azure.compute.acr.admin_user_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACR.ADMIN.001
-
-  - field: azure.compute.acr.anonymous_pull_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACR.ANON.001
-
-  - field: azure.compute.acr.content_trust_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACR.TRUST.001
-
-  - field: azure.compute.acr.image_scanning_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACR.SCAN.001
-
-  - field: azure.compute.acr.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACR.NETWORK.001
-
-  - field: azure.compute.aks.api_server_public
-    type: boolean
-    consumers:
-      - CTL.AZURE.AKS.PRIVATE.001
-
-  - field: azure.compute.aks.azure_ad_integration
-    type: boolean
-    consumers:
-      - CTL.AZURE.AKS.RBAC.001
-
-  - field: azure.compute.aks.network_plugin_azure
-    type: boolean
-    consumers:
-      - CTL.AZURE.AKS.NETWORK.001
-
-  - field: azure.compute.aks.version_supported
-    type: boolean
-    consumers:
-      - CTL.AZURE.AKS.VERSION.001
-
-  - field: azure.compute.app.app_insights_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.INSIGHTS.001
-
-  - field: azure.compute.app.auth_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.AUTH.001
-
-  - field: azure.compute.app.client_cert_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.CLIENTCERT.001
-
-  - field: azure.compute.app.cors_allow_all_origins
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.CORS.001
-
-  - field: azure.compute.app.diagnostic_logging_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.LOG.001
-
-  - field: azure.compute.app.ftp_state
-    type: string
-    consumers:
-      - CTL.AZURE.APP.FTP.001
-
-  - field: azure.compute.app.https_only
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.HTTPS.001
-
-  - field: azure.compute.app.ip_restrictions_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.NETWORK.001
-
-  - field: azure.compute.app.managed_identity_type
-    type: string
-    consumers:
-      - CTL.AZURE.APP.IDENTITY.001
-
-  - field: azure.compute.app.private_endpoint_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.PRIVATE.001
-
-  - field: azure.compute.app.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.NETWORK.001
-
-  - field: azure.compute.app.remote_debugging_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.DEBUG.001
-
-  - field: azure.compute.app.runtime_deprecated
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.RUNTIME.001
-
-  - field: azure.compute.app.tls_min_version
-    type: integer
-    consumers:
-      - CTL.AZURE.APP.TLS.001
-
-  - field: azure.compute.app.vnet_integrated
-    type: boolean
-    consumers:
-      - CTL.AZURE.APP.VNET.001
-
-  - field: azure.compute.databricks.no_public_ip
-    type: boolean
-    consumers:
-      - CTL.AZURE.DATABRICKS.NOIP.001
-
-  - field: azure.compute.databricks.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.DATABRICKS.PUBLIC.001
-
-  - field: azure.compute.databricks.vnet_injected
-    type: boolean
-    consumers:
-      - CTL.AZURE.DATABRICKS.VNET.001
-
-  - field: azure.compute.disk.encrypted
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.UNATTACHEDDISK.001
-
-  - field: azure.compute.function.auth_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.FUNCTION.AUTH.001
-
-  - field: azure.compute.function.runtime_deprecated
-    type: boolean
-    consumers:
-      - CTL.AZURE.FUNCTION.RUNTIME.001
-
-  - field: azure.compute.kind
-    type: string
-    postcondition: >
-      Which kind of azure compute resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: app_service, virtual_machine, container_registry, aks_cluster, databricks_workspace, function_app, unattached_disk. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.ACR.ADMIN.001
-      - CTL.AZURE.ACR.ANON.001
-      - CTL.AZURE.ACR.NETWORK.001
-      - CTL.AZURE.ACR.SCAN.001
-      - CTL.AZURE.ACR.TRUST.001
-      - CTL.AZURE.AKS.NETWORK.001
-      - CTL.AZURE.AKS.PRIVATE.001
-      - CTL.AZURE.AKS.RBAC.001
-      - CTL.AZURE.AKS.VERSION.001
-      - CTL.AZURE.APP.AUTH.001
-      - CTL.AZURE.APP.CLIENTCERT.001
-      - CTL.AZURE.APP.CORS.001
-      - CTL.AZURE.APP.DEBUG.001
-      - CTL.AZURE.APP.FTP.001
-      - CTL.AZURE.APP.HTTPS.001
-      - CTL.AZURE.APP.IDENTITY.001
-      - CTL.AZURE.APP.INSIGHTS.001
-      - CTL.AZURE.APP.LOG.001
-      - CTL.AZURE.APP.NETWORK.001
-      - CTL.AZURE.APP.PRIVATE.001
-      - CTL.AZURE.APP.RUNTIME.001
-      - CTL.AZURE.APP.TLS.001
-      - CTL.AZURE.APP.VNET.001
-      - CTL.AZURE.DATABRICKS.NOIP.001
-      - CTL.AZURE.DATABRICKS.PUBLIC.001
-      - CTL.AZURE.DATABRICKS.VNET.001
-      - CTL.AZURE.FUNCTION.AUTH.001
-      - CTL.AZURE.FUNCTION.RUNTIME.001
-      - CTL.AZURE.VM.AUTOUPDATE.001
-      - CTL.AZURE.VM.BACKUP.001
-      - CTL.AZURE.VM.ENCRYPT.001
-      - CTL.AZURE.VM.ENDPOINT.001
-      - CTL.AZURE.VM.EXTENSION.001
-      - CTL.AZURE.VM.MANAGEDDISK.001
-      - CTL.AZURE.VM.PUBLIC.001
-      - CTL.AZURE.VM.TRUSTEDLAUNCH.001
-      - CTL.AZURE.VM.UNATTACHEDDISK.001
-
-  - field: azure.compute.vm.auto_updates_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.AUTOUPDATE.001
-
-  - field: azure.compute.vm.backup_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.BACKUP.001
-
-  - field: azure.compute.vm.endpoint_protection_installed
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.ENDPOINT.001
-
-  - field: azure.compute.vm.has_unauthorized_extensions
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.EXTENSION.001
-
-  - field: azure.compute.vm.public_without_jit
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.PUBLIC.001
-
-  - field: azure.compute.vm.secure_boot_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.TRUSTEDLAUNCH.001
-
-  - field: azure.compute.vm.uses_cmk_encryption
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.ENCRYPT.001
-
-  - field: azure.compute.vm.uses_managed_disks
-    type: boolean
-    consumers:
-      - CTL.AZURE.VM.MANAGEDDISK.001
-
-  - field: azure.database.cosmos.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.COSMOS.NETWORK.001
-
-  - field: azure.database.cosmos.uses_cmk
-    type: boolean
-    consumers:
-      - CTL.AZURE.COSMOS.ENCRYPT.001
-
-  - field: azure.database.kind
-    type: string
-    postcondition: >
-      Which kind of azure database resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: sql_server, mysql_server, postgresql_server, cosmosdb_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.COSMOS.ENCRYPT.001
-      - CTL.AZURE.COSMOS.NETWORK.001
-      - CTL.AZURE.MYSQL.AUDIT.001
-      - CTL.AZURE.MYSQL.ENCRYPT.001
-      - CTL.AZURE.MYSQL.FIREWALL.001
-      - CTL.AZURE.MYSQL.PUBLIC.001
-      - CTL.AZURE.MYSQL.SSL.001
-      - CTL.AZURE.MYSQL.TLS.001
-      - CTL.AZURE.POSTGRESQL.AD.001
-      - CTL.AZURE.POSTGRESQL.ENCRYPT.001
-      - CTL.AZURE.POSTGRESQL.FIREWALL.001
-      - CTL.AZURE.POSTGRESQL.LOG.001
-      - CTL.AZURE.POSTGRESQL.PUBLIC.001
-      - CTL.AZURE.POSTGRESQL.SSL.001
-      - CTL.AZURE.SQL.ADADMIN.001
-      - CTL.AZURE.SQL.ADONLY.001
-      - CTL.AZURE.SQL.AUDIT.001
-      - CTL.AZURE.SQL.AUDIT.RETENTION.001
-      - CTL.AZURE.SQL.DEFENDER.001
-      - CTL.AZURE.SQL.ENCRYPT.001
-      - CTL.AZURE.SQL.FIREWALL.001
-      - CTL.AZURE.SQL.PUBLIC.001
-      - CTL.AZURE.SQL.TLS.001
-      - CTL.AZURE.SQL.VA.001
-
-  - field: azure.database.mysql.audit_log_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.MYSQL.AUDIT.001
-
-  - field: azure.database.mysql.firewall_allow_all
-    type: boolean
-    consumers:
-      - CTL.AZURE.MYSQL.FIREWALL.001
-
-  - field: azure.database.mysql.infrastructure_encryption
-    type: boolean
-    consumers:
-      - CTL.AZURE.MYSQL.ENCRYPT.001
-
-  - field: azure.database.mysql.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.MYSQL.PUBLIC.001
-
-  - field: azure.database.mysql.ssl_enforcement
-    type: boolean
-    consumers:
-      - CTL.AZURE.MYSQL.SSL.001
-
-  - field: azure.database.mysql.tls_min_version
-    type: integer
-    consumers:
-      - CTL.AZURE.MYSQL.TLS.001
-
-  - field: azure.database.postgresql.ad_admin_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.AD.001
-
-  - field: azure.database.postgresql.connection_throttling
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.LOG.001
-
-  - field: azure.database.postgresql.firewall_allow_all
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.FIREWALL.001
-
-  - field: azure.database.postgresql.infrastructure_encryption
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.ENCRYPT.001
-
-  - field: azure.database.postgresql.log_checkpoints
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.LOG.001
-
-  - field: azure.database.postgresql.log_connections
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.LOG.001
-
-  - field: azure.database.postgresql.log_disconnections
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.LOG.001
-
-  - field: azure.database.postgresql.log_duration
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.LOG.001
-
-  - field: azure.database.postgresql.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.PUBLIC.001
-
-  - field: azure.database.postgresql.ssl_enforcement
-    type: boolean
-    consumers:
-      - CTL.AZURE.POSTGRESQL.SSL.001
-
-  - field: azure.database.sql.ad_admin_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.ADADMIN.001
-
-  - field: azure.database.sql.ad_only_auth
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.ADONLY.001
-
-  - field: azure.database.sql.allow_azure_services
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.FIREWALL.001
-
-  - field: azure.database.sql.auditing_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.AUDIT.001
-
-  - field: azure.database.sql.auditing_retention_days
-    type: integer
-    consumers:
-      - CTL.AZURE.SQL.AUDIT.RETENTION.001
-
-  - field: azure.database.sql.defender_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.DEFENDER.001
-
-  - field: azure.database.sql.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.PUBLIC.001
-
-  - field: azure.database.sql.tde_uses_cmk
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.ENCRYPT.001
-
-  - field: azure.database.sql.tls_minimum_version
-    type: integer
-    consumers:
-      - CTL.AZURE.SQL.TLS.001
-
-  - field: azure.database.sql.vulnerability_assessment_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.SQL.VA.001
-
-  - field: azure.governance.kind
-    type: string
-    postcondition: >
-      Which kind of azure governance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: recovery_vault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.RECOVERY.ENCRYPT.001
-      - CTL.AZURE.RECOVERY.SOFTDELETE.001
-
-  - field: azure.governance.recovery.soft_delete_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.RECOVERY.SOFTDELETE.001
-
-  - field: azure.governance.recovery.uses_cmk
-    type: boolean
-    consumers:
-      - CTL.AZURE.RECOVERY.ENCRYPT.001
-
-  - field: azure.identity.app_registration_restricted
-    type: boolean
-    consumers:
-      - CTL.AZURE.ENTRA.APPREG.001
-
-  - field: azure.identity.banned_password_list_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.ENTRA.PASSWORDBAN.001
-
-  - field: azure.identity.break_glass_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.BREAKGLASS.001
-
-  - field: azure.identity.covers_privileged_roles
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.CONDITIONAL.001
-
-  - field: azure.identity.credential_expiring_soon
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.SP.EXPIRY.001
-
-  - field: azure.identity.guest_has_privileged_role
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.GUEST.001
-
-  - field: azure.identity.is_shared
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.MANAGED.001
-
-  - field: azure.identity.kind
-    type: string
-    postcondition: >
-      Which kind of azure identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: entra_user, risk_policy, service_principal, tenant_policy, conditional_access_config, entra_role_assignment, entra_tenant, managed_identity, password_policy. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.ENTRA.APPREG.001
-      - CTL.AZURE.ENTRA.PASSWORDBAN.001
-      - CTL.AZURE.ENTRA.SIGNINRISK.001
-      - CTL.AZURE.ENTRA.SSPR.001
-      - CTL.AZURE.ENTRA.USERRISK.001
-      - CTL.AZURE.IDENTITY.BREAKGLASS.001
-      - CTL.AZURE.IDENTITY.CONDITIONAL.001
-      - CTL.AZURE.IDENTITY.GUEST.001
-      - CTL.AZURE.IDENTITY.MANAGED.001
-      - CTL.AZURE.IDENTITY.MFA.001
-      - CTL.AZURE.IDENTITY.PIM.001
-      - CTL.AZURE.IDENTITY.SP.EXPIRY.001
-      - CTL.AZURE.IDENTITY.SP.SECRET.001
-      - CTL.AZURE.IDENTITY.STALE.001
-
-  - field: azure.identity.mfa_enforced_for_privileged
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.MFA.001
-
-  - field: azure.identity.signin_risk_policy_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.ENTRA.SIGNINRISK.001
-
-  - field: azure.identity.sspr_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.ENTRA.SSPR.001
-
-  - field: azure.identity.stale_with_active_roles
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.STALE.001
-
-  - field: azure.identity.user_risk_policy_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.ENTRA.USERRISK.001
-
-  - field: azure.identity.uses_pim
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.PIM.001
-
-  - field: azure.identity.uses_secret_credential
-    type: boolean
-    consumers:
-      - CTL.AZURE.IDENTITY.SP.SECRET.001
-
-  - field: azure.monitoring.activitylog.exported
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACTIVITYLOG.EXPORT.001
-      - CTL.AZURE.ACTIVITYLOG.RETENTION.001
-
-  - field: azure.monitoring.activitylog.retention_sufficient
-    type: boolean
-    consumers:
-      - CTL.AZURE.ACTIVITYLOG.RETENTION.001
-
-  - field: azure.monitoring.alert.enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.MONITOR.ALERTS.001
-
-  - field: azure.monitoring.alert.has_ghost_action_group
-    type: boolean
-    consumers:
-      - CTL.AZURE.ALERT.GHOST.001
-
-  - field: azure.monitoring.alerts.cis_required_alerts_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.MONITOR.ALERTS.CIS.001
-
-  - field: azure.monitoring.appinsights.configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.APPINSIGHTS.CONFIGURED.001
-
-  - field: azure.monitoring.defender.auto_provisioning
-    type: boolean
-    consumers:
-      - CTL.AZURE.DEFENDER.AUTOPROVISIONING.001
-
-  - field: azure.monitoring.defender.continuous_export_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.DEFENDER.EXPORT.001
-
-  - field: azure.monitoring.defender.email_notifications
-    type: boolean
-    consumers:
-      - CTL.AZURE.DEFENDER.CONTACT.001
-
-  - field: azure.monitoring.defender.enabled
-    type: boolean
-    postcondition: >
-      True if the Microsoft Defender for Cloud plan named by azure.monitoring.defender.plan is on the Standard tier for the subscription. Derived from Microsoft.Security/pricings (pricingTier == Standard).
-    consumers:
-      - CTL.AZURE.DEFENDER.ARM.001
-      - CTL.AZURE.DEFENDER.CONTAINERS.001
-      - CTL.AZURE.DEFENDER.ENABLED.001
-      - CTL.AZURE.DEFENDER.KEYVAULT.001
-      - CTL.AZURE.DEFENDER.SERVERS.001
-      - CTL.AZURE.DEFENDER.SQL.001
-      - CTL.AZURE.DEFENDER.STORAGE.001
-
-  - field: azure.monitoring.defender.has_broad_suppression_rules
-    type: boolean
-    consumers:
-      - CTL.AZURE.DEFENDER.SUPPRESSION.001
-
-  - field: azure.monitoring.defender.plan
-    type: string
-    postcondition: >
-      Name of the Defender for Cloud plan this asset describes, as Microsoft.Security/pricings names it: "Arm", "Containers", "KeyVaults", "Servers", "SqlServers", "StorageAccounts", ...
-    consumers:
-      - CTL.AZURE.DEFENDER.ARM.001
-      - CTL.AZURE.DEFENDER.CONTAINERS.001
-      - CTL.AZURE.DEFENDER.KEYVAULT.001
-      - CTL.AZURE.DEFENDER.SERVERS.001
-      - CTL.AZURE.DEFENDER.SQL.001
-      - CTL.AZURE.DEFENDER.STORAGE.001
-
-  - field: azure.monitoring.defender.pricing_tier
-    type: string
-    postcondition: >
-      pricingTier of the Defender plan as returned by Microsoft.Security/pricings: "Free" or "Standard".
-    consumers:
-      - CTL.AZURE.DEFENDER.ARM.001
-      - CTL.AZURE.DEFENDER.CONTAINERS.001
-      - CTL.AZURE.DEFENDER.ENABLED.001
-      - CTL.AZURE.DEFENDER.KEYVAULT.001
-      - CTL.AZURE.DEFENDER.SERVERS.001
-      - CTL.AZURE.DEFENDER.SQL.001
-      - CTL.AZURE.DEFENDER.STORAGE.001
-
-  - field: azure.monitoring.diagnostic.logs_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.DIAGNOSTIC.001
-
-  - field: azure.monitoring.kind
-    type: string
-    postcondition: >
-      Which kind of azure monitoring resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: defender_setting, activity_log, alert_rule, log_analytics, alert_config, app_insights, diagnostic_setting, policy_assignment. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.ACTIVITYLOG.EXPORT.001
-      - CTL.AZURE.ACTIVITYLOG.RETENTION.001
-      - CTL.AZURE.ALERT.GHOST.001
-      - CTL.AZURE.APPINSIGHTS.CONFIGURED.001
-      - CTL.AZURE.DEFENDER.ARM.001
-      - CTL.AZURE.DEFENDER.AUTOPROVISIONING.001
-      - CTL.AZURE.DEFENDER.CONTACT.001
-      - CTL.AZURE.DEFENDER.CONTAINERS.001
-      - CTL.AZURE.DEFENDER.ENABLED.001
-      - CTL.AZURE.DEFENDER.EXPORT.001
-      - CTL.AZURE.DEFENDER.KEYVAULT.001
-      - CTL.AZURE.DEFENDER.SERVERS.001
-      - CTL.AZURE.DEFENDER.SQL.001
-      - CTL.AZURE.DEFENDER.STORAGE.001
-      - CTL.AZURE.DEFENDER.SUPPRESSION.001
-      - CTL.AZURE.DIAGNOSTIC.001
-      - CTL.AZURE.LOG.ANALYTICS.001
-      - CTL.AZURE.LOGANALYTICS.ACCESS.001
-      - CTL.AZURE.MONITOR.ALERTS.001
-      - CTL.AZURE.MONITOR.ALERTS.CIS.001
-      - CTL.AZURE.POLICY.COMPLIANCE.001
-
-  - field: azure.monitoring.loganalytics.internet_ingestion_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.LOGANALYTICS.ACCESS.001
-
-  - field: azure.monitoring.loganalytics.internet_query_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.LOGANALYTICS.ACCESS.001
-
-  - field: azure.monitoring.loganalytics.retention_days
-    type: integer
-    consumers:
-      - CTL.AZURE.LOG.ANALYTICS.001
-
-  - field: azure.monitoring.policy.compliance_state
-    type: string
-    consumers:
-      - CTL.AZURE.POLICY.COMPLIANCE.001
-
-  - field: azure.network.appgw.waf_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.WAF.POLICY.001
-
-  - field: azure.network.appgw.waf_mode_prevention
-    type: boolean
-    consumers:
-      - CTL.AZURE.WAF.MODE.001
-
-  - field: azure.network.firewall.diagnostic_logging_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.FIREWALL.LOG.001
-
-  - field: azure.network.firewall.policy_has_rules
-    type: boolean
-    consumers:
-      - CTL.AZURE.FIREWALL.POLICY.001
-
-  - field: azure.network.kind
-    type: string
-    postcondition: >
-      Which kind of azure network resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: nsg, application_gateway, azure_firewall, vnet. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.DDOS.001
-      - CTL.AZURE.FIREWALL.LOG.001
-      - CTL.AZURE.FIREWALL.POLICY.001
-      - CTL.AZURE.NSG.DEFAULT.001
-      - CTL.AZURE.NSG.UNASSOCIATED.001
-      - CTL.AZURE.NSG.UNRESTRICTED.001
-      - CTL.AZURE.VNET.FLOWLOG.001
-      - CTL.AZURE.VNET.PEERING.001
-      - CTL.AZURE.WAF.MODE.001
-      - CTL.AZURE.WAF.POLICY.001
-
-  - field: azure.network.nsg.flow_logs_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.VNET.FLOWLOG.001
-
-  - field: azure.network.nsg.has_custom_rules
-    type: boolean
-    consumers:
-      - CTL.AZURE.NSG.DEFAULT.001
-
-  - field: azure.network.nsg.has_unrestricted_inbound
-    type: boolean
-    consumers:
-      - CTL.AZURE.NSG.UNRESTRICTED.001
-
-  - field: azure.network.nsg.is_unassociated
-    type: boolean
-    consumers:
-      - CTL.AZURE.NSG.UNASSOCIATED.001
-
-  - field: azure.network.vnet.ddos_protection_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.DDOS.001
-
-  - field: azure.network.vnet.has_unrestricted_peering
-    type: boolean
-    consumers:
-      - CTL.AZURE.VNET.PEERING.001
-
-  - field: azure.rbac.excessive_owner_assignments
-    type: boolean
-    consumers:
-      - CTL.AZURE.RBAC.OWNER.001
-
-  - field: azure.rbac.has_ghost_principal
-    type: boolean
-    consumers:
-      - CTL.AZURE.RBAC.GHOST.001
-
-  - field: azure.rbac.is_overprivileged
-    type: boolean
-    consumers:
-      - CTL.AZURE.RBAC.CUSTOM.001
-
-  - field: azure.rbac.kind
-    type: string
-    postcondition: >
-      Which kind of azure rbac resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: role_assignment, custom_role. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.RBAC.CUSTOM.001
-      - CTL.AZURE.RBAC.GHOST.001
-      - CTL.AZURE.RBAC.OWNER.001
-      - CTL.AZURE.RBAC.SCOPE.001
-
-  - field: azure.rbac.subscription_scope_privileged
-    type: boolean
-    consumers:
-      - CTL.AZURE.RBAC.SCOPE.001
-
-  - field: azure.search.kind
-    type: string
-    postcondition: >
-      Which kind of azure search resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: ai_search. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.AISEARCH.IDENTITY.001
-      - CTL.AZURE.AISEARCH.NETWORK.001
-
-  - field: azure.search.managed_identity_type
-    type: string
-    consumers:
-      - CTL.AZURE.AISEARCH.IDENTITY.001
-
-  - field: azure.search.public_network_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.AISEARCH.NETWORK.001
-
-  - field: azure.security.keyvault.all_items_have_expiry
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.PURGE.001
-
-  - field: azure.security.keyvault.has_ghost_principal
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.GHOST.001
-
-  - field: azure.security.keyvault.key_expiry_set
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.KEY.EXPIRY.001
-
-  - field: azure.security.keyvault.min_rsa_key_size_met
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.KEYSIZE.001
-
-  - field: azure.security.keyvault.private_endpoint_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.PRIVATE.001
-
-  - field: azure.security.keyvault.public_network_restricted
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.NETWORK.001
-
-  - field: azure.security.keyvault.purge_protection_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.SOFTDELETE.001
-
-  - field: azure.security.keyvault.rbac_authorization
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.RBAC.001
-
-  - field: azure.security.keyvault.rotation_policy_configured
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.ROTATION.001
-
-  - field: azure.security.keyvault.secret_expiry_set
-    type: boolean
-    consumers:
-      - CTL.AZURE.KEYVAULT.SECRET.EXPIRY.001
-
-  - field: azure.security.kind
-    type: string
-    postcondition: >
-      Which kind of azure security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: keyvault. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.KEYVAULT.GHOST.001
-      - CTL.AZURE.KEYVAULT.KEY.EXPIRY.001
-      - CTL.AZURE.KEYVAULT.KEYSIZE.001
-      - CTL.AZURE.KEYVAULT.NETWORK.001
-      - CTL.AZURE.KEYVAULT.PRIVATE.001
-      - CTL.AZURE.KEYVAULT.PURGE.001
-      - CTL.AZURE.KEYVAULT.RBAC.001
-      - CTL.AZURE.KEYVAULT.ROTATION.001
-      - CTL.AZURE.KEYVAULT.SECRET.EXPIRY.001
-      - CTL.AZURE.KEYVAULT.SOFTDELETE.001
-
-  - field: azure.storage.allow_blob_public_access
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.PUBLIC.001
-
-  - field: azure.storage.cross_tenant_replication_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.REPLICATION.001
-
-  - field: azure.storage.encryption.uses_cmk
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.ENCRYPT.001
-
-  - field: azure.storage.has_ghost_principal
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.GHOST.001
-
-  - field: azure.storage.https_only
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.HTTPS.001
-
-  - field: azure.storage.immutability_policy_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.IMMUTABILITY.001
-
-  - field: azure.storage.infrastructure_encryption_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.INFRASTRUCTURE.001
-
-  - field: azure.storage.key_rotation_overdue
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.KEYROTATION.001
-
-  - field: azure.storage.kind
-    type: string
-    postcondition: >
-      Which kind of azure storage resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: azure_blob_storage, storage_account. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.AZURE.STORAGE.ENCRYPT.001
-      - CTL.AZURE.STORAGE.GHOST.001
-      - CTL.AZURE.STORAGE.HTTPS.001
-      - CTL.AZURE.STORAGE.IMMUTABILITY.001
-      - CTL.AZURE.STORAGE.INFRASTRUCTURE.001
-      - CTL.AZURE.STORAGE.KEYROTATION.001
-      - CTL.AZURE.STORAGE.LOG.001
-      - CTL.AZURE.STORAGE.NETWORK.001
-      - CTL.AZURE.STORAGE.PRIVATEENDPOINT.001
-      - CTL.AZURE.STORAGE.PUBLIC.001
-      - CTL.AZURE.STORAGE.REPLICATION.001
-      - CTL.AZURE.STORAGE.SHAREDKEY.001
-      - CTL.AZURE.STORAGE.SOFTDELETE.001
-      - CTL.AZURE.STORAGE.TLS.001
-
-  - field: azure.storage.logging.enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.LOG.001
-
-  - field: azure.storage.network.default_action_deny
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.NETWORK.001
-
-  - field: azure.storage.private_endpoint_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.PRIVATEENDPOINT.001
-
-  - field: azure.storage.shared_key_access_enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.SHAREDKEY.001
-
-  - field: azure.storage.soft_delete.enabled
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.SOFTDELETE.001
-
-  - field: azure.storage.tls_minimum_version_met
-    type: boolean
-    consumers:
-      - CTL.AZURE.STORAGE.TLS.001
-
   - field: backup.encrypted
     type: boolean
     consumers:
@@ -3232,7 +2291,7 @@ contracts:
       - CTL.BACKUP.ENCRYPT.CMK.001
 
   - field: backup.plans_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.BACKUP.PLAN.EXISTS.001
 
@@ -3484,7 +2543,7 @@ contracts:
       - CTL.CLOUDFRONT.CACHE.SETCOOKIE.001
 
   - field: cdn.cloudfront.custom_error_response_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDFRONT.CONFIG.NOERRORRESPONSES.001
 
@@ -3646,7 +2705,7 @@ contracts:
       - CTL.CLOUDFRONT.ORIGIN.TLS.VERSION.001
 
   - field: cdn.cloudfront.origin_bucket_distribution_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDFRONT.ORIGIN.S3.MULTIDIST.001
 
@@ -3766,7 +2825,7 @@ contracts:
       - CTL.CLOUDFRONT.FLE.001
 
   - field: cdn.function.association_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.FUNCTION.001
 
@@ -3776,7 +2835,7 @@ contracts:
       - CTL.CLOUDFRONT.GEO.001
 
   - field: cdn.key_group.distribution_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.KEYGROUP.001
 
@@ -3859,7 +2918,7 @@ contracts:
       - CTL.S3.DANGLING.ORIGIN.001
 
   - field: cdn.lambda_edge.association_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001
 
@@ -4131,7 +3190,7 @@ contracts:
       - CTL.CLOUDFLARE.ZONE.WAF.OWASP.001
 
   - field: cloudflare.zone.min_tls_version
-    type: integer
+    type: string
     consumers:
       - CTL.CLOUDFLARE.ZONE.TLS.001
 
@@ -4216,7 +3275,7 @@ contracts:
       - CTL.CONFIG.ORG.NOTALLACCOUNTS.001
 
   - field: compliance.config.conformance_pack_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CONFIG.CONFORMANCE.NONE.001
 
@@ -4351,13 +3410,13 @@ contracts:
       - CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001
 
   - field: compliance.config.noncompliant_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CONFIG.LIFECYCLE.REMEDIATION.NEVEREXECUTED.001
       - CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001
 
   - field: compliance.config.org_conformance_pack_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CONFIG.ORG.NOCONFORMANCE.001
 
@@ -4646,12 +3705,12 @@ contracts:
       - CTL.EC2.ASG.LAUNCHCONFIG.001
 
   - field: compute.asl.catch_states_all_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.CATCH.STATES.ALL.001
 
   - field: compute.asl.choice_without_default_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.CHOICE.NODEFAULT.001
 
@@ -4661,22 +3720,22 @@ contracts:
       - CTL.STEPFUNCTIONS.ASL.DM.CHILD.IAM.INHERIT.001
 
   - field: compute.asl.dm_no_itembatcher_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.DM.NO.ITEMBATCHER.001
 
   - field: compute.asl.dm_no_resultwriter_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.DM.NO.RESULTWRITER.001
 
   - field: compute.asl.dm_no_tolerance_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.DM.NO.TOLERANCE.001
 
   - field: compute.asl.dm_s3_no_prefix_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.DM.S3.NOPREFIX.001
 
@@ -4696,12 +3755,12 @@ contracts:
       - CTL.STEPFUNCTIONS.ASL.DM.CHILD.IAM.INHERIT.001
 
   - field: compute.asl.heartbeat_gt_timeout_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.WAITFORTOKEN.HEARTBEAT.GT.TIMEOUT.001
 
   - field: compute.asl.inline_map_large_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.MAP.LARGE.NOTDISTRIBUTED.001
 
@@ -4721,7 +3780,7 @@ contracts:
       - CTL.STEPFUNCTIONS.LAMBDA.CALLBACK.NOHEARTBEAT.001
 
   - field: compute.asl.lambda_crossregion_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.LAMBDA.CROSSREGION.001
 
@@ -4736,7 +3795,7 @@ contracts:
       - CTL.STEPFUNCTIONS.LAMBDA.RES.POLICY.MISMATCH.001
 
   - field: compute.asl.lambda_resource_latest_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.LAMBDA.RESOURCE.LATEST.001
 
@@ -4746,12 +3805,12 @@ contracts:
       - CTL.STEPFUNCTIONS.LAMBDA.ROLE.DRIFT.001
 
   - field: compute.asl.lambda_timeout_gt_task_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.LAMBDA.TIMEOUT.GT.TASK.001
 
   - field: compute.asl.lambda_unpinned_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.LAMBDA.UNPINNED.001
 
@@ -4761,22 +3820,22 @@ contracts:
       - CTL.STEPFUNCTIONS.LAMBDA.CALLBACK.NOHEARTBEAT.001
 
   - field: compute.asl.map_maxconcurrency_zero_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.MAP.MAXCONCURRENCY.ZERO.001
 
   - field: compute.asl.map_no_maxconcurrency_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.MAP.NOMAXCONCURRENCY.001
 
   - field: compute.asl.map_without_catch_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.MAP.NOCATCH.001
 
   - field: compute.asl.parallel_without_catch_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.PARALLEL.NOCATCH.001
 
@@ -4786,22 +3845,22 @@ contracts:
       - CTL.STEPFUNCTIONS.ASL.QUERY.LANG.MISMATCH.001
 
   - field: compute.asl.resultpath_null_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.RESULTPATH.NULL.001
 
   - field: compute.asl.retry_no_backoff_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.RETRY.NOBACKOFF.001
 
   - field: compute.asl.retry_states_all_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.RETRY.STATES.ALL.001
 
   - field: compute.asl.retry_zero_attempts_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.RETRY.NOATTEMPTS.001
 
@@ -4811,17 +3870,17 @@ contracts:
       - CTL.STEPFUNCTIONS.SYNC.NOCLEANUP.001
 
   - field: compute.asl.sync_no_catch_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.SYNC.NOCATCH.001
 
   - field: compute.asl.sync_no_retry_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.SYNC.NORETRY.001
 
   - field: compute.asl.sync_unsupported_resource_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.SYNC.SILENT.FALLBACK.001
 
@@ -4831,22 +3890,22 @@ contracts:
       - CTL.STEPFUNCTIONS.SYNCEXP.APIGW.TIMEOUT.001
 
   - field: compute.asl.tasks_without_catch
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.CATCH.MISSING.001
 
   - field: compute.asl.wait_hardcoded_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ASL.WAIT.HARDCODED.001
 
   - field: compute.asl.waitforcallback_no_timeout_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.WAITFORCALLBACK.NOTIMEOUT.001
 
   - field: compute.asl.waitfortoken_no_heartbeat_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.WAITFORTOKEN.NOHEARTBEAT.001
 
@@ -4973,7 +4032,7 @@ contracts:
       - CTL.LAMBDA.CONCURRENCY.001
 
   - field: compute.concurrency.reserved_value
-    type: boolean
+    type: integer
     consumers:
       - CTL.LAMBDA.CONCURRENCY.DISABLED.001
 
@@ -5367,7 +4426,7 @@ contracts:
       - CTL.EC2.INSPECTOR.COVERAGE.001
 
   - field: compute.ec2.inspector_findings_stale_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EC2.INSPECTOR.FINDINGS.STALE.001
 
@@ -7107,7 +6166,7 @@ contracts:
       - CTL.EC2.PUBLIC.001
 
   - field: compute.network.imds_hop_limit
-    type: boolean
+    type: integer
     consumers:
       - CTL.EC2.IMDSV2.002
 
@@ -7188,7 +6247,7 @@ contracts:
       - CTL.GLUE.CONNECTION.SSL.001
 
   - field: compute.network.vpc_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EC2.MULTIVPC.ENI.001
 
@@ -7218,12 +6277,12 @@ contracts:
       - CTL.STEPFUNCTIONS.IAC.OWNERSHIP.001
 
   - field: compute.operational.zombie_activity_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.STEPFUNCTIONS.ACTIVITY.ZOMBIE.001
 
   - field: compute.os.pending_security_patches
-    type: boolean
+    type: integer
     consumers:
       - CTL.LIGHTSAIL.INSTANCE.PATCHSTATE.001
 
@@ -7587,7 +6646,7 @@ contracts:
       - CTL.ECS.SERVICE.CIRCUITBREAKER.NOROLLBACK.001
 
   - field: container.deployment.min_healthy_percent
-    type: boolean
+    type: integer
     consumers:
       - CTL.ECS.SERVICE.MINHEALTHY.001
 
@@ -7700,7 +6759,7 @@ contracts:
   - field: container.kind
     type: string
     postcondition: >
-      Which kind of container resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: task_definition, ecs_service, ecs_cluster, eks_cluster, ecs_container, ecs_task, ecs_task_definition, service, task_definition_family. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
+      Which kind of container resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: task_definition, ecs_service, ecs_cluster, eks_cluster, service, task_definition_family. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ECS.ALARM.FAILEDLAUNCH.001
       - CTL.ECS.ALARM.TASKCOUNT.001
@@ -7865,7 +6924,7 @@ contracts:
       - CTL.ECS.TASKDEF.NOMEMLIMIT.001
 
   - field: container.revision_history.stale_credential_revision_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.ECS.TASKDEF.REVISION.STALE.SECRETS.001
 
@@ -7881,7 +6940,7 @@ contracts:
       - CTL.ECS.SERVICE.SCALING.MISSING.001
 
   - field: container.scaling.min_capacity
-    type: boolean
+    type: integer
     consumers:
       - CTL.ECS.SERVICE.SCALING.MINZERO.001
 
@@ -7962,7 +7021,7 @@ contracts:
       - CTL.ECS.TASKMETADATA.002
 
   - field: container.task_role.s3_write_scope
-    type: boolean
+    type: string
     consumers:
       - CTL.ECS.TASKROLE.S3WRITE.BROAD.001
 
@@ -8066,6 +7125,11 @@ contracts:
     consumers:
       - CTL.ECR.SIGNING.REVOKED.001
 
+  - field: controller_manager
+    consumers:
+      - CTL.K8S.CM.ROOT.CA.001
+      - CTL.K8S.CM.SA.KEY.001
+
   - field: controller_manager.bind_address
     type: string
     consumers:
@@ -8090,7 +7154,7 @@ contracts:
       - CTL.K8S.CM.SA.KEY.001
 
   - field: controller_manager.terminated_pod_gc_threshold
-    type: boolean
+    type: integer
     consumers:
       - CTL.K8S.CM.GC.001
 
@@ -8112,6 +7176,10 @@ contracts:
       True if at least one budget in the account has at least one notification (alert) configured with a threshold. False if no budget has notifications. Only meaningful when cost.budget.has_any_budget is true.
     consumers:
       - CTL.ACCOUNT.BUDGET.ALERT.001
+
+  - field: cryptography
+    consumers:
+      - CTL.KMS.ISOLATION.001
 
   - field: cryptography.alarms.has_create_grant_alarm
     type: boolean
@@ -8182,7 +7250,7 @@ contracts:
       - CTL.KMS.DELETION.NOPROTECTION.001
 
   - field: cryptography.dependent_resource_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.KMS.STATE.DISABLED.001
       - CTL.KMS.STATE.PENDINGDELETION.001
@@ -8372,7 +7440,7 @@ contracts:
       - CTL.KMS.MULTIREGION.POLICY.MISMATCH.001
 
   - field: cryptography.multi_region.replica_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.KMS.MULTIREGION.NOREPLICA.001
 
@@ -8853,7 +7921,7 @@ contracts:
       - CTL.DYNAMODB.GLOBAL.PITR.MISMATCH.001
 
   - field: database.dynamodb.global_replica_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.DYNAMODB.GLOBAL.SINGLEREGION.001
 
@@ -9018,7 +8086,7 @@ contracts:
       - CTL.ATHENA.ENCRYPT.CMK.001
 
   - field: database.encryption.sse_type
-    type: boolean
+    type: string
     consumers:
       - CTL.DYNAMODB.ENCRYPT.001
       - CTL.DYNAMODB.INCOMPLETE.001
@@ -9948,6 +9016,7 @@ contracts:
       - CTL.ROUTE53.PRIVATE.NOVPC.001
       - CTL.ROUTE53.PRIVATE.PUBLICRECORDS.001
       - CTL.ROUTE53.QUERYLOG.PRIVATE.001
+      - CTL.SHIELD.PROTECTION.MISSING.001
 
   - field: dns_service.is_public_zone
     type: boolean
@@ -10148,6 +9217,12 @@ contracts:
     consumers:
       - CTL.VSPHERE.ESX.TLS.001
 
+  - field: etcd
+    consumers:
+      - CTL.K8S.ETCD.CERT.001
+      - CTL.K8S.ETCD.PEER.CERT.001
+      - CTL.K8S.ETCD.PEER.KEY.001
+
   - field: etcd.auto_tls
     type: boolean
     consumers:
@@ -10264,7 +9339,7 @@ contracts:
       - CTL.EFS.POLICY.TRANSIT.001
 
   - field: filesystem.lifecycle_policy.transition_to_ia_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.EFS.LIFECYCLE.001
 
@@ -10282,520 +9357,6 @@ contracts:
     type: boolean
     consumers:
       - CTL.EFS.MULTIAZ.001
-
-  - field: gcp.ai.gemini.code_assist_logging
-    type: boolean
-    consumers:
-      - CTL.GCP.GEMINI.LOG.001
-
-  - field: gcp.ai.kind
-    type: string
-    postcondition: >
-      Which kind of gcp ai resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: gemini_config. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.GEMINI.LOG.001
-
-  - field: gcp.compute.artifact.vulnerability_scanning
-    type: boolean
-    consumers:
-      - CTL.GCP.ARTIFACT.SCAN.001
-
-  - field: gcp.compute.dataproc.cmek_encrypted
-    type: boolean
-    consumers:
-      - CTL.GCP.DATAPROC.ENCRYPT.001
-
-  - field: gcp.compute.firewall.allows_all_from_internet
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.FIREWALL.ALL.001
-
-  - field: gcp.compute.firewall.allows_rdp_from_internet
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.FIREWALL.RDP.001
-
-  - field: gcp.compute.firewall.allows_ssh_from_internet
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.FIREWALL.SSH.001
-
-  - field: gcp.compute.gcr.publicly_accessible
-    type: boolean
-    consumers:
-      - CTL.GCP.GCR.PUBLIC.001
-
-  - field: gcp.compute.gke.legacy_abac_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.GKE.ABAC.001
-
-  - field: gcp.compute.gke.private_endpoint
-    type: boolean
-    consumers:
-      - CTL.GCP.GKE.PRIVATE.001
-
-  - field: gcp.compute.gke.workload_identity_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.GKE.WORKLOAD.001
-
-  - field: gcp.compute.instance.block_project_ssh_keys
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.SSHKEYS.001
-
-  - field: gcp.compute.instance.disk_cmek_encrypted
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.ENCRYPT.001
-
-  - field: gcp.compute.instance.has_external_ip
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.PUBLIC.001
-
-  - field: gcp.compute.instance.ip_forwarding
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.IPFORWARD.001
-
-  - field: gcp.compute.instance.is_default_sa
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.DEFAULTSA.001
-
-  - field: gcp.compute.instance.os_login_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.OSLOGIN.001
-
-  - field: gcp.compute.instance.serial_port_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.SERIALPORT.001
-
-  - field: gcp.compute.instance.shielded_integrity
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.SHIELDED.001
-
-  - field: gcp.compute.instance.shielded_secure_boot
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.SHIELDED.001
-
-  - field: gcp.compute.instance.shielded_vtpm
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.SHIELDED.001
-
-  - field: gcp.compute.kind
-    type: string
-    postcondition: >
-      Which kind of gcp compute resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: compute_instance, firewall_rule, gke_cluster, subnet, artifact_registry, container_registry, dataproc_cluster, ssl_policy, vpc_network. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.ARTIFACT.SCAN.001
-      - CTL.GCP.COMPUTE.DEFAULTSA.001
-      - CTL.GCP.COMPUTE.ENCRYPT.001
-      - CTL.GCP.COMPUTE.FIREWALL.ALL.001
-      - CTL.GCP.COMPUTE.FIREWALL.RDP.001
-      - CTL.GCP.COMPUTE.FIREWALL.SSH.001
-      - CTL.GCP.COMPUTE.FLOWLOGS.001
-      - CTL.GCP.COMPUTE.IPFORWARD.001
-      - CTL.GCP.COMPUTE.NETWORK.DEFAULT.001
-      - CTL.GCP.COMPUTE.OSLOGIN.001
-      - CTL.GCP.COMPUTE.PRIVATE.001
-      - CTL.GCP.COMPUTE.PUBLIC.001
-      - CTL.GCP.COMPUTE.SERIALPORT.001
-      - CTL.GCP.COMPUTE.SHIELDED.001
-      - CTL.GCP.COMPUTE.SSHKEYS.001
-      - CTL.GCP.COMPUTE.SSL.001
-      - CTL.GCP.DATAPROC.ENCRYPT.001
-      - CTL.GCP.GCR.PUBLIC.001
-      - CTL.GCP.GKE.ABAC.001
-      - CTL.GCP.GKE.PRIVATE.001
-      - CTL.GCP.GKE.WORKLOAD.001
-
-  - field: gcp.compute.network.is_default
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.NETWORK.DEFAULT.001
-
-  - field: gcp.compute.ssl.min_tls_version
-    type: integer
-    consumers:
-      - CTL.GCP.COMPUTE.SSL.001
-
-  - field: gcp.compute.subnet.flow_logs_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.FLOWLOGS.001
-
-  - field: gcp.compute.subnet.private_google_access
-    type: boolean
-    consumers:
-      - CTL.GCP.COMPUTE.PRIVATE.001
-
-  - field: gcp.data.bigquery.cmek_encrypted
-    type: boolean
-    consumers:
-      - CTL.GCP.BIGQUERY.ENCRYPT.001
-
-  - field: gcp.data.bigquery.data_access_logging
-    type: boolean
-    consumers:
-      - CTL.GCP.BIGQUERY.LOG.001
-
-  - field: gcp.data.bigquery.publicly_accessible
-    type: boolean
-    consumers:
-      - CTL.GCP.BIGQUERY.PUBLIC.001
-
-  - field: gcp.data.kind
-    type: string
-    postcondition: >
-      Which kind of gcp data resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: bigquery_dataset. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.BIGQUERY.ENCRYPT.001
-      - CTL.GCP.BIGQUERY.LOG.001
-      - CTL.GCP.BIGQUERY.PUBLIC.001
-
-  - field: gcp.database.cloudsql.authorized_networks_public
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.PUBLIC.001
-
-  - field: gcp.database.cloudsql.backup_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.BACKUP.001
-
-  - field: gcp.database.cloudsql.cmek_encrypted
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.ENCRYPT.001
-
-  - field: gcp.database.cloudsql.engine
-    type: string
-    postcondition: >
-      Database engine family of the Cloud SQL instance: "MYSQL", "POSTGRES" or "SQLSERVER", the prefix of databaseVersion in the Cloud SQL Admin API instances.get.
-    consumers:
-      - CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001
-      - CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001
-      - CTL.GCP.CLOUDSQL.PG.LOG.001
-      - CTL.GCP.CLOUDSQL.PG.MESSAGES.001
-      - CTL.GCP.CLOUDSQL.SQLSERVER.CROSSDB.001
-
-  - field: gcp.database.cloudsql.ha_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.HA.001
-
-  - field: gcp.database.cloudsql.mysql.local_infile_off
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001
-
-  - field: gcp.database.cloudsql.mysql.skip_show_database
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001
-
-  - field: gcp.database.cloudsql.pg.all_logging_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.PG.LOG.001
-
-  - field: gcp.database.cloudsql.pg.log_min_messages
-    type: string
-    consumers:
-      - CTL.GCP.CLOUDSQL.PG.MESSAGES.001
-
-  - field: gcp.database.cloudsql.pitr_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.PITR.001
-
-  - field: gcp.database.cloudsql.private_ip_only
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.PRIVATE.001
-
-  - field: gcp.database.cloudsql.sqlserver.cross_db_ownership_off
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.SQLSERVER.CROSSDB.001
-
-  - field: gcp.database.cloudsql.ssl_required
-    type: boolean
-    consumers:
-      - CTL.GCP.CLOUDSQL.SSL.001
-
-  - field: gcp.database.kind
-    type: string
-    postcondition: >
-      Which kind of gcp database resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: cloudsql_instance. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.CLOUDSQL.BACKUP.001
-      - CTL.GCP.CLOUDSQL.ENCRYPT.001
-      - CTL.GCP.CLOUDSQL.HA.001
-      - CTL.GCP.CLOUDSQL.MYSQL.LOCALINFILE.001
-      - CTL.GCP.CLOUDSQL.MYSQL.SHOWDB.001
-      - CTL.GCP.CLOUDSQL.PG.LOG.001
-      - CTL.GCP.CLOUDSQL.PG.MESSAGES.001
-      - CTL.GCP.CLOUDSQL.PITR.001
-      - CTL.GCP.CLOUDSQL.PRIVATE.001
-      - CTL.GCP.CLOUDSQL.PUBLIC.001
-      - CTL.GCP.CLOUDSQL.SQLSERVER.CROSSDB.001
-      - CTL.GCP.CLOUDSQL.SSL.001
-
-  - field: gcp.identity.apikey.has_api_restriction
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.APIKEY.RESTRICT.001
-
-  - field: gcp.identity.apikey.has_app_restriction
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.APIKEY.APP.001
-
-  - field: gcp.identity.apikey.rotated
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.APIKEY.ROTATION.001
-
-  - field: gcp.identity.binding.has_deleted_member
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.GHOST.001
-
-  - field: gcp.identity.binding.has_kms_encrypter_decrypter
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.KMS.SEPARATION.001
-
-  - field: gcp.identity.binding.is_primitive_role
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.PRIMITIVE.001
-
-  - field: gcp.identity.binding.is_public
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.PUBLIC.001
-
-  - field: gcp.identity.kind
-    type: string
-    postcondition: >
-      Which kind of gcp identity resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: service_account, iam_binding, api_key, org_policy. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.IAM.APIKEY.APP.001
-      - CTL.GCP.IAM.APIKEY.RESTRICT.001
-      - CTL.GCP.IAM.APIKEY.ROTATION.001
-      - CTL.GCP.IAM.GHOST.001
-      - CTL.GCP.IAM.KMS.SEPARATION.001
-      - CTL.GCP.IAM.PRIMITIVE.001
-      - CTL.GCP.IAM.PUBLIC.001
-      - CTL.GCP.IAM.SA.ADMIN.001
-      - CTL.GCP.IAM.SA.DEFAULT.001
-      - CTL.GCP.IAM.SA.KEYS.001
-      - CTL.GCP.IAM.SA.ROTATION.001
-      - CTL.GCP.IAM.SA.SEPARATION.001
-      - CTL.GCP.ORGPOLICY.DOMAIN.001
-
-  - field: gcp.identity.orgpolicy.domain_restricted_sharing
-    type: boolean
-    consumers:
-      - CTL.GCP.ORGPOLICY.DOMAIN.001
-
-  - field: gcp.identity.sa.has_admin_role
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.SA.ADMIN.001
-
-  - field: gcp.identity.sa.has_sa_admin_and_user
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.SA.SEPARATION.001
-
-  - field: gcp.identity.sa.has_user_managed_keys
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.SA.KEYS.001
-      - CTL.GCP.IAM.SA.ROTATION.001
-
-  - field: gcp.identity.sa.is_default
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.SA.DEFAULT.001
-
-  - field: gcp.identity.sa.keys_rotated
-    type: boolean
-    consumers:
-      - CTL.GCP.IAM.SA.ROTATION.001
-
-  - field: gcp.monitoring.alert.enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.MONITORING.ALERTS.001
-
-  - field: gcp.monitoring.alert.has_ghost_channel
-    type: boolean
-    consumers:
-      - CTL.GCP.ALERT.GHOST.001
-
-  - field: gcp.monitoring.alert.has_notification_channel
-    type: boolean
-    consumers:
-      - CTL.GCP.MONITORING.CHANNELS.001
-
-  - field: gcp.monitoring.audit.all_services_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.LOGGING.AUDIT.001
-
-  - field: gcp.monitoring.bucket.retention_days
-    type: integer
-    consumers:
-      - CTL.GCP.LOGGING.BUCKET.RETENTION.001
-
-  - field: gcp.monitoring.bucket.retention_locked
-    type: boolean
-    consumers:
-      - CTL.GCP.LOGGING.BUCKET.LOCK.001
-
-  - field: gcp.monitoring.cis.all_filters_configured
-    type: boolean
-    consumers:
-      - CTL.GCP.LOGGING.METRICS.CIS.001
-
-  - field: gcp.monitoring.kind
-    type: string
-    postcondition: >
-      Which kind of gcp monitoring resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: alert_policy, log_bucket, audit_log_config, log_metric, log_sink. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.ALERT.GHOST.001
-      - CTL.GCP.LOGGING.AUDIT.001
-      - CTL.GCP.LOGGING.BUCKET.LOCK.001
-      - CTL.GCP.LOGGING.BUCKET.RETENTION.001
-      - CTL.GCP.LOGGING.METRICS.CIS.001
-      - CTL.GCP.LOGGING.SINK.001
-      - CTL.GCP.MONITORING.ALERTS.001
-      - CTL.GCP.MONITORING.CHANNELS.001
-
-  - field: gcp.monitoring.sink.configured
-    type: boolean
-    consumers:
-      - CTL.GCP.LOGGING.SINK.001
-
-  - field: gcp.network.dns.dnssec_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.DNS.ALGORITHM.001
-      - CTL.GCP.DNS.DNSSEC.001
-
-  - field: gcp.network.dns.dnssec_uses_weak_algorithm
-    type: boolean
-    consumers:
-      - CTL.GCP.DNS.ALGORITHM.001
-
-  - field: gcp.network.dns.query_logging_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.DNS.LOG.001
-
-  - field: gcp.network.dns.visibility
-    type: string
-    consumers:
-      - CTL.GCP.DNS.DNSSEC.001
-
-  - field: gcp.network.kind
-    type: string
-    postcondition: >
-      Which kind of gcp network resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: dns_managed_zone. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.DNS.ALGORITHM.001
-      - CTL.GCP.DNS.DNSSEC.001
-      - CTL.GCP.DNS.LOG.001
-
-  - field: gcp.security.accesscontext.perimeter_configured
-    type: boolean
-    consumers:
-      - CTL.GCP.ACCESSCONTEXT.PERIMETER.001
-
-  - field: gcp.security.kind
-    type: string
-    postcondition: >
-      Which kind of gcp security resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: kms_key, access_context. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.ACCESSCONTEXT.PERIMETER.001
-      - CTL.GCP.KMS.GHOST.001
-      - CTL.GCP.KMS.PUBLIC.001
-      - CTL.GCP.KMS.ROTATION.001
-
-  - field: gcp.security.kms.has_ghost_binding
-    type: boolean
-    consumers:
-      - CTL.GCP.KMS.GHOST.001
-
-  - field: gcp.security.kms.publicly_accessible
-    type: boolean
-    consumers:
-      - CTL.GCP.KMS.PUBLIC.001
-
-  - field: gcp.security.kms.rotation_configured
-    type: boolean
-    consumers:
-      - CTL.GCP.KMS.ROTATION.001
-
-  - field: gcp.storage.encryption_type
-    type: string
-    consumers:
-      - CTL.GCP.STORAGE.ENCRYPT.001
-
-  - field: gcp.storage.has_ghost_binding
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.GHOST.001
-
-  - field: gcp.storage.kind
-    type: string
-    postcondition: >
-      Which kind of gcp storage resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: storage_bucket. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
-    consumers:
-      - CTL.GCP.STORAGE.ENCRYPT.001
-      - CTL.GCP.STORAGE.GHOST.001
-      - CTL.GCP.STORAGE.LOG.001
-      - CTL.GCP.STORAGE.PUBLIC.001
-      - CTL.GCP.STORAGE.RETENTION.001
-      - CTL.GCP.STORAGE.UNIFORM.001
-      - CTL.GCP.STORAGE.VERSIONING.001
-
-  - field: gcp.storage.logging_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.LOG.001
-
-  - field: gcp.storage.public_access
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.PUBLIC.001
-
-  - field: gcp.storage.retention_policy_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.RETENTION.001
-
-  - field: gcp.storage.uniform_access
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.UNIFORM.001
-
-  - field: gcp.storage.versioning_enabled
-    type: boolean
-    consumers:
-      - CTL.GCP.STORAGE.VERSIONING.001
 
   - field: github.org.default_repo_permission
     type: string
@@ -11234,7 +9795,7 @@ contracts:
       - CTL.EVENTBRIDGE.BUS.PUBLIC.001
 
   - field: governance.events.consuming_rule_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EVENTBRIDGE.PARTNER.ORPHAN.001
 
@@ -11560,7 +10121,7 @@ contracts:
       - CTL.EVENTBRIDGE.REPLICATION.001
 
   - field: governance.events.retention_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.EVENTBRIDGE.ARCHIVE.RETENTION.LONG.001
       - CTL.EVENTBRIDGE.ARCHIVE.RETENTION.SHORT.001
@@ -11576,7 +10137,7 @@ contracts:
       - CTL.EVENTBRIDGE.SCHEDULER.ROLE.TRUST.001
 
   - field: governance.events.rule_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EVENTBRIDGE.LIFECYCLE.BUS.DORMANT.001
 
@@ -11602,7 +10163,7 @@ contracts:
       - CTL.EVENTBRIDGE.SCHEDULER.CRON.SYNTAX.001
 
   - field: governance.events.secondary_rule_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EVENTBRIDGE.GLOBALENDPOINT.SECONDARY.NORULES.001
 
@@ -11646,7 +10207,7 @@ contracts:
       - CTL.EVENTBRIDGE.RULE.PATTERN.SENSITIVE.001
 
   - field: governance.events.target_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EVENTBRIDGE.RULE.FANOUT.WIDE.001
       - CTL.EVENTBRIDGE.RULE.NOTARGETS.001
@@ -11741,7 +10302,7 @@ contracts:
   - field: governance.kind
     type: string
     postcondition: >
-      Which kind of governance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: eventbridge_bus, eventbridge_rule, eventbridge_pipe, eventbridge_rule_target, eventbridge_schedule, eventbridge_archive, acm_acme_endpoint, eventbridge_connection, eventbridge_apidestination, eventbridge_replay, glue_catalog, cloudformation_stack, eventbridge_global_endpoint, eventbridge_partner_source, inspector_config, macie_config, acm_certificate, control_tower, eventbridge_discoverer, lakeformation_grant, lakeformation_settings, ssm_document, ssm_session_preferences, audit_manager, auditmanager_settings, backup_vault, config_recorder, config_remediation_summary, eventbridge_schedule_group, eventbridge_schema_registry, fms_config, fms_policy, iam_account, inspector2_account, macie_organization, maintenance_window, service_catalog_portfolio, ssm_managed_instance, ssm_patch_baseline, temporal_analysis. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
+      Which kind of governance resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: eventbridge_bus, eventbridge_rule, eventbridge_pipe, eventbridge_rule_target, eventbridge_schedule, eventbridge_archive, acm_acme_endpoint, eventbridge_connection, eventbridge_apidestination, eventbridge_replay, glue_catalog, cloudformation_stack, eventbridge_global_endpoint, eventbridge_partner_source, inspector_config, macie_config, acm_certificate, control_tower, eventbridge_discoverer, lakeformation_grant, lakeformation_settings, ssm_document, ssm_session_preferences, audit_manager, auditmanager_settings, backup_vault, config_recorder, config_remediation_summary, eventbridge_schedule_group, eventbridge_schema_registry, fms_config, fms_policy, iam_account, macie_organization, maintenance_window, service_catalog_portfolio, ssm_managed_instance, ssm_patch_baseline, temporal_analysis. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
       - CTL.ACM.ACME.EAB.NOEXPIRY.001
       - CTL.ACM.ACME.EAB.PLAINTEXT.001
@@ -12164,7 +10725,7 @@ contracts:
       - CTL.IAM.USER.PERMISSIONDRIFT.001
 
   - field: identity.access_keys.active_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.IAM.CRED.SINGLEKEY.001
       - CTL.IAM.MFA.ACCESSKEY.BYPASS.001
@@ -12453,7 +11014,7 @@ contracts:
       - CTL.COGNITO.VERIFY.EMAIL.001
 
   - field: identity.cognito.external_idp_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.COGNITO.FEDERATION.PRESIGNUP.MISSING.001
 
@@ -12810,7 +11371,6 @@ contracts:
       True if the IAM user with a console password has at least one MFA device (iam:ListMFADevices, or mfa_active in the credential report).
     consumers:
       - CTL.IAM.CONSOLE.MFA.001
-      - CTL.IAM.CROSSCLOUD.MFA.001
       - CTL.IAM.MFA.ACCESSKEY.BYPASS.001
 
   - field: identity.console_password.disabled
@@ -13445,7 +12005,6 @@ contracts:
       - CTL.IAM.CRED.UNUSED.001
       - CTL.IAM.CRED.UNUSED45.001
       - CTL.IAM.CROSS.ENV.PATH.001
-      - CTL.IAM.CROSSCLOUD.MFA.001
       - CTL.IAM.EMR.ADMIN.001
       - CTL.IAM.ESCALATE.ADDUSERTOGROUP.001
       - CTL.IAM.ESCALATE.ATTACHGROUPPOLICY.001
@@ -13765,7 +12324,7 @@ contracts:
       - CTL.IAM.OIDC.ROGUE.001
 
   - field: identity.org.tag_policy_enforced_key_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.ORG.TAGPOLICY.ENFORCED.001
 
@@ -13785,7 +12344,7 @@ contracts:
       - CTL.COGNITO.PASSWORD.001
 
   - field: identity.password_policy.max_password_age
-    type: boolean
+    type: integer
     consumers:
       - CTL.IAM.PASSWORD.EXPIRATION.001
 
@@ -14864,6 +13423,11 @@ contracts:
       - CTL.IAM.SCP.TAGAUTH.TAGGER.001
       - CTL.IAM.TAGAUTH.COMPLETE.001
 
+  - field: identity.tags
+    consumers:
+      - CTL.IAM.ROLE.INTENTMISMATCH.001
+      - CTL.IAM.ROLE.INTENTTAG.001
+
   - field: identity.tags.environment
     type: string
     consumers:
@@ -15030,6 +13594,9 @@ contracts:
   - field: identity.trust_policy.has_identity_federation_trust
     type: boolean
     consumers:
+      - CTL.IAM.FEDERATION.ROLEMAPPING.001
+      - CTL.IAM.FEDERATION.SESSION.DURATION.001
+      - CTL.IAM.FEDERATION.SESSIONTAG.001
       - CTL.IAM.TRUST.DUAL.001
 
   - field: identity.trust_policy.has_mfa_condition
@@ -15266,7 +13833,7 @@ contracts:
       - CTL.EKS.VPC.CNI.CUSTOMNETWORKING.001
 
   - field: k8s.addon.eniconfig_cr_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.VPC.CNI.CUSTOMNETWORKING.001
 
@@ -15342,7 +13909,7 @@ contracts:
       - CTL.EKS.ACCESSENTRY.CLUSTERADMIN.BROAD.001
 
   - field: k8s.cluster.access_entry_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.AUTH.MIXED.001
 
@@ -15443,7 +14010,7 @@ contracts:
       - CTL.EKS.AWSAUTH.UNTRUSTED.ACCOUNT.001
 
   - field: k8s.cluster.aws_auth_mapping_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.AUTH.MIXED.001
 
@@ -15553,7 +14120,7 @@ contracts:
       - CTL.EKS.VERSION.001
 
   - field: k8s.cluster.warm_workload_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.DR.WARMUP.001
 
@@ -15596,7 +14163,7 @@ contracts:
       - CTL.EKS.HPA.GHOST.TARGET.001
 
   - field: k8s.image_pull_secret.namespace_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.IMAGE.PULLSECRET.SHARED.001
 
@@ -15667,7 +14234,7 @@ contracts:
       - CTL.EKS.NS.DORMANT.001
 
   - field: k8s.namespace.egress_policy_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NETPOL.INGRESSONLY.001
 
@@ -15707,7 +14274,7 @@ contracts:
       - CTL.EKS.PSA.MISSING.001
 
   - field: k8s.namespace.ingress_policy_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NETPOL.INGRESSONLY.001
 
@@ -15735,7 +14302,7 @@ contracts:
       - CTL.EKS.PSA.MISSING.001
 
   - field: k8s.namespace.limit_range_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NS.NOLIMITRANGE.001
 
@@ -15752,17 +14319,17 @@ contracts:
       - CTL.EKS.PSA.PRIVILEGED.PROD.001
 
   - field: k8s.namespace.resource_quota_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NS.NORESOURCEQUOTA.001
 
   - field: k8s.namespace.tenant_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NS.MULTITENANT.001
 
   - field: k8s.namespace.workload_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NS.DORMANT.001
 
@@ -15795,7 +14362,7 @@ contracts:
       - CTL.EKS.NETPOL.INGRESS.OPEN.001
 
   - field: k8s.network_policy.peer_match_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NETPOL.GHOST.PEER.001
 
@@ -15833,7 +14400,7 @@ contracts:
       - CTL.EKS.NODEGROUP.IMDS.DISABLED.001
 
   - field: k8s.nodegroup.imds_hop_limit
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NODEGROUP.IMDS.HOPLIMIT.001
 
@@ -15845,7 +14412,7 @@ contracts:
       - CTL.EKS.NODEGROUP.IMDSV2.001
 
   - field: k8s.nodegroup.instance_profile_shared_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.NODEGROUP.PROFILE.SHARED.001
 
@@ -16090,7 +14657,7 @@ contracts:
       - CTL.EKS.RBAC.GHOST.SUBJECT.001
 
   - field: k8s.service.endpoint_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.EKS.SERVICE.LB.NOENDPOINTS.001
 
@@ -16237,6 +14804,12 @@ contracts:
     consumers:
       - CTL.AD.KERB.TICKET.AGE.001
 
+  - field: kubelet
+    consumers:
+      - CTL.K8S.KUBELET.CLIENT.CA.001
+      - CTL.K8S.KUBELET.HOSTNAME.001
+      - CTL.K8S.KUBELET.TLS.001
+
   - field: kubelet.anonymous_auth_enabled
     type: boolean
     consumers:
@@ -16252,7 +14825,7 @@ contracts:
       - CTL.K8S.KUBELET.CLIENT.CA.001
 
   - field: kubelet.event_record_qps
-    type: boolean
+    type: integer
     consumers:
       - CTL.K8S.KUBELET.EVENTRECORD.001
 
@@ -16266,7 +14839,7 @@ contracts:
       - CTL.K8S.KUBELET.KERNEL.001
 
   - field: kubelet.read_only_port
-    type: boolean
+    type: integer
     consumers:
       - CTL.K8S.KUBELET.READONLY.001
 
@@ -17740,7 +16313,7 @@ contracts:
       - CTL.CLOUDWATCH.ALARM.GHOST.001
 
   - field: monitoring.cloudwatch.action_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDWATCH.ALARM.DISABLED.001
 
@@ -17755,7 +16328,7 @@ contracts:
       - CTL.CLOUDWATCH.GHOST.ALARM.LAMBDA.001
 
   - field: monitoring.cloudwatch.alarm_severity
-    type: boolean
+    type: string
     consumers:
       - CTL.CLOUDWATCH.ALARM.EMAILONLY.001
 
@@ -18158,7 +16731,7 @@ contracts:
       - CTL.CLOUDWATCH.MONITOR.VPC.001
 
   - field: monitoring.retention_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.CLOUDWATCH.LOG.RETENTION.001
 
@@ -18663,7 +17236,7 @@ contracts:
       - CTL.ELB.CLB.HEALTHCHECK.MISSING.001
 
   - field: network.elb.healthy_target_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.ELB.TARGET.SINGLEAZ.001
 
@@ -18701,6 +17274,7 @@ contracts:
     type: boolean
     consumers:
       - CTL.ELB.NETWORK.INTERNETFACING.PRIVATESUBNET.001
+      - CTL.SHIELD.PROTECTION.MISSING.001
 
   - field: network.elb.is_single_az
     type: boolean
@@ -18748,7 +17322,7 @@ contracts:
       - CTL.ELB.ROUTING.PATHEQUIV.001
 
   - field: network.elb.total_target_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.ELB.TARGET.NOHEALTHY.001
 
@@ -19054,13 +17628,6 @@ contracts:
     consumers:
       - CTL.VPC.IPAM.POOL.UNRESTRICTED.001
 
-  - field: network.ipam.pool.scope_type
-    type: string
-    postcondition: >
-      The IPAM pool scope type: "public" or "private". Derived from ec2:DescribeIpamPools → IpamScopeType. Private pools allocate RFC 1918 / RFC 6598 CIDRs for internal use; public pools manage internet-routable CIDRs.
-    consumers:
-      - CTL.VPC.IPAM.POOL.UNRESTRICTED.001
-
   - field: network.is_default_vpc
     type: boolean
     consumers:
@@ -19319,13 +17886,7 @@ contracts:
     postcondition: >
       Which kind of network load balancer resource this asset is. Controls match it exactly (eq or in) to pick the assets they apply to; the values they test are: nlb. Set it on every asset of this domain: when it is absent, each control that tests it cannot decide and reports the asset as indeterminate.
     consumers:
-      - CTL.NLB.LISTENER.NOCONDITION.001
       - CTL.NLB.MTLS.001
-
-  - field: network.load_balancer.listener.has_conditions
-    type: boolean
-    consumers:
-      - CTL.NLB.LISTENER.NOCONDITION.001
 
   - field: network.load_balancer.listener.mutual_tls_enabled
     type: boolean
@@ -19702,13 +18263,6 @@ contracts:
     consumers:
       - CTL.VPC.TGW.BLACKHOLE.001
 
-  - field: network.tgw.peering.is_cross_region
-    type: boolean
-    postcondition: >
-      True if the TGW peering attachment connects Transit Gateways in different AWS Regions. Derived by comparing requester and accepter region from ec2:DescribeTransitGatewayPeeringAttachments. Same- region peering is false.
-    consumers:
-      - CTL.VPC.TGW.PEERING.CROSSREGION.NOENCRYPT.001
-
   - field: network.tgw.propagation_enabled
     type: boolean
     consumers:
@@ -19804,7 +18358,7 @@ contracts:
       - CTL.VPC.BPA.MODE.001
 
   - field: network.vpc_bpa.exclusion_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.VPC.BPA.EXCLUSION.SCOPE.001
 
@@ -20336,7 +18890,7 @@ contracts:
       - CTL.AD.LOCK.WINDOW.001
 
   - field: password_policy.lockout_threshold
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.LOCK.THRESHOLD.001
 
@@ -20346,7 +18900,7 @@ contracts:
       - CTL.AD.PASS.MAXAGE.001
 
   - field: password_policy.min_age_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.AD.PASS.MINAGE.001
 
@@ -20494,7 +19048,7 @@ contracts:
       - CTL.EXPOSURE.ANON.PARTIAL.001
 
   - field: reachability.anonymous_path.target_data_classification
-    type: boolean
+    type: string
     consumers:
       - CTL.EXPOSURE.ANON.001
 
@@ -20541,7 +19095,7 @@ contracts:
       - CTL.EXPOSURE.SOVEREIGNTY.INCOMPLETE.001
 
   - field: reachability.sovereignty.target_sensitivity
-    type: boolean
+    type: string
     consumers:
       - CTL.EXPOSURE.SOVEREIGNTY.001
 
@@ -20776,7 +19330,7 @@ contracts:
       - CTL.SAGEMAKER.SHADOW.NOTEBOOK.001
 
   - field: scaling.availability_zone_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.AUTOSCALING.INCOMPLETE.001
       - CTL.AUTOSCALING.MULTIAZ.001
@@ -20881,7 +19435,7 @@ contracts:
       - CTL.OPENSEARCH.MASTER.PASSWORD.AUTH.001
 
   - field: search_service.access.fgac_internal_user_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.OPENSEARCH.FGAC.NOUSERS.001
 
@@ -21002,7 +19556,7 @@ contracts:
       - CTL.OPENSEARCH.ROLE.ALLACCESS.BROAD.001
 
   - field: search_service.access.role_mapping_dangling_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.OPENSEARCH.ROLE.MAPPING.DANGLING.001
 
@@ -21023,7 +19577,7 @@ contracts:
       - CTL.OPENSEARCH.SAML.METADATA.EXPIRED.001
 
   - field: search_service.access.saml_role_mappings_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.OPENSEARCH.SAML.NOMAPPING.001
 
@@ -21271,7 +19825,7 @@ contracts:
       - CTL.OPENSEARCH.EBS.GP2.IO.HEAVY.001
 
   - field: search_service.capacity.indices_with_zero_replicas
-    type: boolean
+    type: integer
     consumers:
       - CTL.OPENSEARCH.NOREPLICAS.001
 
@@ -21879,7 +20433,7 @@ contracts:
       - CTL.SECRETS.LIFECYCLE.DELETION.MINWAIT.001
 
   - field: secret.lifecycle.dependent_resource_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.SECRETS.GHOST.DELETION.REFERENCED.001
 
@@ -22498,7 +21052,6 @@ contracts:
     postcondition: >
       True if anonymous principals can list the bucket's objects: a policy or ACL grants s3:ListBucket (or READ on the bucket) to everyone and Block Public Access does not neutralize it (GCS: storage.objects.list for allUsers or allAuthenticatedUsers).
     consumers:
-      - CTL.GCS.PUBLIC.002
       - CTL.S3.PUBLIC.002
       - CTL.S3.PUBLIC.LIST.001
       - CTL.S3.PUBLIC.LIST.002
@@ -22509,8 +21062,6 @@ contracts:
     postcondition: >
       True if anonymous principals can read objects in the bucket: a bucket policy or ACL grants read to everyone (Principal "*" without restricting conditions, or the AllUsers/AuthenticatedUsers grantee) and Block Public Access does not neutralize it. Derived from s3:GetBucketPolicy, s3:GetBucketAcl and s3:GetPublicAccessBlock (GCS: allUsers or allAuthenticatedUsers in the IAM policy).
     consumers:
-      - CTL.GCS.INCOMPLETE.001
-      - CTL.GCS.PUBLIC.001
       - CTL.S3.CDN.BYPASS.001
       - CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001
       - CTL.S3.PUBLIC.001
@@ -22520,7 +21071,7 @@ contracts:
       - CTL.S3.WEBSITE.PUBLIC.001
 
   - field: storage.access.public_read_scope
-    type: boolean
+    type: string
     consumers:
       - CTL.S3.POLICY.OBJECTSCOPED.001
 
@@ -22568,7 +21119,7 @@ contracts:
       - CTL.S3.ACCESS.GRANTS.002
 
   - field: storage.access_keys.count
-    type: boolean
+    type: integer
     consumers:
       - CTL.LIGHTSAIL.ACCESS.KEY.001
 
@@ -22720,11 +21271,6 @@ contracts:
       - CTL.S3.CDN.EXPOSURE.001
       - CTL.S3.CONTROLS.001
 
-  - field: storage.controls.uniform_access_enabled
-    type: boolean
-    consumers:
-      - CTL.GCS.UNIFORM.001
-
   - field: storage.cors.allows_wildcard_origin
     type: boolean
     consumers:
@@ -22768,11 +21314,6 @@ contracts:
       - CTL.S3.ENCRYPT.DENY.UNENCRYPTED.001
       - CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001
       - CTL.S3EXPRESS.ENCRYPT.001
-
-  - field: storage.encryption.cmek_enabled
-    type: boolean
-    consumers:
-      - CTL.GCS.ENCRYPT.001
 
   - field: storage.encryption.enabled
     type: boolean
@@ -22904,13 +21445,6 @@ contracts:
       - CTL.FSX.ENCRYPT.CMK.001
       - CTL.FSX.ENCRYPT.REST.001
       - CTL.FSX.SNAPSHOT.DELETEPROTECTION.001
-      - CTL.GCS.ENCRYPT.001
-      - CTL.GCS.INCOMPLETE.001
-      - CTL.GCS.LOG.001
-      - CTL.GCS.PUBLIC.001
-      - CTL.GCS.PUBLIC.002
-      - CTL.GCS.UNIFORM.001
-      - CTL.GCS.VERSION.001
       - CTL.GLACIER.ENCRYPT.CMK.001
       - CTL.KEYSPACES.ENCRYPT.CMK.001
       - CTL.LAMBDA.MICROVM.S3PUBLIC.001
@@ -23104,7 +21638,6 @@ contracts:
     postcondition: >
       True if server access logging is configured for the bucket: s3:GetBucketLogging returns LoggingEnabled (S3), or the bucket has a logging configuration (GCS). False when it is not configured. Controls on the log destination use true as a guard.
     consumers:
-      - CTL.GCS.LOG.001
       - CTL.S3.ACCESSLOG.DESTINATION.001
       - CTL.S3.LOG.001
       - CTL.S3.LOG.BUCKET.LIFECYCLE.001
@@ -23127,7 +21660,7 @@ contracts:
       - CTL.S3.LOG.PREFIX.001
 
   - field: storage.logging_destination.lifecycle_expiration_days
-    type: boolean
+    type: integer
     consumers:
       - CTL.S3.LOG.RETENTION.001
 
@@ -23264,7 +21797,7 @@ contracts:
       - CTL.S3.LOCK.003
 
   - field: storage.object_ownership.rule
-    type: boolean
+    type: string
     consumers:
       - CTL.S3.OWNERSHIP.001
 
@@ -23399,6 +21932,14 @@ contracts:
     consumers:
       - CTL.S3.REPLICATION.NORTC.001
 
+  - field: storage.tags
+    consumers:
+      - CTL.S3.GOVERNANCE.001
+      - CTL.S3.LIFECYCLE.001
+      - CTL.S3.LOCK.001
+      - CTL.S3.REPLICATION.001
+      - CTL.S3.TENANT.ISOLATION.001
+
   - field: storage.tags.backup
     type: boolean
     consumers:
@@ -23468,7 +22009,6 @@ contracts:
     postcondition: >
       True if object versioning is on: s3:GetBucketVersioning Status "Enabled" ("Suspended" or unset is false), or versioning.enabled on a GCS bucket.
     consumers:
-      - CTL.GCS.VERSION.001
       - CTL.S3.MFADELETE.001
       - CTL.S3.VERSION.001
       - CTL.S3.VERSIONING.NOEXPIRY.001
@@ -23801,7 +22341,7 @@ contracts:
       - CTL.S3.OBJECT.LAMBDA.GHOST.001
 
   - field: transformation.lambda_role_reach_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.S3.OBJECT.LAMBDA.ROLE.OVERREACH.001
 
@@ -23875,6 +22415,7 @@ contracts:
       - CTL.LIFECYCLE.STAGING.STALE.001
       - CTL.S3.WRITE.CONTENT.001
       - CTL.S3.WRITE.SCOPE.001
+      - CTL.SHIELD.PROTECTION.MISSING.001
 
   - field: vcenter.ceip_enabled
     type: boolean
@@ -24017,7 +22558,7 @@ contracts:
       - CTL.WAF.RULES.BLOCKMODE.001
 
   - field: waf.ip_set.address_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.WAF.IPSET.EMPTY.001
 
@@ -24138,7 +22679,7 @@ contracts:
       - CTL.WAF.RATELIMIT.MISSING.001
 
   - field: waf.rules.rule_count
-    type: boolean
+    type: integer
     consumers:
       - CTL.WAF.WEBACL.NORULES.001
 

@@ -1,0 +1,76 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_rule",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_rule observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_rule_lambda": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.GHOST.LAMBDA.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_remediation": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "noncompliant_count": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.NONCOMPLIANT.NOREMEDIATION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rule_age_days": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "rule_has_evaluated": {
+              "description": "Read by control(s): CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_is_active": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rule_lambda_all_errors": {
+              "description": "Read by control(s): CTL.CONFIG.RULE.LAMBDA.ERROR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.CONFIG.LIFECYCLE.RULE.NEVERTRIGGERED.001, CTL.CONFIG.RULE.DISABLED.001, CTL.CONFIG.RULE.GHOST.LAMBDA.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_rule Properties",
+  "type": "object"
+}

@@ -20,7 +20,6 @@ compliance:
   soc2: "CC6.7"
   pci_dss_v4.0: "3.4.1"
   fedramp_moderate: "RA-5"
-  hipaa: "164.312(a)(1)"
   ccm_v4: ["DSP-01"]
 scope_tags:
   - aws
@@ -34,7 +33,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_macie2_classification_configuration
+  - aws_macie_config
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -101,7 +100,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:macie2:us-east-1:111122223333:classification-configuration"
-      asset_type: aws_macie2_classification_configuration
+      asset_type: aws_macie_config
       vendor: aws
       properties:
         detection:
@@ -114,7 +113,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:macie2:us-east-1:111122223333:classification-configuration"
-      asset_type: aws_macie2_classification_configuration
+      asset_type: aws_macie_config
       vendor: aws
       properties:
         detection:

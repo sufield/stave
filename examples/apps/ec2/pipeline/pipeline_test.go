@@ -103,11 +103,11 @@ func TestSample(t *testing.T) {
 		t.Errorf("chains: %+v", chains)
 	}
 	for q, want := range map[string]string{
-		`SELECT instance || ' ' || control AS line FROM findings ORDER BY line`: bad + " " + imds + "\n" + bad + " " + public,
-		`SELECT instance || ' ' || chain AS line FROM chains`:                                                bad + " " + chain,
-		`SELECT control AS line FROM chain_controls ORDER BY line`:                                           imds + "\n" + public,
-		`SELECT control || ' ' || value AS line FROM fixes, json_each(commands)`:                             imds + " aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-bad --http-tokens required",
-		`SELECT control AS line FROM fixes WHERE no_fix <> ''`:                                               public,
+		`SELECT instance || ' ' || control AS line FROM findings ORDER BY line`:  bad + " " + imds + "\n" + bad + " " + public,
+		`SELECT instance || ' ' || chain AS line FROM chains`:                    bad + " " + chain,
+		`SELECT control AS line FROM chain_controls ORDER BY line`:               imds + "\n" + public,
+		`SELECT control || ' ' || value AS line FROM fixes, json_each(commands)`: imds + " aws ec2 modify-instance-metadata-options --region us-east-1 --instance-id i-bad --http-tokens required",
+		`SELECT control AS line FROM fixes WHERE no_fix <> ''`:                   public,
 	} {
 		if got := query(t, path, q); got != want {
 			t.Errorf("%s\ngot:\n%s\nwant:\n%s", q, got, want)

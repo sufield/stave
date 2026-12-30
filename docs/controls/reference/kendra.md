@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 Kendra index does not use a customer-managed KMS key. Kendra indexes store enterprise document content, metadata, and search indices. Without a customer-managed key, the index's ServerSideEncryptionConfiguration uses AWS-managed encryption with no customer-controlled key policy or CloudTrail key-usage logging.
 

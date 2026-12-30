@@ -29,7 +29,6 @@ compliance:
   nist_800_53_r5: "SC-12(1)"
   pci_dss_v4.0: "3.6.1.4"
   fedramp_moderate: "SC-12(1)"
-  hipaa: "164.312(a)(1)"
   iso_27001_2022: "A.8.24"
   ccm_v4: ["CEK-03", "CEK-14", "BCR-08", "BCR-11"]
 scope_tags:

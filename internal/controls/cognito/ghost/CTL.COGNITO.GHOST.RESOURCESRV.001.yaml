@@ -32,7 +32,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_cognito_user_pool_client
+  - aws_cognito_app_client
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "cognito_user_pool_client",
+        "kind": "cognito_app_client",
         "cognito": {
           "client_id": "abc123",
           "allowed_oauth_scopes": ["custom-api/read", "custom-api/write"],
@@ -66,7 +66,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: cognito_user_pool_client
+      value: cognito_app_client
     - field: properties.identity.cognito.has_ghost_resource_server
       op: present
     - field: properties.identity.cognito.has_ghost_resource_server
@@ -100,11 +100,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_abcdefg/client/abc123"
-      asset_type: aws_cognito_user_pool_client
+      asset_type: aws_cognito_app_client
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool_client
+          kind: cognito_app_client
           cognito:
             client_id: "abc123"
             allowed_oauth_scopes: ["deleted-api/read", "valid-api/read"]
@@ -114,11 +114,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:cognito-idp:us-east-1:111122223333:userpool/us-east-1_abcdefg/client/abc123"
-      asset_type: aws_cognito_user_pool_client
+      asset_type: aws_cognito_app_client
       vendor: aws
       properties:
         identity:
-          kind: cognito_user_pool_client
+          kind: cognito_app_client
           cognito:
             client_id: "abc123"
             allowed_oauth_scopes: ["custom-api/read", "custom-api/write"]

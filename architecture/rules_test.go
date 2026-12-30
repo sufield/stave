@@ -249,7 +249,7 @@ func TestEvalTimeInTestscripts(t *testing.T) {
 func TestNoGoReportCardInReadme(t *testing.T) {
 	data, err := os.ReadFile("../README.md")
 	if err != nil {
-		t.Skipf("README.md not found: %v", err)
+		t.Fatalf("read README.md: %v", err)
 	}
 	if strings.Contains(strings.ToLower(string(data)), "goreportcard") {
 		t.Error("README.md contains Go Report Card reference (forbidden)")

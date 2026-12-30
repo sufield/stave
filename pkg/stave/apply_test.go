@@ -50,9 +50,12 @@ var frozenNow = time.Date(2026, 1, 11, 0, 0, 0, 0, time.UTC)
 //   - 27/9 → 38/14 after EvalVersion bump (stave-cel/1.2):
 //     disjunction-aware IsIndeterminate restored confirmed status to
 //     findings where at least one any-branch has present data.
+//   - 38/14 → 30/9 once CTL.S3.GOVERNANCE.001 and CTL.S3.OWNERSHIP.001
+//     became undecided on the 4 buckets: this snapshot has neither their
+//     tags nor their object ownership.
 func TestApply_LordofheavenBuiltinControls(t *testing.T) {
-	const wantFindings = 38
-	const wantIssues = 14
+	const wantFindings = 30
+	const wantIssues = 9
 
 	a, err := stave.Apply(context.Background(), stave.Config{
 		SnapshotsDir: lordofheavenSnapshots,

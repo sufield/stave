@@ -1,0 +1,375 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudwatch_account",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudwatch_account observations. 29 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "monitoring": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 15 controls: CTL.CLOUDWATCH.MONITOR.AUTHFAIL.001, CTL.CLOUDWATCH.MONITOR.CMK.001, CTL.CLOUDWATCH.MONITOR.CONFIG.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "metric_filters": {
+          "additionalProperties": true,
+          "properties": {
+            "accesskey_creation": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ACCESSKEY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "anonymous_vpc_access": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ANON.VPC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "boundary_change": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.BOUNDARY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cloudtrail_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.TRAIL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cmk_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.CMK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "config_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.CONFIG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "console_auth_failures": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.AUTHFAIL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "console_signin_no_mfa": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.NOMFA.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cross_account_assume": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ASSUMEROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "cross_account_assume_role": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.CROSSACCOUNT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "iam_escalation_events": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ESCALATION.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "iam_policy_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.IAMPOLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "imds_config_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.IMDS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda_error_alarms": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.LAMBDA.ERRORS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "mfa_device_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.MFADEVICE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "nacl_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.NACL.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "network_gateway_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.GW.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "organizations_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ORG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "passrole_invocations": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.PASSROLE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "root_account_usage": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ROOT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "route_table_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.ROUTE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "s3_policy_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.S3POLICY.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "scp_modification": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.SCP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "security_group_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.SG.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "sts_anomalous_usage": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.STS.ANOMALOUS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "trail_bucket_access": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.TRAIL.ACCESS.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "trust_policy_change": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.TRUST.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "unauthorized_api_calls": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.UNAUTH.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "vpc_changes": {
+              "additionalProperties": true,
+              "properties": {
+                "exists": {
+                  "description": "Read by control(s): CTL.CLOUDWATCH.MONITOR.VPC.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_cloudwatch_account Properties",
+  "type": "object"
+}

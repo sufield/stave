@@ -1,6 +1,7 @@
 package validatecmd
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"slices"
@@ -52,6 +53,30 @@ func TestLintControlFixtures(t *testing.T) {
 				t.Errorf("rules = %v, want %v", got, want)
 			}
 		})
+	}
+}
+
+// A type that isn't in asset-types.json is a warning, not an error: people
+// write controls for their own types. A misspelled one gets the right name.
+func TestLintNamesTheClosestAssetType(t *testing.T) {
+	f := filepath.Join("..", "..", "..", "testdata", "invalid-controls", "CONTROL_UNKNOWN_ASSET_TYPE.yaml")
+	base, err := os.ReadFile(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for assetType, want := range map[string]string{
+		"aws_s3_buckett":     "Did you mean aws_s3_bucket? Correct the name",
+		"aws_efs_filesystem": "Did you mean aws_efs_file_system? Correct the name",
+		"my_company_thing":   "Correct the name, or keep it",
+	} {
+		data := bytes.Replace(base, []byte("aws_codebuild_projects"), []byte(assetType), 1)
+		findings, err := LintControl(data, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(findings) != 1 || findings[0].RuleID != diag.RuleControlUnknownAssetType || findings[0].IsError() || !strings.HasPrefix(findings[0].Remediation, want) {
+			t.Errorf("%s: %v, want one warning with the fix %q", assetType, findings, want)
+		}
 	}
 }
 

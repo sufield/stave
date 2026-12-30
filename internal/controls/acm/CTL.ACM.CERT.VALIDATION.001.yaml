@@ -67,7 +67,7 @@ remediation:
   example: |
     {
       "certificate": {
-        "kind": "acm_certificate",
+        "kind": "amazon_issued",
         "validation_method": "DNS"
       }
     }
@@ -75,7 +75,7 @@ unsafe_predicate:
   all:
     - field: properties.certificate.kind
       op: eq
-      value: acm_certificate
+      value: amazon_issued
     - field: properties.certificate.validation_method
       op: eq
       value: EMAIL
@@ -88,7 +88,7 @@ tests:
       vendor: aws
       properties:
         certificate:
-          kind: acm_certificate
+          kind: amazon_issued
           validation_method: EMAIL
   - name: dns-validated certificate passes
     verdict: PASS
@@ -98,5 +98,5 @@ tests:
       vendor: aws
       properties:
         certificate:
-          kind: acm_certificate
+          kind: amazon_issued
           validation_method: DNS

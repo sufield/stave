@@ -26,7 +26,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_sagemaker_notebook
+  - aws_sagemaker_notebook_instance
 params:
   attack_stage: initial_access
   blast_radius:
@@ -64,7 +64,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:999988887777:notebook-instance/shadow-notebook"
-      asset_type: aws_sagemaker_notebook
+      asset_type: aws_sagemaker_notebook_instance
       vendor: aws
       properties:
         sagemaker:
@@ -75,7 +75,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:sagemaker:us-east-1:111122223333:notebook-instance/authorized-notebook"
-      asset_type: aws_sagemaker_notebook
+      asset_type: aws_sagemaker_notebook_instance
       vendor: aws
       properties:
         sagemaker:

@@ -32,7 +32,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_listener]
 params:
   attack_stage: persistence
 observation_fields:
@@ -57,7 +57,7 @@ remediation:
   example: |
     {
       "network": {
-        "kind": "elb_listener",
+        "kind": "listener",
         "elb": {
           "has_ghost_cert": false
         }
@@ -67,7 +67,7 @@ unsafe_predicate:
   all:
     - field: properties.network.kind
       op: eq
-      value: elb_listener
+      value: listener
     - field: properties.network.elb.has_ghost_cert
       op: eq
       value: true

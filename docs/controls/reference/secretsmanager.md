@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(1); owasp_nhi: NHI9; soc2: CC6.1;
+- **Compliance:** owasp_nhi: NHI9; soc2: CC6.1;
 
 Secrets Manager secrets must have automatic rotation enabled. Long-lived secrets that are never rotated increase the blast radius of credential leaks and prevent timely revocation.
 
@@ -27,7 +27,7 @@ Secrets Manager secrets must have automatic rotation enabled. Long-lived secrets
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-28; gdpr: Art.32; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
+- **Compliance:** fedramp_moderate: SC-28; gdpr: Art.32; nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4.1; soc2: CC6.7;
 
 Secrets Manager secrets must be encrypted with a customer-managed KMS key. The default AWS-managed key does not support key revocation or cross-account key policies needed for breach response.
 

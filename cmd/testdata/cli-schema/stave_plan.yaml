@@ -6,7 +6,7 @@ description: |-
 
       --services iam,s3   Before collecting: what a transform must emit. One
       --pack <name>       row per control that would evaluate for these
-                          services (or a concern pack), asset type it applies
+                          services (or a pack), asset type it applies
                           to, and observation field it reads.
       --observations DIR  After collecting: the observed asset types and, per
                           control and per chain, whether it can fire against
@@ -14,7 +14,7 @@ description: |-
                           blocks it, plus missing_fields: one row per control,
                           observed asset type and field it reads that no
                           snapshot carries. Rows only; aggregate downstream.
-      --packs             List the concern packs and, in JSON, the controls each
+      --packs             List the concern and framework packs and, in JSON, the controls each
                           resolves to.
 
     Plan reports rows only; count or group them downstream (e.g. DuckDB on
@@ -67,7 +67,7 @@ options:
       usage: preview a named pack instead of services
     - name: packs
       default_value: "false"
-      usage: list concern packs and their control counts
+      usage: list the packs and their control counts
     - name: services
       default_value: '[]'
       usage: AWS services to preview (comma-separated), e.g. iam,s3,ec2
@@ -118,7 +118,7 @@ example: |4-
       # What can the catalog evaluate against collected snapshots?
       stave plan --observations ./my-snapshot --format json
 
-      # List concern packs
+      # List the packs
       stave plan --packs
 see_also:
     - stave - Configuration safety evaluator

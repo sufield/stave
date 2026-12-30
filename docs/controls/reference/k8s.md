@@ -746,7 +746,7 @@ The kubelet must be configured with a TLS serving certificate. Without TLS, kube
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_k8s_v1.8.0: 5.3.2; hipaa: 164.312(e)(1);
+- **Compliance:** cis_k8s_v1.8.0: 5.3.2; hipaa: 164.312(a)(1);
 
 Kubernetes namespaces containing workloads must have at least one NetworkPolicy defined. Without network policies, all pod-to-pod traffic is allowed by default, enabling lateral movement.
 

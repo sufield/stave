@@ -36,6 +36,10 @@ unsafe_predicate:
     - field: type
       op: eq
       value: k8s_controller_manager
+    # If the component's settings weren't collected, this is undecided.
+    - field: properties.controller_manager
+      op: ne
+      value: ""
     - field: properties.controller_manager.root_ca_file
       op: missing
       value: true

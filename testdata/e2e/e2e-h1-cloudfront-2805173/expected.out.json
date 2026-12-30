@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "3db3b19901cd27366ab26d9635fdf5eb4ad0b4256523880673b635e3d9ea0d55"
     },
-    "policy_fingerprint": "05409a11840c4b834a52af0f8dcba80d92296b0852e70e8ed2d53ad90ae61ac0",
+    "policy_fingerprint": "db6f14754c4da483d43a556297fa7c543b9779115b89b035a9d39bbf1b4b1c3f",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -566,6 +566,56 @@
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
           "chain_id": "lambda_silent_exfiltration",
           "chain_severity": "critical",
           "missing_control": "CTL.LAMBDA.ENV.ENCRYPT.001",
@@ -799,6 +849,56 @@
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1036,6 +1136,56 @@
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
           "chain_id": "lambda_silent_exfiltration",
           "chain_severity": "critical",
           "missing_control": "CTL.LAMBDA.ENV.ENCRYPT.001",
@@ -1269,6 +1419,56 @@
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -1506,6 +1706,56 @@
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
         },
         {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
           "chain_id": "lambda_silent_exfiltration",
           "chain_severity": "critical",
           "missing_control": "CTL.LAMBDA.ENV.ENCRYPT.001",
@@ -1739,6 +1989,56 @@
             "CTL.LAMBDA.ROLE.LEASTPRIV.001"
           ],
           "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.SOD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
+        },
+        {
+          "chain_id": "lambda_role_blast_radius",
+          "chain_severity": "critical",
+          "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+          ],
+          "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n"
         },
         {
           "chain_id": "lambda_silent_exfiltration",
@@ -2132,6 +2432,336 @@
     {
       "chain": "lambda_overprivileged_execution",
       "description": "The execution role of a Lambda function has more access than it needs, and at least one of these is true for the same role: its trust policy doesn't limit which functions may use it, or several functions share it. Whoever controls one such function gets all the access of the role.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_exporter"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cf_config_version_manager_graphql"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructExtDeployer-1uHGWxrjog9S"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.LAMBDA.ROLE.SHARED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-RepoConstructSyncExtensi-ydrYwNGQCoFr"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.IDENTITY.BLASTRADIUS.004",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.SOD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
+      "controls_failing": [
+        "CTL.LAMBDA.ROLE.LEASTPRIV.001"
+      ],
+      "missing_control": "CTL.IAM.ROLE.CROSSSERVICE.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:lambda:us-east-1:123456789012:function/cloudFrontExtensionsConso-SingletonLambdaf7d4f7304-ZbLF9YFgQ4eq"
+    },
+    {
+      "chain": "lambda_role_blast_radius",
+      "description": "Blast radius of Lambda execution roles. Traces from each Lambda function through its execution role's IAM permission graph — including transitive role assumption, service-coupled escalation, and cross-account reach — to enumerate all resources a compromised Lambda can access. Compounds per-resource Lambda and IAM controls with graph-level blast radius analysis via Soufflé/Datalog.\n",
       "controls_failing": [
         "CTL.LAMBDA.ROLE.LEASTPRIV.001"
       ],
@@ -2674,7 +3304,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2270712376",
       "observations": "observations"
     }
   }

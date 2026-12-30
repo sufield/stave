@@ -81,7 +81,7 @@
       "vendor": "aws",
       "properties": {
         "storage": {
-          "kind": "s3_bucket",
+          "kind": "bucket",
           "public_access_blocked": false,
           "versioning_enabled": false
         }

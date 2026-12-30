@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 // fixtureGhostref has three controls (CTL.IAM.POLICY.GHOSTREF.001/002/003) and
@@ -22,6 +23,7 @@ const fixtureGhostref = "../../../testdata/e2e/e2e-forge-iam-policy-ghostref-pas
 // asserts the evaluated set is exactly the allowlisted subset.
 func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
 	now := time.Date(2026, 1, 11, 0, 0, 0, 0, time.UTC) // latest fixture snapshot
+	controls := casecontrols.Dir(t, "../../..", "e2e-forge-iam-policy-ghostref-pass")
 
 	ids := func(r *Result) []string {
 		out := make([]string, len(r.Controls))
@@ -34,7 +36,7 @@ func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
 
 	// Baseline: no allowlist evaluates all three controls in the dir.
 	full, err := Run(context.Background(), Inputs{
-		Controls:     controlset.Dir(fixtureGhostref + "/controls"),
+		Controls:     controlset.Dir(controls),
 		SnapshotsDir: fixtureGhostref + "/observations",
 		EvalTime:     now,
 	})
@@ -49,7 +51,7 @@ func TestRun_ControlIDAllowlist_DirPath(t *testing.T) {
 	// zero (the bug) and not all three (filter ignored).
 	want := "CTL.IAM.POLICY.GHOSTREF.002"
 	scoped, err := Run(context.Background(), Inputs{
-		Controls:           controlset.Dir(fixtureGhostref + "/controls"),
+		Controls:           controlset.Dir(controls),
 		SnapshotsDir:       fixtureGhostref + "/observations",
 		EvalTime:           now,
 		ControlIDAllowlist: []string{want},

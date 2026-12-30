@@ -62,7 +62,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "i-test001"
-      asset_type: ec2_instance
+      asset_type: aws_ec2_instance
       vendor: aws
       properties:
         compute:
@@ -73,7 +73,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "i-test002"
-      asset_type: ec2_instance
+      asset_type: aws_ec2_instance
       vendor: aws
       properties:
         compute:
@@ -84,7 +84,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "sg-test001"
-      asset_type: ec2_security_group
+      asset_type: aws_ec2_security_group
       vendor: aws
       properties:
         compute:

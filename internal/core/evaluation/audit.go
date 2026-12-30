@@ -141,6 +141,14 @@ type UnevaluatedAsset struct {
 	AssetType kernel.AssetType `json:"asset_type"`
 }
 
+// UnlistedKind is an asset with a kind that Stave's list of asset types doesn't
+// allow. The controls that depend on the kind are undecided for it.
+type UnlistedKind struct {
+	AssetID   asset.ID         `json:"asset_id"`
+	AssetType kernel.AssetType `json:"asset_type"`
+	asset.UnlistedKind
+}
+
 // SeenAsset says when an asset was last captured, so that a comparison can tell
 // a fixed asset from one that is missing.
 type SeenAsset struct {
@@ -175,6 +183,7 @@ type ComplianceReport struct {
 	Findings              []Finding               `json:"findings"`
 	IndeterminateFindings []Finding               `json:"indeterminate_findings,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAsset      `json:"unevaluated_assets,omitempty"`
+	UnlistedKinds         []UnlistedKind          `json:"unlisted_kinds,omitempty"`
 	Assets                []SeenAsset             `json:"assets,omitempty"`
 	MarkerFindings        []Finding               `json:"marker_findings,omitempty"`
 	// UndecidedMarkers are markers whose field is missing. Chain detection

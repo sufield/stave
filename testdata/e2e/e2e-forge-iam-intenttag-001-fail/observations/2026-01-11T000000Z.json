@@ -13,7 +13,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "iam_role",
+          "kind": "role",
           "tags": {}
         }
       }

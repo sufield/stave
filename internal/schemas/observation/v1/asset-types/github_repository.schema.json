@@ -2,58 +2,11 @@
   "$id": "urn:stave:schema:asset-type:github_repository",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for github_repository observations. 22 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for github_repository observations. 17 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "github": {
       "additionalProperties": true,
       "properties": {
-        "org": {
-          "additionalProperties": true,
-          "properties": {
-            "default_repo_permission": {
-              "description": "Read by control(s): CTL.GITHUB.ORG.PERMISSION.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "domain_verified": {
-              "description": "Read by control(s): CTL.GITHUB.ORG.VERIFIED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "kind": {
-              "description": "Read by 5 controls: CTL.GITHUB.ORG.MFA.001, CTL.GITHUB.ORG.PERMISSION.001, CTL.GITHUB.ORG.REPOCREATE.001, …",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "members_can_create_repos": {
-              "description": "Read by control(s): CTL.GITHUB.ORG.REPOCREATE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "members_can_delete_repos": {
-              "description": "Read by control(s): CTL.GITHUB.ORG.REPODELETE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "mfa_required": {
-              "description": "Read by control(s): CTL.GITHUB.ORG.MFA.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "repo": {
           "additionalProperties": true,
           "properties": {

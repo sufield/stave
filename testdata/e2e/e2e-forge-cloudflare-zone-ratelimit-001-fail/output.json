@@ -65,7 +65,7 @@
       "control_severity": "high",
       "control_compliance": {
         "nist_800_53_r5": "SC-5",
-        "pci_dss_v4": "6.5",
+        "pci_dss_v4.0": "6.5",
         "soc2": "CC6.6"
       },
       "posture_drift": {

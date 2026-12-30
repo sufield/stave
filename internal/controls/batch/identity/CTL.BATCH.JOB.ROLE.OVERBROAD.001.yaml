@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "batch_job",
+        "kind": "batch_job_definition",
         "batch": {
           "job": {
             "role_exceeds_required": false,
@@ -67,7 +67,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: batch_job
+      value: batch_job_definition
     - field: properties.compute.batch.job.role_exceeds_required
       op: eq
       value: true
@@ -96,7 +96,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: batch_job
+          kind: batch_job_definition
           batch:
             job:
               role_exceeds_required: true
@@ -112,7 +112,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: batch_job
+          kind: batch_job_definition
           batch:
             job:
               role_exceeds_required: false

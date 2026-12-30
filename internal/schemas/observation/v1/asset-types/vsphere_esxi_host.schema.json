@@ -1,0 +1,132 @@
+{
+  "$id": "urn:stave:schema:asset-type:vsphere_esxi_host",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for vsphere_esxi_host observations. 16 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "esxi": {
+      "additionalProperties": true,
+      "properties": {
+        "acceptance_level": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.ACCEPTANCE.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "account_lockout_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.ACCOUNT.LOCKOUT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "coredump_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.COREDUMP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "dcui_access_restricted": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.DCUI.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "lockdown_mode": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.LOCKDOWN.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mob_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.MOB.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ntp_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.NTP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "persistent_log_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.PERSISTLOG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "sfcbd_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.CIM.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "shell_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SHELL.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "slpd_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SLP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "snmp_insecure": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SNMP.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ssh_enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SSH.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "syslog_configured": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.SYSLOG.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "tls_version_below_12": {
+          "description": "Read by control(s): CTL.VSPHERE.ESX.TLS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "host_firewall": {
+      "additionalProperties": true,
+      "properties": {
+        "enabled": {
+          "description": "Read by control(s): CTL.VSPHERE.FIREWALL.ENABLED.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "vsphere_esxi_host Properties",
+  "type": "object"
+}

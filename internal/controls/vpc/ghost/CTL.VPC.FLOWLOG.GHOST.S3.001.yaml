@@ -38,7 +38,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_vpc]
+applicable_asset_types: [aws_vpc_flow_log]
 params:
   attack_stage: detection_evasion
   blast_radius:

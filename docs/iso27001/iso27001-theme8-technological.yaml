@@ -148,5 +148,5 @@ controls:
   title: IAM Access Analyzer and auto patching
   annex_a: "A.8.8"
   mapped_to_existing: true
-  existing_control: CIS CTL.IAM.ANALYZER.001, CTL.RDS.AUTOUPGRADE.001
+  existing_control: CIS CTL.ACCESSANALYZER.ENABLED.001, CTL.RDS.AUTOUPGRADE.001
   note: Vulnerability identification and remediation.

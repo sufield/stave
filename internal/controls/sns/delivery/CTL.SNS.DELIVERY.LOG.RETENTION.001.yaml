@@ -18,7 +18,6 @@ compliance:
   fedramp_moderate: "AU-11"
   pci_dss_v4.0: "10.5.1"
   soc2: "CC7.2"
-  hipaa: "164.312(b)"
   ccm_v4: ["LOG-08", "LOG-12"]
 scope_tags:
   - aws

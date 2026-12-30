@@ -95,7 +95,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener-rule/app/abc/123/rule"
-      asset_type: aws_elb_listener_rule
+      asset_type: aws_elb
       vendor: aws
       properties:
         compute:
@@ -107,7 +107,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener-rule/app/abc/123/rule"
-      asset_type: aws_elb_listener_rule
+      asset_type: aws_elb
       vendor: aws
       properties:
         compute:

@@ -46,7 +46,7 @@ func TestRunGateResult_RejectsForgedEvaluation(t *testing.T) {
 func TestRunGateResult_AcceptsRealEvaluation(t *testing.T) {
 	in := filepath.Join("..", "..", "..", "..", "testdata", "e2e", "e2e-s3-golden-path", "expected.out.json")
 	if _, err := os.Stat(in); err != nil {
-		t.Skipf("fixture missing: %v", err)
+		t.Fatalf("fixture missing: %v", err)
 	}
 	_, _, res, err := RunGateResult(context.Background(), GateRunConfig{
 		Policy:    "fail_on_any_violation",
@@ -69,7 +69,7 @@ func TestRunGateResult_Stdin(t *testing.T) {
 	in := filepath.Join("..", "..", "..", "..", "testdata", "e2e", "e2e-s3-golden-path", "expected.out.json")
 	data, err := os.ReadFile(in)
 	if err != nil {
-		t.Skipf("fixture missing: %v", err)
+		t.Fatalf("fixture missing: %v", err)
 	}
 	run := func(cfg GateRunConfig) (*stave.GateResult, error) {
 		cfg.Policy, cfg.EvalTime, cfg.MaxUnsafe, cfg.Format = "fail_on_any_violation", "2026-01-15T00:00:00Z", "7d", "json"

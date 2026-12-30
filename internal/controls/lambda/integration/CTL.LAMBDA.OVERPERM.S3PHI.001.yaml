@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "lambda_function",
+        "kind": "function",
         "bedrock": { "role_reaches_phi_bucket": false }
       }
     }
@@ -61,7 +61,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: lambda_function
+      value: function
     - field: properties.compute.bedrock.role_reaches_phi_bucket
       op: eq
       value: true

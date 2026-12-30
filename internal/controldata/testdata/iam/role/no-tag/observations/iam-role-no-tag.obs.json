@@ -13,7 +13,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "iam_role",
+          "kind": "role",
           "role_name": "UntaggedWorker",
           "role_arn": "arn:aws:iam::111122223333:role/UntaggedWorker",
           "role_age_days": 200,

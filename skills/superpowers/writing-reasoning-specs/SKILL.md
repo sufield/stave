@@ -248,7 +248,7 @@ output:
   scope_caveat: >
     The unsat verdict is valid for chains the SIR can express in the
     13 covered domains. The verdict is silent about chains whose
-    members live in uncovered domains (Azure, GCP, M365, databases,
+    members live in uncovered domains (M365, databases,
     messaging, secrets, monitoring, plus 80+ smaller domains).
     See `stave export sir --help` for the current domain list.
 ```

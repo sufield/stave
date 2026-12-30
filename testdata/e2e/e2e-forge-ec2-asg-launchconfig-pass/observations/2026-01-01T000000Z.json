@@ -7,7 +7,7 @@
       "id": "asg-0moderntemplate",
       "type": "aws_autoscaling_group",
       "vendor": "aws",
-      "properties": {"compute":{"kind":"asg","asg":{"uses_launch_config":false,"uses_launch_template":true,"name":"prod-app-asg"}}}
+      "properties": {"compute":{"kind":"autoscaling_group","asg":{"uses_launch_config":false,"uses_launch_template":true,"name":"prod-app-asg"}}}
     }
   ]
 }

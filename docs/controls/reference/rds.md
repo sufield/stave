@@ -87,7 +87,7 @@ Aurora MySQL clusters should enable backtrack with a window appropriate to the w
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4: 3.4;
+- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4;
 
 Aurora Global Database secondary clusters must be encrypted at rest, and the destination-region KMS key must be authored by the same team that authored the primary's key (so that key-policy controls and rotation cadence apply uniformly to both regions). Aurora Global Database replicates committed changes from the primary cluster to one or more secondary clusters in other regions, with sub-second replication lag. When the secondary lands unencrypted, the same data that is encrypted at the primary is plaintext at the secondary — and the cross-region replication that motivated the Global Database deployment becomes the path that takes data out of encrypted storage. The most common origin of this gap is a CloudFormation copy of the primary cluster module that did not propagate the encryption configuration to the secondary, or a manual secondary-cluster creation that took the destination-region default and never set StorageEncrypted=true. The audit on the primary reads encrypted; the secondary is plaintext and never appears in the same audit query.
 
@@ -132,7 +132,7 @@ Aurora DB clusters must run with at least one writer plus one reader (or, more c
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** hipaa: 164.308(a)(5)(ii)(D); nist_800_53_r5: IA-5; pci_dss_v4: 8.3;
+- **Compliance:** hipaa: 164.308(a)(5)(ii)(D); nist_800_53_r5: IA-5; pci_dss_v4.0: 8.3;
 
 RDS master passwords must be rotated at least every 90 days. The master password is the administrative credential — schema modification, user management, full data access, and configuration change all flow from it. Long-lived master passwords accumulate exposure across the lifetime of the organization: terminal sessions logged to shell history, config files committed to private-then-public repositories, connection pool definitions cached in build artifacts, Slack DMs and email threads from the database's initial setup, and team members who have rotated through the role and still have the credential in a password manager. Each individual exposure is small; the cumulative exposure of a 200-day-old password is significant and irreducible without rotation. The 90-day floor matches PCI-DSS 8.3 and FedRAMP credential-rotation expectations. Observable via the Secrets Manager secret's LastChangedDate when RDS uses ManageMasterUserPassword, or via CloudTrail ModifyDBInstance --master-user-password events otherwise.
 
@@ -147,7 +147,7 @@ RDS master passwords must be rotated at least every 90 days. The master password
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** nist_800_53_r5: IA-5; pci_dss_v4: 8.3;
+- **Compliance:** nist_800_53_r5: IA-5; pci_dss_v4.0: 8.3;
 
 RDS instances must not use a predictable master username such as admin, root, postgres, sa, master, dbadmin, mysql, or oracle. Predictable usernames hand the attacker half of the credential pair for free; brute-force, credential-stuffing, and password- spray campaigns target the well-known names first because they appear in every public account-enumeration wordlist. Unique per-fleet master usernames force the attacker to discover the username before any password attempt is meaningful, which moves the cost from "guess the password" to "first enumerate, then guess the password" and converts the attack from drive-by to targeted. The control is a defense-in-depth check: it does not replace strong passwords, MFA, or IAM authentication, but it removes the easy initial-access vector that public credential dumps and password-spray scripts assume.
 
@@ -207,7 +207,7 @@ RDS instances must either replicate automated backups to a second region (AWS Ba
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4: 3.4;
+- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4;
 
 RDS cross-region backup or snapshot copies must be encrypted at the destination region with a KMS key that exists in that region. Snapshot copy operations do not inherit the source region's KMS key — the destination must specify its own. If the copy is performed without `--kms-key-id`, the destination copy lands unencrypted (or, in rare permissions edge cases, the copy fails and falls back to retrying without the key). The result is a backup pair where the source-region copy is encrypted and the destination-region copy is not, and the next AWS Config audit reads "encrypted: yes" because it inspects the source instance, not the cross-region copy. Cross-region backups exist precisely because the team wants the data recoverable when the source region is unreachable; arriving at that recovery moment to find the destination copy unencrypted is the kind of "the alarm was disconnected from the bell" failure that compromises the recovery decision under outage pressure.
 
@@ -222,7 +222,7 @@ RDS cross-region backup or snapshot copies must be encrypted at the destination 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.316(b)(2)(i); nist_800_53_r5: CP-9; pci_dss_v4: 10.7;
+- **Compliance:** hipaa: 164.316(b)(2)(i); nist_800_53_r5: CP-9; pci_dss_v4.0: 10.7;
 
 RDS automated backup retention must meet the framework floor applicable to the data the instance handles: PCI-DSS 10.7 (1 year online, 1 year accessible offline; the operationally relevant floor is 365 days), HIPAA's 6-year audit retention under 164.316 (≈2190 days for the technical safeguards an RDS backup is taken to satisfy), SOX's 7-year retention for financial records (≈2555 days). The control is compliance- conditional: it fires when the instance carries a compliance tag (HIPAA, PCI, PII, FedRAMP, SOX, etc.) AND the retention is below the framework's floor. Operational-only retention (the basic "automated backups enabled" check) is covered by CTL.RDS.BACKUP.001; this control catches the gap between "backups exist" and "backups satisfy regulatory recovery windows." The remediation is either extending the automated- backup retention (capped at 35 days by RDS) or, more commonly, an AWS Backup vault with a lifecycle policy that matches the framework floor.
 
@@ -312,7 +312,7 @@ RDS instances must have storage encryption enabled. Unencrypted database storage
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4: 3.4;
+- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4;
 
 RDS automated backups must be encrypted at rest. RDS automated backup encryption is bound to the source instance's encryption state at creation: an instance created without encryption stores its automated backups unencrypted, and re-enabling encryption on the live instance does not retroactively re-encrypt existing backups. This produces the surprising state where the live database appears encrypted in the console but a recoverable full copy of every committed transaction sits in the backup service unencrypted, accessible to anyone with rds:RestoreDBInstanceFromDBSnapshot rights. The unencrypted backup is identical in content to the encrypted live database; the security posture is whichever copy is easier to read. The control fires when the backup service reports backups are unencrypted regardless of the live instance's encryption flag, so the discrepancy surfaces explicitly instead of being hidden by the confidence the live-instance status creates.
 
@@ -327,7 +327,7 @@ RDS automated backups must be encrypted at rest. RDS automated backup encryption
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-12;
+- **Compliance:** nist_800_53_r5: SC-12;
 
 RDS instances should be encrypted with a customer-managed KMS key (CMK), not the AWS-managed key (aws/rds). The aws/rds key is shared across every RDS instance in the account that did not specify a CMK; its key policy is AWS-controlled and cannot be modified, the key cannot be disabled in an emergency to revoke decrypt access, and snapshots encrypted with it cannot be shared cross-account (cross-account snapshot sharing requires a CMK). A customer-managed key delivers the four properties operators expect from "encryption with key control": the key policy is authored by the team (so decrypt access is bounded to specific principals), the key can be disabled to revoke access during incident response, the rotation schedule is configurable, and the key is portable for cross-account snapshot sharing. The data is encrypted under either key — the difference is whether the team controls the key.
 
@@ -342,7 +342,7 @@ RDS instances should be encrypted with a customer-managed KMS key (CMK), not the
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-13; pci_dss_v4.0: 3.6.1; soc2: CC6.1;
+- **Compliance:** hipaa: 164.312(a)(1); nist_800_53_r5: SC-13; pci_dss_v4.0: 3.6.1; soc2: CC6.1;
 
 The KMS key used for RDS storage encryption has an overly broad key policy — kms:Decrypt granted to the account root, a wildcard principal, or a broad IAM pattern. An overly broad key policy undermines encryption: any matching principal can decrypt the database's EBS volumes, automated backups, and snapshots regardless of RDS-level access controls. Same cross-property invariant as CTL.S3.ENCRYPT.KMS.POLICY.001 applied to RDS: the resource passes the encryption-enabled check but the key policy makes the encryption cosmetic. The collector pre-computes kms_key_policy_broad by joining the RDS instance's KmsKeyId to the KMS key's policy analysis.
 
@@ -402,7 +402,7 @@ An RDS event subscription must be configured to notify on instance deletion (eve
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** detection
-- **Compliance:** nist_800_53_r5: AU-12; pci_dss_v4: 10.2;
+- **Compliance:** nist_800_53_r5: AU-12; pci_dss_v4.0: 10.2;
 
 An RDS event subscription must be configured to notify on security-relevant events: security group association changes, parameter group changes, configuration changes, and certificate changes. These categories cover every modification that shifts the instance's security posture — and every one of them deserves a real-time signal even when the change is authorized, because the audit trail is the cheapest evidence the organization will get that the change happened. Without the subscription, security-posture changes are visible only in CloudTrail (which is correct, but not real-time and not routed to the on-call channel). The subscription pushes the same events to SNS as soon as they fire, so an unintended change — a security group swapped to an open one during a rushed migration, a parameter group switched to default by a wizard, a certificate rotation that did not complete — is detected during the change rather than during the next audit pass. Distinct from CTL.RDS.EVENTS.001 (generic) and CTL.RDS.EVENTS.DELETION.001 (specifically deletion).
 
@@ -447,7 +447,7 @@ RDS instances must reference option groups that currently exist. Option groups c
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4: 2.2;
+- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4.0: 2.2;
 
 RDS instances must reference parameter groups that currently exist and are in the in-sync state. The parameter group governs every engine setting that the security review depends on: force_ssl / require_secure_transport (TLS enforcement), log_statement / log_connections (audit logging), password_encryption (PostgreSQL hash algorithm), and dozens more. When the parameter group is deleted (or stuck in an inconsistent / pending-restart state), the instance falls back to engine defaults — typically the AWS default group, which is permissive by design (TLS not enforced, statement logging off, md5 passwords on PostgreSQL). The instance keeps running. The RDS console shows the instance healthy. But the security configuration the team authored has silently reverted. The failure is invisible: the only signal is that the next audit reads completely different parameter values than the team expects. The control catches the reference at the inventory level so the silent degradation surfaces immediately.
 
@@ -462,7 +462,7 @@ RDS instances must reference parameter groups that currently exist and are in th
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4: 8.2;
+- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4.0: 8.2;
 
 RDS Proxies must reference Secrets Manager secrets that currently exist. The Proxy authenticates to its backend database using credentials retrieved from Secrets Manager; when the secret is deleted, the Proxy keeps serving the connection pool it has already authenticated, but every new connection (pool growth, pool refresh after idle expiry, scale-out, restart) requires re-fetching the secret and fails. The failure mode is the most dangerous one in the ghost-reference family: it is delayed, not immediate. The Proxy console reports healthy. The application sees normal traffic. Hours later — frequently in the off-hours when the pool naturally turns over — a wave of connection failures surfaces, with no obvious link to the secret deletion that happened earlier in the day. Proxy-secret ghosts are particularly common after secret-rotation workflows that delete the previous secret without confirming the Proxy was actually pointed at the new one. The control fires on the reference at audit time so the failure is paid in change-window time rather than during incident time.
 
@@ -477,7 +477,7 @@ RDS Proxies must reference Secrets Manager secrets that currently exist. The Pro
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** network
-- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4: 1.2;
+- **Compliance:** nist_800_53_r5: CM-2; pci_dss_v4.0: 1.2;
 
 RDS instances must reference security groups that currently exist in the VPC inventory. When an attached SG is deleted, the instance's effective network policy becomes undefined: AWS removes the deleted SG from the attachment list at the next modification, but until then the instance is operating with a rule set that no longer reflects what the security review authored. In practice three failure modes are seen on this pattern. (1) The team that owns the SG decommissions it believing nothing references it; the database keeps running on the residual rules until the next modification reconciles the list. (2) The SG is replaced by a successor; the instance was never re-pointed and falls back to whatever default is applied. (3) An infrastructure-as-code drift removes the SG from the configuration without removing the attachment from the database resource. Distinct from the existing CTL.VPC.SG.GHOST.001 (which checks SG-rule-to-SG references); this control checks RDS-instance-to-SG references.
 
@@ -507,7 +507,7 @@ RDS DB subnet groups must reference only subnets that currently exist in the VPC
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** nist_800_53_r5: CM-6; pci_dss_v4: 1.2;
+- **Compliance:** nist_800_53_r5: CM-6; pci_dss_v4.0: 1.2;
 
 RDS read replicas must inherit (or precisely match) the source instance's security configuration: security group attachments, parameter group, encryption at rest setting, and PubliclyAccessible flag. The replica serves the same rows as the primary; if its security configuration is weaker, the replica becomes the path of least resistance to the same data. Three drift patterns are seen in the field. (1) Replica with a broader security group than the primary (someone allowed broader CIDRs to the replica for reporting/BI access and never tightened them again). (2) Replica with a different parameter group that has TLS enforcement off, audit logging off, or password hashing weak — the replica accepts plaintext connections and password-spray that the primary refuses. (3) Replica with PubliclyAccessible=true while the primary is private — introducing an internet-reachable copy of the production data. The control fires on any of these drift conditions and the finding lists the specific differences so the remediation can target only what actually drifted.
 
@@ -610,7 +610,7 @@ RDS instances must export audit logs to CloudWatch. Without audit logging, datab
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.316(b)(2)(i); nist_800_53_r5: AU-11; pci_dss_v4: 10.7;
+- **Compliance:** hipaa: 164.316(b)(2)(i); nist_800_53_r5: AU-11; pci_dss_v4.0: 10.7;
 
 CloudWatch log groups receiving RDS database logs must have a retention policy of at least 365 days (or whatever framework ceiling the workload sits under: HIPAA frequently requires 6 years for audit-relevant logs; PCI-DSS 10.7 specifies 1 year online and 1 year accessible; SOX commonly mandates 7 years). Two failure modes converge on this control. First, a log group with no retention policy at all retains logs indefinitely — a cost issue and, in some jurisdictions, a privacy / data- minimization issue (logs containing PII linger past the workload's actual retention obligation). Second, and more commonly, a log group with a default short retention (a few weeks) discards database audit data well before the framework retention window, so any post-incident investigation that begins more than a month after the relevant access cannot recover the audit record. The control fires when the retention setting falls outside the configured acceptable range.
 
@@ -625,7 +625,7 @@ CloudWatch log groups receiving RDS database logs must have a retention policy o
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** detection
-- **Compliance:** nist_800_53_r5: AU-2; pci_dss_v4: 10.2;
+- **Compliance:** nist_800_53_r5: AU-2; pci_dss_v4.0: 10.2;
 
 RDS instances must enable slow-query logging at the engine- appropriate parameter (`slow_query_log = 1` for MySQL/MariaDB; `log_min_duration_statement` set to a positive millisecond value, not -1, for PostgreSQL; equivalent for SQL Server / Oracle). Slow-query logs do triple duty for security and reliability: they are the primary signal for performance degradation that the application has not yet escalated, they are a strong indicator of SQL injection (injected payloads often produce execution plans that fall outside the normal query distribution and trip the slow threshold), and they surface deliberate denial-of-service patterns (intentionally expensive queries that hold connections and consume CPU). Without slow-query logging the database silently absorbs the cost of pathological queries and the only signal the organization gets is general latency — too dull to attribute back to a specific actor or query. The control fires when the engine-appropriate slow-query parameter is off.
 
@@ -655,7 +655,7 @@ Minor version upgrades contain security patches for the database engine. Disabli
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.2.1; hipaa: 164.312(b); nist_800_53_r5: SI-4; soc2: CC7.1;
+- **Compliance:** cis_aws_v3.0: 2.2.1; nist_800_53_r5: SI-4; soc2: CC7.1;
 
 RDS instances must have Enhanced Monitoring enabled. Enhanced Monitoring provides real-time OS-level metrics (CPU, memory, disk I/O, network) that standard CloudWatch metrics do not capture. Without it, performance degradation and resource exhaustion attacks are harder to detect and investigate.
 
@@ -700,7 +700,7 @@ Production RDS instances must use Multi-AZ deployment for high availability. Sin
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.310(d)(2)(i); nist_800_53_r5: MP-6; pci_dss_v4: 9.4;
+- **Compliance:** hipaa: 164.310(d)(2)(i); nist_800_53_r5: MP-6; pci_dss_v4.0: 9.4;
 
 RDS snapshots whose source DB instance has been deleted should be removed (or their retention deliberately documented). When an RDS instance is deleted, AWS optionally creates a "final-snapshot" capturing the full database state, and any manual snapshots taken during the instance's lifetime continue to exist. The instance is decommissioned in the inventory; the data is not. The snapshot contains every committed table, every stored procedure, every user account in the engine's auth catalog (with password hashes), and any application secrets the team stored in config tables. Anyone with rds:RestoreDBInstanceFromDBSnapshot rights — and there are usually more such principals than the team has audited recently — can restore the snapshot to a fresh instance and read the entire historical database. The snapshot is rarely the artifact security review focuses on, because the instance it came from is "gone." Long-lived orphan snapshots are the primary path by which decommissioned-database content resurfaces months or years later.
 
@@ -744,7 +744,7 @@ The default RDS parameter group uses AWS-managed settings that cannot be audited
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** detection
-- **Compliance:** hipaa: 164.312(b); nist_800_53_r5: AU-12; pci_dss_v4: 10.2;
+- **Compliance:** hipaa: 164.312(b); nist_800_53_r5: AU-12; pci_dss_v4.0: 10.2;
 
 RDS instances must populate EnabledCloudWatchLogsExports with the engine-appropriate log types (postgresql + upgrade for PostgreSQL; audit + error + general + slowquery for MySQL; audit + error + agent + trace for SQL Server; alert + audit + listener + trace for Oracle). Logs that remain on the RDS instance are accessible only via the RDS console and the DescribeDBLogFiles API; they are not searchable across the fleet, not subscribable to CloudWatch Alarms, not exportable to a SIEM via subscription filter, and they disappear when the instance is deleted or when the RDS log rotation cycles them out. Exporting logs to CloudWatch Logs makes them addressable by the same observability and incident-response tooling the rest of the account uses: log group permissions are managed by IAM, retention is independent of the instance lifecycle, metric filters and alarms work, and the existing SIEM subscription pipelines pick them up. This control checks the instance's top-level log-exports list (a property of the instance, not the parameter group), distinct from CTL.RDS.CLUSTER.LOGGING.001 which covers the same gap on Aurora clusters.
 
@@ -759,7 +759,7 @@ RDS instances must populate EnabledCloudWatchLogsExports with the engine-appropr
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: IA-5; pci_dss_v4: 8.3;
+- **Compliance:** nist_800_53_r5: IA-5; pci_dss_v4.0: 8.3;
 
 PostgreSQL RDS instances must set the password_encryption parameter to scram-sha-256, not md5. MD5 password hashing on PostgreSQL is unsalted (a static deterministic hash of the password and the username), which makes large-scale rainbow table lookups effective against any database whose pg_authid contents leak — a scenario that includes routine pg_dump artifacts, replication snapshots, and cross-account snapshot sharing. scram-sha-256 (RFC 5802 / RFC 7677, supported since PostgreSQL 10) introduces per-user salts, iterative hashing, and a challenge-response authentication exchange that does not expose the password hash to the network. The parameter governs every new password set after the change; existing MD5 hashes are converted on the next password rotation. The control fires only on PostgreSQL engines (a no-op for MySQL / SQL Server / Oracle).
 
@@ -804,7 +804,7 @@ Performance Insights captures database query patterns and wait events. When encr
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** network
-- **Compliance:** nist_800_53_r5: AC-4; pci_dss_v4: 1.4;
+- **Compliance:** nist_800_53_r5: AC-4; pci_dss_v4.0: 1.4;
 
 RDS Proxy security groups must restrict ingress to the application-tier sources that need database access — not management subnets, not public subnets, not cross-VPC CIDRs that the Proxy was never intended to serve. The Proxy is the entry point to the backend database; its ingress policy is what decides which principals can attempt a connection through it, and any over-broad rule in that policy bypasses every authentication, encryption, and audit improvement the Proxy was deployed to provide. The Proxy's own auth (CTL.RDS.PROXY.IAM.001) and TLS (CTL.RDS.PROXY.TLS.001) defenses still apply, but unnecessary network reachability turns the Proxy into a high-visibility credential-test target — every IAM principal anywhere with rds-db:connect against the Proxy ARN can attempt connections, and the audit log fills with attempted-but-denied connections from places that should never have been able to reach the Proxy at all.
 
@@ -819,7 +819,7 @@ RDS Proxy security groups must restrict ingress to the application-tier sources 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** nist_800_53_r5: IA-2; pci_dss_v4: 8.2;
+- **Compliance:** nist_800_53_r5: IA-2; pci_dss_v4.0: 8.2;
 
 RDS Proxies must set ClientAuthType / RequireTLS-and-IAM such that client connections present an IAM authentication token, not a static database password. Without IAM auth at the Proxy the application authenticates to the Proxy with the same username/password it would have used directly against the database — defeating one of the principal reasons to deploy the Proxy in the first place (centralizing credential handling away from the application). With IAM auth required, clients generate a short-lived auth token via rds-db:connect (15-minute lifetime) using their own IAM identity; the Proxy validates the token, then uses the Secrets-Manager-managed backend credential to talk to the database. The application no longer holds the database password at all. Authentication, authorization, and audit all flow through IAM, the same mechanism that controls every other AWS access on the account.
 
@@ -834,7 +834,7 @@ RDS Proxies must set ClientAuthType / RequireTLS-and-IAM such that client connec
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: SC-8; pci_dss_v4: 4.1;
+- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: SC-8; pci_dss_v4.0: 4.1;
 
 RDS Proxies must require TLS for the backend connection from Proxy to RDS instance, not only for the client-to-Proxy hop. The Proxy is a connection terminator: it accepts client connections (commonly TLS-encrypted), then opens its own separate connections to the backend database from a managed pool. If the backend connections are not TLS, the Proxy-to- database hop is plaintext — including the database password retrieved from Secrets Manager and every byte of query data. This is the exact "false-encryption" pattern documented for CDN-to-S3 origin (CTL.S3.CDN.TRANSPORT.001) and Cloudflare's Flexible mode: the client's TLS terminates at the edge service, the operator's mental model is "this is encrypted," and the actual confidentiality boundary is the path between the edge service and the origin. For Proxy-to-RDS, that path runs inside the VPC and is exposed to any same-VPC packet capture, ENI mirror, or compromised co-resident host. The fix is symmetric: require TLS at both hops; enforce certificate verification on the backend hop; reject any fallback that drops to plaintext.
 
@@ -909,7 +909,7 @@ An RDS read replica is running a different engine version than its source instan
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** access
-- **Compliance:** hipaa: 164.312(d); nist_800_53_r5: IA-5; pci_dss_v4: 8.2;
+- **Compliance:** hipaa: 164.312(d); nist_800_53_r5: IA-5; pci_dss_v4.0: 8.2;
 
 RDS instances must have their database credentials managed by AWS Secrets Manager — either via the native ManageMasterUserPassword integration (creates and rotates the secret automatically) or via a Secrets Manager secret tagged with the instance identifier. When credentials are NOT in Secrets Manager, they are stored somewhere — and that somewhere is invariably a worse place: application config files committed to git, ECS task definitions where the password appears in plaintext to anyone with task-definition- describe rights, Lambda environment variables visible in CloudFormation console output, SSM Parameter Store with String type (not encrypted at rest), or hardcoded into source. Each storage location is a separate exposure surface; every application that connects to the database has its own copy of the credential; rotation requires updating every copy in every consumer, which means rotation does not happen. Secrets Manager centralizes the credential, supports automatic rotation, and logs every retrieval via CloudTrail.
 
@@ -954,7 +954,7 @@ RDS snapshots shared cross-account must be encrypted with a customer-managed KMS
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** hipaa: 164.312(a)(1); nist_800_53_r5: AC-4; pci_dss_v4: 9.4;
+- **Compliance:** hipaa: 164.312(a)(1); nist_800_53_r5: AC-4; pci_dss_v4.0: 9.4;
 
 RDS snapshots whose source instance is tagged production (env=prod, tier=production, environment=prod, etc.) must not be shared with accounts tagged or known to be development, staging, or testing. Production database snapshots contain production data: customer records, transaction history, user authentication tables, API keys stored in config tables, PHI, PII, financial detail — every row the live database serves. Sharing the snapshot with a non-production account makes that data accessible to every developer who has database-restore rights in the receiving account, which is invariably a broader set of principals than the source account permits, operating under weaker network controls, less monitoring, and more permissive SCPs. Production data in a non-production environment escapes every production security control by construction. Same architectural pattern as CTL.EC2.EBS.CROSSENV.SNAPSHOT.001 applied to the database domain. The recommended path is synthetic or anonymized data for non-production workloads; sharing real snapshots is rarely required and almost always indicative of a shortcut taken under pressure.
 
@@ -1044,7 +1044,7 @@ Manual RDS snapshots older than 365 days should be reviewed for deletion. Long-l
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4: 3.4;
+- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.4;
 
 RDS snapshots that have been shared with another AWS account must be encrypted with a customer-managed KMS key whose key policy grants the receiving account decrypt access. An unencrypted shared snapshot gives the receiving account full plaintext access to the database: the receiving account restores the snapshot to a new RDS instance in their account, sets up their own master credentials, and reads every table, every row, every stored credential the source database held. There is no access control on the data itself — the source database's per-user grants do not carry across the restore. Encryption with a CMK provides the missing control plane: the receiving account can read only as long as the source account leaves the CMK enabled and the key policy in place, revocation is immediate via key disable or policy change, and every cross-account decrypt is logged in CloudTrail. Distinct from CTL.RDS.SNAPSHOT.PUBLIC.001 (which catches snapshots shared with `all`) — this control catches the "shared with named accounts but unencrypted" case.
 
@@ -1089,7 +1089,7 @@ RDS connections without SSL/TLS transmit database credentials and query results 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4: 4.1;
+- **Compliance:** nist_800_53_r5: SC-12; pci_dss_v4.0: 4.1;
 
 RDS instances must use the current AWS-issued CA certificate bundle (rds-ca-rsa2048-g1 or rds-ca-rsa4096-g1 family) and not the deprecated rds-ca-2019 bundle. AWS rotates the RDS server certificate authority on a published schedule; applications that verify the server certificate (the recommended posture for any production database client) must trust the CA the instance presents. When the instance is still pinned to an older CA, three failure modes follow on the published expiry: production clients that verify the certificate begin failing connection with an "untrusted issuer" error all at once, instances that the team forgot to migrate become unreachable until they are rotated, and emergency rotation under outage pressure tends to be done with verify_ca disabled, which silently downgrades the security posture for every connection thereafter. The control fires preemptively so the rotation is paid in change-window time, not in incident time.
 
@@ -1104,7 +1104,7 @@ RDS instances must use the current AWS-issued CA certificate bundle (rds-ca-rsa2
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: SC-13; pci_dss_v4: 4.1;
+- **Compliance:** nist_800_53_r5: SC-13; pci_dss_v4.0: 4.1;
 
 RDS instances must reject TLS 1.0 and TLS 1.1 connections and require TLS 1.2 or higher. TLS 1.0 carries the BEAST and POODLE weaknesses (publicly exploited as long ago as 2011 and 2014 respectively); TLS 1.1 lacks the modern cipher suites and AEAD modes that downstream cryptographic guidance now assumes. Both are deprecated by RFC 8996 and removed from PCI-DSS-acceptable configurations as of v3.2.1. When the parameter group permits these versions, a client that downgrades — by attacker manipulation or by being a legacy library that never advanced past TLS 1.0 — connects successfully and the encryption applied is below the level the rest of the security review assumed.
 

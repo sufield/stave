@@ -54,9 +54,14 @@ unsafe_predicate:
     - field: properties.storage.kind
       op: eq
       value: bucket
-    - field: properties.storage.tags.compliance
-      op: present
-      value: true
+    - any:
+        - field: properties.storage.tags.compliance
+          op: present
+          value: true
+        # If the tag list wasn't collected, this is undecided.
+        - field: properties.storage.tags
+          op: eq
+          value: ""
     - field: properties.storage.object_lock.enabled
       op: eq
       value: false
@@ -67,3 +72,40 @@ alternatives:
     note: >-
       Stave splits enablement, mode, and retention-days into three controls; Prowler
       covered by enablement.
+tests:
+  - name: "tags not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          object_lock:
+            enabled: false
+  - name: "a bucket without the tag passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags: {}
+          object_lock:
+            enabled: false
+  - name: "a tagged bucket fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            compliance: "x"
+          object_lock:
+            enabled: false

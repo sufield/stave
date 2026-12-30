@@ -23,7 +23,7 @@ subtractive_category:
   - S06
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_vpc]
+applicable_asset_types: [aws_vpc_network_access_analyzer]
 params:
   attack_stage: discovery
 remediation:

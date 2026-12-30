@@ -23,8 +23,7 @@ type claim struct {
 var claims = []claim{
 	{"public", regexp.MustCompile(`\b(public|publicly|internet|anyone|anonymous|unauthenticated)\b`), []string{
 		"api.network.is_public", "apiserver.anonymous_auth_enabled", "archive.glacier.policy_public",
-		"azure.compute.aks.api_server_public", "azure.database.mysql.public_network_access",
-		"azure.database.postgresql.public_network_access", "backup.vault_policy.policy_public",
+		"backup.vault_policy.policy_public",
 		"cache.auth_token_enabled", "compute.concurrency.public_unlimited",
 		"compute.function.api_gateway.has_unauthenticated_route",
 		"compute.is_public", "compute.lambda.layer_public", "compute.network.direct_internet_access",
@@ -32,8 +31,7 @@ var claims = []claim{
 		"compute.serverlessrepo.application_policy_public", "container.network.in_public_subnet",
 		"container_registry.access.public", "database.access.publicly_accessible",
 		"database.dynamodb.resource_policy_public", "database.snapshot.is_public", "endpoint.public_access",
-		"gcp.compute.gke.private_endpoint", "gcp.database.cloudsql.authorized_networks_public",
-		"gcp.storage.public_access", "governance.access.is_public", "governance.events.bus_policy_public",
+		"governance.access.is_public", "governance.events.bus_policy_public",
 		"governance.policy.has_public_access", "kubelet.anonymous_auth_enabled",
 		"m365.collaboration.teams.anon_join_enabled", "media.mediastore.container_policy_public",
 		"messaging.policy.has_public_access", "messaging.ses.authorization_policy_public",
@@ -69,9 +67,10 @@ var claims = []claim{
 		"database.snapshot.contains_prod_data", "identity.resource_policy.has_cross_env_grant",
 		"identity.role.cross_env.reachable_from_lower_env", "identity.role.cross_env_prod_access",
 		"identity.tags.environment", "k8s.workload.is_production", "network.vpc.has_mixed_environments",
+		"scp.production_ou_missing_restrictive_scp",
 	}},
 	{"admin", regexp.MustCompile(`\b(admin|administrators?)\b`), []string{
-		"gcp.identity.sa.has_admin_role", "identity.cicd.role_has_admin",
+		"identity.cicd.role_has_admin",
 		"identity.escalation.org_createaccount.present", "identity.group.has_admin_policy",
 		"identity.policies.has_admin_access", "k8s.argocd_cluster_secret.spoke_credentials_cluster_admin",
 		"m365.identity.admin_cloud_only", "m365.identity.admin_mfa_enabled",
@@ -97,6 +96,9 @@ var claimExceptions = map[string]string{
 	"cf_content_unprotected: public":              "\"if the content is meant to be public\" is a condition",
 	"cloudtrail_cross_account_gap: cross-account": "the gap is that no copy of the logs is in another account",
 	"ecr_pullthrough_poisoned_image: public":      "it is the registry that the cache copies from, not the resource",
+
+	"bedrock_ai_data_exposure: severity": "it was graded critical by hand when its text was reworded",
+	"iam_sso_governance_gap: severity":   "it was graded critical by hand when its text was reworded",
 
 	"iam_adduser_sensitive_group: same account": "it has scope global, so the text says only that such a group exists",
 }
@@ -128,7 +130,9 @@ func TestChainClaimsAreShown(t *testing.T) {
 
 	controls, chains := loadCatalog(t)
 	reads := map[string][]string{}
+	severity := map[kernel.ControlID]policy.Severity{}
 	for i := range controls {
+		severity[controls[i].ID] = controls[i].Severity
 		controls[i].UnsafePredicate.Walk(func(r policy.PredicateRule) {
 			id := string(controls[i].ID)
 			reads[id] = append(reads[id], strings.TrimPrefix(r.Field.String(), "properties."))
@@ -150,6 +154,13 @@ func TestChainClaimsAreShown(t *testing.T) {
 			joinedByAccount := (chain.Scope.IsAccount() || chain.Scope.IsGlobal()) && chain.ScopeField == ""
 			if joinedByAccount && !strings.Contains(oneLine(text), sameAccount) {
 				report(chain, sameAccount, "it joins resources only by account, and the text doesn't say so")
+			}
+			worst := policy.SeverityNone
+			for _, id := range chain.ControlIDs {
+				worst = max(worst, severity[id])
+			}
+			if joinedByAccount && chain.CompoundSeverity > worst {
+				report(chain, "severity", "it joins resources only by account, so its severity can't be higher than that of its worst control, "+worst.String())
 			}
 		}
 		for _, c := range unshownClaims(chain, text, reads) {

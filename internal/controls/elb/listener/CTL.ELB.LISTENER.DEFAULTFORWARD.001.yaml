@@ -43,7 +43,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_elb]
+applicable_asset_types: [aws_elb_listener]
 params:
   attack_stage: discovery
 remediation:
@@ -114,7 +114,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/prod-alb/abc/def"
-      asset_type: aws_listener
+      asset_type: aws_elb_listener
       vendor: aws
       properties:
         network:
@@ -128,7 +128,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/prod-alb/abc/def"
-      asset_type: aws_listener
+      asset_type: aws_elb_listener
       vendor: aws
       properties:
         network:
@@ -137,12 +137,13 @@ tests:
             default_action_type: "authenticate-oidc"
             default_has_auth: true
             default_forwards_without_auth: false
+            default_forwards_to_auth_target: false
             listener_has_auth_rules: true
   - name: listener with no auth rules at all does not fire
     verdict: PASS
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/public-alb/abc/def"
-      asset_type: aws_listener
+      asset_type: aws_elb_listener
       vendor: aws
       properties:
         network:
@@ -156,7 +157,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:elasticloadbalancing:us-east-1:111122223333:listener/app/prod-alb/abc/ghi"
-      asset_type: aws_listener
+      asset_type: aws_elb_listener
       vendor: aws
       properties:
         network:

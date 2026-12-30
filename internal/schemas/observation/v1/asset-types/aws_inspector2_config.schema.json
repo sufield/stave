@@ -2,8 +2,32 @@
   "$id": "urn:stave:schema:asset-type:aws_inspector2_config",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_inspector2_config observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_inspector2_config observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "detection": {
+      "additionalProperties": true,
+      "properties": {
+        "inspector": {
+          "additionalProperties": true,
+          "properties": {
+            "scan_delivering": {
+              "description": "Read by control(s): CTL.INSPECTOR.DELIVERY.HEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.INSPECTOR.DELIVERY.HEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
     "governance": {
       "additionalProperties": true,
       "properties": {
@@ -19,12 +43,62 @@
             }
           }
         },
+        "inspector": {
+          "additionalProperties": true,
+          "properties": {
+            "encryption": {
+              "additionalProperties": true,
+              "properties": {
+                "uses_cmk": {
+                  "description": "Read by control(s): CTL.INSPECTOR.ENCRYPT.CMK.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.INSPECTOR.DELEGATED.001",
+          "description": "Read by 4 controls: CTL.INSPECTOR.COVERAGE.001, CTL.INSPECTOR.DELEGATED.001, CTL.INSPECTOR.ENABLED.001, …",
           "type": [
             "string",
             "null"
           ]
+        },
+        "scanner": {
+          "additionalProperties": true,
+          "properties": {
+            "ec2_enabled": {
+              "description": "Read by control(s): CTL.INSPECTOR.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "ecr_enabled": {
+              "description": "Read by control(s): CTL.INSPECTOR.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "enabled": {
+              "description": "Read by control(s): CTL.INSPECTOR.ENABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "lambda_enabled": {
+              "description": "Read by control(s): CTL.INSPECTOR.COVERAGE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
         }
       }
     }

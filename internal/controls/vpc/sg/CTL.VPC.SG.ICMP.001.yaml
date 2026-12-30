@@ -69,7 +69,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "sg-icmp-all"
-      asset_type: aws_security_group
+      asset_type: aws_ec2_security_group
       vendor: aws
       properties:
         network:
@@ -80,7 +80,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "sg-icmp-ping"
-      asset_type: aws_security_group
+      asset_type: aws_ec2_security_group
       vendor: aws
       properties:
         network:

@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "lambda_function",
+        "kind": "function",
         "function": {
           "kms_key_policy_broad": false
         }
@@ -63,7 +63,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: lambda_function
+      value: function
     - field: properties.compute.function.kms_key_policy_broad
       op: eq
       value: true
@@ -76,7 +76,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: lambda_function
+          kind: function
           function:
             kms_key_policy_broad: true
   - name: "Lambda with scoped KMS key policy — passes"
@@ -87,6 +87,6 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: lambda_function
+          kind: function
           function:
             kms_key_policy_broad: false

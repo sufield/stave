@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:apigateway:us-east-1::/apis/httpapi-1/stages/$default",
-      "type": "aws_apigateway_stage",
+      "type": "aws_apigatewayv2_api",
       "vendor": "aws",
       "properties": {
         "api": {

@@ -33,7 +33,6 @@ compliance:
   fedramp_moderate: "SI-4"
   pci_dss_v4.0: "10.2.1"
   soc2: "CC7.1"
-  hipaa: "164.312(b)"
   ccm_v4: ["CCC-04", "GRC-05"]
 scope_tags:
   - aws
@@ -46,7 +45,7 @@ subtractive_category:
   - S03
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_waf_web_acl]
+applicable_asset_types: [aws_wafv2_web_acl]
 params:
   base_impact: 8
   attack_stage: detection_evasion
@@ -91,7 +90,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/prod/abc"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_web_acl
       vendor: aws
       properties:
         waf:
@@ -102,7 +101,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/blind/def"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_web_acl
       vendor: aws
       properties:
         waf:

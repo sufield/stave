@@ -34,7 +34,7 @@ subtractive_category:
   - S03
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigateway_websocket_api]
 params:
   attack_stage: initial_access
 remediation:
@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "api": {
-        "kind": "apigateway_websocket_api",
+        "kind": "websocket_api",
         "websocket": {
           "origin_validated": true
         }
@@ -64,7 +64,7 @@ unsafe_predicate:
   all:
     - field: properties.api.kind
       op: eq
-      value: apigateway_websocket_api
+      value: websocket_api
     - field: properties.api.websocket.origin_validated
       op: eq
       value: false

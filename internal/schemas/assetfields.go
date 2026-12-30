@@ -3,6 +3,7 @@ package schemas
 import (
 	"encoding/json"
 	"io/fs"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -42,18 +43,61 @@ func AssetField(assetType, field string) (typ string, declared, known bool) {
 	return jsonType(node["type"]), true, true
 }
 
-// AssetTypes lists every asset type that has a schema, sorted.
-func AssetTypes() []string {
-	entries, err := fs.ReadDir(FS, "observation/v1/asset-types")
-	if err != nil {
-		return nil // embedded, so it can't fail
+// assetTypeEntry is one asset type in asset-types.json: what resource it is,
+// and the allowed values of each kind field that controls ask for.
+type assetTypeEntry struct {
+	Is    string                `json:"is"`
+	Kinds map[string]kindValues `json:"kinds"`
+}
+
+// kindValues maps each allowed value of a kind field to what it stands for.
+// The file writes one value as a string, and several as an object with the
+// reason for each.
+type kindValues map[string]string
+
+func (k *kindValues) UnmarshalJSON(data []byte) error {
+	var one string
+	if json.Unmarshal(data, &one) == nil {
+		*k = kindValues{one: ""}
+		return nil
 	}
-	out := make([]string, len(entries))
-	for i, e := range entries {
-		out[i] = strings.TrimSuffix(e.Name(), ".schema.json")
+	return json.Unmarshal(data, (*map[string]string)(k))
+}
+
+// assetTypeList is asset-types.json, the list of asset types that is kept by
+// hand.
+var assetTypeList = sync.OnceValue(func() (list struct {
+	Types     map[string]assetTypeEntry `json:"types"`      // the types that controls apply to
+	TestTypes map[string]string         `json:"test_types"` // the ones that only test data uses
+}) {
+	if err := json.Unmarshal(assetTypesJSON, &list); err != nil {
+		panic("asset-types.json: " + err.Error()) // embedded, and a test reads it
+	}
+	return list
+})
+
+// AssetKinds returns the kind fields that Stave knows for an asset type, as
+// paths under its properties, with the allowed values of each, sorted. It is
+// empty for a type that isn't in the list.
+func AssetKinds(assetType string) map[string][]string { return assetKinds()[assetType] }
+
+var assetKinds = sync.OnceValue(func() map[string]map[string][]string {
+	out := map[string]map[string][]string{}
+	for typ, e := range assetTypeList().Types {
+		fields := make(map[string][]string, len(e.Kinds))
+		for f, values := range e.Kinds {
+			fields[f] = slices.Sorted(maps.Keys(values))
+		}
+		out[typ] = fields
 	}
 	return out
-}
+})
+
+// AssetTypes returns the asset types that Stave knows, sorted.
+func AssetTypes() []string { return slices.Sorted(maps.Keys(assetTypeList().Types)) }
+
+// TestAssetTypes returns the types that only Stave's own test data uses, sorted.
+func TestAssetTypes() []string { return slices.Sorted(maps.Keys(assetTypeList().TestTypes)) }
 
 // AssetFieldPaths lists every leaf path the asset type's schema declares.
 func AssetFieldPaths(assetType string) []string {

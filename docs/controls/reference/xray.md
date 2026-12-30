@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 X-Ray account encryption configuration does not use a customer- managed KMS key. X-Ray stores distributed traces containing request metadata, latency data, and potentially sensitive headers and annotations. Without Type set to KMS with a customer KeyId, traces use default encryption (Type NONE or AWS-managed).
 

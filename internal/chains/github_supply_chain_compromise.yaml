@@ -1,15 +1,21 @@
 id: github_supply_chain_compromise
 description: >
-  Organization without MFA plus either no branch protection or
-  overly broad default permissions. A compromised password gives
-  write access to unprotected repositories — the complete supply
-  chain attack path.
+  A GitHub organization doesn't require MFA, and at least one of these is
+  true in it: a repository has no branch protection, or members can write
+  to every repository by default. A stolen password of a member can be
+  enough to change code.
 controls:
   - CTL.GITHUB.ORG.MFA.001
   - CTL.GITHUB.REPO.BRANCHPROT.001
   - CTL.GITHUB.ORG.PERMISSION.001
+required_controls:
+  - CTL.GITHUB.ORG.MFA.001
 escalation_threshold: 2
 compound_severity: critical
+scope_field: properties.github.repo.organization
+linked_by_id:
+  - CTL.GITHUB.ORG.MFA.001
+  - CTL.GITHUB.ORG.PERMISSION.001
 preconditions:
   - internet_access
 postconditions:

@@ -1,0 +1,48 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_conformance_pack",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_conformance_pack observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "pack_has_disabled_rules": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.RULES.DISABLED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pack_params_weakened": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.PARAMS.WEAKENED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "pack_score_alarmed": {
+              "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.SCORE.UNMONITORED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CONFIG.CONFORMANCE.PARAMS.WEAKENED.001, CTL.CONFIG.CONFORMANCE.RULES.DISABLED.001, CTL.CONFIG.CONFORMANCE.SCORE.UNMONITORED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_conformance_pack Properties",
+  "type": "object"
+}

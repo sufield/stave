@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_accessanalyzer_analyzer",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_accessanalyzer_analyzer observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_accessanalyzer_analyzer observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "detection": {
       "additionalProperties": true,
@@ -16,6 +16,44 @@
         },
         "kind": {
           "description": "Read by control(s): CTL.ACCESSANALYZER.ENABLED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "analyzer": {
+          "additionalProperties": true,
+          "properties": {
+            "has_org_analyzer": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.ORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_unused_access_analyzer": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.UNUSEDACCESS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_actively_monitored": {
+              "description": "Read by control(s): CTL.IAM.ANALYZER.MONITOR.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.ANALYZER.MONITOR.001, CTL.IAM.ANALYZER.ORG.001, CTL.IAM.ANALYZER.UNUSEDACCESS.001",
           "type": [
             "string",
             "null"

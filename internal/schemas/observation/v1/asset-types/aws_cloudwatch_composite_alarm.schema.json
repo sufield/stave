@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudwatch_composite_alarm",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudwatch_composite_alarm observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "monitoring": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudwatch": {
+          "additionalProperties": true,
+          "properties": {
+            "composite_has_action": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.ALARM.COMPOSITE.NOACTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_child": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.GHOST.COMPOSITE.CHILD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDWATCH.ALARM.COMPOSITE.NOACTION.001, CTL.CLOUDWATCH.GHOST.COMPOSITE.CHILD.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_cloudwatch_composite_alarm Properties",
+  "type": "object"
+}

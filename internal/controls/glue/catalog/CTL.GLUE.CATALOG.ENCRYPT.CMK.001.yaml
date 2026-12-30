@@ -31,7 +31,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_glue_job]
+applicable_asset_types: [aws_glue_catalog]
 params:
   attack_stage: collection
 remediation:
@@ -68,7 +68,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:glue:us-east-1:111122223333:catalog"
-      asset_type: aws_glue_job
+      asset_type: aws_glue_catalog
       vendor: aws
       properties:
         governance:
@@ -80,7 +80,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:glue:us-east-1:111122223333:catalog"
-      asset_type: aws_glue_job
+      asset_type: aws_glue_catalog
       vendor: aws
       properties:
         governance:
@@ -92,7 +92,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:glue:us-east-1:111122223333:catalog"
-      asset_type: aws_glue_job
+      asset_type: aws_glue_catalog
       vendor: aws
       properties:
         governance:

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "280f29c9be064d00c742805e4876c089aad9b3f694c6e1c8ce25fe3d49fc27df"
     },
-    "policy_fingerprint": "7a87a89a6b1fbfc8228f58ab07cb0da71301d624a57a53c0374f7726f00f620b",
+    "policy_fingerprint": "5b746b4501366eb70fe71ced8769675775050a814ce874165aa24bdca8b2277f",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -48,6 +48,19 @@
       "attack_stages": [
         "privilege_escalation"
       ]
+    }
+  ],
+  "near_miss_chains": [
+    {
+      "chain": "agent_unmonitored_escalation",
+      "description": "Agent role has a privilege escalation path via PassRole to Lambda (or similar compute) AND CloudTrail does not log Lambda data events. The escalation path exists (the agent can create or invoke a Lambda with an elevated role) but the forensic evidence of the escalation is not recorded. The existing iam_escalation_undetected chain checks for CloudWatch alarm absence; this chain checks for CloudTrail data event absence — different detection layer, same escalation shape. With data events disabled, the Lambda invocations that constitute the escalation are invisible in CloudTrail, making incident response reconstruction impossible.\n",
+      "controls_failing": [
+        "CTL.IAM.ESCALATE.PASSROLE.CREATEFUNCTION.001"
+      ],
+      "missing_control": "CTL.CLOUDTRAIL.DATA.LAMBDA.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "high",
+      "scope_id": "arn:aws:iam::111122223333:user/mallory"
     }
   ],
   "issues": [
@@ -150,7 +163,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens3729127721",
       "observations": "observations"
     }
   }

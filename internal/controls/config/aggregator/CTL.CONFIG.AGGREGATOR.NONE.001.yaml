@@ -29,7 +29,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_config_recorder]
+applicable_asset_types: [aws_config_organization]
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -54,7 +54,7 @@ remediation:
   example: |
     {
       "compliance": {
-        "kind": "config_org",
+        "kind": "config_organization",
         "config": {
           "is_org_account": true,
           "has_aggregator": true,
@@ -67,7 +67,7 @@ unsafe_predicate:
   all:
     - field: properties.compliance.kind
       op: eq
-      value: config_org
+      value: config_organization
     - field: properties.compliance.config.is_org_account
       op: eq
       value: true
@@ -102,11 +102,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:organizations::111122223333:organization/o-abc123"
-      asset_type: aws_config_org
+      asset_type: aws_config_organization
       vendor: aws
       properties:
         compliance:
-          kind: config_org
+          kind: config_organization
           config:
             is_org_account: true
             has_aggregator: false
@@ -116,11 +116,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:organizations::111122223333:organization/o-abc123"
-      asset_type: aws_config_org
+      asset_type: aws_config_organization
       vendor: aws
       properties:
         compliance:
-          kind: config_org
+          kind: config_organization
           config:
             is_org_account: true
             has_aggregator: true
@@ -130,11 +130,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::111122223333:root"
-      asset_type: aws_config_org
+      asset_type: aws_config_organization
       vendor: aws
       properties:
         compliance:
-          kind: config_org
+          kind: config_organization
           config:
             is_org_account: false
             has_aggregator: false

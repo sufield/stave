@@ -38,7 +38,7 @@
         }
       },
       "id": "arn:aws:iam::111122223333:root",
-      "type": "aws_iam_user"
+      "type": "aws_iam_account"
     },
     {
       "vendor": "aws",
@@ -51,7 +51,7 @@
         }
       },
       "id": "arn:aws:ssm:us-east-1:111122223333:document/RunShellScript-Custom",
-      "type": "aws_ssm_parameter"
+      "type": "aws_ssm_document"
     },
     {
       "vendor": "aws",
@@ -65,7 +65,7 @@
         }
       },
       "id": "arn:aws:ssm:us-east-1:111122223333:document/Deploy-Secrets",
-      "type": "aws_ssm_parameter"
+      "type": "aws_ssm_document"
     }
   ]
 }

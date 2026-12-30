@@ -42,7 +42,7 @@ remediation:
   example: |
     {
       "iot": {
-        "kind": "iot_account",
+        "kind": "account_settings",
         "encryption": {
           "uses_cmk": true
         }
@@ -52,7 +52,7 @@ unsafe_predicate:
   all:
     - field: properties.iot.kind
       op: eq
-      value: iot_account
+      value: account_settings
     - field: properties.iot.encryption.uses_cmk
       op: eq
       value: false
@@ -65,7 +65,7 @@ tests:
       vendor: aws
       properties:
         iot:
-          kind: iot_account
+          kind: account_settings
           encryption:
             uses_cmk: false
   - name: account with CMK passes
@@ -76,7 +76,7 @@ tests:
       vendor: aws
       properties:
         iot:
-          kind: iot_account
+          kind: account_settings
           encryption:
             uses_cmk: true
   - name: account with absent uses_cmk passes
@@ -87,4 +87,4 @@ tests:
       vendor: aws
       properties:
         iot:
-          kind: iot_account
+          kind: account_settings

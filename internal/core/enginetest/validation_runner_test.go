@@ -98,7 +98,6 @@ func TestValidationCodesUnique(t *testing.T) {
 		diag.RuleSingleSnapshot,
 		diag.RuleDuplicateAssetID,
 		diag.RuleSnapshotsUnsorted,
-		diag.RuleDuplicateTimestamp,
 		diag.RuleSpanLessThanMaxUnsafe,
 		diag.RuleAssetIDReusedTypes,
 		diag.RuleAssetSingleAppearance,

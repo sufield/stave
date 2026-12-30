@@ -58,7 +58,7 @@ jobs:
 
 Each finding maps to a SARIF `result` with:
 
-- `ruleId` — the control ID (e.g., `CTL.S3.BUCKET.VERSIONING.001`)
+- `ruleId` — the control ID (e.g., `CTL.S3.VERSION.001`)
 - `level` — mapped from Stave severity (`critical`/`high` → `error`, `medium` → `warning`, `low`/`info` → `note`)
 - `message` — the finding evidence line
 - `locations` — the resource ARN as a logical location
@@ -75,16 +75,16 @@ Each finding maps to a SARIF `result` with:
 
 ## Filtering
 
-Combine with severity thresholds to control which findings reach
-code scanning:
+Filter the SARIF file to control which findings reach code scanning:
 
 ```bash
 stave apply --observations ./observations/ \
-  --format sarif \
-  --severity high > findings.sarif
+  --format sarif > all.sarif
+
+jq '.runs[].results |= map(select(.level == "error"))' all.sarif > findings.sarif
 ```
 
-Only `high` and `critical` findings appear in SARIF output.
+Only `high` and `critical` findings are left in `findings.sarif`.
 
 ## Scheduled scans
 

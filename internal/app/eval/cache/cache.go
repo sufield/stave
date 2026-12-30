@@ -62,7 +62,9 @@ const (
 	//
 	// Version 8: risk signals leave out controls that missing data left
 	// undecided.
-	cacheFormatVersion = 8
+	//
+	// Version 10: deciding_layer follows a new rule.
+	cacheFormatVersion = 10
 	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
 )
 

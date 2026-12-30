@@ -2,23 +2,11 @@
   "$id": "urn:stave:schema:asset-type:aws_vpc",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_vpc observations. 27 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_vpc observations. 26 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "network": {
       "additionalProperties": true,
       "properties": {
-        "analyzer": {
-          "additionalProperties": true,
-          "properties": {
-            "access_scopes_configured": {
-              "description": "Read by control(s): CTL.VPC.NETWORKACCESS.ANALYZER.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "bastion": {
           "additionalProperties": true,
           "properties": {
@@ -123,15 +111,15 @@
                 "boolean",
                 "null"
               ]
-            },
-            "has_ghost_s3_destination": {
-              "description": "Read by control(s): CTL.VPC.FLOWLOG.GHOST.S3.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
             }
           }
+        },
+        "has_dynamodb_endpoint": {
+          "description": "Read by control(s): CTL.DYNAMODB.VPC.ENDPOINT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "has_igw_route": {
           "description": "Read by control(s): CTL.VPC.DEFAULT.IGW.001",
@@ -162,7 +150,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 22 controls: CTL.VPC.DEFAULT.RESOURCES.001, CTL.VPC.DHCP.NTP.EXTERNAL.001, CTL.VPC.DNS.HOSTNAMES.001, …",
+          "description": "Read by 21 controls: CTL.DYNAMODB.VPC.ENDPOINT.001, CTL.VPC.DEFAULT.RESOURCES.001, CTL.VPC.DHCP.NTP.EXTERNAL.001, …",
           "type": [
             "string",
             "null"

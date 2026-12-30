@@ -26,7 +26,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_organizations_policy]
 params:
   attack_stage: detection_evasion
 remediation:

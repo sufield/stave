@@ -8,7 +8,7 @@
   "assets": [
     {
       "id": "arn:aws:verifiedpermissions::111122223333:policy-store/ps-abc123",
-      "type": "aws_verifiedpermissions_policystore",
+      "type": "aws_verifiedpermissions_policy_store",
       "vendor": "aws",
       "properties": {
         "authz": {

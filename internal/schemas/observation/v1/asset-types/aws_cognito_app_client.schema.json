@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cognito_app_client",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cognito_app_client observations. 20 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cognito_app_client observations. 21 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
@@ -106,6 +106,13 @@
                 "null"
               ]
             },
+            "has_ghost_resource_server": {
+              "description": "Read by control(s): CTL.COGNITO.GHOST.RESOURCESRV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "has_logout_url": {
               "description": "Read by control(s): CTL.COGNITO.CLIENT.NOLOGOUT.001",
               "type": [
@@ -158,7 +165,7 @@
           }
         },
         "kind": {
-          "description": "Read by 20 controls: CTL.COGNITO.CLIENT.ACCESSTTL.001, CTL.COGNITO.CLIENT.ALLFLOWS.001, CTL.COGNITO.CLIENT.ALLSCOPES.001, …",
+          "description": "Read by 21 controls: CTL.COGNITO.CLIENT.ACCESSTTL.001, CTL.COGNITO.CLIENT.ALLFLOWS.001, CTL.COGNITO.CLIENT.ALLSCOPES.001, …",
           "type": [
             "string",
             "null"

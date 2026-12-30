@@ -17,7 +17,7 @@ vendor: aws
 operations:
   - kind: static
     path: properties.compute.kind
-    value: lambda_function
+    value: function
 
   - kind: field
     path: properties.compute.id

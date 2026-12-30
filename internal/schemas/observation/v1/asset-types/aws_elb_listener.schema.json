@@ -1,0 +1,76 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_elb_listener",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_elb_listener observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "acm_renewal_failing": {
+              "description": "Read by control(s): CTL.ELB.CERT.RENEWAL.FAILING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "auth_rule_shadowed": {
+              "description": "Read by control(s): CTL.ELB.ROUTING.RULESHADOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_forwards_to_auth_target": {
+              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_forwards_without_auth": {
+              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_cert": {
+              "description": "Read by control(s): CTL.ELB.CERT.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_acm_certificate": {
+              "description": "Read by control(s): CTL.ELB.CERT.NOTACM.001, CTL.ELB.CERT.RENEWAL.FAILING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "listener_has_auth_rules": {
+              "description": "Read by control(s): CTL.ELB.LISTENER.DEFAULTFORWARD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.ELB.CERT.GHOST.001, CTL.ELB.CERT.NOTACM.001, CTL.ELB.CERT.RENEWAL.FAILING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_elb_listener Properties",
+  "type": "object"
+}

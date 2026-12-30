@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_api_key",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_api_key observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "apikey": {
+          "additionalProperties": true,
+          "properties": {
+            "usage_plan_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.APIKEY.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.APIKEY.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_api_key Properties",
+  "type": "object"
+}

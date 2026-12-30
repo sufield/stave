@@ -39,7 +39,8 @@ Inputs:
   --format, -f         Output format: text or json (default: text)
   --strict             Treat warnings as errors (exit 2)
   --fix-hints          Print remediation hints after issues
-  --check              Additional checks: collector-contract
+  --check              Additional checks: collector-contract (lists the fields that
+                       weren't collected; only a wrong type is an error)
   --quiet              Hide the report; errors and warnings stay
   --template           Custom output template
 
@@ -49,7 +50,9 @@ Outputs:
 
 Exit Codes:
   0   - All inputs are valid; no issues found
-  2   - Invalid input or lint failure (also used in --strict mode for warnings)
+  2   - Invalid input or lint failure (also used in --strict mode for warnings).
+        With --check collector-contract, a field with the wrong type counts,
+        a field that wasn't collected doesn't
   130 - Interrupted (SIGINT)
 
 Examples:

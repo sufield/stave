@@ -41,7 +41,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "app_client",
+          "kind": "cognito_app_client",
           "app_client": {
             "name": "web-app-client",
             "client_id": "abc123def456",
@@ -73,7 +73,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "identity_pool",
+          "kind": "cognito_identity_pool",
           "identity_pool": {
             "name": "app-identity-pool",
             "allow_unauthenticated_identities": false,

@@ -1,0 +1,30 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudfront_cache_policy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudfront_cache_policy observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "cdn": {
+      "additionalProperties": true,
+      "properties": {
+        "cloudfront": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_referenced": {
+              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.POLICY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.POLICY.001"
+        }
+      }
+    }
+  },
+  "title": "aws_cloudfront_cache_policy Properties",
+  "type": "object"
+}

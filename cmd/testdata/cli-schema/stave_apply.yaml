@@ -8,7 +8,8 @@ description: |-
                                 (repeatable or comma-separated; default: builtin)
       --exclude-controls        Control IDs to leave out of the run (comma-separated)
       --observations, -o        Path to observation snapshots directory (default: observations)
-      --pack                    Scope evaluation to a concern pack's controls (repeatable;
+      --pack                    Scope evaluation to a pack's controls: a concern such as
+                                entropy, or a compliance framework such as hipaa (repeatable;
                                 see "stave plan --packs")
       --services                Scope evaluation to controls for these AWS services
                                 (comma-separated, e.g. iam,s3 — see "stave plan")
@@ -107,7 +108,7 @@ options:
     - name: pack
       default_value: '[]'
       usage: |
-        Scope evaluation to a concern pack (repeatable). Example: stave apply --pack entropy -o snapshot/
+        Scope evaluation to a concern or compliance framework pack (repeatable). Example: stave apply --pack hipaa -o snapshot/
     - name: require-signed
       default_value: "false"
       usage: Refuse to evaluate unsigned (unattested) snapshots
@@ -166,7 +167,7 @@ example: |4-
       # Standard evaluation
       stave apply --controls ./controls --observations ./obs --format json
 
-      # Scope evaluation to one concern pack
+      # Scope evaluation to one pack
       stave apply --pack entropy --observations ./obs
 
       # Apply acknowledgments, exceptions and exemptions from "stave exempt"

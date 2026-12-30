@@ -2,7 +2,7 @@
 
 End-to-end fixtures for the Iteration 4 OAuth-flow / token /
 callback-URL controls plus the two compound chains. Single
-asset type (`aws_cognito_user_pool_client`), single-asset
+asset type (`aws_cognito_app_client`), single-asset
 chain composition — no `scope_field` needed, no marker
 controls needed. Same shape as Iteration 3.
 
@@ -13,7 +13,7 @@ controls needed. Same shape as Iteration 3.
 
 ## Controls covered
 
-All 15 evaluate on a single `aws_cognito_user_pool_client`
+All 15 evaluate on a single `aws_cognito_app_client`
 asset with `kind: cognito_app_client`. Each predicate reduces
 to a pre-computed boolean (the same denormalisation pattern
 as Iterations 2 and 3 — collector evaluates the OAuth shape
@@ -101,7 +101,7 @@ catalog content + fixtures, same as Iteration 3.
 ## What this iteration shipped
 
 - **15 individual controls** fire end-to-end on realistic
-  observation data for `aws_cognito_user_pool_client`.
+  observation data for `aws_cognito_app_client`.
 - **OPENREDIRECT compound** confirms the implicit-flow +
   wildcard-callback compound the plan called out as the
   headline open-redirect token-theft path.

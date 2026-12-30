@@ -1,0 +1,65 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_route53_health_check",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_route53_health_check observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "dns_service": {
+      "additionalProperties": true,
+      "properties": {
+        "healthcheck": {
+          "additionalProperties": true,
+          "properties": {
+            "health_check_referenced": {
+              "description": "Read by control(s): CTL.ROUTE53.LIFECYCLE.ORPHANHEALTH.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "target_exists": {
+              "description": "Read by control(s): CTL.ROUTE53.HEALTHCHECK.GHOST.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ROUTE53.HEALTHCHECK.GHOST.001, CTL.ROUTE53.LIFECYCLE.ORPHANHEALTH.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "health_check": {
+          "additionalProperties": true,
+          "properties": {
+            "alarm_configured": {
+              "description": "Read by control(s): CTL.ROUTE53.HEALTH.NOALARM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.ROUTE53.HEALTH.NOALARM.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_route53_health_check Properties",
+  "type": "object"
+}

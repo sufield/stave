@@ -146,14 +146,12 @@ Controls are declarative YAML+CEL, not imperative Go. The forge scaffolds ctrl.v
 - `hugeParam` at 512B, `rangeValCopy` at 128B (existing, already tight)
 
 ### 5. Multi-Cloud Expansion (DONE — exceeded all targets)
-Original target: one Azure or GCP check with zero engine changes.
-Actual result: **9 domains, 103 controls, 4 vendors, zero engine changes.**
+Result: **8 domains, 96 controls, 3 vendors, zero engine changes.**
 
 | Domain | Controls | Vendor | Phase |
 |---|---|---|---|
 | S3 (storage) | 53 | aws | Production |
 | IAM (identity) | 11 | aws | Production |
-| GCS (storage) | 7 | gcp | Production |
 | DNS (takeover) | 3 | any | Production |
 | VPC (network) | 5 | aws | Phase 3a |
 | EC2 (compute) | 5 | aws | Phase 3a |
@@ -218,7 +216,7 @@ The 2-month refactoring and Phase 2 implementation revealed Stave's true identit
 
 - **Each real-world resource = one asset type.** DNS records are `dns_record` assets with `dns.*` properties. S3 buckets are `aws_s3_bucket` assets with `storage.*` properties. Never mix different resources in one asset.
 
-- **Vendor goes in the `vendor` field, not in property paths.** `storage.access.public_read` works for both S3 and GCS because the semantics align. Vendor-specific fields (like `storage.controls.uniform_access_enabled` for GCS) are just additional properties, not a separate namespace.
+- **Vendor goes in the `vendor` field, not in property paths.** Vendor-specific fields are just additional properties, not a separate namespace.
 
 - **DNS controls are vendor-agnostic.** A `dns_record` asset can have `vendor: "cloudflare"`, `vendor: "route53"`, `vendor: "namecheap"`, or `vendor: "bind"`. The controls evaluate `dns.target_exists` and `dns.target_owned` — the DNS provider is irrelevant.
 
@@ -227,6 +225,5 @@ The 2-month refactoring and Phase 2 implementation revealed Stave's true identit
 Every domain must have an INCOMPLETE control that fires when the extractor provides insufficient data. This prevents false compliant verdicts:
 - `CTL.S3.INCOMPLETE.001` — bucket safety unprovable
 - `CTL.IAM.INCOMPLETE.001` — root MFA status missing
-- `CTL.GCS.INCOMPLETE.001` — access control data missing
 
 If you add a new domain, add its INCOMPLETE control first.

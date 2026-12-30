@@ -38,7 +38,7 @@ remediation:
   example: |
     {
       "messaging": {
-        "kind": "sns_topic",
+        "kind": "topic",
         "sns": {
           "data_protection_policy_configured": true
         }
@@ -48,7 +48,7 @@ unsafe_predicate:
   all:
     - field: properties.messaging.kind
       op: eq
-      value: sns_topic
+      value: topic
     - field: properties.messaging.sns.data_protection_policy_configured
       op: eq
       value: false
@@ -61,7 +61,7 @@ tests:
       vendor: aws
       properties:
         messaging:
-          kind: sns_topic
+          kind: topic
           sns:
             data_protection_policy_configured: false
   - name: "Topic with data protection policy passes"
@@ -72,6 +72,6 @@ tests:
       vendor: aws
       properties:
         messaging:
-          kind: sns_topic
+          kind: topic
           sns:
             data_protection_policy_configured: true

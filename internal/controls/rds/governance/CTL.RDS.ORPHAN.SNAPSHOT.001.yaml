@@ -25,7 +25,7 @@ severity: medium
 compliance:
   nist_800_53_r5: "MP-6"
   hipaa: "164.310(d)(2)(i)"
-  pci_dss_v4: "9.4"
+  pci_dss_v4.0: "9.4"
   ccm_v4: ["DSP-15", "DSP-17"]
 scope_tags: [aws, rds]
 taxonomy:
@@ -36,7 +36,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_snapshot]
 params:
   attack_stage: collection
 remediation:

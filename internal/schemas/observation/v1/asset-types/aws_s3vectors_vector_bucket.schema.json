@@ -11,7 +11,11 @@
           "additionalProperties": true,
           "properties": {
             "external_account_ids": {
-              "description": "Read by control(s): CTL.S3VECTORS.ACCESS.EXTERNAL.001"
+              "description": "Read by control(s): CTL.S3VECTORS.ACCESS.EXTERNAL.001",
+              "type": [
+                "array",
+                "null"
+              ]
             },
             "has_external_access": {
               "description": "Read by control(s): CTL.S3VECTORS.POLICY.CROSSACCOUNT.001",

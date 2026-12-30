@@ -21,7 +21,6 @@ compliance:
   nist_800_53_r5: "AU-9"
   fedramp_moderate: "AU-9"
   pci_dss_v4.0: "10.3.2"
-  hipaa: "164.312(a)(2)(iv)"
   soc2: "CC6.1"
   ccm_v4: ["LOG-12", "CEK-03"]
 scope_tags:

@@ -4,7 +4,10 @@
       "id": "arn:aws:iam::111122223333:role/FederatedAdmin",
       "properties": {
         "identity": {
-          "kind": "federated_role",
+          "kind": "role",
+          "trust_policy": {
+            "has_identity_federation_trust": true
+          },
           "federation": {
             "trust_scoped_to_groups": false
           }

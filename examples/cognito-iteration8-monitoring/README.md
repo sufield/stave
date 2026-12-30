@@ -63,7 +63,7 @@ differ from the per-resource Cognito assets used by
 Iterations 1-7:
 
 - **Per-resource assets** (`aws_cognito_user_pool`,
-  `aws_cognito_identity_pool`, `aws_cognito_user_pool_client`)
+  `aws_cognito_identity_pool`, `aws_cognito_app_client`)
   fire one finding per actual AWS resource.
 - **Account-aggregation asset** (`aws_cognito_account`) fires
   one finding for an account-region's whole monitoring

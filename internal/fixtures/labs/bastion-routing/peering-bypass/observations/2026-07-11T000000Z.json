@@ -101,7 +101,7 @@
       "vendor": "aws",
       "properties": {
         "network": {
-          "kind": "vpc_peering",
+          "kind": "peering_connection",
           "peering": {
             "requester_vpc": "vpc-dev-01",
             "accepter_vpc": "vpc-prod-01"

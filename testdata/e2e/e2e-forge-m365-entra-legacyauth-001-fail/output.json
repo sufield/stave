@@ -67,7 +67,7 @@
         "cis_m365_v4": "2.3",
         "hipaa": "164.312(d)",
         "nist_800_53_r5": "IA-2",
-        "pci_dss_v4": "8.4",
+        "pci_dss_v4.0": "8.4",
         "soc2": "CC6.1"
       },
       "posture_drift": {

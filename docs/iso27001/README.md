@@ -1,7 +1,12 @@
 # ISO 27001:2022 — Control Catalog
 
 ISO/IEC 27001:2022 Annex A controls mapped to Stave. Organized by
-the four ISO 27001:2022 themes plus compliance requirements.
+the four ISO 27001:2022 themes plus compliance requirements. 17 of the 41
+need a manual check.
+
+Mapped doesn't mean covered. It says that at least one Stave control looks at
+part of the requirement. An exit code of 0 means that no violation was found
+and nothing was undecided, not that you are compliant.
 
 ## Coverage
 
@@ -15,8 +20,7 @@ the four ISO 27001:2022 themes plus compliance requirements.
 
 ## Key Mapping
 
-Theme 8 (Technological) maps almost entirely to existing Stave
-controls through HIPAA, CIS, SOC 2, PCI-DSS, and NIST:
+The 20 Theme 8 (Technological) requirements in this list have Stave controls:
 
 | Annex A | Title | Stave Controls |
 |---|---|---|

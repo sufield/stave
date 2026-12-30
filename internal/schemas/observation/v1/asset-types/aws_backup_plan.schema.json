@@ -4,14 +4,28 @@
   "additionalProperties": true,
   "description": "Property schema for aws_backup_plan observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
-    "backup": {
+    "resilience": {
       "additionalProperties": true,
       "properties": {
-        "has_backup": {
-          "description": "Read by control(s): CTL.BACKUP.INCOMPLETE.001"
+        "backup": {
+          "additionalProperties": true,
+          "properties": {
+            "export": {
+              "additionalProperties": true,
+              "properties": {
+                "has_ghost_s3": {
+                  "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
         },
         "kind": {
-          "description": "Read by control(s): CTL.BACKUP.INCOMPLETE.001",
+          "description": "Read by control(s): CTL.BACKUP.GHOST.VAULT.S3.001",
           "type": [
             "string",
             "null"

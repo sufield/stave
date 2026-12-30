@@ -1,0 +1,74 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_websocket_api",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_websocket_api observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "connect_route_authorized": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.WEBSOCKET.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 5 controls: CTL.APIGATEWAY.AUTH.WEBSOCKET.001, CTL.APIGATEWAY.WEBSOCKET.DEFAULT.UNVALIDATED.001, CTL.APIGATEWAY.WEBSOCKET.IDLETIMEOUT.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "websocket": {
+          "additionalProperties": true,
+          "properties": {
+            "default_route_exists": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.DEFAULT.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "default_route_validates": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.DEFAULT.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "idle_timeout_seconds": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.IDLETIMEOUT.MISSING.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "origin_validated": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.ORIGIN.UNVALIDATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "throttle_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WEBSOCKET.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_websocket_api Properties",
+  "type": "object"
+}

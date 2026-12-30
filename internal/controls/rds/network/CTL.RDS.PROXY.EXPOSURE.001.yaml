@@ -23,7 +23,7 @@ domain: network
 severity: medium
 compliance:
   nist_800_53_r5: "AC-4"
-  pci_dss_v4: "1.4"
+  pci_dss_v4.0: "1.4"
   ccm_v4: ["IVS-04"]
 scope_tags: [aws, rds]
 taxonomy:
@@ -36,7 +36,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_proxy]
 params:
   attack_stage: lateral_movement
 remediation:

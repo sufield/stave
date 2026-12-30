@@ -4,7 +4,7 @@ name: IAM Access Analyzer Must Be Configured for Continuous Monitoring
 description: >
   IAM Access Analyzer must be in ACTIVE status and findings must be
   reviewed within 30 days. CIS 1.21 requires not just enablement
-  (covered by CTL.IAM.ANALYZER.001) but active monitoring and finding
+  (covered by CTL.ACCESSANALYZER.ENABLED.001) but active monitoring and finding
   review. An analyzer with unreviewed findings has detected external
   access paths — S3 buckets, IAM roles, KMS keys, Lambda functions
   accessible outside the account — that have not been evaluated for
@@ -33,7 +33,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_accessanalyzer_analyzer]
 params:
   attack_stage: persistence
 remediation:

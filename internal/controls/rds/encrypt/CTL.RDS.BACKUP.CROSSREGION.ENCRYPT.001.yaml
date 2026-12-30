@@ -24,7 +24,7 @@ severity: high
 compliance:
   nist_800_53_r5: "SC-28"
   hipaa: "164.312(a)(2)(iv)"
-  pci_dss_v4: "3.4"
+  pci_dss_v4.0: "3.4"
   ccm_v4: ["DSP-15", "CEK-03"]
 scope_tags: [aws, rds]
 taxonomy:

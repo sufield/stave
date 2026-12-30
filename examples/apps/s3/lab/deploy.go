@@ -65,7 +65,7 @@ func Deploy(ctx context.Context, em utils.Connection, s Settings) (destroy func(
 		return nil, err
 	}
 	destroy = func() error {
-		fmt.Fprintln(os.Stderr, "Removing the lab, about 10 seconds...")
+		fmt.Fprintln(os.Stderr, "Removing what the setup made, about 10 seconds...")
 		defer os.RemoveAll(dir)
 		// Not ctx: Ctrl-C must not stop this, or something would be left behind.
 		ctx, stop := context.WithTimeout(context.WithoutCancel(ctx), s.DestroyTimeout)

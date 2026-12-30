@@ -51,7 +51,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "cloud9_env",
+        "kind": "cloud9_environment",
         "cloud9": {
           "role_exceeds_required": false,
           "role_arn": "arn:aws:iam::111122223333:role/cloud9-dev-scoped"
@@ -62,7 +62,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: cloud9_env
+      value: cloud9_environment
     - field: properties.compute.cloud9.role_exceeds_required
       op: eq
       value: true
@@ -88,7 +88,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: cloud9_env
+          kind: cloud9_environment
           cloud9:
             role_exceeds_required: true
             role_arn: "arn:aws:iam::111122223333:role/cloud9-admin"
@@ -103,7 +103,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: cloud9_env
+          kind: cloud9_environment
           cloud9:
             role_exceeds_required: false
             role_arn: "arn:aws:iam::111122223333:role/cloud9-dev-scoped"

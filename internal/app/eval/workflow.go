@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"maps"
+	"reflect"
 	"slices"
 	"sync"
 	"time"
@@ -21,6 +22,7 @@ import (
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
+	"github.com/sufield/stave/internal/core/predicate"
 	"github.com/sufield/stave/internal/util/sets"
 )
 
@@ -615,31 +617,71 @@ func annotateDecidingLayer(report *evaluation.ComplianceReport) {
 	classify(report.MarkerFindings)
 }
 
+// inferDecidingLayer returns the layer where the fix is made, also if the control
+// is about another one: a missing condition for SAML groups is added to the trust
+// policy, so the layer is trust_policy. The first field that stands for a specific
+// layer decides. Fields like identity.kind stand for none, so they only count when
+// no other field does. A fix outside these layers, e.g. in a CloudFormation
+// template or a setting of the role, has no layer.
 func inferDecidingLayer(trace []evaluation.MatchedClause) evaluation.DecidingLayer {
+	var general evaluation.DecidingLayer
+	outside := false
 	for _, mc := range trace {
+		if mc.Operator == predicate.OpNe && reflect.DeepEqual(mc.ObservedValue, mc.ExpectedValue) {
+			continue // The trace also lists clauses that hold.
+		}
 		key := string(mc.ObservationKey)
 		switch {
-		case hasAnyPrefix(key, "identity.scp."):
+		case mc.Operator == predicate.OpMissing, // A tag to set, or data to collect again.
+			hasAnyPrefix(key, "identity.role.session_duration_excessive",
+				"identity.role.agent_session_duration_excessive", "identity.federation.session_exceeds_threshold",
+				"identity.analyzer.", "identity.policy.cross_account_missing_org_id", "identity.resource_policy.",
+				"identity.role.is_unused", "identity.nhi_ratio_excessive", "identity.account.has_iam_users_in_management",
+				"identity.management_account.", "identity.tags.", "identity.access_advisor.",
+				"identity.saml.entity_id_tracked"):
+			outside = true
+		case hasAnyPrefix(key, "identity.trust.oidc.has_oidc_trust", "identity.trust.allows_oidc_cicd",
+			"identity.trust.is_third_party", "identity.trust.allows_external_assume",
+			"identity.vendor_trust.is_external_vendor", "identity.trust_policy.has_identity_federation_trust"):
+			general = evaluation.LayerIdentityPolicy // They say which roles the control is about.
+		case hasAnyPrefix(key, "identity.trust.oidc.has_admin_permissions", "identity.vendor_trust.reachable_sensitive_count",
+			"identity.roles_anywhere.mapped_role_", "identity.role.boundary_requires_boundary_on_created",
+			"identity.intent_match.", "identity.permission_drift.", "iam.has_broad_list_permissions", "account.oauth."):
+			return evaluation.LayerIdentityPolicy
+		case hasAnyPrefix(key, "identity.scp.", "scp.", "identity.tag_auth.sensitive_actions_tag_gated",
+			"identity.tag_auth.tag_mutation_locked", "identity.tag_auth.tagger_role_protected",
+			"identity.escalation.ec2_createtags_sg."):
 			return evaluation.LayerSCPCeiling
-		case hasAnyPrefix(key, "identity.role.boundary", "identity.nep.boundary",
-			"identity.escalation.delete_boundary"):
+		case hasAnyPrefix(key, "identity.role.boundary", "identity.role.has_boundary",
+			"identity.role.has_permissions_boundary", "identity.nep.boundary"):
 			return evaluation.LayerPermissionBoundary
 		case hasAnyPrefix(key, "identity.trust", "identity.role.cross_account_trust",
-			"identity.vendor_trust"):
+			"identity.role.principal_is_account_root", "identity.vendor_trust",
+			"identity.role.lambda_scoped", "identity.role.cross_env.", "identity.role_chain_depth",
+			"identity.federation.trust_scoped_to_groups", "identity.federation.saml_audience_restricted",
+			"identity.federation.requires_session_tags"):
 			return evaluation.LayerTrustPolicy
-		case hasAnyPrefix(key, "organization.rcp"):
+		case hasAnyPrefix(key, "organization.rcp", "identity.tag_auth.session_tag_injection_blocked"):
 			return evaluation.LayerResourcePolicy
-		case hasAnyPrefix(key, "identity.federation", "identity.sso", "identity.roles_anywhere"):
+		case hasAnyPrefix(key, "identity.federation", "identity.sso", "identity.oidc.",
+			"identity.roles_anywhere", "identity.user.created_after_federation",
+			"identity.user_count_excessive",
+			"iam.federation_recommended_but_missing"):
 			return evaluation.LayerFederation
 		case hasAnyPrefix(key, "identity.credentials", "identity.access_keys",
 			"identity.mfa", "identity.password", "identity.console_access",
-			"identity.console_password", "identity.root"):
+			"identity.console_password", "identity.root", "identity.certificates.",
+			"identity.role.long_lived_keys_present", "identity.cicd.uses_long_lived_keys",
+			"identity.cicd.ai_provider.", "identity.policies.has_quarantine_policy"):
 			return evaluation.LayerCredentialManagement
 		case hasAnyPrefix(key, "identity."):
-			return evaluation.LayerIdentityPolicy
+			general = evaluation.LayerIdentityPolicy
 		}
 	}
-	return ""
+	if outside {
+		return ""
+	}
+	return general
 }
 
 func hasAnyPrefix(s string, prefixes ...string) bool {

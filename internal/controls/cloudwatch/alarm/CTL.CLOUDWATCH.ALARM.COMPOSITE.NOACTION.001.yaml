@@ -31,7 +31,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudwatch_alarm]
+applicable_asset_types: [aws_cloudwatch_composite_alarm]
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -102,7 +102,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:cloudwatch:us-east-1:111122223333:alarm:DBOverloadCascade"
-      asset_type: aws_composite_alarm
+      asset_type: aws_cloudwatch_composite_alarm
       vendor: aws
       properties:
         monitoring:
@@ -117,7 +117,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:cloudwatch:us-east-1:111122223333:alarm:DBOverloadCascade"
-      asset_type: aws_composite_alarm
+      asset_type: aws_cloudwatch_composite_alarm
       vendor: aws
       properties:
         monitoring:

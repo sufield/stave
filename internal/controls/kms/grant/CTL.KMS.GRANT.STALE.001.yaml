@@ -60,7 +60,7 @@ remediation:
   example: |
     {
       "cryptography": {
-        "kind": "kms_key",
+        "kind": "key",
         "rotation": {
           "enabled": true
         },
@@ -73,7 +73,7 @@ unsafe_predicate:
   all:
     - field: properties.cryptography.kind
       op: eq
-      value: kms_key
+      value: key
     - field: properties.cryptography.rotation.enabled
       op: eq
       value: true
@@ -100,7 +100,7 @@ tests:
       vendor: aws
       properties:
         cryptography:
-          kind: kms_key
+          kind: key
           rotation:
             enabled: true
           grants:
@@ -113,7 +113,7 @@ tests:
       vendor: aws
       properties:
         cryptography:
-          kind: kms_key
+          kind: key
           rotation:
             enabled: true
           grants:
@@ -126,7 +126,7 @@ tests:
       vendor: aws
       properties:
         cryptography:
-          kind: kms_key
+          kind: key
           rotation:
             enabled: false
           grants:

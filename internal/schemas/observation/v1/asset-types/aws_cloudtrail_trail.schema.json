@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudtrail_trail",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudtrail_trail observations. 67 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudtrail_trail observations. 65 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "audit": {
       "additionalProperties": true,
@@ -587,37 +587,6 @@
             "boolean",
             "null"
           ]
-        }
-      }
-    },
-    "logging": {
-      "additionalProperties": true,
-      "properties": {
-        "kind": {
-          "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001, CTL.CLOUDTRAIL.LAKE.RETENTION.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "lake": {
-          "additionalProperties": true,
-          "properties": {
-            "kms_key_configured": {
-              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "retention_days_sufficient": {
-              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.RETENTION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         }
       }
     },

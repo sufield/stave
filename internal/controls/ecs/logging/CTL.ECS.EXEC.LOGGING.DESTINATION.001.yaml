@@ -32,7 +32,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_ecs_task_definition]
+applicable_asset_types: [aws_ecs_service]
 params:
   attack_stage: detection_evasion
   blast_radius:
@@ -79,7 +79,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:ecs:us-east-1:111122223333:cluster/prod-api"
-      asset_type: aws_ecs_task_definition
+      asset_type: aws_ecs_service
       vendor: aws
       properties:
         container:
@@ -91,7 +91,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:ecs:us-east-1:111122223333:cluster/prod-api"
-      asset_type: aws_ecs_task_definition
+      asset_type: aws_ecs_service
       vendor: aws
       properties:
         container:
@@ -104,7 +104,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:ecs:us-east-1:111122223333:cluster/prod-api"
-      asset_type: aws_ecs_task_definition
+      asset_type: aws_ecs_service
       vendor: aws
       properties:
         container:

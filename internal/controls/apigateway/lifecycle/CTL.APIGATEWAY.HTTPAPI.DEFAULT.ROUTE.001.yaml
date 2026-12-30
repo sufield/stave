@@ -32,7 +32,7 @@ subtractive_category:
   - S04
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigatewayv2_api]
 params:
   attack_stage: discovery
 remediation:
@@ -50,7 +50,7 @@ remediation:
   example: |
     {
       "api": {
-        "kind": "apigateway_http_api",
+        "kind": "http_api",
         "routes": {
           "has_default_route": false
         }
@@ -60,7 +60,7 @@ unsafe_predicate:
   all:
     - field: properties.api.kind
       op: eq
-      value: apigateway_http_api
+      value: http_api
     - field: properties.api.routes.has_default_route
       op: eq
       value: true

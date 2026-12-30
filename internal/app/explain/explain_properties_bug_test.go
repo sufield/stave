@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/internal/core/contracts"
+	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/predicate"
 )
 
@@ -13,7 +14,7 @@ func TestBuildMinimalObservation_NoNestedPropertiesKey(t *testing.T) {
 		{Path: "properties", Op: predicate.OpPresent, Value: "example"},
 	}
 
-	obs := buildMinimalObservation(fields, rules)
+	obs := buildMinimalObservation(&policy.ControlDefinition{}, fields, rules)
 	assets, ok := obs["assets"].([]map[string]any)
 	if !ok || len(assets) == 0 {
 		t.Fatalf("expected non-empty assets slice")

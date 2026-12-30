@@ -25,7 +25,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_inspector2_account
+  - aws_inspector2_config
 params:
   attack_stage: exfiltration
 observation_fields:
@@ -43,7 +43,7 @@ remediation:
   example: |
     {
       "governance": {
-        "kind": "inspector2_account",
+        "kind": "inspector_config",
         "inspector": {
           "encryption": {
             "uses_cmk": true
@@ -55,7 +55,7 @@ unsafe_predicate:
   all:
     - field: properties.governance.kind
       op: eq
-      value: inspector2_account
+      value: inspector_config
     - field: properties.governance.inspector.encryption.uses_cmk
       op: eq
       value: false
@@ -64,11 +64,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:inspector2:us-east-1:111122223333:account"
-      asset_type: aws_inspector2_account
+      asset_type: aws_inspector2_config
       vendor: aws
       properties:
         governance:
-          kind: inspector2_account
+          kind: inspector_config
           inspector:
             encryption:
               uses_cmk: false
@@ -76,11 +76,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:inspector2:us-east-1:111122223333:account"
-      asset_type: aws_inspector2_account
+      asset_type: aws_inspector2_config
       vendor: aws
       properties:
         governance:
-          kind: inspector2_account
+          kind: inspector_config
           inspector:
             encryption:
               uses_cmk: true
@@ -88,8 +88,8 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:inspector2:us-east-1:111122223333:account"
-      asset_type: aws_inspector2_account
+      asset_type: aws_inspector2_config
       vendor: aws
       properties:
         governance:
-          kind: inspector2_account
+          kind: inspector_config

@@ -27,7 +27,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_efs_file_system, aws_efs_filesystem]
+applicable_asset_types: [aws_efs_file_system]
 params:
   base_impact: 8
   attack_stage: exfiltration

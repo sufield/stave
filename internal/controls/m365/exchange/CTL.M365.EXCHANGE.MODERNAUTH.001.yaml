@@ -9,7 +9,7 @@ severity: critical
 compliance:
   cis_m365_v4: "10.1"
   nist_800_53_r5: "IA-2"
-  hipaa: "164.312(e)(1)"
+  hipaa: "164.312(d)"
   soc2: "CC6.1"
 scope_tags: [m365]
 taxonomy:

@@ -33,7 +33,7 @@
     },
     {
       "id": "subnet-priv-a-01",
-      "type": "aws_subnet",
+      "type": "aws_vpc_subnet",
       "vendor": "aws",
       "properties": {
         "network": {
@@ -52,7 +52,7 @@
     },
     {
       "id": "subnet-priv-b-01",
-      "type": "aws_subnet",
+      "type": "aws_vpc_subnet",
       "vendor": "aws",
       "properties": {
         "network": {
@@ -159,7 +159,7 @@
     },
     {
       "id": "fl-0vpc1234abcdef567",
-      "type": "aws_flow_log",
+      "type": "aws_vpc_flow_log",
       "vendor": "aws",
       "properties": {
         "network": {

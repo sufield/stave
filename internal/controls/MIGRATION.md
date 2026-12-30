@@ -46,7 +46,8 @@ warnings for `ctrl.v1` and `ctrl.v1.0.x`:
 
 `CONTROL_ORDER_ON_STRING`, `CONTROL_UNDECLARED_FIELD`,
 `CONTROL_UNKNOWN_ASSET_TYPE` and `CONTROL_SHADOWS_BUILTIN` are warnings
-at every version.
+at every version. `CONTROL_KIND_TYPE_MISMATCH` is an error at every version:
+the control asks for a kind that its asset type never has.
 
 **Stave releases older than this one reject `ctrl.v1.1.0`.** Keep
 `ctrl.v1` for controls that older Stave must also load.

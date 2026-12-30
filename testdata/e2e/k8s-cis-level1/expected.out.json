@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -14,7 +14,7 @@
       },
       "overall": "98d6ea9656c6a032a802937950763804cb282f32e02100bd72d5b72288686cda"
     },
-    "policy_fingerprint": "aa04f40eb6bf986f911b2032529d7abf0d92b95660335948f2d5adb51376698a",
+    "policy_fingerprint": "894bbf8217d1db781f3e3f3b0df60c0538d2535c04d33ad40196f9b7728d341b",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -154,6 +154,44 @@
   "findings": [],
   "chain_findings": [
     {
+      "finding_id": "sha256:a545016c228f40e7",
+      "chain": "k8s_anonymous_access_path",
+      "asset_id": "apiserver-dev-01",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
+      "controls_failing": [
+        "CTL.K8S.APISERVER.ANON.001",
+        "CTL.K8S.APISERVER.AUDIT.001"
+      ],
+      "missing_safeguards": [
+        "CTL.K8S.KUBELET.ANON.001"
+      ],
+      "severity": "critical",
+      "narrative": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n Failing: CTL.K8S.APISERVER.ANON.001, CTL.K8S.APISERVER.AUDIT.001.",
+      "attack_stages": [
+        "detection_evasion",
+        "initial_access"
+      ]
+    },
+    {
+      "finding_id": "sha256:7f6db413af71d499",
+      "chain": "k8s_anonymous_access_path",
+      "asset_id": "apiserver-staging-01",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
+      "controls_failing": [
+        "CTL.K8S.APISERVER.ANON.001",
+        "CTL.K8S.APISERVER.AUDIT.001"
+      ],
+      "missing_safeguards": [
+        "CTL.K8S.KUBELET.ANON.001"
+      ],
+      "severity": "critical",
+      "narrative": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n Failing: CTL.K8S.APISERVER.ANON.001, CTL.K8S.APISERVER.AUDIT.001.",
+      "attack_stages": [
+        "detection_evasion",
+        "initial_access"
+      ]
+    },
+    {
       "finding_id": "sha256:5f12ef4e890ff5bf",
       "chain": "k8s_etcd_exposure_path",
       "asset_id": "etcd-dev-01",
@@ -184,19 +222,50 @@
       ]
     }
   ],
-  "unchecked_chains": [
+  "near_miss_chains": [
     {
       "chain": "k8s_anonymous_access_path",
-      "severity": "critical",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
       "controls_failing": [
-        "CTL.K8S.APISERVER.ANON.001",
-        "CTL.K8S.KUBELET.ANON.001",
-        "CTL.K8S.APISERVER.AUDIT.001"
+        "CTL.K8S.KUBELET.ANON.001"
       ],
-      "controls_undecided": [],
-      "missing_fields": [
-        "account_id"
-      ]
+      "missing_control": "CTL.K8S.APISERVER.ANON.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "kubelet-dev-node-01"
+    },
+    {
+      "chain": "k8s_anonymous_access_path",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
+      "controls_failing": [
+        "CTL.K8S.KUBELET.ANON.001"
+      ],
+      "missing_control": "CTL.K8S.APISERVER.AUDIT.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "kubelet-dev-node-01"
+    },
+    {
+      "chain": "k8s_anonymous_access_path",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
+      "controls_failing": [
+        "CTL.K8S.KUBELET.ANON.001"
+      ],
+      "missing_control": "CTL.K8S.APISERVER.ANON.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "kubelet-staging-node-01"
+    },
+    {
+      "chain": "k8s_anonymous_access_path",
+      "description": "Both API server and kubelet accept anonymous requests with no audit logging. Full cluster compromise with no evidence trail.\n",
+      "controls_failing": [
+        "CTL.K8S.KUBELET.ANON.001"
+      ],
+      "missing_control": "CTL.K8S.APISERVER.AUDIT.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "kubelet-staging-node-01"
     }
   ],
   "issues": [
@@ -374,7 +443,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens4033639851",
       "observations": "observations"
     }
   }

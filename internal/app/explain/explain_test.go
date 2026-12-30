@@ -215,7 +215,7 @@ func TestBuildMinimalObservation_HasRequiredKeys(t *testing.T) {
 		{Path: "properties.public", Op: predicate.OpEq, Value: true},
 	}
 
-	obs := buildMinimalObservation(fields, rules)
+	obs := buildMinimalObservation(&policy.ControlDefinition{}, fields, rules)
 	if obs["schema_version"] == nil {
 		t.Fatal("missing schema_version")
 	}
@@ -274,5 +274,12 @@ func TestResolveRuleValue_FromParam(t *testing.T) {
 	}
 	if comment == "" {
 		t.Fatal("expected comment for param-resolved value")
+	}
+}
+
+func TestSampleValue_InTakesOneOfTheList(t *testing.T) {
+	r := contracts.ExplainRule{Path: "properties.identity.kind", Op: predicate.OpIn, Value: []any{"iam_user", "iam_role"}}
+	if got := sampleValue(r); got != "iam_user" {
+		t.Errorf("got %v, want iam_user", got)
 	}
 }

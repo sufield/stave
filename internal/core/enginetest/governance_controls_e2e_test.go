@@ -1,7 +1,7 @@
 package enginetest
 
 // E2E tests for CTL.S3.GOVERNANCE.001 (Data Classification Tag Required).
-// Fires when kind=bucket AND tags.data-classification is missing.
+// Fires when kind=bucket AND the tags were collected without data-classification.
 
 import (
 	"testing"
@@ -83,7 +83,7 @@ func assertNoGovFinding(t *testing.T, result *evaluation.ComplianceReport, asset
 func TestGovernance001_TruePositive_NoClassificationTag(t *testing.T) {
 	t.Parallel()
 	ev := govEvaluator(t)
-	bucket := govBucket("untagged-bucket", nil)
+	bucket := govBucket("untagged-bucket", map[string]any{})
 
 	result := ev.Evaluate(govSnapshot(bucket))
 

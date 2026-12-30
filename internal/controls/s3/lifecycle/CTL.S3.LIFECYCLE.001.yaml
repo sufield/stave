@@ -48,9 +48,14 @@ remediation:
     }
 unsafe_predicate:
   all:
-    - field: properties.storage.tags.data-retention
-      op: present
-      value: true
+    - any:
+        - field: properties.storage.tags.data-retention
+          op: present
+          value: true
+        # If the tag list wasn't collected, this is undecided.
+        - field: properties.storage.tags
+          op: eq
+          value: ""
     - field: properties.storage.lifecycle.rules_configured
       op: eq
       value: false
@@ -59,3 +64,40 @@ alternatives:
     check_id: s3_bucket_lifecycle_enabled
     coverage: covered
     note: Both check presence of a lifecycle configuration with at least one enabled rule.
+tests:
+  - name: "tags not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          lifecycle:
+            rules_configured: false
+  - name: "a bucket without the tag passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags: {}
+          lifecycle:
+            rules_configured: false
+  - name: "a tagged bucket fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            data-retention: "x"
+          lifecycle:
+            rules_configured: false

@@ -31,7 +31,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudwatch_alarm]
+applicable_asset_types: [aws_crossaccount_aggregation]
 params:
   attack_stage: impact
   blast_radius:

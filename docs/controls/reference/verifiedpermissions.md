@@ -27,7 +27,7 @@ Amazon Verified Permissions policy store does not have deletion protection enabl
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
+- **Compliance:** iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
 
 Verified Permissions policy store uses AWS-owned encryption key instead of a customer-managed KMS key. Authorization decisions on sensitive data should use customer-controlled encryption for key-policy control, audit visibility via CloudTrail KMS events, and the ability to revoke access by disabling the key. Once a CMK is configured on a policy store it cannot be changed or removed — the decision is permanent.
 

@@ -11,7 +11,7 @@
           }
         }
       },
-      "type": "aws_waf_ip_set",
+      "type": "aws_wafv2_ip_set",
       "vendor": "aws"
     }
   ],

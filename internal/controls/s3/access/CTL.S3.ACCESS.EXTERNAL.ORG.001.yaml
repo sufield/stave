@@ -79,6 +79,10 @@ unsafe_predicate:
       value: phi
     - field: properties.storage.access.external_account_ids
       op: present
+    # If the list wasn't collected, this is undecided.
+    - field: properties.storage.access.external_account_ids
+      op: ne
+      value: []
 forbidden_state:
   all:
     - field: properties.storage.kind
@@ -89,3 +93,41 @@ forbidden_state:
       value: phi
     - field: properties.storage.access.external_account_ids
       op: present
+tests:
+  - name: "access list not collected is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            data-classification: "phi"
+  - name: "an empty list passes"
+    verdict: PASS
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            data-classification: "phi"
+          access:
+            external_account_ids: []
+  - name: "an outside account fails"
+    verdict: VIOLATION
+    asset:
+      asset_id: "test"
+      asset_type: aws_s3_bucket
+      vendor: aws
+      properties:
+        storage:
+          kind: "bucket"
+          tags:
+            data-classification: "phi"
+          access:
+            external_account_ids: ["444455556666"]

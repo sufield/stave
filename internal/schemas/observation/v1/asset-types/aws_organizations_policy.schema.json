@@ -1,0 +1,36 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_organizations_policy",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_organizations_policy observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "scp": {
+      "additionalProperties": true,
+      "properties": {
+        "denies_trail_disruption": {
+          "description": "Read by control(s): CTL.IAM.SCP.TRAIL.PROTECT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_create_account_restriction": {
+          "description": "Read by control(s): CTL.IAM.SCP.CREATEACCOUNT.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "has_dangerous_allows": {
+          "description": "Read by control(s): CTL.IAM.SCP.DANGEROUS.ALLOWS.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_organizations_policy Properties",
+  "type": "object"
+}

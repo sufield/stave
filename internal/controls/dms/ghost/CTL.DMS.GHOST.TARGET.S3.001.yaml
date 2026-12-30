@@ -25,7 +25,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_dms_replication_instance]
+applicable_asset_types: [aws_dms_replication_task]
 params:
   attack_stage: exfiltration
   blast_radius:

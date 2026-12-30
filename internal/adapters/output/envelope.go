@@ -29,6 +29,7 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 		Findings:              findings,
 		IndeterminateFindings: toRemediationFindings(enriched.IndeterminateFindings),
 		UnevaluatedAssets:     enriched.Result.UnevaluatedAssets,
+		UnlistedKinds:         enriched.Result.UnlistedKinds,
 		Assets:                enriched.Result.Assets,
 		MarkerFindings:        toRemediationFindings(enriched.MarkerFindings),
 		SkippedControls:       enriched.Result.SkippedControls,

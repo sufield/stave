@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 Q Business application does not use a customer-managed KMS key. Applications store indexed enterprise documents, conversation history, and retrieval indices. Without a customer-managed key, encryptionConfiguration uses AWS-managed encryption with no customer-controlled key policy. Index-level encryption inherits from the application — no separate index KMS field exists.
 

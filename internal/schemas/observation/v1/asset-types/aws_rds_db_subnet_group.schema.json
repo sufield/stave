@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_rds_db_subnet_group",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_rds_db_subnet_group observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "database": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.RDS.GHOST.SUBNETGROUP.001, CTL.RDS.ORPHAN.SUBNETGROUP.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subnet_group": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_subnet": {
+              "description": "Read by control(s): CTL.RDS.GHOST.SUBNETGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.RDS.ORPHAN.SUBNETGROUP.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_rds_db_subnet_group Properties",
+  "type": "object"
+}

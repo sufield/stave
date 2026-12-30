@@ -117,7 +117,7 @@ An SNS topic has no data protection policy configured. Data protection policies 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** governance
-- **Compliance:** fedramp_moderate: AU-11; hipaa: 164.312(b); nist_800_53_r5: AU-11; pci_dss_v4.0: 10.5.1; soc2: CC7.2;
+- **Compliance:** fedramp_moderate: AU-11; nist_800_53_r5: AU-11; pci_dss_v4.0: 10.5.1; soc2: CC7.2;
 
 SNS delivery status CloudWatch log group has no retention policy (logs retained forever — costly) or retention shorter than 365 days (forensic horizon insufficient). Same baseline pattern as CTL.LAMBDA.LOG.RETENTION.001 and CTL.RDS.LOG.RETENTION.001 — consistent retention floor for every CloudWatch log group across the catalog. Fires only when delivery status logging is enabled (otherwise CTL.SNS.DELIVERY.STATUS.DISABLED.001 covers the wider failure of having no logs at all).
 
@@ -177,9 +177,9 @@ SNS topics must use server-side encryption with a KMS key. Unencrypted topics ex
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SC-12; hipaa: 164.312(a)(2)(iv); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SC-12; iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
 
-SNS topic is encrypted, but with the AWS-managed alias alias/aws/sns instead of a customer-managed KMS key. The AWS-managed alias gives KMS audit visibility and at-rest encryption but no key-policy control, no audit visibility against an account-owned key, and no ability to revoke access by disabling the key. Stave's encryption hierarchy for SNS: no encryption (worst) → SSE with alias/aws/sns (good) → SSE with a CMK (best). Same pattern as CTL.S3.ENCRYPT.CMK.001, CTL.RDS.ENCRYPT.CMK.001, CTL.LAMBDA.ENVIRONMENT.CMK.001, CTL.SQS.ENCRYPT.CMK.001.
+SNS topic is encrypted, but with the AWS-managed alias alias/aws/sns instead of a customer-managed KMS key. The AWS-managed alias gives KMS audit visibility and at-rest encryption but no key-policy control, no audit visibility against an account-owned key, and no ability to revoke access by disabling the key. Stave's encryption hierarchy for SNS: no encryption (worst) → SSE with alias/aws/sns (good) → SSE with a CMK (best). Same pattern as CTL.S3.ENCRYPT.004, CTL.RDS.ENCRYPT.CMK.001, CTL.LAMBDA.ENV.ENCRYPT.001, CTL.SQS.ENCRYPT.CMK.001.
 
 **Remediation:** Create or select a CMK and assign it to the topic (aws sns set-topic-attributes --topic-arn <arn> --attribute-name KmsMasterKeyId --attribute-value arn:aws:kms:...:key/...). Verify the CMK's key policy allows SNS to decrypt for the publisher and subscribers that need the message content.
 
@@ -194,7 +194,7 @@ SNS topic is encrypted, but with the AWS-managed alias alias/aws/sns instead of 
 - **Domain:** exposure
 - **Compliance:** cis_aws_v3.0: 2.1.2; fedramp_moderate: SC-8; hipaa: 164.312(e)(1); iso_27001_2022: A.8.20; nist_800_53_r5: SC-8, SC-13; pci_dss_v4.0: 4.1, 4.2; soc2: CC6.1, CC6.7;
 
-SNS topic policy does not include a Deny statement gated on aws:SecureTransport: false. Without that deny, publishers can call sns:Publish over HTTP — message body, message attributes, and SNS API parameters traverse the network unencrypted. SNS at-rest encryption (CTL.SNS.ENCRYPT.001 / .CMK.001) protects the message after it lands in the topic; this control protects the message while it is on the wire from publisher to SNS. Same enforcement pattern as CTL.S3.TLS.001 and CTL.SQS.ENCRYPT.TRANSPORT.001 — a Deny statement with aws:SecureTransport: false is the canonical SNS HTTPS enforcement.
+SNS topic policy does not include a Deny statement gated on aws:SecureTransport: false. Without that deny, publishers can call sns:Publish over HTTP — message body, message attributes, and SNS API parameters traverse the network unencrypted. SNS at-rest encryption (CTL.SNS.ENCRYPT.001 / .CMK.001) protects the message after it lands in the topic; this control protects the message while it is on the wire from publisher to SNS. Same enforcement pattern as CTL.S3.ENCRYPT.002 and CTL.SQS.ENCRYPT.TRANSPORT.001 — a Deny statement with aws:SecureTransport: false is the canonical SNS HTTPS enforcement.
 
 **Remediation:** Add a Deny statement to the topic policy: {"Effect":"Deny","Principal":"*","Action":"sns:*", "Resource":"<topic-arn>","Condition": {"Bool":{"aws:SecureTransport":"false"}}}. Apply via aws sns set-topic-attributes --topic-arn <arn> --attribute-name Policy --attribute-value <policy-json>. Verify all publishers use the HTTPS endpoint.
 

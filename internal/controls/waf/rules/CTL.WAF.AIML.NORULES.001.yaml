@@ -28,7 +28,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_waf_web_acl]
+applicable_asset_types: [aws_wafv2_web_acl]
 params:
   attack_stage: initial_access
 observation_fields:
@@ -68,7 +68,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/aiml-acl/abc123"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_web_acl
       vendor: aws
       properties:
         waf:
@@ -82,7 +82,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/aiml-acl/def456"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_web_acl
       vendor: aws
       properties:
         waf:
@@ -96,7 +96,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/web-acl/ghi789"
-      asset_type: aws_waf_web_acl
+      asset_type: aws_wafv2_web_acl
       vendor: aws
       properties:
         waf:

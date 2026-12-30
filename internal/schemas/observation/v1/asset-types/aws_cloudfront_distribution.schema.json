@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudfront_distribution",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudfront_distribution observations. 74 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudfront_distribution observations. 68 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "api": {
       "additionalProperties": true,
@@ -135,13 +135,6 @@
             },
             "enabled": {
               "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.DISABLED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "fronting_distributions_consistent": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.MULTIDIST.SAMEORIGIN.001",
               "type": [
                 "boolean",
                 "null"
@@ -336,13 +329,6 @@
                 "null"
               ]
             },
-            "oac_referenced": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.OAC.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "origin_allows_weak_tls": {
               "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.TLS.VERSION.001",
               "type": [
@@ -401,13 +387,6 @@
             },
             "origin_uses_s3_website_endpoint": {
               "description": "Read by control(s): CTL.CLOUDFRONT.ORIGIN.S3.WEBSITE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "policy_referenced": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.POLICY.001",
               "type": [
                 "boolean",
                 "null"
@@ -518,18 +497,6 @@
             }
           }
         },
-        "function": {
-          "additionalProperties": true,
-          "properties": {
-            "association_count": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.FUNCTION.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
-        },
         "geo_restriction_required_but_missing": {
           "description": "Read by control(s): CTL.CLOUDFRONT.GEO.001",
           "type": [
@@ -537,36 +504,12 @@
             "null"
           ]
         },
-        "key_group": {
-          "additionalProperties": true,
-          "properties": {
-            "distribution_count": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.KEYGROUP.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
-        },
         "kind": {
-          "description": "Read by 72 controls: CTL.CLOUDFRONT.ACCESS.GEORESTRICTION.BLOCKLIST.001, CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001, CTL.CLOUDFRONT.ACCESS.NOSIGNING.001, …",
+          "description": "Read by 65 controls: CTL.CLOUDFRONT.ACCESS.GEORESTRICTION.BLOCKLIST.001, CTL.CLOUDFRONT.ACCESS.LEGACYKEY.001, CTL.CLOUDFRONT.ACCESS.NOSIGNING.001, …",
           "type": [
             "string",
             "null"
           ]
-        },
-        "lambda_edge": {
-          "additionalProperties": true,
-          "properties": {
-            "association_count": {
-              "description": "Read by control(s): CTL.CLOUDFRONT.LIFECYCLE.ORPHAN.LAMBDAEDGE.001",
-              "type": [
-                "number",
-                "null"
-              ]
-            }
-          }
         },
         "logging": {
           "additionalProperties": true,
@@ -622,37 +565,6 @@
             "boolean",
             "null"
           ]
-        },
-        "response_headers_policy": {
-          "additionalProperties": true,
-          "properties": {
-            "cors": {
-              "additionalProperties": true,
-              "properties": {
-                "allows_wildcard_origin": {
-                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "configured": {
-                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "credentials_allowed": {
-                  "description": "Read by control(s): CTL.CLOUDFRONT.CORS.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                }
-              }
-            }
-          }
         },
         "security_headers": {
           "additionalProperties": true,
@@ -742,14 +654,42 @@
         }
       }
     },
-    "identity": {
+    "dns_service": {
       "additionalProperties": true,
       "properties": {
-        "tags": {
+        "is_private_zone": {
+          "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "network": {
+      "additionalProperties": true,
+      "properties": {
+        "elb": {
           "additionalProperties": true,
           "properties": {
-            "environment": {
-              "description": "Read by control(s): CTL.LIFECYCLE.STAGING.STALE.001"
+            "is_internet_facing": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "shield": {
+          "additionalProperties": true,
+          "properties": {
+            "protected": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         }

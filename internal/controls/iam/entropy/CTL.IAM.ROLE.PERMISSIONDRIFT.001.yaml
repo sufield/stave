@@ -13,7 +13,6 @@ description: >
 domain: identity
 severity: high
 compliance:
-  hipaa: "164.312(a)(2)(i)"
   cis_aws_v3.0: "1.12"
   nist_800_53_r5: "AC-2"
   fedramp_moderate: "AC-2"
@@ -53,7 +52,7 @@ remediation:
   example: |
     {
       "identity": {
-        "kind": "iam_role",
+        "kind": "role",
         "role_age_days": 180,
         "access_advisor": { "available": true },
         "permission_drift": {
@@ -67,7 +66,7 @@ unsafe_predicate:
   all:
     - field: properties.identity.kind
       op: eq
-      value: iam_role
+      value: role
     - field: properties.identity.role_age_days
       op: gt
       value: 90
@@ -86,11 +85,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/clean-role"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           role_age_days: 180
           access_advisor:
             available: true
@@ -102,11 +101,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:iam::123:role/drifted-role"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           role_age_days: 365
           access_advisor:
             available: true
@@ -118,11 +117,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/new-role"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           role_age_days: 45
           access_advisor:
             available: true
@@ -134,11 +133,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:iam::123:role/override-role"
-      asset_type: iam_role
+      asset_type: aws_iam_role
       vendor: aws
       properties:
         identity:
-          kind: iam_role
+          kind: role
           role_age_days: 540
           access_advisor:
             available: true

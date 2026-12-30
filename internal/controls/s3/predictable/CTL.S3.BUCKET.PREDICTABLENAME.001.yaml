@@ -47,7 +47,7 @@ remediation:
   example: |
     {
       "storage": {
-        "kind": "s3_bucket",
+        "kind": "bucket",
         "bucket": {
           "name_pattern_service": "none",
           "uses_account_regional_namespace": true
@@ -58,7 +58,7 @@ unsafe_predicate:
   all:
     - field: properties.storage.kind
       op: eq
-      value: s3_bucket
+      value: bucket
     - field: properties.storage.bucket.name_pattern_service
       op: ne
       value: "none"
@@ -74,7 +74,7 @@ tests:
       vendor: aws
       properties:
         storage:
-          kind: s3_bucket
+          kind: bucket
           bucket:
             name_pattern_service: "Glue"
             uses_account_regional_namespace: false
@@ -86,7 +86,7 @@ tests:
       vendor: aws
       properties:
         storage:
-          kind: s3_bucket
+          kind: bucket
           bucket:
             name_pattern_service: "Glue"
             uses_account_regional_namespace: true
@@ -98,7 +98,7 @@ tests:
       vendor: aws
       properties:
         storage:
-          kind: s3_bucket
+          kind: bucket
           bucket:
             name_pattern_service: "none"
             uses_account_regional_namespace: false

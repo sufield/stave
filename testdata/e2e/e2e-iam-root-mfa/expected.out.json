@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "6293e0c00fb341fb493e6653d0c3802e1b7f83ddecc37dbd50a798c7fbec8c30"
     },
-    "policy_fingerprint": "9c7f809e660930da88b05b5208dd5d7826e67d89ab1e8c75ce3c493ee5993f47",
+    "policy_fingerprint": "70e58b13d774bfc38b878dd03c7c4f1f78928151313042b1dab40db03ce355e9",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -96,7 +96,59 @@
           "asset_type": "aws_iam_account"
         }
       },
-      "exploitability": "reachable",
+      "exploitability": "one_away",
+      "near_miss_chains": [
+        {
+          "chain_id": "chegg_root_credential_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.CRED.ROTATION.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.IAM.ROOT.MFA.001"
+          ],
+          "description": "Chegg incident shape (2018): former contractor used shared ROOT credentials to exfiltrate 40M user records from S3. The FTC issued a consent order. Invariants: root credentials should not exist on member accounts (centralized root management), and root access should never be shared. This chain fires when centralized root management is not enabled AND root credentials exist AND root MFA is missing.\n"
+        },
+        {
+          "chain_id": "chegg_root_credential_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROOT.ACCESSKEY.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.IAM.ROOT.MFA.001"
+          ],
+          "description": "Chegg incident shape (2018): former contractor used shared ROOT credentials to exfiltrate 40M user records from S3. The FTC issued a consent order. Invariants: root credentials should not exist on member accounts (centralized root management), and root access should never be shared. This chain fires when centralized root management is not enabled AND root credentials exist AND root MFA is missing.\n"
+        },
+        {
+          "chain_id": "root_compromise_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.POLICY.ADMIN.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.IAM.ROOT.MFA.001"
+          ],
+          "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n"
+        },
+        {
+          "chain_id": "root_compromise_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROOT.ACCESSKEY.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.IAM.ROOT.MFA.001"
+          ],
+          "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n"
+        },
+        {
+          "chain_id": "root_compromise_path",
+          "chain_severity": "critical",
+          "missing_control": "CTL.IAM.ROOT.HWMFA.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.IAM.ROOT.MFA.001"
+          ],
+          "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n"
+        }
+      ],
       "reasoning_trace": [
         {
           "predicate_expr": "identity.kind eq \"account\"",
@@ -174,7 +226,64 @@
         "388f0ebf5470",
         "7d8c16616d67"
       ],
-      "deciding_layer": "identity_policy"
+      "deciding_layer": "credential_management"
+    }
+  ],
+  "near_miss_chains": [
+    {
+      "chain": "chegg_root_credential_path",
+      "description": "Chegg incident shape (2018): former contractor used shared ROOT credentials to exfiltrate 40M user records from S3. The FTC issued a consent order. Invariants: root credentials should not exist on member accounts (centralized root management), and root access should never be shared. This chain fires when centralized root management is not enabled AND root credentials exist AND root MFA is missing.\n",
+      "controls_failing": [
+        "CTL.IAM.ROOT.MFA.001"
+      ],
+      "missing_control": "CTL.IAM.CRED.ROTATION.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "aws-account-root"
+    },
+    {
+      "chain": "chegg_root_credential_path",
+      "description": "Chegg incident shape (2018): former contractor used shared ROOT credentials to exfiltrate 40M user records from S3. The FTC issued a consent order. Invariants: root credentials should not exist on member accounts (centralized root management), and root access should never be shared. This chain fires when centralized root management is not enabled AND root credentials exist AND root MFA is missing.\n",
+      "controls_failing": [
+        "CTL.IAM.ROOT.MFA.001"
+      ],
+      "missing_control": "CTL.IAM.ROOT.ACCESSKEY.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "aws-account-root"
+    },
+    {
+      "chain": "root_compromise_path",
+      "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n",
+      "controls_failing": [
+        "CTL.IAM.ROOT.MFA.001"
+      ],
+      "missing_control": "CTL.IAM.POLICY.ADMIN.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "aws-account-root"
+    },
+    {
+      "chain": "root_compromise_path",
+      "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n",
+      "controls_failing": [
+        "CTL.IAM.ROOT.MFA.001"
+      ],
+      "missing_control": "CTL.IAM.ROOT.ACCESSKEY.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "aws-account-root"
+    },
+    {
+      "chain": "root_compromise_path",
+      "description": "Root account lacks fundamental protections. Without MFA, with active access keys, and with admin policies attached — a single credential theft gives unrestricted account control. This is the highest-impact identity chain.\n",
+      "controls_failing": [
+        "CTL.IAM.ROOT.MFA.001"
+      ],
+      "missing_control": "CTL.IAM.ROOT.HWMFA.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "aws-account-root"
     }
   ],
   "issues": [
@@ -292,7 +401,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens432635900",
       "observations": "observations"
     }
   }

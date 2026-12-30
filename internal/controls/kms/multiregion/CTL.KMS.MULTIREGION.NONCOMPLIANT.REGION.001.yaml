@@ -15,8 +15,7 @@ description: >
   ciphertext, decrypt it locally with the replica, and the
   plaintext exists in the non-compliant region for the
   duration of that operation. Same data residency
-  inheritance pattern as CTL.S3.BUCKET.REGION.RESIDENCY.001
-  and CTL.RDS.SNAPSHOT.RESIDENCY.001.
+  inheritance pattern as CTL.S3.REGION.001.
 domain: governance
 severity: high
 compliance:

@@ -252,7 +252,7 @@ diffs are just the commit hash line.
 
 ## Identity: Stave is a Formal Proof System
 
-Stave is a **policy evaluation engine for JSON-represented infrastructure**. The engine knows nothing about AWS, GCP, Azure, or any specific cloud service. It evaluates predicates against `properties.*` paths on assets with open-ended `type` and `vendor` strings.
+Stave is a **policy evaluation engine for JSON-represented infrastructure**. The engine knows nothing about AWS or any other cloud service. It evaluates predicates against `properties.*` paths on assets with open-ended `type` and `vendor` strings.
 
 ### Proven with zero engine changes — 299 controls, 32 domains, 5 vendors
 
@@ -283,7 +283,7 @@ construction time via `NewControlID`, `NewDigest`, etc.).
 
 1. Control YAML files in `controls/{domain}/`
 2. Property namespace in `docs/contract/README.md`
-3. Pack entry in `internal/builtin/pack/embedded/index.yaml`
+3. Pack entry in `internal/adapters/controls/pack/embedded/index.yaml` (a framework pack needs none: it is every control with that mapping)
 4. Embed glob in `internal/controldata/embed.go`
 5. Profile constant in `cmd/apply/profile.go` (optional)
 6. E2E test fixture with golden output
@@ -303,8 +303,7 @@ construction time via `NewControlID`, `NewDigest`, etc.).
 
 - Give each domain its own property namespace: `properties.storage.*`, `properties.identity.*`, `properties.dns.*`.
 - Use `kind` as the discriminator within a namespace (e.g., `storage.kind: "bucket"`, `identity.kind: "user"`).
-- Share property names across vendors when semantics align (e.g., `storage.access.public_read` works for both S3 and GCS).
-- Use vendor-specific fields when semantics diverge (e.g., `storage.controls.uniform_access_enabled` for GCS only).
+- Share property names across vendors when semantics align.
 - Model each real-world resource as its own asset type — DNS records are `dns_record`, not `s3_bucket_reference`.
 - Keep vendor in the `vendor` field on the asset, not in the property namespace.
 
@@ -337,7 +336,7 @@ Stave's multi-domain capability is a **schema specification**, not code. The obs
 
 - Define new security checks as YAML controls in `controls/` following the ctrl.v1 DSL.
 - Accompany every new control with at least two observation snapshots: one that triggers the finding and one that confirms evaluation works.
-- Place controls in domain-specific subdirectories: `controls/s3/`, `controls/iam/`, `controls/gcs/`, `controls/dns/`.
+- Place controls in domain-specific subdirectories: `controls/s3/`, `controls/iam/`, `controls/dns/`.
 - Controls in `internal/controls/` are embedded in place; a new service directory must also be added to the `go:embed` list in `internal/controls/embed.go` (`make validate-embed` reports a missing one).
 
 ### Don't

@@ -31,7 +31,7 @@ universals:
       aws_apigateway_rest_api:
         generates_security_events: true
         logging_enabled: .api.logging.enabled
-      aws_elb_load_balancer:
+      aws_elb:
         generates_security_events: true
         logging_enabled: .network.logging.access_log_enabled
       aws_vpc:
@@ -170,7 +170,7 @@ universals:
       aws_beanstalk_environment:
         has_metadata_endpoint: true
         enforces_imdsv2: .compute.network.imdsv2_required
-      aws_sagemaker_notebook:
+      aws_sagemaker_notebook_instance:
         has_metadata_endpoint: true
         enforces_imdsv2: .compute.network.imdsv2_required
       aws_emr_cluster:

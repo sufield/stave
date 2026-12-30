@@ -9,7 +9,7 @@
       "vendor": "aws",
       "properties": {
         "messaging": {
-          "kind": "mq_broker",
+          "kind": "broker",
           "access": {
             "publicly_accessible": true
           }

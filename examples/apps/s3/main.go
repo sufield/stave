@@ -52,29 +52,30 @@ func main() {
 	case result.Problems > 0:
 		return
 	case ctx.Err() != nil:
-		fmt.Fprintln(os.Stderr, "Stopped. The lab is removed.")
+		fmt.Fprintln(os.Stderr, "Stopped.")
 		os.Exit(2)
 	case result.Unchecked > 0:
-		fmt.Fprintln(os.Stderr, "No problem was found, but not everything could be checked. The lab is removed.")
+		fmt.Fprintln(os.Stderr, "No problem was found, but not everything could be checked.")
 		os.Exit(5)
 	default:
-		fmt.Fprintln(os.Stderr, "The problem this demo is about was not found. The lab is removed.")
+		fmt.Fprintln(os.Stderr, "The problem this demo is about was not found.")
 		os.Exit(1)
 	}
 }
 
 // stopOnInterrupt returns a context that the first Ctrl-C cancels, so that
-// the program cleans up and exits. The second one exits at once.
+// the program cleans up and exits. The second one exits at once; make demo
+// removes the emulator, and the lab with it, in both cases.
 func stopOnInterrupt() context.Context {
 	ctx, cancel := context.WithCancel(context.Background())
 	signals := make(chan os.Signal, 2)
 	signal.Notify(signals, os.Interrupt, syscall.SIGTERM)
 	go func() {
 		<-signals
-		fmt.Fprintln(os.Stderr, "\nStopping. Removing the lab...\nPress Ctrl-C again to quit at once.")
+		fmt.Fprintln(os.Stderr, "\nStopping...\nPress Ctrl-C again to stop faster. The lab is removed either way.")
 		cancel()
 		<-signals
-		fmt.Fprintln(os.Stderr, "\nQuit. make demo now removes the emulator, and the lab with it. If it can't, run:\n  "+lab.RemoveAll)
+		fmt.Fprintln(os.Stderr, "\nStopped.")
 		os.Exit(2)
 	}()
 	return ctx

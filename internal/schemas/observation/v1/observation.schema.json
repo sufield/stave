@@ -194,6 +194,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "active_directory_domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:active_directory_domain"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_accessanalyzer_analyzer"
               }
             },
@@ -346,6 +365,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_alarm_topic_aggregate"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_alarm_topic_aggregate"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_ami"
               }
             },
@@ -403,6 +441,139 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_apigateway_account"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_account"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_api_key"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_api_key"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_authorizer"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_authorizer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_custom_domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_custom_domain"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_http_route"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_http_route"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_integration"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_integration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_method"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_method"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_apigateway_rest_api"
               }
             },
@@ -414,6 +585,82 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_apigateway_rest_api"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_stage"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_stage"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_usage_plan"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_usage_plan"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_vpc_link"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_vpc_link"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_apigateway_websocket_api"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_apigateway_websocket_api"
               }
             }
           }
@@ -490,6 +737,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_appstream_fleet"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_appstream_image"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_appstream_image"
               }
             }
           }
@@ -897,6 +1163,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_cicd_integration"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cicd_integration"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_clientvpn_endpoint"
               }
             },
@@ -954,6 +1239,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_cloudfront_cache_policy"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_cache_policy"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_cloudfront_distribution"
               }
             },
@@ -965,6 +1269,120 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_cloudfront_distribution"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudfront_function"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_function"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudfront_key_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_key_group"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudfront_origin"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_origin"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudfront_origin_access_control"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_origin_access_control"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudfront_response_headers_policy"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudfront_response_headers_policy"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudtrail_event_data_store"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudtrail_event_data_store"
               }
             }
           }
@@ -992,6 +1410,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_cloudwatch_account"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudwatch_account"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_cloudwatch_alarm"
               }
             },
@@ -1011,6 +1448,44 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_cloudwatch_composite_alarm"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudwatch_composite_alarm"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudwatch_dashboard"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudwatch_dashboard"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_cloudwatch_log_group"
               }
             },
@@ -1022,6 +1497,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_cloudwatch_log_group"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_cloudwatch_log_metric_filter"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_cloudwatch_log_metric_filter"
               }
             }
           }
@@ -1098,6 +1592,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_codebuild_project"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_codebuild_report_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_codebuild_report_group"
               }
             }
           }
@@ -1239,25 +1752,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_cognito_user_pool_client"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_cognito_user_pool_client"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_comprehend_document_classifier"
               }
             },
@@ -1334,6 +1828,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_config_account"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_account"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_config_aggregator"
               }
             },
@@ -1353,6 +1866,63 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_config_conformance_pack"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_conformance_pack"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_config_delivery_channel"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_delivery_channel"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_config_organization"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_organization"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_config_recorder"
               }
             },
@@ -1364,6 +1934,82 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_config_recorder"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_config_remediation"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_remediation"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_config_rule"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_config_rule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_control_tower"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_control_tower"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_crossaccount_aggregation"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_crossaccount_aggregation"
               }
             }
           }
@@ -1402,25 +2048,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_dax_cluster"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_detective"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_detective"
               }
             }
           }
@@ -1505,25 +2132,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_directory_service_directory"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_directory_service_directory"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_dlm_policy"
               }
             },
@@ -1543,6 +2151,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_dms_endpoint"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_dms_endpoint"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_dms_replication_instance"
               }
             },
@@ -1554,6 +2181,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_dms_replication_instance"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_dms_replication_task"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_dms_replication_task"
               }
             }
           }
@@ -1828,25 +2474,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_ec2_subnet"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_ec2_subnet"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_ecr_repository"
               }
             },
@@ -1866,7 +2493,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_ecs_container"
+                "const": "aws_ecs_cluster"
               }
             },
             "required": [
@@ -1876,7 +2503,7 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_ecs_container"
+                "$ref": "urn:stave:schema:asset-type:aws_ecs_cluster"
               }
             }
           }
@@ -1923,6 +2550,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_ecs_task_definition_family"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_ecs_task_definition_family"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_efs_file_system"
               }
             },
@@ -1934,25 +2580,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_efs_file_system"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_efs_filesystem"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_efs_filesystem"
               }
             }
           }
@@ -2531,25 +3158,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_elasticbeanstalk_environment"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_elasticbeanstalk_environment"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_elb"
               }
             },
@@ -2569,7 +3177,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_elb_load_balancer"
+                "const": "aws_elb_account"
               }
             },
             "required": [
@@ -2579,7 +3187,7 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_elb_load_balancer"
+                "$ref": "urn:stave:schema:asset-type:aws_elb_account"
               }
             }
           }
@@ -2588,7 +3196,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_elbv2_load_balancer"
+                "const": "aws_elb_listener"
               }
             },
             "required": [
@@ -2598,7 +3206,64 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_elbv2_load_balancer"
+                "$ref": "urn:stave:schema:asset-type:aws_elb_listener"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_elb_listener_rule"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_elb_listener_rule"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_elb_target_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_elb_target_group"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_emr_account_config"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_emr_account_config"
               }
             }
           }
@@ -2911,6 +3576,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_fms_config"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_fms_config"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_fms_policy"
               }
             },
@@ -2949,25 +3633,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_fsx_filesystem"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_fsx_filesystem"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_glacier_vault"
               }
             },
@@ -2987,25 +3652,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_global_accelerator"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_global_accelerator"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_globalaccelerator_accelerator"
               }
             },
@@ -3017,6 +3663,44 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_globalaccelerator_accelerator"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_glue_catalog"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_glue_catalog"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_glue_connection"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_glue_connection"
               }
             }
           }
@@ -3063,6 +3747,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_glue_ml_transform"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_glue_ml_transform"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_grafana_workspace"
               }
             },
@@ -3074,6 +3777,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_grafana_workspace"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_guardduty_account"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_guardduty_account"
               }
             }
           }
@@ -3101,6 +3823,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_guardduty_organization"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_guardduty_organization"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_iam_account"
               }
             },
@@ -3112,25 +3853,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_iam_account"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_iam_federated_role"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_iam_federated_role"
               }
             }
           }
@@ -3291,25 +4013,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_iam_sso_config"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_iam_sso_config"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_iam_user"
               }
             },
@@ -3329,25 +4032,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_inspector2_account"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_inspector2_account"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_inspector2_config"
               }
             },
@@ -3359,25 +4043,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_inspector2_config"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_inspector2_configuration"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_inspector2_configuration"
               }
             }
           }
@@ -3671,6 +4336,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_lambda_edge_function"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_lambda_edge_function"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_lambda_function"
               }
             },
@@ -3785,6 +4469,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_lightsail_database"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_lightsail_database"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_lightsail_instance"
               }
             },
@@ -3804,7 +4507,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_macie2_account"
+                "const": "aws_log_destination"
               }
             },
             "required": [
@@ -3814,26 +4517,7 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_macie2_account"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_macie2_classification_configuration"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_macie2_classification_configuration"
+                "$ref": "urn:stave:schema:asset-type:aws_log_destination"
               }
             }
           }
@@ -3853,6 +4537,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_macie_config"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_macie_organization"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_macie_organization"
               }
             }
           }
@@ -3975,6 +4678,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_msk_connector"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_msk_connector"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_mwaa_environment"
               }
             },
@@ -4013,44 +4735,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_network_firewall"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_network_firewall"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_network_load_balancer"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_network_load_balancer"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_networkfirewall_firewall"
               }
             },
@@ -4062,6 +4746,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_networkfirewall_firewall"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_networkfirewall_rule_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_networkfirewall_rule_group"
               }
             }
           }
@@ -4089,6 +4792,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_org_logging"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_org_logging"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_organization"
               }
             },
@@ -4108,7 +4830,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_organizations_scp"
+                "const": "aws_organizations_policy"
               }
             },
             "required": [
@@ -4118,7 +4840,7 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_organizations_scp"
+                "$ref": "urn:stave:schema:asset-type:aws_organizations_policy"
               }
             }
           }
@@ -4241,7 +4963,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_ram_share"
+                "const": "aws_rds_cluster"
               }
             },
             "required": [
@@ -4251,7 +4973,45 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_ram_share"
+                "$ref": "urn:stave:schema:asset-type:aws_rds_cluster"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_rds_db_subnet_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_rds_db_subnet_group"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_rds_event_subscription"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_rds_event_subscription"
               }
             }
           }
@@ -4271,6 +5031,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_rds_instance"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_rds_proxy"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_rds_proxy"
               }
             }
           }
@@ -4393,6 +5172,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_resource_access"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_resource_access"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_route53_domain"
               }
             },
@@ -4404,6 +5202,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_route53_domain"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_route53_health_check"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_route53_health_check"
               }
             }
           }
@@ -4442,6 +5259,44 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_route53_record"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_route53_resolver_endpoint"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_route53_resolver_endpoint"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_route53_resolver_rule"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_route53_resolver_rule"
               }
             }
           }
@@ -4621,6 +5476,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_sagemaker_domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_sagemaker_domain"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_sagemaker_endpoint"
               }
             },
@@ -4678,6 +5552,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_sagemaker_model"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_sagemaker_model"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_sagemaker_model_package"
               }
             },
@@ -4708,25 +5601,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_sagemaker_model_package_group"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_sagemaker_notebook"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_sagemaker_notebook"
               }
             }
           }
@@ -4784,25 +5658,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_sagemaker_space"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_sagemaker_training"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_sagemaker_training"
               }
             }
           }
@@ -4887,6 +5742,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_security_lake_organization"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_security_lake_organization"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_securityagent_job"
               }
             },
@@ -4906,25 +5780,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_securityhub_account"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_securityhub_account"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_securityhub_hub"
               }
             },
@@ -4936,6 +5791,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_securityhub_hub"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_securityhub_organization"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_securityhub_organization"
               }
             }
           }
@@ -4974,6 +5848,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_serverlessrepo_application"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_service_identity"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_service_identity"
               }
             }
           }
@@ -5134,6 +6027,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_ssm_document"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_ssm_document"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_ssm_maintenance_window"
               }
             },
@@ -5153,6 +6065,44 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_ssm_managed_instance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_ssm_managed_instance"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_ssm_opscenter"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_ssm_opscenter"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_ssm_parameter"
               }
             },
@@ -5164,6 +6114,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_ssm_parameter"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_ssm_patch_baseline"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_ssm_patch_baseline"
               }
             }
           }
@@ -5240,6 +6209,44 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_stepfunctions_state_machine"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_temporal_analysis"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_temporal_analysis"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_terraform_backend"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_terraform_backend"
               }
             }
           }
@@ -5362,25 +6369,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_transit_gateway_peering_attachment"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_transit_gateway_peering_attachment"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "aws_transit_gateway_route_table"
               }
             },
@@ -5468,25 +6456,6 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:aws_verifiedpermissions_policy_store"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "aws_verifiedpermissions_policystore"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_verifiedpermissions_policystore"
               }
             }
           }
@@ -5628,6 +6597,25 @@
           "if": {
             "properties": {
               "type": {
+                "const": "aws_vpc_network_access_analyzer"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_vpc_network_access_analyzer"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
                 "const": "aws_vpc_network_acl"
               }
             },
@@ -5742,7 +6730,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "aws_waf_web_acl"
+                "const": "aws_wafv2_ip_set"
               }
             },
             "required": [
@@ -5752,7 +6740,26 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:aws_waf_web_acl"
+                "$ref": "urn:stave:schema:asset-type:aws_wafv2_ip_set"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws_wafv2_rule_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:aws_wafv2_rule_group"
               }
             }
           }
@@ -5837,25 +6844,6 @@
           "if": {
             "properties": {
               "type": {
-                "const": "azure_resource"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:azure_resource"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
                 "const": "cisco_device"
               }
             },
@@ -5867,6 +6855,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:cisco_device"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cloudflare_dns_record"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:cloudflare_dns_record"
               }
             }
           }
@@ -5913,7 +6920,7 @@
           "if": {
             "properties": {
               "type": {
-                "const": "gcp_resource"
+                "const": "github_organization"
               }
             },
             "required": [
@@ -5923,26 +6930,7 @@
           "then": {
             "properties": {
               "properties": {
-                "$ref": "urn:stave:schema:asset-type:gcp_resource"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "type": {
-                "const": "gcp_storage_bucket"
-              }
-            },
-            "required": [
-              "type"
-            ]
-          },
-          "then": {
-            "properties": {
-              "properties": {
-                "$ref": "urn:stave:schema:asset-type:gcp_storage_bucket"
+                "$ref": "urn:stave:schema:asset-type:github_organization"
               }
             }
           }
@@ -6000,6 +6988,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:k8s_cluster"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "k8s_cluster_role"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:k8s_cluster_role"
               }
             }
           }
@@ -6171,6 +7178,25 @@
             "properties": {
               "properties": {
                 "$ref": "urn:stave:schema:asset-type:stave_meta"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "vsphere_esxi_host"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "properties": {
+                "$ref": "urn:stave:schema:asset-type:vsphere_esxi_host"
               }
             }
           }

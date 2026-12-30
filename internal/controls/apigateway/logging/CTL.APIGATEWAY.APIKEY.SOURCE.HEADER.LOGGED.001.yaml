@@ -19,7 +19,6 @@ compliance:
   fedramp_moderate: "AU-9, IA-5, SC-28"
   pci_dss_v4.0: "3.5, 8.3, 10.5"
   soc2: "CC6.1, CC6.7"
-  hipaa: "164.312(a)(2)(iv)"
   iso_27001_2022: "A.5.16, A.8.15"
   ccm_v4: ["IAM-13", "LOG-08"]
 scope_tags:
@@ -36,7 +35,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_apigateway_rest_api]
+applicable_asset_types: [aws_apigateway_stage]
 params:
   attack_stage: credential_access
 remediation:

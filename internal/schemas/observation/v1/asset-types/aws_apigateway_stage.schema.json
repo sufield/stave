@@ -1,0 +1,232 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_stage",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_stage observations. 19 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "access_log": {
+          "additionalProperties": true,
+          "properties": {
+            "destination_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.CMK.001, CTL.APIGATEWAY.ACCESSLOG.RETENTION.001, CTL.APIGATEWAY.ACCESSLOG.S3.NODELETE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "format_complete": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.FORMAT.INCOMPLETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_kms_cmk": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.CMK.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_group_retention_days": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.RETENTION.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "s3_delete_protected": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ACCESSLOG.S3.NODELETE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "alarms": {
+          "additionalProperties": true,
+          "properties": {
+            "has_4xx_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.4XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_5xx_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.5XX.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_count_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.COUNT.DDOS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_latency_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.LATENCY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_throttle_alarm": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ALARM.THROTTLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "apikey": {
+          "additionalProperties": true,
+          "properties": {
+            "captured_in_access_log": {
+              "description": "Read by control(s): CTL.APIGATEWAY.APIKEY.SOURCE.HEADER.LOGGED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "source": {
+              "description": "Read by control(s): CTL.APIGATEWAY.APIKEY.SOURCE.HEADER.LOGGED.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "client_cert": {
+          "additionalProperties": true,
+          "properties": {
+            "age_days": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.STALE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.NETWORK.CLIENTCERT.STALE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "execution_log": {
+          "additionalProperties": true,
+          "properties": {
+            "data_trace_enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.DATALOG.001, CTL.APIGATEWAY.EXECLOG.DATAMASK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_production_stage": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.LEVEL.INFO.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "log_level": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.LEVEL.INFO.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "parameter_masking_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.EXECLOG.DATAMASK.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 19 controls: CTL.APIGATEWAY.ACCESSLOG.CMK.001, CTL.APIGATEWAY.ACCESSLOG.FORMAT.INCOMPLETE.001, CTL.APIGATEWAY.ACCESSLOG.RETENTION.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "additionalProperties": true,
+          "properties": {
+            "cross_env_backend": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.CROSSENV.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_credential_vars": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.VARS.CREDENTIALS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_ghost_vars": {
+              "description": "Read by control(s): CTL.APIGATEWAY.STAGE.GHOST.VARS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "waf": {
+          "additionalProperties": true,
+          "properties": {
+            "associated": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.RATELIMIT.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "associated_at_apigateway": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.BYPASS.CF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "associated_at_cloudfront": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.BYPASS.CF.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_rate_based_rule": {
+              "description": "Read by control(s): CTL.APIGATEWAY.WAF.RATELIMIT.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_stage Properties",
+  "type": "object"
+}

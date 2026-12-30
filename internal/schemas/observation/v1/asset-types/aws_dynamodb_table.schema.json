@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_dynamodb_table",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_dynamodb_table observations. 42 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_dynamodb_table observations. 31 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "database": {
       "additionalProperties": true,
@@ -77,81 +77,6 @@
                 "boolean",
                 "null"
               ]
-            },
-            "dax": {
-              "additionalProperties": true,
-              "properties": {
-                "alarm_cache_hit": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ALARM.CACHEHIT.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "alarm_errors": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ALARM.ERRORS.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "encrypted_at_rest": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.REST.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "has_ghost_role": {
-                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXROLE.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "has_ghost_sg": {
-                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXSG.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "has_ghost_subnet": {
-                  "description": "Read by control(s): CTL.DYNAMODB.GHOST.DAXSUBNET.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "role_has_wildcard": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ROLE.BROAD.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "sg_allows_broad": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.SG.BROAD.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "single_node": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.SINGLENODE.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                },
-                "tls_enabled": {
-                  "description": "Read by control(s): CTL.DYNAMODB.DAX.ENCRYPT.TRANSIT.001",
-                  "type": [
-                    "boolean",
-                    "null"
-                  ]
-                }
-              }
             },
             "encryption_mismatch": {
               "description": "Read by control(s): CTL.DYNAMODB.ENCRYPT.DAX.MISMATCH.001",
@@ -322,7 +247,7 @@
           }
         },
         "kind": {
-          "description": "Read by 35 controls: CTL.DYNAMODB.ACCESS.EXPORT.001, CTL.DYNAMODB.ALARM.READCAPACITY.001, CTL.DYNAMODB.ALARM.SYSTEMERRORS.001, …",
+          "description": "Read by 25 controls: CTL.DYNAMODB.ACCESS.EXPORT.001, CTL.DYNAMODB.ALARM.READCAPACITY.001, CTL.DYNAMODB.ALARM.SYSTEMERRORS.001, …",
           "type": [
             "string",
             "null"
@@ -365,25 +290,6 @@
           "description": "Read by control(s): CTL.DATACLASS.TAG.SENSITIVE.UNTAGGED.001",
           "type": [
             "boolean",
-            "null"
-          ]
-        }
-      }
-    },
-    "network": {
-      "additionalProperties": true,
-      "properties": {
-        "has_dynamodb_endpoint": {
-          "description": "Read by control(s): CTL.DYNAMODB.VPC.ENDPOINT.001",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "kind": {
-          "description": "Read by control(s): CTL.DYNAMODB.VPC.ENDPOINT.001",
-          "type": [
-            "string",
             "null"
           ]
         }

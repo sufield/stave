@@ -45,7 +45,7 @@ remediation:
   example: |
     {
       "cache": {
-        "kind": "elasticache_cluster",
+        "kind": "cluster",
         "engine": "memcached",
         "engine_version": {
           "is_eol": false
@@ -59,7 +59,7 @@ unsafe_predicate:
   all:
     - field: properties.cache.kind
       op: eq
-      value: elasticache_cluster
+      value: cluster
     - field: properties.cache.engine
       op: eq
       value: memcached

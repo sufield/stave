@@ -18,7 +18,6 @@ compliance:
   nist_800_53_r5: "CA-7, CM-2, CM-6, SI-4"
   pci_dss_v4.0: "11.5"
   fedramp_moderate: "CA-7, CM-6"
-  hipaa: "164.312(b)"
   iso_27001_2022: "A.5.16, A.8.15"
   ccm_v4: ["LOG-08", "LOG-12"]
 scope_tags:
@@ -30,7 +29,7 @@ subtractive_category:
   - S09
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_config_recorder]
+applicable_asset_types: [aws_config_rule]
 params:
   attack_stage: detection_evasion
   blast_radius:

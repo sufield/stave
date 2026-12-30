@@ -1,0 +1,55 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_usage_plan",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_usage_plan observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by 4 controls: CTL.APIGATEWAY.GHOST.USAGEPLAN.001, CTL.APIGATEWAY.ORPHAN.USAGEPLAN.001, CTL.APIGATEWAY.USAGEPLAN.QUOTA.MISSING.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "usage_plan": {
+          "additionalProperties": true,
+          "properties": {
+            "has_ghost_keys": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.USAGEPLAN.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_quota": {
+              "description": "Read by control(s): CTL.APIGATEWAY.USAGEPLAN.QUOTA.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "rate_limit_rps": {
+              "description": "Read by control(s): CTL.APIGATEWAY.USAGEPLAN.RATE.EXCESSIVE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "stage_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.USAGEPLAN.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_usage_plan Properties",
+  "type": "object"
+}

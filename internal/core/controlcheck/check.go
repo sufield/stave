@@ -46,8 +46,15 @@ type Lookups struct {
 	ContractType func(field string) string
 	// AssetField looks field up in the asset type's observation schema.
 	AssetField func(assetType, field string) (typ string, declared, known bool)
+	// AssetType tells whether an asset type is in Stave's list of types. If
+	// it isn't, hint names a type that is close to it, or is "".
+	AssetType func(assetType string) (known bool, hint string)
 	// FieldPaths lists the paths an asset type's schema declares.
 	FieldPaths func(assetType string) []string
+	// AssetKinds returns the kind fields that Stave's list of types has for
+	// an asset type, with the allowed values of each. It is empty for a
+	// type that isn't in the list.
+	AssetKinds func(assetType string) map[string][]string
 	// Builtin returns the built-in control with this ID.
 	Builtin func(id kernel.ControlID) (*policy.ControlDefinition, bool)
 	// Verdict evaluates one test case the way stave apply does.
@@ -80,6 +87,7 @@ func Check(ctl *policy.ControlDefinition, mode Mode, lk Lookups) []diag.Finding 
 		c.orderOnString,
 		c.undeclaredField,
 		c.unknownAssetType,
+		c.kindNotListed,
 		c.contradiction,
 		c.tautology,
 		c.valueAndParam,
@@ -263,7 +271,7 @@ func comparedLiteral(r policy.PredicateRule) any {
 		return nil
 	}
 	switch r.Op {
-	case predicate.OpEq, predicate.OpNe, predicate.OpIn,
+	case predicate.OpEq, predicate.OpNe, predicate.OpIn, predicate.OpContains,
 		predicate.OpLt, predicate.OpLte, predicate.OpGt, predicate.OpGte:
 		return r.Value.Raw()
 	}
@@ -362,17 +370,106 @@ func (c *checker) fieldPaths(assetType string) []string {
 }
 
 func (c *checker) unknownAssetType() {
-	if c.mode != Lint || c.lk.AssetField == nil {
+	if c.mode != Lint || c.lk.AssetType == nil {
 		return
 	}
 	for i, at := range c.ctl.ApplicableAssetTypes {
-		if _, _, known := c.lk.AssetField(string(at), ""); known {
+		known, hint := c.lk.AssetType(string(at))
+		if known {
 			continue
 		}
+		if hint != "" {
+			hint += " "
+		}
 		c.add(diag.RuleControlUnknownAssetType, true, fmt.Sprintf("applicable_asset_types[%d]", i), string(at),
-			fmt.Sprintf("asset type %s has no observation schema, so its fields cannot be checked", at),
-			"Use a built-in asset type, or make sure your collector documents this one")
+			fmt.Sprintf("Stave doesn't know the asset type %s, so it can't check its fields", at),
+			hint+"Correct the name, or keep it if your snapshots have assets of this type")
 	}
+}
+
+// kindNotListed finds a control that asks for a kind that the list of types
+// doesn't allow: it never fires on the resource it is about. A kind may belong
+// to only one of the control's types, so it needs one type that allows it, and
+// each type needs one kind that can match. A type that isn't in the list may be
+// the user's own, and is skipped.
+func (c *checker) kindNotListed() {
+	if c.lk.AssetKinds == nil {
+		return
+	}
+	asked := map[string][]string{} // kind field -> values
+	var leaves []leaf
+	c.walk(func(l leaf) {
+		field, ok := propertyField(l.rule)
+		values := literalStrings(comparedLiteral(l.rule))
+		if !ok || !strings.HasSuffix(field, ".kind") || len(values) == 0 || (l.rule.Op != predicate.OpEq && l.rule.Op != predicate.OpIn) {
+			return
+		}
+		asked[field] = append(asked[field], values...)
+		leaves = append(leaves, l)
+	}, nil)
+	if len(leaves) == 0 {
+		return
+	}
+
+	allowed := map[string][]string{} // kind field -> what the control's types allow
+	for i, at := range c.ctl.ApplicableAssetTypes {
+		kinds := c.lk.AssetKinds(string(at))
+		if kinds == nil {
+			return
+		}
+		matches, listed := false, false
+		for field, values := range asked {
+			allowed[field] = append(allowed[field], kinds[field]...)
+			listed = listed || len(kinds[field]) > 0
+			matches = matches || slices.ContainsFunc(values, func(v string) bool { return slices.Contains(kinds[field], v) })
+		}
+		if !matches && len(c.ctl.ApplicableAssetTypes) > 1 && (listed || c.mode == Gate) {
+			c.add(diag.RuleControlKindTypeMismatch, false, fmt.Sprintf("applicable_asset_types[%d]", i), string(at),
+				fmt.Sprintf("%s asks for no kind that %s has, so it never fires on it", c.ctl.ID, at),
+				fmt.Sprintf("Ask for the kind of %s too, or remove it from applicable_asset_types", at))
+		}
+	}
+	if !c.ctl.HasApplicableAssetTypes() {
+		return
+	}
+	for i := range leaves {
+		l := &leaves[i]
+		field, _ := propertyField(l.rule)
+		ok := allowed[field]
+		if len(ok) == 0 && c.mode != Gate {
+			continue
+		}
+		for _, v := range literalStrings(comparedLiteral(l.rule)) {
+			if slices.Contains(ok, v) {
+				continue
+			}
+			fix := "Correct the kind or the asset type"
+			if len(ok) > 0 {
+				fix = fmt.Sprintf("Use %s, or correct the asset type", strings.Join(slices.Compact(slices.Sorted(slices.Values(ok))), " or "))
+			}
+			c.add(diag.RuleControlKindTypeMismatch, false, l.path, field+" "+v,
+				fmt.Sprintf("%s asks for %s %s, which %v never has, so it can't fire", c.ctl.ID, field, v, c.ctl.ApplicableAssetTypes), fix)
+		}
+	}
+}
+
+// literalStrings returns the strings of a literal: one, or those in a list.
+func literalStrings(v any) []string {
+	switch v := v.(type) {
+	case string:
+		return []string{v}
+	case []string:
+		return v
+	case []any:
+		var out []string
+		for _, e := range v {
+			if s, ok := e.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out
+	}
+	return nil
 }
 
 func (c *checker) contradiction() {

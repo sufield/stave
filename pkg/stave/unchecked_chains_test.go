@@ -124,9 +124,10 @@ func TestUncheckedChains(t *testing.T) {
 	}
 }
 
-// A chain with scope account can't group a resource without account_id. When
-// that alone may have kept it from firing, it is listed once, and account_id is
-// among the missing fields. It never fires, and no account is guessed.
+// A chain with scope account can't join a resource without account_id to
+// another one. When that alone may have kept it from firing, it is listed once,
+// with account_id among the missing fields. No account is guessed. It fires for
+// one resource that fails enough controls by itself.
 func TestUncheckedChainsWithoutAccountID(t *testing.T) {
 	const a, b, none = `{"a":true,"b":false,"c":false`, `{"a":false,"b":true,"c":false`, `{"a":false,"b":false,"c":false`
 	const acct1, acct2 = `,"account_id":"111122223333"}`, `,"account_id":"444455556666"}`
@@ -146,8 +147,7 @@ func TestUncheckedChainsWithoutAccountID(t *testing.T) {
 			[]uncheckedChain{entry("", []string{A, B}, nil, account)}},
 		{"one entry for many resources", "", map[string]string{"x": a + "}", "y": b + "}", "z": a + "}"}, 0,
 			[]uncheckedChain{entry("", []string{A, B}, nil, account)}},
-		{"one resource alone fails enough", "", map[string]string{"x": `{"a":true,"b":true,"c":false}`}, 0,
-			[]uncheckedChain{entry("", []string{A, B}, nil, account)}},
+		{"one resource alone fails enough", "", map[string]string{"x": `{"a":true,"b":true,"c":false}`}, 1, nil},
 		{"failing and undecided", "", map[string]string{"x": a + "}", "y": `{"a":false,"b":false}`}, 0,
 			[]uncheckedChain{entry("", []string{A}, []string{C}, []string{"account_id", "c"})}},
 		{"below the threshold", "", map[string]string{"x": a + "}", "y": none + "}"}, 0, nil},
@@ -162,8 +162,7 @@ func TestUncheckedChainsWithoutAccountID(t *testing.T) {
 		{"undecided with it, nothing without it", "", map[string]string{"x": `{"a":true,"b":false` + acct1, "y": none + "}"}, 0,
 			[]uncheckedChain{entry("111122223333", []string{A}, []string{C}, []string{"c"})}},
 		{"fires where it is known", "", map[string]string{"x": `{"a":true,"b":true,"c":false` + acct1, "y": a + "}"}, 1, nil},
-		{"fires where it is known, and may fire elsewhere", "", map[string]string{"x": `{"a":true,"b":true,"c":false` + acct1, "y": `{"a":true,"b":true,"c":false}`}, 1,
-			[]uncheckedChain{entry("", []string{A, B}, nil, account)}},
+		{"fires where it is known, and on one resource without it", "", map[string]string{"x": `{"a":true,"b":true,"c":false` + acct1, "y": `{"a":true,"b":true,"c":false}`}, 2, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := uncheckedConfig(t, 2, tc.buckets)

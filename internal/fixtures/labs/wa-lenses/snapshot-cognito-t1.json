@@ -98,7 +98,7 @@
       "vendor": "aws",
       "properties": {
         "identity": {
-          "kind": "identity_pool",
+          "kind": "cognito_identity_pool",
           "access": {
             "allow_unauthenticated": true
           },

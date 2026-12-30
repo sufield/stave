@@ -57,12 +57,13 @@ type Lookups struct {
 	Disputed func(field string) bool
 }
 
-// HasViolations returns true if any field is missing or wrong-typed.
+// HasViolations returns true if any field has the wrong type. A field that
+// wasn't collected is none: the controls that read it are undecided and say so.
 func (r *Report) HasViolations() bool {
 	if r == nil {
 		return false
 	}
-	return r.Missing > 0 || r.WrongType > 0
+	return r.WrongType > 0
 }
 
 // HasWarnings returns true if any field was null (not evaluated).
@@ -71,14 +72,6 @@ func (r *Report) HasWarnings() bool {
 		return false
 	}
 	return r.Null > 0
-}
-
-// ViolationCount returns the total number of hard violations.
-func (r *Report) ViolationCount() int {
-	if r == nil {
-		return 0
-	}
-	return r.Missing + r.WrongType
 }
 
 // CoveragePercent returns the percentage of applicable fields that passed.

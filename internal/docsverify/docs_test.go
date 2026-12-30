@@ -39,7 +39,7 @@ func TestDocumentationCommands(t *testing.T) {
 	}
 
 	if len(mdFiles) == 0 {
-		t.Skip("no .md files found in docs/")
+		t.Fatalf("no .md files found in %s", docsDir)
 	}
 
 	var total, skipped, tested int

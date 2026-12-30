@@ -1,0 +1,83 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_config_organization",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_config_organization observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "compliance": {
+      "additionalProperties": true,
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "properties": {
+            "centralized_remediation": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "config_coverage_complete": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NOTALLACCOUNTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_aggregator": {
+              "description": "Read by control(s): CTL.CONFIG.AGGREGATOR.NONE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "has_org_rules": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001, CTL.CONFIG.ORG.NORULES.001, CTL.CONFIG.ORG.REMEDIATION.NOCENTRAL.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_org_account": {
+              "description": "Read by 7 controls: CTL.CONFIG.AGGREGATOR.NONE.001, CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001, CTL.CONFIG.ORG.NOCONFORMANCE.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "member_can_modify_org_rules": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "org_conformance_pack_count": {
+              "description": "Read by control(s): CTL.CONFIG.ORG.NOCONFORMANCE.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 7 controls: CTL.CONFIG.AGGREGATOR.NONE.001, CTL.CONFIG.ORG.MEMBERCANOVERRIDE.001, CTL.CONFIG.ORG.NOCONFORMANCE.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_config_organization Properties",
+  "type": "object"
+}

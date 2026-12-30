@@ -23,7 +23,7 @@ compliance:
   fedramp_moderate: "AC-3, IA-2, SC-7"
   pci_dss_v4.0: "8.2, 8.3"
   soc2: "CC6.1, CC6.6"
-  hipaa: "164.312(a)(1), 164.312(c)(1)"
+  hipaa: "164.312(a)(1)"
   iso_27001_2022: "A.5.10, A.5.16, A.8.16"
   ccm_v4: ["IAM-13", "DSP-07"]
 scope_tags:

@@ -36,7 +36,7 @@ remediation:
   example: |
     {
       "loadbalancer": {
-        "kind": "alb",
+        "kind": "application",
         "logging": {
           "access_log_enabled": true
         }

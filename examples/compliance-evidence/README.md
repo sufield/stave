@@ -1,24 +1,20 @@
 # compliance-evidence
 
-Proof-to-evidence translator. Converts Stave's findings.json +
-JSONL fact base into auditor-facing compliance evidence packets
-mapped to regulatory controls. The auditor doesn't read SMT-LIB
-output; they read this.
+Converts the output of `stave apply` into compliance evidence packets
+mapped to regulatory controls. The auditor doesn't read findings JSON;
+they read this.
 
 ## What this answers
 
-Companies spend $500K–$2M annually on SOC 2 / HIPAA / FedRAMP
-audits. Auditors verify each regulatory control by reviewing
-screenshots, configuration exports, and interview notes. Stave
-already produces the proof — nine engines agreeing on the same
-verdict over the same fact base. The proof is in solver output
-format. This translator emits it in evidence-packet format.
+Which requirements of SOC 2 or HIPAA does this configuration fail,
+which can't be decided because data is missing, and which did nothing
+check?
 
 | File | Audience | Content |
 |---|---|---|
-| `evidence-packet.md` | external auditor | per-control evidence chain (status, fired Stave controls, finding details, cross-reference) |
+| `evidence-packet.md` | external auditor | per-control evidence chain (status, findings, number of failed, undecided, passed and not evaluated Stave controls) |
 | `control-matrix.csv` | GRC / spreadsheet workflows | one row per regulatory control, ready for import into ServiceNow GRC, AuditBoard, etc. |
-| `executive-summary.md` | board / CISO | compliance posture percentage + non-compliant control list + methodology paragraph |
+| `executive-summary.md` | board / CISO | compliance posture percentage + the requirements that aren't met, and why + methodology paragraph |
 
 ## How the mapping is derived
 
@@ -56,52 +52,62 @@ make build
 bash examples/compliance-evidence/run.sh
 ```
 
-Pure stdlib + PyYAML. PyYAML lives in `.tools-venv` (the same
-venv the other Python engines use); the runner activates it
-and falls back to a `pip install pyyaml` only when the venv
-doesn't already have it.
+The generator needs PyYAML. If `python3` doesn't have it, `run.sh` uses
+`uv` to provide it. The script fails if a verdict differs from `expected/`.
 
-## Live verdict matrix (golden in `expected/`)
+`stave apply` needs two options here:
 
-| Fixture | Framework | Compliant | Non-compliant | Not assessed |
-|---|---|---:|---:|---:|
-| Cognito writeup | SOC 2 | 3 | 2 | 0 |
-| Cognito remediated | SOC 2 | 5 | 0 | 0 |
-| Cognito writeup | HIPAA | 5 | 1 | 0 |
-| Cognito remediated | HIPAA | 6 | 0 | 0 |
+- `--include-atomic`: without it, the output leaves findings out, and the
+ generator stops with an error.
+- `--trace FILE`: the list of the controls that were evaluated. Without it, a
+ control that applies to nothing would look like a passed one.
 
-The deltas are the value:
+## How a requirement gets its verdict
 
-- **SOC 2 writeup → remediated**: CC6.1 (Access Controls) and
- CC6.3 (Least Privilege) flip from FAIL to PASS as the
- Cognito gates close. CC6.6 (Boundary) stays compliant —
- the writeup-config's bucket policy was already private.
+| Verdict | When |
+|---|---|
+| `non_compliant` | at least one mapped Stave control failed |
+| `undecided` | none failed, but at least one lacks data in the snapshot |
+| `compliant` | at least one passed, and none failed or is undecided |
+| `not_evaluated` | no mapped control applies to a resource in the snapshot |
+| `no_control` | no Stave control maps to the requirement |
 
-- **HIPAA writeup → remediated**: 164.312(d) (Person /
- Entity Authentication) was the single FAIL because
- `CTL.COGNITO.MFA.001` fired — the user pool didn't require
- MFA. Remediation enables MFA, and the same control no
- longer fires.
+Only `compliant` counts as met. Marker controls record facts about a
+resource, so they don't count as evidence.
 
-The cross-framework view is informative: the *same*
-configuration yields different non-compliant counts under
-different frameworks because each framework cares about
-different regulatory IDs. SOC 2 cares about CC6.3 (which
-catches `IAM.ROLE.INTENTTAG`); HIPAA does not. HIPAA cares
-about 164.312(d) (which catches `COGNITO.MFA`); SOC 2 maps
-that to CC6.1 (already failing). Same proof, two formats.
+## Verdicts (in `expected/`)
+
+| Snapshot | Framework | Compliant | Non-compliant | Undecided | Not evaluated | No control |
+|---|---|---:|---:|---:|---:|---:|
+| Cognito writeup | SOC 2 | 0 | 1 | 10 | 11 | 0 |
+| Cognito remediated | SOC 2 | 0 | 0 | 11 | 11 | 0 |
+| Cognito writeup | HIPAA | 0 | 1 | 3 | 5 | 3 |
+| Cognito remediated | HIPAA | 0 | 0 | 4 | 5 | 3 |
+| HIPAA bucket | HIPAA | 0 | 5 | 1 | 3 | 3 |
+| The same bucket, only name and kind collected | HIPAA | 0 | 0 | 6 | 3 | 3 |
+
+- **Cognito writeup → remediated**: CC6.1 and 164.312(d) no longer
+ fail. They are undecided, not compliant: the snapshots hold only the fields
+ that the attack needs, and other mapped controls lack theirs.
+- **HIPAA bucket**: a real failing account. Access control, encryption at
+ rest and in transit, audit logging and integrity all fail.
+- **Only name and kind**: missing data never makes a requirement compliant.
+
+`run.sh` compares the verdicts only. The number of mapped controls in the
+packets changes with the catalog.
 
 ## Adding a regulatory framework
 
 1. Drop a new YAML at `frameworks/<basename>.yaml` with
  `framework`, `version`, `metadata_field`, and a `controls:`
- map of regulatory IDs → titles + descriptions +
- cross-references.
+ map of regulatory IDs → titles + descriptions,
+ and a `scope` line that says what the report covers.
 2. The `metadata_field` value is the key under each Stave
  control's `compliance:` block (e.g. `soc2`, `hipaa`,
  `nist_800_53_r5`, `pci_dss_v4.0`).
 3. Re-run `bash run.sh` — the inverted index rebuilds
- automatically.
+ automatically. To check its verdicts, add a `run_one` line and an
+ `expected/` folder.
 
 For the supplied frameworks, mappings depend purely on what
 Stave controls declare. To improve coverage:
@@ -119,19 +125,14 @@ Stave controls declare. To improve coverage:
  signs off, still asks questions, still validates that the
  evidence presented is consistent with the actual deployment.
 
-- **Not a complete framework mapping.** The shipped YAMLs cover
- five SOC 2 controls and six HIPAA controls — enough to
- demonstrate the proof-to-evidence translation, not enough to
- cover an entire framework. Expanding is one entry-per-control
- in YAML; the inverted index handles the rest.
+- **Not a complete framework mapping.** The HIPAA list has every
+ paragraph of 45 CFR 164.312, the technical safeguards, and nothing
+ else of HIPAA. The SOC 2 list has the criteria that a Stave control
+ maps to. A test fails if a control maps to one that a list lacks.
 
-- **Not a substitute for the engine examples.** This
- generator consumes the same `findings.json` and `facts.jsonl`
- the other engines do. It does not run new analyses; it
- *translates* the existing analysis into a regulatory-control
- vocabulary.
+- **Not a new analysis.** The generator translates the output of
+ `stave apply` into a regulatory-control vocabulary.
 
 - **Not a fact-of-record system.** Treat the output as audit
- *evidence*, not audit *truth*. The CEL findings, SMT proofs,
- and engine consensus are the truth; this translator chooses
- one regulatory-control vocabulary to render them in.
+ *evidence*, not audit *truth*. The findings are the truth; this
+ translator chooses one regulatory-control vocabulary to render them in.

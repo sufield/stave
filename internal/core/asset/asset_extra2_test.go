@@ -677,14 +677,6 @@ func TestSnapshotLifecycle_FormatLatest_Nil(t *testing.T) {
 	}
 }
 
-func TestSnapshotLifecycle_DuplicateTimes_Nil(t *testing.T) {
-	t.Parallel()
-	var tl *snapshotLifecycle
-	if tl.DuplicateTimes() != nil {
-		t.Fatal("nil lifecycle should return nil")
-	}
-}
-
 func TestSnapshotLifecycle_IsAheadOf_Nil(t *testing.T) {
 	t.Parallel()
 	var tl *snapshotLifecycle

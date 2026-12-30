@@ -7,10 +7,10 @@
           "access": {
             "has_unauthenticated_routes": true
           },
-          "kind": "gateway"
+          "kind": "rest_api"
         }
       },
-      "type": "aws_apigateway",
+      "type": "aws_apigateway_rest_api",
       "vendor": "aws"
     }
   ],

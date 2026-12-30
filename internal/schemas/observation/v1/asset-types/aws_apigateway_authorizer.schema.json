@@ -1,0 +1,91 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_authorizer",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_authorizer observations. 6 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "authorizer": {
+          "additionalProperties": true,
+          "properties": {
+            "cognito": {
+              "additionalProperties": true,
+              "properties": {
+                "client_ids_pinned": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_ghost_provider": {
+              "description": "Read by control(s): CTL.APIGATEWAY.GHOST.AUTHORIZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_orphaned": {
+              "description": "Read by control(s): CTL.APIGATEWAY.ORPHAN.AUTHORIZER.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "jwt": {
+              "additionalProperties": true,
+              "properties": {
+                "audience_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                },
+                "issuer_uses_http": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.HTTPAPI.JWT.ISSUER.HTTP.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "lambda": {
+              "additionalProperties": true,
+              "properties": {
+                "ttl_seconds": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTHORIZER.LAMBDA.CACHE.LONG.001",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "type": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001, CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001, CTL.APIGATEWAY.AUTHORIZER.LAMBDA.CACHE.LONG.001, …",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 6 controls: CTL.APIGATEWAY.AUTH.COGNITO.MULTICLIENT.001, CTL.APIGATEWAY.AUTH.JWT.AUDIENCE.001, CTL.APIGATEWAY.AUTHORIZER.LAMBDA.CACHE.LONG.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_authorizer Properties",
+  "type": "object"
+}

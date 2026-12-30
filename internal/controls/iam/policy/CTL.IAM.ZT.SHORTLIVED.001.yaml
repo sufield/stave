@@ -26,7 +26,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_service_identity]
 params:
   attack_stage: credential_access
 remediation:

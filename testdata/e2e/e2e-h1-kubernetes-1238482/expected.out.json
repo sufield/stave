@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "efb892215ac10a63c0ec56bddab3d58fbc2842d7d6d47f5ca233f3e341b08a21"
     },
-    "policy_fingerprint": "02c3a6afa747c6a8beaf8e9611fccbc36d05d3a8653631bc6f9b64ea285d03bd",
+    "policy_fingerprint": "21ad82ca18cb89ce829ffc5ecfd289510e5738304f29c0145b7a6c70c02b1050",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -89,7 +89,29 @@
           "asset_type": "aws_eks_aws_auth_mapping"
         }
       },
-      "exploitability": "reachable",
+      "exploitability": "one_away",
+      "near_miss_chains": [
+        {
+          "chain_id": "eks_auth_governance_decay",
+          "chain_severity": "critical",
+          "missing_control": "CTL.EKS.ACCESSENTRY.CLUSTERADMIN.BROAD.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.EKS.AWSAUTH.MASTERS.BROAD.001"
+          ],
+          "description": "EKS cluster has multiple authentication governance defects: aws-auth maps non-break-glass roles to system:masters, Access Entries grant cluster-admin policy to non-break-glass principals, and the cluster runs both aws-auth AND Access Entries simultaneously. The combination indicates the cluster's authentication surface is ungoverned — cluster-admin grants accumulate across two source-of-truth systems, neither audit alone is complete, and there's no break-glass discipline. Threshold of 2 fires when at least two governance defects coexist.\n"
+        },
+        {
+          "chain_id": "eks_auth_governance_decay",
+          "chain_severity": "critical",
+          "missing_control": "CTL.EKS.AUTH.MIXED.001",
+          "missing_control_state": "not_evaluated",
+          "controls_failing": [
+            "CTL.EKS.AWSAUTH.MASTERS.BROAD.001"
+          ],
+          "description": "EKS cluster has multiple authentication governance defects: aws-auth maps non-break-glass roles to system:masters, Access Entries grant cluster-admin policy to non-break-glass principals, and the cluster runs both aws-auth AND Access Entries simultaneously. The combination indicates the cluster's authentication surface is ungoverned — cluster-admin grants accumulate across two source-of-truth systems, neither audit alone is complete, and there's no break-glass discipline. Threshold of 2 fires when at least two governance defects coexist.\n"
+        }
+      ],
       "reasoning_trace": [
         {
           "predicate_expr": "k8s.cluster.aws_auth.groups_include_masters eq true",
@@ -178,6 +200,30 @@
         "c3aaefee289c",
         "3569e38d7a0e"
       ]
+    }
+  ],
+  "near_miss_chains": [
+    {
+      "chain": "eks_auth_governance_decay",
+      "description": "EKS cluster has multiple authentication governance defects: aws-auth maps non-break-glass roles to system:masters, Access Entries grant cluster-admin policy to non-break-glass principals, and the cluster runs both aws-auth AND Access Entries simultaneously. The combination indicates the cluster's authentication surface is ungoverned — cluster-admin grants accumulate across two source-of-truth systems, neither audit alone is complete, and there's no break-glass discipline. Threshold of 2 fires when at least two governance defects coexist.\n",
+      "controls_failing": [
+        "CTL.EKS.AWSAUTH.MASTERS.BROAD.001"
+      ],
+      "missing_control": "CTL.EKS.ACCESSENTRY.CLUSTERADMIN.BROAD.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:eks:us-east-1:111122223333:cluster/shared-eks#aws-auth-mapRoles[0]"
+    },
+    {
+      "chain": "eks_auth_governance_decay",
+      "description": "EKS cluster has multiple authentication governance defects: aws-auth maps non-break-glass roles to system:masters, Access Entries grant cluster-admin policy to non-break-glass principals, and the cluster runs both aws-auth AND Access Entries simultaneously. The combination indicates the cluster's authentication surface is ungoverned — cluster-admin grants accumulate across two source-of-truth systems, neither audit alone is complete, and there's no break-glass discipline. Threshold of 2 fires when at least two governance defects coexist.\n",
+      "controls_failing": [
+        "CTL.EKS.AWSAUTH.MASTERS.BROAD.001"
+      ],
+      "missing_control": "CTL.EKS.AUTH.MIXED.001",
+      "missing_control_state": "not_evaluated",
+      "severity": "critical",
+      "scope_id": "arn:aws:eks:us-east-1:111122223333:cluster/shared-eks#aws-auth-mapRoles[0]"
     }
   ],
   "issues": [
@@ -296,7 +342,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2948625758",
       "observations": "observations"
     }
   }

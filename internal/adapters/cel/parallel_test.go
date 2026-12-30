@@ -9,6 +9,7 @@ import (
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/testutil"
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 // TestCELParallelEvaluation runs the CEL evaluator against all e2e fixtures
@@ -25,13 +26,13 @@ func TestCELParallelEvaluation(t *testing.T) {
 	}
 
 	_, thisFile, _, _ := runtime.Caller(0)
-	repoRoot := filepath.Dir(filepath.Dir(filepath.Dir(thisFile)))
+	repoRoot := filepath.Join(filepath.Dir(thisFile), "..", "..", "..")
 	fixtureRoot := filepath.Join(repoRoot, "testdata", "e2e")
 
-	if _, statErr := os.Stat(fixtureRoot); statErr != nil {
-		t.Skipf("e2e fixtures not found at %s", fixtureRoot)
+	cases, err := casecontrols.Load(repoRoot)
+	if err != nil {
+		t.Fatal(err)
 	}
-
 	entries, err := os.ReadDir(fixtureRoot)
 	if err != nil {
 		t.Fatal(err)
@@ -45,17 +46,20 @@ func TestCELParallelEvaluation(t *testing.T) {
 			continue
 		}
 		name := entry.Name()
-		controlDir := filepath.Join(fixtureRoot, name, "controls")
+		if name == "e2e-04-bad-dsl-version" {
+			continue // its control is invalid on purpose, so it can't load
+		}
 		obsDir := filepath.Join(fixtureRoot, name, "observations")
 
-		if _, err := os.Stat(controlDir); err != nil {
-			continue
-		}
 		if _, err := os.Stat(obsDir); err != nil {
 			continue
 		}
 
 		t.Run(name, func(t *testing.T) {
+			controlDir := t.TempDir()
+			if err := cases.Write(filepath.Join(fixtureRoot, name), controlDir); err != nil {
+				t.Fatal(err)
+			}
 			controls := loadControlsFromDir(t, controlDir)
 			snapshots := loadSnapshotsFromDir(t, obsDir)
 

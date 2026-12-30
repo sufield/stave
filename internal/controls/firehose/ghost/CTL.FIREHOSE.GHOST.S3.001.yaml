@@ -21,7 +21,6 @@ compliance:
   nist_800_53_r5: "AU-2, AU-9, SC-8, SI-4"
   pci_dss_v4.0: "10.1, 10.5"
   fedramp_moderate: "AU-2, SC-8"
-  hipaa: "164.312(b), 164.312(e)(1)"
   iso_27001_2022: "A.5.16, A.8.15, A.8.24"
   ccm_v4: ["DSP-04", "LOG-08"]
 scope_tags:
@@ -110,7 +109,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:firehose:us-east-1:111122223333:deliverystream/analytics-stream"
-      asset_type: aws_kinesis_firehose
+      asset_type: aws_kinesis_firehose_delivery_stream
       vendor: aws
       properties:
         streaming:
@@ -125,7 +124,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:firehose:us-east-1:111122223333:deliverystream/analytics-stream"
-      asset_type: aws_kinesis_firehose
+      asset_type: aws_kinesis_firehose_delivery_stream
       vendor: aws
       properties:
         streaming:

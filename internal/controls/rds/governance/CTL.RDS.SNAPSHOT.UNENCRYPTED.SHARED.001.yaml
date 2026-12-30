@@ -24,7 +24,7 @@ domain: encryption
 severity: high
 compliance:
   nist_800_53_r5: "SC-28"
-  pci_dss_v4: "3.4"
+  pci_dss_v4.0: "3.4"
   hipaa: "164.312(a)(2)(iv)"
   ccm_v4: ["DSP-15", "CEK-03"]
 scope_tags: [aws, rds]
@@ -37,7 +37,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_snapshot]
 params:
   attack_stage: collection
 remediation:

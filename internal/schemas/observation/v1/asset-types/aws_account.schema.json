@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_account",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_account observations. 22 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_account observations. 23 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "account": {
       "additionalProperties": true,
@@ -206,6 +206,30 @@
               ]
             }
           }
+        }
+      }
+    },
+    "identity": {
+      "additionalProperties": true,
+      "properties": {
+        "delegated": {
+          "additionalProperties": true,
+          "properties": {
+            "account_permissions_excessive": {
+              "description": "Read by control(s): CTL.IAM.ORG.DELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.IAM.ORG.DELEGATED.001",
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },

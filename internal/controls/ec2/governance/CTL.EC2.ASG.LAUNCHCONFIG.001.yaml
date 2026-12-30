@@ -41,12 +41,12 @@ remediation:
   description: Auto Scaling Group uses a legacy launch configuration.
   action: Migrate the ASG to a launch template and delete the launch configuration.
   example: |
-    {"compute": {"kind": "asg", "asg": {"uses_launch_template": true}}}
+    {"compute": {"kind": "autoscaling_group", "asg": {"uses_launch_template": true}}}
 unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: asg
+      value: autoscaling_group
     - field: properties.compute.asg.uses_launch_config
       op: eq
       value: true

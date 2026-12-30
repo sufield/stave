@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	"github.com/sufield/stave/internal/tools/casecontrols"
 )
 
 // The built-in chains must not be reported as naming non-existent controls
@@ -16,7 +17,7 @@ func TestVerifyRemediation_BuiltinControlIsNotOrphaned(t *testing.T) {
 	const fixture = "../../../../testdata/e2e/e2e-forge-iam-policy-ghostref-pass"
 	for name, spec := range map[string]controlset.Spec{
 		"excluded":   controlset.New(nil, []string{"CTL.EC2.IMDSV2.001"}),
-		"not loaded": controlset.Dir(fixture + "/controls"),
+		"not loaded": controlset.Dir(casecontrols.Dir(t, "../../../..", "e2e-forge-iam-policy-ghostref-pass")),
 	} {
 		t.Run(name, func(t *testing.T) {
 			var buf bytes.Buffer

@@ -8,11 +8,11 @@
   "assets": [
     {
       "id": "arn:aws:fsx:us-east-1:111122223333:file-system/fs-awskey",
-      "type": "aws_fsx_filesystem",
+      "type": "aws_fsx_file_system",
       "vendor": "aws",
       "properties": {
         "storage": {
-          "kind": "fsx_filesystem",
+          "kind": "file_system",
           "encryption": {
             "at_rest_enabled": true,
             "uses_cmk": false
@@ -22,11 +22,11 @@
     },
     {
       "id": "arn:aws:fsx:us-east-1:111122223333:file-system/fs-cmk",
-      "type": "aws_fsx_filesystem",
+      "type": "aws_fsx_file_system",
       "vendor": "aws",
       "properties": {
         "storage": {
-          "kind": "fsx_filesystem",
+          "kind": "file_system",
           "encryption": {
             "at_rest_enabled": true,
             "uses_cmk": true
@@ -36,11 +36,11 @@
     },
     {
       "id": "arn:aws:fsx:us-east-1:111122223333:file-system/fs-nokey",
-      "type": "aws_fsx_filesystem",
+      "type": "aws_fsx_file_system",
       "vendor": "aws",
       "properties": {
         "storage": {
-          "kind": "fsx_filesystem",
+          "kind": "file_system",
           "encryption": {
             "at_rest_enabled": true
           }

@@ -26,7 +26,7 @@ subtractive_category:
   - S02
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_iam_user, aws_iam_role]
+applicable_asset_types: [aws_account_summary]
 defect: >
   Management account has IAM users beyond break-glass accounts.
 infection: >

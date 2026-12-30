@@ -7,7 +7,7 @@
           "deletion_protection": true
         }
       },
-      "type": "aws_elbv2_loadbalancer",
+      "type": "aws_elb",
       "vendor": "aws"
     }
   ],

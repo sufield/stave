@@ -22,7 +22,7 @@ domain: access
 severity: medium
 compliance:
   nist_800_53_r5: "IA-2"
-  pci_dss_v4: "8.2"
+  pci_dss_v4.0: "8.2"
   ccm_v4: ["IAM-08", "IAM-16"]
 scope_tags: [aws, rds]
 taxonomy:
@@ -33,7 +33,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_rds_instance]
+applicable_asset_types: [aws_rds_proxy]
 params:
   attack_stage: credential_access
 remediation:

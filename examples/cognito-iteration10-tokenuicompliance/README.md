@@ -22,7 +22,7 @@ controls.
 
 | Control | Asset type / `kind` | Predicate signal |
 |---|---|---|
-| `CTL.COGNITO.TOKEN.REFRESHNOROT.001`     | `aws_cognito_user_pool_client` (`cognito_app_client`) | `refresh_token_rotation_enabled == false` |
+| `CTL.COGNITO.TOKEN.REFRESHNOROT.001`     | `aws_cognito_app_client` (`cognito_app_client`) | `refresh_token_rotation_enabled == false` |
 | `CTL.COGNITO.HOSTEDUI.DEFAULT.001`       | `aws_cognito_user_pool` (`user_pool`) | `uses_default_domain == true` |
 | `CTL.COGNITO.HOSTEDUI.SIGNUPADMIN.001`   | `aws_cognito_user_pool` (`user_pool`) | `allow_admin_create_only == true AND hosted_ui_allows_signup == true` |
 | `CTL.COGNITO.HOSTEDUI.CORS.001`          | `aws_cognito_user_pool` (`cognito_user_pool`) | `oauth_cors_wildcard == true` |

@@ -1,48 +1,65 @@
-# HIPAA Technical Safeguards (45 CFR § 164.312) — same pattern
-# as soc2-cc.yaml. The Stave-control mapping is derived from
-# each control's `compliance.hipaa:` metadata at run time.
+# HIPAA Technical Safeguards: every paragraph of 45 CFR 164.312, with the
+# regulation's titles and text (ecfr.gov). The Stave controls of a paragraph
+# come from their `compliance.hipaa:` metadata at run time.
 framework: HIPAA Technical Safeguards
 version: "45 CFR 164.312"
+scope: This report covers only the technical safeguards, 45 CFR 164.312, not other parts of HIPAA such as 164.308.
 metadata_field: hipaa
 controls:
   "164.312(a)(1)":
+    title: Access Control
+    description: >
+      Implement technical policies and procedures for electronic
+      information systems that maintain electronic protected
+      health information to allow access only to those persons
+      or software programs that have been granted access rights.
+  "164.312(a)(2)(i)":
     title: Access Control — Unique User Identification
     description: >
-      Implement technical policies and procedures for
-      electronic information systems that maintain electronic
-      protected health information to allow access only to
-      those persons or software programs that have been
-      granted access rights.
-    cross_reference: "SOC 2 CC6.1, NIST AC-2"
-  "164.312(a)(2)(i)":
+      Assign a unique name and/or number for identifying and
+      tracking user identity.
+  "164.312(a)(2)(ii)":
+    title: Access Control — Emergency Access Procedure
+    description: >
+      Establish (and implement as needed) procedures for
+      obtaining necessary electronic protected health
+      information during an emergency.
+  "164.312(a)(2)(iii)":
     title: Access Control — Automatic Logoff
     description: >
       Implement electronic procedures that terminate an
       electronic session after a predetermined time of
       inactivity.
-    cross_reference: "SOC 2 CC6.1, NIST AC-12"
+  "164.312(a)(2)(iv)":
+    title: Access Control — Encryption and Decryption
+    description: >
+      Implement a mechanism to encrypt and decrypt electronic
+      protected health information.
   "164.312(b)":
     title: Audit Controls
     description: >
-      Implement hardware, software, and/or procedural
-      mechanisms that record and examine activity in
-      information systems that contain or use electronic
-      protected health information.
-    cross_reference: "SOC 2 CC7.2, NIST AU-2, AU-3"
+      Implement hardware, software, and/or procedural mechanisms
+      that record and examine activity in information systems
+      that contain or use electronic protected health
+      information.
+  "164.312(c)(1)":
+    title: Integrity
+    description: >
+      Implement policies and procedures to protect electronic
+      protected health information from improper alteration or
+      destruction.
+  "164.312(c)(2)":
+    title: Integrity — Mechanism to Authenticate Electronic Protected Health Information
+    description: >
+      Implement electronic mechanisms to corroborate that
+      electronic protected health information has not been
+      altered or destroyed in an unauthorized manner.
   "164.312(d)":
     title: Person or Entity Authentication
     description: >
       Implement procedures to verify that a person or entity
       seeking access to electronic protected health information
       is the one claimed.
-    cross_reference: "SOC 2 CC6.1, NIST IA-2"
-  "164.312(c)(1)":
-    title: Integrity — Data Modification Detection
-    description: >
-      Implement policies and procedures to protect electronic
-      protected health information from improper alteration or
-      destruction.
-    cross_reference: "SOC 2 CC6.6, NIST SI-7"
   "164.312(e)(1)":
     title: Transmission Security
     description: >
@@ -50,4 +67,14 @@ controls:
       unauthorized access to electronic protected health
       information that is being transmitted over an electronic
       communications network.
-    cross_reference: "SOC 2 CC6.6, NIST SC-8"
+  "164.312(e)(2)(i)":
+    title: Transmission Security — Integrity Controls
+    description: >
+      Implement security measures to ensure that electronically
+      transmitted electronic protected health information is not
+      improperly modified without detection until disposed of.
+  "164.312(e)(2)(ii)":
+    title: Transmission Security — Encryption
+    description: >
+      Implement a mechanism to encrypt electronic protected
+      health information whenever deemed appropriate.

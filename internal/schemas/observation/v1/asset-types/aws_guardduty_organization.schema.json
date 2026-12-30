@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_guardduty_organization",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_guardduty_organization observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "threat_detection": {
+      "additionalProperties": true,
+      "properties": {
+        "guardduty": {
+          "additionalProperties": true,
+          "properties": {
+            "auto_enable_new_accounts": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ORG.AUTOENABLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.GUARDDUTY.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by control(s): CTL.GUARDDUTY.ORG.AUTOENABLE.001, CTL.GUARDDUTY.ORG.NODELEGATED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "title": "aws_guardduty_organization Properties",
+  "type": "object"
+}

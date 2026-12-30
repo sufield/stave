@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_securityhub_hub",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_securityhub_hub observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_securityhub_hub observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "detection": {
       "additionalProperties": true,
@@ -39,7 +39,7 @@
           ]
         },
         "enabled": {
-          "description": "Read by control(s): CTL.SECURITYHUB.ENABLED.001",
+          "description": "Read by control(s): CTL.SECURITYHUB.ENABLED.001, CTL.SECURITYHUB.INCOMPLETE.001",
           "type": [
             "boolean",
             "null"
@@ -52,27 +52,8 @@
             "null"
           ]
         },
-        "hub": {
-          "additionalProperties": true,
-          "properties": {
-            "cross_region_aggregation_enabled": {
-              "description": "Read by control(s): CTL.SECURITYHUB.ORG.AGGREGATION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "delegated_admin_configured": {
-              "description": "Read by control(s): CTL.SECURITYHUB.ORG.NODELEGATED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "kind": {
-          "description": "Read by 6 controls: CTL.SECURITYHUB.AUTOENABLE.001, CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001, CTL.SECURITYHUB.ORG.AGGREGATION.001, …",
+          "description": "Read by 4 controls: CTL.SECURITYHUB.AUTOENABLE.001, CTL.SECURITYHUB.EXTENDED.INCOMPLETE.001, CTL.SECURITYHUB.STANDARDS.NONE.001, …",
           "type": [
             "string",
             "null"

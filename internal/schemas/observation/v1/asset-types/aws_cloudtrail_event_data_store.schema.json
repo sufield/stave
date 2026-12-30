@@ -1,0 +1,41 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_cloudtrail_event_data_store",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_cloudtrail_event_data_store observations. 2 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "logging": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001, CTL.CLOUDTRAIL.LAKE.RETENTION.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lake": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_key_configured": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "retention_days_sufficient": {
+              "description": "Read by control(s): CTL.CLOUDTRAIL.LAKE.RETENTION.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_cloudtrail_event_data_store Properties",
+  "type": "object"
+}

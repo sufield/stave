@@ -74,11 +74,7 @@
               ]
             },
             "schedule_expression_timezone": {
-              "description": "Read by control(s): CTL.EVENTBRIDGE.SCHEDULER.TIMEZONE.001",
-              "type": [
-                "string",
-                "null"
-              ]
+              "description": "Read by control(s): CTL.EVENTBRIDGE.SCHEDULER.TIMEZONE.001"
             },
             "schedule_expression_valid": {
               "description": "Read by control(s): CTL.EVENTBRIDGE.SCHEDULER.CRON.SYNTAX.001",

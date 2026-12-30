@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_s3_access_point",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_s3_access_point observations. 8 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_s3_access_point observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "storage": {
       "additionalProperties": true,
@@ -28,6 +28,18 @@
                   ]
                 }
               }
+            }
+          }
+        },
+        "accesspoint": {
+          "additionalProperties": true,
+          "properties": {
+            "policy_broader_than_bucket": {
+              "description": "Read by control(s): CTL.S3.ACCESSPOINT.BROAD.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },

@@ -21,6 +21,16 @@ type Asset struct {
 	Vendor     kernel.Vendor    `json:"vendor"`
 	Properties map[string]any   `json:"properties"`
 	Source     *SourceRef       `json:"source,omitempty"`
+	// UnlistedKinds are the kinds that the loader took out of Properties.
+	UnlistedKinds []UnlistedKind `json:"-"`
+}
+
+// UnlistedKind is a kind that Stave's list of asset types doesn't allow for an
+// asset, so no control asks for it.
+type UnlistedKind struct {
+	Field    string   `json:"field"` // a path under properties
+	Value    string   `json:"value"`
+	Expected []string `json:"expected"`
 }
 
 // Map returns predicate-evaluable properties including core fields.

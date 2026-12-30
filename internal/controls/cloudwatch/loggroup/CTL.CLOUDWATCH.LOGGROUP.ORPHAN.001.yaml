@@ -33,7 +33,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudwatch_alarm]
+applicable_asset_types: [aws_cloudwatch_log_group]
 params:
   attack_stage: resilience
   blast_radius:
@@ -106,7 +106,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/old-function"
-      asset_type: aws_log_group
+      asset_type: aws_cloudwatch_log_group
       vendor: aws
       properties:
         monitoring:
@@ -121,7 +121,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:logs:us-east-1:111122223333:log-group:/aws/lambda/checkout"
-      asset_type: aws_log_group
+      asset_type: aws_cloudwatch_log_group
       vendor: aws
       properties:
         monitoring:

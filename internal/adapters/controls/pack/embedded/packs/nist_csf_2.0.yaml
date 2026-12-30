@@ -1,22 +1,3 @@
 id: nist_csf_2.0
 description: NIST Cybersecurity Framework v2.0 controls
-controls:
-    - CTL.IAM.ROOT.MFA.001
-    - CTL.IAM.CONSOLE.MFA.001
-    - CTL.IAM.POLICY.ADMIN.001
-    - CTL.S3.ENCRYPT.001
-    - CTL.S3.CONTROLS.001
-    - CTL.S3.ACCOUNT.PAB.001
-    - CTL.CLOUDTRAIL.ENABLED.001
-    - CTL.GUARDDUTY.ENABLED.001
-    - CTL.SECURITYHUB.ENABLED.001
-    - CTL.CONFIG.ENABLED.001
-    - CTL.BACKUP.EXISTS.001
-    - CTL.RDS.MULTIAZ.001
-    # DE.AE — Anomaly and Event Detection (Recurrence)
-    - CTL.S3.PUBLIC.RECUR.001
-    - CTL.S3.ACL.RECUR.001
-    - CTL.IAM.ROOT.RECUR.001
-    - CTL.IAM.CRED.RECUR.001
-    - CTL.CLOUDTRAIL.DISABLE.RECUR.001
-    - CTL.VPC.SG.RECUR.001
+framework: nist_csf_2.0

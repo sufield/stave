@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate compliance-evidence packets from Stave outputs.
 
-The auditor doesn't read SMT-LIB. They read evidence packets
-that map regulatory control → Stave control → finding → proof.
-This generator translates Stave's findings.json + facts.jsonl
+The auditor doesn't read JSON. They read evidence packets
+that map regulatory control → Stave control → finding.
+This generator translates Stave's findings.json + trace.json
 + control catalog into three artifacts:
 
   evidence-packet.md   — auditor-facing per-control evidence
@@ -15,21 +15,20 @@ Mapping is DERIVED from each Stave control's compliance metadata
 here. New controls that declare the same metadata field
 automatically contribute to that regulatory control's evidence.
 
-Pure stdlib + PyYAML. PyYAML lives in the .tools-venv this repo
-already uses; the runner activates it.
+Needs PyYAML.
 """
 from __future__ import annotations
 
 import argparse
 import csv
 import json
-import re
 import sys
 import yaml
 from datetime import datetime, timezone
 from pathlib import Path
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C parser is about 8 times faster
 
 
 # =====================================================
@@ -41,25 +40,29 @@ def load_framework(framework_name: str) -> dict:
         return yaml.safe_load(f)
 
 
-def load_findings(findings_path: Path) -> list:
-    with findings_path.open() as f:
-        return json.load(f).get("findings", [])
+def load_results(findings_path: Path, trace_path: Path) -> dict:
+    """Sort Stave's results into failed, undecided and passed control IDs."""
+    output = json.loads(findings_path.read_text())
+    if output.get("atomic_findings_omitted"):
+        sys.exit(f"error: {findings_path} leaves findings out, so a failed control would look "
+                 "like a passed one. Run stave apply again with --include-atomic.")
+    trace: dict = {}
+    for a in json.loads(trace_path.read_text())["assessments"]:
+        if a["verdict"] not in ("NOT_APPLICABLE", "SKIPPED"):
+            trace.setdefault(a["policy_id"], set()).add(a["verdict"])
 
-
-def load_facts(facts_path: Path) -> list:
-    out = []
-    with facts_path.open() as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                out.append(json.loads(line))
-    return out
-
-
-def load_consensus(consensus_path: Path | None) -> dict:
-    if consensus_path is None or not consensus_path.exists():
-        return {}
-    return json.loads(consensus_path.read_text())
+    findings = output["findings"]
+    failed = {f["control_id"] for f in findings}
+    undecided = {i["control_id"] for i in output.get("indeterminate") or []}
+    unknown = sorted((failed | undecided) - trace.keys())
+    if unknown:
+        sys.exit(f"error: {trace_path} doesn't contain {unknown[0]}, which {findings_path} reports. "
+                 "Both files must come from the same run of stave apply.")
+    # The trace has a verdict per resource. Only controls with nothing but PASS passed.
+    undecided |= {cid for cid, verdicts in trace.items() if verdicts != {"PASS"}}
+    undecided -= failed
+    return {"findings": findings, "failed": failed, "undecided": undecided,
+            "passed": trace.keys() - failed - undecided}
 
 
 # =====================================================
@@ -74,13 +77,14 @@ def scan_catalog(catalog_root: Path, metadata_field: str) -> dict:
     for yaml_path in catalog_root.rglob("*.yaml"):
         try:
             with yaml_path.open() as f:
-                doc = yaml.safe_load(f)
+                doc = yaml.load(f, Loader=LOADER)
         except yaml.YAMLError:
             continue
         if not isinstance(doc, dict):
             continue
         stave_id = doc.get("id")
-        if not stave_id:
+        # A marker records a fact about a resource. It is no evidence.
+        if not stave_id or doc.get("type") == "marker":
             continue
         compliance = doc.get("compliance") or {}
         raw = compliance.get(metadata_field)
@@ -101,69 +105,49 @@ def scan_catalog(catalog_root: Path, metadata_field: str) -> dict:
 # =====================================================
 # Per-control evaluation.
 # =====================================================
-def evaluate_control(reg_id: str, reg_def: dict, stave_ids: list,
-                     findings: list, consensus: dict) -> dict:
+def evaluate_control(reg_id: str, reg_def: dict, stave_ids: list, results: dict) -> dict:
     """Return the evidence + status block for one regulatory control."""
-    evidence: list = []
-    fired_findings = [f for f in findings if f.get("control_id") in stave_ids]
+    counts = {k: len(results[k].intersection(stave_ids)) for k in ("failed", "undecided", "passed")}
+    counts["not_evaluated"] = len(stave_ids) - sum(counts.values())
 
-    for stave_id in stave_ids:
-        firings = [f for f in findings if f.get("control_id") == stave_id]
-        if firings:
-            for f in firings:
-                summary = f.get("summary") or "(no summary)"
-                if not summary or summary == "null":
-                    summary = "control fired without summary text"
-                evidence.append({
-                    "kind": "finding",
-                    "stave_control": stave_id,
-                    "severity": f.get("severity", "unknown"),
-                    "summary": summary,
-                    "asset": f.get("asset_id", ""),
-                })
-        else:
-            evidence.append({
-                "kind": "control_pass",
-                "stave_control": stave_id,
-                "summary": "control evaluated, no findings",
-            })
-
-    # Engine consensus annotation when available.
-    fixture_label = consensus.get("fixture_label") if isinstance(consensus, dict) else None
-    engines = consensus.get("engines") if isinstance(consensus, dict) else None
-    if engines:
-        evidence.append({
-            "kind": "engine_consensus",
-            "fixture": fixture_label,
-            "engines": engines,
-        })
-
-    if not stave_ids:
-        status = "not_assessed"
-    elif fired_findings:
+    if counts["failed"]:
         status = "non_compliant"
-    else:
+    elif counts["undecided"]:
+        status = "undecided"
+    elif counts["passed"]:
         status = "compliant"
+    elif stave_ids:
+        status = "not_evaluated"
+    else:
+        status = "no_control"
 
     return {
         "regulatory_id": reg_id,
         "title": reg_def.get("title", ""),
         "description": " ".join(reg_def.get("description", "").split()),
-        "cross_reference": reg_def.get("cross_reference", ""),
         "status": status,
         "stave_controls": stave_ids,
-        "evidence": evidence,
+        "counts": counts,
+        "findings": sorted((f for f in results["findings"] if f["control_id"] in stave_ids),
+                           key=lambda f: (f["control_id"], f["asset_id"])),
     }
 
 
 # =====================================================
 # Output rendering.
 # =====================================================
-ICON = {
+LABEL = {
     "compliant": "PASS",
     "non_compliant": "FAIL",
-    "not_assessed": "----",
-    "partial": "PART",
+    "undecided": "UNDECIDED",
+    "not_evaluated": "NOT EVALUATED",
+    "no_control": "NO CONTROL",
+}
+
+
+NO_EVIDENCE = {
+    "not_evaluated": "none of the mapped Stave controls applies to a resource in the snapshot",
+    "no_control": "no Stave control maps to this requirement",
 }
 
 
@@ -173,70 +157,50 @@ def write_evidence_packet(report: dict, out_path: Path) -> None:
     lines.append("")
     lines.append(f"- Generated: {report['generated_at']}")
     lines.append(f"- Framework: {report['framework']} ({report['version']})")
-    lines.append(f"- Tool: Stave (proof-to-evidence translator)")
+    lines.append("- Tool: Stave")
+    lines.append(f"- Scope: {report['scope']}")
     lines.append("")
     s = report["summary"]
     lines.append("## Summary")
     lines.append("")
     lines.append("| Metric | Count |")
     lines.append("|---|---:|")
-    lines.append(f"| Total controls assessed | {s['total']} |")
+    lines.append(f"| Requirements | {s['total']} |")
     lines.append(f"| Compliant | {s['compliant']} |")
     lines.append(f"| Non-compliant | {s['non_compliant']} |")
-    lines.append(f"| Not assessed (no Stave coverage) | {s['not_assessed']} |")
+    lines.append(f"| Undecided (data is missing) | {s['undecided']} |")
+    lines.append(f"| Not evaluated (nothing to check in the snapshot) | {s['not_evaluated']} |")
+    lines.append(f"| No Stave control | {s['no_control']} |")
     lines.append("")
     lines.append("## Per-control evidence")
     lines.append("")
 
     for ctrl in report["controls"]:
-        icon = ICON.get(ctrl["status"], "?")
-        lines.append(f"### {ctrl['regulatory_id']}: {ctrl['title']}  [{icon}]")
+        lines.append(f"### {ctrl['regulatory_id']}: {ctrl['title']}  [{LABEL[ctrl['status']]}]")
         lines.append("")
         lines.append(f"- **Status:** {ctrl['status']}")
-        if ctrl["cross_reference"]:
-            lines.append(f"- **Cross-reference:** {ctrl['cross_reference']}")
         lines.append("")
         lines.append(f"_{ctrl['description']}_")
         lines.append("")
 
-        if not ctrl["stave_controls"]:
-            lines.append("**Coverage gap:** no Stave control declares this regulatory ID in its compliance metadata.")
-            lines.append("")
-            continue
-
-        finding_evs = [ev for ev in ctrl["evidence"] if ev["kind"] == "finding"]
-        pass_evs = [ev for ev in ctrl["evidence"] if ev["kind"] == "control_pass"]
-        consensus_evs = [ev for ev in ctrl["evidence"] if ev["kind"] == "engine_consensus"]
+        c = ctrl["counts"]
         lines.append(
-            f"**Stave coverage:** {len(ctrl['stave_controls'])} control(s) "
-            f"({len(pass_evs)} clean, {len(finding_evs)} fired)."
+            f"**Mapped Stave controls:** {len(ctrl['stave_controls'])} "
+            f"({c['failed']} failed, {c['undecided']} undecided, {c['passed']} passed, "
+            f"{c['not_evaluated']} not evaluated)."
         )
         lines.append("")
-
-        if finding_evs:
-            lines.append("**Findings (this fixture):**")
-            for ev in finding_evs:
-                lines.append(
-                    f"- FAIL `{ev['stave_control']}` "
-                    f"[{ev['severity']}] on `{ev['asset']}` — {ev['summary']}"
-                )
+        if ctrl["status"] in NO_EVIDENCE:
+            lines.append(f"**No evidence:** {NO_EVIDENCE[ctrl['status']]}.")
             lines.append("")
-        else:
-            lines.append("**Findings (this fixture):** none — every mapped Stave control evaluated clean.")
+        if ctrl["findings"]:
+            lines.append("**Findings:**")
+            for f in ctrl["findings"]:
+                lines.append(f"- FAIL `{f['control_id']}` [{f['control_severity']}] "
+                             f"on `{f['asset_id']}` — {f['control_name']}")
             lines.append("")
 
-        if consensus_evs:
-            lines.append("**Engine consensus:**")
-            for ev in consensus_evs:
-                engs = ev.get("engines") or []
-                rendered = ", ".join(
-                    f"{e.get('engine')}={e.get('verdict', e.get('status'))}"
-                    for e in engs
-                )
-                lines.append(f"- {ev.get('fixture','')}: {rendered}")
-            lines.append("")
-
-    out_path.write_text("\n".join(lines))
+    out_path.write_text("\n".join(lines).rstrip("\n") + "\n")
 
 
 def write_control_matrix(report: dict, out_path: Path) -> None:
@@ -244,19 +208,18 @@ def write_control_matrix(report: dict, out_path: Path) -> None:
         writer = csv.writer(f)
         writer.writerow([
             "regulatory_id", "title", "status", "stave_controls",
-            "findings_count", "passing_controls_count", "cross_reference",
+            "findings_count", "failed_controls", "undecided_controls",
+            "passed_controls", "not_evaluated_controls",
         ])
         for ctrl in report["controls"]:
-            findings_count = sum(1 for ev in ctrl["evidence"] if ev["kind"] == "finding")
-            pass_count = sum(1 for ev in ctrl["evidence"] if ev["kind"] == "control_pass")
+            c = ctrl["counts"]
             writer.writerow([
                 ctrl["regulatory_id"],
                 ctrl["title"],
                 ctrl["status"],
                 "; ".join(ctrl["stave_controls"]),
-                findings_count,
-                pass_count,
-                ctrl["cross_reference"],
+                len(ctrl["findings"]),
+                c["failed"], c["undecided"], c["passed"], c["not_evaluated"],
             ])
 
 
@@ -267,41 +230,44 @@ def write_executive_summary(report: dict, out_path: Path) -> None:
     lines.append(f"# {report['framework']} — Executive Summary")
     lines.append("")
     lines.append(f"- Date: {report['generated_at'][:10]}")
-    lines.append(f"- Compliance posture: **{s['compliant']} of {s['total']} controls compliant ({pct:.0f}%)**")
+    lines.append(f"- Compliance posture: **{s['compliant']} of {s['total']} requirements compliant ({pct:.0f}%)**")
+    lines.append(f"- Not met: {s['non_compliant']} non-compliant, {s['undecided']} undecided, "
+                 f"{s['not_evaluated']} not evaluated, {s['no_control']} without a Stave control")
+    lines.append(f"- Scope: {report['scope']}")
     lines.append("")
     if s["non_compliant"]:
-        lines.append("## Non-compliant controls")
+        lines.append("## Non-compliant")
         lines.append("")
         for ctrl in report["controls"]:
             if ctrl["status"] != "non_compliant":
                 continue
-            findings = [ev for ev in ctrl["evidence"] if ev["kind"] == "finding"]
+            findings = ctrl["findings"]
             lines.append(f"- **{ctrl['regulatory_id']}: {ctrl['title']}** — {len(findings)} finding(s)")
-            for ev in findings[:3]:
-                lines.append(f"    - [{ev['severity']}] {ev['summary']}")
+            for f in findings[:3]:
+                lines.append(f"    - [{f['control_severity']}] {f['control_name']}")
         lines.append("")
-    if s["not_assessed"]:
-        lines.append("## Not assessed")
+    if s["undecided"]:
+        lines.append("## Undecided")
         lines.append("")
-        lines.append("These controls have no mapped Stave coverage today.")
-        lines.append("Adding a control with the appropriate `compliance.<framework>:` metadata")
-        lines.append("automatically extends this report.")
+        lines.append("The snapshot lacks data that these requirements need.")
         lines.append("")
         for ctrl in report["controls"]:
-            if ctrl["status"] != "not_assessed":
-                continue
-            lines.append(f"- {ctrl['regulatory_id']}: {ctrl['title']}")
+            if ctrl["status"] == "undecided":
+                lines.append(f"- {ctrl['regulatory_id']}: {ctrl['title']} — "
+                             f"{ctrl['counts']['undecided']} undecided control(s)")
+        lines.append("")
+    if s["not_evaluated"] or s["no_control"]:
+        lines.append("## No evidence")
+        lines.append("")
+        for ctrl in report["controls"]:
+            if ctrl["status"] in NO_EVIDENCE:
+                lines.append(f"- {ctrl['regulatory_id']}: {ctrl['title']} — {NO_EVIDENCE[ctrl['status']]}")
         lines.append("")
     lines.append("## Methodology")
     lines.append("")
-    lines.append("Evidence generated by Stave from the same fact base every other reasoning")
-    lines.append("engine consumed: deterministic CEL predicate evaluation, formal")
-    lines.append("satisfiability proofs (Z3 / cvc5 / Yices), constraint enumeration (Clingo),")
-    lines.append("reachability analysis (Soufflé), proof-tree derivation (Prolog), boolean")
-    lines.append("compound regression (PySAT), probabilistic risk modelling, temporal drift")
-    lines.append("analysis, and game-theoretic cost assessment. No cloud credentials were")
-    lines.append("used. All analysis was performed on air-gapped configuration snapshots.")
-    out_path.write_text("\n".join(lines))
+    lines.append("Stave evaluated the CEL predicates of its controls against a configuration")
+    lines.append("snapshot. No other engine ran, and no cloud credentials were used.")
+    out_path.write_text("\n".join(lines).rstrip("\n") + "\n")
 
 
 # =====================================================
@@ -309,10 +275,7 @@ def write_executive_summary(report: dict, out_path: Path) -> None:
 # =====================================================
 def generate(args: argparse.Namespace) -> int:
     framework = load_framework(args.framework)
-    findings = load_findings(Path(args.findings))
-    facts = load_facts(Path(args.facts))  # unused for v1 but loaded so the contract is stable
-    _ = facts
-    consensus = load_consensus(Path(args.consensus)) if args.consensus else {}
+    results = load_results(Path(args.findings), Path(args.trace))
 
     metadata_field = framework.get("metadata_field") or args.framework.split("-")[0]
     catalog_root = Path(args.catalog).resolve()
@@ -322,15 +285,15 @@ def generate(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows: list = []
-    summary = {"total": 0, "compliant": 0, "non_compliant": 0, "not_assessed": 0}
+    summary = {"total": 0, "compliant": 0, "non_compliant": 0, "undecided": 0, "not_evaluated": 0, "no_control": 0}
     for reg_id, reg_def in framework.get("controls", {}).items():
         # Some YAML keys carry dot+paren chars (HIPAA "164.312(a)(1)"); prefix-match
         # the inverted-index keys to catch trailing whitespace etc.
         candidates = inverted.get(reg_id, [])
-        ctrl = evaluate_control(reg_id, reg_def or {}, candidates, findings, consensus)
+        ctrl = evaluate_control(reg_id, reg_def or {}, candidates, results)
         rows.append(ctrl)
         summary["total"] += 1
-        summary[ctrl["status"]] = summary.get(ctrl["status"], 0) + 1
+        summary[ctrl["status"]] += 1
 
     # Pin the report timestamp via --eval-time when supplied so golden
     # comparisons against the expected/ directory stay byte-stable
@@ -348,6 +311,7 @@ def generate(args: argparse.Namespace) -> int:
     report = {
         "framework": framework.get("framework", args.framework),
         "version": framework.get("version", ""),
+        "scope": framework["scope"],
         "generated_at": generated_at_str,
         "summary": summary,
         "controls": rows,
@@ -358,11 +322,12 @@ def generate(args: argparse.Namespace) -> int:
     write_executive_summary(report, out_dir / "executive-summary.md")
 
     print(f"  framework: {report['framework']}")
-    print(f"  controls assessed: {summary['total']}")
-    print(f"  compliant:         {summary['compliant']}")
-    print(f"  non-compliant:     {summary['non_compliant']}")
-    print(f"  not assessed:      {summary['not_assessed']}")
-    print(f"  output:            {out_dir}")
+    print(f"  requirements:  {summary['total']}")
+    print(f"  compliant:     {summary['compliant']}")
+    print(f"  non-compliant: {summary['non_compliant']}")
+    print(f"  undecided:     {summary['undecided']}")
+    print(f"  not evaluated: {summary['not_evaluated']}")
+    print(f"  no control:    {summary['no_control']}")
     return 0
 
 
@@ -370,11 +335,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--framework", required=True,
                         help="framework basename (e.g. soc2-cc, hipaa-technical)")
-    parser.add_argument("--findings", required=True, help="path to findings.json (stave apply --format json)")
-    parser.add_argument("--facts", required=True, help="path to facts.jsonl (stave export sir --format jsonl)")
+    parser.add_argument("--findings", required=True, help="output of stave apply --format json --include-atomic")
+    parser.add_argument("--trace", required=True, help="file that stave apply --trace wrote in the same run")
     parser.add_argument("--catalog", required=True, help="path to the Stave control catalog directory")
     parser.add_argument("--output", required=True, help="output directory for evidence artefacts")
-    parser.add_argument("--consensus", help="optional path to harness consensus JSON")
     parser.add_argument("--eval-time",
                         help="RFC3339 UTC timestamp pinning the report's generated_at "
                              "field (e.g. 2026-01-09T00:00:00Z). Without this flag, "

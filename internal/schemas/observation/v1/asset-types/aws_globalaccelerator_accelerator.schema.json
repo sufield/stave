@@ -2,13 +2,56 @@
   "$id": "urn:stave:schema:asset-type:aws_globalaccelerator_accelerator",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_globalaccelerator_accelerator observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_globalaccelerator_accelerator observations. 3 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
+    "dns_service": {
+      "additionalProperties": true,
+      "properties": {
+        "is_private_zone": {
+          "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
     "network": {
       "additionalProperties": true,
       "properties": {
+        "elb": {
+          "additionalProperties": true,
+          "properties": {
+            "is_internet_facing": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "global_accelerator": {
+          "additionalProperties": true,
+          "properties": {
+            "approved": {
+              "description": "Read by control(s): CTL.GLOBALACCELERATOR.EXISTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "exists": {
+              "description": "Read by control(s): CTL.GLOBALACCELERATOR.EXISTS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
         "kind": {
-          "description": "Read by control(s): CTL.GLOBALACCELERATOR.LOG.FLOW.001",
+          "description": "Read by control(s): CTL.GLOBALACCELERATOR.EXISTS.001, CTL.GLOBALACCELERATOR.LOG.FLOW.001",
           "type": [
             "string",
             "null"
@@ -19,6 +62,18 @@
           "properties": {
             "flow_log_enabled": {
               "description": "Read by control(s): CTL.GLOBALACCELERATOR.LOG.FLOW.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "shield": {
+          "additionalProperties": true,
+          "properties": {
+            "protected": {
+              "description": "Read by control(s): CTL.SHIELD.PROTECTION.MISSING.001",
               "type": [
                 "boolean",
                 "null"

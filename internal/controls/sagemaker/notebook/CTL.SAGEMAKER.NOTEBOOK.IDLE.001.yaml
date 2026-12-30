@@ -19,7 +19,6 @@ compliance:
   owasp_nhi: "NHI1"
   nist_800_53_r5: "AC-2(3)"
   soc2: "CC6.1"
-  hipaa: "164.312(a)(2)(ii)"
   ccm_v4: ["IAM-13"]
 scope_tags:
   - aws
@@ -33,7 +32,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_notebook_instance]
 params:
   attack_stage: persistence
 remediation:

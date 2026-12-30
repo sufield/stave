@@ -27,7 +27,10 @@
       "vendor": "aws",
       "properties": {
         "container": {
-          "kind": "ecs_task_definition",
+          "kind": "task_definition",
+          "env": {
+            "has_plaintext_secrets": false
+          },
           "network": {
             "nfw_proxy_enabled": false,
             "proxy_env_configured": false

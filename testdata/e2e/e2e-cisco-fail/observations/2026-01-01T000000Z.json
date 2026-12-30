@@ -13,7 +13,7 @@
           "has_default_community": true
         }
       },
-      "type": "cisco_ios_device",
+      "type": "cisco_device",
       "vendor": "cisco"
     }
   ],

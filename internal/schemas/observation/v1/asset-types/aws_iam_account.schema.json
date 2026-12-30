@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_account",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_account observations. 9 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_account observations. 10 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "governance": {
       "additionalProperties": true,
@@ -38,6 +38,13 @@
     "identity": {
       "additionalProperties": true,
       "properties": {
+        "admin_user_count": {
+          "description": "Read by control(s): CTL.IAM.ADMIN.COUNT.001",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
         "certificates": {
           "additionalProperties": true,
           "properties": {
@@ -51,7 +58,7 @@
           }
         },
         "kind": {
-          "description": "Read by 8 controls: CTL.IAM.CERT.EXPIRED.001, CTL.IAM.INCOMPLETE.001, CTL.IAM.POLICY.CLOUDSHELL.001, …",
+          "description": "Read by 9 controls: CTL.IAM.ADMIN.COUNT.001, CTL.IAM.CERT.EXPIRED.001, CTL.IAM.INCOMPLETE.001, …",
           "type": [
             "string",
             "null"

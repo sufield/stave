@@ -32,7 +32,7 @@ subtractive_category:
   - S10
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_sagemaker_notebook]
+applicable_asset_types: [aws_sagemaker_training_job]
 params:
   attack_stage: collection
 remediation:

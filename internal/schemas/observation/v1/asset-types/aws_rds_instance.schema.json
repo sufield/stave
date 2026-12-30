@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_rds_instance",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_rds_instance observations. 79 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_rds_instance observations. 60 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "database": {
       "additionalProperties": true,
@@ -120,60 +120,8 @@
             }
           }
         },
-        "cloudwatch_logs_export": {
-          "additionalProperties": true,
-          "properties": {
-            "enabled": {
-              "description": "Read by control(s): CTL.RDS.CLUSTER.LOGGING.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
-        "cluster": {
-          "additionalProperties": true,
-          "properties": {
-            "backtrack_enabled": {
-              "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "has_reader": {
-              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_aurora": {
-              "description": "Read by control(s): CTL.RDS.AURORA.SINGLEINSTANCE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_serverless_v1": {
-              "description": "Read by control(s): CTL.RDS.AURORA.SERVERLESS.V1.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "deletion_protection": {
-          "description": "Read by 4 controls: CTL.RDS.CLUSTER.DELETION.PROTECT.001, CTL.RDS.DELETEPROT.001, CTL.RDS.DELETEPROT.NOBACKUP.001, …",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "encrypted": {
-          "description": "Read by control(s): CTL.RDS.SNAPSHOT.ENCRYPT.001",
+          "description": "Read by control(s): CTL.RDS.DELETEPROT.001, CTL.RDS.DELETEPROT.NOBACKUP.001, CTL.RDS.REPLICA.DELETEPROT.001",
           "type": [
             "boolean",
             "null"
@@ -220,7 +168,7 @@
           }
         },
         "engine": {
-          "description": "Read by control(s): CTL.RDS.AURORA.BACKTRACK.001, CTL.RDS.PARAM.PASSWORDHASH.001",
+          "description": "Read by control(s): CTL.RDS.PARAM.PASSWORDHASH.001",
           "type": [
             "string",
             "null"
@@ -261,13 +209,6 @@
                 "boolean",
                 "null"
               ]
-            },
-            "has_ghost_event_sns": {
-              "description": "Read by control(s): CTL.RDS.GHOST.EVENTSNS.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
             }
           }
         },
@@ -277,25 +218,6 @@
             "boolean",
             "null"
           ]
-        },
-        "global": {
-          "additionalProperties": true,
-          "properties": {
-            "is_global_database": {
-              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "secondary_encrypted": {
-              "description": "Read by control(s): CTL.RDS.AURORA.GLOBAL.UNENCRYPTED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         },
         "governance": {
           "additionalProperties": true,
@@ -317,7 +239,7 @@
           ]
         },
         "kind": {
-          "description": "Read by 71 controls: CTL.RDS.ALARM.CONNECTIONS.001, CTL.RDS.ALARM.CPU.001, CTL.RDS.ALARM.REPLICATION.001, …",
+          "description": "Read by 52 controls: CTL.RDS.ALARM.CONNECTIONS.001, CTL.RDS.ALARM.CPU.001, CTL.RDS.ALARM.REPLICATION.001, …",
           "type": [
             "string",
             "null"
@@ -524,39 +446,6 @@
             }
           }
         },
-        "proxy": {
-          "additionalProperties": true,
-          "properties": {
-            "has_ghost_proxy_secret": {
-              "description": "Read by control(s): CTL.RDS.GHOST.PROXYSECRET.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "require_tls_backend": {
-              "description": "Read by control(s): CTL.RDS.PROXY.TLS.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "requires_iam": {
-              "description": "Read by control(s): CTL.RDS.PROXY.IAM.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "sg_broad": {
-              "description": "Read by control(s): CTL.RDS.PROXY.EXPOSURE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
-        },
         "replica": {
           "additionalProperties": true,
           "properties": {
@@ -593,64 +482,8 @@
         "snapshot": {
           "additionalProperties": true,
           "properties": {
-            "contains_prod_data": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_orphaned": {
-              "description": "Read by control(s): CTL.RDS.ORPHAN.SNAPSHOT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "is_public": {
               "description": "Read by control(s): CTL.RDS.SNAPSHOT.PUBLIC.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_stale": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "shared": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001, CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "shared_unencrypted": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.UNENCRYPTED.SHARED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "shared_with_nonprod": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.CROSSENV.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "snapshot_type": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.STALE.001",
-              "type": [
-                "string",
-                "null"
-              ]
-            },
-            "uses_aws_managed_key": {
-              "description": "Read by control(s): CTL.RDS.SNAPSHOT.AWSKEY.SHARED.001",
               "type": [
                 "boolean",
                 "null"
@@ -664,25 +497,6 @@
             "boolean",
             "null"
           ]
-        },
-        "subnet_group": {
-          "additionalProperties": true,
-          "properties": {
-            "has_ghost_subnet": {
-              "description": "Read by control(s): CTL.RDS.GHOST.SUBNETGROUP.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "is_orphaned": {
-              "description": "Read by control(s): CTL.RDS.ORPHAN.SUBNETGROUP.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         },
         "tls": {
           "additionalProperties": true,

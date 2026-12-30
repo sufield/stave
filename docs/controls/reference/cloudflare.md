@@ -297,7 +297,7 @@ HTTP Strict Transport Security not enabled. Browsers allow downgrade to HTTP via
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: SC-8; pci_dss_v4: 4.1; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-8; pci_dss_v4.0: 4.1; soc2: CC6.7;
 
 Automatic HTTPS redirect not enabled. HTTP requests served without redirecting to HTTPS.
 
@@ -312,7 +312,7 @@ Automatic HTTPS redirect not enabled. HTTP requests served without redirecting t
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SC-5; pci_dss_v4: 6.5; soc2: CC6.6;
+- **Compliance:** nist_800_53_r5: SC-5; pci_dss_v4.0: 6.5; soc2: CC6.6;
 
 No rate limiting rules. Brute force, credential stuffing, and API abuse operate without throttling.
 
@@ -342,7 +342,7 @@ No SPF record. Any mail server can send email claiming to be from this domain.
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: SC-8; pci_dss_v4: 4.1; soc2: CC6.7;
+- **Compliance:** hipaa: 164.312(e)(1); nist_800_53_r5: SC-8; pci_dss_v4.0: 4.1; soc2: CC6.7;
 
 SSL mode is Off, Flexible, or Full instead of Full (Strict). Flexible encrypts client-to-Cloudflare but sends plaintext to origin — false HTTPS.
 
@@ -357,7 +357,7 @@ SSL mode is Off, Flexible, or Full instead of Full (Strict). Flexible encrypts c
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** nist_800_53_r5: SC-8; pci_dss_v4: 4.1; soc2: CC6.1;
+- **Compliance:** nist_800_53_r5: SC-8; pci_dss_v4.0: 4.1; soc2: CC6.1;
 
 Zone accepts TLS 1.0 or 1.1 with known vulnerabilities.
 
@@ -417,7 +417,7 @@ Universal SSL not active. Subdomains may not have SSL certificates.
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4: 6.4; soc2: CC6.6;
+- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 6.4; soc2: CC6.6;
 
 WAF not enabled. No application-layer inspection. All traffic passes to origin unfiltered.
 
@@ -432,7 +432,7 @@ WAF not enabled. No application-layer inspection. All traffic passes to origin u
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4: 6.5; soc2: CC6.6;
+- **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 6.5; soc2: CC6.6;
 
 WAF enabled but OWASP managed ruleset not active. No coverage for OWASP Top 10 attack categories.
 

@@ -10,7 +10,7 @@
           "kind": "scp_policy_set"
         }
       },
-      "type": "aws_organizations_policy_set",
+      "type": "aws_organization",
       "vendor": "aws"
     }
   ],

@@ -1,26 +1,19 @@
 id: cloudwatch_notification_fragile
 description: >
-  Notification path is both fragile and weak:
-  many critical alarms share one SNS topic
-  (single point of failure), the topic is
-  already a ghost reference (deletion has
-  already happened), or alarms use email-only
-  notification (best-effort delivery for
-  time-sensitive alerts). Two or more of these
-  together describe a fleet whose alarm-to-
-  operator path may not deliver — either
-  because a single deletion silences all
-  alarms simultaneously or because the
-  remaining channel can't be relied on for
-  paging-grade response. Threshold of 2 because
-  one issue is a configuration choice; two is
-  a structural reliability gap.
+  More than five critical or high alarms use one SNS topic, and at least
+  one of these is true for that topic: it is deleted, so nobody gets these
+  alarms, or it only sends email, which can arrive late or not be read in
+  time.
 controls:
   - CTL.CLOUDWATCH.ALARM.SAMETOPIC.BLAST.001
   - CTL.SNS.GHOST.ALARM.001
   - CTL.CLOUDWATCH.ALARM.EMAILONLY.001
+required_controls:
+  - CTL.CLOUDWATCH.ALARM.SAMETOPIC.BLAST.001
 escalation_threshold: 2
 compound_severity: critical
+scope: account
+scope_field: properties.monitoring.cloudwatch.alarm_topic_arn
 preconditions:
   - ungoverned_operation
 postconditions:

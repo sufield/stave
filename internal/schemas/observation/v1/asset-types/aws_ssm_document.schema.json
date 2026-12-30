@@ -1,0 +1,77 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_ssm_document",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_ssm_document observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "governance": {
+      "additionalProperties": true,
+      "properties": {
+        "access": {
+          "additionalProperties": true,
+          "properties": {
+            "is_public": {
+              "description": "Read by control(s): CTL.SSM.DOCUMENT.PUBLIC.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "encryption": {
+          "additionalProperties": true,
+          "properties": {
+            "kms_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.ENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 4 controls: CTL.SSM.DOCUMENT.PUBLIC.001, CTL.SSM.DOCUMENT.SECRETS.001, CTL.SSM.SESSION.ENCRYPT.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logging": {
+          "additionalProperties": true,
+          "properties": {
+            "cloudwatch_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "s3_enabled": {
+              "description": "Read by control(s): CTL.SSM.SESSION.LOGGING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "secrets": {
+          "additionalProperties": true,
+          "properties": {
+            "has_embedded_secrets": {
+              "description": "Read by control(s): CTL.SSM.DOCUMENT.SECRETS.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_ssm_document Properties",
+  "type": "object"
+}

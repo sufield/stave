@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 Comprehend custom document classifier does not use a customer- managed KMS key. Classifiers store trained model artifacts and output data that may encode patterns from sensitive training documents. Without a customer-managed key, the model artifact (ModelKmsKeyId), training volume (VolumeKmsKeyId), and output (OutputDataConfig.KmsKeyId) use AWS-managed encryption.
 
@@ -27,7 +27,7 @@ Comprehend custom document classifier does not use a customer- managed KMS key. 
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 Comprehend flywheel does not use a customer-managed KMS key. Flywheels orchestrate continuous training and manage data lakes, model artifacts, and training volumes. Without a customer-managed key, all three encryption surfaces (DataLakeKmsKeyId, ModelKmsKeyId, VolumeKmsKeyId) use AWS-managed encryption with no customer-controlled key policy, rotation schedule, or CloudTrail key-usage audit trail.
 
@@ -42,7 +42,7 @@ Comprehend flywheel does not use a customer-managed KMS key. Flywheels orchestra
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** encryption
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; soc2: CC6.7;
+- **Compliance:** nist_800_53_r5: SC-28; soc2: CC6.7;
 
 Comprehend custom entity recognizer does not use a customer- managed KMS key. Recognizers store trained model artifacts encoding domain-specific entity patterns from potentially sensitive training data. Without a customer-managed key, VolumeKmsKeyId and ModelKmsKeyId use AWS-managed encryption.
 

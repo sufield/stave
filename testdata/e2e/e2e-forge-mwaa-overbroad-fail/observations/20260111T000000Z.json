@@ -2,7 +2,7 @@
   "assets": [
     {
       "id": "arn:aws:airflow:us-east-1:123456789012:environment/my-airflow",
-      "properties": {"compute": {"kind": "mwaa_env", "mwaa": {"role_exceeds_required": true}}},
+      "properties": {"compute": {"kind": "mwaa_environment", "mwaa": {"role_exceeds_required": true}}},
       "type": "aws_mwaa_environment",
       "vendor": "aws"
     }

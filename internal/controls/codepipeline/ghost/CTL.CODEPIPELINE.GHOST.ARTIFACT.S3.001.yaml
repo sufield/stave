@@ -45,7 +45,7 @@ remediation:
   example: |
     {
       "compute": {
-        "kind": "pipeline",
+        "kind": "codepipeline_pipeline",
         "codepipeline": {
           "artifact_store": {
             "s3_bucket": "pipeline-artifacts-bucket",
@@ -59,7 +59,7 @@ unsafe_predicate:
   all:
     - field: properties.compute.kind
       op: eq
-      value: pipeline
+      value: codepipeline_pipeline
     - field: properties.compute.codepipeline.artifact_store.has_ghost_s3
       op: eq
       value: true
@@ -87,7 +87,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: pipeline
+          kind: codepipeline_pipeline
           codepipeline:
             pipeline_name: "deploy-pipeline"
             artifact_store:
@@ -102,7 +102,7 @@ tests:
       vendor: aws
       properties:
         compute:
-          kind: pipeline
+          kind: codepipeline_pipeline
           codepipeline:
             pipeline_name: "deploy-pipeline"
             artifact_store:

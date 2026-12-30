@@ -36,7 +36,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_cloudfront_distribution]
+applicable_asset_types: [aws_lambda_edge_function]
 params:
   attack_stage: discovery
 remediation:

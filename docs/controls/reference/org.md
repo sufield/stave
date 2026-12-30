@@ -164,7 +164,7 @@ No declarative policy blocks public AMI sharing at the organizational level. The
 - **Domain:** governance
 - **Compliance:** nist_800_53_r5: CM-6; owasp_subtractive: S01; soc2: CC6.1; subtractive_tier: deletion;
 
-No declarative policy enforces IMDSv2 at the organizational level. Existing controls check individual instances for IMDSv1 (CTL.EC2.IMDS.001); this control checks whether the organizational enforcement prevents IMDSv1 instances from being launched at all. Declarative policy enforcement is stronger than per-instance checks because it is preventive, not detective. The policy type is ec2_attributes.instance_metadata_defaults with http_tokens = "required". IMDSv2 is the Capital One chain's first member control — organizational enforcement closes the gap where a single instance launched without the flag reintroduces the SSRF-to-credential path.
+No declarative policy enforces IMDSv2 at the organizational level. Existing controls check individual instances for IMDSv1 (CTL.EC2.IMDSV2.001); this control checks whether the organizational enforcement prevents IMDSv1 instances from being launched at all. Declarative policy enforcement is stronger than per-instance checks because it is preventive, not detective. The policy type is ec2_attributes.instance_metadata_defaults with http_tokens = "required". IMDSv2 is the Capital One chain's first member control — organizational enforcement closes the gap where a single instance launched without the flag reintroduces the SSRF-to-credential path.
 
 **Remediation:** Create a declarative policy of type ec2_attributes.instance_metadata_defaults with http_tokens = "required" at the organization root. This makes IMDSv2 the default for all new instances across all accounts and prevents overriding to IMDSv1.
 
@@ -477,7 +477,7 @@ No RCP enforces BucketOwnerEnforced object ownership on new S3 buckets. S3 ACLs 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: CM-7; gdpr: Art.32; hipaa: 164.312(b); nist_800_53_r5: CM-7; owasp_subtractive: S09; pci_dss_v4.0: 12.5.2; soc2: CC7.1; subtractive_tier: constraint;
+- **Compliance:** fedramp_moderate: CM-7; gdpr: Art.32; nist_800_53_r5: CM-7; owasp_subtractive: S09; pci_dss_v4.0: 12.5.2; soc2: CC7.1; subtractive_tier: constraint;
 
 AWS Organizations must have a Service Control Policy that restricts resource creation to an approved set of AWS regions. Without a region restriction SCP, any IAM principal can create resources in any of 30+ regions — including regions where the organization has no CloudTrail, no GuardDuty, no Config recording, and no monitoring infrastructure. MITRE ATT&CK T1535 documents this as a defense evasion technique: attackers deliberately operate in unused regions to bypass cloud monitoring. A region restriction SCP closes all unmonitored regions simultaneously with a single organizational policy rather than requiring monitoring deployment to every region. This is the architectural complement to per-region monitoring controls — it eliminates the regions where monitoring is not deployed.
 
@@ -704,7 +704,7 @@ Organization SCPs do not deny Elastic VMware Service (EVS) usage in member accou
 - **Domain:** identity
 - **Compliance:** nist_800_53_r5: AC-3; soc2: CC6.1;
 
-No SCP prevents Lambda functions from being made publicly invocable or using unauthenticated Function URLs. Existing controls (CTL.LAMBDA.PUBLIC.001, CTL.LAMBDA.FUNCURL.AUTH.001) detect public Lambda AFTER the fact; this SCP control prevents the configuration from being created. The SCP should deny lambda:AddPermission when lambda:Principal is "*" and deny lambda:CreateFunctionUrlConfig when lambda:FunctionUrlAuthType is not "AWS_IAM". Farris: "prevents a builder from allowing any AWS customer to invoke a function" and "prevents creating a Lambda Function URL with authentication type other than AWS_IAM."
+No SCP prevents Lambda functions from being made publicly invocable or using unauthenticated Function URLs. Existing controls (CTL.LAMBDA.INVOKE.PUBLIC.001, CTL.LAMBDA.URL.AUTH.001) detect public Lambda AFTER the fact; this SCP control prevents the configuration from being created. The SCP should deny lambda:AddPermission when lambda:Principal is "*" and deny lambda:CreateFunctionUrlConfig when lambda:FunctionUrlAuthType is not "AWS_IAM". Farris: "prevents a builder from allowing any AWS customer to invoke a function" and "prevents creating a Lambda Function URL with authentication type other than AWS_IAM."
 
 **Remediation:** Add an SCP with two deny statements: (1) deny lambda:AddPermission with condition "lambda:Principal": "*" to prevent public resource-based policy grants; (2) deny lambda:CreateFunctionUrlConfig with condition "lambda:FunctionUrlAuthType" != "AWS_IAM" to prevent unauthenticated Function URLs.
 

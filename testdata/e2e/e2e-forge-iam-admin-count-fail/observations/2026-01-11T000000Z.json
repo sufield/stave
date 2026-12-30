@@ -4,7 +4,7 @@
       "id": "test-iam-account",
       "properties": {
         "identity": {
-          "kind": "account_summary",
+          "kind": "account",
           "admin_user_count": 5
         }
       },

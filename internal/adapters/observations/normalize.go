@@ -4,10 +4,14 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"reflect"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/adapters/observations/schema"
+	contractschema "github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
@@ -48,6 +52,7 @@ func normalizeSnapshotTypes(snapshot *asset.Snapshot) error {
 	first := make(map[asset.ID]int, len(snapshot.Assets))
 	for i := range snapshot.Assets {
 		snapshot.Assets[i].NormalizeProperties(normalizeProperties)
+		dropUnlistedKinds(&snapshot.Assets[i])
 		// Two different entries for one ID make evaluation see one and
 		// skip the other, so an unsafe asset can pass as safe. An exact
 		// copy is harmless and stays accepted.
@@ -77,4 +82,32 @@ func normalizeSnapshotTypes(snapshot *asset.Snapshot) error {
 		}
 	}
 	return nil
+}
+
+// dropUnlistedKinds takes out each kind that the list of asset types doesn't
+// allow for the asset's type, and records it on the asset. A control that asks
+// for the kind would pass the asset, although it never looked at it. Without
+// the kind the control is undecided, as for any field that wasn't collected.
+func dropUnlistedKinds(a *asset.Asset) {
+	kinds := contractschema.AssetKinds(string(a.Type))
+	for _, field := range slices.Sorted(maps.Keys(kinds)) {
+		path := strings.Split(field, ".")
+		parent, last := a.Properties, path[len(path)-1]
+		for _, p := range path[:len(path)-1] {
+			parent, _ = parent[p].(map[string]any)
+		}
+		v := parent[last]
+		if v == nil {
+			continue
+		}
+		value, ok := v.(string)
+		if ok && slices.Contains(kinds[field], value) {
+			continue
+		}
+		if !ok {
+			value = fmt.Sprint(v)
+		}
+		delete(parent, last)
+		a.UnlistedKinds = append(a.UnlistedKinds, asset.UnlistedKind{Field: field, Value: value, Expected: kinds[field]})
+	}
 }

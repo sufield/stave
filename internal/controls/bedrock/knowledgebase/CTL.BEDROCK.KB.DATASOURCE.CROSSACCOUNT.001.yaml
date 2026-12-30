@@ -21,7 +21,6 @@ compliance:
   owasp_nhi: "NHI3, NHI6"
   nist_800_53_r5: "AC-4, AC-6"
   soc2: "CC6.1, CC6.6"
-  hipaa: "164.312(e)(1)"
   ccm_v4: ["DSP-07", "IVS-04"]
 scope_tags:
   - aws

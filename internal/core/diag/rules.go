@@ -29,11 +29,11 @@ const (
 	RuleSingleSnapshot             RuleID = "SINGLE_SNAPSHOT"
 	RuleDuplicateAssetID           RuleID = "DUPLICATE_ASSET_ID"
 	RuleSnapshotsUnsorted          RuleID = "SNAPSHOTS_UNSORTED"
-	RuleDuplicateTimestamp         RuleID = "DUPLICATE_TIMESTAMP"
 	RuleSpanLessThanMaxUnsafe      RuleID = "SPAN_LESS_THAN_MAX_UNSAFE"
 	RuleAssetIDReusedTypes         RuleID = "ASSET_ID_REUSED_TYPES"
 	RuleAssetSingleAppearance      RuleID = "ASSET_SINGLE_APPEARANCE"
 	RuleUnknownAssetType           RuleID = "UNKNOWN_ASSET_TYPE"
+	RuleUnlistedAssetKind          RuleID = "UNLISTED_ASSET_KIND"
 	RuleAmbiguousTags              RuleID = "AMBIGUOUS_TAGS"
 
 	// Contract/schema validation.
@@ -55,6 +55,7 @@ const (
 	RuleControlOrderOnString     RuleID = "CONTROL_ORDER_ON_STRING"
 	RuleControlUndeclaredField   RuleID = "CONTROL_UNDECLARED_FIELD"
 	RuleControlUnknownAssetType  RuleID = "CONTROL_UNKNOWN_ASSET_TYPE"
+	RuleControlKindTypeMismatch  RuleID = "CONTROL_KIND_TYPE_MISMATCH"
 	RuleControlContradiction     RuleID = "CONTROL_CONTRADICTION"
 	RuleControlTautology         RuleID = "CONTROL_TAUTOLOGY"
 	RuleControlValueAndParam     RuleID = "CONTROL_VALUE_AND_PARAM"

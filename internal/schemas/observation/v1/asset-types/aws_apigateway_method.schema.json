@@ -1,0 +1,159 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_apigateway_method",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_apigateway_method observations. 13 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "api": {
+      "additionalProperties": true,
+      "properties": {
+        "cache": {
+          "additionalProperties": true,
+          "properties": {
+            "enabled": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.KEY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "key_parameters_configured": {
+              "description": "Read by control(s): CTL.APIGATEWAY.CACHE.KEY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "description": "Read by 13 controls: CTL.APIGATEWAY.AUTH.APIKEY.SOLE.001, CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001, CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001, …",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "method": {
+          "additionalProperties": true,
+          "properties": {
+            "api_key_sole_auth": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.APIKEY.SOLE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "authorization_type": {
+              "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001, CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001, CTL.APIGATEWAY.UNAUTH.THROTTLE.MISSING.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cognito": {
+              "additionalProperties": true,
+              "properties": {
+                "scopes_configured": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.COGNITO.SCOPE.MISSING.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "has_validator": {
+              "description": "Read by 4 controls: CTL.APIGATEWAY.VALIDATION.BODYONLY.001, CTL.APIGATEWAY.VALIDATION.MISSING.001, CTL.APIGATEWAY.VALIDATION.PATH.MISSING.001, …",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "http_method": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.ANY.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "iam": {
+              "additionalProperties": true,
+              "properties": {
+                "resource_policy_restricts_principals": {
+                  "description": "Read by control(s): CTL.APIGATEWAY.AUTH.IAM.UNRESTRICTED.001",
+                  "type": [
+                    "boolean",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "is_sensitive": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.THROTTLE.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "method_response_count": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.RESPONSE.MISSING.001",
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "throttle_overridden": {
+              "description": "Read by control(s): CTL.APIGATEWAY.METHOD.THROTTLE.MISSING.001, CTL.APIGATEWAY.UNAUTH.THROTTLE.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_body": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.BODYONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.BODYONLY.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_path_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.PATH.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "validates_query_params": {
+              "description": "Read by control(s): CTL.APIGATEWAY.VALIDATION.QUERY.MISSING.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        },
+        "request": {
+          "additionalProperties": true,
+          "properties": {
+            "body_size_constrained": {
+              "description": "Read by control(s): CTL.APIGATEWAY.PAYLOAD.SIZE.UNLIMITED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_apigateway_method Properties",
+  "type": "object"
+}

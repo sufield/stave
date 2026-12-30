@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_saml_provider",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_saml_provider observations. 4 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_saml_provider observations. 5 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "identity": {
       "additionalProperties": true,
@@ -10,6 +10,13 @@
         "federation": {
           "additionalProperties": true,
           "properties": {
+            "has_stale_provider": {
+              "description": "Read by control(s): CTL.IAM.TRUST.GHOST.SAML.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "is_recognized_provider": {
               "description": "Read by control(s): CTL.IAM.FEDERATION.SAML.SOURCE.001",
               "type": [

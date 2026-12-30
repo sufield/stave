@@ -17,7 +17,7 @@
           }
         }
       },
-      "type": "aws_ram_share",
+      "type": "aws_ram_resource_share",
       "vendor": "aws"
     }
   ],

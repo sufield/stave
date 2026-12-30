@@ -1,0 +1,1 @@
+CTL.DNS.DANGLING.001 # applies to no asset: the asset must be reported as not evaluated, with exit 5

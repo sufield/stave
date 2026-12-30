@@ -15,9 +15,8 @@ description: >
   CTL.EC2.LT.GHOST.PROFILE.001: the resource starts, the
   workload appears healthy, and every AWS API call from inside
   fails. Distinct from CTL.ECS.TASKROLE.SHARED.001
-  (which checks reuse) and CTL.ECS.TASKROLE.ADMIN.001 (which
-  checks privilege) — the role's existence is orthogonal to
-  both.
+  (which checks reuse) and from the controls on what a role
+  may do — the role's existence is orthogonal to both.
 domain: governance
 severity: high
 archetype: ghost-reference

@@ -28,7 +28,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_global_accelerator
+  - aws_globalaccelerator_accelerator
 params:
   attack_stage: initial_access
 observation_fields:
@@ -46,7 +46,7 @@ remediation:
   example: |
     {
       "network": {
-        "kind": "global_accelerator",
+        "kind": "accelerator",
         "global_accelerator": {
           "exists": true,
           "approved": true
@@ -57,7 +57,7 @@ unsafe_predicate:
   all:
     - field: properties.network.kind
       op: eq
-      value: global_accelerator
+      value: accelerator
     - field: properties.network.global_accelerator.exists
       op: eq
       value: true
@@ -69,11 +69,11 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:globalaccelerator::111122223333:accelerator/abc-123"
-      asset_type: aws_global_accelerator
+      asset_type: aws_globalaccelerator_accelerator
       vendor: aws
       properties:
         network:
-          kind: global_accelerator
+          kind: accelerator
           global_accelerator:
             exists: true
             approved: false
@@ -81,11 +81,11 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:globalaccelerator::111122223333:accelerator/abc-123"
-      asset_type: aws_global_accelerator
+      asset_type: aws_globalaccelerator_accelerator
       vendor: aws
       properties:
         network:
-          kind: global_accelerator
+          kind: accelerator
           global_accelerator:
             exists: true
             approved: true

@@ -4,7 +4,7 @@
   "assets": [
     {
       "id": "trail-main",
-      "type": "aws_cloudtrail",
+      "type": "aws_cloudtrail_trail",
       "vendor": "aws",
       "properties": {
         "audit_trail": {

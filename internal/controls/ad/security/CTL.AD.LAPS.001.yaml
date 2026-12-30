@@ -21,7 +21,7 @@ subtractive_category:
   - S07
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_directory_service_directory]
+applicable_asset_types: [active_directory_domain]
 params:
   base_impact: 7
   attack_stage: lateral_movement

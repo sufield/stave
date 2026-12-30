@@ -41,7 +41,7 @@ remediation:
   example: |
     {
       "messaging": {
-        "kind": "sns_topic",
+        "kind": "topic",
         "encryption_enabled": true
       }
     }
@@ -49,7 +49,7 @@ unsafe_predicate:
   all:
     - field: properties.messaging.kind
       op: eq
-      value: sns_topic
+      value: topic
     - field: properties.messaging.encryption_enabled
       op: eq
       value: false

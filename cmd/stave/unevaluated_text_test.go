@@ -63,9 +63,9 @@ func TestUnknownTypeHints(t *testing.T) {
 		t.Skip("runs the stave binary")
 	}
 	for _, tc := range []struct{ name, assetType, database, hint string }{
-		{"kind of another type", "aws_rds_cluster", `"kind":"rds_cluster"`, "Controls for kind rds_cluster apply to aws_rds_instance."},
-		{"kind that no control knows", "aws_rds_cluster", `"kind":"rds_nonsense"`, ""},
-		{"no kind, no similar type of the service", "aws_rds_cluster", `"name":"x"`, ""},
+		{"kind of another type", "aws_rds_db_cluster", `"kind":"rds_cluster"`, "Controls for kind rds_cluster apply to aws_rds_cluster."},
+		{"kind that no control knows", "aws_rds_global_cluster", `"kind":"rds_nonsense"`, ""},
+		{"no kind, no similar type of the service", "aws_rds_global_cluster", `"name":"x"`, ""},
 		{"no kind, misspelled type", "aws_rds_db_instance", `"name":"x"`, "Did you mean aws_rds_instance?"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

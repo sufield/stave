@@ -4,6 +4,6 @@
   "source": "deployed",
   "generated_by": {"source_type": "aws.config_api", "tool": "stave-test", "tool_version": "1.0.0"},
   "assets": [
-  {"id": "stage-with-logging", "type": "aws_apigateway_stage", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "logging": {"enabled": true, "access_log_destination": "arn:aws:logs:us-east-1:111122223333:log-group:/aws/apigateway/prod", "access_log_dest_exists": true, "has_ghost_log_dest": false}}}}
+  {"id": "stage-with-logging", "type": "aws_apigateway_rest_api", "vendor": "aws", "properties": {"api": {"kind": "rest_api", "logging": {"enabled": true, "access_log_destination": "arn:aws:logs:us-east-1:111122223333:log-group:/aws/apigateway/prod", "access_log_dest_exists": true, "has_ghost_log_dest": false}}}}
 ]
 }

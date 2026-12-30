@@ -28,7 +28,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_s3_bucket]
+applicable_asset_types: [aws_s3_access_point]
 params:
   attack_stage: exfiltration
 observation_fields:

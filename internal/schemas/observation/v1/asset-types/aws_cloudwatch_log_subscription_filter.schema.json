@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_cloudwatch_log_subscription_filter",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_cloudwatch_log_subscription_filter observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_cloudwatch_log_subscription_filter observations. 7 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "monitoring": {
       "additionalProperties": true,
@@ -10,6 +10,13 @@
         "cloudwatch": {
           "additionalProperties": true,
           "properties": {
+            "has_ghost_subscription_dest": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001, CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001, CTL.CLOUDWATCH.SUBSCRIPTION.GHOST.FIREHOSE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
             "subscription": {
               "additionalProperties": true,
               "properties": {
@@ -21,11 +28,46 @@
                   ]
                 }
               }
+            },
+            "subscription_cross_account": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001, CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscription_destination_has_org": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOORG.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscription_destination_monitored": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.SUBSCRIPTION.FILTER.NOALARM.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "subscription_destination_type": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001, CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001, CTL.CLOUDWATCH.SUBSCRIPTION.GHOST.FIREHOSE.001",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "subscription_encrypted": {
+              "description": "Read by control(s): CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
             }
           }
         },
         "kind": {
-          "description": "Read by control(s): CTL.CLOUDWATCH.SUBSCRIPTION.DELIVERY.HEALTH.001",
+          "description": "Read by 7 controls: CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.KINESIS.001, CTL.CLOUDWATCH.GHOST.SUBSCRIPTION.LAMBDA.001, CTL.CLOUDWATCH.SUBSCRIPTION.CROSSACCOUNT.NOENCRYPT.001, …",
           "type": [
             "string",
             "null"

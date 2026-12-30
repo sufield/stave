@@ -69,7 +69,7 @@ func register() {
 		"s3:ListAllMyBuckets",
 	)
 
-	derive.VPCCIDRTypes.Subnet = "aws_subnet"
+	derive.VPCCIDRTypes.Subnet = "aws_vpc_subnet"
 	derive.VPCCIDRTypes.SecurityGroup = "aws_ec2_security_group"
 	derive.VPCCIDRTypes.NetworkACL = "aws_vpc_network_acl"
 	derive.BucketAPTypes.Bucket = "aws_s3_bucket"

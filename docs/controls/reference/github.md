@@ -12,7 +12,7 @@
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** identity
-- **Compliance:** nist_800_53_r5: IA-2; nist_ssdf: PO.1; pci_dss_v4: 8.3; soc2: CC6.1;
+- **Compliance:** nist_800_53_r5: IA-2; nist_ssdf: PO.1; pci_dss_v4.0: 8.3; soc2: CC6.1;
 
 MFA not required for organization members. Compromised passwords give direct access to source code, CI/CD pipelines, and deployment workflows.
 
@@ -117,7 +117,7 @@ Branch protection requires fewer than 2 approvals. A single approval is a single
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: CM-3; nist_ssdf: PW.1; pci_dss_v4: 6.3; slsa: Level 2; soc2: CC8.1;
+- **Compliance:** nist_800_53_r5: CM-3; nist_ssdf: PW.1; pci_dss_v4.0: 6.3; slsa: Level 2; soc2: CC8.1;
 
 No branch protection rules on the default branch. Anyone with write access can push directly — no code review, no CI checks, no approval required.
 
@@ -162,7 +162,7 @@ No CODEOWNERS file. No defined ownership of code paths — any reviewer can appr
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SI-2; nist_ssdf: PW.4; pci_dss_v4: 6.2; soc2: CC8.1;
+- **Compliance:** nist_800_53_r5: SI-2; nist_ssdf: PW.4; pci_dss_v4.0: 6.2; soc2: CC8.1;
 
 Dependabot vulnerability scanning not enabled. Known CVEs in dependencies (Log4j, Spring4Shell, polyfill.io) are not detected.
 
@@ -252,7 +252,7 @@ Merge commits allowed. Linear history (rebase/squash only) makes git history eas
 - **Severity:** critical
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SA-11; nist_ssdf: PW.7; pci_dss_v4: 6.5; soc2: CC8.1;
+- **Compliance:** nist_800_53_r5: SA-11; nist_ssdf: PW.7; pci_dss_v4.0: 6.5; soc2: CC8.1;
 
 Secret scanning not enabled. Committed credentials (API keys, tokens, passwords, private keys) are not detected. Secrets in git history persist forever.
 
@@ -327,7 +327,7 @@ Approvals not dismissed when new commits are pushed. An attacker can get a benig
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** nist_800_53_r5: SA-11; nist_ssdf: PW.1; pci_dss_v4: 6.5; soc2: CC8.1;
+- **Compliance:** nist_800_53_r5: SA-11; nist_ssdf: PW.1; pci_dss_v4.0: 6.5; soc2: CC8.1;
 
 CI status checks not required before merging. Code merges even when tests fail, security scans flag issues, or linting detects problems.
 

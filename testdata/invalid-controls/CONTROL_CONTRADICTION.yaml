@@ -1,4 +1,4 @@
-# CONTROL_CONTRADICTION fixture: CTL.CODEBUILD.GITHUB.TRUST.001 with one defect: the all group requires compute.kind to equal two values. Tests removed: they would also fail.
+# CONTROL_CONTRADICTION fixture: CTL.CODEBUILD.GITHUB.TRUST.001 with one defect: the all group requires github_source to be true and false. Tests removed: they would also fail.
 dsl_version: ctrl.v1
 id: CTL.CODEBUILD.GITHUB.TRUST.908
 name: CodeBuild GitHub Source Must Not Allow Untrusted PR Triggers
@@ -65,6 +65,6 @@ unsafe_predicate:
     - field: properties.compute.codebuild.allows_untrusted_pr_trigger
       op: eq
       value: true
-    - field: properties.compute.kind
+    - field: properties.compute.codebuild.github_source
       op: eq
-      value: codebuild_report_group
+      value: false

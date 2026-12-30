@@ -2,6 +2,7 @@ package validation
 
 import (
 	"slices"
+	"strings"
 	"time"
 
 	schemas "github.com/sufield/stave/internal/contracts/schema"
@@ -112,6 +113,8 @@ func ValidateLoaded(input Input) Report {
 	// 2. Validate snapshots.
 	issues.RecordAll(asset.Snapshots(input.Snapshots).ValidateAll(input.EvalTimeRaw, input.MaxUnsafeDuration))
 
+	issues.RecordAll(unlistedKinds(input.Snapshots))
+
 	// 3. Cross-model consistency checks.
 	if len(input.Controls) > 0 && len(input.Snapshots) > 0 && !input.BuiltinControls {
 		checked := input.Controls
@@ -141,4 +144,33 @@ func ValidateLoaded(input Input) Report {
 		Diagnostics: issues,
 		Summary:     summary,
 	}
+}
+
+// unlistedKinds warns, once for each asset, about a kind that the list of asset
+// types doesn't allow.
+func unlistedKinds(snapshots []asset.Snapshot) []diag.Finding {
+	var out []diag.Finding
+	seen := map[[3]string]bool{}
+	for i := range snapshots {
+		for j := range snapshots[i].Assets {
+			a := &snapshots[i].Assets[j]
+			for _, k := range a.UnlistedKinds {
+				key := [3]string{string(a.ID), k.Field, k.Value}
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+				out = append(out, diag.NewFinding(diag.RuleUnlistedAssetKind).
+					Warning().
+					Message("No control asks for this kind, so the controls that depend on it are undecided for this asset").
+					Remediation("Write "+strings.Join(k.Expected, " or ")+" in "+k.Field+", or correct the asset type").
+					Attribute("asset_id", string(a.ID)).
+					Attribute("asset_type", string(a.Type)).
+					Attribute("field", k.Field).
+					Attribute("value", k.Value).
+					Build())
+			}
+		}
+	}
+	return out
 }

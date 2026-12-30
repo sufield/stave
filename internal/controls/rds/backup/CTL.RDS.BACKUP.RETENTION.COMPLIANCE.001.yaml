@@ -23,7 +23,7 @@ domain: governance
 severity: high
 compliance:
   nist_800_53_r5: "CP-9"
-  pci_dss_v4: "10.7"
+  pci_dss_v4.0: "10.7"
   hipaa: "164.316(b)(2)(i)"
   ccm_v4: ["BCR-09"]
 scope_tags: [aws, rds]

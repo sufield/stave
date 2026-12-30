@@ -19,7 +19,7 @@ subtractive_category:
   - S08
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [cloudflare_zone]
+applicable_asset_types: [cloudflare_dns_record]
 params:
   attack_stage: persistence
 remediation:

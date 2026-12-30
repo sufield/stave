@@ -192,3 +192,24 @@ func TestIsSensitiveField(t *testing.T) {
 		})
 	}
 }
+
+// A marker records a fact about a resource. It is no evidence, whether it
+// holds or not.
+func TestBuildEvidencePackage_MarkerSkipped(t *testing.T) {
+	compliance := policy.ComplianceMapping{"hipaa": "164.312(c)(1)"}
+	controls := []policy.ControlDefinition{
+		{ID: "CTL.S3.MARKER.001", Type: policy.TypeMarker, Compliance: compliance},
+		{ID: "CTL.S3.VERSION.001", Compliance: compliance},
+	}
+	findings := []evaluation.Finding{{ControlID: "CTL.S3.MARKER.001", AssetID: "a"}}
+	checks := []evaluation.ResourceCheck{
+		{ControlID: "CTL.S3.MARKER.001", AssetID: "b", Verdict: evaluation.VerdictPass},
+		{ControlID: "CTL.S3.VERSION.001", AssetID: "b", Verdict: evaluation.VerdictPass},
+	}
+
+	pkg := buildEvidencePackage(findings, checks, controls, nil, time.Now())
+
+	if pkg.TotalRecords() != 1 || pkg.Records[0].ControlID != "CTL.S3.VERSION.001" {
+		t.Errorf("records = %+v, want only CTL.S3.VERSION.001", pkg.Records)
+	}
+}

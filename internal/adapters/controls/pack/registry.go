@@ -50,12 +50,17 @@ var embeddedRegistryFS embed.FS
 type ControlRef struct {
 	Path    string `yaml:"path"`
 	Summary string `yaml:"summary"`
+	// Frameworks are the keys of the control's compliance mappings.
+	Frameworks []string `yaml:"-"`
 }
 
 type packSpec struct {
-	ID          string             `yaml:"id"`
-	Description string             `yaml:"description"`
-	Controls    []kernel.ControlID `yaml:"controls"`
+	ID          string `yaml:"id"`
+	Description string `yaml:"description"`
+	// Framework makes the pack every control with a mapping to this framework,
+	// in place of a list.
+	Framework string             `yaml:"framework"`
+	Controls  []kernel.ControlID `yaml:"controls"`
 }
 
 // packRef is a manifest entry pointing to a pack file.
@@ -150,6 +155,19 @@ func (r *Index) loadPacks(specs map[string]packSpec) error {
 	}
 	for name, spec := range specs {
 		ids := slices.Clone(spec.Controls)
+		if spec.Framework != "" {
+			if len(ids) > 0 {
+				return fmt.Errorf("pack %q has both framework and controls. Fix: remove controls; the pack is every control mapped to %s", name, spec.Framework)
+			}
+			for id, ref := range r.controls {
+				if slices.Contains(ref.Frameworks, spec.Framework) {
+					ids = append(ids, id)
+				}
+			}
+			if len(ids) == 0 {
+				return fmt.Errorf("pack %q: no control has a compliance mapping to %q. Fix: use a key from the compliance: block of the controls", name, spec.Framework)
+			}
+		}
 		slices.Sort(ids)
 
 		for _, id := range ids {
@@ -326,14 +344,46 @@ func NewEmbeddedRegistry() (*Index, error) {
 		specs[spec.ID] = spec
 		hashParts = append(hashParts, ref.Path, string(packData))
 	}
-	r.hash = hashDelimited(hashParts, 0x00)
-
 	if err := r.loadPacks(specs); err != nil {
 		return nil, err
 	}
 	slices.Sort(r.packNames)
+	// The controls of a framework pack come from their mappings, not from the
+	// pack file, so they go into the hash too.
+	for _, name := range r.packNames {
+		if specs[name].Framework != "" {
+			for _, id := range r.packs[name].Controls {
+				hashParts = append(hashParts, string(id))
+			}
+		}
+	}
+	r.hash = hashDelimited(hashParts, 0x00)
 
 	return r, nil
+}
+
+// FrameworkPacks returns the description of each framework pack by name. Unlike
+// NewEmbeddedRegistry it reads no controls.
+func FrameworkPacks() (map[string]string, error) {
+	files, err := fs.Glob(embeddedRegistryFS, "embedded/packs/*.yaml")
+	if err != nil {
+		return nil, fmt.Errorf("list packs: %w", err)
+	}
+	out := map[string]string{}
+	for _, f := range files {
+		data, err := embeddedRegistryFS.ReadFile(f)
+		if err != nil {
+			return nil, fmt.Errorf("read pack %s: %w", f, err)
+		}
+		var spec packSpec
+		if err := yaml.Unmarshal(data, &spec); err != nil {
+			return nil, fmt.Errorf("parse pack %s: %w", f, err)
+		}
+		if spec.Framework != "" {
+			out[spec.Framework] = spec.Description
+		}
+	}
+	return out, nil
 }
 
 func clonePack(p Pack) Pack {

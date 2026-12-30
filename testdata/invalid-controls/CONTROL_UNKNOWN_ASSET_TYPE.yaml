@@ -1,4 +1,4 @@
-# CONTROL_UNKNOWN_ASSET_TYPE fixture: CTL.CODEBUILD.GITHUB.TRUST.001 with one defect: an applicable asset type with no schema. Tests removed: they would also fail.
+# CONTROL_UNKNOWN_ASSET_TYPE fixture: CTL.CODEBUILD.GITHUB.TRUST.001 with one defect: an applicable asset type that Stave does not know. Tests removed: they would also fail.
 dsl_version: ctrl.v1
 id: CTL.CODEBUILD.GITHUB.TRUST.907
 name: CodeBuild GitHub Source Must Not Allow Untrusted PR Triggers

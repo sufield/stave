@@ -31,7 +31,7 @@ remediation:
   example: |
     {
       "storage": {
-        "kind": "s3_bucket",
+        "kind": "bucket",
         "versioning_enabled": true
       }
     }
@@ -39,7 +39,7 @@ unsafe_predicate:
   all:
     - field: properties.storage.kind
       op: eq
-      value: s3_bucket
+      value: bucket
     - field: properties.storage.versioning_enabled
       op: eq
       value: false

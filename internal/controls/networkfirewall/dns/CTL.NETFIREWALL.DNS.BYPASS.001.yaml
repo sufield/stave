@@ -28,7 +28,7 @@ subtractive_category:
 type: unsafe_state
 classification: state_assertion
 applicable_asset_types:
-  - aws_network_firewall
+  - aws_networkfirewall_firewall
 params:
   attack_stage: exfiltration
 observation_fields:
@@ -71,7 +71,7 @@ tests:
     verdict: VIOLATION
     asset:
       asset_id: "arn:aws:network-firewall:us-east-1:123456789012:firewall/main"
-      asset_type: aws_network_firewall
+      asset_type: aws_networkfirewall_firewall
       vendor: aws
       properties:
         network:
@@ -83,7 +83,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:network-firewall:us-east-1:123456789012:firewall/main"
-      asset_type: aws_network_firewall
+      asset_type: aws_networkfirewall_firewall
       vendor: aws
       properties:
         network:
@@ -95,7 +95,7 @@ tests:
     verdict: PASS
     asset:
       asset_id: "arn:aws:network-firewall:us-east-1:123456789012:firewall/main"
-      asset_type: aws_network_firewall
+      asset_type: aws_networkfirewall_firewall
       vendor: aws
       properties:
         network:

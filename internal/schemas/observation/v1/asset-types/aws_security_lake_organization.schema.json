@@ -1,0 +1,34 @@
+{
+  "$id": "urn:stave:schema:asset-type:aws_security_lake_organization",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "description": "Property schema for aws_security_lake_organization observations. 1 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "properties": {
+    "logging": {
+      "additionalProperties": true,
+      "properties": {
+        "kind": {
+          "description": "Read by control(s): CTL.SECURITYLAKE.ORG.NODELEGATED.001",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "security_lake": {
+          "additionalProperties": true,
+          "properties": {
+            "delegated_admin_configured": {
+              "description": "Read by control(s): CTL.SECURITYLAKE.ORG.NODELEGATED.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "title": "aws_security_lake_organization Properties",
+  "type": "object"
+}

@@ -8,7 +8,7 @@
   "assets": [
     {
       "id": "arn:aws:wafv2:us-east-1:111122223333:regional/webacl/api-prod/bbb222",
-      "type": "aws_waf_web_acl",
+      "type": "aws_wafv2_web_acl",
       "vendor": "aws",
       "properties": {
         "waf": {

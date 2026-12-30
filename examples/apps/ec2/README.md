@@ -48,7 +48,7 @@ FIXED  An attacker can no longer steal the role's keys without a token
 
 Without the fix it prints `NOT FIXED`, and what is gone and still open. Run it as often as you like. The public IP stays, because only a person can decide whether a server needs one.
 
-When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` also removes the lab.
+When you are done, `make clean` removes the lab, the emulator too. Ctrl-C during `make demo` does the same.
 
 ## How it works
 
@@ -96,7 +96,7 @@ sqlite3 lab/out/after.db "SELECT line FROM details"
 | 1 | did not find it; the lab is removed | `NOT FIXED`, even if the attack chain is gone |
 | 2 | an error or Ctrl-C; the lab is removed | an error, or no lab: `Run make demo first.` |
 
-These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. A second Ctrl-C during `make demo` quits at once and leaves the lab; `make clean` removes it.
+These are the programs' codes. `make` prints them, as in `make: *** [verify] Error 1`, but itself exits 2 for any code but 0. Ctrl-C before the program starts gives 130. However often you press Ctrl-C during `make demo`, the lab is removed; if that fails, for example because Docker stopped, it says so.
 
 ## Settings
 

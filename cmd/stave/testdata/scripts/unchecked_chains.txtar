@@ -31,6 +31,7 @@ domain: identity
 severity: high
 type: unsafe_state
 classification: state_assertion
+applicable_asset_types: [aws_ebs_snapshot]
 unsafe_predicate:
   all:
     - field: properties.compute.ebs.shared
@@ -45,6 +46,7 @@ domain: identity
 severity: high
 type: unsafe_state
 classification: state_assertion
+applicable_asset_types: [aws_ec2_account]
 unsafe_predicate:
   all:
     - field: properties.compute.ebs.alarm

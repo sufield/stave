@@ -41,7 +41,7 @@ func addFlags(cmd *cobra.Command, o *options) {
 		"report what the catalog can and cannot evaluate against these snapshots")
 	f.StringVar(&o.chains, "chains", "", "chain catalog directory, with --observations, instead of the built-in chains")
 	f.BoolVar(&o.noPager, "no-pager", false, "never page output, even on a terminal")
-	f.BoolVar(&o.packs, "packs", false, "list concern packs and their control counts")
+	f.BoolVar(&o.packs, "packs", false, "list the packs and their control counts")
 }
 
 func (o *options) Prepare(cmd *cobra.Command) error {

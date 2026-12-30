@@ -126,7 +126,7 @@
     },
     {
       "id": "o-governed/scp-objectlock",
-      "type": "aws_organizations_scp",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "organization": {
@@ -338,7 +338,7 @@
     },
     {
       "id": "o-governed/control-tower",
-      "type": "aws_organization",
+      "type": "aws_control_tower",
       "vendor": "aws",
       "properties": {
         "governance": {

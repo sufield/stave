@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "arn:aws:organizations::444455556666:organization/o-def456",
-      "type": "aws_iam_user",
+      "type": "aws_organization",
       "vendor": "aws",
       "properties": {
         "identity": {

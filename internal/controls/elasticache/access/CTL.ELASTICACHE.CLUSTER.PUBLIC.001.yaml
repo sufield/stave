@@ -53,7 +53,7 @@ remediation:
   example: |
     {
       "cache": {
-        "kind": "elasticache_cluster",
+        "kind": "cluster",
         "elasticache": {
           "publicly_accessible": false
         }
@@ -64,7 +64,7 @@ unsafe_predicate:
     - field: properties.cache.kind
       op: in
       value:
-        - elasticache_cluster
+        - cluster
         - elasticache_replication_group
     - field: properties.cache.elasticache.publicly_accessible
       op: eq
@@ -78,7 +78,7 @@ tests:
       vendor: aws
       properties:
         cache:
-          kind: elasticache_cluster
+          kind: cluster
           elasticache:
             publicly_accessible: true
   - name: "VPC-only cluster passes"
@@ -89,6 +89,6 @@ tests:
       vendor: aws
       properties:
         cache:
-          kind: elasticache_cluster
+          kind: cluster
           elasticache:
             publicly_accessible: false

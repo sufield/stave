@@ -101,7 +101,7 @@ EFS file system safety cannot be assessed when encryption status is missing from
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.6.1;
+- **Compliance:** nist_800_53_r5: SC-28; pci_dss_v4.0: 3.6.1;
 
 EFS file systems encrypted with the AWS-managed key (aws/elasticfilesystem) cannot enforce key policies, rotation schedules, or cross-account access restrictions. A customer-managed KMS key is required for full control over the encryption lifecycle and to meet compliance frameworks that mandate key management separation.
 

@@ -12,7 +12,7 @@
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** audit
-- **Compliance:** fedramp_moderate: AU-9, SC-12, SC-28; hipaa: 164.312(a)(2)(iv), 164.312(e)(2)(ii); iso_27001_2022: A.8.24; nist_800_53_r5: AU-9, SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5, 10.5; soc2: CC6.1, CC6.7;
+- **Compliance:** fedramp_moderate: AU-9, SC-12, SC-28; iso_27001_2022: A.8.24; nist_800_53_r5: AU-9, SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5, 10.5; soc2: CC6.1, CC6.7;
 
 Access log destination CloudWatch log group is encrypted with the AWS-managed key (the default) instead of a customer-managed KMS key. The log group is technically "encrypted at rest" under either key, but the AWS-managed key cannot be revoked by the customer, has no customer-side audit trail of who decrypted what, and cannot be scoped by IAM policy distinct from the broader CloudWatch service role. Customer-managed keys allow per-key access policies, separate CloudTrail records of decrypt calls, key rotation cadence the customer controls, and emergency revocation by disabling the key. Compliance frameworks that require customer-controlled encryption (HIPAA, FedRAMP High, several PCI interpretations) typically don't accept the AWS-managed key.
 
@@ -209,7 +209,7 @@ REST API serves traffic only on the default execute-api domain (e.g., abcdef.exe
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** identity
-- **Compliance:** fedramp_moderate: AU-9, IA-5, SC-28; hipaa: 164.312(a)(2)(iv); iso_27001_2022: A.5.16, A.8.15; nist_800_53_r5: AU-9, IA-5, SC-28; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
+- **Compliance:** fedramp_moderate: AU-9, IA-5, SC-28; iso_27001_2022: A.5.16, A.8.15; nist_800_53_r5: AU-9, IA-5, SC-28; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
 
 REST API key source is set to HEADER (clients send the key as the x-api-key request header), and the access log format includes $context.identity.apiKey or $context.requestOverride.header.x-api-key — or a verbose $context.requestOverride.header.* expansion. The access log persists every API key that any client sends. Logs end up in CloudWatch or S3, both common access targets for internal audit, ops dashboards, and downstream analytics pipelines. API keys that should be opaque session tokens become searchable strings sitting at rest in log storage. Anyone with log read access reads every key in use.
 
@@ -509,7 +509,7 @@ The default execute-api endpoint (https://{api-id}.execute-api.{region}.amazonaw
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** identity
-- **Compliance:** fedramp_moderate: AU-9, SC-28; hipaa: 164.312(a)(2)(iv), 164.312(c)(1); iso_27001_2022: A.5.33, A.8.10, A.8.15; nist_800_53_r5: AU-9, SC-28, SI-12; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
+- **Compliance:** fedramp_moderate: AU-9, SC-28; iso_27001_2022: A.5.33, A.8.10, A.8.15; nist_800_53_r5: AU-9, SC-28, SI-12; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
 
 Execution logging is enabled with data trace on — every request and response body that flows through the stage is written to CloudWatch as part of the API Gateway execution log. Data tracing exists for debugging integration mappings and is appropriate in development; in production it persists every payload the API processes. Request bodies carrying credentials, PII, PHI, payment data, or otherwise sensitive content end up at rest in CloudWatch. The same caveats as access-log API key capture apply, but the exposure surface is much broader: any data sent in any request body is logged.
 
@@ -524,7 +524,7 @@ Execution logging is enabled with data trace on — every request and response b
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** identity
-- **Compliance:** fedramp_moderate: AU-9, SC-28, SI-12; hipaa: 164.312(a)(2)(iv), 164.312(c)(1); iso_27001_2022: A.5.33, A.8.10, A.8.15; nist_800_53_r5: AU-9, SC-28, SI-12; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
+- **Compliance:** fedramp_moderate: AU-9, SC-28, SI-12; iso_27001_2022: A.5.33, A.8.10, A.8.15; nist_800_53_r5: AU-9, SC-28, SI-12; pci_dss_v4.0: 3.5, 8.3, 10.5; soc2: CC6.1, CC6.7;
 
 REST API stage has data trace enabled in execution logs (full request and response bodies captured) without any parameter masking declared. When data trace is on and a legitimate diagnostic window justifies the exposure, masking rules can redact known-sensitive parameter names (password, token, ssn, credit_card, authorization) before logs are written. Without masking, every body field — including credentials in form-style POSTs, PII in user-update payloads, payment data — persists at rest in CloudWatch. The existing DATALOG control flags data trace being on at all; this control catches the case where data trace is legitimately needed but masking isn't applied alongside.
 
@@ -973,7 +973,7 @@ REST API stage uses a client certificate (the certificate API Gateway presents t
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(e)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.4.2; soc2: CC6.6;
+- **Compliance:** fedramp_moderate: SC-7; hipaa: 164.312(a)(1); nist_800_53_r5: SC-7; pci_dss_v4.0: 1.4.2; soc2: CC6.6;
 
 REST API uses the PRIVATE endpoint type but has a resource policy that does not restrict access to specific VPC endpoints or source VPCs. A Private API is reachable only through VPC endpoints — not from the public internet — but the "only through VPC endpoints" guarantee says nothing about whose VPC. Any AWS account in any region that creates a VPC endpoint for the execute-api service can invoke this API. Without an aws:sourceVpce or aws:sourceVpc condition in the resource policy, the PRIVATE designation provides no meaningful access boundary. Operators frequently mistake PRIVATE for "internal to my organization" — it is not. Internal-only reachability requires the resource policy to enumerate the allowed VPC endpoint IDs or source VPC IDs.
 
@@ -1228,7 +1228,7 @@ API Gateway stage has stage variables that reference resources (Lambda function 
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: CM-7; hipaa: 164.312(a)(1); nist_800_53_r5: CM-7; pci_dss_v4.0: 6.3.2; soc2: CC7.1;
+- **Compliance:** fedramp_moderate: CM-7; nist_800_53_r5: CM-7; pci_dss_v4.0: 6.3.2; soc2: CC7.1;
 
 API Gateway REST APIs must not have orphaned stages accessible with weaker security controls than the production stage. Orphaned stages from previous deployments, testing, and migrations accumulate without security controls applied to the current stage — no WAF association, no throttling, potentially no authorization. OWASP API9:2023 (Improper Inventory Management) identifies this as a primary API security gap. Older stages may retain endpoints that were fixed or removed in current versions. The security delta between orphaned and production stages defines the attack surface an attacker gains by discovering the old endpoint. A stage with no invocations in 30 days and missing controls present on the production stage is considered orphaned.
 
@@ -1243,7 +1243,7 @@ API Gateway REST APIs must not have orphaned stages accessible with weaker secur
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** identity
-- **Compliance:** fedramp_moderate: SC-28; hipaa: 164.312(a)(2)(iv); nist_800_53_r5: SC-28; pci_dss_v4.0: 3.5.1; soc2: CC6.1;
+- **Compliance:** fedramp_moderate: SC-28; nist_800_53_r5: SC-28; pci_dss_v4.0: 3.5.1; soc2: CC6.1;
 
 API Gateway stage variables hold values that match credential patterns — AWS access-key prefixes (AKIA, ASIA), database connection strings with embedded passwords, generic password= or token= assignments, or JWT-shaped strings. Stage variables are plaintext configuration: they are visible to anyone with apigateway:GetStage permission, returned in API exports (OpenAPI/Swagger), included in CloudTrail audit events for UpdateStage calls, and may be reflected into responses if used in mapping templates without escaping. They have no encryption at rest beyond the API Gateway service itself and no rotation. This is the same detection mechanism used by CTL.LAMBDA.ENV.SECRETS.001 against Lambda environment variables — same pattern, different configuration surface. Secrets belong in Secrets Manager or SSM Parameter Store SecureString.
 
@@ -1303,7 +1303,7 @@ API Gateway stages must enforce TLS 1.2 or higher. Allowing older TLS versions e
 - **Severity:** high
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** fedramp_moderate: SC-8; hipaa: 164.312(e)(1); nist_800_53_r5: SC-8; pci_dss_v4.0: 8.3.2; soc2: CC6.1;
+- **Compliance:** fedramp_moderate: SC-8; nist_800_53_r5: SC-8; pci_dss_v4.0: 8.3.2; soc2: CC6.1;
 
 API Gateway custom domain has mutual TLS enabled and references a truststore S3 object that has been deleted or is zero bytes. The truststore contains the CA certificates used to validate client certificates. With the truststore object missing or empty, mTLS validation cannot match any client certificate against a trusted CA. REST APIs typically reject all client connections in this state (no valid CA to validate against); HTTP APIs may silently fall back to no-mTLS, validating no client certificates while the console still reports mTLS as enabled. The custom domain configuration appears intact in the console — the truststore URI is set, mTLS is flagged on, but the underlying object is gone or empty. This is the same ghost-reference pattern as the deleted certificate case (CTL.APIGATEWAY.GHOST.CERT.001) applied to the truststore content rather than to the certificate.
 

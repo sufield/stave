@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_eventbridge_rule",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_eventbridge_rule observations. 21 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_eventbridge_rule observations. 17 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "governance": {
       "additionalProperties": true,
@@ -26,20 +26,6 @@
             },
             "alarm_throttled_configured": {
               "description": "Read by control(s): CTL.EVENTBRIDGE.ALARM.THROTTLED.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "bus_cross_account_unrestricted": {
-              "description": "Read by control(s): CTL.EVENTBRIDGE.BUS.CROSSACCOUNT.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "bus_policy_public": {
-              "description": "Read by control(s): CTL.EVENTBRIDGE.BUS.PUBLIC.001",
               "type": [
                 "boolean",
                 "null"
@@ -122,20 +108,6 @@
                 "null"
               ]
             },
-            "registry_public": {
-              "description": "Read by control(s): CTL.EVENTBRIDGE.SCHEMA.PUBLIC.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
-            "replication_enabled": {
-              "description": "Read by control(s): CTL.EVENTBRIDGE.REPLICATION.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            },
             "rule_enabled": {
               "description": "Read by control(s): CTL.EVENTBRIDGE.RULE.NOTARGETS.001",
               "type": [
@@ -181,7 +153,7 @@
           }
         },
         "kind": {
-          "description": "Read by 21 controls: CTL.EVENTBRIDGE.ALARM.DEADLETTER.001, CTL.EVENTBRIDGE.ALARM.FAILEDINVOCATIONS.001, CTL.EVENTBRIDGE.ALARM.THROTTLED.001, …",
+          "description": "Read by 17 controls: CTL.EVENTBRIDGE.ALARM.DEADLETTER.001, CTL.EVENTBRIDGE.ALARM.FAILEDINVOCATIONS.001, CTL.EVENTBRIDGE.ALARM.THROTTLED.001, …",
           "type": [
             "string",
             "null"

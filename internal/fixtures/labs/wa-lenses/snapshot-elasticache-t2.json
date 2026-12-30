@@ -14,7 +14,7 @@
       "vendor": "aws",
       "properties": {
         "cache": {
-          "kind": "elasticache_cluster",
+          "kind": "cluster",
           "encryption": {
             "at_rest_enabled": false,
             "in_transit_enabled": false

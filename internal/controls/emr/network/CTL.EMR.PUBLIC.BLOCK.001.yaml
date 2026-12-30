@@ -22,7 +22,7 @@ subtractive_category:
   - S03
 type: unsafe_state
 classification: state_assertion
-applicable_asset_types: [aws_emr_cluster]
+applicable_asset_types: [aws_emr_account_config]
 params:
   attack_stage: initial_access
 remediation:

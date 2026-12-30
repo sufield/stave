@@ -3,8 +3,8 @@
 > Auto-generated from the built-in control catalog.
 > Do not edit manually. Run: `go run ./internal/tools/gencontroldocs`
 
-**Total controls:** 3561
-**Pack hash:** `b45228d2a6d7137071b6d733eb3ba9de2069b0ff04c7654fe29e770a793241ad`
+**Total controls:** 3337
+**Pack hash:** `81bfc55758af5b6f8132823b895354a4369f444b9f4fe7b331d9d0ea49f81a63`
 
 The full per-control detail is split by service so every page renders on
 GitHub. Pick a service below.
@@ -13,30 +13,30 @@ GitHub. Pick a service below.
 
 | Severity | Count |
 |----------|-------|
-| critical | 379 |
-| high | 1523 |
+| critical | 360 |
+| high | 1425 |
 | info | 19 |
-| low | 281 |
-| medium | 1359 |
+| low | 271 |
+| medium | 1262 |
 
 | Domain | Count |
 |--------|-------|
 | access | 9 |
-| audit | 103 |
+| audit | 102 |
 | capacity | 3 |
 | compute | 1 |
 | config | 2 |
-| detection | 163 |
-| encryption | 137 |
-| exposure | 1550 |
-| governance | 712 |
+| detection | 151 |
+| encryption | 103 |
+| exposure | 1424 |
+| governance | 711 |
 | hygiene | 21 |
-| identity | 699 |
+| identity | 650 |
 | lifecycle | 32 |
 | network | 66 |
 | resilience | 51 |
 | secrets | 4 |
-| storage | 8 |
+| storage | 7 |
 
 ## Controls by service
 
@@ -57,7 +57,6 @@ GitHub. Pick a service below.
 | [ATHENA](reference/athena.md) | 6 |
 | [AUDITMANAGER](reference/auditmanager.md) | 2 |
 | [AUTOSCALING](reference/autoscaling.md) | 3 |
-| [AZURE](reference/azure.md) | 141 |
 | [BACKUP](reference/backup.md) | 14 |
 | [BATCH](reference/batch.md) | 5 |
 | [BEANSTALK](reference/beanstalk.md) | 5 |
@@ -102,8 +101,6 @@ GitHub. Pick a service below.
 | [FIREHOSE](reference/firehose.md) | 5 |
 | [FMS](reference/fms.md) | 4 |
 | [FSX](reference/fsx.md) | 4 |
-| [GCP](reference/gcp.md) | 72 |
-| [GCS](reference/gcs.md) | 7 |
 | [GHOST](reference/ghost.md) | 2 |
 | [GITHUB](reference/github.md) | 22 |
 | [GLACIER](reference/glacier.md) | 3 |
@@ -112,7 +109,7 @@ GitHub. Pick a service below.
 | [GRAFANA](reference/grafana.md) | 2 |
 | [GUARDDUTY](reference/guardduty.md) | 21 |
 | [GUARDRAIL](reference/guardrail.md) | 1 |
-| [IAM](reference/iam.md) | 350 |
+| [IAM](reference/iam.md) | 348 |
 | [INSPECTOR](reference/inspector.md) | 5 |
 | [IOT](reference/iot.md) | 9 |
 | [K8S](reference/k8s.md) | 68 |
@@ -136,7 +133,7 @@ GitHub. Pick a service below.
 | [MWAA](reference/mwaa.md) | 4 |
 | [NEPTUNE](reference/neptune.md) | 21 |
 | [NETFIREWALL](reference/netfirewall.md) | 16 |
-| [NLB](reference/nlb.md) | 2 |
+| [NLB](reference/nlb.md) | 1 |
 | [OPENSEARCH](reference/opensearch.md) | 133 |
 | [ORG](reference/org.md) | 66 |
 | [QBUSINESS](reference/qbusiness.md) | 1 |
@@ -175,7 +172,7 @@ GitHub. Pick a service below.
 | [TRANSFER](reference/transfer.md) | 4 |
 | [VERIFIEDACCESS](reference/verifiedaccess.md) | 5 |
 | [VERIFIEDPERMISSIONS](reference/verifiedpermissions.md) | 7 |
-| [VPC](reference/vpc.md) | 133 |
+| [VPC](reference/vpc.md) | 132 |
 | [VPCLATTICE](reference/vpclattice.md) | 5 |
 | [VSPHERE](reference/vsphere.md) | 35 |
 | [WAF](reference/waf.md) | 24 |

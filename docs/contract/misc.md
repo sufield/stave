@@ -103,7 +103,7 @@ GDPR, FFIEC, and ISO 27001 compliance coverage. Each follows the same
 | `aws_autoscaling_group` | `scaling.*` | `auto_scaling_group` | `availability_zone_count` |
 | `aws_route53_zone` | `dns_service.*` | `hosted_zone` | `health_checks_configured` |
 | `aws_network_acl` | `network.*` | `nacl` | `allows_admin_from_internet` |
-| `aws_access_analyzer` | `access_analyzer.*` | — | `enabled`, `analyzer_type` |
+| `aws_accessanalyzer_analyzer` | `detection.*` | `access_analyzer` | `enabled` |
 
 ---
 

@@ -5,7 +5,7 @@
   "assets": [
     {
       "id": "e-abc123",
-      "type": "aws_elasticbeanstalk_environment",
+      "type": "aws_elastic_beanstalk_environment",
       "vendor": "aws",
       "properties": {
         "compute": {

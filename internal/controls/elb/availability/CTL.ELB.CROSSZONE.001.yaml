@@ -36,7 +36,7 @@ remediation:
   example: |
     {
       "loadbalancer": {
-        "kind": "alb",
+        "kind": "application",
         "availability": {
           "cross_zone_enabled": true
         }

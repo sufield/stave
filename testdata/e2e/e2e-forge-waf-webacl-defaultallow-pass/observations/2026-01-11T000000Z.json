@@ -8,7 +8,7 @@
           "default_action": "block"
         }
       },
-      "type": "aws_waf_web_acl",
+      "type": "aws_wafv2_web_acl",
       "vendor": "aws"
     }
   ],

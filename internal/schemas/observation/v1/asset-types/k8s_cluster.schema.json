@@ -8,38 +8,18 @@
       "additionalProperties": true,
       "properties": {
         "audit_logging_enabled": {
-          "description": "Read by control(s): CTL.K8S.INCOMPLETE.001"
+          "description": "Read by control(s): CTL.K8S.AUDIT.001, CTL.K8S.INCOMPLETE.001",
+          "type": [
+            "boolean",
+            "null"
+          ]
         },
         "kind": {
-          "description": "Read by control(s): CTL.K8S.INCOMPLETE.001",
+          "description": "Read by control(s): CTL.K8S.AUDIT.001, CTL.K8S.INCOMPLETE.001",
           "type": [
             "string",
             "null"
           ]
-        }
-      }
-    },
-    "k8s": {
-      "additionalProperties": true,
-      "properties": {
-        "kind": {
-          "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "rbac": {
-          "additionalProperties": true,
-          "properties": {
-            "has_webhook_config_access": {
-              "description": "Read by control(s): CTL.K8S.RBAC.WEBHOOK.001",
-              "type": [
-                "boolean",
-                "null"
-              ]
-            }
-          }
         }
       }
     },

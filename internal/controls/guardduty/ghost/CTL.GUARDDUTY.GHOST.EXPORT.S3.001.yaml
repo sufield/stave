@@ -22,7 +22,6 @@ compliance:
   nist_800_53_r5: "AU-2, AU-6, AU-11, SI-4"
   pci_dss_v4.0: "10.1, 10.5"
   fedramp_moderate: "AU-2, AU-6"
-  hipaa: "164.312(b)"
   iso_27001_2022: "A.5.16, A.8.15"
   ccm_v4: ["LOG-02", "LOG-08", "LOG-12"]
 scope_tags:

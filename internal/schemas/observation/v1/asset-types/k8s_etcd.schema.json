@@ -6,6 +6,7 @@
   "properties": {
     "etcd": {
       "additionalProperties": true,
+      "description": "Read by control(s): CTL.K8S.ETCD.CERT.001, CTL.K8S.ETCD.PEER.CERT.001, CTL.K8S.ETCD.PEER.KEY.001",
       "properties": {
         "auto_tls": {
           "description": "Read by control(s): CTL.K8S.ETCD.AUTO.TLS.001",

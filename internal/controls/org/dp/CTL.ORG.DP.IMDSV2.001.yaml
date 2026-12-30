@@ -4,7 +4,7 @@ name: "Declarative Policy Does Not Enforce IMDSv2"
 description: >
   No declarative policy enforces IMDSv2 at the organizational
   level. Existing controls check individual instances for IMDSv1
-  (CTL.EC2.IMDS.001); this control checks whether the
+  (CTL.EC2.IMDSV2.001); this control checks whether the
   organizational enforcement prevents IMDSv1 instances from
   being launched at all. Declarative policy enforcement is
   stronger than per-instance checks because it is preventive,

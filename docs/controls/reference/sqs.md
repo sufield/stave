@@ -267,9 +267,9 @@ SQS queues must use server-side encryption with a KMS key. Unencrypted queues ex
 - **Severity:** medium
 - **Type:** unsafe_state
 - **Domain:** exposure
-- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SC-12; hipaa: 164.312(a)(2)(iv); iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
+- **Compliance:** cis_aws_v3.0: 2.1.1; fedramp_moderate: SC-12; iso_27001_2022: A.8.24; nist_800_53_r5: SC-12, SC-13, SC-28; pci_dss_v4.0: 3.5; soc2: CC6.1, CC6.7;
 
-SQS queue is encrypted but not with a customer-managed KMS key. Stave's encryption hierarchy for SQS: no encryption (worst) → SSE-SQS (SQS-managed keys, free, no key control) → SSE-KMS with the AWS-managed alias/aws/sqs (good — KMS audit trail, but no key policy or revocation control) → SSE-KMS with a CMK (best — full key policy control, audit, revocation). This control fires when the queue is using SSE-SQS or alias/aws/sqs but not a CMK. Same pattern as CTL.S3.ENCRYPT.CMK.001, CTL.RDS.ENCRYPT.CMK.001, CTL.LAMBDA.ENVIRONMENT.CMK.001.
+SQS queue is encrypted but not with a customer-managed KMS key. Stave's encryption hierarchy for SQS: no encryption (worst) → SSE-SQS (SQS-managed keys, free, no key control) → SSE-KMS with the AWS-managed alias/aws/sqs (good — KMS audit trail, but no key policy or revocation control) → SSE-KMS with a CMK (best — full key policy control, audit, revocation). This control fires when the queue is using SSE-SQS or alias/aws/sqs but not a CMK. Same pattern as CTL.S3.ENCRYPT.004, CTL.RDS.ENCRYPT.CMK.001, CTL.LAMBDA.ENV.ENCRYPT.001.
 
 **Remediation:** Create or select a CMK and assign it to the queue (aws sqs set-queue-attributes --queue-url <url> --attributes KmsMasterKeyId=arn:aws:kms:...:key/...). Verify the CMK's key policy allows SQS to decrypt (kms:Decrypt for the SQS service principal). The CMK gives the organization key-policy control, audit visibility via CloudTrail KMS events, and the ability to revoke access by disabling the key — none of which are available with SSE-SQS or alias/aws/sqs.
 
@@ -284,7 +284,7 @@ SQS queue is encrypted but not with a customer-managed KMS key. Stave's encrypti
 - **Domain:** exposure
 - **Compliance:** cis_aws_v3.0: 2.1.2; fedramp_moderate: SC-8; hipaa: 164.312(e)(1); iso_27001_2022: A.8.20; nist_800_53_r5: SC-8, SC-13; pci_dss_v4.0: 4.1, 4.2; soc2: CC6.1, CC6.7;
 
-SQS queue policy does not include a Deny statement gated on aws:SecureTransport: false. Without that deny, producers and consumers can send and receive messages over HTTP — message bodies (which often carry application data, customer identifiers, and credentials), message attributes, and SQS API parameters traverse the network unencrypted. SQS at-rest encryption (CTL.SQS.ENCRYPT.001 / .CMK.001) protects the message after it lands; this control protects the message while it is on the wire. Same enforcement pattern as CTL.S3.TLS.001 — a Deny statement with aws:SecureTransport: false is the canonical SQS HTTPS enforcement.
+SQS queue policy does not include a Deny statement gated on aws:SecureTransport: false. Without that deny, producers and consumers can send and receive messages over HTTP — message bodies (which often carry application data, customer identifiers, and credentials), message attributes, and SQS API parameters traverse the network unencrypted. SQS at-rest encryption (CTL.SQS.ENCRYPT.001 / .CMK.001) protects the message after it lands; this control protects the message while it is on the wire. Same enforcement pattern as CTL.S3.ENCRYPT.002 — a Deny statement with aws:SecureTransport: false is the canonical SQS HTTPS enforcement.
 
 **Remediation:** Add a Deny statement to the queue policy: {"Effect":"Deny","Principal":"*","Action":"sqs:*", "Resource":"<queue-arn>","Condition": {"Bool":{"aws:SecureTransport":"false"}}}. Apply via aws sqs set-queue-attributes --queue-url <url> --attributes Policy=<file://policy.json>. Verify all producers and consumers use the HTTPS endpoint (sqs.<region>.amazonaws.com, not the legacy HTTP sqs-fips-... or vpce HTTP endpoints).
 

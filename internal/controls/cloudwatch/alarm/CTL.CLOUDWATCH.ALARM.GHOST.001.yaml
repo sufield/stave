@@ -35,12 +35,12 @@ remediation:
   description: CloudWatch alarm action targets a deleted SNS topic.
   action: Update the alarm action to reference an existing SNS topic.
   example: |
-    {"monitoring": {"kind": "cloudwatch_alarm", "alarm": {"has_ghost_action": false}}}
+    {"monitoring": {"kind": "alarm", "alarm": {"has_ghost_action": false}}}
 unsafe_predicate:
   all:
     - field: properties.monitoring.kind
       op: eq
-      value: cloudwatch_alarm
+      value: alarm
     - field: properties.monitoring.alarm.has_ghost_action
       op: present
     - field: properties.monitoring.alarm.has_ghost_action

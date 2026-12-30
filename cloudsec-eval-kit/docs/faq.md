@@ -39,11 +39,6 @@ Tools that accept JSON input can be run against the pre-captured
 observation snapshots in `observations/`. Tools that require a live
 AWS account need the Terraform deployment.
 
-**What about multi-cloud (GCP, Azure)?**
-
-This version covers AWS only. GCP and Azure environments may be
-added in future versions.
-
 **How does compound scoring work?**
 
 A tool gets FOUND on a compound path only if it explicitly connects
