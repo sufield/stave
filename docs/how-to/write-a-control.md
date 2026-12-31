@@ -142,6 +142,73 @@ For a `ctrl.v1` control it prints a warning to stderr and evaluates the
 control as before; a control that declares `ctrl.v1.1.0` or later is
 refused with exit 2.
 
+## Run it from Go
+
+A Go program names the same sources in `ControlSources`. It can also add
+your own chains: a chain reports controls that fail together on one asset as
+one compound finding. Save this chain, which joins your control with a
+built-in one, as `my-chains/public.yaml`:
+
+```yaml
+id: acme_public_unblocked
+name: Public bucket without a safety net
+description: Anyone can read the bucket, and Block Public Access is off.
+controls:
+  - CTL.ACME.S3.PUBLICREAD.001
+  - CTL.S3.CONTROLS.001
+escalation_threshold: 2
+compound_severity: critical
+```
+
+Save this as `my-check/main.go` and run `go run ./my-check`:
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"log"
+
+	"github.com/sufield/stave/pkg/stave"
+)
+
+func main() {
+	report, err := stave.Apply(context.Background(), stave.Config{
+		SnapshotsDir:   "examples/public-bucket/observations",
+		ControlSources: []string{stave.Builtin, "my-controls"},
+		ChainSources:   []string{stave.Builtin, "my-chains"},
+	})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(report.Status)
+	for _, f := range report.Findings {
+		fmt.Println(f.Severity, f.ControlID)
+	}
+	for _, c := range report.ChainFindings {
+		fmt.Println(c.Severity, c.ChainID)
+	}
+}
+```
+
+It prints your control's finding beside the built-in ones, then your chain:
+
+```text
+NON_COMPLIANT
+high CTL.ACME.S3.PUBLICREAD.001
+high CTL.S3.CONTROLS.001
+critical CTL.S3.PUBLIC.001
+critical acme_public_unblocked
+```
+
+`stave.Builtin` is the built-in catalog; leave it out to run only your own
+controls or chains. An ID that is in two sources is an error, and so is a
+folder that is missing or empty. `GateConfig`, `ReadinessOptions` and
+`ValidateConfig` have `ControlSources` too. The command line runs only the
+built-in chains. In your own module, run `go get github.com/sufield/stave`
+first; both fields are in the releases after v0.0.4.
+
 ## Contributing to the built-in catalog
 
 See [CONTRIBUTING.md](../CONTRIBUTING.md) for the PR checklist,

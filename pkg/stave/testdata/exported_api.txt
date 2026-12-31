@@ -21,6 +21,7 @@ stave.Asset
 stave.AssetID
 stave.AssetType
 stave.AttackStage
+stave.Builtin
 stave.BuiltinControls
 stave.CategoryID
 stave.ChainDefinition

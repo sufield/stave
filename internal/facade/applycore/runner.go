@@ -10,10 +10,13 @@
 package applycore
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -96,8 +99,10 @@ type Inputs struct {
 	// ControlWarnings receives the warnings for defects in user controls
 	// that declare a spec version before the rule (one line each). Nil
 	// logs them at debug level.
-	ControlWarnings     io.Writer
-	ChainsDir           string
+	ControlWarnings io.Writer
+	// ChainSources are controlset.Builtin or chain folders, as in
+	// controlset.Spec. Empty means the built-in chains only.
+	ChainSources        []string
 	IntegrityManifest   string
 	IntegrityPublicKey  string
 	MaxUnsafe           time.Duration // used as given; 0 tolerates no unsafe time
@@ -223,20 +228,16 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		SnapshotEnricher: iam.NewChainPropertyEnricher(),
 	}
 
-	var chainDefs []policy.ChainDefinition
+	var chainDefs, ownChains []policy.ChainDefinition
 	var unloadedIDs []kernel.ControlID
 	if !in.SkipChains {
-		var builtinChains bool
-		chainDefs, builtinChains, err = loadChainDefs(in.ChainsDir)
+		chainDefs, ownChains, err = loadChainDefs(in.ChainSources)
 		if err != nil {
 			return nil, fmt.Errorf("load chains: %w", err)
 		}
 		unloadedIDs, err = in.Controls.UnloadedBuiltinIDs()
 		if err != nil {
 			return nil, err //nolint:wrapcheck // already says what failed
-		}
-		if builtinChains {
-			knownIDs = append(knownIDs, unloadedIDs...)
 		}
 	}
 
@@ -266,6 +267,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	assessmentCfg.BuildVersion = version.String
 	assessmentCfg.CacheDir = in.CacheDir
 	assessmentCfg.ActivePolicies = controls
+	assessmentCfg.OwnChainDefs = ownChains
 	assessmentCfg.KnownControlIDs = knownIDs
 	assessmentCfg.UnloadedControlIDs = unloadedIDs
 
@@ -436,22 +438,60 @@ func applyControlFilters(controls []policy.ControlDefinition, in Inputs) ([]poli
 	return controls, in.ExceptionRules
 }
 
-// loadChainDefs reads chain definitions from dir. When the dir does
-// not exist on the filesystem, falls back to the embedded chain
-// catalog so the built-in chains are always available; builtin reports
-// whether these are the chains returned.
-func loadChainDefs(dir string) (chains []policy.ChainDefinition, builtin bool, err error) {
-	if dir != "" {
-		chains, err = ctlyaml.LoadChains(dir, capabilities.Builtin())
-		if err != nil {
-			return nil, false, fmt.Errorf("load chains: %w", err)
+// loadChainDefs reads the chains of every source, sorted by ID; no source
+// means the embedded catalog. own are those that aren't from the catalog. A
+// chain ID found in two sources is an error.
+func loadChainDefs(sources []string) (all, own []policy.ChainDefinition, err error) {
+	if len(sources) == 0 {
+		sources = []string{controlset.Builtin}
+	}
+	from := map[kernel.ChainID]string{}
+	for _, src := range sources {
+		var chains []policy.ChainDefinition
+		if src == controlset.Builtin {
+			chains, err = loadEmbeddedChains()
+		} else {
+			chains, err = loadChainFolder(src)
+			own = append(own, chains...)
 		}
+		if err != nil {
+			return nil, nil, err
+		}
+		for i := range chains {
+			id := chains[i].ID
+			if first, dup := from[id]; dup {
+				return nil, nil, &appcontracts.FixableError{
+					Err:    fmt.Errorf("chain %s is in both %s and %s", id, first, src),
+					Fix:    "Give your chain its own ID, or leave out one of the sources.",
+					Reason: "With two chains of one ID, a compound finding could not say which one fired.",
+				}
+			}
+			from[id] = src
+		}
+		all = append(all, chains...)
 	}
-	if chains != nil {
-		return chains, false, nil
+	slices.SortFunc(all, func(a, b policy.ChainDefinition) int { return cmp.Compare(a.ID, b.ID) })
+	return all, own, nil
+}
+
+// loadChainFolder reads the chains in dir. None is an error.
+func loadChainFolder(dir string) ([]policy.ChainDefinition, error) {
+	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
+	if err != nil {
+		return nil, fmt.Errorf("load chains from %s: %w", dir, err)
 	}
-	chains, err = loadEmbeddedChains()
-	return chains, true, err
+	if len(chains) > 0 {
+		return chains, nil
+	}
+	problem := "has no chains"
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		problem = "does not exist"
+	}
+	return nil, &appcontracts.FixableError{
+		Err:    fmt.Errorf("chain folder %s %s; expected .yaml files that each define a chain (id, controls, escalation_threshold)", dir, problem),
+		Fix:    "Correct the path, put your chains in the folder, or leave the folder out.",
+		Reason: "Without this folder's chains, a result without compound findings would say nothing about them.",
+	}
 }
 
 func loadEmbeddedChains() ([]policy.ChainDefinition, error) {

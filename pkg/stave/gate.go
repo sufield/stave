@@ -51,7 +51,7 @@ const (
 // Different policies need different inputs:
 //   - GateFailOnAnyViolation: EvaluationPath or Evaluation
 //   - GateFailOnNewViolation: EvaluationPath or Evaluation, + BaselinePath
-//   - GateFailOnOverdueUpcoming: ControlsDir + ObservationsDir + MaxUnsafe
+//   - GateFailOnOverdueUpcoming: ControlsDir or ControlSources + ObservationsDir + MaxUnsafe
 //
 // Now overrides the wall clock for reproducible runs / tests; zero
 // uses the real clock. Sanitizer is optional — when nil, baseline
@@ -65,8 +65,12 @@ type GateConfig struct {
 	Evaluation   io.Reader
 	BaselinePath string
 	ControlsDir  string
-	// Controls, when set, is the control set for the overdue policy and
-	// ControlsDir only names it in the result.
+	// ControlSources lists where the overdue policy's controls come from,
+	// as in [Config]. Setting ControlsDir too is an error.
+	ControlSources []string
+	// Controls, when set, is the control set for the overdue policy.
+	// ControlsDir or ControlSources then only names it in the report;
+	// nothing is loaded from there.
 	Controls        []ControlDefinition
 	ObservationsDir string
 	// MaxUnsafe is how long an asset may stay unsafe under the overdue
@@ -154,14 +158,19 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		return nil, errors.New("stave.Gate: GateConfig.Policy is required")
 	}
 
+	controls, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)
+	if err != nil {
+		return nil, fmt.Errorf("stave.Gate: %w", err)
+	}
+
 	// Strict schema: the gate must not read a forged or truncated
 	// evaluation file as "no findings" and pass.
 	loader := artifact.NewStrictLoader()
 	loadEvaluation := loader.Evaluation
 	if cfg.Evaluation != nil {
-		data, err := fsutil.LimitedReadAll(cfg.Evaluation, "evaluation")
-		if err != nil {
-			return nil, fmt.Errorf("stave.Gate: read evaluation: %w", err)
+		data, readErr := fsutil.LimitedReadAll(cfg.Evaluation, "evaluation")
+		if readErr != nil {
+			return nil, fmt.Errorf("stave.Gate: read evaluation: %w", readErr)
 		}
 		cfg.EvaluationPath = "stdin"
 		loadEvaluation = func(ctx context.Context, _ string) (*report.Assessment, error) {
@@ -192,7 +201,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		Policy:            infragate.Policy(cfg.Policy),
 		EvaluationPath:    cfg.EvaluationPath,
 		BaselinePath:      cfg.BaselinePath,
-		ControlsDir:       cfg.ControlsDir,
+		ControlsDir:       controls.Path(),
 		ObservationsDir:   cfg.ObservationsDir,
 		MaxUnsafeDuration: cfg.MaxUnsafe,
 	}
@@ -203,7 +212,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	deps := infragate.EvaluateDeps{
 		FindingsCounter:  findingsCounter,
 		BaselineComparer: baselineComparer,
-		OverdueCounter:   overdueCounter{cfg},
+		OverdueCounter:   overdueCounter{cfg, controls},
 		// Same loader: an indeterminate-only evaluation does not pass.
 		IndeterminateCounter: findingsCounter,
 		Clock:                ports.RealClock{},
@@ -227,12 +236,15 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 
 // overdueCounter runs the assessment stave.Apply runs, so the gate and
 // apply agree on what is unsafe, undecided or accepted.
-type overdueCounter struct{ cfg GateConfig }
+type overdueCounter struct {
+	cfg      GateConfig
+	controls controlset.Spec
+}
 
 func (o overdueCounter) CountOverdue(ctx context.Context, maxUnsafe time.Duration, now time.Time) (infragate.OverdueCounts, error) {
 	r, err := applycore.Run(ctx, applycore.Inputs{
 		SnapshotsDir:        o.cfg.ObservationsDir,
-		Controls:            controlset.Dir(o.cfg.ControlsDir),
+		Controls:            o.controls,
 		LoadedControls:      o.cfg.Controls,
 		MaxUnsafe:           maxUnsafe,
 		EvalTime:            now,

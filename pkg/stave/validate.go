@@ -11,6 +11,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations"
 	builtinpredicate "github.com/sufield/stave/internal/adapters/predicate"
 	appvalidation "github.com/sufield/stave/internal/app/validation"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/diag"
 )
@@ -23,6 +24,10 @@ type ValidateConfig struct {
 	// ControlsDir is the control definitions directory.
 	// Empty means use the embedded builtin catalog.
 	ControlsDir string
+
+	// ControlSources lists where the controls come from, as in [Config].
+	// Setting ControlsDir too is an error.
+	ControlSources []string
 }
 
 // ValidationResult is the typed outcome of a structural validation.
@@ -72,10 +77,18 @@ func Validate(ctx context.Context, cfg ValidateConfig) (*ValidationResult, error
 		return nil, errors.New("stave.Validate: ValidateConfig.SnapshotsDir is required")
 	}
 
+	spec, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)
+	if err != nil {
+		return nil, fmt.Errorf("stave.Validate: %w", err)
+	}
+
 	obsLoader := observations.NewObservationLoader()
-	ctlLoader := ctlyaml.NewControlLoader(
+	var ctlLoader appcontracts.ControlRepository = ctlyaml.NewControlLoader(
 		ctlyaml.WithAliasResolver(builtinpredicate.ResolverFunc()),
 	)
+	if len(cfg.ControlSources) > 0 {
+		ctlLoader = spec.Repository(nil)
+	}
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return nil, fmt.Errorf("stave.Validate: init CEL evaluator: %w", err)
@@ -95,6 +108,13 @@ func Validate(ctx context.Context, cfg ValidateConfig) (*ValidationResult, error
 		ObservationsDir: cfg.SnapshotsDir,
 		PredicateParser: ctlyaml.ParsePredicate,
 		PredicateEval:   celEval,
+	}
+
+	if len(cfg.ControlSources) > 0 {
+		runCfg.ControlsDir = spec.Path()
+		if runCfg.IsBuiltin, err = spec.IsBuiltin(); err != nil {
+			return nil, fmt.Errorf("stave.Validate: %w", err)
+		}
 	}
 
 	report, err := runner.Execute(ctx, runCfg)

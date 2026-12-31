@@ -9,7 +9,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -85,9 +87,16 @@ func (l *ControlLoader) LoadControls(ctx context.Context, dir string) ([]policy.
 		return nil, fmt.Errorf("controls/yaml.LoadControls: %q resolves to the current working directory; set --controls or pass an explicit non-cwd path", dir)
 	}
 
+	if _, err := os.Stat(dir); errors.Is(err, fs.ErrNotExist) {
+		return nil, noControls(dir, "does not exist")
+	}
 	paths, err := resolveControlPaths(ctx, dir)
 	if err != nil {
 		return nil, fmt.Errorf("resolving control paths in %q: %w", dir, err)
+	}
+
+	if len(paths) == 0 {
+		return nil, noControls(dir, "has no controls")
 	}
 
 	total := len(paths)
@@ -130,6 +139,17 @@ func (l *ControlLoader) LoadControls(ctx context.Context, dir string) ([]policy.
 	}
 
 	return controls, nil
+}
+
+// ExpectedControls says what Stave reads from a control folder.
+const ExpectedControls = "expected .yaml files with dsl_version: ctrl.v1"
+
+func noControls(dir, problem string) error {
+	return &appcontracts.FixableError{
+		Err:    fmt.Errorf("%w: control folder %s %s; %s", appcontracts.ErrNoControls, dir, problem, ExpectedControls),
+		Fix:    "Correct the path, put your controls in the folder, or leave the folder out.",
+		Reason: "Without this folder's controls, a clean result would say nothing about what they check.",
+	}
 }
 
 // ControlPaths lists the control files LoadControls would read from dir.

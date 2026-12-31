@@ -51,9 +51,11 @@ type AssessmentConfig struct {
 	PredicateEval       policy.PredicateEval
 	Tracer              ports.Tracer
 	ChainDefs           []policy.ChainDefinition // Optional chain definitions for risk reasoning
-	// KnownControlIDs are controls that exist but may not be evaluated: a
-	// filter left them out, or a built-in chain names a built-in control
-	// that was not loaded. Chains may name them without a warning.
+	// OwnChainDefs are the user's among ChainDefs. Only these get a warning
+	// for a control that isn't evaluated; tests check the built-in ones.
+	OwnChainDefs []policy.ChainDefinition
+	// KnownControlIDs are controls that exist but may not be evaluated,
+	// because a filter left them out. Chains may name them without a warning.
 	KnownControlIDs []kernel.ControlID
 	// UnloadedControlIDs are built-in controls that were not loaded. The
 	// user's own chain that names one gets a warning that says how to load it.
@@ -228,7 +230,7 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 		// NOTE: CompoundFindings are not counted in Summary.Violations or
 		// exit code. Correct while every chain composes existing CEL
 		// findings; update when Soufflé emits independent findings.
-		warnOrphanedChainRefs(cfg.ChainDefs, auditData.Controls, cfg.KnownControlIDs, cfg.UnloadedControlIDs)
+		warnOrphanedChainRefs(cfg.OwnChainDefs, auditData.Controls, cfg.KnownControlIDs, cfg.UnloadedControlIDs)
 		w.enrichWithRiskReasoning(&report, auditData.Controls, cfg.ChainDefs, graphDependencyResolver{}, auditData.Snapshots)
 
 		// Persist BEFORE the SLA pass so the cached report stays
@@ -441,7 +443,7 @@ func warnOrphanedChainRefs(chainDefs []policy.ChainDefinition, controls []policy
 			case unloaded.Contains(cid):
 				slog.Warn("chain references a built-in control that was not loaded — will never fire for this ID",
 					"chain", chainDefs[i].ID, "control", cid,
-					"fix", "copy the control's YAML file into ControlsDir, or leave ControlsDir empty to load only the built-in controls")
+					"fix", "add stave.Builtin to ControlSources, or copy the control's YAML file into your control folder")
 			default:
 				slog.Warn("chain references non-existent control — will never fire for this ID",
 					"chain", chainDefs[i].ID, "control", cid)

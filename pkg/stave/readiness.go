@@ -33,18 +33,22 @@ const (
 // ControlsDir empty selects the embedded builtin catalog. Set it to
 // a YAML control directory to forecast readiness against a fork.
 //
-// Controls, when set, is the control set to forecast and ControlsDir is
-// ignored.
+// ControlSources lists where the controls come from, as in [Config].
+// Setting ControlsDir too is an error.
+//
+// Controls, when set, is the control set to forecast; nothing is loaded
+// from ControlsDir or ControlSources.
 //
 // ChainsDir empty omits chain readiness; the per-control forecast
 // still runs. Set it to load chain YAML and populate the chain
 // effectiveness block; a missing directory is non-fatal and reduces
 // to the no-chains case.
 type ReadinessOptions struct {
-	SnapshotsDir string
-	ControlsDir  string
-	Controls     []ControlDefinition
-	ChainsDir    string
+	SnapshotsDir   string
+	ControlsDir    string
+	ControlSources []string
+	Controls       []ControlDefinition
+	ChainsDir      string
 }
 
 // Readiness reports, for the snapshots in opts.SnapshotsDir, which
@@ -56,12 +60,20 @@ func Readiness(ctx context.Context, opts ReadinessOptions) (*ReadinessReport, er
 	if opts.SnapshotsDir == "" {
 		return nil, errors.New("stave.Readiness: SnapshotsDir is required")
 	}
+	spec, err := controlSpec(opts.ControlsDir, opts.ControlSources)
+	if err != nil {
+		return nil, fmt.Errorf("stave.Readiness: %w", err)
+	}
 	controls := opts.Controls
-	if controls == nil {
-		var err error
-		if controls, err = loadControlsOrBuiltin(ctx, opts.ControlsDir); err != nil {
-			return nil, err
-		}
+	switch {
+	case controls != nil:
+	case len(opts.ControlSources) > 0:
+		controls, err = spec.Load(ctx, nil)
+	default:
+		controls, err = loadControlsOrBuiltin(ctx, opts.ControlsDir)
+	}
+	if err != nil {
+		return nil, err //nolint:wrapcheck // already says what failed
 	}
 	snaps, err := loadSnapshots(ctx, opts.SnapshotsDir)
 	if err != nil {

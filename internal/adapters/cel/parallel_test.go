@@ -60,6 +60,9 @@ func TestCELParallelEvaluation(t *testing.T) {
 			if err := cases.Write(filepath.Join(fixtureRoot, name), controlDir); err != nil {
 				t.Fatal(err)
 			}
+			if own, err := os.ReadDir(controlDir); err != nil || len(own) == 0 {
+				t.Skipf("runs the built-in controls, has none of its own (%v)", err)
+			}
 			controls := loadControlsFromDir(t, controlDir)
 			snapshots := loadSnapshotsFromDir(t, obsDir)
 

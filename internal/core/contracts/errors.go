@@ -23,6 +23,9 @@ var ErrValidationFailed = errors.New("validation failed")
 // ErrValidationFailed; same re-export pattern in cli/ui.
 var ErrValidationWarnings = errors.New("validation warnings")
 
+// ErrNoControls marks a control source that gives no controls.
+var ErrNoControls = errors.New("no controls found")
+
 // ErrInvalidInput marks user-input errors (bad flags, missing args,
 // unsupported formats). CLI maps errors.Is matches to exit code 2.
 var ErrInvalidInput = errors.New("invalid input")

@@ -4,6 +4,7 @@
 package controlset
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"io"
@@ -31,6 +32,9 @@ type Spec struct {
 	Sources []string
 	// Exclude lists control IDs to drop; each must be in the loaded set.
 	Exclude []string
+	// SourcesName is what an error calls Sources; "" means
+	// "--controls sources".
+	SourcesName string
 }
 
 // New returns the Spec for raw --controls and --exclude-controls values:
@@ -113,6 +117,19 @@ func (s Spec) ExcludedIDs() []kernel.ControlID {
 	return ids
 }
 
+// IsBuiltin returns a function that tells the built-in controls from the
+// others, or nil when the sources aren't a mix of both.
+func (s Spec) IsBuiltin() (func(kernel.ControlID) bool, error) {
+	if len(s.Dirs()) == 0 || !slices.Contains(s.sources(), Builtin) {
+		return nil, nil
+	}
+	ids, err := builtin.ControlIDs()
+	if err != nil {
+		return nil, err //nolint:wrapcheck // already says what failed
+	}
+	return func(id kernel.ControlID) bool { _, ok := slices.BinarySearch(ids, id); return ok }, nil
+}
+
 // UnloadedBuiltinIDs returns the IDs of the built-in controls when the
 // built-in catalog is not a source, else nil. It parses no control.
 func (s Spec) UnloadedBuiltinIDs() ([]kernel.ControlID, error) {
@@ -139,7 +156,7 @@ func (s Spec) Load(ctx context.Context, warnings io.Writer) ([]policy.ControlDef
 			if first, dup := from[c.ID]; dup {
 				return nil, &appcontracts.FixableError{
 					Err:    fmt.Errorf("control %s is in both %s and %s", c.ID, first, src),
-					Fix:    "Give the custom control its own ID (e.g. CTL.ACME.<SERVICE>.<NAME>.001), or drop one of the --controls sources",
+					Fix:    "Give the custom control its own ID (e.g. CTL.ACME.<SERVICE>.<NAME>.001), or drop one of the " + cmp.Or(s.SourcesName, "--controls sources"),
 					Reason: "With two controls of one ID, a finding could not say which one fired, so Stave does not let one replace the other.",
 				}
 			}

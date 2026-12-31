@@ -29,9 +29,20 @@ type Config struct {
 	SnapshotsDir string
 
 	// ControlsDir is the directory containing control definitions
-	// (ctrl.v1 YAML files). Empty uses the embedded builtin
-	// catalog. Maps to the CLI's --controls flag.
+	// (ctrl.v1 YAML files). They replace the built-in catalog; to run
+	// them beside it, use ControlSources. Empty uses the built-in
+	// catalog, unless ControlSources is set. A folder that is missing or
+	// has no controls is an error.
 	ControlsDir string
+
+	// ControlSources lists where the controls come from, as the CLI's
+	// --controls flag does: each entry is [Builtin] or a folder of
+	// ctrl.v1 YAML files, and all of their controls run. For example,
+	// {stave.Builtin, "./my-controls"} runs your controls beside the
+	// built-in ones. Repeated and blank entries are dropped. A control
+	// ID that is in two sources is an error, and so are a folder that is
+	// missing or has no controls, and setting ControlsDir too. Empty means ControlsDir decides.
+	ControlSources []string
 
 	// MaxUnsafe is the maximum duration an asset may remain in an
 	// unsafe state before findings are emitted, for controls without
@@ -52,9 +63,21 @@ type Config struct {
 	// ChainFinding on the Assessment and annotates each contributing
 	// Finding's ChainMembership.
 	//
+	// These chains replace the built-in ones. A folder that is missing
+	// or has no chains is an error.
+	//
 	// Empty (default) evaluates the embedded chain catalog, as the
 	// CLI does. Set SkipChains to evaluate atomic controls only.
 	ChainsDir string
+
+	// ChainSources lists where the chains come from, in the form of
+	// ControlSources: each entry is [Builtin] or a folder of chain YAML
+	// files, and all of their chains run. For example,
+	// {stave.Builtin, "./my-chains"} runs your chains beside the built-in
+	// ones. A chain ID that is in two sources is an error, and so are a
+	// folder that is missing or has no chains, and setting ChainsDir or
+	// SkipChains too. Empty means ChainsDir decides.
+	ChainSources []string
 
 	// SkipChains evaluates atomic controls only: no chain definitions
 	// are loaded and Assessment.ChainFindings stays empty.

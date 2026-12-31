@@ -250,12 +250,8 @@ func executeValidateRun(ctx context.Context, req Request, params validateParams)
 	if params.maxUnsafe != nil {
 		cfg.MaxUnsafeDuration = *params.maxUnsafe
 	}
-	if !req.Controls.BuiltinOnly() && len(req.Controls.Dirs()) < len(req.Controls.Sources) {
-		ids, idErr := ctlbuiltin.ControlIDs()
-		if idErr != nil {
-			return nil, idErr //nolint:wrapcheck // already says what failed.
-		}
-		cfg.IsBuiltin = func(id kernel.ControlID) bool { _, ok := slices.BinarySearch(ids, id); return ok }
+	if cfg.IsBuiltin, err = req.Controls.IsBuiltin(); err != nil {
+		return nil, err //nolint:wrapcheck // already says what failed.
 	}
 
 	result, err := runner.Execute(ctx, cfg)

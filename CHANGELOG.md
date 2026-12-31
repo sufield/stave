@@ -140,6 +140,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A Go program can run its own chains beside the built-in ones.** The new
+  field `ChainSources` of `stave.Config` takes `stave.Builtin` and chain folders,
+  e.g. `[]string{stave.Builtin, "./my-chains"}`. `ChainsDir` still replaces the
+  built-in chains; setting both, or `SkipChains` too, is an error.
+- **A Go program can run its own controls beside the built-in ones.** The new
+  field `ControlSources` of `stave.Config`, `GateConfig`, `ReadinessOptions` and
+  `ValidateConfig` takes what `--controls` takes, e.g.
+  `[]string{stave.Builtin, "./my-controls"}`. `ControlsDir` still replaces the
+  built-in controls; setting both is an error.
 - **The Go library reads accepted findings.** `stave.LoadAcceptance` loads the
   file that `stave exempt` writes, for `Config.AcknowledgmentRules`,
   `ExceptionRules` and `ExemptionRules`. `Finding.IsSuppressed()` says that a
@@ -231,6 +240,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A `ChainsDir` that is missing or has no chains is an error in `stave.Apply`.**
+  It ran the built-in chains instead, so a typing mistake in the path went
+  unnoticed. `Readiness` still allows a missing folder.
+- **A control folder that gives no controls is an error**, also next to
+  `builtin`, on the command line (exit code 2) and in the Go library
+  (`stave.ErrNoControls`). An empty folder beside `builtin` was ignored without
+  a word, and an empty folder alone crashed `stave apply`.
 - **Chains now fire only when they show what they say. After the update, some chains
   are gone from your results, some have a new ID, and some are less severe.** Nothing
   in your account changed, and the findings of the single controls stay.

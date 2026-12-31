@@ -25,7 +25,10 @@
 //
 //	cfg := stave.Config{
 //		SnapshotsDir: "./observations",
-//		// ControlsDir empty → use the embedded builtin catalog.
+//		// ControlSources empty → use the embedded builtin catalog.
+//		// To run your own controls beside it:
+//		// ControlSources: []string{stave.Builtin, "./my-controls"},
+//		// ChainSources does the same for chains.
 //		// MaxUnsafe zero → project default.
 //		// EvalTime zero → real current time.
 //	}
@@ -65,6 +68,7 @@
 //	ApplyJSON          — the same evaluation as validated out.v0.1 bytes.
 //	Gate               — apply a CI failure policy to an evaluation.
 //	Validate           — check controls and observations without evaluating.
+//	Builtin            — the ControlSources and ChainSources entry for the embedded catalog (const).
 //	BuiltinControls    — the embedded control catalog.
 //	Readiness          — control fire/blocked forecast + action plan.
 //	DiffAssessments    — new/resolved findings between two assessments.

@@ -73,7 +73,7 @@ compound_severity: high
 		"--exclude-controls": {Controls: controlset.New(nil, []string{"CTL.EC2.IMDSV2.001"})},
 	} {
 		t.Run(name, func(t *testing.T) {
-			in.ChainsDir = dir
+			in.ChainSources = []string{dir}
 			got := chainWarnings(t, in)
 			if len(got) != 1 || !strings.Contains(got[0], "control="+missing) {
 				t.Errorf("got %d warnings, want only the one naming %s", len(got), missing)
@@ -113,17 +113,25 @@ compound_severity: high
 	}
 
 	t.Run("own chain", func(t *testing.T) {
-		got := chainWarnings(t, Inputs{Controls: own, ChainsDir: chainsDir})
+		got := chainWarnings(t, Inputs{Controls: own, ChainSources: []string{chainsDir}})
 		if len(got) != 2 {
 			t.Fatalf("got %q, want one warning for each of %s and %s", got, builtin, missing)
 		}
-		for _, want := range []string{"built-in control that was not loaded", "control=" + builtin, "ControlsDir"} {
+		for _, want := range []string{"built-in control that was not loaded", "control=" + builtin, "ControlSources"} {
 			if !strings.Contains(got[0], want) {
 				t.Errorf("warning %q lacks %q", got[0], want)
 			}
 		}
 		if !strings.Contains(got[1], orphanWarning) || !strings.Contains(got[1], "control="+missing) {
 			t.Errorf("got %q, want the unchanged warning for %s", got[1], missing)
+		}
+	})
+
+	// Beside the built-in chains, only the user's chain gets the warnings.
+	t.Run("own chain and built-in chains", func(t *testing.T) {
+		got := chainWarnings(t, Inputs{Controls: own, ChainSources: []string{controlset.Builtin, chainsDir}})
+		if len(got) != 2 || !strings.Contains(got[0], "control="+builtin) || !strings.Contains(got[1], "control="+missing) {
+			t.Errorf("got %d warnings, want one for each of %s and %s", len(got), builtin, missing)
 		}
 	})
 
@@ -140,7 +148,7 @@ compound_severity: high
 		if err := os.WriteFile(filepath.Join(dir, builtin+".yaml"), data, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		got := chainWarnings(t, Inputs{Controls: controlset.Dir(dir), ChainsDir: chainsDir})
+		got := chainWarnings(t, Inputs{Controls: controlset.Dir(dir), ChainSources: []string{chainsDir}})
 		if len(got) != 1 || !strings.Contains(got[0], "control="+missing) {
 			t.Errorf("got %q, want only the warning for %s", got, missing)
 		}

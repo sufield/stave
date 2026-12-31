@@ -1,11 +1,15 @@
 package eval
 
-import "errors"
+import (
+	"errors"
+
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
+)
 
 // Sentinel errors for evaluation intent checks.
 var (
 	// ErrNoControls is returned when the controls directory contains no valid control files.
-	ErrNoControls = errors.New("no controls found")
+	ErrNoControls = appcontracts.ErrNoControls
 
 	// ErrNoSnapshots is returned when the observations directory contains no valid snapshots.
 	ErrNoSnapshots = errors.New("no snapshots found")

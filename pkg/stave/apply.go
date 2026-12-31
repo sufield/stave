@@ -63,11 +63,19 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")
 	}
 
-	in := applyInputs(cfg)
+	controls, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)
+	if err != nil {
+		return nil, fmt.Errorf("select controls: %w", err)
+	}
+	chains, err := chainSources(cfg)
+	if err != nil {
+		return nil, fmt.Errorf("select chains: %w", err)
+	}
+	in := applyInputs(cfg, controls, chains)
 	if cfg.Snapshot != nil {
-		repo, err := observations.NewStdinObservationLoader(nil, cfg.Snapshot)
-		if err != nil {
-			return nil, fmt.Errorf("read snapshot: %w", err)
+		repo, repoErr := observations.NewStdinObservationLoader(nil, cfg.Snapshot)
+		if repoErr != nil {
+			return nil, fmt.Errorf("read snapshot: %w", repoErr)
 		}
 		in.SnapshotsDir = "-"
 		in.ObservationRepo = repo
@@ -83,7 +91,7 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 //
 // The rule configs and Tracer are aliased types — they pass through
 // unchanged. Library callers may leave them nil.
-func applyInputs(cfg Config) applycore.Inputs {
+func applyInputs(cfg Config, controls controlset.Spec, chains []string) applycore.Inputs {
 	// The engine falls back to the latest snapshot's time when no time is
 	// set. The library promises the current time, as the CLI does.
 	evalTime := cfg.EvalTime
@@ -92,8 +100,8 @@ func applyInputs(cfg Config) applycore.Inputs {
 	}
 	return applycore.Inputs{
 		SnapshotsDir:        cfg.SnapshotsDir,
-		Controls:            controlset.Dir(cfg.ControlsDir),
-		ChainsDir:           cfg.ChainsDir,
+		Controls:            controls,
+		ChainSources:        chains,
 		IntegrityManifest:   cfg.IntegrityManifest,
 		IntegrityPublicKey:  cfg.IntegrityPublicKey,
 		MaxUnsafe:           cmp.Or(cfg.MaxUnsafe, applycore.DefaultMaxUnsafe),

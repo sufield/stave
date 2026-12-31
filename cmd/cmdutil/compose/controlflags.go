@@ -1,6 +1,7 @@
 package compose
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -8,7 +9,9 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/dircheck"
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/cli/ui"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )
 
 // ControlSpec is the resolved --controls / --exclude-controls value.
@@ -39,6 +42,9 @@ func (f *ControlFlags) Spec(cmd *cobra.Command) (controlset.Spec, error) {
 	spec := controlset.New(f.Sources, f.Exclude)
 	for _, dir := range spec.Dirs() {
 		if err := dircheck.ValidateFlagDir(cliflags.Source(cmd, cliflags.FlagControls), dir, ui.ErrHintControlsNotAccessible); err != nil {
+			if fixable, ok := errors.AsType[*appcontracts.FixableError](err); ok {
+				fixable.Err = fmt.Errorf("%w; %s", fixable.Err, ctlyaml.ExpectedControls)
+			}
 			return controlset.Spec{}, fmt.Errorf("validate controls dir: %w", err)
 		}
 	}
