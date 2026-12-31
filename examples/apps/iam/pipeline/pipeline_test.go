@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -283,6 +284,36 @@ func TestOwnDeny(t *testing.T) {
 	}
 }
 
+// The users of lab/scenarios/new-role.tf and new-group.tf: a role or group that they
+// can create counts, although none with such a name exists. Creating it alone doesn't.
+func TestNewTargets(t *testing.T) {
+	for _, c := range []struct{ name, actions, resource, want string }{
+		{"role", `"iam:CreateRole","iam:AttachRolePolicy"`, "role/new-*", "ATTACHROLEPOLICY.001 ATTACHROLEPOLICY.NOCONDITION.001"},
+		{"group", `"iam:CreateGroup","iam:AttachGroupPolicy","iam:AddUserToGroup"`, "group/new-*", "ADDUSERTOGROUP.001"},
+		{"only create", `"iam:CreateRole","iam:CreateGroup"`, "*", ""},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			resource := c.resource
+			if resource != "*" {
+				resource = "arn:aws:iam::111122223333:" + resource
+			}
+			_, findings, err := evaluateSample(t, removed("bob")+`UPDATE iam_user SET attached_policy_arns = '[]', inline_policies = '[{"PolicyName":"create","PolicyDocument":{"Version":"2012-10-17","Statement":[
+				{"Effect":"Allow","Action":[`+c.actions+`],"Resource":"`+resource+`"}]}}]' WHERE name = 'alice'`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, f := range findings {
+				got = append(got, strings.TrimPrefix(string(f.ControlID), "CTL.IAM.ESCALATE."))
+			}
+			slices.Sort(got)
+			if strings.Join(got, " ") != c.want {
+				t.Errorf("got %v, want %s", got, c.want)
+			}
+		})
+	}
+}
+
 // Two fixes that write the same policy would undo each other: only the first
 // is printed, and the next snapshot gives the second. Fixes that write
 // different policies are printed together.
@@ -451,9 +482,9 @@ func TestCommandsThatMayBeRefused(t *testing.T) {
 	const want = `
 FIX IT
 
-  Problems 10, 11, 12, 13: Check whether you have run the earlier fixes for this
-  user. Go if you haven't. If you have, AWS may refuse this command: removing or
-  narrowing the policy that allows the action is better.
+  Problems 10, 11, 12, 13, 14: Check whether you have run the earlier fixes for
+  this user. Go if you haven't. If you have, AWS may refuse this command:
+  removing or narrowing the policy that allows the action is better.
 
   1. Open the lab shell:
 `
@@ -465,7 +496,7 @@ FIX IT
 		t.Fatal(err)
 	}
 	readable(t, b.String())
-	if !strings.Contains(b.String(), want) || !strings.Contains(b.String(), "\n  Still open  Problem 13: ") {
+	if !strings.Contains(b.String(), want) || !strings.Contains(b.String(), "\n  Still open  Problem 14: ") {
 		t.Errorf("make verify: want the numbers and%s", want)
 	}
 }

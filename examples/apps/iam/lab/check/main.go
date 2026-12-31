@@ -1,7 +1,8 @@
 // Command check sets labs up on the AWS emulator one after the other, runs the
 // pipeline on each, compares all its findings with the lab's entry in lab/labs.go,
 // and removes the lab. It does the same with three harmless scenarios, where nothing
-// must be found, and with a user who can delete the Deny on themselves. Then it refuses each AWS call that the pipeline makes, and cuts
+// must be found, with a user who can delete the Deny on themselves, and with users who
+// can create the role or group that makes them admin. Then it refuses each AWS call that the pipeline makes, and cuts
 // long lists off, to check that the run stops, and checks that every permissions
 // boundary is collected. It prints no fix and runs none.
 //
@@ -54,6 +55,9 @@ func main() {
 	}
 	for _, name := range append(harmless, lab.OwnDeny.Name) {
 		old = append(old, lab.Lab{Name: name}.DB(ls.Out))
+	}
+	for _, l := range lab.NewTargets {
+		old = append(old, l.DB(ls.Out))
 	}
 	for _, db := range old {
 		if err := os.Remove(db); err != nil && !errors.Is(err, os.ErrNotExist) {
@@ -120,6 +124,23 @@ func main() {
 	if ownDeny == 0 {
 		fmt.Printf("%-9s  a Deny that the user can delete: the path behind it was found\n", "own deny")
 	}
+	newTargets := 0
+	for _, l := range lab.NewTargets {
+		missing, extra, err := check(ctx, ps, ls, conn, l)
+		if err != nil {
+			fail(fmt.Errorf("%s: %w", l.Name, err))
+		}
+		for _, m := range missing {
+			fmt.Printf("%-9s  %s: missing %s\n", "WRONG", l.Name, m)
+		}
+		for _, e := range extra {
+			fmt.Printf("%-9s  %s: extra %s\n", "WRONG", l.Name, e)
+		}
+		newTargets += len(missing) + len(extra)
+	}
+	if newTargets == 0 {
+		fmt.Printf("%-9s  a role and a group that the user can create: both paths were found\n", "new")
+	}
 	calls, wrong, err := checkRefused(ctx, ps, ls, conn)
 	if err != nil {
 		fail(fmt.Errorf("refused calls: %w", err))
@@ -151,7 +172,7 @@ func main() {
 		fmt.Printf("%-9s  4 permissions boundaries, on users and on roles: each one was applied\n", "boundary")
 	}
 	fmt.Printf("\n%d of %d labs have every finding they should, and no other\n", right, len(labs))
-	if right < len(labs) || harmful+ownDeny+len(wrong)+len(cut)+len(boundaries) > 0 {
+	if right < len(labs) || harmful+ownDeny+newTargets+len(wrong)+len(cut)+len(boundaries) > 0 {
 		os.Exit(1)
 	}
 }

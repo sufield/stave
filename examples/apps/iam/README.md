@@ -142,7 +142,7 @@ sqlite3 lab/out/before.db "SELECT line FROM details"
 
 | Exit code | `iam` (`make demo`) | `verify` (`make verify`) | `check` (`make check-labs`) |
 |---|---|---|---|
-| 0 | found the lab's problem; the lab is running | `FIXED`: every problem is gone and none is new | every lab has all its findings and no other, the harmless scenarios have none, the path behind a `Deny` that the user can delete was found, every refused call and cut-off list stopped the run, and every permissions boundary was applied |
+| 0 | found the lab's problem; the lab is running | `FIXED`: every problem is gone and none is new | every lab has all its findings and no other, the harmless scenarios have none, the path behind a `Deny` that the user can delete was found, so were those through a role or group that the user can create, every refused call and cut-off list stopped the run, and every permissions boundary was applied |
 | 1 | did not find it; the lab is removed | `NOT FIXED` | not so for at least one |
 | 2 | an error or Ctrl-C; the lab is removed | an error, or no lab: `Run make demo first.` | an error or Ctrl-C |
 
@@ -150,11 +150,12 @@ These are the programs' codes. `make` prints them, as in `make: *** [verify] Err
 
 ## Test the pipeline
 
-`make check-labs` sets labs 1, 4 and 7 up one after the other, and removes them. `make check-labs LABS=all` does all 31. It first removes the lab of `make demo`. It checks six things:
+`make check-labs` sets labs 1, 4 and 7 up one after the other, and removes them. `make check-labs LABS=all` does all 31. It first removes the lab of `make demo`. It checks seven things:
 
 - **Every finding, and no other.** [`lab/labs.go`](lab/labs.go) lists what must be found in each lab: which user or role, and which control. If a finding is missing, or there is one too many, the check fails and names it.
 - **Nothing in a harmless account.** In [`harmless-user.tf`](lab/scenarios/harmless-user.tf) a user may create access keys for others, but the only other user it can reach has no permissions. In [`harmless-role.tf`](lab/scenarios/harmless-role.tf) a user may run a function as any role, but the only role that Lambda can use has no policies. In [`harmless-policy.tf`](lab/scenarios/harmless-policy.tf) a user may attach and write policies on any role, but can't use the only role there. None of them gains anything, so any finding is a mistake.
 - **A `Deny` that the user can delete.** In [`own-deny.tf`](lab/scenarios/own-deny.tf) a `Deny` keeps a user from creating access keys, but the user may delete the policy it is in. It must be found.
+- **A role or group that the user can create.** In [`new-role.tf`](lab/scenarios/new-role.tf) and [`new-group.tf`](lab/scenarios/new-group.tf) no existing role or group helps the user, but they may create one, make it admin, and assume or join it. Both must be found.
 - **A refused call stops the run.** It refuses each AWS call that reads the account, one at a time: "AWS refused" must never read as "there is none".
 - **A list that is cut off stops the run.** Steampipe reads only the first page of some lists, and "there is more" must never read as "there is none" either.
 - **Each permissions boundary counts.** Users and roles with different boundaries are each judged with their own.
@@ -170,7 +171,7 @@ Whatever `IAM_ENDPOINT` says, the programs refuse anything but the emulator.
 
 ## When changing a role counts
 
-A user who may attach or write policies on a role gains something only if they can also use that role. So the app reports it only for a role that is **usable**: the user can assume it, change who may assume it, pass it to a service that it trusts, or get to it through another user or role that they can take over. A role that may change itself always counts.
+A user who may attach or write policies on a role gains something only if they can also use that role. So the app reports it only for a role that is **usable**: the user can assume it, change who may assume it, pass it to a service that it trusts, or get to it through another user or role that they can take over. A role that may change itself always counts, and so does a new role that the user can create and then use.
 
 - If only someone else can use the role, there is no finding. Changing it can still do harm, such as breaking what runs as that role, but it gives the user no more access.
 - If the snapshot can't tell, the role counts, for example when it trusts a service and the user may change the code that runs there.
@@ -197,6 +198,6 @@ These files in the same folder are not from Bishop Fox:
 - [`usable-role.tf`](lab/scenarios/usable-role.tf) adds to labs 9 and 12 a role without permissions that their user can assume. In Bishop Fox's files only the emulator's admin can use a role there, so changing it gives the user nothing. With the new role the user has one more finding: they can assume a role that they can make an admin.
 - [`stronger-role.tf`](lab/scenarios/stronger-role.tf) and [`stronger-group.tf`](lab/scenarios/stronger-group.tf) add an admin role or group to 12 labs. The app reports a takeover only if the user gains access by it, and in Bishop Fox's files these labs have no role or group that is worth taking over. Lab 13 gets the group. Labs 3, 14, 15, 16, 18 and 20 to 25 get the role. The other labs need neither: every lab also has the emulator's own admin user. `make demo` and `make check-labs` deploy the same.
 - `own-deny.tf` is for `make demo LAB=own-deny` and `make check-labs`.
-- `harmless-user.tf`, `harmless-role.tf`, `harmless-policy.tf`, `refused-calls.tf`, `cut-lists.tf` and `boundaries.tf` are for `make check-labs` only.
+- `new-role.tf`, `new-group.tf`, `harmless-user.tf`, `harmless-role.tf`, `harmless-policy.tf`, `refused-calls.tf`, `cut-lists.tf` and `boundaries.tf` are for `make check-labs` only.
 
 This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release. `make demo` downloads it when it has changed, and prints its version. If AWS can't be reached, it goes on with the one you have and says so.

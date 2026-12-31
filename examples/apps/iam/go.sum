@@ -44,8 +44,8 @@ github.com/sufield/remediation v0.0.0-20261231061612-6c8808000994 h1:wNcXIu9nZ7R
 github.com/sufield/remediation v0.0.0-20261231061612-6c8808000994/go.mod h1:hgLZtqUk76eR+BFGy37S1IogGRDFiNRhfIes0lEsYOA=
 github.com/sufield/stave v0.0.5-0.20261231032610-2d3183fe4f33 h1:yd8V4xyYsKgI+L4LgoFfyKxI6WUnbuluwnF1In/PNVk=
 github.com/sufield/stave v0.0.5-0.20261231032610-2d3183fe4f33/go.mod h1:trulR3huIEWg0E+vGsQ9OOsmHMDMNCvzQ5C8ez9jYA8=
-github.com/sufield/transform v0.0.0-20261231042825-3839a1370152 h1:zZUHQwqggdYqqQXm4DY9KsZ7m1sBRck+tDVSJ/6G5iQ=
-github.com/sufield/transform v0.0.0-20261231042825-3839a1370152/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
+github.com/sufield/transform v0.0.0-20261231150834-0fb4016671b2 h1:SIA7mWG8ozzaVlM3ZFI60kkLK+Qir7+Q3d+kDqFvYhA=
+github.com/sufield/transform v0.0.0-20261231150834-0fb4016671b2/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
 go.yaml.in/yaml/v3 v3.0.4 h1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 golang.org/x/exp v0.0.0-20240823005443-9b4947da3948 h1:kx6Ds3MlpiUHKj7syVnbp57++8WpuKPcR5yjLBjvLEA=
