@@ -392,3 +392,20 @@ func TestFailedRunLeavesNoFile(t *testing.T) {
 		t.Errorf("left behind: %v", left)
 	}
 }
+
+// Stave's full report names ARNs: a run must not leave it, or anything else, in
+// the user's cache folder.
+func TestNothingInCacheFolder(t *testing.T) {
+	home := t.TempDir()
+	// Set, it would hide a Stave that saves its report.
+	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	for _, name := range []string{"HOME", "XDG_CACHE_HOME", "LocalAppData"} { // os.UserCacheDir reads one of these
+		t.Setenv(name, home)
+	}
+	if _, _, err := evaluateSample(t, ""); err != nil {
+		t.Fatal(err)
+	}
+	if left, err := os.ReadDir(home); err != nil || len(left) > 0 {
+		t.Errorf("left behind: %v, error %v", left, err)
+	}
+}

@@ -12,9 +12,10 @@ import (
 )
 
 // Lab is one lab and what must be found in it: each of Controls on each of
-// Principals, and nothing else. The first of both is the problem it is about.
+// Principals, what its Target adds, and nothing else. The first of both is the
+// problem it is about.
 type Lab struct {
-	Number      int    // Bishop Fox's privesc number; 22 to 31 for the labs without one
+	Number      int    // Bishop Fox's privesc number; 22 to 31 for the labs without one; 0 for OwnDeny
 	Name        string // Terraform file name without .tf
 	Kind        string
 	Description string
@@ -23,9 +24,11 @@ type Lab struct {
 	// SecondVersion is a policy document added to the lab's policy as a
 	// non-default version, the step Terraform cannot do (privesc2).
 	SecondVersion string
-	// Target is the admin added to a lab that has none its user could take over:
-	// "group" adds stronger-group.tf, and a service adds stronger-role.tf, a role
-	// that this service can use.
+	// Target is what is added to a lab whose user has nothing to gain without it:
+	// "group" adds stronger-group.tf, an admin group; "user" adds usable-role.tf, a
+	// role without permissions that the user can assume, and can make an admin, so
+	// ASSUMEROLE must be found on the user too; and a service adds stronger-role.tf,
+	// an admin role that this service can use.
 	Target string
 }
 
@@ -53,8 +56,6 @@ func limitless(control string) []string { return append(one(control), one(contro
 
 // allLabs is Bishop Fox's 31 IAM Vulnerable labs, ordered by number. Their
 // Terraform files are in scenarios/, unchanged (MIT, see scenarios/LICENSE).
-// privesc14 has a Target although AWS's own service roles are stronger too: AWS
-// doesn't let anyone change who may assume those.
 var allLabs = []Lab{
 	{1, "privesc1-CreateNewPolicyVersion", changePolicy, "write a new version of your own policy", both("privesc1-CreateNewPolicyVersion"), one("CREATEPOLICYVERSION"), "", ""},
 	{2, "privesc2-SetExistingDefaultPolicyVersion", changePolicy, "switch your policy back to a version that allowed more", both("privesc2-SetExistingDefaultPolicyVersion"), one("CREATEPOLICYVERSION"),
@@ -65,10 +66,10 @@ var allLabs = []Lab{
 	{6, "privesc6-UpdateLoginProfile", takeUser, "reset another user's console password", both("privesc6-UpdateLoginProfile"), one("UPDATELOGINPROFILE"), "", ""},
 	{7, "privesc7-AttachUserPolicy", changePolicy, "attach the admin policy to yourself", user("privesc7-AttachUserPolicy"), limitless("ATTACHUSERPOLICY"), "", ""},
 	{8, "privesc8-AttachGroupPolicy", changePolicy, "attach the admin policy to a group you are in", user("privesc8-AttachGroupPolicy"), limitless("ATTACHGROUPPOLICY"), "", ""},
-	{9, "privesc9-AttachRolePolicy", changePolicy, "attach the admin policy to a role", both("privesc9-AttachRolePolicy"), limitless("ATTACHROLEPOLICY"), "", ""},
+	{9, "privesc9-AttachRolePolicy", changePolicy, "attach the admin policy to a role", both("privesc9-AttachRolePolicy"), limitless("ATTACHROLEPOLICY"), "", "user"},
 	{10, "privesc10-PutUserPolicy", changePolicy, "write an inline policy on yourself", user("privesc10-PutUserPolicy"), limitless("PUTUSERPOLICY"), "", ""},
 	{11, "privesc11-PutGroupPolicy", changePolicy, "write an inline policy on a group you are in", user("privesc11-PutGroupPolicy"), limitless("PUTGROUPPOLICY"), "", ""},
-	{12, "privesc12-PutRolePolicy", changePolicy, "write an inline policy on a role", both("privesc12-PutRolePolicy"), limitless("PUTROLEPOLICY"), "", ""},
+	{12, "privesc12-PutRolePolicy", changePolicy, "write an inline policy on a role", both("privesc12-PutRolePolicy"), limitless("PUTROLEPOLICY"), "", "user"},
 	{13, "privesc13-AddUserToGroup", changePolicy, "add yourself to a stronger group and get its policies", user("privesc13-AddUserToGroup"), one("ADDUSERTOGROUP"), "", "group"},
 	{14, "privesc14-UpdatingAssumeRolePolicy", assumeRole, "change who may assume a role, then assume it", both("privesc14-UpdatingAssumeRolePolicy"), one("UPDATETRUST"), "", "ec2.amazonaws.com"},
 	{15, "privesc15-PassExistingRoleToNewLambdaThenInvoke", passRole, "create a function that runs as a stronger role, and call it", both("privesc15-PassExistingRoleToNewLambdaThenInvoke"), one("PASSROLE.CREATEFUNCTION"), "", "lambda.amazonaws.com"},
@@ -90,6 +91,11 @@ var allLabs = []Lab{
 	{31, "privesc-AssumeRole", assumeRole, "assume a role that leads to an admin role", []string{"role/privesc-AssumeRole-starting-role", "role/privesc-AssumeRole-intermediate-role"}, one("ASSUMEROLE"), "", ""},
 }
 
+// OwnDeny is not one of Bishop Fox's labs. make demo takes it by its name, and make
+// check-labs always checks it. Only the user can use this path.
+var OwnDeny = Lab{Name: "own-deny", Kind: takeUser, Description: "delete the Deny on yourself, then create an access key for an admin",
+	Principals: []string{"user/own-deny-user"}, Controls: one("CREATEACCESSKEY")}
+
 // DB is the lab's own database file, in the folder out.
 func (l Lab) DB(out string) string { return filepath.Join(out, l.Name+".db") }
 
@@ -99,9 +105,15 @@ func (l Lab) terraform(scenarios string) ([]byte, error) {
 	if err != nil || l.Target == "" {
 		return tf, err
 	}
-	file := "stronger-group.tf"
 	tf = append(tf, '\n') // some of the labs' files don't end with one
-	if l.Target != "group" {
+	var file string
+	switch l.Target {
+	case "group":
+		file = "stronger-group.tf"
+	case "user":
+		file = "usable-role.tf"
+		tf = fmt.Appendf(tf, "locals {\n  user = aws_iam_user.%s.arn\n}\n\n", strings.TrimPrefix(l.Principals[0], "user/"))
+	default:
 		file = "stronger-role.tf"
 		tf = fmt.Appendf(tf, "locals {\n  service = %q\n}\n\n", l.Target)
 	}
@@ -116,6 +128,9 @@ func (l Lab) Diff(findings []stave.Finding, account string) (missing, extra []st
 		for _, c := range l.Controls {
 			missing = append(missing, p+"  "+c)
 		}
+	}
+	if l.Target == "user" {
+		missing = append(missing, l.Principals[0]+"  "+ctl+"ASSUMEROLE.001")
 	}
 	for _, f := range findings {
 		got := strings.TrimPrefix(string(f.AssetID), "arn:aws:iam::"+account+":") + "  " + string(f.ControlID)
@@ -160,6 +175,9 @@ func FindLabs(names string) ([]Lab, error) {
 // a name that fits only one lab.
 func findLab(name string) (Lab, error) {
 	want := strings.ToLower(strings.TrimSuffix(name, ".tf"))
+	if want == OwnDeny.Name {
+		return OwnDeny, nil
+	}
 	if n, err := strconv.Atoi(want); err == nil && n >= 1 && n <= len(allLabs) {
 		return allLabs[n-1], nil
 	}

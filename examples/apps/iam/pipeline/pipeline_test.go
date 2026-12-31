@@ -256,6 +256,33 @@ func TestCompare(t *testing.T) {
 	}
 }
 
+// The user of lab/scenarios/own-deny.tf: a Deny that they can delete closes nothing.
+// The Deny of the fix does, because it also stops them from deleting it.
+func TestOwnDeny(t *testing.T) {
+	const deny = `{"PolicyName":"no-keys","PolicyDocument":{"Version":"2012-10-17","Statement":[{"Effect":"Deny","Action":"iam:CreateAccessKey","Resource":"*"}]}}`
+	policies := func(more string) string {
+		return removed("bob") + `UPDATE iam_user SET attached_policy_arns = '[]', inline_policies = '[{"PolicyName":"allow","PolicyDocument":{"Version":"2012-10-17","Statement":[
+			{"Effect":"Allow","Action":"iam:CreateAccess*","Resource":"*"},
+			{"Effect":"Allow","Action":"iam:DeleteUserPolicy","Resource":"arn:aws:iam::111122223333:user/alice"}]}},` + deny + more + `]' WHERE name = 'alice'`
+	}
+	db, findings, err := evaluateSample(t, policies(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(findings) != 1 || findings[0].ControlID != "CTL.IAM.ESCALATE.CREATEACCESSKEY.001" {
+		t.Fatalf("want one finding, for the access key: %v", findings)
+	}
+	_, command, _ := strings.Cut(screen(t, db), "     aws iam put-user-policy --user-name alice --policy-name ")
+	name, document, _ := strings.Cut(command, " --policy-document '")
+	document, _, ok := strings.Cut(document, "'\n")
+	if !ok || name == "no-keys" || !strings.Contains(document, "iam:DeleteUserPolicy") {
+		t.Fatalf("want one new policy that also denies deleting it: %s", command)
+	}
+	if _, findings, err = evaluateSample(t, policies(`,{"PolicyName":"`+name+`","PolicyDocument":`+document+`}`)); err != nil || len(findings) != 0 {
+		t.Errorf("after the fix: %v, error %v", findings, err)
+	}
+}
+
 // Two fixes that write the same policy would undo each other: only the first
 // is printed, and the next snapshot gives the second. Fixes that write
 // different policies are printed together.
@@ -366,6 +393,80 @@ func TestNoSafeCommand(t *testing.T) {
 	db.Close()
 	if _, err := remediation.Remediate(t.Context(), db, findings); err == nil {
 		t.Error("a closed database gave no error")
+	}
+}
+
+// A Deny that doesn't fit beside a user's inline policies has the longest reason
+// there is. Both pages show all of it, on two lines, and no FIX IT.
+func TestNoRoomForDeny(t *testing.T) {
+	edit := removed("bob") + `UPDATE iam_policy SET policy = replace(policy, 'iam:CreateAccessKey', 'iam:CreateAccess*');
+		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn);
+		UPDATE iam_user SET inline_policies = '[{"PolicyName":"big","PolicyDocument":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"arn:aws:s3:::` + strings.Repeat("x", 1800) + `"}]}}]' WHERE name = 'alice'`
+	before, _, err := evaluateSample(t, edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, _, err := evaluateSample(t, edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `PROBLEM  Principal Must Not Escalate via iam:CreateAccessKey On Another User
+
+  User    alice
+  No fix  Fix this one by hand: the Deny doesn't fit in this user's inline
+          policies
+`
+	if got := screen(t, before); got != want {
+		t.Errorf("make demo: want:\n%s", want)
+	}
+	const wantAfter = `NOT FIXED
+
+  Still open  Principal Must Not Escalate via iam:CreateAccessKey On Another
+              User: Fix this one by hand: the Deny doesn't fit in this user's
+              inline policies
+`
+	var b bytes.Buffer
+	if _, err := Compare(t.Context(), &b, file(t, before), file(t, after)); err != nil {
+		t.Fatal(err)
+	}
+	readable(t, b.String())
+	if b.String() != wantAfter {
+		t.Errorf("make verify: want:\n%s", wantAfter)
+	}
+}
+
+// Each Deny for one user fits alone, but not all together: FIX IT says which
+// commands AWS may refuse, before the person pastes them.
+func TestCommandsThatMayBeRefused(t *testing.T) {
+	edit := removed("bob") + `UPDATE iam_policy SET policy = replace(policy, 'iam:CreateAccessKey', 'iam:*') WHERE name = 'rotate-keys';
+		UPDATE iam_policy_version SET document = (SELECT policy FROM iam_policy WHERE arn = policy_arn)`
+	before, _, err := evaluateSample(t, edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	after, _, err := evaluateSample(t, edit)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = `
+FIX IT
+
+  Problems 10, 11, 12, 13: Check whether you have run the earlier fixes for this
+  user. Go if you haven't. If you have, AWS may refuse this command: removing or
+  narrowing the policy that allows the action is better.
+
+  1. Open the lab shell:
+`
+	if got := screen(t, before); !strings.Contains(got, want) {
+		t.Errorf("make demo: want%s", want)
+	}
+	var b bytes.Buffer
+	if _, err := Compare(t.Context(), &b, file(t, before), file(t, after)); err != nil {
+		t.Fatal(err)
+	}
+	readable(t, b.String())
+	if !strings.Contains(b.String(), want) || !strings.Contains(b.String(), "\n  Still open  Problem 13: ") {
+		t.Errorf("make verify: want the numbers and%s", want)
 	}
 }
 
@@ -552,5 +653,22 @@ func TestSchemaVersion(t *testing.T) {
 	}
 	if want := strconv.Itoa(iam.SchemaVersion); got != want {
 		t.Errorf("schema.sql writes schema_version %s, transform reads %s", got, want)
+	}
+}
+
+// Stave's full report names ARNs: a run must not leave it, or anything else, in
+// the user's cache folder.
+func TestNothingInCacheFolder(t *testing.T) {
+	home := t.TempDir()
+	// Set, it would hide a Stave that saves its report.
+	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	for _, name := range []string{"HOME", "XDG_CACHE_HOME", "LocalAppData"} { // os.UserCacheDir reads one of these
+		t.Setenv(name, home)
+	}
+	if _, _, err := evaluateSample(t, ""); err != nil {
+		t.Fatal(err)
+	}
+	if left, err := os.ReadDir(home); err != nil || len(left) > 0 {
+		t.Errorf("left behind: %v, error %v", left, err)
 	}
 }

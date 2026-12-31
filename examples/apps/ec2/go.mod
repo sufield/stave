@@ -5,9 +5,9 @@ go 1.27.5
 require (
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
-	github.com/sufield/remediation v0.0.0-20261231020602-e580fd520fb4
-	github.com/sufield/stave v0.0.5-0.20261228164815-e32b3787b6e5
-	github.com/sufield/transform v0.0.0-20261231011955-a9bf22c3f3af
+	github.com/sufield/remediation v0.0.0-20261231061612-6c8808000994
+	github.com/sufield/stave v0.0.5-0.20261231032610-2d3183fe4f33
+	github.com/sufield/transform v0.0.0-20261231042825-3839a1370152
 )
 
 require (

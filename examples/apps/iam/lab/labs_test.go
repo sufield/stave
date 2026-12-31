@@ -80,6 +80,7 @@ func TestDiff(t *testing.T) {
 		{"another is missing", l, all[1:], "role/carol  CTL.Y", "", true},
 		{"another control", l, append(all[:4:4], find(bob, "CTL.Z")), "", "user/bob  CTL.Z", true},
 		{"another principal", l, append(all[:4:4], find("user/eve", "CTL.X")), "", "user/eve  CTL.X", true},
+		{"a role that the user can assume", Lab{Principals: l.Principals, Controls: l.Controls, Target: "user"}, all, "user/bob  CTL.IAM.ESCALATE.ASSUMEROLE.001", "", true},
 		{"a harmless scenario", Lab{}, all[:1], "", "role/carol  CTL.Y", false},
 	} {
 		missing, extra := c.lab.Diff(c.findings, account)
@@ -106,6 +107,10 @@ func TestFindLabs(t *testing.T) {
 			t.Errorf("%q: want an error listing the 31 labs, got %v", bad, err)
 		}
 	}
+	// make demo takes it by its name; it is not one of the 31.
+	if labs, err := FindLabs(OwnDeny.Name); err != nil || len(labs) != 1 || labs[0].Name != "own-deny" {
+		t.Errorf("own-deny: %v, %v", labs, err)
+	}
 	labs, err := FindLabs("all")
 	if err != nil || len(labs) != 31 {
 		t.Fatalf("all: %d labs, %v", len(labs), err)
@@ -117,10 +122,10 @@ func TestFindLabs(t *testing.T) {
 	}
 }
 
-// A lab whose user needs a stronger group or role has one, of the kind that
-// its path takes, and no other lab has one. The emulator's own admin is the
-// stronger user of every lab.
-func TestStrongerTargets(t *testing.T) {
+// A lab whose user needs a stronger group or role, or one that they can use, has
+// it, of the kind that its path takes, and no other lab has one. The emulator's
+// own admin is the stronger user of every lab.
+func TestTargets(t *testing.T) {
 	paths, err := iam.Paths()
 	if err != nil {
 		t.Fatal(err)
@@ -128,15 +133,17 @@ func TestStrongerTargets(t *testing.T) {
 	for _, l := range allLabs {
 		want := ""
 		for _, p := range paths {
-			if p.Control != l.Controls[0] || !p.Compare {
+			if p.Control != l.Controls[0] || !p.Compare && !p.Usable {
 				continue
 			}
-			switch p.Target {
-			case "group":
+			switch {
+			case p.Usable: // privesc9 and privesc12: a role that the user can use
+				want = "user"
+			case p.Target == "group":
 				want = "group"
-			case "service_role":
+			case p.Target == "service_role":
 				want = p.Service
-			case "role": // privesc14: any role that the user can't use yet
+			case p.Target == "role": // privesc14: any role that the user can't use yet
 				want = "ec2.amazonaws.com"
 			}
 		}

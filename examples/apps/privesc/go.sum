@@ -41,8 +41,8 @@ github.com/rogpeppe/go-internal v1.16.0 h1:O9DK+vNMDVGLr2BeZqmpLeMjiMNkuXfcqntWb
 github.com/rogpeppe/go-internal v1.16.0/go.mod h1:DrUVZyrJU+txYW5/1kwtXQSMFio52ZOxX7yM1VHvnxs=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.3 h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=
 github.com/santhosh-tekuri/jsonschema/v6 v6.0.3/go.mod h1:JXeL+ps8p7/KNMjDQk3TCwPpBy0wYklyWTfbkIzdIFU=
-github.com/sufield/transform v0.0.0-20261228164511-bd7b64b9f954 h1:tW17g70Q2aV4D0FO0n6j4YKyNoD2P9YRpC12s5FDQ0g=
-github.com/sufield/transform v0.0.0-20261228164511-bd7b64b9f954/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
+github.com/sufield/transform v0.0.0-20261231042825-3839a1370152 h1:zZUHQwqggdYqqQXm4DY9KsZ7m1sBRck+tDVSJ/6G5iQ=
+github.com/sufield/transform v0.0.0-20261231042825-3839a1370152/go.mod h1:WojaxQDBHWOEnQ0pgoqlwZeX+QBQai3jz+W7vJYOUps=
 go.yaml.in/yaml/v3 v3.0.4 h1:tfq32ie2Jv2UxXFdLJdh3jXuOzWiL1fo0bu/FbuKpbc=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 golang.org/x/exp v0.0.0-20240823005443-9b4947da3948 h1:kx6Ds3MlpiUHKj7syVnbp57++8WpuKPcR5yjLBjvLEA=

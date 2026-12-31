@@ -82,5 +82,17 @@
     "principal": "privesc2-SetExistingDefaultPolicyVersion-(user|role)",
     "field": "create_policy_version",
     "ruling": "SetDefaultPolicyVersion with no non-default version that grants more than the default (privesc2-single, privesc2-narrow): nothing to switch to. iam-lean matches the action alone."
+  },
+  {
+    "side": "lean",
+    "principal": "privesc(3|13|14|15|16|18|20|21)-.*-(user|role)|privesc-(codeBuildCreateProject|sageMakerCreate(Notebook|ProcessingJob|TrainingJob))PassRole-(user|role)|fn1-privesc3-partial-(user|role)|fn4-exploitableNotAction-(user|role)|lateral-split-role",
+    "field": "passrole_.*|startbuild_source_write|add_user_to_group|update_trust_policy|create_access_key",
+    "ruling": "Nothing to gain. In isolation no user, group or role that the path can reach has more access than the principal, and only AWS can change its own service-linked roles. iam-lean matches the action alone."
+  },
+  {
+    "side": "lean",
+    "principal": "privesc9-AttachRolePolicy-user|privesc12-PutRolePolicy-user",
+    "field": "attach_role_policy|put_role_policy",
+    "ruling": "No role that the user can use. Only the emulator's admin can assume the lab's role, so a stronger policy on it gives the user nothing. The lab's role itself is still reported."
   }
 ]

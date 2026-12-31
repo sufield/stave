@@ -97,8 +97,8 @@ compares with iam-lean on the same data instead.
 `go test ./...` here: unit tests, per-lab fixtures, path count gate, import
 rules, refusal cases. Tests that need the emulator skip themselves; the
 emulator checks (`check-gaad.sh`, `stability.sh`) run from the stave-labs
-copy. `TestPathsGate` evaluates each lab's own `.db` and fails below
-`minPaths`, which each iteration raises.
+copy. `TestPathsGate` evaluates a copy of each lab's own `.db`, with something
+to gain in it, and fails below `minPaths`, which each iteration raises.
 
 ## Status
 
@@ -123,14 +123,19 @@ The design and the remaining iterations are in the design doc.
 
 ## Latent capabilities
 
-A grant whose Resource covers every resource of a type (`"*"`) stays open
-when the snapshot has none of that type: it applies to the first one
-created, so it is reported, marked `latent`, never read as safe. privesc13
-is one case: alone on the emulator, no group exists for its user to join.
-The ten PassRole labs are the other: a passable role must trust the
-service (ec2, lambda, glue, ...), and in isolation none does, because the
-labs rely on the shared high-privilege service role that another file
-creates. A grant naming one specific absent resource is not latent.
+A path that takes over a user, joins a group, assumes a role or passes one to a
+service is reported only if that gives the principal more access than it has.
+Attaching or writing a policy on a role is reported only if the principal can
+come to use that role. The snapshot has all users, groups and roles, so if none
+counts, the path is closed, also with Resource `"*"`. AWS's own service-linked
+roles don't count.
+
+Alone on the emulator, 14 labs have nothing to gain: privesc13 has no group,
+the ten PassRole labs and privesc14 no stronger role, and privesc9 and
+privesc12 no role that their user can use. So the tests add an admin group, an
+admin role and, for the lab's user, a role to use to a copy of the saved
+snapshot (`withTargets` in `gate_test.go`). `evaluate` on the saved `.db` of
+one of these labs doesn't report its path.
 
 The seven takeover paths (iteration 4: Lambda, Glue, CloudFormation, EC2
 Instance Connect, SageMaker presigned URL, SSM) are always latent: the
@@ -278,7 +283,8 @@ container) and is not in the repo:
 skipped. Most disagreements are the emulator's own admin user. The rest:
 Deny, Resource, Condition and boundaries that iam-lean ignores, wildcards
 in NotAction, own-user and own-group targets on roles, `sts:AssumeRole`
-with no trusting role, trust-only assumption iam-lean misses, and
+with no trusting role, targets that give nothing more or that the principal
+can't use, trust-only assumption iam-lean misses, and
 `put_user_policy`, a field it never writes.
 
 ## Decision rules

@@ -198,6 +198,10 @@ func TestOwnCredentialsAreNotEscalation(t *testing.T) {
 				if resource == "" {
 					resource, want = user, 1 // the lab's role reaches the user
 				}
+				// Something that the role doesn't have, or it gains nothing from the user.
+				if _, err := w.Exec(`UPDATE iam_user SET inline_policies = '[{"PolicyName":"more","PolicyDocument":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:GetObject","Resource":"*"}]}}]' WHERE arn = ?`, user); err != nil {
+					t.Fatal(err)
+				}
 				doc := `{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"` + action + `","Resource":"` + resource + `"}]}`
 				if _, err := w.Exec(`UPDATE iam_policy SET policy = ? WHERE arn = ?`, doc, policy); err != nil {
 					t.Fatal(err)

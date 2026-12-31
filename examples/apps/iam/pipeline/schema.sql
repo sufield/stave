@@ -95,6 +95,16 @@ WITH written AS (
     FROM problem, json_each(commands) WHERE rank = first AND instr(value, ' --policy-document ') > 0)
 SELECT DISTINCT b.number FROM written a JOIN written b ON a.target = b.target AND a.command <> b.command AND a.number < b.number;
 
+-- Commands that AWS may refuse once the ones before them have run: there may be
+-- no room for one more Deny. It is the only check in Before that the screen shows,
+-- because here one paste runs them all. Problems with the same warning share it.
+CREATE VIEW warned AS
+SELECT text, min(number) AS first, count(*) > 1 AS many, group_concat(number, ', ' ORDER BY number) AS numbers
+  FROM (SELECT DISTINCT number, principal, b.value ->> 'Text' AS text
+          FROM problem JOIN fixes x USING (principal, control), json_each(x.before) b
+         WHERE b.value ->> 'Text' LIKE '%AWS may refuse this command%' AND number NOT IN (SELECT number FROM held))
+ GROUP BY principal, text;
+
 -- What a person does, in order: every command is pasted in one shell. Two
 -- problems can need the same command; it runs once.
 CREATE VIEW step AS
@@ -132,13 +142,14 @@ UNION ALL SELECT page, n, k, gap, lead, text, is_command
   FROM (SELECT 'before' AS page UNION ALL SELECT 'after'),
        (SELECT 1e6 AS n, 0 AS k, 1 AS gap, '' AS lead, 'FIX IT' AS text, 0 AS is_command
         UNION ALL SELECT 1e6, number, number = min(number) OVER (), '  ', printf('Problem %d needs its own fix. make verify shows it next.', number), 0 FROM held
+        UNION ALL SELECT 1e6, 1e6 + first, 1, '  ', printf('Problem%s %s: %s', iif(many, 's', ''), numbers, text), 0 FROM warned
         UNION ALL SELECT 1e6 + number, 0, 1, printf('  %d. ', number), text, 0 FROM step
         UNION ALL SELECT 1e6 + step.number, 1 + key, 0, '     ', value, 1 FROM step, json_each(commands))
  WHERE EXISTS (SELECT 1 FROM problem WHERE commands IS NOT NULL)
 UNION ALL SELECT 'after', 0, 0, 0, iif(is_fixed, 'FIXED  ', 'NOT FIXED'), iif(is_fixed, 'Every problem is gone', ''), 0 FROM verdict
 UNION ALL SELECT 'after', 1, row_number() OVER w, row_number() OVER w = 1,
                  printf('  %-10s  ', CASE status WHEN 'GONE' THEN 'Gone' WHEN 'NEW' THEN 'New' ELSE 'Still open' END),
-                 iif(status <> 'GONE' AND EXISTS (SELECT 1 FROM held), printf('Problem %d: ', number), '') -- the number that FIX IT uses
+                 iif(status <> 'GONE' AND (EXISTS (SELECT 1 FROM held) OR EXISTS (SELECT 1 FROM warned)), printf('Problem %d: ', number), '') -- the number that FIX IT uses
                       || text || iif((SELECT count(DISTINCT principal) FROM change) > 1 OR names LIKE '%, deleted', ' (' || names || ')', '')
                       || iif(status <> 'GONE' AND no_fix <> '', ': ' || no_fix, ''), 0
   FROM outcome WINDOW w AS (ORDER BY status = 'NEW', status <> 'GONE', number, rank);

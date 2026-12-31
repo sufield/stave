@@ -17,9 +17,58 @@ import (
 // on its own lab's snapshot. Raise it as each iteration lands.
 const minPaths = 31
 
+// withTargets copies a lab's saved snapshot and adds what its principals can gain
+// more access from: an admin role that every service of a path can use, and an
+// admin group. The labs were captured alone, so many have neither, and transform
+// only reports a path that gives more access. principal, if it is a user, can also
+// assume a role without permissions: changing a role only counts if someone can
+// use it. The boundary labs have a role to assume; it becomes an admin.
+func withTargets(t *testing.T, lab, principal string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), lab+".db")
+	copyFile(t, "../../testdata/labs/"+lab+".db", path)
+	paths, err := iam.Paths()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var services []string
+	for _, p := range paths {
+		if p.Service != "" {
+			services = append(services, p.Service)
+		}
+	}
+	list, err := json.Marshal(services)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const admin = `[{"PolicyName":"admin","PolicyDocument":{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"*","Resource":"*"}]}}]`
+	db, err := sql.Open("sqlite3", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	for _, q := range []struct {
+		sql  string
+		args []any
+	}{
+		{`UPDATE iam_role SET inline_policies = ? WHERE name LIKE 'boundary-trust-%-target'`, []any{admin}},
+		{`INSERT INTO iam_group (arn, name, inline_policies, attached_policy_arns) VALUES ('arn:aws:iam::000000000000:group/stronger', 'stronger', ?, '[]')`, []any{admin}},
+		{`INSERT INTO iam_role (arn, name, assume_role_policy, inline_policies, attached_policy_arns, account_id) VALUES ('arn:aws:iam::000000000000:role/stronger', 'stronger',
+			json_object('Version', '2012-10-17', 'Statement', json_array(json_object('Effect', 'Allow', 'Action', 'sts:AssumeRole', 'Principal', json_object('Service', json(?))))), ?, '[]', '000000000000')`, []any{string(list), admin}},
+		{`INSERT INTO iam_role (arn, name, assume_role_policy, inline_policies, attached_policy_arns, account_id) SELECT 'arn:aws:iam::000000000000:role/usable', 'usable',
+			json_object('Version', '2012-10-17', 'Statement', json_array(json_object('Effect', 'Allow', 'Action', 'sts:AssumeRole', 'Principal', json_object('AWS', arn)))), '[]', '[]', '000000000000'
+			FROM iam_user WHERE name = ?`, []any{principal}},
+	} {
+		if _, err := db.Exec(q.sql, q.args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return path
+}
+
 // TestPathsGate evaluates each lab's isolated snapshot (testdata/labs, written
-// by labs.sh) and counts the labs whose expected control fires on the
-// expected principal. Gate on presence, not on exact totals: some
+// by labs.sh, plus withTargets) and counts the labs whose expected control fires on
+// the expected principal. Gate on presence, not on exact totals: some
 // principals fire extra controls.
 func TestPathsGate(t *testing.T) {
 	var expected []struct{ Lab, Principal, Control string }
@@ -32,7 +81,7 @@ func TestPathsGate(t *testing.T) {
 	}
 	n := 0
 	for _, e := range expected {
-		code, out, stderr := runMain(t, "evaluate", "../../testdata/labs/"+e.Lab+".db")
+		code, out, stderr := runMain(t, "evaluate", withTargets(t, e.Lab, e.Principal))
 		if code != 0 {
 			t.Fatalf("%s: exit %d: %s", e.Lab, code, stderr)
 		}
@@ -94,7 +143,8 @@ func TestRootOnlyTrustStaysSilent(t *testing.T) {
 // TestTraps judges the trap labs captured by labs.sh --traps: fp traps and
 // the boundary cases that must stay silent on their principals (no
 // escalation finding at all), fn traps and boundary cases that must fire
-// their control. Gate: 0 of 5 fp traps fire, 4 of 4 fn traps fire, 4 of 4
+// their control. Each has something to gain (withTargets), so a silent one is
+// silent because it is blocked. Gate: 0 of 5 fp traps fire, 4 of 4 fn traps fire, 4 of 4
 // boundary fixtures come out as AWS decides.
 func TestTraps(t *testing.T) {
 	var traps []struct {
@@ -116,7 +166,7 @@ func TestTraps(t *testing.T) {
 		if len(tr.Silent) == 0 && len(tr.Fires) == 0 && len(tr.Quiet) == 0 {
 			continue // judged by its own test
 		}
-		code, out, stderr := runMain(t, "evaluate", "../../testdata/labs/"+tr.Lab+".db")
+		code, out, stderr := runMain(t, "evaluate", withTargets(t, tr.Lab, ""))
 		if code != 0 {
 			t.Fatalf("%s: exit %d: %s", tr.Lab, code, stderr)
 		}
@@ -167,7 +217,7 @@ func TestMatchesBaseline(t *testing.T) {
 			continue
 		}
 		n++
-		code, out, stderr := runMain(t, "evaluate", "../../testdata/labs/"+f[1]+".db")
+		code, out, stderr := runMain(t, "evaluate", withTargets(t, f[1], f[2]))
 		if code != 0 || !strings.Contains(out, "/"+f[2]+" "+f[3]+"\n") {
 			t.Errorf("%s: baseline passed, privesc-demo does not (exit %d) %s", f[1], code, stderr)
 		}

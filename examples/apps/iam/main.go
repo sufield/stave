@@ -110,7 +110,11 @@ func demo(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Co
 	if err != nil {
 		return false, err
 	}
-	fmt.Fprintf(os.Stderr, "Setting up lab %d, %s...\n", l.Number, l.Name)
+	title := l.Name
+	if l.Number > 0 {
+		title = fmt.Sprintf("lab %d, %s", l.Number, l.Name)
+	}
+	fmt.Fprintf(os.Stderr, "Setting up %s...\n", title)
 	destroy, err := lab.Deploy(ctx, l, conn, client, ls)
 	if errors.Is(err, context.Canceled) {
 		return false, nil // stopped before it made anything

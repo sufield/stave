@@ -44,6 +44,7 @@ Exit codes: 0 done; 1 `compare` found a disagreement with Stave; 2 bad input, or
 - 29 of the 65 escalation controls are encoded. `compare` lists findings of the others as `NOT_ENCODED`.
 - Service control policies, resource control policies, session policies, and the policies of resources other than roles.
 - Conditions, except on `aws:TokenIssueTime`. If the answer depends on any other one, the verdict is `SAT_IF`.
+- Whether the target has more access. It asks only if a user or role can reach a target, so `compare` can disagree with the [`iam`](../iam) app, which reports only what gives more access.
 - What all three engines are told: who is an admin already, whom a role trusts, and whether another version of a policy gives more. Go works these out once, so only the tests check them.
 
 `encoding/FROZEN` holds the hash of the reviewed encoding. After a reviewed change, `go run . freeze` writes a new one.

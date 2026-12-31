@@ -143,7 +143,7 @@ aws s3api put-public-access-block --region REGION --bucket BUCKET --public-acces
 - **The account-wide setting:** if it is on, it may already block a bucket that is reported here. Steampipe can't read it from the emulator, so the fix says so in `details`.
 - **Access of single objects:** see `Could not check` above.
 - **Who can write or delete:** only reading and listing by anyone on the internet are checked.
-- **Everything else:** Stave could not decide 132 other S3 controls on this data.
+- **Everything else:** Stave could not decide 136 other S3 controls on this data.
 
 `FIXED`, or no findings, does not mean the account is safe.
 
