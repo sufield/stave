@@ -15,7 +15,7 @@ import (
 // Principals, what its Target adds, and nothing else. The first of both is the
 // problem it is about.
 type Lab struct {
-	Number      int    // Bishop Fox's privesc number; 22 to 31 for the labs without one; 0 for OwnDeny
+	Number      int    // Bishop Fox's privesc number; 22 to 31 for the labs without one; 0 for OwnDeny and NewTargets
 	Name        string // Terraform file name without .tf
 	Kind        string
 	Description string
@@ -95,6 +95,16 @@ var allLabs = []Lab{
 // check-labs always checks it. Only the user can use this path.
 var OwnDeny = Lab{Name: "own-deny", Kind: takeUser, Description: "delete the Deny on yourself, then create an access key for an admin",
 	Principals: []string{"user/own-deny-user"}, Controls: one("CREATEACCESSKEY")}
+
+// NewTargets are not Bishop Fox's labs either: users who gain nothing from the roles
+// and groups that exist, but can create one that makes them admin. Only make
+// check-labs uses them, always.
+var NewTargets = []Lab{
+	{Name: "new-role", Kind: changePolicy, Description: "create a role, attach the admin policy to it and assume it",
+		Principals: []string{"user/new-role-user"}, Controls: limitless("ATTACHROLEPOLICY")},
+	{Name: "new-group", Kind: changePolicy, Description: "create a group, attach the admin policy to it and join it",
+		Principals: []string{"user/new-group-user"}, Controls: one("ADDUSERTOGROUP")},
+}
 
 // DB is the lab's own database file, in the folder out.
 func (l Lab) DB(out string) string { return filepath.Join(out, l.Name+".db") }

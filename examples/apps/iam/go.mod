@@ -10,7 +10,7 @@ require (
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/sufield/remediation v0.0.0-20261231061612-6c8808000994
 	github.com/sufield/stave v0.0.5-0.20261231032610-2d3183fe4f33
-	github.com/sufield/transform v0.0.0-20261231042825-3839a1370152
+	github.com/sufield/transform v0.0.0-20261231150834-0fb4016671b2
 )
 
 require (
