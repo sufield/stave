@@ -66,9 +66,16 @@ type Config struct {
 
 	// Snapshot, when non-nil, supplies one obs.v0.1 snapshot to
 	// evaluate instead of reading SnapshotsDir. It is read in memory;
-	// nothing is written to disk. Set exactly one of Snapshot and
-	// SnapshotsDir.
+	// nothing is written to disk unless CacheDir is set. Set exactly
+	// one of Snapshot and SnapshotsDir.
 	Snapshot io.Reader
+
+	// CacheDir is a folder where Apply saves the full report, so that
+	// the same inputs with the same EvalTime are not evaluated again.
+	// The report contains ARNs; anyone who can read the folder can read
+	// them. Nothing is ever deleted from it. Empty (default) means no
+	// cache. The CLI uses its own folder in the user's cache folder.
+	CacheDir string
 
 	// ExemptionRules carries asset-level exemptions evaluated
 	// before the engine fires. Assets matching any rule are

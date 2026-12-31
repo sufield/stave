@@ -2,22 +2,27 @@ dsl_version: ctrl.v1
 id: CTL.IAM.ESCALATE.PASSROLE.SUBMITJOB.001
 name: Principal Must Not Escalate via Batch Job Execution Role
 description: >
-  Principals with iam:PassRole on a role R, batch:RegisterJobDefinition, and
-  batch:SubmitJob can escalate to R's permissions. RegisterJobDefinition lets the
-  caller define an arbitrary job container (image, command, env) running under R;
-  SubmitJob executes it on the compute environment. Any code the principal
-  supplies runs with R's authority. When R's effective permissions exceed the
-  principal's own, this is a privilege-escalation path — and combined with an
-  IMDS-exposed EC2 compute environment (CTL.BATCH.IMDS.JOBACCESS.001) it reaches
-  the instance role too. The invocation step (SubmitJob) is folded into the
-  .present boolean upstream — PassRole + RegisterJobDefinition without a run path
-  is not an escalation. Permissions are resolved across inline + attached managed
-  policies (batch:*, AWSBatchFullAccess), so a CI/CD role granted Batch admin for
+  Principals with iam:PassRole on a role R, batch:RegisterJobDefinition,
+  and batch:SubmitJob can escalate to R's permissions.
+  RegisterJobDefinition lets the caller define an arbitrary job
+  container (image, command, env) running under R; SubmitJob executes it
+  on the compute environment. Any code the principal supplies runs with
+  R's authority. When R's effective permissions exceed the principal's
+  own, this is a privilege-escalation path — and combined with an
+  IMDS-exposed EC2 compute environment (CTL.BATCH.IMDS.JOBACCESS.001) it
+  reaches the instance role too. The invocation step (SubmitJob) is
+  folded into the .present boolean upstream — PassRole +
+  RegisterJobDefinition without a run path is not an escalation.
+  batch:SubmitJob is enough alone, without iam:PassRole, to run a
+  command under the role of a job definition that already exists
+  (containerOverrides.command); this control does not report that case.
+  Permissions are resolved across inline + attached managed policies
+  (batch:*, AWSBatchFullAccess), so a CI/CD role granted Batch admin for
   "convenience" still fires.
 
-  Mirrors CTL.IAM.ESCALATE.PASSROLE.CREATEJOB.001 (Glue). Inspired by Doyensec
-  CloudsecTidbits No. 3 — Messing Around With AWS Batch For Privilege
-  Escalations. Lab: github.com/doyensec/cloudsec-tidbits.
+  Mirrors CTL.IAM.ESCALATE.PASSROLE.CREATEJOB.001 (Glue). Inspired by
+  Doyensec CloudsecTidbits No. 3 — Messing Around With AWS Batch For
+  Privilege Escalations. Lab: github.com/doyensec/cloudsec-tidbits.
 domain: identity
 severity: high
 scope: compound
@@ -60,9 +65,18 @@ remediation:
     role whose effective permissions exceed its own, batch:RegisterJobDefinition
     lets it author jobs under that role, and batch:SubmitJob lets it run them.
   action: >
-    Scope iam:PassRole to a role whose effective permissions do not exceed the
-    principal's, or remove batch:RegisterJobDefinition. If Batch job authoring is
-    required, restrict iam:PassRole with a Condition on the target role ARN.
+    Limit the Resource of iam:PassRole to roles that give no more access
+    than the principal has. Then limit the Resource of batch:SubmitJob
+    to job definitions whose job role gives no more access either. Both
+    are needed: batch:SubmitJob is enough alone, without iam:PassRole or
+    batch:RegisterJobDefinition, because the call can replace the
+    command of a job definition that already exists
+    (containerOverrides.command), and the command runs under its job
+    role. For the same reason, removing batch:RegisterJobDefinition
+    alone leaves the attack open. If you can't limit iam:PassRole,
+    remove both batch:RegisterJobDefinition and batch:SubmitServiceJob:
+    with iam:PassRole, batch:SubmitServiceJob is enough alone to run a
+    SageMaker training job under a passed role.
   example: |
     {
       "identity": {

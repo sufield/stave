@@ -34,6 +34,11 @@ description: |-
       stdout            Gate result summary (text or JSON)
       stderr            Error messages (if any)
 
+    Cache:
+      fail_on_overdue_upcoming saves its report, which contains ARNs, in the same
+      cache as stave apply. See "stave apply --help" for where it is. To turn it
+      off, set STAVE_DISABLE_ASSESSMENT_CACHE=1.
+
     Exit Codes:
       0   - Policy passed; no violations detected
       2   - Invalid input or configuration error

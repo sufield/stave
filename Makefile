@@ -1,4 +1,4 @@
-.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check docs-guide-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check test-agent-tools deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
+.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public check-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check docs-guide-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check test-agent-tools deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
 # Binary name
 BINARY=stave
 
@@ -1391,9 +1391,19 @@ SYNC_EXCLUDES = \
 	--exclude='visuals/' \
 	--exclude='docs/reasoning-engines/'
 
+## check-public: Run in a copy of the public repo what CI runs on a push
+##
+## Copies the last commit, not your uncommitted changes, with `make sync` itself
+## to a temporary folder, runs the steps of ci.yml and docs-drift.yml there, and
+## removes the folder. Lists the steps that can't run on your machine. The full
+## logs are in .artifacts/check-public/.
+check-public: stave-utils-present
+	@$(GOCMD) run $(STAVE_UTILS)/check-public/main.go
+
 ## sync: Sync to public repo (calls sync-skills automatically so the
 ##       monorepo's external-but-published assets ride along)
 sync: sync-skills
+	@echo "Run make check-public first: a test that reads a folder that sync leaves out fails only in the public repo."
 	@if [ ! -d "$(PUBLIC_DEST)/.git" ]; then \
 		echo "Error: $(PUBLIC_DEST) is not a git repository."; \
 		echo "Initialize it first:"; \

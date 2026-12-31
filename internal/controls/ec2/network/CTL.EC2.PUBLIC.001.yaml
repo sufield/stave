@@ -3,8 +3,9 @@ id: CTL.EC2.PUBLIC.001
 name: EC2 Instances Must Not Have Public IP Addresses
 description: >
   EC2 instances should not have public IP addresses unless explicitly
-  required. Public IP assignment exposes the instance to direct
-  internet access, bypassing network perimeter controls.
+  required. With a public IP, only security groups, network ACLs and
+  routes keep internet traffic away from the instance. This control
+  checks the address only, not which ports are open.
 domain: exposure
 severity: high
 compliance:
@@ -33,8 +34,9 @@ params:
   attack_stage: initial_access
 remediation:
   description: >
-    EC2 instance has a public IP address. The instance is directly
-    reachable from the internet.
+    EC2 instance has a public IP address. Whoever its security groups,
+    network ACLs and routes let in can reach it from the internet. This
+    control doesn't check them.
   action: >
     Launch instances in private subnets without public IP assignment.
     Use NAT Gateway or VPC endpoints for outbound internet access.

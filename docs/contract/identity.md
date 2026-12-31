@@ -151,14 +151,16 @@ principal belongs to.
 
 #### Policy version manipulation (`identity.escalation.create_policy_version`)
 
-Rhino cluster #5 — `iam:CreatePolicyVersion` plus `iam:SetDefaultPolicyVersion`
+Rhino cluster #5 — `iam:CreatePolicyVersion` or `iam:SetDefaultPolicyVersion`
 on a managed policy attached to the principal (directly or via a belonging
-group). Creating a new version with broader permissions and marking it default
-updates the effective policy for every attached principal.
+group). Either is enough alone: `iam:CreatePolicyVersion` can make its new
+version the default in the same call (`--set-as-default`), and
+`iam:SetDefaultPolicyVersion` can switch to an older version that allows more.
+Both change the effective policy for every attached principal.
 
 | Property | Type | Description |
 |---|---|---|
-| `identity.escalation.create_policy_version.present` | bool | Principal can create and activate a new version of a managed policy attached to itself or a belonging group |
+| `identity.escalation.create_policy_version.present` | bool | Principal can create a new default version of a managed policy attached to itself or a belonging group, or switch that policy to an older version that allows more |
 | `identity.escalation.create_policy_version.target_policy_arn` | string | ARN of the managed policy |
 | `identity.escalation.create_policy_version.attachment_path` | string | `"direct"` (attached to the user) or `"via-group"` (attached to a group the user belongs to) |
 | `identity.escalation.create_policy_version.attachment_group` | string/null | Group name when `attachment_path` is `"via-group"`; `null` otherwise |
@@ -232,7 +234,8 @@ actionable.
 ##### `identity.escalation.passrole_createfunction`
 
 Lambda: `iam:PassRole` + `lambda:CreateFunction` + an invocation path
-(`lambda:InvokeFunction`, function URL creation, or trigger wiring).
+(`lambda:InvokeFunction`, function URL creation, or trigger wiring:
+`lambda:CreateEventSourceMapping` or `lambda:AddPermission`).
 
 | Property | Type | Description |
 |---|---|---|
@@ -273,6 +276,8 @@ chosen profile; this exploits an already-running one.
 
 DataPipeline: `iam:PassRole` + `datapipeline:CreatePipeline` +
 `datapipeline:ActivatePipeline` on a role with broader permissions.
+`datapipeline:CreatePipeline` isn't needed for the attack if a pipeline already
+exists: `datapipeline:PutPipelineDefinition` can change it.
 
 | Property | Type | Description |
 |---|---|---|

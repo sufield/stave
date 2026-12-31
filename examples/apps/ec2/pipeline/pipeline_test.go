@@ -142,7 +142,8 @@ const wantProblem = `PROBLEM  An attacker could steal the keys of this server's 
 
   Server  i-bad
   Why     It hands out role keys without a token. A software flaw could leak
-          them to anyone on the internet.
+          them to whoever can reach the server. This app doesn't check which
+          ports are open.
 
 `
 
@@ -182,7 +183,7 @@ func TestSeveralServers(t *testing.T) {
 	fix := strings.Replace(wantFix, command, command+strings.Replace(command, "i-bad", "i-good", 1), 1)
 	got := screen(t, path)
 	if !strings.HasPrefix(got, wantProblem+"PROBLEM  ") || !strings.HasSuffix(got, "\n\n"+fix) ||
-		strings.Count(got, "PROBLEM") != 2 || !strings.Contains(got, "\n\n  Server  i-good\n  Why     ") {
+		strings.Count(got, "PROBLEM") != 2 || strings.Contains(got, "internet") || !strings.Contains(got, "\n\n  Server  i-good\n  Why     ") {
 		t.Errorf("want one problem for each server, then:\n%s", fix)
 	}
 }
@@ -206,6 +207,9 @@ func TestNoProfile(t *testing.T) {
 	}
 	if got := query(t, path, `SELECT line FROM details`); !strings.Contains(got, "no instance profile") {
 		t.Error("details doesn't say there is no role")
+	}
+	if got := screen(t, path); !strings.Contains(got, "whoever can") || strings.Contains(got, "internet") {
+		t.Error("the screen says who can reach the server, but no port was checked")
 	}
 }
 

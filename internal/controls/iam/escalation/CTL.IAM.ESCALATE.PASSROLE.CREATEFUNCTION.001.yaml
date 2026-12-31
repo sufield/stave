@@ -60,14 +60,20 @@ remediation:
     Any code the principal uploads runs with the target role's full
     authority.
   action: >
-    Scope iam:PassRole to a role whose effective permissions do not
-    exceed the principal's, or remove lambda:CreateFunction. If broader
-    function-creation is required for deployment workflows, restrict
-    iam:PassRole with a Condition
-    (`iam:PassedToService == lambda.amazonaws.com` plus a narrowly-
-    scoped Resource ARN set). Alternatively, deny
-    lambda:InvokeFunction and lambda:CreateFunctionUrlConfig on
-    non-admin principals so the created function cannot be triggered.
+    Limit the Resource of iam:PassRole to roles that give no more access
+    than the principal has. This closes the path, whichever way the
+    function is invoked. Adding the condition iam:PassedToService ==
+    lambda.amazonaws.com is useful, but it limits the service, not the
+    role, so it isn't enough alone. If you can't limit iam:PassRole,
+    remove both lambda:CreateFunction and
+    lambda:UpdateFunctionConfiguration. With iam:PassRole,
+    lambda:UpdateFunctionConfiguration is enough alone on a function
+    that something invokes: it can change the function's role and add a
+    layer with the principal's code. Denying lambda:InvokeFunction and
+    lambda:CreateFunctionUrlConfig leaves the attack open:
+    lambda:CreateEventSourceMapping is enough to have a queue or stream
+    invoke the function, and lambda:AddPermission is enough to let
+    another account or an AWS service invoke it.
   example: |
     {
       "identity": {

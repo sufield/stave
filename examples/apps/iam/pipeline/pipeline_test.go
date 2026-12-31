@@ -103,8 +103,7 @@ func TestSample(t *testing.T) {
 	const arn = "arn:aws:iam::111122223333:"
 	want := "  CRITICAL  " + arn + "user/alice  CTL.IAM.ESCALATE.CREATEACCESSKEY.001  iam:CreateAccessKey via " + arn + "policy/rotate-keys\n" +
 		"  HIGH      " + arn + "user/bob  CTL.IAM.ESCALATE.PASSROLE.RUNINSTANCES.001  " +
-		"ec2:RunInstances via " + arn + "policy/start-servers,iam:PassRole via " + arn + "policy/start-servers" +
-		" (latent: covers every role; none that trusts ec2.amazonaws.com exists in the snapshot)\n" +
+		"ec2:RunInstances via " + arn + "policy/start-servers,iam:PassRole via " + arn + "policy/start-servers\n" +
 		"  LOW       zed  CTL.X  NO EVIDENCE\n\n  How to fix\n"
 	if !strings.HasPrefix(got, want) {
 		t.Errorf("details:\n%s\nwant:\n%s", got, want)
@@ -464,7 +463,7 @@ func TestUndecidedGivesNoAssessment(t *testing.T) {
 // that step's name, once. An empty account must not read as one with no problem.
 func TestErrorNamesItsStep(t *testing.T) {
 	for edit, want := range map[string][2]string{
-		`DELETE FROM iam_user`: {"validate collected: ", "no users or roles were collected"},
+		`DELETE FROM iam_user; DELETE FROM iam_role`:                         {"validate collected: ", "no users or roles were collected"},
 		`UPDATE iam_user SET account_id = '444455556666' WHERE name = 'bob'`: {"validate collected: ", "1 users or roles are not in account"},
 		`UPDATE iam_user SET arn = 'not-an-arn' WHERE name = 'alice'`:        {"validate collected: ", "not-an-arn"},
 		`DELETE FROM iam_policy WHERE name = 'rotate-keys'`:                  {"transform: ", "rotate-keys"},

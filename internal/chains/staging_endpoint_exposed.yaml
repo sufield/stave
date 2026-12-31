@@ -1,9 +1,11 @@
 id: staging_endpoint_exposed
 description: >
-  A non-production resource (such as staging, dev, test or demo) is no
-  longer used, and at least one of these is true for it: anyone can list
-  the objects in the bucket, the instance has a public IP address, or the
-  API has a public endpoint. Nothing uses it, but it is still reachable.
+  A non-production resource (such as staging, dev, test or demo) appears
+  unused, and at least one of these is true for it: anyone can list the
+  objects in the bucket, the instance has a public IP address, or the API
+  has a public endpoint. For the instance and the API, this chain doesn't
+  show who can reach them: it doesn't check security groups, network ACLs
+  and routes, or the API's authorizers and resource policy.
 controls:
   - CTL.LIFECYCLE.STAGING.STALE.001
   - CTL.S3.PUBLIC.LIST.001

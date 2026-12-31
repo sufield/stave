@@ -80,7 +80,10 @@ type GateConfig struct {
 	AcknowledgmentRules *AcknowledgmentConfig
 	ExceptionRules      *ExceptionConfig
 	EvalTime            time.Time
-	Sanitizer           kernel.Sanitizer
+	// CacheDir is where the overdue policy caches its report, as in
+	// [Config]. Empty means no cache.
+	CacheDir  string
+	Sanitizer kernel.Sanitizer
 }
 
 // GateResult is the outcome of a [Gate] call.
@@ -236,6 +239,7 @@ func (o overdueCounter) CountOverdue(ctx context.Context, maxUnsafe time.Duratio
 		ExemptionRules:      o.cfg.ExemptionRules,
 		AcknowledgmentRules: o.cfg.AcknowledgmentRules,
 		ExceptionRules:      o.cfg.ExceptionRules,
+		CacheDir:            o.cfg.CacheDir,
 		SkipChains:          true, // chains don't change what is overdue
 	})
 	if err != nil {

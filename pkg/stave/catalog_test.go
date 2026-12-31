@@ -27,7 +27,6 @@ type catalogResult struct {
 // applyCatalog evaluates one snapshot of these assets with the whole catalog.
 func applyCatalog(t *testing.T, assets string) catalogResult {
 	t.Helper()
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "1")
 	dir := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir, "a.json"), []byte(`{"schema_version":"obs.v0.1","captured_at":"2026-01-01T00:00:00Z","source":"deployed","assets":[`+assets+`]}`), 0o600); err != nil {
 		t.Fatal(err)

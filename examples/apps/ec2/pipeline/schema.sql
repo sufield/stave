@@ -90,7 +90,8 @@ SELECT row_number() OVER (ORDER BY is_fixed, instance) AS n, count(*) OVER () AS
 CREATE VIEW paragraph AS
 SELECT 'before' AS page, 0 AS n, number AS part, 0 AS k, number > 1 AS gap, 'PROBLEM  ' AS lead, problem AS text, 0 AS is_command FROM fixable
 UNION ALL SELECT 'before', 0, number, 1, 1, '  Server  ', substr(instance, instr(instance, '/') + 1), 0 FROM fixable
-UNION ALL SELECT 'before', 0, number, 2, 0, '  Why     ', why, 0 FROM fixable
+UNION ALL SELECT 'before', 0, number, 2, 0, '  Why     ', -- the library reads no ports either, but says so only in details
+                 replace(why, 'whoever can reach the server.', 'whoever can reach the server. This app doesn''t check which ports are open.'), 0 FROM fixable
 UNION ALL SELECT 'before', 1, 0, 0, 1, '', 'FIX IT', 0
 UNION ALL SELECT 'before', 1, number, 0, 1, printf('  %d. ', number), text, 0 FROM step
 UNION ALL SELECT 'before', 1, number, 1 + key, 0, '     ', value, 1 FROM step, json_each(commands)

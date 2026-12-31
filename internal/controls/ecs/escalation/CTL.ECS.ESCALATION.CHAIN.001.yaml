@@ -53,9 +53,23 @@ remediation:
     An ECS EC2-launch task enables escalation from the task role to the
     privileged container-instance role via IMDS.
   action: >
-    Break any one link: restrict IMDS (hop limit 1) / use awsvpc, scope
-    iam:PassRole or remove ecs:RegisterTaskDefinition on the task role, or reduce
-    the container-instance role to least privilege. Fargate removes the IMDS link.
+    Reduce the container-instance role to least privilege, or run all tasks of
+    the cluster on Fargate, which has no instance role. Either closes this path,
+    whoever runs the task. Hop limit 1, or awsvpc with ECS_AWSVPC_BLOCK_IMDS,
+    isn't enough alone: whoever can register a task definition can choose the
+    host network mode, where the container adds no hop. Then limit the task
+    role. Limit the Resource of iam:PassRole to roles that give no more access
+    than the task role has. That closes the way to other task roles
+    (CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001), but not to the instance role,
+    because a task needs no task role to reach IMDS. For that, each of these can
+    be enough alone: ecs:RunTask and ecs:StartTask, which can replace the
+    command of a task definition that already exists
+    (containerOverrides.command) and need iam:PassRole only if it has a role,
+    and ecs:ExecuteCommand, in a running task that allows it. Removing
+    ecs:RegisterTaskDefinition alone leaves the attack open. If you can't change
+    the instance role or use Fargate, remove all three, and also
+    ecs:RegisterTaskDefinition, because ecs:CreateService, ecs:UpdateService and
+    ecs:CreateTaskSet can run what it registers.
   example: |
     {
       "container": {

@@ -13,7 +13,7 @@
       },
       "overall": "37d6a574667ceb6671f51d0bf8f53e7b24e51144bcd782c675b3303992aaa84c"
     },
-    "policy_fingerprint": "f86bc867245914b72c4b3f7edffdf7ffe95f890549882986c292c965cb37632b",
+    "policy_fingerprint": "c3cc2e49956e57c8f73a240be25475bb1a7dede2cfe49fb6a5c65fc68e58448c",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -1307,7 +1307,7 @@
           "controls_failing": [
             "CTL.S3.PUBLIC.LIST.001"
           ],
-          "description": "A non-production resource (such as staging, dev, test or demo) is no longer used, and at least one of these is true for it: anyone can list the objects in the bucket, the instance has a public IP address, or the API has a public endpoint. Nothing uses it, but it is still reachable.\n"
+          "description": "A non-production resource (such as staging, dev, test or demo) appears unused, and at least one of these is true for it: anyone can list the objects in the bucket, the instance has a public IP address, or the API has a public endpoint. For the instance and the API, this chain doesn't show who can reach them: it doesn't check security groups, network ACLs and routes, or the API's authorizers and resource policy.\n"
         }
       ],
       "reasoning_trace": [
@@ -2227,7 +2227,7 @@
     },
     {
       "chain": "staging_endpoint_exposed",
-      "description": "A non-production resource (such as staging, dev, test or demo) is no longer used, and at least one of these is true for it: anyone can list the objects in the bucket, the instance has a public IP address, or the API has a public endpoint. Nothing uses it, but it is still reachable.\n",
+      "description": "A non-production resource (such as staging, dev, test or demo) appears unused, and at least one of these is true for it: anyone can list the objects in the bucket, the instance has a public IP address, or the API has a public endpoint. For the instance and the API, this chain doesn't show who can reach them: it doesn't check security groups, network ACLs and routes, or the API's authorizers and resource policy.\n",
       "controls_failing": [
         "CTL.S3.PUBLIC.LIST.001"
       ],

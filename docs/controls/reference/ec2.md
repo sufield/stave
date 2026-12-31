@@ -1367,7 +1367,7 @@ Each EC2 instance should use a dedicated instance profile not shared with other 
 - **Domain:** exposure
 - **Compliance:** cis_aws_v1.4.0: 5.1; fedramp_moderate: AC-3; gdpr: Art.32; hipaa: 164.312(a)(1); nist_800_53_r5: AC-3; pci_dss_v4.0: 1.3.4; soc2: CC6.6;
 
-EC2 instances should not have public IP addresses unless explicitly required. Public IP assignment exposes the instance to direct internet access, bypassing network perimeter controls.
+EC2 instances should not have public IP addresses unless explicitly required. With a public IP, only security groups, network ACLs and routes keep internet traffic away from the instance. This control checks the address only, not which ports are open.
 
 **Remediation:** Launch instances in private subnets without public IP assignment. Use NAT Gateway or VPC endpoints for outbound internet access. Use ALB or NLB for inbound traffic that requires internet access.
 

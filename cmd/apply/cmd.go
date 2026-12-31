@@ -133,6 +133,14 @@ Outputs:
   stdout                    Evaluation findings (JSON, text, or SARIF)
   stderr                    Progress and diagnostic messages
 
+Cache:
+  A second run with the same inputs and --eval-time reads its report from a
+  cache. The cache is the folder stave/assessments/v1 in your cache folder:
+  ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache on Linux,
+  %LocalAppData% on Windows. The saved reports contain ARNs, also with
+  --sanitize. Stave never deletes them, but you can. To turn the cache off, set
+  STAVE_DISABLE_ASSESSMENT_CACHE=1.
+
 Exit Codes:
   0   - Evaluation completed with no violations
   2   - Invalid input or configuration error

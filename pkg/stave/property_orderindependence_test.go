@@ -61,7 +61,6 @@ func TestProperty_FindingsAreOrderIndependent(t *testing.T) {
 	if testing.Short() {
 		t.Skip("property test: drives the full Apply pipeline over many generated inputs; skipped under -short")
 	}
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 
 	rapid.Check(t, func(rt *rapid.T) {
 		snaps := genSnapshots(rt)

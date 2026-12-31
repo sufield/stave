@@ -1,15 +1,16 @@
 id: capital_one_principal_path
 description: >
   The Capital One incident shape (2019, confirmed by UNC2903
-  attribution): SSRF-vulnerable EC2 instance with IMDSv1 enabled
-  (CTL.EC2.IMDSV2.001), reachable from the internet via a public IP
-  (CTL.EC2.PUBLIC.001), running with an IAM role that reaches
-  sensitive data resources (CTL.IAM.IDENTITY.BLASTRADIUS.004). Any
-  one of these is a posture concern; all three together are the exact
-  pattern that exfiltrated 100M+ records. The chain fires when all
-  three member controls fire — escalation threshold of 3 reflects the
-  high specificity of the composition (no false-positive triage cost),
-  not a lowered confidence in any single member's signal.
+  attribution): EC2 instance with IMDSv1 enabled (CTL.EC2.IMDSV2.001),
+  with a public IP address (CTL.EC2.PUBLIC.001), and an IAM role that
+  reaches sensitive data resources (CTL.IAM.IDENTITY.BLASTRADIUS.004).
+  If someone can reach a program on the instance that has an SSRF
+  vulnerability, they can take the role's credentials. This chain
+  doesn't check that: a public IP doesn't show which ports security
+  groups, network ACLs and routes open, and the vulnerability isn't in
+  the snapshot. Any one of the three is a posture concern; together
+  they are the configuration behind the theft of 100M+ records. The
+  chain fires when all three member controls fire.
   Linked incidents: Capital One (2019, UNC2903, 100M records),
   SCARLETEEL (2023, Sysdig — SSRF→IMDS→credential theft→S3
   exfiltration, same SSRF+public+overprivileged shape).
@@ -24,8 +25,9 @@ complexity: dependent
 complexity_rationale: >
   Requires an application-layer SSRF vulnerability to initiate
   credential theft via IMDS. The configuration prerequisites
-  (IMDSv1, public IP, overpermissioned role) are necessary but
-  not sufficient — the entry point is outside the snapshot.
+  (IMDSv1, public IP, overpermissioned role) are not sufficient —
+  the vulnerability is outside the snapshot, and this chain doesn't
+  check whether a port is open to the internet.
 preconditions:
   - network_access_ec2
 postconditions:

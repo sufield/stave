@@ -2,14 +2,17 @@ dsl_version: ctrl.v1
 id: CTL.IAM.ESCALATE.CREATEINSTANCEPROFILE.001
 name: Principal Must Not Escalate via Instance Profile Creation and Association
 description: >
-  Principals with iam:CreateInstanceProfile, iam:AddRoleToInstanceProfile,
-  and ec2:AssociateIamInstanceProfile can escalate by creating a new
-  instance profile, attaching a powerful role, and associating it with
-  an EC2 instance they control. The instance then receives credentials
-  for the powerful role via IMDS. This is distinct from the RunInstances
-  vector (which creates a new instance with a profile) — this vector
-  modifies an existing instance. No iam:PassRole is required for the
-  iam:AddRoleToInstanceProfile step.
+  Principals with iam:PassRole on a powerful role,
+  iam:CreateInstanceProfile, iam:AddRoleToInstanceProfile, and
+  ec2:AssociateIamInstanceProfile can escalate by creating a new
+  instance profile, adding the role, and associating the profile with an
+  EC2 instance they control. The instance then receives credentials for
+  the powerful role via IMDS. This is distinct from the RunInstances
+  vector (which creates a new instance with a profile): this vector
+  modifies an existing instance. Both iam:AddRoleToInstanceProfile and
+  ec2:AssociateIamInstanceProfile require iam:PassRole on the role.
+  iam:CreateInstanceProfile isn't always needed: a profile that already
+  has the role works too.
 domain: identity
 severity: high
 scope: compound
@@ -50,14 +53,23 @@ observation_fields:
   - identity.escalation.create_instance_profile.permission_delta
 remediation:
   description: >
-    Principal can create an instance profile, attach a privileged role,
-    and associate it with an EC2 instance. The instance then receives
-    the role's credentials via IMDS.
+    Principal can create an instance profile, add a privileged role to
+    it, and associate it with an EC2 instance. The instance then
+    receives the role's credentials via IMDS.
   action: >
-    Remove iam:CreateInstanceProfile or ec2:AssociateIamInstanceProfile
-    from the principal. If instance profile management is required,
-    restrict the roles that can be added via IAM policy conditions
-    on iam:AddRoleToInstanceProfile.
+    Limit the Resource of iam:PassRole to roles that give no more access
+    than the principal has. iam:AddRoleToInstanceProfile and
+    ec2:AssociateIamInstanceProfile both check it, so this closes the
+    path. Removing iam:CreateInstanceProfile alone leaves it open. With
+    iam:PassRole, each of these is enough alone:
+    ec2:AssociateIamInstanceProfile,
+    ec2:ReplaceIamInstanceProfileAssociation, ec2:RunInstances,
+    ec2:RequestSpotInstances and ec2:RequestSpotFleet, with a profile
+    that already has the role, and iam:AddRoleToInstanceProfile, with a
+    profile that has no role yet and is on an instance the principal
+    controls. If you can't limit iam:PassRole, remove all of them. No
+    condition key on iam:AddRoleToInstanceProfile limits which role is
+    added; only the Resource of iam:PassRole does.
   example: |
     {
       "identity": {

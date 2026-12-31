@@ -10,6 +10,7 @@ import (
 
 	"github.com/sufield/stave/internal/adapters/acknowledgment"
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	"github.com/sufield/stave/internal/app/eval/cache"
 
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
@@ -81,6 +82,7 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		ObservationsDir: fsutil.CleanUserPath(cfg.ObservationsDir),
 		MaxUnsafe:       maxUnsafe,
 		EvalTime:        evalTime,
+		CacheDir:        cache.DefaultCacheDir(),
 	}
 	if cfg.InPath == "-" {
 		gc.EvaluationPath, gc.Evaluation = "", cfg.Stdin

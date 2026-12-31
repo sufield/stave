@@ -59,7 +59,7 @@ func LocalEmulator(s Settings, region string, retries int) (utils.Connection, er
 	return em, nil
 }
 
-// Deploy applies the lab's Terraform file on the emulator, through client
+// Deploy applies the lab's Terraform on the emulator, through client
 // for the IAM calls. When it fails it has already removed what it made;
 // otherwise, also after an interrupt that came too late to stop it, the
 // caller may call destroy; make clean also removes everything.
@@ -93,7 +93,7 @@ func Deploy(ctx context.Context, lab Lab, em utils.Connection, client *iam.Clien
 		return nil
 	}
 
-	tf, err := os.ReadFile(filepath.Join(s.Scenarios, lab.Name+".tf"))
+	tf, err := lab.terraform(s.Scenarios)
 	if err == nil {
 		err = errors.Join(os.CopyFS(dir, os.DirFS(filepath.Join(s.Scenarios, "setup"))), os.WriteFile(labFile, tf, 0o644))
 	}

@@ -60,11 +60,7 @@ func Test_RedGate_CacheHitMetadata(t *testing.T) {
 		}
 	}()
 
-	// Isolate and enable a real, clean assessment cache. os.UserCacheDir
-	// honours XDG_CACHE_HOME on Linux; pointing it at a fresh TempDir
-	// gives the workflow a writable cache directory with no pre-existing
-	// entries, and clearing the kill-switch ensures the cache is active.
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	// Clearing the kill-switch ensures the cache in cfg.CacheDir is active.
 	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
 
 	now := time.Date(2026, 1, 20, 0, 0, 0, 0, time.UTC)
@@ -135,6 +131,7 @@ func Test_RedGate_CacheHitMetadata(t *testing.T) {
 	}
 
 	cfg := AssessmentConfig{
+		CacheDir:          t.TempDir(),
 		PolicySource:      "ctl",
 		ObservationSource: "obs",
 		SLAThreshold:      30 * time.Minute,

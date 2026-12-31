@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/sufield/stave/pkg/stave"
+	"github.com/sufield/transform/iam"
 )
 
 // fakeEmulator is settings for endpoint, with files that hold nothing real.
@@ -58,15 +59,36 @@ func TestStoppedEmulator(t *testing.T) {
 	}
 }
 
-func TestDetectedIn(t *testing.T) {
-	const account = "000000000000"
-	l := Lab{Principal: "user/carol", Control: "CTL.X"}
-	other := []stave.Finding{{AssetID: "arn:aws:iam::000000000000:user/alice", ControlID: "CTL.X"}}
-	if l.DetectedIn(other, account) {
-		t.Error("carol has no finding, but the lab counts as detected")
+// Every one of a lab's findings must be there, and no other.
+func TestDiff(t *testing.T) {
+	const account, bob, carol = "000000000000", "user/bob", "role/carol"
+	l := Lab{Principals: []string{bob, carol}, Controls: []string{"CTL.X", "CTL.Y"}}
+	find := func(principal, control string) stave.Finding {
+		return stave.Finding{AssetID: stave.AssetID("arn:aws:iam::" + account + ":" + principal), ControlID: stave.ControlID(control)}
 	}
-	if !l.DetectedIn([]stave.Finding{{AssetID: stave.AssetID(l.principalARN(account)), ControlID: "CTL.X"}}, account) {
-		t.Error("carol's finding was not counted")
+	all := []stave.Finding{find(carol, "CTL.Y"), find(bob, "CTL.X"), find(bob, "CTL.Y"), find(carol, "CTL.X")}
+	for _, c := range []struct {
+		name           string
+		lab            Lab
+		findings       []stave.Finding
+		missing, extra string
+		detected       bool
+	}{
+		{"all", l, all, "", "", true},
+		{"none", Lab{}, nil, "", "", false},
+		{"the lab's own is missing", l, []stave.Finding{all[0], all[2], all[3]}, "user/bob  CTL.X", "", false},
+		{"another is missing", l, all[1:], "role/carol  CTL.Y", "", true},
+		{"another control", l, append(all[:4:4], find(bob, "CTL.Z")), "", "user/bob  CTL.Z", true},
+		{"another principal", l, append(all[:4:4], find("user/eve", "CTL.X")), "", "user/eve  CTL.X", true},
+		{"a harmless scenario", Lab{}, all[:1], "", "role/carol  CTL.Y", false},
+	} {
+		missing, extra := c.lab.Diff(c.findings, account)
+		if strings.Join(missing, ",") != c.missing || strings.Join(extra, ",") != c.extra {
+			t.Errorf("%s: missing %q, extra %q", c.name, missing, extra)
+		}
+		if got := len(c.lab.Principals) > 0 && c.lab.DetectedIn(c.findings, account); got != c.detected {
+			t.Errorf("%s: detected %v", c.name, got)
+		}
 	}
 }
 
@@ -91,6 +113,47 @@ func TestFindLabs(t *testing.T) {
 	for i, l := range labs {
 		if _, err := os.Stat("scenarios/" + l.Name + ".tf"); err != nil || l.Number != i+1 {
 			t.Errorf("%s: number %d at %d, %v", l.Name, l.Number, i+1, err)
+		}
+	}
+}
+
+// A lab whose user needs a stronger group or role has one, of the kind that
+// its path takes, and no other lab has one. The emulator's own admin is the
+// stronger user of every lab.
+func TestStrongerTargets(t *testing.T) {
+	paths, err := iam.Paths()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, l := range allLabs {
+		want := ""
+		for _, p := range paths {
+			if p.Control != l.Controls[0] || !p.Compare {
+				continue
+			}
+			switch p.Target {
+			case "group":
+				want = "group"
+			case "service_role":
+				want = p.Service
+			case "role": // privesc14: any role that the user can't use yet
+				want = "ec2.amazonaws.com"
+			}
+		}
+		if l.Target != want {
+			t.Errorf("%s: target %q, want %q", l.Name, l.Target, want)
+		}
+		alone, err := os.ReadFile("scenarios/" + l.Name + ".tf")
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := l.terraform("scenarios")
+		if err != nil || !strings.HasPrefix(string(got), string(alone)) {
+			t.Errorf("%s: %v, or its own file is changed", l.Name, err)
+		}
+		added := string(got[len(alone):])
+		if want == "" && added != "" || !strings.Contains(added, want) {
+			t.Errorf("%s: want target %q, got added: %s", l.Name, want, added)
 		}
 	}
 }

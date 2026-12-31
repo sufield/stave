@@ -1,8 +1,9 @@
 // Command check sets labs up on the AWS emulator one after the other, runs the
-// pipeline on each, compares its findings with the lab's entry in lab/labs.go,
-// and removes the lab. Then it refuses each AWS call that the pipeline makes, and
-// cuts long lists off, to check that the run stops, and checks that every
-// permissions boundary is collected. It prints no fix and runs none.
+// pipeline on each, compares all its findings with the lab's entry in lab/labs.go,
+// and removes the lab. It does the same with two harmless scenarios, where nothing
+// must be found. Then it refuses each AWS call that the pipeline makes, and cuts
+// long lists off, to check that the run stops, and checks that every permissions
+// boundary is collected. It prints no fix and runs none.
 //
 // Exit codes: 0 every check passed, 1 if not, 2 bad input, setup, collection or
 // evaluation failed, or Ctrl-C.
@@ -22,6 +23,9 @@ import (
 	"github.com/sufield/stave/examples/apps/iam/pipeline"
 	"github.com/sufield/stave/examples/apps/iam/utils"
 )
+
+// harmless are the scenarios where nothing must be found.
+var harmless = []string{"harmless-user", "harmless-role"}
 
 func main() {
 	// pipeline.env and lab/lab.env, read once: Go has no defaults.
@@ -48,6 +52,9 @@ func main() {
 	for _, l := range labs {
 		old = append(old, l.DB(ls.Out))
 	}
+	for _, name := range harmless {
+		old = append(old, lab.Lab{Name: name}.DB(ls.Out))
+	}
 	for _, db := range old {
 		if err := os.Remove(db); err != nil && !errors.Is(err, os.ErrNotExist) {
 			fail(err)
@@ -64,19 +71,40 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	detected := 0
+	right := 0
 	for _, l := range labs {
-		ok, err := check(ctx, ps, ls, conn, l)
+		missing, extra, err := check(ctx, ps, ls, conn, l)
 		if err != nil {
 			fail(fmt.Errorf("%s: %w", l.Name, err))
 		}
 		result := "found"
-		if ok {
-			detected++
+		if len(missing)+len(extra) == 0 {
+			right++
 		} else {
-			result = "NOT FOUND"
+			result = "WRONG"
 		}
 		fmt.Printf("%-9s  %s\n", result, l.Name)
+		for _, m := range missing {
+			fmt.Printf("%-9s  missing  %s\n", "", m)
+		}
+		for _, e := range extra {
+			fmt.Printf("%-9s  extra    %s\n", "", e)
+		}
+	}
+	// Each alone: together, the user of the first could take over the user of the second.
+	harmful := 0
+	for _, name := range harmless {
+		_, extra, err := check(ctx, ps, ls, conn, lab.Lab{Name: name})
+		if err != nil {
+			fail(fmt.Errorf("%s: %w", name, err))
+		}
+		harmful += len(extra)
+		for _, e := range extra {
+			fmt.Printf("%-9s  %s: extra %s\n", "WRONG", name, e)
+		}
+	}
+	if harmful == 0 {
+		fmt.Printf("%-9s  %d scenarios with nothing to gain: nothing was found\n", "harmless", len(harmless))
 	}
 	calls, wrong, err := checkRefused(ctx, ps, ls, conn)
 	if err != nil {
@@ -108,8 +136,8 @@ func main() {
 	if len(boundaries) == 0 {
 		fmt.Printf("%-9s  4 permissions boundaries, on users and on roles: each one was applied\n", "boundary")
 	}
-	fmt.Printf("\n%d of %d labs detected\n", detected, len(labs))
-	if detected < len(labs) || len(wrong)+len(cut)+len(boundaries) > 0 {
+	fmt.Printf("\n%d of %d labs have every finding they should, and no other\n", right, len(labs))
+	if right < len(labs) || harmful+len(wrong)+len(cut)+len(boundaries) > 0 {
 		os.Exit(1)
 	}
 }
@@ -119,18 +147,19 @@ func fail(err error) {
 	os.Exit(2)
 }
 
-// check sets l up, runs the pipeline on it, removes it, and says whether its
-// expected finding is there.
-func check(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection, l lab.Lab) (detected bool, err error) {
+// check sets l up, runs the pipeline on it, removes it, and says which of its
+// findings are missing and which ones it should not have.
+func check(ctx context.Context, ps utils.Settings, ls lab.Settings, conn utils.Connection, l lab.Lab) (missing, extra []string, err error) {
 	client, err := conn.Client()
 	if err != nil {
-		return false, err
+		return nil, nil, err
 	}
 	destroy, err := lab.Deploy(ctx, l, conn, client, ls)
 	if err != nil {
-		return false, err
+		return nil, nil, err
 	}
 	defer func() { err = errors.Join(err, destroy()) }()
 	findings, err := pipeline.Run(ctx, ps, conn, l.DB(ls.Out))
-	return l.DetectedIn(findings, ls.Account), err
+	missing, extra = l.Diff(findings, ls.Account)
+	return missing, extra, err
 }

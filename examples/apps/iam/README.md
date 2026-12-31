@@ -140,7 +140,7 @@ sqlite3 lab/out/before.db "SELECT line FROM details"
 
 | Exit code | `iam` (`make demo`) | `verify` (`make verify`) | `check` (`make check-labs`) |
 |---|---|---|---|
-| 0 | found the lab's problem; the lab is running | `FIXED`: every problem is gone and none is new | found every lab's problem, every refused call and cut-off list stopped the run, and every permissions boundary was applied |
+| 0 | found the lab's problem; the lab is running | `FIXED`: every problem is gone and none is new | every lab has all its findings and no other, the harmless scenarios have none, every refused call and cut-off list stopped the run, and every permissions boundary was applied |
 | 1 | did not find it; the lab is removed | `NOT FIXED` | not so for at least one |
 | 2 | an error or Ctrl-C; the lab is removed | an error, or no lab: `Run make demo first.` | an error or Ctrl-C |
 
@@ -148,7 +148,13 @@ These are the programs' codes. `make` prints them, as in `make: *** [verify] Err
 
 ## Test the pipeline
 
-`make check-labs` sets labs 1, 4 and 7 up one after the other, checks that each lab's problem in [`lab/labs.go`](lab/labs.go) is found, and removes them. Then it refuses each AWS call that reads the account, one at a time, and cuts long lists off after their first page, which is all that Steampipe reads of some of them. Each time it checks that the run stops: "AWS refused" and "there is more" must never read as "there is none". Last, it checks that users and roles with different permissions boundaries are each judged with their own. `make check-labs LABS=all` does all 31. It first removes the lab of `make demo`.
+`make check-labs` sets labs 1, 4 and 7 up one after the other, and removes them. `make check-labs LABS=all` does all 31. It first removes the lab of `make demo`. It checks five things:
+
+- **Every finding, and no other.** [`lab/labs.go`](lab/labs.go) lists what must be found in each lab: which user or role, and which control. If a finding is missing, or there is one too many, the check fails and names it.
+- **Nothing in a harmless account.** In [`harmless-user.tf`](lab/scenarios/harmless-user.tf) a user may create access keys for others, but the only other user it can reach has no permissions. In [`harmless-role.tf`](lab/scenarios/harmless-role.tf) a user may run a function as any role, but the only role that Lambda can use has no policies. Neither user gains anything, so any finding is a mistake.
+- **A refused call stops the run.** It refuses each AWS call that reads the account, one at a time: "AWS refused" must never read as "there is none".
+- **A list that is cut off stops the run.** Steampipe reads only the first page of some lists, and "there is more" must never read as "there is none" either.
+- **Each permissions boundary counts.** Users and roles with different boundaries are each judged with their own.
 
 ## Settings
 
@@ -161,13 +167,19 @@ Whatever `IAM_ENDPOINT` says, the programs refuse anything but the emulator.
 
 ## What this app does not check
 
-- **Other paths:** Stave has 63 `CTL.IAM.ESCALATE.*` privilege-escalation controls (the `internal/controls/iam/escalation/` directory also holds two `CTL.IAM.MANAGED.ACCOUNTMGMT.*` controls), and transform decides 37 of them. The others need data this app does not collect, such as Lambda layers, KMS key policies or S3 bucket policies. They never count as passed.
+- **Other paths:** Stave has 63 `CTL.IAM.ESCALATE.*` privilege-escalation controls (the `internal/controls/iam/escalation/` directory also holds two `CTL.IAM.MANAGED.ACCOUNTMGMT.*` controls), and transform decides 35 of them. The others need data this app does not collect, such as Lambda layers, KMS key policies or S3 bucket policies. They never count as passed.
+- **Access from a resource policy:** to see whether a user gains anything from another user, group or role, the app compares their IAM policies only. Access that comes from a resource policy, such as a bucket policy or a key policy, isn't seen. If a role can read a secret bucket only because the bucket's policy names it, the app says there is nothing to gain from that role.
 - **Who else needs the access:** the fix can take it from other users and roles too. On a real account, read what to check first in `details`.
 
 No findings, or `FIXED`, does not mean the account is safe.
 
 ## Where the labs come from, and versions
 
-The files in `lab/scenarios/` are from Bishop Fox's [iam-vulnerable](https://github.com/BishopFox/iam-vulnerable), commit `0f29866`, unchanged except for the added `refused-calls.tf`, `cut-lists.tf` and `boundaries.tf`, under the MIT licence in [`lab/scenarios/LICENSE`](lab/scenarios/LICENSE). Never apply them to a real AWS account.
+The files in `lab/scenarios/` are from Bishop Fox's [iam-vulnerable](https://github.com/BishopFox/iam-vulnerable), commit `0f29866`, unchanged, under the MIT licence in [`lab/scenarios/LICENSE`](lab/scenarios/LICENSE). Never apply them to a real AWS account.
+
+These files in the same folder are not from Bishop Fox:
+
+- [`stronger-role.tf`](lab/scenarios/stronger-role.tf) and [`stronger-group.tf`](lab/scenarios/stronger-group.tf) add an admin role or group to 12 labs. The app reports a takeover only if the user gains access by it, and in Bishop Fox's files these labs have no role or group that is worth taking over. Lab 13 gets the group. Labs 3, 14, 15, 16, 18 and 20 to 25 get the role. The other labs need neither: every lab also has the emulator's own admin user. `make demo` and `make check-labs` deploy the same.
+- `harmless-user.tf`, `harmless-role.tf`, `refused-calls.tf`, `cut-lists.tf` and `boundaries.tf` are for `make check-labs` only.
 
 This folder is its own Go module, with published versions pinned in [`go.mod`](go.mod). Base images, Steampipe, Terraform and the AWS CLI are pinned too. The emulator is not: AWS serves only its latest release. `make demo` downloads it when it has changed, and prints its version. If AWS can't be reached, it goes on with the one you have and says so.

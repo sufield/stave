@@ -19,7 +19,7 @@
 ;;
 ;; The COMPOUND dimension, however, IS decidable from raw projected
 ;; facts. The `staging_endpoint_exposed` chain escalates to HIGH when
-;; a non-production resource is also publicly reachable. Both inputs
+;; a non-production resource is also publicly listable. Both inputs
 ;; are raw triples the projector emits directly:
 ;;
 ;;   has_tag(asset, "environment=<value>")  — properties.*.tags.environment

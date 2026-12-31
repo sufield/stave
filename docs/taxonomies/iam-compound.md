@@ -224,15 +224,15 @@ to a higher-privilege identity.
 
 **Counter-example:** Attach permission scoped to a specific allowlist of low-privilege managed policies via resource ARN constraints.
 
-### 3.6 `privesc.create_policy_version_then_set_default`
+### 3.6 `privesc.create_or_switch_policy_version`
 
 **Asset types:** `aws_iam_principal`, target customer-managed policy
 
 **Corpus citation:** `rhino:02-create-policy-version`, `MITRE:T1098`
 
-**Trigger:** Principal has BOTH `iam:CreatePolicyVersion` AND `iam:SetDefaultPolicyVersion` (or `iam:CreatePolicyVersion` with `--set-as-default`) on a customer-managed policy that's attached to a higher-privilege identity. The principal can author a new policy version with elevated permissions and promote it to default — every identity using the policy now has the new permissions.
+**Trigger:** Principal has `iam:CreatePolicyVersion` or `iam:SetDefaultPolicyVersion` on a customer-managed policy that's attached to itself or to a group it belongs to. Either is enough alone: `iam:CreatePolicyVersion` with `--set-as-default` writes a version with more permissions and makes it the default in one call, and `iam:SetDefaultPolicyVersion` switches to an older version that allows more. Every identity using the policy then has those permissions.
 
-**Counter-example:** `iam:CreatePolicyVersion` is granted without `iam:SetDefaultPolicyVersion`; the new version doesn't take effect without admin promotion.
+**Counter-example:** Both permissions are limited to policies that aren't attached to the principal or its groups. Or the principal has only `iam:SetDefaultPolicyVersion`, and no older version of its policies allows more than the default.
 
 ---
 

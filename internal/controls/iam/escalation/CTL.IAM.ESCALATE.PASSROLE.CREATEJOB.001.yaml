@@ -3,14 +3,16 @@ id: CTL.IAM.ESCALATE.PASSROLE.CREATEJOB.001
 name: Principal Must Not Escalate via Glue CreateJob Execution Role
 description: >
   Principals with iam:PassRole on a role R, glue:CreateJob or
-  glue:UpdateJob, and glue:StartJobRun can escalate to R's
-  permissions. The Glue job executes under R, so any ETL script
-  the principal supplies runs with R's authority. When R's effective
-  permissions exceed the principal's own, this is a privilege
-  escalation path. Rhino Security Labs' CloudGoat (glue_privesc)
-  documents this technique. The invocation step (StartJobRun) is
-  folded into the .present boolean upstream — PassRole + CreateJob
-  without a run path is not an escalation.
+  glue:UpdateJob, and glue:StartJobRun can escalate to R's permissions.
+  The Glue job executes under R, so any ETL script the principal
+  supplies runs with R's authority. When R's effective permissions
+  exceed the principal's own, this is a privilege escalation path. Rhino
+  Security Labs' CloudGoat (glue_privesc) documents this technique. The
+  invocation step (StartJobRun) is folded into the .present boolean
+  upstream — PassRole + CreateJob without a run path is not an
+  escalation. glue:StartJobRun is enough alone, without iam:PassRole, to
+  run another script under the role of a job that already exists
+  (--scriptLocation); this control does not report that case.
 domain: identity
 severity: high
 scope: compound
@@ -51,10 +53,20 @@ remediation:
     own, its glue:CreateJob or glue:UpdateJob lets it author new jobs
     under that role, and glue:StartJobRun lets it execute them.
   action: >
-    Scope iam:PassRole to a role whose effective permissions do not
-    exceed the principal's, or remove glue:CreateJob/glue:UpdateJob.
-    If Glue job authoring is required for ETL workflows, restrict
-    iam:PassRole with a Condition on the target role ARN.
+    Limit the Resource of iam:PassRole to roles that give no more access
+    than the principal has. Then limit the Resource of glue:StartJobRun
+    to jobs whose role gives no more access either. Both are needed:
+    glue:StartJobRun is enough alone, without iam:PassRole,
+    glue:CreateJob or glue:UpdateJob, because the --scriptLocation
+    argument replaces the script of a job that already exists, and the
+    script runs under the job's role. For the same reason, removing
+    glue:CreateJob and glue:UpdateJob leaves the attack open. Removing
+    glue:StartJobRun alone does too: glue:CreateTrigger can start a job.
+    If you can't limit iam:PassRole, remove glue:CreateJob,
+    glue:UpdateJob, glue:CreateSession and glue:CreateDevEndpoint. With
+    iam:PassRole, glue:UpdateJob is enough alone on a job that a trigger
+    starts, glue:CreateDevEndpoint is enough alone, and
+    glue:CreateSession is enough with glue:RunStatement.
   example: |
     {
       "identity": {

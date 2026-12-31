@@ -3,9 +3,10 @@ id: CTL.EMR.PUBLIC.IP.001
 name: EMR Cluster Nodes Must Not Have Public IP Addresses
 description: >
   EMR cluster nodes (master and worker) must not have public IP
-  addresses assigned. Public IPs make cluster nodes directly
-  reachable from the internet, exposing Hadoop, Spark, and YARN
-  management interfaces.
+  addresses assigned. With a public IP, only security groups, network
+  ACLs and routes keep internet traffic away from the Hadoop, Spark, and
+  YARN management interfaces. This control checks the address only, not
+  which ports are open.
 domain: exposure
 severity: medium
 compliance:
@@ -26,7 +27,10 @@ applicable_asset_types: [aws_emr_cluster]
 params:
   attack_stage: initial_access
 remediation:
-  description: EMR cluster nodes have public IP addresses.
+  description: >
+    EMR cluster nodes have public IP addresses. Whoever their security
+    groups, network ACLs and routes let in can reach them from the
+    internet. This control doesn't check them.
   action: >
     Launch clusters in private subnets without public IP assignment.
     Use a bastion host or VPN for administrative access.

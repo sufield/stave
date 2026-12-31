@@ -3,7 +3,8 @@ description: >
   Switchable policy versions with broader permissions AND a principal
   that can create or switch policy versions. The escalation
   precondition (permissive dormant versions) AND the escalation
-  capability (CreatePolicyVersion with set-as-default) both exist.
+  capability (SetDefaultPolicyVersion, or CreatePolicyVersion with
+  set-as-default; either is enough alone) both exist.
 controls:
   - CTL.IAM.POLICY.VERSIONS.001
   - CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001

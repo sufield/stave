@@ -21,14 +21,14 @@ dependencies:
   - sources: ["cmd/apply/*.go"]
     docs:
       - path: docs/getting-started/first-evaluation.md
-        sources_fingerprint: "4f55fc944ab342a5b5cca1d071abcfc3be050f23"
+        sources_fingerprint: "13bc298368a9dda783f8f7ca4fd5c44c547ac4dc"
 
   - sources: ["internal/app/eval/workflow.go"]
     docs:
       - path: docs/explanation/exploitability.md
-        sources_fingerprint: "d196f90377d87a5869eb554fc5af18049546d3fe"
+        sources_fingerprint: "56c152254f777f9feac9b8029ea189317c12ce30"
       - path: docs/explanation/compound-chains.md
-        sources_fingerprint: "d196f90377d87a5869eb554fc5af18049546d3fe"
+        sources_fingerprint: "56c152254f777f9feac9b8029ea189317c12ce30"
 
   - sources: ["internal/platform/providers/aws/iam/resolve.go"]
     docs:

@@ -3,8 +3,10 @@ id: CTL.ECS.NETWORK.PUBLIC.001
 name: ECS Tasks Must Not Run in Public Subnets with Public IPs
 description: >
   ECS tasks must not be placed in public subnets with public IP
-  assignment. Public subnet placement makes the container directly
-  reachable from the internet without traversing a load balancer.
+  assignment. In a public subnet, a task with a public IP can get
+  internet traffic without a load balancer in between; only its security
+  groups and network ACLs keep that traffic away. This control checks
+  the subnet only, not the public IP or which ports are open.
 domain: network
 severity: medium
 compliance:
@@ -28,7 +30,10 @@ applicable_asset_types: [aws_ecs_task_definition]
 params:
   attack_stage: initial_access
 remediation:
-  description: ECS task runs in a public subnet with a public IP.
+  description: >
+    ECS task runs in a public subnet. If it has a public IP, whoever its
+    security groups and network ACLs let in can reach it from the
+    internet. This control doesn't check the IP or those rules.
   action: >
     Move the task to a private subnet. Use an ALB or API Gateway
     for inbound traffic and a NAT gateway for outbound.

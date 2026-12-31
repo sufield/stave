@@ -78,15 +78,15 @@ func IsDisabled() bool {
 }
 
 // DefaultCacheDir returns $XDG_CACHE_HOME/stave/assessments/v1 (or
-// the platform equivalent). Empty string + nil error means the OS
+// the platform equivalent), the CLI's cache folder. Empty means the OS
 // could not resolve a cache dir; callers treat that as "no cache,
 // run normally" rather than as a hard failure.
-func DefaultCacheDir() (string, error) {
+func DefaultCacheDir() string {
 	root, err := os.UserCacheDir()
 	if err != nil {
-		return "", nil //nolint:nilerr // missing cache dir is "no cache", not an error
+		return ""
 	}
-	return filepath.Join(root, "stave", "assessments", "v1"), nil
+	return filepath.Join(root, "stave", "assessments", "v1")
 }
 
 // Key is the cache key carried alongside a cached report. Stored

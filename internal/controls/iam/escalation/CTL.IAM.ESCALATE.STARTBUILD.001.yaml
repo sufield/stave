@@ -2,15 +2,17 @@ dsl_version: ctrl.v1
 id: CTL.IAM.ESCALATE.STARTBUILD.001
 name: Principal Must Not Escalate via CodeBuild Source Injection
 description: >
-  Principals with codebuild:StartBuild on project P, plus write access
-  to P's source repository (CodeCommit push, S3 PutObject on source
-  bucket, or external Git write) or the ability to override P's
-  buildspec on invocation, can escalate to P's service role by
-  injecting a malicious buildspec. The buildspec runs inside
-  CodeBuild under P's service role and can perform any action the
-  role is authorised for. This vector does not require iam:PassRole
-  — the service role is already attached to the project; the attacker
-  only needs to change what it executes.
+  Principals with codebuild:StartBuild on project P can escalate to P's
+  service role by changing what the build runs. codebuild:StartBuild is
+  enough alone: the call can replace the buildspec, the source and the
+  image for that build (buildspecOverride, sourceLocationOverride,
+  imageOverride). codebuild:StartBuildBatch can do the same. Write
+  access to P's source repository (CodeCommit push, S3 PutObject on
+  source bucket, or external Git write) is enough too, if a push starts
+  a build. The build can perform any action the service role is
+  authorised for. This vector does not require iam:PassRole: the service
+  role is already attached to the project; the attacker only needs to
+  change what it executes.
 domain: identity
 severity: high
 scope: compound
@@ -50,19 +52,26 @@ observation_fields:
   - identity.escalation.startbuild_source_write.source_type
 remediation:
   description: >
-    Principal has a CodeBuild-mediated escalation path. It can
-    start a build on a project whose service role exceeds the
-    principal's permissions, and it can modify the buildspec the
-    project executes (via source-repo write or buildspec override).
-    The buildspec runs under the project's service role.
+    Principal has a CodeBuild-mediated escalation path. It can run its
+    own commands in a build of a project whose service role exceeds the
+    principal's permissions, by overriding the buildspec when it starts
+    the build or by writing to the project's source.
   action: >
-    Remove the principal's write access to the source that feeds the
-    project, or remove codebuild:StartBuild from the principal, or
-    reduce the project's service role to permissions that do not
-    exceed the principal's. If source-write is intentional (as in
-    developer workflows), scope the project's service role narrowly
-    and rely on source-approval controls (e.g., CodeCommit approval
-    rules) before a build can run.
+    Reduce the project's service role to permissions that do not exceed
+    the principal's. If the principal also has iam:PassRole, limit it to
+    such roles: codebuild:StartBuild can replace the service role
+    (serviceRoleOverride), and codebuild:CreateProject can use any role
+    it may pass. If the role must keep its permissions, remove every way
+    to change what it runs, because each of these is enough alone:
+    codebuild:StartBuild, codebuild:StartBuildBatch, and write access to
+    the source if a push starts a build. Also remove
+    codebuild:UpdateProject, which changes the buildspec of later
+    builds, and codebuild:StartSandbox, which with
+    codebuild:StartCommandExecution runs commands in the project's
+    environment. Removing only the write access leaves the attack open.
+    So does a Deny on the buildspec override alone
+    (codebuild:source.buildspec): the caller can still replace the
+    source and the image.
   example: |
     {
       "identity": {

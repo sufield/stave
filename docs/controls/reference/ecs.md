@@ -93,7 +93,7 @@ The ECS variant of the Doyensec Batch escalation chain. The full chain holds: an
 Each condition alone is a finding (CTL.ECS.IMDS.INSTANCEROLE.001 catches IMDS, CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001 catches the combo); this compound proves all hold. Sensitive instance-role access includes direct data, ecs:* (lateral to other task roles), and iam:PassRole (chain extension). Computed by the shared spec examples/batch-escalation-chain/ (Soufflé + Z3).
 Inspired by Doyensec CloudsecTidbits No. 3 (the pattern applies to ECS EC2 launch type). Lab: github.com/doyensec/cloudsec-tidbits.
 
-**Remediation:** Break any one link: restrict IMDS (hop limit 1) / use awsvpc, scope iam:PassRole or remove ecs:RegisterTaskDefinition on the task role, or reduce the container-instance role to least privilege. Fargate removes the IMDS link.
+**Remediation:** Reduce the container-instance role to least privilege, or run all tasks of the cluster on Fargate, which has no instance role. Either closes this path, whoever runs the task. Hop limit 1, or awsvpc with ECS_AWSVPC_BLOCK_IMDS, isn't enough alone: whoever can register a task definition can choose the host network mode, where the container adds no hop. Then limit the task role. Limit the Resource of iam:PassRole to roles that give no more access than the task role has. That closes the way to other task roles (CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001), but not to the instance role, because a task needs no task role to reach IMDS. For that, each of these can be enough alone: ecs:RunTask and ecs:StartTask, which can replace the command of a task definition that already exists (containerOverrides.command) and need iam:PassRole only if it has a role, and ecs:ExecuteCommand, in a running task that allows it. Removing ecs:RegisterTaskDefinition alone leaves the attack open. If you can't change the instance role or use Fargate, remove all three, and also ecs:RegisterTaskDefinition, because ecs:CreateService, ecs:UpdateService and ecs:CreateTaskSet can run what it registers.
 
 ---
 
@@ -437,7 +437,7 @@ ECS task definitions must not use host network mode. Host networking removes net
 - **Domain:** network
 - **Compliance:** nist_800_53_r5: SC-7; pci_dss_v4.0: 1.3.4; soc2: CC6.6;
 
-ECS tasks must not be placed in public subnets with public IP assignment. Public subnet placement makes the container directly reachable from the internet without traversing a load balancer.
+ECS tasks must not be placed in public subnets with public IP assignment. In a public subnet, a task with a public IP can get internet traffic without a load balancer in between; only its security groups and network ACLs keep that traffic away. This control checks the subnet only, not the public IP or which ports are open.
 
 **Remediation:** Move the task to a private subnet. Use an ALB or API Gateway for inbound traffic and a NAT gateway for outbound.
 

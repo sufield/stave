@@ -45,6 +45,7 @@ type AssessmentConfig struct {
 	ExceptionRules      *policy.ExceptionConfig
 	AcknowledgmentRules *policy.AcknowledgmentConfig
 	BuildVersion        string
+	CacheDir            string // where reports are cached; empty means no cache
 	Metadata            evaluation.Metadata
 	PredicateParser     func(any) (*policy.UnsafePredicate, error)
 	PredicateEval       policy.PredicateEval
@@ -163,7 +164,7 @@ func (w *AuditWorkflow) PerformAssessment(ctx context.Context, cfg AssessmentCon
 	// SLA annotation is a post-processing step applied after cache
 	// retrieval (below), so SLA policy changes correctly apply to
 	// cached evaluations without requiring re-evaluation.
-	cacheDir, _ := cache.DefaultCacheDir()
+	cacheDir := cfg.CacheDir
 	cacheKey, keyErr := assessmentCacheKey(cfg, auditData)
 	if keyErr != nil {
 		// An incomplete key could serve another run's report, so run

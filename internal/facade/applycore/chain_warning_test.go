@@ -23,7 +23,6 @@ const orphanWarning = "chain references non-existent control — will never fire
 // logged warnings about chains.
 func chainWarnings(t *testing.T, in Inputs) []string {
 	t.Helper()
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "1") // a cache hit skips the check
 	var buf bytes.Buffer
 	prev := slog.Default()
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))

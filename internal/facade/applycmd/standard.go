@@ -23,6 +23,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/adapters/telemetry"
 	appeval "github.com/sufield/stave/internal/app/eval"
+	"github.com/sufield/stave/internal/app/eval/cache"
 	"github.com/sufield/stave/internal/app/exemptlapse"
 	"github.com/sufield/stave/internal/app/reachability"
 	"github.com/sufield/stave/internal/app/staleness"
@@ -160,6 +161,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		ObservationRepo:     obsRepo,
 		ControlIDAllowlist:  req.ControlIDAllowlist,
 		ExcludeLifecycle:    req.ExcludeLifecycle,
+		CacheDir:            cache.DefaultCacheDir(),
 	})
 	if err != nil {
 		return StandardResult{}, fmt.Errorf("evaluate: %w", err)

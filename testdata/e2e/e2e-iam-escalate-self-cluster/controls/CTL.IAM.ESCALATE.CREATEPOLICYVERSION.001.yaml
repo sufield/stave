@@ -1,17 +1,20 @@
 dsl_version: ctrl.v1
 id: CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001
-name: Principal Must Not Escalate via iam:CreatePolicyVersion + iam:SetDefaultPolicyVersion
+name: Principal Must Not Escalate via iam:CreatePolicyVersion or iam:SetDefaultPolicyVersion
 description: >
-  A principal with both `iam:CreatePolicyVersion` and
+  A principal with `iam:CreatePolicyVersion` or
   `iam:SetDefaultPolicyVersion` on a managed policy attached to itself
-  — directly or via a group it belongs to — can create a new version
-  of that policy granting broader permissions and mark the new version
-  default. Every attached principal, including the one that authored
-  the change, picks up the new effective policy immediately. This is
-  Rhino Security Labs privilege-escalation technique #5 ("IAM —
-  CreatePolicyVersion"). The version mechanism makes the escalation
-  subtle: policy ARN and attachments are unchanged; only the default
-  version pointer moves.
+  — directly or via a group it belongs to — can raise its own
+  permissions. Either permission is enough alone. With
+  `iam:CreatePolicyVersion` it writes a version that allows more and
+  makes it the default in the same call (`--set-as-default`), which
+  needs no `iam:SetDefaultPolicyVersion`. With
+  `iam:SetDefaultPolicyVersion` it switches to an older version, if one
+  allows more than the default does. Every principal the policy is
+  attached to gets the new permissions. Rhino Security Labs lists both
+  as privilege-escalation techniques. The change is easy to miss: the
+  policy ARN and its attachments stay the same; only the default
+  version changes.
 domain: identity
 severity: critical
 compliance:
@@ -43,19 +46,21 @@ observation_fields:
   - identity.escalation.create_policy_version.has_set_default
 remediation:
   description: >
-    Principal has both `iam:CreatePolicyVersion` and
-    `iam:SetDefaultPolicyVersion` on a managed policy attached to
-    itself (directly or via a belonging group). It can author a new
-    policy version granting `"Action": "*"` on `"Resource": "*"` and
-    activate it as default without detaching or reattaching anything.
+    Principal has `iam:CreatePolicyVersion`,
+    `iam:SetDefaultPolicyVersion` or both on a managed policy attached
+    to itself (directly or via a belonging group). It can write a
+    version that allows `"Action": "*"` on `"Resource": "*"` and make it
+    the default in one call, or switch to an older version that allows
+    more, without detaching or reattaching anything.
   action: >
-    Remove one of the two permissions from the principal —
-    `CreatePolicyVersion` alone cannot activate a new version, and
-    `SetDefaultPolicyVersion` alone cannot author one. Or scope the
-    Resource of both grants to policies that are not attached to the
-    principal or to groups it belongs to. AWS-managed policies
-    (`arn:aws:iam::aws:policy/*`) cannot have versions created by
-    customer principals; this control specifically targets
+    Remove both permissions from the principal. Removing one is not
+    enough: `iam:CreatePolicyVersion` can make its new version the
+    default without `iam:SetDefaultPolicyVersion`, and
+    `iam:SetDefaultPolicyVersion` can switch to an older version that
+    allows more. Or limit the Resource of both to policies that are not
+    attached to the principal or to groups it belongs to. AWS-managed
+    policies (`arn:aws:iam::aws:policy/*`) cannot have versions created
+    by customer principals; this control specifically targets
     customer-managed policies.
   example: |
     {

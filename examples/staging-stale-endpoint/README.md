@@ -113,7 +113,8 @@ change management).
  environment-tag filter.
 - **NOT compound-severity by itself.** Severity is
  MEDIUM; the chain is what escalates to HIGH when the
- stale non-prod resource is also publicly reachable.
+ stale non-prod resource also has a public list, IP address
+ or API endpoint.
 
 ## Extension points
 

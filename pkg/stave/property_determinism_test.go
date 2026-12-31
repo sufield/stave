@@ -25,12 +25,14 @@ func TestProperty_ApplyIsDeterministic(t *testing.T) {
 	// Isolated cache dir, shared across iterations (each fixture hashes to a
 	// distinct key, so there is no cross-iteration collision). Cache stays
 	// ENABLED so each iteration exercises miss-then-hit.
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	cacheDir := t.TempDir()
 
 	rapid.Check(t, func(rt *rapid.T) {
 		snaps := genSnapshots(rt)
 		cfg, cleanup := writePropFixture(t, snaps)
 		defer cleanup()
+		cfg.CacheDir = cacheDir
 
 		first := canonicalJSON(rt, applyOrFatal(rt, cfg))  // cache MISS
 		second := canonicalJSON(rt, applyOrFatal(rt, cfg)) // cache HIT

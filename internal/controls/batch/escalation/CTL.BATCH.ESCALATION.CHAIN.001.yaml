@@ -55,10 +55,21 @@ remediation:
     A Batch EC2 compute environment enables escalation from a job role to the
     privileged instance role via IMDS.
   action: >
-    Break any one link: restrict IMDS (hop limit 1) on the launch template,
-    scope iam:PassRole / remove batch:RegisterJobDefinition on the job role, or
-    reduce the instance role to least privilege. Migrating to Fargate removes the
-    IMDS link entirely.
+    Reduce the instance role to least privilege, or move the jobs to Fargate,
+    which has no instance role. Either closes this path, whoever submits the
+    job. Hop limit 1 alone isn't enough: simple jobs on EC2 use the host
+    network, so the container adds no hop. Then limit the job role. Limit the
+    Resource of iam:PassRole to roles that give no more access than the job role
+    has, and the Resource of batch:SubmitJob to job definitions whose job role
+    gives no more access either. That closes the way to other job roles
+    (CTL.IAM.ESCALATE.PASSROLE.SUBMITJOB.001), but not to the instance role,
+    because a job needs no job role to reach IMDS. For that, batch:SubmitJob is
+    enough alone, without iam:PassRole or batch:RegisterJobDefinition: the call
+    can replace the command of a job definition that already exists
+    (containerOverrides.command). Removing batch:RegisterJobDefinition alone
+    leaves the attack open. If you can't change the instance role or use
+    Fargate, don't allow batch:SubmitJob on the job queues of this compute
+    environment.
   example: |
     {
       "batch": {

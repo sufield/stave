@@ -3,11 +3,12 @@ id: CTL.EMR.PRIVATE.SUBNET.001
 name: EMR Cluster Must Be Provisioned in Private VPC Subnet
 description: >
   EMR clusters must be provisioned in private VPC subnets (subnets
-  without a route to an internet gateway). A cluster in a public
-  subnet — even without public IPs on nodes — can be reached via
-  the internet gateway if security groups allow it. Private subnets
-  ensure the cluster is reachable only through VPN, Direct Connect,
-  or VPC peering, not from the public internet.
+  without a route to an internet gateway). In a public subnet, a
+  node that has a public IPv4 address or an IPv6 address can get
+  internet traffic; only security groups and network ACLs keep that
+  traffic away. In a private subnet there is no route for it. This
+  control checks the subnet only, not the addresses or which ports
+  are open.
 domain: exposure
 severity: high
 compliance:
@@ -30,7 +31,10 @@ params:
   attack_stage: initial_access
 remediation:
   description: >
-    EMR cluster is provisioned in a public subnet.
+    EMR cluster is not in a private subnet. If a node has a public IPv4
+    address or an IPv6 address, whoever its security groups and network
+    ACLs let in can reach it from the internet. This control doesn't
+    check the addresses or those rules.
   action: >
     Recreate the cluster in a private subnet. Configure a NAT
     gateway or VPC endpoints for S3 and other AWS service access.

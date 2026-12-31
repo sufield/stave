@@ -23,22 +23,18 @@ const acceptanceControl = "CTL.TEST.PUBLIC.001"
 // the same eval time; only what edit changes differs between runs.
 type acceptanceRun struct {
 	hits   hitCounterHandler
+	cache  string
 	hashes *evaluation.InputHashes
 	params map[string]any
 	assets []string
 }
 
-// isolateCache points the assessment cache at an empty folder.
-// os.UserCacheDir reads HOME on macOS and XDG_CACHE_HOME on Linux.
-func isolateCache(t *testing.T) {
+// newAcceptanceRun has the cache on, in an empty folder.
+func newAcceptanceRun(t *testing.T) *acceptanceRun {
 	t.Helper()
-	t.Setenv("HOME", t.TempDir())
-	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
-}
-
-func newAcceptanceRun() *acceptanceRun {
 	return &acceptanceRun{
+		cache:  t.TempDir(),
 		hashes: &evaluation.InputHashes{Overall: kernel.Digest(strings.Repeat("b", 64))},
 		assets: []string{"asset-a", "asset-b"},
 	}
@@ -69,6 +65,7 @@ func (r *acceptanceRun) assess(t *testing.T, edit func(*AssessmentConfig)) map[s
 	cfg := AssessmentConfig{
 		SLAThreshold: 30 * time.Minute, Clock: ports.FixedClock(now),
 		PredicateParser: noopPredicateParser, PredicateEval: mustPredicateEval(), BuildVersion: "test",
+		CacheDir: r.cache,
 	}
 	if edit != nil {
 		edit(&cfg)
@@ -127,8 +124,7 @@ func TestCache_AcceptanceChangeIsNotServedStale(t *testing.T) {
 			{"change expiry to the past", accept("asset-a", "old reason", "2026-01-01"), false, false, "", ""},
 		} {
 			t.Run(kind+"/"+tc.name, func(t *testing.T) {
-				isolateCache(t)
-				run := newAcceptanceRun()
+				run := newAcceptanceRun(t)
 				if got := run.assess(t, first); got["asset-a"].Status != evaluation.FindingSuppressed {
 					t.Fatalf("setup: first run must accept asset-a, got status %q", got["asset-a"].Status)
 				}
@@ -166,8 +162,7 @@ func TestCache_AcceptanceChangeIsNotServedStale(t *testing.T) {
 		},
 	} {
 		t.Run(kind+"/remove one of two", func(t *testing.T) {
-			isolateCache(t)
-			run := newAcceptanceRun()
+			run := newAcceptanceRun(t)
 			run.assess(t, keep(2))
 			got := run.assess(t, keep(1))
 			a, b := got["asset-a"], got["asset-b"]
@@ -178,8 +173,7 @@ func TestCache_AcceptanceChangeIsNotServedStale(t *testing.T) {
 	}
 
 	t.Run("same file still hits the cache", func(t *testing.T) {
-		isolateCache(t)
-		run := newAcceptanceRun()
+		run := newAcceptanceRun(t)
 		cold := run.assess(t, ack("asset-a", "reason", "2026-12-31"))
 		warm := run.assess(t, ack("asset-a", "reason", "2026-12-31"))
 		if run.hits.hits != 1 {
@@ -195,8 +189,7 @@ func TestCache_AcceptanceChangeIsNotServedStale(t *testing.T) {
 // key must turn the cache off, not be left out of the key.
 func TestCache_SkippedWhenKeyCannotBeBuilt(t *testing.T) {
 	t.Run("control does not marshal", func(t *testing.T) {
-		isolateCache(t)
-		run := newAcceptanceRun()
+		run := newAcceptanceRun(t)
 		run.params = map[string]any{"base_impact": math.NaN()} // JSON has no NaN
 		run.assess(t, nil)
 		run.assess(t, nil)
@@ -205,8 +198,7 @@ func TestCache_SkippedWhenKeyCannotBeBuilt(t *testing.T) {
 		}
 	})
 	t.Run("no input hashes", func(t *testing.T) {
-		isolateCache(t)
-		run := newAcceptanceRun()
+		run := newAcceptanceRun(t)
 		run.hashes = nil
 		run.assess(t, nil)
 		run.assets = []string{"asset-c"}

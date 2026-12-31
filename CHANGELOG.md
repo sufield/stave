@@ -40,6 +40,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Nine escalation controls gave advice that left the attack open.** They said
+  to remove one permission where others are enough, checked now against the AWS
+  API documentation. What they find is unchanged.
+  - `CTL.IAM.ESCALATE.PASSROLE.*` for `RUNTASK`, `CREATEFUNCTION`,
+    `CREATEPIPELINE`, `SUBMITJOB` and `CREATEJOB`, and
+    `CTL.IAM.ESCALATE.CREATEINSTANCEPROFILE.001`: first limit `iam:PassRole` to
+    roles that give no more access than the principal has.
+  - `batch:SubmitJob` and `glue:StartJobRun` don't need `iam:PassRole`: each can
+    run other code under the role of a job that already exists. Limit them too.
+  - `CTL.IAM.ESCALATE.STARTBUILD.001`: `codebuild:StartBuild` is enough alone.
+    Write access to the source isn't needed.
+  - `CTL.IAM.ESCALATE.CREATEINSTANCEPROFILE.001` said that
+    `iam:AddRoleToInstanceProfile` doesn't need `iam:PassRole`. It does.
+  - `CTL.BATCH.ESCALATION.CHAIN.001` and `CTL.ECS.ESCALATION.CHAIN.001`: first
+    reduce the instance role or use Fargate. Hop limit 1, limiting
+    `iam:PassRole` or removing the register action doesn't close the path to the
+    instance role.
+- **`CTL.EC2.PUBLIC.001` no longer says that a public IP makes an instance
+  reachable from the internet.** That also depends on security groups, network
+  ACLs and routes, which it doesn't check. What it finds is unchanged. The
+  screen of `examples/apps/ec2` made the same claim. So did
+  `CTL.EMR.PUBLIC.IP.001`, `CTL.ECS.NETWORK.PUBLIC.001` (which checks only the
+  subnet, not the IP), `CTL.EMR.PRIVATE.SUBNET.001` (the same) and the chains
+  `public_ec2_unpatched`, `capital_one_principal_path` and
+  `staging_endpoint_exposed`.
+- **`pkg/stave` no longer writes to disk on its own.** `Apply`, `ApplyJSON` and
+  `Gate` saved the full report, with ARNs, in the user's cache folder, though
+  the comment on `Config.Snapshot` said that nothing is written. Now the library
+  has no cache unless you set the new `Config.CacheDir` or
+  `GateConfig.CacheDir`. The CLI keeps its cache. `stave apply --help` and
+  `docs/SECURITY.md` say where it is, that it contains ARNs and how to turn it
+  off; `docs/SECURITY.md` said that there was none.
+- **`CTL.IAM.ESCALATE.CREATEPOLICYVERSION.001` gave advice that left the attack
+  open.** It said to remove one of two permissions. Each is enough alone:
+  `iam:CreatePolicyVersion` can make its new version the default
+  (`--set-as-default`), and `iam:SetDefaultPolicyVersion` can switch to an older
+  version that allows more. Remove both, or limit both to policies that aren't
+  attached to the principal or its groups. What the control finds is unchanged.
 - **Framework packs are the mappings.** `hipaa`, `soc2`, `pci_dss_v4.0`,
   `cis_aws_v3.0`, `fedramp_moderate`, `gdpr`, `nist_csf_2.0`,
   `iso_27001_2022` and `ffiec` are now every control with a mapping to that

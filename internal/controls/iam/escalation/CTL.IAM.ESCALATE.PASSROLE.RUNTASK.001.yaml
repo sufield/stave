@@ -2,21 +2,27 @@ dsl_version: ctrl.v1
 id: CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001
 name: Principal Must Not Escalate via ECS Task Role
 description: >
-  Principals with iam:PassRole on a role R, ecs:RegisterTaskDefinition, and
-  ecs:RunTask can escalate to R's permissions. RegisterTaskDefinition lets the
-  caller define an arbitrary task container running under task role R; RunTask
-  executes it. Any code the principal supplies runs with R's authority. When R's
-  effective permissions exceed the principal's own, this is a privilege-escalation
-  path — and on EC2 launch type, combined with an IMDS-exposed container instance
-  (CTL.ECS.IMDS.INSTANCEROLE.001), it reaches the instance role too. The
-  invocation step (RunTask) is folded into the .present boolean upstream.
-  Permissions are resolved across inline + attached managed policies (ecs:*), so
-  a role granted ECS admin still fires.
+  Principals with iam:PassRole on a role R and ecs:RunTask or
+  ecs:StartTask can escalate to R's permissions. Either action is enough
+  with iam:PassRole: the call can replace the task role and the command
+  of a task definition that already exists (overrides.taskRoleArn,
+  containerOverrides.command). With ecs:RegisterTaskDefinition the
+  caller can also define an arbitrary task container that runs under R.
+  Any code the principal supplies runs with R's authority. When R's
+  effective permissions exceed the principal's own, this is a
+  privilege-escalation path — and on EC2 launch type, combined with an
+  IMDS-exposed container instance (CTL.ECS.IMDS.INSTANCEROLE.001), it
+  reaches the instance role too. The .present boolean, computed
+  upstream, is set for iam:PassRole, ecs:RegisterTaskDefinition and
+  ecs:RunTask together, so a principal without
+  ecs:RegisterTaskDefinition may not be reported. Permissions are
+  resolved across inline + attached managed policies (ecs:*), so a role
+  granted ECS admin still fires.
 
   The ECS equivalent of CTL.IAM.ESCALATE.PASSROLE.SUBMITJOB.001; mirrors
   CTL.IAM.ESCALATE.PASSROLE.CREATEJOB.001 (Glue). Inspired by Doyensec
-  CloudsecTidbits No. 3 (the pattern applies to ECS EC2 launch type). Lab:
-  github.com/doyensec/cloudsec-tidbits.
+  CloudsecTidbits No. 3 (the pattern applies to ECS EC2 launch type).
+  Lab: github.com/doyensec/cloudsec-tidbits.
 domain: identity
 severity: high
 scope: compound
@@ -54,13 +60,22 @@ observation_fields:
   - identity.escalation.passrole_runtask.present
 remediation:
   description: >
-    Principal has an ECS-mediated escalation path: its iam:PassRole reaches a
-    role whose effective permissions exceed its own, ecs:RegisterTaskDefinition
-    lets it author tasks under that role, and ecs:RunTask lets it run them.
+    Principal has an ECS-mediated escalation path: its iam:PassRole
+    reaches a role whose effective permissions exceed its own, and
+    ecs:RunTask lets it run its own command under that role, in a task
+    definition it registers or in one that already exists.
   action: >
-    Scope iam:PassRole to a role whose effective permissions do not exceed the
-    principal's, or remove ecs:RegisterTaskDefinition. If task authoring is
-    required, restrict iam:PassRole with a Condition on the target role ARN.
+    Limit the Resource of iam:PassRole to roles that give no more access
+    than the principal has. This closes every ECS path below. Removing
+    ecs:RegisterTaskDefinition alone leaves the attack open. With
+    iam:PassRole, each of these is enough alone: ecs:RunTask and
+    ecs:StartTask, which can replace the task role and the command of an
+    existing task definition, and ecs:CreateExpressGatewayService, which
+    runs any image under a passed role. If you can't limit iam:PassRole,
+    remove all three, and also ecs:RegisterTaskDefinition, because
+    ecs:CreateService, ecs:UpdateService and ecs:CreateTaskSet can run
+    what it registers. The condition iam:PassedToService limits the
+    service, not the role, so it isn't enough alone.
   example: |
     {
       "identity": {

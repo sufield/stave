@@ -42,6 +42,13 @@ attached managed policies (`AWSBatchFullAccess`, `batch:*`, `ecs:*`).
 | `identity.escalation.passrole_submitjob.present` | bool | Principal has `iam:PassRole` (to a role whose effective perms exceed its own) + `batch:RegisterJobDefinition` + `batch:SubmitJob` (incl. via `batch:*`/`AWSBatchFullAccess`). Reused for `CTL.IAM.ESCALATE.PASSROLE.SUBMITJOB.001`. |
 | `identity.escalation.passrole_runtask.present` | bool | Same for ECS: `iam:PassRole` + `ecs:RegisterTaskDefinition` + `ecs:RunTask` (incl. via `ecs:*`). `CTL.IAM.ESCALATE.PASSROLE.RUNTASK.001`. |
 
+These booleans don't cover every way in. `ecs:RunTask` with `iam:PassRole` is
+enough without `ecs:RegisterTaskDefinition` (`overrides.taskRoleArn`).
+`batch:SubmitJob` alone can run a command under the role of a job definition
+that already exists (`containerOverrides.command`). To reach the instance role,
+neither needs `iam:PassRole` if the definition has no role: a job or task needs
+no role of its own to reach the host IMDS.
+
 ## Compound chain — `escalation_chain_present` inputs
 
 The reasoning spec joins four conditions; the collector resolves each, treating

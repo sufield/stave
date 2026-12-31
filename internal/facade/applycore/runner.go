@@ -106,6 +106,7 @@ type Inputs struct {
 	AcknowledgmentRules *policy.AcknowledgmentConfig
 	ExceptionRules      *policy.ExceptionConfig
 	Tracer              ports.Tracer
+	CacheDir            string // where reports are cached; empty means no cache
 
 	// ObservationRepo, when non-nil, overrides the default directory-based
 	// observation loader — used by the CLI's stdin path (`apply -o -`) to
@@ -263,6 +264,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	assessmentCfg := appeval.NewConfig(plan, opts...)
 	assessmentCfg.Clock = clock
 	assessmentCfg.BuildVersion = version.String
+	assessmentCfg.CacheDir = in.CacheDir
 	assessmentCfg.ActivePolicies = controls
 	assessmentCfg.KnownControlIDs = knownIDs
 	assessmentCfg.UnloadedControlIDs = unloadedIDs

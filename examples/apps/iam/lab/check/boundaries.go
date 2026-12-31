@@ -34,13 +34,17 @@ func checkBoundaries(ctx context.Context, ps utils.Settings, ls lab.Settings, co
 	if err != nil {
 		return []string{fmt.Sprintf("boundaries: %v", err)}, nil
 	}
-	for _, kind := range []string{"user", "role"} {
-		for name, open := range map[string]bool{"open-one": true, "open-two": true, "blocked-three": false, "blocked-aws": false} {
-			l := lab.Lab{Principal: kind + "/boundaries-" + name, Control: "CTL.IAM.ESCALATE.CREATEACCESSKEY.001"}
-			if l.DetectedIn(findings, ls.Account) != open {
-				wrong = append(wrong, fmt.Sprintf("%s: problem found %t, want %t", l.Principal, !open, open))
-			}
-		}
+	// Not the "blocked" ones: their boundary doesn't allow it.
+	open := lab.Lab{
+		Principals: []string{"user/boundaries-open-one", "user/boundaries-open-two", "role/boundaries-open-one", "role/boundaries-open-two"},
+		Controls:   []string{"CTL.IAM.ESCALATE.CREATEACCESSKEY.001"},
+	}
+	missing, extra := open.Diff(findings, ls.Account)
+	for _, m := range missing {
+		wrong = append(wrong, "boundaries: missing "+m)
+	}
+	for _, e := range extra {
+		wrong = append(wrong, "boundaries: extra "+e)
 	}
 	return wrong, nil
 }

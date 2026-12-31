@@ -22,7 +22,8 @@ PROBLEM  An attacker could steal the keys of this server's role
 
   Server  i-010298f71b9b64cc6
   Why     It hands out role keys without a token. A software flaw could leak
-          them to anyone on the internet.
+          them to whoever can reach the server. This app doesn't check which
+          ports are open.
 
 FIX IT
 

@@ -102,6 +102,7 @@ func applyInputs(cfg Config) applycore.Inputs {
 		AcknowledgmentRules: cfg.AcknowledgmentRules,
 		ExceptionRules:      cfg.ExceptionRules,
 		Tracer:              cfg.Tracer,
+		CacheDir:            cfg.CacheDir,
 		SkipChains:          cfg.SkipChains,
 		ControlIDPrefix:     cfg.ControlIDPrefix,
 	}
