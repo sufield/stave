@@ -88,7 +88,14 @@ func TestBaselineSaveAtTheSameTime(t *testing.T) {
 	saveReport(t, dir, "missing", "none.json", "--include-atomic")
 	base := filepath.Join(dir, "base.json")
 	writeFile(t, base, []byte("old"))
-	before, err := os.Stat(base)
+	// Keep the old file open: Linux may give a deleted file's number to a new one,
+	// and os.SameFile would then take the new file for the old one.
+	old, err := os.Open(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer old.Close()
+	before, err := old.Stat()
 	if err != nil {
 		t.Fatal(err)
 	}
