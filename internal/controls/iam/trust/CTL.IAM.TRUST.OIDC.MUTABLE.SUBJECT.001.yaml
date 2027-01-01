@@ -164,6 +164,15 @@ tests:
           trust:
             oidc:
               has_oidc_trust: false
+  - name: "role with no OIDC data is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/no-oidc-data"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
   - name: "gitlab mutable project_path fires"
     verdict: VIOLATION
     asset:
