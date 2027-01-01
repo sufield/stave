@@ -12859,6 +12859,8 @@ contracts:
 
   - field: identity.role.cross_env_prod_access
     type: boolean
+    postcondition: >
+      True if this identity is outside production and its permissions reach into production: they allow actions on production resources, or sts:AssumeRole on a production role. It belongs on the identity that reaches in, never on the production role. For a production role that a lower environment can reach, use identity.role.cross_env.reachable_from_lower_env.
     consumers:
       - CTL.IAM.CROSS.ENV.001
       - CTL.IAM.TRUST.CROSSENV.ELEVATION.001

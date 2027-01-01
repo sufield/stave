@@ -1,6 +1,6 @@
 {
   "schema_version": "out.v0.1",
-  "kind": "ATTESTATION",
+  "kind": "COMPARISON",
   "run": {
     "sla_threshold": "168h0m0s",
     "tool_version": "edge",

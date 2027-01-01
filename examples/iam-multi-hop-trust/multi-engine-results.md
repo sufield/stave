@@ -8,7 +8,8 @@ against each fixture's observation snapshots.
 
 ### `remediated`
 
-- **CEL** — 0 finding(s) (COMPLIANT)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.IAM.RECON.SIMULATE.001`, `CTL.IAM.RECON.VICTIM.SELECTION.001`
 - **SMT (Z3 / cvc5 / Yices)** — query: unsat
 - **Soufflé** — 6 reach / 0 anon / 0 self-reg
 - **Clingo** — no violations
@@ -18,12 +19,13 @@ against each fixture's observation snapshots.
 - **TLA+** — UNSAFE
 - **Game theory** — $1500
 
-- *fact export*: `jsonl` 64 lines / `smt2` 498 lines
-- *runtime*: 4.13s
+- *fact export*: `jsonl` 72 lines / `smt2` 486 lines
+- *runtime*: 3.7s
 
 ### `vulnerable`
 
-- **CEL** — 0 finding(s) (COMPLIANT)
+- **CEL** — 2 finding(s) (NON_COMPLIANT)
+  - controls fired: `CTL.IAM.RECON.SIMULATE.001`, `CTL.IAM.RECON.VICTIM.SELECTION.001`
 - **SMT (Z3 / cvc5 / Yices)** — query: sat
 - **Soufflé** — 10 reach / 0 anon / 0 self-reg
 - **Clingo** — 1 kind(s): privesc_chain_2hop
@@ -33,8 +35,23 @@ against each fixture's observation snapshots.
 - **TLA+** — UNSAFE
 - **Game theory** — $2300
 
-- *fact export*: `jsonl` 65 lines / `smt2` 504 lines
-- *runtime*: 4.33s
+- *fact export*: `jsonl` 73 lines / `smt2` 491 lines
+- *runtime*: 2.77s
+
+## Why `remediated` still has findings
+
+The fix removes the path from `developer` to `admin-role`: `operator-role`
+no longer trusts `onboarding-role`. The SMT query shows it (`sat` before,
+`unsat` after).
+
+It doesn't change `admin-role` itself. In both folders that role allows `*`
+on `*`, and the snapshot has no service control policy that limits it. So it
+may also list identities and simulate policies, and both controls report
+that. They are right: the path is closed, the role is still too powerful.
+To clear them, give `admin-role` only the actions it needs.
+
+The CEL line uses the built-in catalog. The example's own control is a
+placeholder that never reports anything.
 
 ## Reading the matrix
 

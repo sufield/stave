@@ -63,6 +63,12 @@ func TestHelpNamesRealFlags(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	anywhere := map[string]bool{"help": true}
+	walk(app.Root, func(c *cobra.Command) {
+		note := func(f *pflag.Flag) { anywhere[f.Name] = true }
+		c.LocalFlags().VisitAll(note)
+		c.PersistentFlags().VisitAll(note)
+	})
 	defaults := 0
 	walk(app.Root, func(c *cobra.Command) {
 		if c.Name() == "help" || c.Name() == "completion" {
@@ -95,6 +101,9 @@ func TestHelpNamesRealFlags(t *testing.T) {
 				continue // checked above, with the flags of the command it calls
 			}
 			for _, m := range longFlag.FindAllStringSubmatch(line, -1) {
+				if c == app.Root && !anywhere[m[1]] {
+					t.Errorf("the help of stave names --%s, which no command has: %s", m[1], strings.TrimSpace(line))
+				}
 				if flag(m[1]) == nil && c != app.Root && m[1] != "help" {
 					t.Errorf("%s: its help names --%s, which it doesn't have: %s", c.CommandPath(), m[1], strings.TrimSpace(line))
 				}

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T175142Z-6d629d6",
+    "tool_version": "edge-20270101T012815Z-55d98ea-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -1635,6 +1635,30 @@
   ],
   "indeterminate": [
     {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "private-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "public-phi-bucket",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.ACCESS.002",
       "control_name": "No Wildcard Principal Policies",
       "severity": "high",
@@ -2458,7 +2482,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens1338710252",
       "observations": "observations"
     }
   }

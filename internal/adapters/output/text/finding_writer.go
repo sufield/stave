@@ -70,7 +70,8 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 
 	w.writeHeader(d, &result)
 	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
-		w.writeNoViolationsSummary(d)
+		w.writeNoViolationsSummary(d, len(result.WithinLimit))
+		w.writeWithinLimit(d, result.WithinLimit)
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		w.writeUnlistedKinds(d, result.UnlistedKinds)
@@ -88,6 +89,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	writeUncheckedChains(d, result.UncheckedChains)
 	w.writeAttackStageSummary(d, &result)
 	w.writeRemediationGroups(d, remFindings)
+	w.writeWithinLimit(d, result.WithinLimit)
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
 	w.writeUnlistedKinds(d, result.UnlistedKinds)
@@ -107,7 +109,8 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 
 	w.writeHeader(d, &result)
 	if !result.HasFindings() && !result.HasChainFindings() { // markers alone can complete a chain
-		w.writeNoViolationsSummary(d)
+		w.writeNoViolationsSummary(d, len(result.WithinLimit))
+		w.writeWithinLimit(d, result.WithinLimit)
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		w.writeUnlistedKinds(d, result.UnlistedKinds)
@@ -119,6 +122,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	}
 
 	w.writeConciseTable(d, enriched)
+	w.writeWithinLimit(d, result.WithinLimit)
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
 	w.writeUnlistedKinds(d, result.UnlistedKinds)
@@ -156,6 +160,8 @@ func writeConciseNearMiss(d *drawer, result *evaluation.ComplianceReport) {
 	switch nm.MissingControlState {
 	case findings.MissingControlUndecided:
 		state = " (undecided: data is missing)"
+	case findings.MissingControlWithinLimit:
+		state = " (within its time limit: already unsafe)"
 	case findings.MissingControlNotEvaluated:
 		state = " (not evaluated)"
 	}
@@ -298,27 +304,21 @@ func (w *FindingWriter) writeHeader(d *drawer, result *evaluation.ComplianceRepo
 	d.f("\nRun: %s (max-unsafe: %s)\n",
 		result.Run.EvalTime.Format("2006-01-02 15:04:05 UTC"),
 		result.Run.MaxUnsafeDuration.String())
-	w.writeAttestationStatus(d, result)
+	if s := result.Scope.String(); s != "" {
+		d.f("Not checked: %s\n", s)
+	}
+	if s := result.Omitted.String(); s != "" {
+		d.f("Left out of this report: %s\n", s)
+	}
 	d.f("\n")
 }
 
-func (w *FindingWriter) writeAttestationStatus(d *drawer, result *evaluation.ComplianceReport) {
-	att := result.Metadata.Attestation
-	if att == nil {
-		return
+func (w *FindingWriter) writeNoViolationsSummary(d *drawer, withinLimit int) {
+	if withinLimit > 0 {
+		d.f("No violations yet: %s found an unsafe asset that is still inside its time limit.\n", plural(withinLimit, "check", "checks"))
+	} else {
+		d.f("No violations found.\n")
 	}
-	switch att.Status {
-	case evaluation.AttestationVerified:
-		d.f("Attestation: VERIFIED (key: %s)\n", att.KeyFingerprint)
-	case evaluation.AttestationFailed:
-		d.f("Attestation: FAILED — DATA INTEGRITY COMPROMISED\n")
-	case evaluation.AttestationUnsigned:
-		d.f("Attestation: UNSIGNED\n")
-	}
-}
-
-func (w *FindingWriter) writeNoViolationsSummary(d *drawer) {
-	d.f("No violations found.\n")
 	if !env.Demo.IsTrue() {
 		d.f("\nNext step: run `stave apply` after remediation snapshots to confirm no regressions.\n")
 	}
@@ -329,7 +329,7 @@ func (w *FindingWriter) writeNoViolationsSummary(d *drawer) {
 func (w *FindingWriter) writeViolationsFromEnriched(d *drawer, result *evaluation.ComplianceReport, enriched []remediation.Finding) {
 	d.ln("Violations")
 	d.ln("----------")
-	w.writeViolationDomainSummary(d, result.Checks)
+	w.writeViolationDomainSummary(d, result)
 
 	if d.err != nil {
 		return
@@ -414,15 +414,19 @@ func writeExemptedAssets(d *drawer, enriched *appcontracts.EnrichedResult) {
 	}
 }
 
-func (w *FindingWriter) writeViolationDomainSummary(d *drawer, rows []evaluation.ResourceCheck) {
-	domainCounts := GroupViolationsByDomain(rows)
+func (w *FindingWriter) writeViolationDomainSummary(d *drawer, result *evaluation.ComplianceReport) {
+	domainCounts := CountByDomain(result)
 	if len(domainCounts) == 0 {
 		return
 	}
 
 	d.ln("  By domain:")
 	for _, dc := range domainCounts {
-		d.f("    - %s: %d\n", string(dc.Domain), dc.Count)
+		d.f("    - %s: %d", string(dc.Domain), dc.Violations)
+		if dc.Undecided > 0 {
+			d.f(" (%d undecided)", dc.Undecided)
+		}
+		d.f("\n")
 	}
 	d.f("\n")
 }
@@ -519,6 +523,30 @@ func plural(n int, one, many string) string {
 		return fmt.Sprintf("%d %s", n, one)
 	}
 	return fmt.Sprintf("%d %s", n, many)
+}
+
+// writeWithinLimit lists the assets that are unsafe now but still inside the
+// time limit of the control, the first one due on top.
+func (w *FindingWriter) writeWithinLimit(d *drawer, items findings.ThresholdItems) {
+	if len(items) == 0 {
+		return
+	}
+	assets := map[asset.ID]struct{}{}
+	for i := range items {
+		assets[items[i].AssetID] = struct{}{}
+	}
+	d.f("\nWithin limit (%s on %s) — unsafe now, and a violation after the due date\n",
+		plural(len(items), "check", "checks"), plural(len(assets), "asset", "assets"))
+	d.ln(strings.Repeat("-", 50))
+	for i := range items {
+		id := stripControlChars(string(items[i].AssetID))
+		if !w.Verbose {
+			id = shortAssetID(id)
+		}
+		d.f("  %-44s %s\n", items[i].ControlID, id)
+		d.f("             Due %s (first seen unsafe %s, limit %s)\n", items[i].DueAt.UTC().Format(time.RFC3339),
+			items[i].FirstUnsafeAt.UTC().Format(time.RFC3339), kernel.FormatDurationHuman(items[i].Threshold))
+	}
 }
 
 // writeIndeterminate renders the indeterminate section — controls that

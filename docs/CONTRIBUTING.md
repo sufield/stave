@@ -73,7 +73,7 @@ clean binary with only the commands they need.
 ### What adopters get
 
 `make build` (or `go install`) produces a single binary with all
-production commands: `apply`, `validate`, `diagnose`, `ci`, `attest`,
+production commands: `apply`, `validate`, `diagnose`, `ci`,
 `bundle`, `catalog`, `discover`, `readiness`, and more.
 Run `stave --help` to see the full list.
 
@@ -411,8 +411,8 @@ When filing a bug report, include a minimal, deterministic reproduction. See the
 
 ## Scope
 
-Stave evaluates AWS cloud configurations across 93 services, 3000+
-controls, and 630+ compound chains.
+Stave evaluates cloud configurations, AWS first, with 3,337 controls
+and 723 compound chains (counted Dec 31, 2026).
 
 ## Vocabulary
 

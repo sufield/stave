@@ -96,7 +96,7 @@ classification: state_assertion
 func runStave(t *testing.T, args ...string) ([]byte, int) {
 	t.Helper()
 	cmd := exec.Command("stave", args...)
-	cmd.Env = append(os.Environ(), "STAVE_DISABLE_ASSESSMENT_CACHE=1")
+	cmd.Env = append(os.Environ(), "STAVE_ASSESSMENT_CACHE=")
 	out, err := cmd.Output()
 	var ee *exec.ExitError
 	if err != nil && !errors.As(err, &ee) {
@@ -256,7 +256,7 @@ func TestMaxUnsafeZero(t *testing.T) {
 	}{
 		"apply":            {append([]string{"apply"}, args...), 5, 3},
 		"ci gate":          {append([]string{"ci", "gate", "--policy", "fail_on_overdue_upcoming"}, args...), 5, 3},
-		"diagnose finding": {append([]string{"diagnose", "finding", "--control-id", "CTL.TEST.PUBLIC.001", "--asset-id", "b"}, args...), 4, 0},
+		"diagnose finding": {append([]string{"diagnose", "finding", "--control-id", "CTL.TEST.PUBLIC.001", "--asset-id", "b"}, args...), 2, 0},
 		"diff":             {slices.Concat([]string{"diff", filepath.Join(safe, "obs"), filepath.Join(dir, "obs")}, controls, at), 0, 3},
 	} {
 		t.Run(name, func(t *testing.T) {

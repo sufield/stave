@@ -105,3 +105,13 @@ func (p ParamRef) String() string { return string(p) }
 
 // IsZero reports whether the reference is empty. Supports yaml omitempty.
 func (p ParamRef) IsZero() bool { return p == "" }
+
+// DecidesOnAbsence reports whether the operator has a defined answer when the
+// field is absent. For the others a missing field leaves the result unknown.
+func DecidesOnAbsence(op Operator) bool {
+	switch op {
+	case OpMissing, OpPresent, OpAnyIdentityMatch:
+		return true
+	}
+	return false
+}

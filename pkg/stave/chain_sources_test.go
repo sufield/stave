@@ -64,7 +64,6 @@ func TestChainSources_Apply(t *testing.T) {
 	builtin := []string{"classified_data_unprotected_storage", "public_phi_exposure"}
 	own, other := chainFolder(t, "acme_public"), chainFolder(t, "zeta_public")
 	cache := t.TempDir()
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
 	for range 2 { // the second time from the cache
 		for _, tc := range []struct{ sources, want []string }{
 			{nil, builtin},

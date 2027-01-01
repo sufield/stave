@@ -19,13 +19,18 @@ import (
 // [fromReportAssessment] so callers in `cmd/` and external library
 // users see the same public shape they would from a fresh [Apply]
 // call. Pair it with [DiffAssessments] to compare a saved run with a
-// new one.
+// new one. A file that leaves results out, because of a filter flag or because
+// it lists only chains, is refused with [ErrInvalidInput].
 func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
 		return nil, fmt.Errorf("read assessment: %w", err)
 	}
-	return parseAssessment(data)
+	a, err := parseAssessment(data)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return a, nil
 }
 
 // Acceptance is what an acceptance file accepts. Its fields go into the
@@ -71,11 +76,14 @@ func (a *Assessment) HasChainFindings() bool {
 
 // parseAssessment decodes `stave apply --format json` output held in
 // memory into the public [Assessment] view. A decode failure wraps
-// [ErrInvalidInput].
+// [ErrInvalidInput], as does output that leaves results out.
 func parseAssessment(data []byte) (*Assessment, error) {
 	var internalAsmt report.Assessment
 	if err := json.Unmarshal(data, &internalAsmt); err != nil {
 		return nil, fmt.Errorf("parse assessment: %w: %w", err, ErrInvalidInput)
+	}
+	if err := internalAsmt.RequireAllResults(); err != nil {
+		return nil, fmt.Errorf("%w: %w", err, ErrInvalidInput)
 	}
 	return fromReportAssessment(&internalAsmt), nil
 }

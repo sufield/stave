@@ -533,7 +533,7 @@ func buildTestCases() []TestCase {
 				}]
 			}`,
 			Actions: []string{"iam:PassRole", "iam:PutUserPolicy", "iam:AttachUserPolicy"},
-			Notes:   "Boundary allows only S3+PassRole — Stave blocks entire iam:* wildcard (boundary overapproximation). AWS does not see boundary (semantic difference).",
+			Notes:   "Boundary allows only S3+PassRole, so of iam:* only PassRole is left. The AWS check does not see the boundary (semantic difference).",
 		},
 		{
 			Name: "explicit-deny-passrole",

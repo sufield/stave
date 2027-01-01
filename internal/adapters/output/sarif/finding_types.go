@@ -11,6 +11,8 @@ type sarifReport struct {
 type sarifRun struct {
 	Tool    sarifTool     `json:"tool"`
 	Results []sarifResult `json:"results"`
+	// Properties says what the results leave out.
+	Properties map[string]any `json:"properties,omitempty"`
 }
 
 type sarifTool struct {

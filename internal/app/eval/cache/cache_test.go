@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
@@ -56,18 +57,42 @@ func TestCache_RoundTrip(t *testing.T) {
 	}
 }
 
-func TestCache_DisabledByEnv(t *testing.T) {
-	t.Setenv(disableEnv, "1")
+// Over the limit, the oldest reports go first. Files that aren't the cache's stay.
+func TestCache_RemovesTheOldestReports(t *testing.T) {
 	dir := t.TempDir()
 	c := New(dir)
-	if err := c.Persist(sampleKey(), sampleReport()); err != nil {
-		t.Fatalf("persist under kill-switch should be a no-op: %v", err)
+	other := filepath.Join(dir, "notes.json")
+	if err := os.WriteFile(other, make([]byte, 1<<16), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if entries, _ := os.ReadDir(dir); len(entries) != 0 {
-		t.Fatalf("kill-switch must not write files: %d entries", len(entries))
+	keys := make([]Key, 4)
+	for i := range keys {
+		keys[i] = sampleKey()
+		keys[i].ControlsDigest = string(rune('a' + i))
+		if i == 3 { // room for two reports
+			info, err := os.Stat(c.path(keys[0]))
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.maxBytes = 2*info.Size() + 1
+		}
+		if err := c.Persist(keys[i], sampleReport()); err != nil {
+			t.Fatal(err)
+		}
+		// Saved long ago, the first report first. The last one keeps its time.
+		if old := time.Now().Add(time.Duration(i-10) * time.Hour); i < 3 {
+			if err := os.Chtimes(c.path(keys[i]), old, old); err != nil {
+				t.Fatal(err)
+			}
+		}
 	}
-	if _, ok := c.Load(sampleKey()); ok {
-		t.Fatal("kill-switch must short-circuit Load")
+	for i, want := range []bool{false, false, true, true} {
+		if _, ok := c.Load(keys[i]); ok != want {
+			t.Errorf("report %d in the cache: %v, want %v", i, ok, want)
+		}
+	}
+	if _, err := os.Stat(other); err != nil {
+		t.Errorf("a file that isn't the cache's: %v", err)
 	}
 }
 

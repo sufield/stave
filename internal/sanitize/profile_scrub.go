@@ -22,11 +22,10 @@ const SanitizedValue = "[SANITIZED]"
 // SensitiveArgNames are complete flag names (normalized, lowercase) known to
 // carry sensitive values.
 var SensitiveArgNames = map[string]struct{}{
-	"private_key":          {},
-	"private_key_out":      {},
-	"integrity_public_key": {},
-	"public_key_out":       {},
-	"authorization":        {},
+	"private_key":     {},
+	"private_key_out": {},
+	"public_key_out":  {},
+	"authorization":   {},
 }
 
 // SensitiveTokens aliases kernel.SensitiveTokens so existing importers

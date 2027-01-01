@@ -13,6 +13,11 @@ options:
       usage: asset ARN or ID (required)
     - name: control-id
       usage: control ID (required)
+    - name: controls
+      shorthand: i
+      default_value: '[]'
+      usage: |
+        Control sources: a directory of control YAML, or "builtin" for the built-in catalog (repeatable or comma-separated; default: builtin). Example: --controls builtin,./my-controls (env: STAVE_CONTROLS)
     - name: expires
       usage: expiry date YYYY-MM-DD
     - name: file

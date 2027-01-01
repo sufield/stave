@@ -1,5 +1,9 @@
 # Reasoning Engine Inventory
 
+The engines below are example programs in this repository. The public
+reasoning app uses three: Z3, cvc5 and Soufflé. `stave-reason` and
+`stave-grc`, which the examples call, aren't public.
+
 Output of Phase 1 — exhaustive scan of `examples/`, `docs/`, and
 `internal/adapters/graph/` for every reasoning engine or downstream
 export pathway with a working example AND a committed golden output.
@@ -50,7 +54,7 @@ that re-derives the output, the script was spot-checked but not
 re-run end-to-end during inventory (the golden file is the
 artifact; the script is the producer).
 
-The nine engines in the first two tables each have:
+The nine examples in the first two tables (eight engines and the evidence packs) each have:
 
 1. A reproducible input pipeline (`stave-reason export sir --format <...>`
    plus an example-local conversion script when needed).

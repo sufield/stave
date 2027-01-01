@@ -1,0 +1,20 @@
+{
+  "RoleDetailList": [
+    {
+      "RoleName": "release",
+      "Arn": "arn:aws:iam::333333333333:role/release",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "codebuild.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      }
+    }
+  ]
+}

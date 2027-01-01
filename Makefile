@@ -1,4 +1,4 @@
-.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public check-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check docs-guide-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check test-agent-tools deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
+.PHONY: all build examples-check test test-fast test-changed test-safe test-run test-watch test-slow test-integration test-docs test-e2e test-ci test-coverage test-compliance cover-report clean-cover arch-lint arch-graph arch-test grit-check lint lint-fix lint-debt fmt vet tidy clean install run run-now check ci e2e determinism reproduce-release release-local release-check release help sync-skills gofixer imports imports-check sync-public check-public fuzz bench demo-check verify-encoding-demos verify-encoding-controls verify-encoding-e2e regenerate-goldens-strict regenerate-goldens docs-controls docs-controls-check docs-commands docs-commands-check docs-commands-catalog docs-commands-catalog-check docs-site docs-site-check docs-catalog-check docs-guide-check stave-utils-present sync-guide sync-guide-check docs-coverage docs-coverage-check metrics golden-update-all golden-update golden-one golden-fixture attack-stage-check domain-check test-agent-tools deadcode-check sync-iamauth sync-iamauth-diff triage quarterly-audit quarterly-save compliance-diff ttc-validate validate-universals validate-bidirectional validate-reachability validate-checklists validate-embed gen-contract validate-contract lint-patterns lint-patterns-test lint-patterns-all check-no-dup-arn check-no-coauthor rules-status export-for-lean wa-lens stave-reason-present
 # Binary name
 BINARY=stave
 
@@ -286,21 +286,16 @@ arch-graph:
 lint:
 	$(GOLINT) run ./...
 
-## lint-patterns: Run ast-grep structural bug pattern detection
+## lint-patterns: Run the ast-grep bug pattern rules on the changed Go files
+##
+##   make lint-patterns                     # since the previous commit
+##   make lint-patterns BASE=origin/main    # everything since origin/main
 lint-patterns:
-	@command -v ast-grep >/dev/null 2>&1 || { echo "ast-grep not installed — run: npm i -g @ast-grep/cli"; exit 1; }
-	@CHANGED=$$(git diff --name-only HEAD~1 -- '*.go' 2>/dev/null || git diff --name-only --cached -- '*.go'); \
-	if [ -z "$$CHANGED" ]; then \
-		echo "lint-patterns: no changed Go files"; \
-	else \
-		FILES=$$(echo "$$CHANGED" | grep -v '_test\.go$$' | grep -v '/tools/' | grep -v '/iam/arn\.go$$' | grep -v '^vendor/'); \
-		if [ -z "$$FILES" ]; then \
-			echo "lint-patterns: no scannable Go files (all test/tool/canonical)"; \
-		else \
-			echo "lint-patterns: scanning $$(echo "$$FILES" | wc -l | tr -d ' ') changed Go files"; \
-			echo "$$FILES" | xargs ast-grep scan -c sgconfig.yml; \
-		fi \
-	fi
+	@BASE="$(BASE)" bash scripts/lint-patterns.sh
+
+## lint-patterns-test: Test lint-patterns with Stave as the repo and in a subfolder
+lint-patterns-test:
+	@bash scripts/lint-patterns_test.sh
 
 ## lint-patterns-all: Run ast-grep against all non-test Go source
 lint-patterns-all:
@@ -535,8 +530,8 @@ check: fmt vet lint arch-lint stale-terminology-check check-unsafe-writes deadco
 semantic-diff: stave-utils-present
 	@$(STAVE_UTILS_GO) run zepho.local/stave-utils/semantic-diff $(ARGS)
 
-## ci: CI pipeline (tidy, check, build, agent tool wrapper)
-ci: tidy check build test-agent-tools
+## ci: CI pipeline (tidy, check, build, agent tool wrapper, sync guard)
+ci: tidy check build test-agent-tools check-sync-test
 
 ## regenerate-goldens: Batch-regenerate all fixture goldens and report a categorized diff
 ##
@@ -1401,7 +1396,8 @@ check-public: stave-utils-present
 	@$(GOCMD) run $(STAVE_UTILS)/check-public/main.go
 
 ## sync: Sync to public repo (calls sync-skills automatically so the
-##       monorepo's external-but-published assets ride along)
+##       monorepo's external-but-published assets ride along). Stops first
+##       if the public main has commits whose changes aren't in this repo.
 sync: sync-skills
 	@echo "Run make check-public first: a test that reads a folder that sync leaves out fails only in the public repo."
 	@if [ ! -d "$(PUBLIC_DEST)/.git" ]; then \
@@ -1434,7 +1430,25 @@ endif
 SKILLS_SRC = ../skills/superpowers/
 SKILLS_DST = $(PUBLIC_DEST)/skills/superpowers/
 
-sync-skills:
+# Runs before both syncs write. A public repo without commits has nothing to lose.
+.PHONY: check-sync
+check-sync:
+	@if git -C "$(PUBLIC_DEST)" rev-parse -q --verify HEAD >/dev/null 2>&1; then \
+		bash $(STAVE_UTILS)/check-sync/check-sync.sh "$(PUBLIC_DEST)" $(SYNC_EXCLUDES); \
+	fi
+
+## check-sync-test: Test check-sync with the real `make sync` on small repos
+##
+## The public repo has no stave-utils and no sync, so there it does nothing.
+.PHONY: check-sync-test
+check-sync-test:
+	@if [ -f $(STAVE_UTILS)/check-sync/check-sync_test.sh ]; then \
+		bash $(STAVE_UTILS)/check-sync/check-sync_test.sh; \
+	else \
+		echo "check-sync-test: skipped, because stave-utils isn't part of this repo"; \
+	fi
+
+sync-skills: check-sync
 	@if [ ! -d "$(SKILLS_SRC)" ]; then \
 		echo "Error: $(SKILLS_SRC) does not exist relative to the stave/ Makefile."; \
 		echo "The Superpowers skills tree should be at the monorepo root."; \

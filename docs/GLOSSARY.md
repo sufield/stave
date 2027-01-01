@@ -25,7 +25,7 @@ This glossary maps Stave's internal terminology to security industry standards
 | **Exposure Lifecycle** | The full history of an asset's exposure windows across all snapshots. Used for recurrence detection. |
 | **SLA Threshold** | The maximum allowed unsafe duration (`--max-unsafe`). Findings fire when the unsafe duration exceeds this threshold. |
 | **Security State** | The overall evaluation result: `COMPLIANT`, `AT_RISK`, `INCONCLUSIVE`, or `NON_COMPLIANT`. |
-| **Verdict** | Per-control×asset evaluation result: `PASS`, `VIOLATION`, `SKIPPED`, `INCONCLUSIVE`, or `NOT_APPLICABLE`. |
+| **Verdict** | Per-control×asset evaluation result: `PASS`, `VIOLATION`, `WITHIN_LIMIT` (unsafe now, but still inside the control's time limit), `SKIPPED`, `INCONCLUSIVE`, or `NOT_APPLICABLE`. |
 | **Confidence** | How certain the engine is about a verdict: `HIGH`, `MEDIUM`, or `LOW`. Affected by observation coverage gaps. |
 
 ## Control Types
@@ -53,10 +53,11 @@ This glossary maps Stave's internal terminology to security industry standards
 
 | Term | Definition |
 |---|---|
-| **Logic Trace** | A structured audit trail (`trace.v0.1` JSON) recording every decision the engine makes during evaluation. One assessment per control×asset pair. |
-| **Proof of Pass** | Positive evidence that a control was evaluated and the asset was compliant — not just absence of a finding. Captured in the trace. |
+| **Logic Trace** | A structured audit trail (`trace.v0.1` JSON) recording every decision the engine makes during evaluation. One assessment per control×asset pair, with the same verdict as the report. A check that lacks data is `INCONCLUSIVE`, and its last step names the `missing_fields`. Only the trace lists passes (`PASS`), each skipped check of an exempted asset (`SKIPPED`), markers that lack their field, and controls that name no asset type and lack the fields to decide about the asset (`NOT_APPLICABLE`). |
+| **Proof of Pass** | Positive evidence that a control was evaluated and the asset was compliant — not just absence of a finding. Captured in the trace: the last step of a `PASS` lists the fields that the control read, with their values. |
 | **Assessment** | A single control×asset evaluation record in the trace. Contains ordered steps with inputs and results. |
-| **Step** | A decision point in the evaluation chain: `exemption_check`, `predicate_evaluation`, `threshold_check`, `coverage_check`, `verdict_decision`. |
+| **Step** | A decision point in the evaluation chain: `exemption_check`, `predicate_evaluation`, `threshold_check`, `coverage_check`, `verdict_decision`. The steps before the last one count a missing field as the engine does, often as unsafe. Only `verdict_decision` is the result. |
+| **Marker (trace)** | `MARKER`: a marker control found its fact. The report lists it under `marker_findings`; it is no violation. |
 
 ## Compliance Terms
 

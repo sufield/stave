@@ -642,7 +642,8 @@ func ruleToExprAnyMatch(r *policy.PredicateRule, val any, outerScope string, ide
 	}
 	fa := scopedFieldAccess(field, outerScope)
 	hf := scopedHasField(field, outerScope)
-	return fmt.Sprintf("(%s && %s.exists(__id, %s))", hf, fa, innerExpr), nil
+	return withUnknownOnAbsent(unknownOnAbsent(field, outerScope, hf))(
+		fmt.Sprintf("(%s && %s.exists(__id, %s))", hf, fa, innerExpr), nil)
 }
 
 // parseNestedPredicate converts a raw value (map[string]any from YAML) into

@@ -60,7 +60,7 @@ find internal/controls/ -name "*.yaml" | wc -l
 ls internal/controls/ | wc -l
 ```
 
-4,761 controls across 132 services. Each is a YAML file, version-controlled,
+3,337 controls (counted Dec 31, 2026). Each is a YAML file, version-controlled,
 auditable.
 
 ## Verify

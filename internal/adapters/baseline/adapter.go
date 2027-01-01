@@ -53,8 +53,8 @@ func (l *EvaluationLoader) LoadEvaluation(ctx context.Context, path string) (*re
 	if err != nil {
 		return nil, fmt.Errorf("load evaluation findings %s: %w", path, err)
 	}
-	if eval.HidesAtomicFindings() {
-		return nil, fmt.Errorf("%s: %w: %w", path, report.ErrAtomicFindingsHidden, appcontracts.ErrInvalidInput)
+	if err := eval.RequireAllResults(); err != nil {
+		return nil, fmt.Errorf("%s: %w: %w", path, err, appcontracts.ErrInvalidInput)
 	}
 	return eval, nil
 }

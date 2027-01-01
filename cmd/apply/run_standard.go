@@ -72,6 +72,8 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 	done := rt.BeginProgress("apply controls against observations")
 	res, err := applyops.EvaluateStandard(ctx, applyops.StandardRequest{
 		ControlIDAllowlist: packAllow,
+		Packs:              opts.Packs,
+		Services:           opts.Services,
 		Controls:           cfg.Controls,
 		ObservationsDir:    cfg.ObservationsDir,
 		MaxUnsafe:          opts.MaxUnsafeDuration,
@@ -81,24 +83,17 @@ func runStandardApply(ctx context.Context, cs cobraState, opts *Options, sio Sta
 		Format:             reportFormat,
 		Verbose:            cs.GlobalFlags.Verbose,
 		AckFile:            opts.AcknowledgmentFile,
-		IntegrityManifest:  opts.IntegrityManifest,
-		IntegrityPublicKey: opts.IntegrityPublicKey,
 		TracePath:          opts.TracePath,
 		AssertRecent:       opts.AssertRecent,
 		Stdin:              cs.Stdin,
 		IncludeAtomic:      opts.IncludeAtomic || opts.AllStaged,
 		FindingsOnly:       opts.FindingsOnly,
 		IndeterminateOnly:  opts.IndeterminateOnly,
-		VerifyKey:          opts.VerifyKey,
-		RequireSigned:      opts.RequireSigned,
 		ExcludeLifecycle:   opts.ExcludeLifecycle,
 	})
 	done()
 
 	if err != nil {
-		if errors.Is(err, stave.ErrAttestationFailed) {
-			return err //nolint:wrapcheck // sentinel carries the exit-code tag; re-wrapping would drop it.
-		}
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return &ui.UserError{Err: err}
 		}

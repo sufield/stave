@@ -1,6 +1,5 @@
 # The verbose view must not show an undecided control as a safeguard that
 # holds, and the next steps must name a command that exists.
-env STAVE_DISABLE_ASSESSMENT_CACHE=1
 
 # The bucket replicates to a public one. Deletions aren't replicated; whether the
 # copy is encrypted is not in the snapshot. The near miss is s3_replication_exposure.

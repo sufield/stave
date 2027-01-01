@@ -19,10 +19,15 @@ func TestComputeSummary_AllVerdicts(t *testing.T) {
 		{Verdict: "SKIPPED"},
 		{Verdict: "INCONCLUSIVE"},
 		{Verdict: "NOT_APPLICABLE"},
+		{Verdict: "MARKER"},
+		{Verdict: "WITHIN_LIMIT"},
 	}
 	s := ComputeSummary(assessments)
-	if s.TotalAssessments != 8 {
-		t.Errorf("total = %d, want 8", s.TotalAssessments)
+	if s.WithinLimit != 1 {
+		t.Errorf("within_limit = %d, want 1", s.WithinLimit)
+	}
+	if s.TotalAssessments != 10 {
+		t.Errorf("total = %d, want 10", s.TotalAssessments)
 	}
 	if s.Violations != 2 {
 		t.Errorf("violations = %d, want 2", s.Violations)
@@ -30,11 +35,17 @@ func TestComputeSummary_AllVerdicts(t *testing.T) {
 	if s.Passes != 3 {
 		t.Errorf("passes = %d, want 3", s.Passes)
 	}
+	if s.Markers != 1 {
+		t.Errorf("markers = %d, want 1", s.Markers)
+	}
 	if s.Skipped != 1 {
 		t.Errorf("skipped = %d, want 1", s.Skipped)
 	}
-	if s.Inconclusive != 2 {
-		t.Errorf("inconclusive = %d, want 2 (INCONCLUSIVE + NOT_APPLICABLE)", s.Inconclusive)
+	if s.NotApplicable != 1 {
+		t.Errorf("not_applicable = %d, want 1", s.NotApplicable)
+	}
+	if s.Inconclusive != 1 {
+		t.Errorf("inconclusive = %d, want 1", s.Inconclusive)
 	}
 }
 

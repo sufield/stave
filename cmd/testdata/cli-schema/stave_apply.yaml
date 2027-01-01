@@ -28,12 +28,12 @@ description: |-
       stderr                    Progress and diagnostic messages
 
     Cache:
-      A second run with the same inputs and --eval-time reads its report from a
-      cache. The cache is the folder stave/assessments/v1 in your cache folder:
-      ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache on Linux,
+      Off by default: Stave stores nothing. With STAVE_ASSESSMENT_CACHE=1 and
+      --eval-time, it saves the full report, and a second run with the same inputs
+      and --eval-time reads it. The cache is the folder stave/assessments/v1 in your
+      cache folder: ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache on Linux,
       %LocalAppData% on Windows. The saved reports contain ARNs, also with
-      --sanitize. Stave never deletes them, but you can. To turn the cache off, set
-      STAVE_DISABLE_ASSESSMENT_CACHE=1.
+      --sanitize. Above 500 MB, Stave deletes the oldest ones.
 
     Exit Codes:
       0   - Evaluation completed with no violations
@@ -41,7 +41,6 @@ description: |-
       3   - Violations found
       4   - Internal error
       5   - No violations, but data gaps exist: indeterminate controls, or assets no control evaluated
-      6   - Attestation verification failed (tampered or unsigned when required)
       130 - Interrupted (SIGINT)
 
     Remediation scope:
@@ -85,7 +84,8 @@ options:
         Exclude controls with these lifecycle statuses (e.g. eol,sunset)
     - name: findings-only
       default_value: "false"
-      usage: Show only confirmed findings, suppress indeterminate results
+      usage: |
+        Show only confirmed findings, suppress indeterminate results (the report says how many; stave ci gate refuses it)
     - name: format
       shorthand: f
       default_value: text
@@ -100,11 +100,8 @@ options:
         Include per-control (atomic) findings in output, not only compound findings
     - name: indeterminate-only
       default_value: "false"
-      usage: Show only indeterminate results, suppress confirmed findings
-    - name: integrity-manifest
-      usage: Path to manifest JSON containing expected hashes
-    - name: integrity-public-key
-      usage: Path to Ed25519 public key for signed manifests
+      usage: |
+        Show only indeterminate results, suppress confirmed findings (the report says how many; stave ci gate refuses it)
     - name: max-unsafe
       default_value: 168h
       usage: 'Maximum allowed unsafe duration (env: STAVE_MAX_UNSAFE)'
@@ -117,9 +114,6 @@ options:
       default_value: '[]'
       usage: |
         Scope evaluation to a concern or compliance framework pack (repeatable). Example: stave apply --pack hipaa -o snapshot/
-    - name: require-signed
-      default_value: "false"
-      usage: Refuse to evaluate unsigned (unattested) snapshots
     - name: services
       default_value: '[]'
       usage: |
@@ -131,9 +125,6 @@ options:
     - name: trace
       usage: |
         Write full step-by-step audit trace to file. Every finding already emits a compact reasoning_trace inline (rendered as prose in text output, as raw DSL in JSON/SARIF); this flag writes the full Assessment.Steps[] superset to a separate file for users who want the precise predicate-DSL form or per-step timing.
-    - name: verify-key
-      usage: |
-        Path to Ed25519 public key PEM for snapshot attestation verification
 inherited_options:
     - name: allow-symlink-output
       default_value: "false"

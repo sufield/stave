@@ -2,16 +2,22 @@ package exempt
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
 	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
+	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	"github.com/sufield/stave/internal/adapters/predicate"
 	appexempt "github.com/sufield/stave/internal/app/exempt"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/pkg/stave"
 )
 
@@ -24,7 +30,8 @@ type AcknowledgmentInput struct {
 	Approver      string
 	Expires       string
 	Compensating  string
-	ReviewCadence string // e.g. "annual", "quarterly", "90d"
+	ReviewCadence string          // e.g. "annual", "quarterly", "90d"
+	Controls      controlset.Spec // --controls: where the user's own controls are
 }
 
 // ExceptionInput parameterizes [AddException].
@@ -33,121 +40,151 @@ type ExceptionInput struct {
 	AssetID   string
 	Expires   string
 	Reason    string
+
+	Controls controlset.Spec // --controls: where the user's own controls are
+}
+
+// update changes the acceptance file. now is the time of the change, RFC3339.
+func update(file string, allowSymlink bool, command string, change func(f *appexempt.AcceptanceFile, now string) error) error {
+	now := time.Now().UTC().Format(time.RFC3339)
+	err := appexempt.Update(file, command, now, allowSymlink, func(f *appexempt.AcceptanceFile) error { return change(f, now) })
+	if errors.Is(err, fsutil.ErrLocked) {
+		return &ui.UserError{Err: err}
+	}
+	return err //nolint:wrapcheck // already "update acceptance file: ..."
 }
 
 // AddAcknowledgment appends a formal risk acceptance to the acceptance file
 // and saves it with an audit trail. It is the library entry point behind
 // `stave exempt acknowledge`.
 func AddAcknowledgment(file string, allowSymlink bool, in AcknowledgmentInput) error {
-	f, err := appexempt.Load(file)
-	if err != nil {
-		return fmt.Errorf("load acceptance file: %w", err)
-	}
 	var comps []kernel.ControlID
-	p := in.Compensating
-	for p != "" {
-		var seg string
-		seg, p, _ = strings.Cut(p, ",")
-		comps = append(comps, kernel.ControlID(seg))
+	for id := range strings.SplitSeq(in.Compensating, ",") {
+		if id = strings.TrimSpace(id); id != "" {
+			comps = append(comps, kernel.ControlID(id))
+		}
 	}
-	reviewBy := computeReviewBy(in.ReviewCadence, time.Now().UTC())
-	if addErr := f.AddAcknowledgment(appexempt.AcknowledgmentEntry{
-		ControlID:            in.ControlID,
-		AssetID:              asset.ID(in.AssetID),
-		Reason:               in.Reason,
-		Approver:             in.Approver,
-		ExpiryDate:           in.Expires,
-		ReviewBy:             reviewBy,
-		ReviewCadence:        in.ReviewCadence,
-		CompensatingControls: comps,
-	}, time.Now().UTC().Format(time.RFC3339)); addErr != nil {
-		return fmt.Errorf("add acknowledgment: %w", addErr)
+	if err := checkControls(in.Controls, in.ControlID, comps); err != nil {
+		return err
 	}
-	if saveErr := appexempt.Save(file, f, "stave exempt acknowledge", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
-		return fmt.Errorf("save acceptance file: %w", saveErr)
+	reviewBy, err := computeReviewBy(in.ReviewCadence, time.Now().UTC())
+	if err != nil {
+		return err
 	}
-	return nil
+	return update(file, allowSymlink, "stave exempt acknowledge", func(f *appexempt.AcceptanceFile, now string) error {
+		if err := f.AddAcknowledgment(appexempt.AcknowledgmentEntry{
+			ControlID:            in.ControlID,
+			AssetID:              asset.ID(in.AssetID),
+			Reason:               in.Reason,
+			Approver:             in.Approver,
+			ExpiryDate:           in.Expires,
+			ReviewBy:             reviewBy,
+			ReviewCadence:        in.ReviewCadence,
+			CompensatingControls: comps,
+		}, now); err != nil {
+			return fmt.Errorf("add acknowledgment: %w", err)
+		}
+		return nil
+	})
 }
 
 // computeReviewBy derives the next review date from a cadence string.
 // Returns "" if cadence is empty.
-func computeReviewBy(cadence string, now time.Time) string {
+func computeReviewBy(cadence string, now time.Time) (string, error) {
 	if cadence == "" {
-		return ""
+		return "", nil
 	}
 	switch strings.ToLower(cadence) {
 	case "annual", "yearly":
-		return now.AddDate(1, 0, 0).Format("2006-01-02")
+		return now.AddDate(1, 0, 0).Format("2006-01-02"), nil
 	case "semi-annual", "biannual":
-		return now.AddDate(0, 6, 0).Format("2006-01-02")
+		return now.AddDate(0, 6, 0).Format("2006-01-02"), nil
 	case "quarterly":
-		return now.AddDate(0, 3, 0).Format("2006-01-02")
+		return now.AddDate(0, 3, 0).Format("2006-01-02"), nil
 	case "monthly":
-		return now.AddDate(0, 1, 0).Format("2006-01-02")
+		return now.AddDate(0, 1, 0).Format("2006-01-02"), nil
 	default:
-		if d, err := time.ParseDuration(cadence); err == nil {
-			return now.Add(d).Format("2006-01-02")
+		d, err := kernel.ParseDuration(cadence)
+		if err != nil || d < 24*time.Hour {
+			return "", &ui.UserError{Err: fmt.Errorf("--review-cadence %q sets no review date: use annual, semi-annual, quarterly, monthly, or a duration of at least a day, such as 90d", cadence)}
 		}
-		return ""
+		return now.Add(d).Format("2006-01-02"), nil
 	}
+}
+
+// checkControls refuses an ID that no control has: the entry would never
+// apply. spec names the folders with the user's own controls, if any.
+func checkControls(spec controlset.Spec, id kernel.ControlID, compensating []kernel.ControlID) error {
+	known, err := ctlbuiltin.ControlIDs()
+	if err != nil {
+		return fmt.Errorf("list built-in controls: %w", err)
+	}
+	if dirs := spec.Dirs(); len(dirs) > 0 {
+		own, err := controlset.Spec{Sources: dirs}.Load(context.Background(), nil)
+		if err != nil {
+			return &ui.UserError{Err: fmt.Errorf("--controls: %w", err)}
+		}
+		for i := range own {
+			known = append(known, own[i].ID)
+		}
+	}
+	check := func(flag string, id kernel.ControlID) error {
+		if slices.Contains(known, id) {
+			return nil
+		}
+		return &ui.UserError{Err: fmt.Errorf("%s: no control has the ID %q, so the entry would never apply: correct the ID (docs/controls/reference lists the built-in ones), or for a control of your own, give its folder with --controls", flag, id)}
+	}
+	if err := check("--control-id", id); err != nil {
+		return err
+	}
+	for _, c := range compensating {
+		if err := check("--compensating", c); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // AddException appends an operational suppression to the acceptance file. It
 // is the library entry point behind `stave exempt except`.
 func AddException(file string, allowSymlink bool, in ExceptionInput) error {
-	f, err := appexempt.Load(file)
-	if err != nil {
-		return fmt.Errorf("load acceptance file: %w", err)
+	if err := checkControls(in.Controls, in.ControlID, nil); err != nil {
+		return err
 	}
-	ts := time.Now().UTC().Format(time.RFC3339)
-	if addErr := f.AddException(appexempt.ExceptionEntry{
-		ControlID:  in.ControlID,
-		AssetID:    in.AssetID,
-		ExpiryDate: in.Expires,
-		Reason:     in.Reason,
-	}, ts); addErr != nil {
-		return fmt.Errorf("add exception: %w", addErr)
-	}
-	if saveErr := appexempt.Save(file, f, "stave exempt except", ts, allowSymlink); saveErr != nil {
-		return fmt.Errorf("save acceptance file: %w", saveErr)
-	}
-	return nil
+	return update(file, allowSymlink, "stave exempt except", func(f *appexempt.AcceptanceFile, now string) error {
+		if err := f.AddException(appexempt.ExceptionEntry{
+			ControlID:  in.ControlID,
+			AssetID:    in.AssetID,
+			ExpiryDate: in.Expires,
+			Reason:     in.Reason,
+		}, now); err != nil {
+			return fmt.Errorf("add exception: %w", err)
+		}
+		return nil
+	})
 }
 
 // AddAssetExemption appends a scope exclusion (exempted asset pattern) to the
 // acceptance file. It is the library entry point behind `stave exempt asset`.
 func AddAssetExemption(file string, allowSymlink bool, pattern, reason string) error {
-	f, err := appexempt.Load(file)
-	if err != nil {
-		return fmt.Errorf("load acceptance file: %w", err)
-	}
-	if addErr := f.AddExemption(appexempt.ExemptionEntry{
-		AssetPattern: pattern,
-		Reason:       reason,
-	}); addErr != nil {
-		return fmt.Errorf("add exemption: %w", addErr)
-	}
-	if saveErr := appexempt.Save(file, f, "stave exempt asset", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
-		return fmt.Errorf("save acceptance file: %w", saveErr)
-	}
-	return nil
+	return update(file, allowSymlink, "stave exempt asset", func(f *appexempt.AcceptanceFile, _ string) error {
+		if err := f.AddExemption(appexempt.ExemptionEntry{AssetPattern: pattern, Reason: reason}); err != nil {
+			return fmt.Errorf("add exemption: %w", err)
+		}
+		return nil
+	})
 }
 
 // RemoveAcceptance marks an acknowledgment (control_id@asset_id) as revoked,
 // preserving it with an audit trail. It is the library entry point behind
 // `stave exempt remove`.
 func RemoveAcceptance(file string, allowSymlink bool, id string) error {
-	f, err := appexempt.Load(file)
-	if err != nil {
-		return fmt.Errorf("load acceptance file: %w", err)
-	}
-	if rmErr := f.Remove(id, time.Now().UTC().Format(time.RFC3339)); rmErr != nil {
-		return fmt.Errorf("revoke entry: %w", rmErr)
-	}
-	if saveErr := appexempt.Save(file, f, "stave exempt remove", time.Now().UTC().Format(time.RFC3339), allowSymlink); saveErr != nil {
-		return fmt.Errorf("save acceptance file: %w", saveErr)
-	}
-	return nil
+	return update(file, allowSymlink, "stave exempt remove", func(f *appexempt.AcceptanceFile, now string) error {
+		if err := f.Remove(id, now); err != nil {
+			return fmt.Errorf("revoke entry: %w", err)
+		}
+		return nil
+	})
 }
 
 // ListAcceptances renders the active acceptances (filtered by listType and

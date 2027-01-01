@@ -1,9 +1,6 @@
 package main
 
 import (
-	"crypto/ed25519"
-	"crypto/x509"
-	"encoding/pem"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -26,7 +23,7 @@ type flagRun struct {
 	base    string // replaces the command's line in flagBases; none for no arguments
 	without string
 	with    string
-	error   string // with must stop with exit 2, 4 or 6 and say this
+	error   string // with must stop with exit 2 or 4 and say this
 	reason  string // why no run can show the effect
 }
 
@@ -78,27 +75,23 @@ var flagRuns = map[string]flagRun{
 	"stave --sanitize":             {base: "apply " + folders, with: "--sanitize"},
 	"stave --verbose":              {base: "apply " + folders, with: "-vv"},
 
-	"stave apply --acknowledgment-file":  {with: "--acknowledgment-file accepted.yaml"},
-	"stave apply --all":                  {base: folders, with: "--all"},
-	"stave apply --assert-recent":        {with: "--assert-recent 1h", error: "assert-recent"},
-	"stave apply --controls":             {with: "--controls builtin"},
-	"stave apply --eval-time":            {with: "--eval-time 2027-01-15T00:00:00Z"},
-	"stave apply --exclude-controls":     {with: "--exclude-controls CTL.TEST.REGION.001"},
-	"stave apply --exclude-lifecycle":    {with: "--exclude-lifecycle sunset"},
-	"stave apply --findings-only":        {base: folders + " --include-atomic", with: "--findings-only"},
-	"stave apply --format":               {with: "--format sarif"},
-	"stave apply --include-atomic":       {base: folders + " --format json", with: "--include-atomic"},
-	"stave apply --indeterminate-only":   {base: folders + " --include-atomic", with: "--indeterminate-only"},
-	"stave apply --integrity-manifest":   {with: "--integrity-manifest manifest.json", error: "hash"},
-	"stave apply --integrity-public-key": {base: folders + " --integrity-manifest manifest.json", with: "--integrity-public-key key.pem", error: "signed manifest"},
-	"stave apply --max-unsafe":           {with: "--max-unsafe 1h"},
-	"stave apply --observations":         {with: "--observations obs1"},
-	"stave apply --pack":                 {base: "--observations obs --format json --eval-time 2026-01-15T00:00:00Z", with: "--pack entropy"},
-	"stave apply --require-signed":       {base: folders + " --verify-key key.pem", with: "--require-signed", error: "sign"},
-	"stave apply --services":             {base: "--observations obs --format json --eval-time 2026-01-15T00:00:00Z", with: "--services iam"},
-	"stave apply --strict":               {reason: "the packs in a program that passed its tests are intact: TestRegistryValidateStrict"},
-	"stave apply --trace":                {with: "--trace trace.json"},
-	"stave apply --verify-key":           {with: "--verify-key key.pem"},
+	"stave apply --acknowledgment-file": {with: "--acknowledgment-file accepted.yaml"},
+	"stave apply --all":                 {base: folders, with: "--all"},
+	"stave apply --assert-recent":       {with: "--assert-recent 1h", error: "assert-recent"},
+	"stave apply --controls":            {with: "--controls builtin"},
+	"stave apply --eval-time":           {with: "--eval-time 2027-01-15T00:00:00Z"},
+	"stave apply --exclude-controls":    {with: "--exclude-controls CTL.TEST.REGION.001"},
+	"stave apply --exclude-lifecycle":   {with: "--exclude-lifecycle sunset"},
+	"stave apply --findings-only":       {base: folders + " --include-atomic", with: "--findings-only"},
+	"stave apply --format":              {with: "--format sarif"},
+	"stave apply --include-atomic":      {base: folders + " --format json", with: "--include-atomic"},
+	"stave apply --indeterminate-only":  {base: folders + " --include-atomic", with: "--indeterminate-only"},
+	"stave apply --max-unsafe":          {with: "--max-unsafe 1h"},
+	"stave apply --observations":        {with: "--observations obs1"},
+	"stave apply --pack":                {base: "--observations obs --format json --eval-time 2026-01-15T00:00:00Z", with: "--pack entropy"},
+	"stave apply --services":            {base: "--observations obs --format json --eval-time 2026-01-15T00:00:00Z", with: "--services iam"},
+	"stave apply --strict":              {reason: "the packs in a program that passed its tests are intact: TestRegistryValidateStrict"},
+	"stave apply --trace":               {with: "--trace trace.json"},
 
 	"stave ci baseline check --baseline":         {with: "--baseline empty.json"},
 	"stave ci baseline check --fail-on-new":      {base: newFindings, with: "--fail-on-new=false"},
@@ -153,7 +146,7 @@ var flagRuns = map[string]flagRun{
 	"stave diagnose finding --format":           {with: "--format json"},
 	"stave diagnose finding --max-unsafe":       {with: "--max-unsafe 2h"},
 	"stave diagnose finding --observations":     {with: "--observations obs1"},
-	"stave diagnose finding --previous-output":  {with: "--previous-output none.json", error: "finding not found"},
+	"stave diagnose finding --previous-output":  {with: "--previous-output none.json", error: "is undecided on asset"},
 	"stave diagnose finding --template":         {with: "--template x"},
 
 	"stave diagnose fingerprint --controls":         {with: "--controls builtin"},
@@ -184,6 +177,7 @@ var flagRuns = map[string]flagRun{
 	"stave exempt acknowledge --asset-id":       {with: "--asset-id b"},
 	"stave exempt acknowledge --compensating":   {with: "--compensating CTL.S3.PUBLIC.002"},
 	"stave exempt acknowledge --control-id":     {with: "--control-id CTL.S3.PUBLIC.002"},
+	"stave exempt acknowledge --controls":       {with: "--controls nowhere", error: "--controls"},
 	"stave exempt acknowledge --expires":        {with: "--expires 2098-01-01"},
 	"stave exempt acknowledge --file":           {with: "--file new.yaml"},
 	"stave exempt acknowledge --reason":         {with: "--reason s"},
@@ -195,6 +189,7 @@ var flagRuns = map[string]flagRun{
 
 	"stave exempt except --asset-id":   {with: "--asset-id b"},
 	"stave exempt except --control-id": {with: "--control-id CTL.S3.PUBLIC.002"},
+	"stave exempt except --controls":   {with: "--controls nowhere", error: "--controls"},
 	"stave exempt except --expires":    {with: "--expires 2098-01-01"},
 	"stave exempt except --file":       {with: "--file new.yaml"},
 	"stave exempt except --reason":     {with: "--reason s"},
@@ -294,7 +289,7 @@ func flagFixture(t *testing.T) string {
 	}
 
 	accept := func(file, control, expires string) {
-		if code, text := staveOut(t, dir, nil, "exempt", "acknowledge", "--file", file, "--control-id", control, "--asset-id", "arn:aws:s3:::canary-phi-bucket",
+		if code, text := staveOut(t, dir, nil, "exempt", "acknowledge", "--file", file, "--control-id", control, "--asset-id", "arn:aws:s3:::canary-phi-bucket", "--controls", "controls",
 			"--reason", "r", "--approver", "a", "--expires", expires); code != 0 {
 			t.Fatal(text)
 		}
@@ -306,13 +301,6 @@ func flagFixture(t *testing.T) string {
 	if err := os.Symlink("acceptance.yaml", at("link.yaml")); err != nil {
 		t.Skip("no symlinks here")
 	}
-
-	write("manifest.json", `{"files":{"2026-01-09T000000Z.json":"`+strings.Repeat("0", 64)+`"},"overall":"`+strings.Repeat("0", 64)+`"}`)
-	key, err := x509.MarshalPKIXPublicKey(ed25519.NewKeyFromSeed(make([]byte, ed25519.SeedSize)).Public())
-	if err != nil {
-		t.Fatal(err)
-	}
-	write("key.pem", string(pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: key})))
 	return dir
 }
 
@@ -404,7 +392,7 @@ func TestEveryFlagHasAnEffect(t *testing.T) {
 				without, with := strings.Join([]string{prefix, base, tc.without}, " "), strings.Join([]string{prefix, base, tc.with}, " ")
 				codeBefore, before := run(t, without)
 				codeAfter, after := run(t, with)
-				failed := slices.Contains([]int{2, 4, 6}, codeAfter)
+				failed := slices.Contains([]int{2, 4}, codeAfter)
 				if codeBefore == codeAfter && before == after {
 					t.Errorf("no effect: exit %d for both\n  %s\n  %s\n%.800s", codeAfter, without, with, after)
 				}

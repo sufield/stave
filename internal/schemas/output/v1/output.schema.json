@@ -243,9 +243,6 @@
             },
             "pack_registry_hash": {
               "type": "string"
-            },
-            "attestation": {
-              "$ref": "#/$defs/AttestationStatus"
             }
           }
         },
@@ -291,6 +288,40 @@
           "type": "boolean",
           "title": "Atomic Findings Omitted",
           "description": "True when findings lists no single-control findings because compound findings were reported instead (stave apply without --include-atomic). Baseline and gate comparisons reject such a file."
+        },
+        "violations_omitted": {
+          "type": "integer",
+          "minimum": 1,
+          "title": "Violations Omitted",
+          "description": "How many active single-control findings the report leaves out (--indeterminate-only, or chains reported without --include-atomic). stave ci gate counts those of the chains, and refuses a report made with --indeterminate-only."
+        },
+        "indeterminate_omitted": {
+          "type": "integer",
+          "minimum": 1,
+          "title": "Indeterminate Results Omitted",
+          "description": "How many undecided results the report leaves out (--findings-only). stave ci gate refuses such a report."
+        },
+        "unchecked_chains_omitted": {
+          "type": "integer",
+          "minimum": 1,
+          "title": "Unchecked Chains Omitted",
+          "description": "How many entries of unchecked_chains the report leaves out (--findings-only)."
+        },
+        "scope": {
+          "type": "object",
+          "title": "Scope",
+          "description": "Which controls didn't run, and the flags that left them out. Absent when all controls of --controls ran. The report says nothing about these controls.",
+          "additionalProperties": false,
+          "required": ["controls_not_run"],
+          "properties": {
+            "packs": {"type": "array", "items": {"type": "string"}, "description": "--pack"},
+            "services": {"type": "array", "items": {"type": "string"}, "description": "--services"},
+            "excluded_controls": {"type": "array", "items": {"type": "string"}, "description": "--exclude-controls"},
+            "excluded_lifecycles": {"type": "array", "items": {"type": "string"}, "description": "--exclude-lifecycle"},
+            "control_id_prefix": {"type": "string", "description": "ControlIDPrefix of the Go library."},
+            "controls_not_run": {"type": "integer", "minimum": 1, "description": "How many controls didn't run."},
+            "not_run": {"type": "array", "items": {"type": "string"}, "description": "Their IDs. Only with --include-atomic, for stave diff and stave ci baseline check."}
+          }
         },
         "risk_signals": {
           "type": "array",
@@ -435,8 +466,8 @@
     },
     {
       "type": "object",
-      "title": "Attestation Output",
-      "description": "Attestation output: results from comparing before and after observation snapshots to measure remediation progress.",
+      "title": "Comparison Output",
+      "description": "Comparison output: results from comparing before and after observation snapshots to measure remediation progress.",
       "required": [
         "schema_version",
         "kind",
@@ -453,14 +484,14 @@
           "description": "Output schema version identifier."
         },
         "kind": {
-          "const": "ATTESTATION",
+          "const": "COMPARISON",
           "title": "Output Kind",
-          "description": "Output kind discriminator. Value 'ATTESTATION' indicates this is a before/after remediation attestation."
+          "description": "Output kind discriminator. Value 'COMPARISON' indicates this is a before/after comparison."
         },
         "run": {
           "type": "object",
           "title": "Run Metadata",
-          "description": "Metadata about the attestation run including tool version, timing, and snapshot counts.",
+          "description": "Metadata about the comparison run including tool version, timing, and snapshot counts.",
           "required": [
             "tool_version",
             "offline",
@@ -478,7 +509,7 @@
             "offline": {
               "type": "boolean",
               "title": "Offline Mode Flag",
-              "description": "Whether this attestation was run in offline mode."
+              "description": "Whether this comparison was run in offline mode."
             },
             "eval_time": {
               "type": "string",
@@ -510,19 +541,19 @@
           "type": "array",
           "description": "Compound chains open after but not before. Each is a regression.",
           "items": {
-            "$ref": "#/$defs/AttestationChainEntry"
+            "$ref": "#/$defs/ComparisonChainEntry"
           }
         },
         "closed_chains": {
           "type": "array",
           "description": "Compound chains open before that the newest after snapshot shows as closed.",
           "items": {
-            "$ref": "#/$defs/AttestationChainEntry"
+            "$ref": "#/$defs/ComparisonChainEntry"
           }
         },
         "summary": {
           "type": "object",
-          "title": "Attestation Summary",
+          "title": "Comparison Summary",
           "description": "Aggregate counts comparing before and after violation states.",
           "required": [
             "previous_violations",
@@ -582,7 +613,7 @@
           "title": "Remediated Violations",
           "description": "Violations that the newest after snapshot shows as fixed: the asset is there and the control passes.",
           "items": {
-            "$ref": "#/$defs/attestation_entry"
+            "$ref": "#/$defs/comparison_entry"
           }
         },
         "open": {
@@ -590,7 +621,7 @@
           "title": "Open Violations",
           "description": "Violations that persist after remediation.",
           "items": {
-            "$ref": "#/$defs/attestation_entry"
+            "$ref": "#/$defs/comparison_entry"
           }
         },
         "regressions": {
@@ -598,42 +629,42 @@
           "title": "Regressions",
           "description": "New violations introduced after remediation (security regressions).",
           "items": {
-            "$ref": "#/$defs/attestation_entry"
+            "$ref": "#/$defs/comparison_entry"
           }
         },
         "not_seen": {
           "type": "array",
           "description": "Findings whose asset the newest after snapshot doesn't show. They are not known to be fixed.",
           "items": {
-            "$ref": "#/$defs/attestation_entry"
+            "$ref": "#/$defs/comparison_entry"
           }
         },
         "undecided": {
           "type": "array",
           "description": "Findings that the newest after snapshot can't decide, because a field is missing.",
           "items": {
-            "$ref": "#/$defs/attestation_entry"
+            "$ref": "#/$defs/comparison_entry"
           }
         },
         "open_chains": {
           "type": "array",
           "description": "Compound chains open before and after.",
           "items": {
-            "$ref": "#/$defs/AttestationChainEntry"
+            "$ref": "#/$defs/ComparisonChainEntry"
           }
         },
         "not_seen_chains": {
           "type": "array",
           "description": "Compound chains open before, with an asset that the newest after snapshot doesn't show.",
           "items": {
-            "$ref": "#/$defs/AttestationChainEntry"
+            "$ref": "#/$defs/ComparisonChainEntry"
           }
         },
         "undecided_chains": {
           "type": "array",
           "description": "Compound chains open before that may still be complete, because data is missing.",
           "items": {
-            "$ref": "#/$defs/AttestationChainEntry"
+            "$ref": "#/$defs/ComparisonChainEntry"
           }
         }
       },
@@ -641,10 +672,10 @@
     }
   ],
   "$defs": {
-    "attestation_entry": {
+    "comparison_entry": {
       "type": "object",
-      "title": "Attestation Entry",
-      "description": "A single entry in an attestation result list (remediated, open, or regressions).",
+      "title": "Comparison Entry",
+      "description": "A single entry in a comparison result list (remediated, open, or regressions).",
       "required": [
         "control_id",
         "control_name",
@@ -723,7 +754,7 @@
       },
       "type": "object"
     },
-    "AttestationChainEntry": {
+    "ComparisonChainEntry": {
       "type": "object",
       "required": [
         "finding_id",
@@ -769,21 +800,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "AttestationStatus": {
-      "additionalProperties": true,
-      "properties": {
-        "key_fingerprint": {
-          "type": "string"
-        },
-        "signed_at": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string"
-        }
-      },
-      "type": "object"
     },
     "ChainFinding": {
       "additionalProperties": true,
@@ -973,9 +989,6 @@
     "Extensions": {
       "additionalProperties": true,
       "properties": {
-        "attestation": {
-          "$ref": "#/$defs/AttestationStatus"
-        },
         "pack_registry_hash": {
           "type": "string"
         },
@@ -1160,10 +1173,11 @@
           "type": "string",
           "enum": [
             "holding",
+            "within_limit",
             "undecided",
             "not_evaluated"
           ],
-          "description": "\"holding\": it was evaluated and passes. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
+          "description": "\"holding\": it was evaluated and passes. \"within_limit\": an asset in the scope is unsafe now, but still inside the control's time limit. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
         },
         "scope_id": {
           "type": "string",

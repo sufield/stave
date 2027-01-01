@@ -35,7 +35,7 @@ Stave is designed with a minimal attack surface:
 
 - **No network access in the binary** — Stave makes zero network connections and does not import `net/http`, `crypto/tls`, or network dialing packages in any runtime or CLI command. This is enforced by test suites. All commands operate entirely on local files.
 - **Subprocess execution** — The CLI uses `os/exec` in two places: `stave-grc bundle` (self re-exec for sealed evaluation) and terminal pager display. The evaluation engine does not spawn subprocesses.
-- **One cache, no other state** — `stave apply` and `stave ci gate --policy fail_on_overdue_upcoming` save each full report in a cache: `~/Library/Caches/stave/assessments/v1` on macOS, `$XDG_CACHE_HOME/stave/assessments/v1` or `~/.cache/stave/assessments/v1` on Linux, `%LocalAppData%\stave\assessments\v1` on Windows. The reports contain ARNs, also with `--sanitize`. Files are readable only by you, and Stave never deletes them. To turn the cache off, set `STAVE_DISABLE_ASSESSMENT_CACHE=1`; to clear it, delete the folder. The Go library (`pkg/stave`) has no cache unless `Config.CacheDir` is set. No databases or config files are created.
+- **No stored state unless you ask** — Stave saves no report by default. With `STAVE_ASSESSMENT_CACHE=1` and `--eval-time`, `stave apply` and `stave ci gate --policy fail_on_overdue_upcoming` save each full report in a cache: `~/Library/Caches/stave/assessments/v1` on macOS, `$XDG_CACHE_HOME/stave/assessments/v1` or `~/.cache/stave/assessments/v1` on Linux, `%LocalAppData%\stave\assessments\v1` on Windows. The reports contain ARNs, also with `--sanitize`. Files are readable only by you, and above 500 MB Stave deletes the oldest ones; to clear the cache, delete the folder. Up to v0.0.4 the cache was on by default, so an old folder may still exist. The Go library (`pkg/stave`) has no cache unless `Config.CacheDir` is set. No databases or config files are created.
 - **Read-only inputs** — Observation and control files are never modified.
 - **Air-gapped operation** — Stave is 100% air-gapped and architecturally incapable of networking. Stave is safe to run in air-gapped, network-isolated, and offline-only environments. Build and release processes (CI, signing, SBOM generation) require network access; see [Offline & Air-Gapped Operation](https://www.systeminvariant.dev/docs/explanation/offline-airgapped) for the full inventory.
 - **Air-gapped by default** — Every command is air-gapped with no flag required. Proxy environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`) are ignored.
@@ -54,8 +54,8 @@ Stave repository code does not include a recording generator. Terminal recording
 Stave enforces strict filesystem safety properties:
 
 - **No file deletion during normal operation** — Stave does not delete user files during normal operation.
-- **All writes are user-controlled** — Output files are only created when explicitly requested via `--out` flags. The one exception is the report cache described above.
-- **No-overwrite by default** — `stave ci baseline save` refuses to overwrite a file unless `--force` is passed, and then writes only the file that `--out` names. `stave exempt` changes the acceptance file that you name. This prevents silent data loss.
+- **All writes are user-controlled** — Output files are only created when explicitly requested via `--out` flags. The report cache described above is off unless you turn it on.
+- **No-overwrite by default** — `stave ci baseline save` refuses to overwrite a file unless `--force` is passed, and then writes only the file that `--out` names. `stave exempt` changes the acceptance file that you name: it holds `<file>.lock` for the time of the change, so parallel commands lose no entry, and replaces the file in one step. This prevents silent data loss.
 - **No-symlink-write by default** — All write commands refuse to write through symbolic links unless `--allow-symlink-output` is passed; `--force` alone is not enough. This prevents symlink-based write attacks where an attacker places a symlink at the output path pointing to a sensitive file.
 - **Path traversal protection** — The control registry index (`_registry/controls.index.json`) validates all relative paths to prevent directory traversal (e.g., `../../../etc/passwd`). Paths are cleaned and verified to remain within the control root.
 - **Bucket name validation** — Bucket names from AWS snapshot data are validated against S3 naming rules before being used in file paths, preventing path injection via crafted bucket names.
@@ -120,7 +120,7 @@ Stave requires no elevated privileges at any stage:
 Stave never requires, reads, or processes cloud credentials:
 
 - **Source type validation is local** — The `generated_by.source_type` field is validated against a built-in allowlist. Accepted source types do not imply cloud API access; all inputs are local snapshot files. Run `stave version --capabilities` to see the current allowlist.
-- **No credential environment variables** — Stave does not read `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_PROFILE`, `GOOGLE_APPLICATION_CREDENTIALS`, or any other credential-related environment variable. The variables it does read, such as `NO_COLOR` (per [no-color.org](https://no-color.org/)) and `STAVE_DISABLE_ASSESSMENT_CACHE`, hold no credentials.
+- **No credential environment variables** — Stave does not read `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_PROFILE`, `GOOGLE_APPLICATION_CREDENTIALS`, or any other credential-related environment variable. The variables it does read, such as `NO_COLOR` (per [no-color.org](https://no-color.org/)) and `STAVE_ASSESSMENT_CACHE`, hold no credentials.
 - **No credential files** — Stave does not read `~/.aws/credentials`, `~/.aws/config`, service account key files, or any credential store.
 - **No cloud API calls** — Stave never contacts AWS or any other cloud API. All input is local files.
 - **Snapshot export is external** — Users export configuration snapshots using their own tools (AWS CLI, Terraform) outside of Stave. Stave reads the resulting local files only.
@@ -209,8 +209,8 @@ instead of a token.
 If an asset has the same name as a field, such as a bucket called `logging`,
 that field name is masked too.
 
-`--sanitize` changes the output, not the snapshot. To share a snapshot, call
-`stave.SanitizeSnapshot` from Go.
+`--sanitize` changes the output, not the snapshot. Stave has no command that
+masks a snapshot.
 
 ### `--path-mode`
 

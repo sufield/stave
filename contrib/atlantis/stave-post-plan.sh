@@ -16,7 +16,8 @@
 #                         It must write one or more obs.v0.1 JSON files into
 #                         <observations-dir> and exit 0.
 #   STAVE_CONTROLS      — controls directory (default: built-in catalog)
-#   STAVE_PROFILE       — compliance profile (optional, alphanumeric/hyphen)
+#   STAVE_PROFILE       — run only the controls of this pack, such as hipaa
+#                         (optional; see "stave plan --packs")
 #   STAVE_MAX_UNSAFE    — max unsafe duration (optional; Stave default if unset)
 #
 # Exit status (what Atlantis sees):
@@ -45,9 +46,6 @@ EXTRACTOR="${STAVE_EXTRACTOR:-}"
 [ -n "$EXTRACTOR" ] || fail "STAVE_EXTRACTOR is not set. Stave does not convert Terraform plans; point STAVE_EXTRACTOR at a command that writes obs.v0.1 observations"
 
 PROFILE="${STAVE_PROFILE:-}"
-if [ -n "$PROFILE" ] && ! printf '%s' "$PROFILE" | grep -qE '^[a-zA-Z0-9_-]+$'; then
-    fail "invalid STAVE_PROFILE value"
-fi
 
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -71,18 +69,12 @@ fi
 
 RC=0
 if [ -n "$PROFILE" ]; then
-    command -v jq >/dev/null 2>&1 || fail "jq is required for STAVE_PROFILE"
-    # --profile reads --input as an observation bundle.
-    BUNDLE="$WORKDIR/bundle.json"
-    jq -s '{schema_version: "obs.v0.1", snapshots: .}' "$OBS_DIR"/*.json > "$BUNDLE"
-    stave apply --profile "$PROFILE" --input "$BUNDLE" "${ARGS[@]}" || RC=$?
-else
-    CONTROLS_ARGS=()
-    if [ -n "${STAVE_CONTROLS:-}" ]; then
-        CONTROLS_ARGS=(--controls "$STAVE_CONTROLS")
-    fi
-    stave apply ${CONTROLS_ARGS[@]+"${CONTROLS_ARGS[@]}"} --observations "$OBS_DIR" "${ARGS[@]}" || RC=$?
+    ARGS+=(--pack "$PROFILE")
 fi
+if [ -n "${STAVE_CONTROLS:-}" ]; then
+    ARGS+=(--controls "$STAVE_CONTROLS")
+fi
+stave apply --observations "$OBS_DIR" "${ARGS[@]}" || RC=$?
 
 echo ""
 case $RC in

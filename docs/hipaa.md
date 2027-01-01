@@ -36,7 +36,6 @@ Exit codes:
 - `4` — internal error
 - `5` — no violation found, but data is missing: some checks are undecided, or
   no control read an asset. Undecided is not a pass
-- `6` — the attestation check failed
 - `130` — interrupted
 
 ## Coverage

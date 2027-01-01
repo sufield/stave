@@ -53,23 +53,27 @@ for 2 hours between snapshots.
 Accepted in exchange for: offline evaluation, time travel,
 determinism, evidence archives, no credential management.
 
-## Why Attestation
+## Snapshot Integrity
 
 The snapshot-as-evidence model requires an answer to "was this
-snapshot tampered with after collection?"
+snapshot changed after collection?"
 
-Two integrity layers exist because they protect different things:
+To prove it, sign the files when you collect them and verify them with your
+own tool before you run Stave. Stave doesn't check signatures.
 
-- **Manifest** (per-file SHA-256) — answers "are these the same
-  files that were collected?" File-level, transport-oriented.
-- **Inline attestation** (Ed25519 over the whole snapshot) — answers
-  "is this the same configuration state that was observed?"
-  Content-level, evidence-oriented.
+To see which files a report was made from, compare its `run.input_hashes` with
+the files. They are plain SHA-256 hashes. This prints `OK` for each file that
+wasn't changed since (on Linux, `sha256sum --check` does the same):
 
-A manifest verifies file integrity even if the format changes. An
-attestation verifies content even if the file is re-packaged,
-split, or bundled. Coupling them would force every consumer to
-understand both concerns.
+```bash
+# doctest:skip — tested by TestInputHashesExample
+stave apply --observations observations --format json > report.json
+cd observations
+jq -r '.run.input_hashes.files | to_entries[] | "\(.value)  \(.key)"' ../report.json |
+  shasum -a 256 --check
+```
+
+A file that was added later isn't in the list, so compare the file names too.
 
 ## Why a Time-Series
 

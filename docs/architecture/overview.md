@@ -43,7 +43,7 @@ stave/
 │   ├── core/               Domain logic: evaluation engine, predicates, assets,
 │   │                       IAM/network/access analysis, SIR facts, reports, ports
 │   ├── app/                Use cases wiring core to ports (eval, gate, diagnose,
-│   │                       explain, gaps, readiness, validation, attestation, ...)
+│   │                       explain, gaps, readiness, validation, comparison, ...)
 │   ├── adapters/           I/O: control and observation loaders, CEL, output
 │   │                       (JSON/SARIF/text), baselines, exemptions, integrity
 │   ├── cli/                CLI layer: ui/ (errors, output helpers) and ops/ (per-command logic)
@@ -115,7 +115,7 @@ All output is written with restricted permissions (`0700` dirs, `0600` files). S
 | `plan` | `cmd/plan/` | `internal/cli/ops/apply` | `app/readiness/` |
 | `lint` | `cmd/apply/lint/` | `internal/cli/ops/apply`, `ops/exempt` | `app/validation/`, `app/exempt/` |
 | `apply` | `cmd/apply/` | `internal/cli/ops/apply` | `app/eval/` |
-| `diff` | `cmd/diff/` | `internal/cli/ops/diff` | `app/snapshotdiff/`, `app/attestation/` |
+| `diff` | `cmd/diff/` | `internal/cli/ops/diff` | `app/snapshotdiff/`, `app/comparison/` |
 | `diagnose` | `cmd/diagnose/` | `internal/cli/ops/diagnose` | `app/diagnose/`, `app/explain/`, `app/trace/` |
 | `diagnose bisect` | `cmd/bisect/` | `internal/cli/ops/diagnose` | `app/bisect/` |
 | `diagnose fingerprint` | `cmd/fingerprint/` | `internal/cli/ops/diagnose` | — |

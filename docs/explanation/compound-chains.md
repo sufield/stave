@@ -36,10 +36,19 @@ A required control is often a marker (`type: marker`). A marker records a fact, 
 
 `stave apply` also reports chains that came close:
 
-- **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place. A chain that lacks a required marker isn't a near miss: it is about something this asset isn't.
+- **Near miss** (`near_miss_chains`): one more failing control would complete it. `missing_control_state` says whether the missing control passed (`holding`), found an asset that is unsafe but still inside its time limit (`within_limit`), could not be decided (`undecided`) or had nothing to judge (`not_evaluated`). Only `holding` means a safeguard is known to be in place. A chain that lacks a required marker isn't a near miss: it is about something this asset isn't.
 - **Not fully checked** (`unchecked_chains`): at least one control fails, and enough others are undecided that the chain may already be complete.
 
 A chain with `scope: account` combines failures on resources that have the same `account_id`. Without that field, Stave can't tell which account a resource is in, so it never joins the resource to another one. The chain still fires if enough controls fail on that one resource. If it may have fired with the field, it is in `unchecked_chains`, once, with `account_id` in `missing_fields` and no `scope_id`. To check it, add `account_id` to the `properties` of each resource.
+
+**An account-scoped chain never joins facts from two accounts.** It misses a risk whose parts are in different accounts, for example:
+
+- an organization policy, which is a fact of the management account, and a resource in a member account
+- an organization trail in the logging account and a bucket in another account
+- an image in a shared registry account and the workload that runs it
+- a role in a development account and the production role that it can assume
+
+Each control still reports its own finding. Only the chain is missing, and neither `near_miss_chains` nor `unchecked_chains` says that the other part may be in another account.
 
 A chain with `scope_field` works the same way with another field, such as `network.vpc_id`. Some resources never have the field, because the others name them by ID: a knowledge base has `target_bucket_arn`, and the bucket is found by its own ARN. The chain lists the controls for such resources in `linked_by_id`, and they aren't missing anything.
 

@@ -13,6 +13,7 @@ import (
 
 	"github.com/sufield/stave/internal/contracts/schema"
 	"github.com/sufield/stave/internal/contracts/validator"
+	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
@@ -149,6 +150,23 @@ func (l *Loader) parseResult(data []byte, source string) (*evaluation.Compliance
 	var result evaluation.ComplianceReport
 	if err := json.Unmarshal(data, &result); err != nil {
 		return nil, fmt.Errorf("failed to load output file %s: invalid JSON: %w", source, err)
+	}
+	// stave apply writes the undecided checks under another key than this type has.
+	var output struct {
+		Indeterminate []struct {
+			ControlID     kernel.ControlID `json:"control_id"`
+			AssetID       asset.ID         `json:"asset_id"`
+			MissingFields []string         `json:"missing_fields"`
+			Reason        string           `json:"reason"`
+		} `json:"indeterminate"`
+	}
+	if err := json.Unmarshal(data, &output); err != nil {
+		return nil, fmt.Errorf("failed to load output file %s: invalid JSON: %w", source, err)
+	}
+	for _, u := range output.Indeterminate {
+		result.IndeterminateFindings = append(result.IndeterminateFindings, evaluation.Finding{
+			ControlID: u.ControlID, AssetID: u.AssetID, ListedMissingFields: u.MissingFields, InconclusiveReason: u.Reason,
+		})
 	}
 	// Post-unmarshal sanity check — strict mode only.
 	// ComplianceReport doesn't carry an explicit Kind field (that's

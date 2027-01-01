@@ -9,59 +9,50 @@ import (
 )
 
 func TestBuildAttackStageSummary(t *testing.T) {
+	control := func(sev policy.Severity, typ policy.ControlType, stage string) *policy.ControlDefinition {
+		return &policy.ControlDefinition{Severity: sev, Type: typ, Params: policy.NewParams(map[string]any{"attack_stage": stage})}
+	}
 	lookup := map[kernel.ControlID]*policy.ControlDefinition{
-		"CTL.S3.PUBLIC.001": {
-			Severity: policy.SeverityCritical,
-			Params:   policy.NewParams(map[string]any{"attack_stage": "initial_access"}),
-		},
-		"CTL.S3.ENCRYPT.001": {
-			Severity: policy.SeverityHigh,
-			Params:   policy.NewParams(map[string]any{"attack_stage": "exfiltration"}),
-		},
-		"CTL.CLOUDTRAIL.001": {
-			Severity: policy.SeverityMedium,
-			Params:   policy.NewParams(map[string]any{"attack_stage": "detection_evasion"}),
-		},
-		"CTL.NO.STAGE": {
-			Severity: policy.SeverityLow,
-			Params:   policy.NewParams(nil),
-		},
+		"PUBLIC":     control(policy.SeverityCritical, policy.TypeUnsafeState, "initial_access"),
+		"LISTED":     control(policy.SeverityLow, policy.TypeUnsafeState, "initial_access"),
+		"ENCRYPT":    control(policy.SeverityHigh, policy.TypeUnsafeState, "exfiltration"),
+		"TRAIL":      control(policy.SeverityMedium, policy.TypeUnsafeState, "detection_evasion"),
+		"KEYS":       control(policy.SeverityHigh, policy.TypeUnsafeState, "credential_access"),
+		"BACKUP":     control(policy.SeverityHigh, policy.TypeUnsafeState, "resilience"),
+		"SHARED":     control(policy.SeverityHigh, policy.TypeUnsafeDuration, "collection"),
+		"NOSEVERITY": control(policy.SeverityNone, policy.TypeUnsafeState, "impact"),
+		"FACT":       control(policy.SeverityInfo, policy.TypeMarker, "discovery"),
+		"NOSTAGE":    {Severity: policy.SeverityLow},
+	}
+	on := func(asset asset.ID, ids ...kernel.ControlID) (out []FailingControl) {
+		for _, id := range ids {
+			out = append(out, FailingControl{ControlID: id, AssetID: asset})
+		}
+		return out
 	}
 
-	failures := []FailingControl{
-		{ControlID: "CTL.S3.PUBLIC.001", AssetID: asset.ID("bucket-1")},
-		{ControlID: "CTL.S3.ENCRYPT.001", AssetID: asset.ID("bucket-1")},
-		{ControlID: "CTL.CLOUDTRAIL.001", AssetID: asset.ID("account")},
-		{ControlID: "CTL.NO.STAGE", AssetID: asset.ID("bucket-1")},
-	}
+	violations := on("b1", "LISTED", "PUBLIC", "ENCRYPT", "NOSEVERITY", "NOSTAGE", "UNKNOWN")
+	undecided := append(on("b1", "TRAIL"), on("b2", "PUBLIC", "LISTED", "KEYS", "FACT")...)
+	withinLimit := append(on("b3", "SHARED", "LISTED", "KEYS"), on("b4", "SHARED")...)
+	passed := append(on("b1", "KEYS", "BACKUP", "FACT"), on("b2", "ENCRYPT", "SHARED")...)
+	got := BuildAttackStageSummary(violations, undecided, withinLimit, passed, lookup)
 
-	summary := BuildAttackStageSummary(failures, lookup)
-
-	if summary["initial_access"] != "CRITICAL" {
-		t.Errorf("initial_access = %q, want CRITICAL", summary["initial_access"])
+	want := map[kernel.AttackStage]string{
+		"initial_access":    "CRITICAL (2 undecided, 1 within limit)",
+		"exfiltration":      "HIGH", // a pass on another asset changes nothing
+		"impact":            "INFO", // a violation without a severity is still no pass
+		"detection_evasion": "UNDECIDED (1)",
+		"credential_access": "UNDECIDED (1), 1 within limit", // and one pass
+		"collection":        "WITHIN LIMIT (2)",              // unsafe, so the pass on b2 changes nothing
+		"resilience":        "PASS",
+		"discovery":         "NOT CHECKED", // a marker only records a fact
 	}
-	if summary["exfiltration"] != "HIGH" {
-		t.Errorf("exfiltration = %q, want HIGH", summary["exfiltration"])
-	}
-	if summary["detection_evasion"] != "MEDIUM" {
-		t.Errorf("detection_evasion = %q, want MEDIUM", summary["detection_evasion"])
-	}
-	if summary["credential_access"] != "PASS" {
-		t.Errorf("credential_access = %q, want PASS", summary["credential_access"])
-	}
-	if summary["persistence"] != "PASS" {
-		t.Errorf("persistence = %q, want PASS", summary["persistence"])
-	}
-	if summary["resilience"] != "PASS" {
-		t.Errorf("resilience = %q, want PASS", summary["resilience"])
-	}
-}
-
-func TestBuildAttackStageSummary_Empty(t *testing.T) {
-	summary := BuildAttackStageSummary(nil, nil)
 	for _, stage := range AttackStages() {
-		if summary[stage] != "PASS" {
-			t.Errorf("%s = %q, want PASS", stage, summary[stage])
+		if want[stage] == "" {
+			want[stage] = "NOT CHECKED"
+		}
+		if got[stage] != want[stage] {
+			t.Errorf("%s = %q, want %q", stage, got[stage], want[stage])
 		}
 	}
 }

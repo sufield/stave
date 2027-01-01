@@ -23,9 +23,8 @@ func TestProperty_ApplyIsDeterministic(t *testing.T) {
 		t.Skip("property test: drives the full Apply pipeline over many generated inputs; skipped under -short")
 	}
 	// Isolated cache dir, shared across iterations (each fixture hashes to a
-	// distinct key, so there is no cross-iteration collision). Cache stays
-	// ENABLED so each iteration exercises miss-then-hit.
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	// distinct key, so there is no cross-iteration collision), so each iteration
+	// exercises miss-then-hit.
 	cacheDir := t.TempDir()
 
 	rapid.Check(t, func(rt *rapid.T) {

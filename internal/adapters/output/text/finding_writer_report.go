@@ -1,9 +1,12 @@
 package text
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/evaluation/risk"
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
@@ -34,17 +37,8 @@ func (w *FindingWriter) writeAttackStageSummary(d *drawer, result *evaluation.Co
 	}
 	d.f("\nAttack Stage Summary")
 	d.f("\n--------------------\n")
-	for _, stage := range []kernel.AttackStage{
-		kernel.AttackStageInitialAccess, kernel.AttackStageExecution,
-		kernel.AttackStageCredentialAccess, kernel.AttackStagePersistence,
-		kernel.AttackStageCollection, kernel.AttackStageExfiltration,
-		kernel.AttackStageDetectionEvasion, kernel.AttackStageResilience,
-	} {
-		status, ok := result.AttackStageSummary[stage]
-		if !ok {
-			continue
-		}
-		d.f("  %-20s %s\n", stage, status)
+	for _, stage := range risk.SortStagesByKillChain(slices.Collect(maps.Keys(result.AttackStageSummary))) {
+		d.f("  %-20s %s\n", stage, result.AttackStageSummary[stage])
 	}
 }
 

@@ -12,6 +12,7 @@ import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/diagnosis"
+	"github.com/sufield/stave/internal/core/evaluation/engine"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/ports"
 )
@@ -76,9 +77,10 @@ func (e *DiagnosticEngine) Analyze(ctx context.Context, req AuditRequest) (*diag
 		Snapshots:         data.snapshots,
 		Controls:          data.policies,
 		Findings:          mapToDiagnosticFindings(assessment.Findings),
+		Undecided:         mapToUndecidedChecks(assessment.IndeterminateFindings),
 		MaxUnsafeDuration: req.SLAThreshold,
 		EvalTime:          req.Clock.Now(),
-		PredicateEval:     req.PredicateEval,
+		PredicateEval:     decidedOnly(req.PredicateEval, req.PredicateParser),
 	})
 
 	report := diagnosis.Explain(input)
@@ -174,6 +176,35 @@ func (e *DiagnosticEngine) resolveAssessment(
 		return nil, fmt.Errorf("evaluate compliance: %w", err)
 	}
 	return &assessment, nil
+}
+
+var errMissingData = errors.New("the asset lacks the data to decide")
+
+// decidedOnly returns an error where missing fields leave the answer of eval
+// unknown. The predicate counts a missing field as unsafe or as no match, and
+// the diagnosis must not explain such an answer as a match or as a safe state.
+func decidedOnly(eval policy.PredicateEval, parse policy.PredicateParser) policy.PredicateEval {
+	if eval == nil {
+		return nil
+	}
+	return func(ctl *policy.ControlDefinition, a asset.Asset, ids []asset.CloudIdentity) (bool, error) {
+		if len(engine.DataGap(ctl, a, eval, parse, ids)) > 0 {
+			return false, errMissingData
+		}
+		return eval(ctl, a, ids)
+	}
+}
+
+func mapToUndecidedChecks(findings []evaluation.Finding) []diagnosis.UndecidedCheck {
+	out := make([]diagnosis.UndecidedCheck, len(findings))
+	for i := range findings {
+		f := &findings[i]
+		out[i] = diagnosis.UndecidedCheck{
+			AssetID: f.AssetID, ControlID: f.ControlID,
+			MissingFields: f.MissingFields(), Reason: f.InconclusiveReason,
+		}
+	}
+	return out
 }
 
 func mapToDiagnosticFindings(findings []evaluation.Finding) []diagnosis.DiagnosticFinding {

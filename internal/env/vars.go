@@ -138,6 +138,11 @@ var (
 		Category:    "config",
 		Flag:        "path-mode",
 	}
+	AssessmentCache = Entry{
+		Name:        "STAVE_ASSESSMENT_CACHE",
+		Description: "Save each full report, with ARNs, in your cache folder and reuse it for the same inputs and --eval-time (set to 1)",
+		Category:    "config",
+	}
 	EvalTime = Entry{
 		Name:        "STAVE_EVAL_TIME",
 		Description: "Evaluation time (RFC3339) when --eval-time is not set",
@@ -163,6 +168,7 @@ var (
 // all is the registry of every STAVE_* variable. Order does not matter here;
 // All() sorts the result programmatically.
 var all = []Entry{
+	AssessmentCache,
 	CIFailurePolicy,
 	Controls,
 	Debug,

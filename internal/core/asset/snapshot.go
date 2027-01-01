@@ -34,7 +34,7 @@ type Snapshot struct {
 	Source        SnapshotSource  `json:"source"`
 	CapturedAt    time.Time       `json:"captured_at"`
 	Assets        []Asset         `json:"assets"`
-	Identities    []CloudIdentity `json:"identities,omitempty"`
+	Identities    []CloudIdentity `json:"identities,omitzero"`
 	// Sanitized is set by the sanitizer when properties have been
 	// scrubbed. Evaluating a sanitized snapshot may produce different
 	// results than the unsanitized original (a stripped property

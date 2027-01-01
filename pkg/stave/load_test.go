@@ -2,6 +2,7 @@ package stave_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/sufield/stave/pkg/stave"
@@ -37,5 +38,13 @@ func TestLoadAssessmentKeepsSavedRemediation(t *testing.T) {
 	if got.Description != "CloudTrail log file validation is not enabled." ||
 		got.Action != "aws cloudtrail update-trail --name <trail-name> --enable-log-file-validation" {
 		t.Fatalf("Remediation = %+v, want the saved control remediation", got)
+	}
+}
+
+// A comparison with a file that leaves results out would show them as removed.
+func TestLoadAssessmentRefusesAFilteredReport(t *testing.T) {
+	const chainsOnly = "../../testdata/e2e/e2e-h1-shopify-98819/expected.out.json"
+	if _, err := stave.LoadAssessment(context.Background(), chainsOnly); !errors.Is(err, stave.ErrInvalidInput) {
+		t.Errorf("got %v, want ErrInvalidInput", err)
 	}
 }

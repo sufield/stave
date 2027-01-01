@@ -68,7 +68,8 @@ The generator needs PyYAML. If `python3` doesn't have it, `run.sh` uses
 |---|---|
 | `non_compliant` | at least one mapped Stave control failed |
 | `undecided` | none failed, but at least one lacks data in the snapshot |
-| `compliant` | at least one passed, and none failed or is undecided |
+| `within_limit` | none failed or is undecided, but a resource is unsafe and still inside a control's time limit |
+| `compliant` | at least one passed, and none failed, is undecided or is within its time limit |
 | `not_evaluated` | no mapped control applies to a resource in the snapshot |
 | `no_control` | no Stave control maps to the requirement |
 

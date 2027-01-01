@@ -138,7 +138,7 @@ func Diff[T any](want, got T, opts ...cmp.Option) string {
 // ---------------------------------------------------------------------------
 
 // These are re-exported from their home packages for test convenience.
-// Tests can use: testutil.AssertErrorIs(t, err, integrity.ErrIntegrityViolation)
+// Tests can use: testutil.AssertErrorIs(t, err, stave.ErrInvalidInput)
 
 // AssertErrorIs verifies that err matches the target sentinel error.
 func AssertErrorIs(t *testing.T, err, target error) {

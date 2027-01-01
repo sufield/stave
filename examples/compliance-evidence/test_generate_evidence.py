@@ -67,6 +67,14 @@ class Verdicts(unittest.TestCase):
     def test_a_verdict_other_than_pass_is_undecided(self):
         self.check("undecided", trace=[("CTL.A", "INCONCLUSIVE")])
 
+    def test_an_unsafe_resource_within_its_time_limit_is_not_compliant(self):
+        limit = ("CTL.A", "WITHIN_LIMIT")
+        self.check("within_limit", "[WITHIN LIMIT]",
+                   "1 within the time limit", "0 of 12 requirements compliant", "2 within a time limit",
+                   trace=[limit, ("CTL.A", "PASS"), ("CTL.B", "PASS")])
+        self.check("undecided", "1 within the time limit", undecided=["CTL.B"], trace=[limit, ("CTL.B", "INCONCLUSIVE")])
+        self.check("non_compliant", findings=["CTL.B"], trace=[limit, ("CTL.B", "VIOLATION")])
+
     def test_no_control_applies(self):
         self.check("not_evaluated", "3 not evaluated", "0 of 12 requirements compliant")
 

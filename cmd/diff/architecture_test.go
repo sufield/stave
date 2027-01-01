@@ -15,10 +15,10 @@ import (
 // cmd/cmdutil, stdlib, third-party CLI deps, and internal/cli/** and three
 // utility packages. _test.go files are exempt.
 //
-// The before/after attestation pipeline (control + observation loading, the
+// The before/after comparison pipeline (control + observation loading, the
 // two directory evaluations, the comparison, and the JSON report render)
 // moved into diffops.VerifyRemediation (pkg/stave/verify.go, over
-// internal/app/attestation); the command keeps only flag wiring, directory
+// internal/app/comparison); the command keeps only flag wiring, directory
 // validation, the per-stage progress hook, the output write, and the exit-3
 // violation signal. See docs/architecture/overview.md 'Layer Rules'.
 func TestArchitecture_FacadeOnly(t *testing.T) {

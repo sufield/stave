@@ -62,3 +62,29 @@ func TestAssess_ReportsUnevaluatedAssets(t *testing.T) {
 		t.Errorf("UnevaluatedAssets = %d, want 2", n)
 	}
 }
+
+// A control that names no asset type and lacks the fields to decide must not
+// pass: near misses would show it as a safeguard that holds.
+func TestAssess_UntypedControlWithoutDataDoesNotPass(t *testing.T) {
+	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	ctl := newTestControl("CTL.TEST.ANY.001").typed(policy.TypeUnsafeState).build()
+	ctl.UnsafePredicate = policy.UnsafePredicate{All: []policy.PredicateRule{leaf("properties.public", predicate.OpEq, true)}}
+	assets := []asset.Asset{
+		{ID: "bare", Type: "aws_s3_bucket", Vendor: "aws", Properties: map[string]any{"name": "bare"}},
+		{ID: "private", Type: "aws_s3_bucket", Vendor: "aws", Properties: map[string]any{"public": false}},
+	}
+	a := newTestAssessor().withClock(base.Add(24 * time.Hour)).withControls(ctl).alwaysSafe().build()
+	result, err := a.Assess(context.Background(), []asset.Snapshot{
+		{CapturedAt: base, Assets: assets}, {CapturedAt: base.Add(24 * time.Hour), Assets: assets},
+	})
+	testutil.AssertNoError(t, err)
+	want := map[asset.ID]evaluation.Verdict{"bare": evaluation.VerdictNotApplicable, "private": evaluation.VerdictPass}
+	if len(result.Checks) != len(want) {
+		t.Fatalf("checks = %v, want one for each asset", result.Checks)
+	}
+	for i := range result.Checks {
+		if c := &result.Checks[i]; c.Verdict != want[c.AssetID] {
+			t.Errorf("%s: %s, want %s", c.AssetID, c.Verdict, want[c.AssetID])
+		}
+	}
+}

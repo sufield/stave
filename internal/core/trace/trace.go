@@ -34,11 +34,19 @@ type Verdict string
 
 // Recognised assessment verdicts.
 const (
-	VerdictViolation     Verdict = "VIOLATION"
-	VerdictPass          Verdict = "PASS"
-	VerdictSkipped       Verdict = "SKIPPED"
-	VerdictInconclusive  Verdict = "INCONCLUSIVE"
+	VerdictViolation    Verdict = "VIOLATION"
+	VerdictPass         Verdict = "PASS"
+	VerdictSkipped      Verdict = "SKIPPED"
+	VerdictInconclusive Verdict = "INCONCLUSIVE"
+	// VerdictNotApplicable is a control that names no asset type and whose
+	// fields the asset lacks. The report omits such a check.
 	VerdictNotApplicable Verdict = "NOT_APPLICABLE"
+	// VerdictWithinLimit is an asset that is unsafe now, but still inside the
+	// control's time limit. It is no violation yet, and no pass.
+	VerdictWithinLimit Verdict = "WITHIN_LIMIT"
+	// VerdictMarker is a marker control that found its fact. A marker is no
+	// violation: the report lists it under marker_findings.
+	VerdictMarker Verdict = "MARKER"
 )
 
 // Assessment records the reasoning chain for a single control×asset evaluation.
@@ -60,15 +68,9 @@ func (a *Assessment) IsPass() bool { return a != nil && a.Verdict == VerdictPass
 // IsSkipped reports whether the assessment was skipped (not run).
 func (a *Assessment) IsSkipped() bool { return a != nil && a.Verdict == VerdictSkipped }
 
-// IsInconclusive reports whether the assessment is inconclusive,
-// covering both the explicit INCONCLUSIVE verdict and the
-// NOT_APPLICABLE verdict that ComputeSummary treats as the same
-// inconclusive bucket.
+// IsInconclusive reports whether the check could not decide.
 func (a *Assessment) IsInconclusive() bool {
-	if a == nil {
-		return false
-	}
-	return a.Verdict == VerdictInconclusive || a.Verdict == VerdictNotApplicable
+	return a != nil && a.Verdict == VerdictInconclusive
 }
 
 // Step records a single decision point in the evaluation reasoning chain.
@@ -80,6 +82,17 @@ type Step struct {
 	DurationUS int64  `json:"duration_us,omitempty"`
 }
 
+// Condition is one comparison of the control with the value that it read.
+// The keys are those of a finding's reasoning_trace.
+type Condition struct {
+	Field         string `json:"field"`
+	Operator      string `json:"operator"`
+	ExpectedField string `json:"expected_field,omitempty"` // the field that a cross-field operator compares with
+	ExpectedValue any    `json:"expected_value,omitempty"`
+	ObservedValue any    `json:"observed_value,omitempty"`
+	Missing       bool   `json:"missing,omitempty"`
+}
+
 // Summary provides aggregate counts for the trace output.
 type Summary struct {
 	TotalAssessments int `json:"total_assessments"`
@@ -87,6 +100,9 @@ type Summary struct {
 	Passes           int `json:"passes"`
 	Skipped          int `json:"skipped"`
 	Inconclusive     int `json:"inconclusive"`
+	Markers          int `json:"markers"`
+	NotApplicable    int `json:"not_applicable"`
+	WithinLimit      int `json:"within_limit"`
 }
 
 // ComputeSummary derives summary counts from the assessment list.
@@ -107,12 +123,19 @@ func ComputeSummary(assessments []Assessment) Summary {
 			s.Skipped++
 		case a.IsInconclusive():
 			s.Inconclusive++
+		case a.Verdict == VerdictMarker:
+			s.Markers++
+		case a.Verdict == VerdictNotApplicable:
+			s.NotApplicable++
+		case a.Verdict == VerdictWithinLimit:
+			s.WithinLimit++
 		}
 	}
 	return s
 }
 
-// Sanitize masks the asset IDs, and the exemption rules that name them.
+// Sanitize masks the asset IDs, the exemption rules that name them, and the
+// values read from the assets.
 func (t *LogicTrace) Sanitize(s kernel.Sanitizer) {
 	for i := range t.Assessments {
 		a := &t.Assessments[i]
@@ -121,6 +144,15 @@ func (t *LogicTrace) Sanitize(s kernel.Sanitizer) {
 			a.FindingID = s.ID(a.FindingID) // a hash of the asset ID
 		}
 		for j := range a.Steps {
+			if conditions, ok := a.Steps[j].Input.([]Condition); ok {
+				for k := range conditions {
+					c := &conditions[k]
+					c.ObservedValue = kernel.SanitizeValue(c.ObservedValue, s)
+					if c.ExpectedField != "" {
+						c.ExpectedValue = kernel.SanitizeValue(c.ExpectedValue, s)
+					}
+				}
+			}
 			if a.Steps[j].Name == "exemption_check" {
 				a.Steps[j].Input = kernel.SanitizeValue(a.Steps[j].Input, s)
 				a.Steps[j].Result = kernel.SanitizeValue(a.Steps[j].Result, s)

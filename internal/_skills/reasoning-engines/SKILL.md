@@ -1,6 +1,6 @@
 ---
 name: stave-reasoning-engines
-description: Export Stave observation facts to JSONL/SMT-LIB and derive compound cross-asset chains with Z3, Soufflé, or Prolog — detection CEL alone cannot express
+description: Export Stave observation facts to JSONL/SMT-LIB and derive compound cross-asset chains with Z3, Soufflé, or Prolog. Needs stave-reason, which isn't public yet
 triggers:
   - reasoning engine
   - Z3 / Soufflé / Prolog
@@ -9,7 +9,7 @@ triggers:
   - graph traversal escalation
   - transitive closure of permissions
 requires:
-  - a built stave binary (run stave-setup first)
+  - a built stave-reason binary (a separate program, not public yet)
   - one engine — z3 (pip install z3-solver) | souffle (apt) | swi-prolog (apt)
 ---
 
@@ -26,7 +26,7 @@ specific ARN edges — not by control co-occurrence.
 
 ### 1. Export facts to JSONL (triples)
 ```
-./stave export sir --observations <your-obs-dir> --format jsonl --eval-time 2026-01-02T00:00:00Z > facts.jsonl
+stave-reason export sir --observations <your-obs-dir> --format jsonl --eval-time 2026-01-02T00:00:00Z > facts.jsonl
 grep -c '"source":"observation"' facts.jsonl    # raw observation primitives
 ```
 Each line is `{subject, predicate, object, source}`; `predicate` is the
@@ -34,7 +34,7 @@ dot-joined property path (e.g. `identity.escalation.create_access_key.target_use
 
 ### 2. Export SMT-LIB and check it's well-formed
 ```
-./stave export sir --observations <your-obs-dir> --format smt2 --eval-time 2026-01-02T00:00:00Z > check.smt2
+stave-reason export sir --observations <your-obs-dir> --format smt2 --eval-time 2026-01-02T00:00:00Z > check.smt2
 o=$(grep -o '(' check.smt2 | wc -l); c=$(grep -o ')' check.smt2 | wc -l)
 [ "$o" = "$c" ] && echo "balanced ($o)" || echo "UNBALANCED"
 ```
@@ -59,8 +59,7 @@ pip install z3-solver --break-system-packages   # OR: sudo apt install souffle |
 - **Z3 `unsat`** → the chain is *forced* by the facts (it must exist).
 - **Z3 `sat`** → not derivable (the edges don't connect).
 
-This is graph-traversal compound detection: it fires only when the ARNs connect,
-which per-resource rules cannot express.
+This is graph-traversal compound detection: it fires only when the ARNs connect.
 
 ## Success
 You derived a compound chain from observation primitives with a reasoning

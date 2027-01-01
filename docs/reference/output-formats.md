@@ -150,7 +150,6 @@ stave lint --in testdata/e2e/e2e-01-violation/controls --kind control --format s
 | 3 | Violations found |
 | 4 | Internal error |
 | 5 | Inconclusive (no violations, but some checks are undecided or some assets were not evaluated) |
-| 6 | Attestation failed (tampered or unsigned when required) |
 | 130 | Interrupted (SIGINT) |
 
 `stave diff` on two folders uses the same codes:

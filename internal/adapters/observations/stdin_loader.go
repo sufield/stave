@@ -103,7 +103,7 @@ func NewStdinObservationLoader(loader appcontracts.SnapshotReader, r io.Reader) 
 
 // LoadSnapshots implements contracts.ObservationRepository by reading from stdin.
 // The dir parameter is ignored; data is read from the configured reader.
-// Stdin data is hashed so that integrity verification can proceed normally.
+// Stdin data is hashed so that the report can list it in run.input_hashes.
 func (s *StdinObservationLoader) LoadSnapshots(ctx context.Context, _ string) (appcontracts.LoadResult, error) {
 	// Read in a goroutine so Ctrl-C (ctx cancellation) returns at once while
 	// Stave waits on stdin. Go cannot interrupt a blocked read on os.Stdin, so

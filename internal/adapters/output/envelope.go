@@ -43,6 +43,10 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 		Issues:                enriched.Result.Issues,
 	})
 	out.AtomicFindingsOmitted = enriched.Result.CompoundOnlyMode
+	out.ViolationsOmitted = enriched.Result.Omitted.Violations
+	out.IndeterminateOmitted = enriched.Result.Omitted.Indeterminate
+	out.UncheckedChainsOmitted = enriched.Result.Omitted.UncheckedChains
+	out.Scope = enriched.Result.Scope
 	out.Extensions = enriched.Result.Metadata.ToExtensions()
 	out.CoveragePosture = enriched.CoveragePosture
 	h := crypto.NewHasher()

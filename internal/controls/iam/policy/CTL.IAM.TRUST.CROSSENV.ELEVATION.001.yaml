@@ -2,8 +2,9 @@ dsl_version: ctrl.v1
 id: CTL.IAM.TRUST.CROSSENV.ELEVATION.001
 name: Cross-Environment Role Has Administrative Permissions
 description: >
-  IAM role has cross-environment production access AND administrative
-  permissions. This is the Midnight Blizzard compound: a role that
+  IAM role outside production reaches into production AND has
+  administrative permissions. The field cross_env_prod_access belongs
+  on this role, not on the production role that it reaches. This is the Midnight Blizzard compound: a role that
   bridges environments is dangerous; a role that bridges environments
   with admin permissions is catastrophic. The Microsoft breach (2024)
   demonstrated this exact shape — a test OAuth application with
@@ -50,9 +51,9 @@ observation_fields:
   - identity.policies.has_admin_access
 remediation:
   description: >
-    IAM role bridges non-production to production AND has
-    administrative permissions. A single compromise of the lower
-    environment yields unrestricted production access.
+    IAM role outside production reaches into production AND has
+    administrative permissions. Whoever compromises this role gets its
+    access to production too.
   action: >
     Remove administrative permissions from the cross-environment
     role. If cross-environment access is required, scope permissions
@@ -83,20 +84,19 @@ unsafe_predicate:
       op: eq
       value: true
 defect: >
-  IAM role has cross-environment production access with
-  administrative permissions. Environment isolation is collapsed
-  and the role has unrestricted scope.
+  IAM role outside production has access to production and
+  administrative permissions. The environments aren't isolated from
+  each other.
 infection: >
-  The cross-environment admin role exists as a standing bridge.
-  Any compromise of the lower environment immediately yields
-  full administrative access to production — no escalation
-  required.
+  The role is a standing bridge from the lower environment into
+  production. As an administrator it can also change its own
+  permissions, so limits in its own policies don't hold.
 failure: >
-  Attacker compromises a non-production identity, assumes the
-  cross-environment admin role, and exercises full administrative
-  control over production resources. Data exfiltration, resource
-  destruction, and persistence establishment all happen in a
-  single session.
+  Attacker compromises this role in the lower environment and uses
+  its access to reach production. What they can do there depends on
+  what production lets the role do. In the role's own account they
+  have administrative control, and can create more credentials to
+  keep the access.
 tests:
   - name: "cross-env role with admin fires"
     verdict: VIOLATION

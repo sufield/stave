@@ -43,7 +43,6 @@ stave.CoveragePosture
 stave.DeltaPath
 stave.DiffAssessments
 stave.DomainCoverage
-stave.ErrAttestationFailed
 stave.ErrFailingTests
 stave.ErrInvalidInput
 stave.ErrNoControls

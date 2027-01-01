@@ -502,22 +502,26 @@ func (s *assessmentSession) applyControl(
 		if lifecycle == nil {
 			s.assessor.Logger().Warn("strategy evaluation: nil lifecycle",
 				"control", ctl.ID, "asset", id)
-			s.collector.RecordCheck(evaluation.ResourceCheck{
+			check := evaluation.ResourceCheck{
 				ControlID:  ctl.ID,
 				AssetID:    id,
 				Verdict:    evaluation.VerdictInconclusive,
 				Confidence: evaluation.ConfidenceInconclusive,
 				Reason:     "lifecycle missing for asset",
-			})
-			span.End()
+			}
+			s.collector.RecordCheck(check)
+			recordDecision(span, ctl, check, nil, false, nil)
 			continue
 		}
 		strat := s.strategyFor(ctl, span)
 		check, findings := strat.Evaluate(lifecycle, s.auditTime, s.idIndex)
+		for _, f := range findings {
+			undecideItems(f, ctl, lifecycle.Asset(), s.assessor.predicateEval, s.assessor.predicateParser, s.idIndex.At(lifecycle.LastObservedAt()))
+		}
 		// An undecided marker is recorded with its missing field, for the chains.
 		undecidedMarker := ctl.IsMarker() && check.Verdict == evaluation.VerdictInconclusive
 		if (check.Verdict == evaluation.VerdictPass || undecidedMarker) && len(findings) == 0 {
-			if gap := dataGapFinding(ctl, lifecycle, s.assessor.predicateEval, s.idIndex.At(lifecycle.LastObservedAt())); gap != nil {
+			if gap := dataGapFinding(ctl, lifecycle, s.assessor.predicateEval, s.assessor.predicateParser, s.idIndex.At(lifecycle.LastObservedAt())); gap != nil {
 				findings = []*evaluation.Finding{gap}
 			}
 		}
@@ -531,14 +535,21 @@ func (s *assessmentSession) applyControl(
 			}
 		}
 
-		// 4. Record verdict and finding linkage in the trace span
-		span.SetVerdict(string(check.Verdict), string(check.Confidence))
-		if len(findings) > 0 {
-			span.SetFindingID(findings[0].SpanKey())
+		// A control that names no asset type doesn't claim that every asset has
+		// its fields, so the report omits this check. It is no pass either.
+		if check.IsPass() && len(findings) == 0 && !ctl.HasApplicableAssetTypes() &&
+			len(DataGap(ctl, lifecycle.Asset(), s.assessor.predicateEval, s.assessor.predicateParser, s.idIndex.At(lifecycle.LastObservedAt()))) > 0 {
+			check.Verdict = evaluation.VerdictNotApplicable
+			check.Reason = "the control names no asset type, and the asset lacks the fields that it reads"
 		}
-		span.End()
 
-		if s.foundUnsafe(ctl, lifecycle, check, findings) {
+		unsafe := s.foundUnsafe(ctl, lifecycle, check, findings)
+		// 4. Record verdict and finding linkage in the trace span
+		if s.assessor.tracer != nil {
+			recordDecision(span, ctl, check, findings, unsafe, readConditions(ctl, lifecycle, s.idIndex.At(lifecycle.LastObservedAt())))
+		}
+
+		if unsafe {
 			s.collector.RecordExposure(ctl, lifecycle)
 		}
 		s.collector.RecordCheck(check)
@@ -572,6 +583,7 @@ func (s *assessmentSession) foundUnsafe(ctl *policy.ControlDefinition, t *asset.
 		Identities:        s.idIndex.At(t.LastObservedAt()),
 		PredicateParser:   s.assessor.PredicateParser(),
 	})
+	undecideItems(f, ctl, t.Asset(), s.assessor.predicateEval, s.assessor.predicateParser, s.idIndex.At(t.LastObservedAt()))
 	return f != nil && !f.IsIndeterminate()
 }
 
@@ -587,9 +599,6 @@ func (s *assessmentSession) applyExemption(ctl *policy.ControlDefinition, id ass
 		"exempted": true,
 		"reason":   rule.Reason,
 	})
-	span.SetVerdict(string(evaluation.VerdictSkipped), string(evaluation.ConfidenceHigh))
-	span.End()
-
 	if s.collector.RecordExemption(id) {
 		s.collector.RecordExemptedAsset(id, rule.Pattern, rule.Reason)
 	}
@@ -608,6 +617,10 @@ func (s *assessmentSession) applyExemption(ctl *policy.ControlDefinition, id ass
 			"control", ctl.ID, "asset", id)
 	}
 	s.collector.RecordCheck(check)
+	// The exemption's own reason is free text that may name the asset. The
+	// exemption_check step has it, and --sanitize masks it there.
+	check.Reason = "the asset is exempted"
+	recordDecision(span, ctl, check, nil, false, nil)
 	return true
 }
 

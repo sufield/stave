@@ -239,12 +239,13 @@ type AuditEvent struct {
 // Load reads an acceptance file from disk. Returns empty file if not found.
 func Load(path string) (*AcceptanceFile, error) {
 	data, err := fsutil.ReadFileLimited(path)
-	if os.IsNotExist(err) {
-		return &AcceptanceFile{SchemaVersion: "1"}, nil
-	}
-	if err != nil {
+	if err != nil && !os.IsNotExist(err) {
 		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
+	return parse(path, data)
+}
+
+func parse(path string, data []byte) (*AcceptanceFile, error) {
 	var f AcceptanceFile
 	if err := yaml.Unmarshal(data, &f); err != nil {
 		return nil, fmt.Errorf("parse %s: %w", path, err)
@@ -255,18 +256,29 @@ func Load(path string) (*AcceptanceFile, error) {
 	return &f, nil
 }
 
-// Save writes the acceptance file to disk. Caller sets LastModified.
-func Save(path string, f *AcceptanceFile, modifiedBy, timestamp string, allowSymlink bool) error {
-	f.LastModified = timestamp
-	f.LastModifiedBy = modifiedBy
-	data, err := yaml.Marshal(f)
-	if err != nil {
-		return fmt.Errorf("marshal: %w", err)
-	}
+// Update applies change to the acceptance file and saves it. Commands that run
+// at the same time wait for each other. When change fails, nothing is saved.
+func Update(path, modifiedBy, timestamp string, allowSymlink bool, change func(*AcceptanceFile) error) error {
 	opts := fsutil.ConfigWriteOpts()
 	opts.AllowSymlink = allowSymlink
-	if err = fsutil.SafeWriteFile(path, data, opts); err != nil {
-		return fmt.Errorf("write acceptance file: %w", err)
+	err := fsutil.UpdateFile(path, opts, func(old []byte) ([]byte, error) {
+		f, err := parse(path, old)
+		if err != nil {
+			return nil, err
+		}
+		if err = change(f); err != nil {
+			return nil, err
+		}
+		f.LastModified = timestamp
+		f.LastModifiedBy = modifiedBy
+		data, err := yaml.Marshal(f)
+		if err != nil {
+			return nil, fmt.Errorf("marshal: %w", err)
+		}
+		return data, nil
+	})
+	if err != nil {
+		return fmt.Errorf("update acceptance file: %w", err)
 	}
 	return nil
 }

@@ -267,7 +267,7 @@ func staveCmd(t *testing.T, dir string, vars []string, args ...string) *exec.Cmd
 	t.Helper()
 	c := exec.CommandContext(t.Context(), "stave", args...)
 	c.Dir = dir
-	c.Env = slices.Concat(os.Environ(), []string{"STAVE_DISABLE_ASSESSMENT_CACHE=1"}, vars)
+	c.Env = slices.Concat(os.Environ(), []string{"STAVE_ASSESSMENT_CACHE="}, vars)
 	return c
 }
 
@@ -368,32 +368,39 @@ func TestSanitizeLeaksNothingInErrors(t *testing.T) {
 // notInFixture lists the report fields that the fixture leaves empty. A new
 // field must be filled in the fixture, or added here with the reason.
 var notInFixture = map[string]string{
-	"atomic_findings_omitted":                                       "only set without --include-atomic, which is checked too",
-	"chain_findings.dependency_diagnostics":                         "fixed text from the chain definition",
+	"atomic_findings_omitted":               "only set without --include-atomic, which is checked too",
+	"violations_omitted":                    "a number",
+	"indeterminate_omitted":                 "a number, only with --findings-only",
+	"unchecked_chains_omitted":              "a number, only with --findings-only",
+	"scope":                                 "flag values and control IDs, which findings show too",
+	"scope.packs":                           "see scope",
+	"scope.services":                        "see scope",
+	"scope.excluded_controls":               "see scope",
+	"scope.excluded_lifecycles":             "see scope",
+	"scope.control_id_prefix":               "see scope",
+	"scope.controls_not_run":                "a number",
+	"scope.not_run":                         "see scope",
+	"chain_findings.dependency_diagnostics": "fixed text from the chain definition",
 	"chain_findings.member_evidence.misconfigurations.field_absent": "a boolean",
-	"chain_rules.former_ids":                                        "copied from the chain definition",
-	"extensions.attestation":                                        "needs a signed snapshot; holds key data only",
-	"extensions.attestation.key_fingerprint":                        "as above",
-	"extensions.attestation.signed_at":                              "as above",
-	"extensions.attestation.status":                                 "as above",
-	"extensions.pack_registry_hash":                                 "about the control pack, not the snapshot",
-	"extensions.pack_registry_version":                              "about the control pack, not the snapshot",
-	"extensions.resolved_control_ids":                               "about the control pack, not the snapshot",
-	"findings.archetype":                                            "copied from the control",
-	"findings.control_scope":                                        "copied from the control",
-	"findings.corpus_reference":                                     "copied from the control",
-	"findings.evidence.exposure_window_count":                       "a number",
-	"findings.evidence.first_exposure_window_at":                    "a time",
-	"findings.evidence.last_exposure_window_at":                     "a time",
-	"findings.evidence.recurrence_threshold":                        "a number",
-	"findings.evidence.threshold_hours":                             "a number",
-	"findings.evidence.window_days":                                 "a number",
-	"findings.remediation_context.changes.required_value_prompt":    "copied from the control",
-	"findings.suppression.invalid_reason":                           "one of two fixed words",
-	"skipped_controls":                                              "about controls, not assets",
-	"skipped_controls.control_id":                                   "as above",
-	"skipped_controls.control_name":                                 "as above",
-	"skipped_controls.reason":                                       "as above",
+	"chain_rules.former_ids":                                     "copied from the chain definition",
+	"extensions.pack_registry_hash":                              "about the control pack, not the snapshot",
+	"extensions.pack_registry_version":                           "about the control pack, not the snapshot",
+	"extensions.resolved_control_ids":                            "about the control pack, not the snapshot",
+	"findings.archetype":                                         "copied from the control",
+	"findings.control_scope":                                     "copied from the control",
+	"findings.corpus_reference":                                  "copied from the control",
+	"findings.evidence.exposure_window_count":                    "a number",
+	"findings.evidence.first_exposure_window_at":                 "a time",
+	"findings.evidence.last_exposure_window_at":                  "a time",
+	"findings.evidence.recurrence_threshold":                     "a number",
+	"findings.evidence.threshold_hours":                          "a number",
+	"findings.evidence.window_days":                              "a number",
+	"findings.remediation_context.changes.required_value_prompt": "copied from the control",
+	"findings.suppression.invalid_reason":                        "one of two fixed words",
+	"skipped_controls":                                           "about controls, not assets",
+	"skipped_controls.control_id":                                "as above",
+	"skipped_controls.control_name":                              "as above",
+	"skipped_controls.reason":                                    "as above",
 }
 
 // requireFilled fails when a field of the JSON report is empty in the

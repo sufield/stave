@@ -10,7 +10,6 @@ import (
 	"cmp"
 	"slices"
 	"sync"
-	"time"
 
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/trace"
@@ -37,7 +36,6 @@ func (t *LocalFileTracer) BeginAssessment(resourceID, policyID string) ports.Ass
 		tracer:     t,
 		resourceID: resourceID,
 		policyID:   policyID,
-		start:      time.Now(),
 	}
 }
 
@@ -53,7 +51,7 @@ func (t *LocalFileTracer) Finalize(args ports.FinalizeArgs) *trace.LogicTrace {
 	return &trace.LogicTrace{
 		SchemaVersion: trace.SchemaVersion,
 		RunID:         args.RunID,
-		GeneratedAt:   time.Now().UTC(),
+		GeneratedAt:   args.EvalTime,
 		StaveVersion:  args.StaveVersion,
 		InputHashes:   args.Hashes,
 		Assessments:   t.assessments,

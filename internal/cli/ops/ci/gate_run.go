@@ -82,8 +82,9 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		ObservationsDir: fsutil.CleanUserPath(cfg.ObservationsDir),
 		MaxUnsafe:       maxUnsafe,
 		EvalTime:        evalTime,
-		CacheDir:        cache.DefaultCacheDir(),
+		CacheDir:        cache.CLIDir(cfg.EvalTime != ""),
 	}
+	gc.ExcludedControls = cfg.Controls.Exclude
 	if cfg.InPath == "-" {
 		gc.EvaluationPath, gc.Evaluation = "", cfg.Stdin
 	}
@@ -126,6 +127,7 @@ type gateJSONDoc struct {
 	OverdueUpcoming   int       `json:"overdue_upcoming,omitempty"`
 	Indeterminate     int       `json:"indeterminate,omitempty"`
 	UnevaluatedAssets int       `json:"unevaluated_assets"`
+	NotChecked        []string  `json:"not_checked,omitempty"`
 }
 
 // gateRenderResult renders the gate verdict. Text honors quiet (exit-code
@@ -144,6 +146,7 @@ func gateRenderResult(format string, result *stave.GateResult) ([]byte, error) {
 			OverdueUpcoming:   result.OverdueCount,
 			Indeterminate:     result.Indeterminate,
 			UnevaluatedAssets: result.UnevaluatedAssets,
+			NotChecked:        result.NotChecked,
 		}); err != nil {
 			return nil, fmt.Errorf("write output: %w", err)
 		}
@@ -157,6 +160,9 @@ func gateRenderResult(format string, result *stave.GateResult) ([]byte, error) {
 				noun = "asset is"
 			}
 			fmt.Fprintf(&buf, "%d %s not evaluated by any control, so this verdict says nothing about them\n", n, noun)
+		}
+		for _, what := range result.NotChecked {
+			fmt.Fprintf(&buf, "Not checked: %s\n", what)
 		}
 	}
 	return buf.Bytes(), nil

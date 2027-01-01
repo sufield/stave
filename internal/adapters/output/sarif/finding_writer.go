@@ -94,7 +94,8 @@ func (w *FindingWriter) MarshalFindings(enriched *appcontracts.EnrichedResult) (
 						Rules:   rules,
 					},
 				},
-				Results: results,
+				Results:    results,
+				Properties: runProperties(&enriched.Result),
 			},
 		},
 	}
@@ -106,6 +107,24 @@ func (w *FindingWriter) MarshalFindings(enriched *appcontracts.EnrichedResult) (
 		return nil, fmt.Errorf("sarif encode: %w", err)
 	}
 	return buf.Bytes(), nil
+}
+
+// runProperties says what the results leave out, with the names of the JSON report.
+func runProperties(r *evaluation.ComplianceReport) map[string]any {
+	p := map[string]any{}
+	for name, n := range map[string]int{
+		"violations_omitted":       r.Omitted.Violations,
+		"indeterminate_omitted":    r.Omitted.Indeterminate,
+		"unchecked_chains_omitted": r.Omitted.UncheckedChains,
+	} {
+		if n > 0 {
+			p[name] = n
+		}
+	}
+	if r.Scope != nil {
+		p["scope"] = r.Scope
+	}
+	return p
 }
 
 // verifyPositionalInvariant ensures that the generated SARIF results

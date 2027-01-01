@@ -105,6 +105,9 @@ func (e *prefixEvaluator) assetExposure(
 		)
 	}
 	if len(reasons) == 0 {
+		if row.IsPass() {
+			row.Reason = "no protected prefix is publicly readable"
+		}
 		return row, nil
 	}
 

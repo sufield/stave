@@ -7,12 +7,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/sufield/stave/internal/adapters/integrity"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -24,35 +24,14 @@ import (
 
 // ObservationLoader loads snapshots from JSON files.
 type ObservationLoader struct {
-	validator              contractvalidator.ObservationJSONValidator
-	integrityManifestPath  string
-	integrityPublicKeyPath string
-	onProgress             func(processed, total int)
-}
-
-// LoaderOption configures an ObservationLoader.
-type LoaderOption func(*ObservationLoader)
-
-// WithIntegrityCheck enables manifest verification for loaded snapshots.
-func WithIntegrityCheck(manifestPath, publicKeyPath string) LoaderOption {
-	return func(l *ObservationLoader) {
-		l.integrityManifestPath = manifestPath
-		l.integrityPublicKeyPath = publicKeyPath
-	}
+	validator contractvalidator.ObservationJSONValidator
 }
 
 var _ appcontracts.ObservationRepository = (*ObservationLoader)(nil)
 
 // NewObservationLoader creates a new JSON observation loader with the default contract validator.
-func NewObservationLoader(opts ...LoaderOption) *ObservationLoader {
-	l := &ObservationLoader{
-		validator:  contractvalidator.New(),
-		onProgress: func(int, int) {},
-	}
-	for _, opt := range opts {
-		opt(l)
-	}
-	return l
+func NewObservationLoader() *ObservationLoader {
+	return &ObservationLoader{validator: contractvalidator.New()}
 }
 
 // LoadSnapshots loads all JSON snapshots from the given directory.
@@ -91,9 +70,8 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 	}
 	var loaded []entry
 	fileHashes := make(map[string]string, len(obsFiles))
-	total := len(obsFiles)
 
-	for i, f := range obsFiles {
+	for _, f := range obsFiles {
 		if err := ctx.Err(); err != nil {
 			return appcontracts.LoadResult{}, fmt.Errorf("load snapshots: %w", err)
 		}
@@ -106,8 +84,6 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 			loaded = append(loaded, entry{snap, f.name, hash})
 		}
 		fileHashes[f.name] = hash
-
-		l.onProgress(i+1, total)
 	}
 
 	slices.SortStableFunc(loaded, func(a, b entry) int {
@@ -123,10 +99,6 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 	}
 
 	hashes := buildInputHashes(fileHashes)
-	if err := l.verifyConfiguredIntegrity(hashes); err != nil {
-		return appcontracts.LoadResult{}, err
-	}
-
 	return appcontracts.LoadResult{Snapshots: snapshots, Hashes: hashes}, nil
 }
 
@@ -185,7 +157,7 @@ func (l *ObservationLoader) processShaped(data []byte, source string, shape file
 	if issues.Failed() {
 		return nil, "", &appcontracts.FixableError{
 			Err:    fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
-			Fix:    "Add or correct the fields listed above in " + source + ", then rerun.",
+			Fix:    schemaFix(data, source),
 			Reason: "Stave evaluates only snapshots that match the obs.v0.1 schema, so a malformed snapshot could hide findings.",
 		}
 	}
@@ -209,6 +181,17 @@ func (l *ObservationLoader) processShaped(data []byte, source string, shape file
 	return []asset.Snapshot{snap}, hash, nil
 }
 
+// schemaFix says how to repair a snapshot that fails the schema.
+func schemaFix(data []byte, where string) string {
+	var snap struct {
+		Attestation json.RawMessage `json:"attestation"`
+	}
+	if json.Unmarshal(data, &snap) == nil && snap.Attestation != nil {
+		return `Remove the "attestation" field from ` + where + ", then rerun. Stave does not check signatures: verify the file with your own tool first."
+	}
+	return "Add or correct the fields listed above in " + where + ", then rerun."
+}
+
 func buildInputHashes(fileHashes map[string]string) *evaluation.InputHashes {
 	// Walk fileHashes in sorted key order so the typedFiles map is
 	// constructed deterministically. ComputeOverall already sorts
@@ -228,6 +211,17 @@ func buildInputHashes(fileHashes map[string]string) *evaluation.InputHashes {
 	}
 	return &evaluation.InputHashes{
 		Files:   typedFiles,
-		Overall: integrity.ComputeOverall(typedFiles),
+		Overall: computeOverall(typedFiles),
 	}
+}
+
+// computeOverall returns one digest for all files. It hashes a
+// "name=hash\n" line per file, in name order.
+func computeOverall(files map[evaluation.FilePath]kernel.Digest) kernel.Digest {
+	names := slices.Sorted(maps.Keys(files))
+	var b strings.Builder
+	for _, name := range names {
+		b.WriteString(string(name) + "=" + string(files[name]) + "\n")
+	}
+	return platformcrypto.HashBytes([]byte(b.String()))
 }

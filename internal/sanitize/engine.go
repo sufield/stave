@@ -229,7 +229,7 @@ func (s *Sanitizer) Snapshot(snap asset.Snapshot) asset.Snapshot {
 	for i, a := range snap.Assets {
 		out.Assets[i] = s.scrubAsset(a)
 	}
-	if len(snap.Identities) > 0 {
+	if snap.Identities != nil {
 		out.Identities = make([]asset.CloudIdentity, len(snap.Identities))
 		for i, id := range snap.Identities {
 			out.Identities[i] = s.scrubIdentity(id)

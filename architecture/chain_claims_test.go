@@ -228,3 +228,34 @@ func TestUnshownClaims(t *testing.T) {
 		}
 	}
 }
+
+// identity.role.cross_env_prod_access belongs on the identity outside production
+// and identity.role.cross_env.reachable_from_lower_env on the production role.
+// So they are never on one role, and a chain that joins by asset can't need both.
+func TestNoChainNeedsBothSidesOfAnEnvironmentOnOneRole(t *testing.T) {
+	const outside, inside = "identity.role.cross_env_prod_access", "identity.role.cross_env.reachable_from_lower_env"
+	controls, chains := loadCatalog(t)
+	side := map[kernel.ControlID]string{}
+	for i := range controls {
+		controls[i].UnsafePredicate.Walk(func(r policy.PredicateRule) {
+			if f := strings.TrimPrefix(r.Field.String(), "properties."); f == outside || f == inside {
+				side[controls[i].ID] = f
+			}
+		})
+	}
+	if len(side) < 3 {
+		t.Fatalf("%d controls read the two fields, want at least 3", len(side))
+	}
+	for _, chain := range chains {
+		if chain.IsScopeGrouped() {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, id := range chain.ControlIDs {
+			seen[side[id]] = true
+		}
+		if seen[outside] && seen[inside] {
+			t.Errorf("%s joins %s and %s by asset, but no role has both", chain.ID, outside, inside)
+		}
+	}
+}

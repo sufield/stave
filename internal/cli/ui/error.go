@@ -15,14 +15,13 @@ import (
 
 // Exit codes following the platform contract.
 const (
-	ExitSuccess           = 0   // No issues
-	ExitSecurity          = 1   // Security-audit gating failure
-	ExitInputError        = 2   // Invalid input, flags, or schema validation failure
-	ExitViolations        = 3   // Evaluation completed with findings/diagnostics
-	ExitInternal          = 4   // Unexpected internal error
-	ExitIndeterminate     = 5   // No findings but indeterminate results exist (data gaps)
-	ExitAttestationFailed = 6   // Attestation verification failed (tampered or unsigned when required)
-	ExitInterrupted       = 130 // Interrupted by SIGINT (Ctrl+C)
+	ExitSuccess       = 0   // No issues
+	ExitSecurity      = 1   // Security-audit gating failure
+	ExitInputError    = 2   // Invalid input, flags, or schema validation failure
+	ExitViolations    = 3   // Evaluation completed with findings/diagnostics
+	ExitInternal      = 4   // Unexpected internal error
+	ExitIndeterminate = 5   // No findings but indeterminate results exist (data gaps)
+	ExitInterrupted   = 130 // Interrupted by SIGINT (Ctrl+C)
 )
 
 // ErrorCode is a stable string identifier for categories of failures.
@@ -60,7 +59,6 @@ var (
 	ErrDiagnosticsFound      = errors.New("diagnostics found")
 	ErrSecurityAuditFindings = errors.New("security audit findings")
 	ErrIndeterminateOnly     = errors.New("indeterminate results only")
-	ErrAttestationFailed     = appcontracts.ErrAttestationFailed
 	ErrInterrupted           = errors.New("interrupted")
 	ErrInternal              = errors.New("internal error")
 )
@@ -111,8 +109,6 @@ func ExitCode(err error) int {
 		return ExitInputError
 	case errors.Is(err, appcontracts.ErrFailingTests):
 		return ExitViolations
-	case errors.Is(err, ErrAttestationFailed):
-		return ExitAttestationFailed
 	case errors.Is(err, ErrSecurityAuditFindings):
 		return ExitSecurity
 	case errors.Is(err, ErrInternal):

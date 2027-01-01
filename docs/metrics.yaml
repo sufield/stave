@@ -6,7 +6,7 @@ catalog:
   services: 131
 
 chains:
-  authored: 724
+  authored: 723
 
 frameworks:
   count: 15
@@ -15,4 +15,4 @@ proof_class:
   trivial: 2235
   compound: 1102
 
-updated: 2026-12-30
+updated: 2026-12-31

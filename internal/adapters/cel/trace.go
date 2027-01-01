@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strings"
 	"sync"
 	"text/tabwriter"
 
@@ -22,6 +23,9 @@ type TraceResult struct {
 	Expression string           `json:"expression"`
 	Result     bool             `json:"result"`
 	Error      string           `json:"error,omitempty"`
+	// MissingFields leave the result unknown. The predicate counts a missing
+	// field as unsafe or as no match, so Result proves nothing then.
+	MissingFields []string `json:"missing_fields,omitempty"`
 }
 
 // Sanitize masks the asset ID. An evaluation error can quote an observed
@@ -45,7 +49,12 @@ func (r *TraceResult) RenderText(w io.Writer) error {
 	tw := tabwriter.NewWriter(sw, 0, 0, 2, ' ', 0)
 	fmt.Fprintf(tw, "Control:\t%s\n", r.ControlID)
 	fmt.Fprintf(tw, "Asset:\t%s\n", r.AssetID)
-	fmt.Fprintf(tw, "Result:\t%v\n", r.Result)
+	if len(r.MissingFields) > 0 {
+		fmt.Fprintf(tw, "Result:\tundecided\n")
+		fmt.Fprintf(tw, "Missing:\t%s\n", strings.Join(r.MissingFields, ", "))
+	} else {
+		fmt.Fprintf(tw, "Result:\t%v\n", r.Result)
+	}
 	if r.Error != "" {
 		fmt.Fprintf(tw, "Error:\t%s\n", r.Error)
 	}
@@ -75,11 +84,19 @@ func (s *stickyTraceWriter) Write(p []byte) (int, error) {
 	return n, err
 }
 
-// RenderJSON writes the trace as JSON to the writer.
+// RenderJSON writes the trace as JSON to the writer. The result is null when
+// missing fields leave it unknown.
 func (r *TraceResult) RenderJSON(w io.Writer) error {
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
-	if err := enc.Encode(r); err != nil {
+	out := struct {
+		*TraceResult
+		Result *bool `json:"result"`
+	}{TraceResult: r}
+	if len(r.MissingFields) == 0 {
+		out.Result = &r.Result
+	}
+	if err := enc.Encode(out); err != nil {
 		return fmt.Errorf("encode trace JSON: %w", err)
 	}
 	return nil

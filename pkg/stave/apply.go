@@ -102,8 +102,6 @@ func applyInputs(cfg Config, controls controlset.Spec, chains []string) applycor
 		SnapshotsDir:        cfg.SnapshotsDir,
 		Controls:            controls,
 		ChainSources:        chains,
-		IntegrityManifest:   cfg.IntegrityManifest,
-		IntegrityPublicKey:  cfg.IntegrityPublicKey,
 		MaxUnsafe:           cmp.Or(cfg.MaxUnsafe, applycore.DefaultMaxUnsafe),
 		EvalTime:            evalTime,
 		ExemptionRules:      cfg.ExemptionRules,

@@ -36,6 +36,13 @@ Supported policies:
 Every policy also shows how many assets no control evaluates. That number
 doesn't change the result.
 
+The gate refuses (exit 2) an evaluation that lacks results, made with
+  stave apply --indeterminate-only, or
+  stave apply --findings-only
+It accepts one that ran fewer controls, for example made with
+  stave apply --pack hipaa
+and says under "Not checked" what didn't run.
+
 Inputs:
   --policy          CI failure policy mode (default: fail_on_any_violation)
   --in              Path to evaluation JSON, or - for stdin (required for fail_on_any/new)
@@ -56,9 +63,9 @@ Outputs:
   stderr            Error messages (if any)
 
 Cache:
+  Off by default. With STAVE_ASSESSMENT_CACHE=1 and --eval-time,
   fail_on_overdue_upcoming saves its report, which contains ARNs, in the same
-  cache as stave apply. See "stave apply --help" for where it is. To turn it
-  off, set STAVE_DISABLE_ASSESSMENT_CACHE=1.
+  cache as stave apply. See "stave apply --help".
 
 Exit Codes:
   0   - Policy passed; no violations detected

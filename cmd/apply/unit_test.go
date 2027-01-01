@@ -99,32 +99,6 @@ func TestResolveApplyOptions(t *testing.T) {
 			},
 			wantContain: "--observations path",
 		},
-		{
-			// Integrity flag validation is restored command-side (it left
-			// with the removed appeval.Validate path). The public key needs a
-			// manifest.
-			name: "integrity public key without manifest",
-			opts: Options{
-				SharedOptions: SharedOptions{
-					ObservationsDir:   filepath.Join(fixture, "observations"),
-					MaxUnsafeDuration: "168h",
-				},
-				IntegrityPublicKey: "/some/key.pem",
-			},
-			wantContain: "integrity-public-key requires integrity-manifest",
-		},
-		{
-			// The manifest is incompatible with stdin observations.
-			name: "integrity manifest with stdin",
-			opts: Options{
-				SharedOptions: SharedOptions{
-					ObservationsDir:   "-",
-					MaxUnsafeDuration: "168h",
-				},
-				IntegrityManifest: "/some/manifest.json",
-			},
-			wantContain: "integrity-manifest cannot be used with observations - (stdin mode)",
-		},
 		// --max-unsafe and --eval-time are parsed in the facade (applyops.EvaluateStandard),
 		// not in Resolve, so bad values no longer surface here. Their validation
 		// is covered by the facade's tests.

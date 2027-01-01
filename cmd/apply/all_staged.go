@@ -26,6 +26,15 @@ type stagedFinding struct {
 type stagedDoc struct {
 	Findings []stagedFinding `json:"findings"`
 	Chains   []stagedChain   `json:"chain_findings"`
+	Signals  []stagedSignal  `json:"risk_signals"`
+}
+
+// A stagedSignal without a finding is an asset that is unsafe now, and still
+// inside its time limit.
+type stagedSignal struct {
+	ControlID string `json:"control_id"`
+	AssetID   string `json:"asset_id"`
+	DueAt     string `json:"due_at"`
 }
 
 type stagedChain struct {
@@ -113,8 +122,20 @@ func renderAllStaged(findingsJSON []byte, w io.Writer) error {
 	}
 	printStage(w, "[compound]", compound)
 
+	within := slices.DeleteFunc(doc.Signals, func(s stagedSignal) bool {
+		return slices.ContainsFunc(doc.Findings, func(f stagedFinding) bool {
+			return f.ControlID == s.ControlID && f.AssetID == s.AssetID
+		})
+	})
+	if len(within) > 0 {
+		fmt.Fprintf(w, "[within limit] %d unsafe, not yet a violation\n", len(within))
+	}
+	for _, s := range within {
+		fmt.Fprintf(w, "  %s — %s, due %s\n", s.ControlID, shortAsset(s.AssetID), s.DueAt)
+	}
+
 	fmt.Fprintf(w, "\nSummary: %d total finding(s) (%s)\n", grand.total, grand.breakdown())
-	if grand.AllPassed() && len(doc.Chains) == 0 {
+	if grand.AllPassed() && len(doc.Chains) == 0 && len(within) == 0 {
 		fmt.Fprintf(w, "All evaluated controls passed.\n")
 	}
 	return nil

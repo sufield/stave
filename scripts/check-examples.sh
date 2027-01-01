@@ -4,7 +4,7 @@
 # Build stave first (make build). Usage: scripts/check-examples.sh
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-export STAVE_DISABLE_ASSESSMENT_CACHE=1 NO_COLOR=1
+export STAVE_ASSESSMENT_CACHE= NO_COLOR=1
 
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT

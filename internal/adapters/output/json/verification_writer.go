@@ -10,8 +10,8 @@ import (
 )
 
 // WriteVerification writes a verification result as JSON.
-func WriteVerification(w io.Writer, result *report.Attestation) error {
-	if err := contractvalidator.ValidateAttestation(result); err != nil {
+func WriteVerification(w io.Writer, result *report.Comparison) error {
+	if err := contractvalidator.ValidateComparison(result); err != nil {
 		return fmt.Errorf("write output: %w", err)
 	}
 

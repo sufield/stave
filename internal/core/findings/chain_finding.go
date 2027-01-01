@@ -216,6 +216,9 @@ const (
 	// MissingControlUndecided: data is missing for at least one asset in the
 	// scope, so the chain may already be complete.
 	MissingControlUndecided MissingControlState = "undecided"
+	// MissingControlWithinLimit: at least one asset in the scope is unsafe now,
+	// but still inside the control's time limit.
+	MissingControlWithinLimit MissingControlState = "within_limit"
 	// MissingControlNotEvaluated: no asset in the scope was judged by it.
 	MissingControlNotEvaluated MissingControlState = "not_evaluated"
 )

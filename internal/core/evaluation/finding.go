@@ -245,21 +245,12 @@ func (f *Finding) IsIndeterminate() bool {
 		if !mc.FieldAbsent {
 			continue
 		}
-		if isAbsenceOperator(mc.Operator) {
+		if predicate.DecidesOnAbsence(mc.Operator) {
 			continue
 		}
 		if mc.IsDisjunctionConfirmed(confirmed) {
 			continue
 		}
-		return true
-	}
-	return false
-}
-
-func isAbsenceOperator(op predicate.Operator) bool {
-	switch op {
-	case predicate.OpMissing, predicate.OpPresent,
-		predicate.OpAnyMatch, predicate.OpAnyIdentityMatch:
 		return true
 	}
 	return false
@@ -276,7 +267,7 @@ func (f *Finding) MissingFields() []string {
 
 	var fields []string
 	for _, mc := range f.Evidence.Misconfigurations {
-		if !mc.FieldAbsent || isAbsenceOperator(mc.Operator) {
+		if !mc.FieldAbsent || predicate.DecidesOnAbsence(mc.Operator) {
 			continue
 		}
 		if mc.IsDisjunctionConfirmed(confirmed) {

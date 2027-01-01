@@ -54,7 +54,7 @@ type NearMissChainDTO struct {
 	Description     string             `json:"description,omitempty"`
 	ControlsFailing []kernel.ControlID `json:"controls_failing"`
 	MissingControl  kernel.ControlID   `json:"missing_control"`
-	// MissingControlState: holding, undecided or not_evaluated.
+	// MissingControlState: holding, within_limit, undecided or not_evaluated.
 	MissingControlState string `json:"missing_control_state,omitempty"`
 	Severity            string `json:"severity"`
 	ScopeID             string `json:"scope_id,omitempty"`

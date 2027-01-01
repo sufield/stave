@@ -1,7 +1,7 @@
 package iam
 
 import (
-	"strings"
+	"slices"
 
 	"github.com/sufield/stave/internal/core/asset"
 )
@@ -22,6 +22,9 @@ import (
 // the controls work out-of-the-box on any snapshot whose IAM
 // identities carry the standard policy / trust JSON.
 //
+// A value that the collector wrote is never replaced, and nothing is written for
+// data that is missing: the controls are then undecided.
+//
 // Callers should invoke this function exactly once per
 // (PerformAssessment, snapshot-set), AFTER the observation loader
 // returns the snapshots and BEFORE the predicate engine runs.
@@ -36,21 +39,18 @@ func ProjectChainProperties(snap *asset.Snapshot) {
 	for i := range snap.Identities {
 		id := &snap.Identities[i]
 		chains := chainsByPrincipal[string(id.ID)]
-		writeChainProjections(id, chains)
-		// Without collected policies "none" would be a guess: keep the
-		// collector's value, or leave the field absent.
-		if perms := resolved[string(id.ID)]; perms != nil && perms.PoliciesCollected {
-			writeReconProjections(id, perms)
+		if id.Properties == nil {
+			id.Properties = make(map[string]any)
 		}
+		writeChainProjections(id.Properties, chains)
+		writeReconProjections(id.Properties, resolved[string(id.ID)])
 	}
 	for i := range snap.Assets {
 		a := &snap.Assets[i]
 		if !a.IsIdentityAsset() {
 			continue
 		}
-		if perms := resolved[string(a.ID)]; perms != nil && perms.PoliciesCollected {
-			writeReconProjectionsOnAsset(a, perms)
-		}
+		writeReconProjections(a.Properties, resolved[string(a.ID)])
 	}
 }
 
@@ -112,14 +112,13 @@ func resolveChainsByResolved(
 // writeChainProjections folds one principal's chain results into
 // the property booleans that the IAM escalation / chain controls
 // read at predicate-evaluation time. Diagnostic fields
-// (function_arn, target_role, scheduled_deletion_at, ...) are
-// populated alongside the .present booleans so the controls'
-// observation_fields render meaningful evidence.
-func writeChainProjections(id *asset.CloudIdentity, chains []RoleChain) {
-	if id.Properties == nil {
-		id.Properties = make(map[string]any)
-	}
-
+// (target_role, scheduled_deletion_at, ...) are populated alongside
+// the .present booleans so the controls' observation_fields render
+// meaningful evidence.
+//
+// Only chains that were found are written. Finding none doesn't prove that
+// there is none: a role, a resource or an SCP may not have been collected.
+func writeChainProjections(props map[string]any, chains []RoleChain) {
 	confusedLambda := chainProjection{}
 	confusedCfn := chainProjection{}
 	ghostDeletion := chainProjection{}
@@ -140,12 +139,19 @@ func writeChainProjections(id *asset.CloudIdentity, chains []RoleChain) {
 		}
 	}
 
-	mutateNested(id.Properties, []string{"identity", "escalation", "confused_lambda_invoke"},
-		confusedLambda.toMap("function_arn"))
-	mutateNested(id.Properties, []string{"identity", "escalation", "confused_cfn_update"},
-		confusedCfn.toMap("stack_arn"))
-	mutateNested(id.Properties, []string{"identity", "chain", "ghost_deletion"},
-		ghostDeletion.toGhostMap())
+	for _, found := range []struct {
+		present bool
+		path    []string
+		value   map[string]any
+	}{
+		{confusedLambda.present, []string{"identity", "escalation", "confused_lambda_invoke"}, confusedLambda.toMap("function_arn")},
+		{confusedCfn.present, []string{"identity", "escalation", "confused_cfn_update"}, confusedCfn.toMap("stack_arn")},
+		{ghostDeletion.present, []string{"identity", "chain", "ghost_deletion"}, ghostDeletion.toGhostMap()},
+	} {
+		if _, written := walkProperty(props, found.path); found.present && !written {
+			mutateNested(props, found.path, found.value)
+		}
+	}
 }
 
 // chainProjection accumulates the diagnostic fields for a single
@@ -249,50 +255,43 @@ func mutateNested(props map[string]any, path []string, value map[string]any) {
 	}
 }
 
-func buildReconMap(perms *ResolvedPermissions) map[string]any {
-	actions := make(map[string]bool, len(perms.EffectiveAllow))
-	for _, g := range perms.EffectiveAllow {
-		actions[strings.ToLower(g.Action)] = true
+// writeReconProjections writes what the principal can find out about other
+// principals. Without the policies, or with a layer that can't be read, it
+// writes nothing. Without an SCP it reports what the policies allow, like the
+// other IAM controls: an SCP could only take permissions away.
+func writeReconProjections(props map[string]any, perms *ResolvedPermissions) {
+	if perms == nil || !perms.PoliciesCollected || perms.layersUnreadable {
+		return
 	}
-
-	canEnum := actions["iam:listusers"] && actions["iam:listroles"]
-	canRead := actions["iam:getuserpolicy"] && actions["iam:getpolicyversion"] && actions["iam:listattacheduserpolicies"]
-	canSim := actions["iam:simulateprincipalpolicy"]
-	canCred := actions["iam:getloginprofile"] && actions["iam:listaccesskeys"]
-
-	hasEscalation := perms.RiskProfile.PrivEsc > 0
-
-	var capability string
-	switch {
-	case canEnum && canRead && canSim:
-		capability = "full"
-	case canEnum && canRead:
-		capability = "partial"
-	case hasEscalation:
-		capability = "blind"
-	default:
-		capability = "none"
+	recon := map[string]any{}
+	if v, ok := walkProperty(props, []string{"identity", "reconnaissance"}); ok {
+		if collected, isMap := v.(map[string]any); isMap {
+			recon = collected
+		}
 	}
-
-	return map[string]any{
-		"can_enumerate_principals":    canEnum,
-		"can_read_principal_policies": canRead,
-		"can_simulate_policies":       canSim,
-		"can_read_credentials":        canCred,
-		"victim_selection_capability": capability,
+	can := func(field string, actions ...string) bool {
+		if _, written := recon[field]; !written {
+			recon[field] = !slices.ContainsFunc(actions, func(a string) bool { return !perms.layers.allowsAction(a) })
+		}
+		allowed, _ := recon[field].(bool)
+		return allowed
 	}
-}
+	canEnum := can("can_enumerate_principals", "iam:ListUsers", "iam:ListRoles")
+	canRead := can("can_read_principal_policies", "iam:GetUserPolicy", "iam:GetPolicyVersion", "iam:ListAttachedUserPolicies")
+	canSim := can("can_simulate_policies", "iam:SimulatePrincipalPolicy")
+	can("can_read_credentials", "iam:GetLoginProfile", "iam:ListAccessKeys")
 
-func writeReconProjections(id *asset.CloudIdentity, perms *ResolvedPermissions) {
-	if id.Properties == nil {
-		id.Properties = make(map[string]any)
+	if _, written := recon["victim_selection_capability"]; !written {
+		capability := "none"
+		switch {
+		case canEnum && canRead && canSim:
+			capability = "full"
+		case canEnum && canRead:
+			capability = "partial"
+		case perms.layers.allowsEscalation():
+			capability = "blind"
+		}
+		recon["victim_selection_capability"] = capability
 	}
-	mutateNested(id.Properties, []string{"identity", "reconnaissance"}, buildReconMap(perms))
-}
-
-func writeReconProjectionsOnAsset(a *asset.Asset, perms *ResolvedPermissions) {
-	if a.Properties == nil {
-		a.Properties = make(map[string]any)
-	}
-	mutateNested(a.Properties, []string{"identity", "reconnaissance"}, buildReconMap(perms))
+	mutateNested(props, []string{"identity", "reconnaissance"}, recon)
 }

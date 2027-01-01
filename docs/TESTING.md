@@ -112,7 +112,7 @@ go test -tags e2e -count=1 -run 'E2E/e2e-01-violation$' -v ./e2e/  # one case
 
 `-v` prints the exact `stave` command each case runs, so a failing case
 can be rerun by hand. `-count=1` skips Go's test cache. The suite turns
-off Stave's assessment cache for every run (`STAVE_DISABLE_ASSESSMENT_CACHE=1`),
+off Stave's assessment cache for every run (`STAVE_ASSESSMENT_CACHE=`),
 so a case always tests evaluation, never a result cached by an earlier
 run.
 

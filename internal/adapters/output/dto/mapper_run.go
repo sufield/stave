@@ -48,19 +48,11 @@ func NewExtensionsDTO(e *evaluation.Extensions) *ExtensionsDTO {
 	if e == nil {
 		return nil
 	}
-	dto := &ExtensionsDTO{
+	return &ExtensionsDTO{
 		SelectedSource:      e.SelectedSource,
 		ResolvedPaths:       e.ResolvedPaths,
 		ResolvedControlIDs:  e.ResolvedControlIDs,
 		PackRegistryVersion: e.PackRegistryVersion,
 		PackRegistryHash:    e.PackRegistryHash,
 	}
-	if e.Attestation != nil {
-		dto.Attestation = &AttestationStatusDTO{
-			Status:         e.Attestation.Status,
-			KeyFingerprint: e.Attestation.KeyFingerprint,
-			SignedAt:       e.Attestation.SignedAt,
-		}
-	}
-	return dto
 }

@@ -18,6 +18,7 @@
   },
   "status": "NON_COMPLIANT",
   "atomic_findings_omitted": true,
+  "violations_omitted": 1,
   "risk_signals": [
     {
       "control_id": "CTL.CLOUDTRAIL.STOP.DETECT.001",

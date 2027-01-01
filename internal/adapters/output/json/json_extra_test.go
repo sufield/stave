@@ -25,14 +25,14 @@ func TestWriteDiagnosis(t *testing.T) {
 }
 
 func TestWriteVerification(t *testing.T) {
-	result := report.NewAttestation(report.AttestationRequest{})
+	result := report.NewComparison(report.ComparisonRequest{})
 	var buf bytes.Buffer
 	err := WriteVerification(&buf, result)
 	if err != nil {
 		t.Fatalf("WriteVerification() error = %v", err)
 	}
 	out := buf.String()
-	if !strings.Contains(out, "ATTESTATION") {
-		t.Fatalf("expected 'ATTESTATION' in output: %s", out)
+	if !strings.Contains(out, "COMPARISON") {
+		t.Fatalf("expected 'COMPARISON' in output: %s", out)
 	}
 }

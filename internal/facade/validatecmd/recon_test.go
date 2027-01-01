@@ -29,6 +29,11 @@ func TestReconEnricherKeepsMissingEvidence(t *testing.T) {
 		{"recon policies and SCP collected", map[string]any{"policies_json": policies, "scp_json": scp}, controlcheck.Violation},
 		{"neither policies nor the recon field", map[string]any{"kind": "user"}, controlcheck.Inconclusive},
 		{"collector supplies full, no policies", map[string]any{"reconnaissance": map[string]any{"victim_selection_capability": "full"}}, controlcheck.Violation},
+		{"administrator, no SCP in the snapshot", map[string]any{"policies_json": scp}, controlcheck.Violation},
+		{"collector supplies full, and the policies allow nothing", map[string]any{
+			"policies_json": `{"Statement":[]}`, "reconnaissance": map[string]any{"victim_selection_capability": "full"}}, controlcheck.Violation},
+		{"no permissions", map[string]any{"policies_json": `{"Statement":[]}`}, controlcheck.Pass},
+		{"boundary without its document", map[string]any{"policies_json": scp, "has_permissions_boundary": true}, controlcheck.Inconclusive},
 	} {
 		got, err := verdict(ctl, user(tc.identity))
 		if err != nil {

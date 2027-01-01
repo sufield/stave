@@ -28,7 +28,7 @@ stdout '"exempted_assets"'
 # change the result, and text output says who accepted the finding.
 env HOME=$WORK/home
 env XDG_CACHE_HOME=$WORK/home
-env STAVE_DISABLE_ASSESSMENT_CACHE=
+env STAVE_ASSESSMENT_CACHE=1
 exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --include-atomic --acknowledgment-file ack.yaml
 stdout 'ACCEPTED by ciso \(expires: 2099-12-31\)'
 exec stave apply --controls controls --observations observations --max-unsafe 24h --eval-time 2026-01-11T00:00:00Z --include-atomic --acknowledgment-file ack-cto.yaml

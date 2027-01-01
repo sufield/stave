@@ -51,9 +51,8 @@ Over ten labs, you:
 - Wired it into continuous verification (Lab 10)
 
 The MFA Theater finding was discovered by a pen tester. That pen tester
-checks once. Stave checks 4,761 properties across every role in every
-account, every time. That is the difference between a finding and a
-guarantee.
+checks once. Stave checks the same properties on every snapshot you give
+it, every time.
 
 ## Where to Go Next
 

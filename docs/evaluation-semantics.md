@@ -116,6 +116,7 @@ Decision values:
 
 - `VIOLATION`
 - `PASS`
+- `WITHIN_LIMIT`: the asset is unsafe now, but still inside the control's time limit
 - `INCONCLUSIVE`
 - `NOT_APPLICABLE`
 - `SKIPPED`
@@ -257,14 +258,32 @@ in `applicable_asset_types`:
 
 | Operator | Field is absent | Field is null |
 |----------|-----------------|---------------|
-| `eq`, `gt`, `gte`, `lt`, `lte`, `in`, `contains`, `not_subset_of_field`, `any_in_field` | INDETERMINATE | INDETERMINATE |
+| `eq`, `gt`, `gte`, `lt`, `lte`, `in`, `contains`, `any_match`, `not_subset_of_field`, `any_in_field` | INDETERMINATE | INDETERMINATE |
 | `ne`, `list_empty`, `neq_field`, `not_in_field` | INDETERMINATE | VIOLATION |
 | `missing: true`, `present: false` | VIOLATION | VIOLATION |
 | `missing: false`, `present: true` | PASS | PASS |
-| `any_match` | PASS | INDETERMINATE |
 
 `missing` and `present` ask whether the field is there, so absence is their
 answer, not a gap.
+
+The `*_field` operators compare with a second field. It counts too:
+
+| Operator | Other field is absent | Other field is null |
+|----------|-----------------------|---------------------|
+| `neq_field` | INDETERMINATE | VIOLATION |
+| `not_in_field`, `not_subset_of_field`, `any_in_field` | INDETERMINATE | INDETERMINATE |
+
+An empty list settles `not_subset_of_field` and `any_in_field`: it has nothing to
+compare, so they pass.
+
+`any_match` checks each item in the same way. One item that matches is a
+`VIOLATION`. When none matches, but an item lacks a field that could make it match,
+the result is `INDETERMINATE`, and the report names the field as `rules[].cidr`.
+
+`any_match` on `identities` works the same way. `identities` is a list of the
+snapshot, not of the asset. Without the list, or when an identity lacks a field that
+could make it match, the result is `INDETERMINATE`. An empty list means that there
+are none, so the rule doesn't match.
 
 ### How `all` and `any` combine
 
@@ -306,16 +325,6 @@ same field does not turn a missing field into a pass: the result is still
 
 Check these when you write a control:
 
-- **`any_match` on an absent list passes**, and so does a list whose items lack
-  the field that the nested rule reads. Add a rule on another field, or have
-  the collector write an empty list.
-- **The `*_field` operators pass when the other field is absent:**
-
-  | Operator | Other field is absent | Other field is null |
-  |----------|-----------------------|---------------------|
-  | `neq_field` | PASS | VIOLATION |
-  | `not_in_field`, `not_subset_of_field`, `any_in_field` | PASS | INDETERMINATE |
-
 - **A control without `applicable_asset_types` reports fewer gaps**, because it
   doesn't claim that every asset has its fields. When the asset doesn't have
   even the first part of the path (`storage` in `properties.storage.x`),
@@ -323,14 +332,12 @@ Check these when you write a control:
 
   | Operator, no asset type named | Field is absent | Field is null |
   |-------------------------------|-----------------|---------------|
-  | `gt`, `gte`, `lt`, `lte` | INDETERMINATE | INDETERMINATE |
+  | `gt`, `gte`, `lt`, `lte`, `any_match` | INDETERMINATE | INDETERMINATE |
   | `eq`, `in`, `contains` | INDETERMINATE | PASS |
-  | `ne`, `list_empty` | INDETERMINATE | VIOLATION |
-  | `neq_field`, `not_in_field` | PASS | VIOLATION |
-  | `not_subset_of_field`, `any_in_field` | PASS | INDETERMINATE |
+  | `ne`, `list_empty`, `neq_field`, `not_in_field` | INDETERMINATE | VIOLATION |
+  | `not_subset_of_field`, `any_in_field` | INDETERMINATE | INDETERMINATE |
   | `missing: true`, `present: false` | VIOLATION | VIOLATION |
   | `missing: false`, `present: true` | PASS | PASS |
-  | `any_match` | PASS | INDETERMINATE |
 
   Name the asset types in every control you write.
 
@@ -338,7 +345,6 @@ These built-in controls can pass because of an exception:
 
 | Exception | Built-in controls it can affect | Why |
 |-----------|---------------------------------|-----|
-| `any_match` | `CTL.S3.TENANT.ISOLATION.001` | It passes when the snapshot has no `identities` list. |
 | `*_field` | None | `CTL.IAM.POLICY.SERVICEWILDCARD.001` and `CTL.S3.ACCESS.001` use these operators, but compare with a list in their own `params`, not with a second field. |
 | no asset type | `CTL.EXPOSURE.ANON.001`, `CTL.EXPOSURE.ANON.002`, `CTL.EXPOSURE.ANON.003`, `CTL.EXPOSURE.ANON.004`, `CTL.EXPOSURE.ANON.PARTIAL.001`, `CTL.EXPOSURE.EXFIL.001`, `CTL.EXPOSURE.EXFIL.002`, `CTL.EXPOSURE.SOVEREIGNTY.001` | They pass on an asset without `properties.reachability`. |
 

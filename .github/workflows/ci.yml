@@ -113,6 +113,8 @@ jobs:
         run: npm install -g @ast-grep/cli
       - name: Run bug pattern lint
         run: make lint-patterns
+      - name: Test the bug pattern lint itself
+        run: make lint-patterns-test
 
   grit-check:
     name: Control YAML lint (GritQL)

@@ -62,16 +62,16 @@ Expect a version line (e.g. `edge (production)`). Both `./stave version` and
 
 ### 5. Verify the control catalog
 ```
-./stave controls list -i controls | wc -l
+find internal/controls -name 'CTL.*.yaml' | wc -l
 ```
-Expect **2,600+** controls. If 0, the `controls/` directory didn't clone — re-check step 3.
+Expect **3,300+** files. If 0, the `internal/controls/` directory didn't clone — re-check step 3.
 
-### 6. Verify search
+### 6. Read one control
 ```
-./stave search "privilege escalation"
+./stave diagnose control CTL.IAM.ESCALATE.CREATEACCESSKEY.001
 ```
-Expect multiple results with control IDs and descriptions.
+Expect the control's name, description and the fields it reads.
 
 ## Success
-A working `stave` binary with 2,600+ controls, search functioning.
+A working `stave` binary with 3,300+ controls that explains a control.
 **Next:** `first-evaluation`.

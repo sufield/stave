@@ -19,6 +19,7 @@
   },
   "status": "NON_COMPLIANT",
   "atomic_findings_omitted": true,
+  "violations_omitted": 13,
   "risk_signals": [
     {
       "control_id": "CTL.K8S.APISERVER.ANON.001",

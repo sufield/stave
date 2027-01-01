@@ -23,14 +23,13 @@ import (
 
 // Exit codes, identical to the `stave` binary's.
 const (
-	ExitSuccess           = ui.ExitSuccess
-	ExitSecurity          = ui.ExitSecurity
-	ExitInputError        = ui.ExitInputError
-	ExitViolations        = ui.ExitViolations
-	ExitInternal          = ui.ExitInternal
-	ExitIndeterminate     = ui.ExitIndeterminate
-	ExitAttestationFailed = ui.ExitAttestationFailed
-	ExitInterrupted       = ui.ExitInterrupted
+	ExitSuccess       = ui.ExitSuccess
+	ExitSecurity      = ui.ExitSecurity
+	ExitInputError    = ui.ExitInputError
+	ExitViolations    = ui.ExitViolations
+	ExitInternal      = ui.ExitInternal
+	ExitIndeterminate = ui.ExitIndeterminate
+	ExitInterrupted   = ui.ExitInterrupted
 )
 
 // Sentinel errors. Returning one makes ExitCode pick the matching exit

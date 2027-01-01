@@ -103,8 +103,6 @@ type Inputs struct {
 	// ChainSources are controlset.Builtin or chain folders, as in
 	// controlset.Spec. Empty means the built-in chains only.
 	ChainSources        []string
-	IntegrityManifest   string
-	IntegrityPublicKey  string
 	MaxUnsafe           time.Duration // used as given; 0 tolerates no unsafe time
 	EvalTime            time.Time
 	ExemptionRules      *policy.ExemptionConfig
@@ -116,7 +114,7 @@ type Inputs struct {
 	// ObservationRepo, when non-nil, overrides the default directory-based
 	// observation loader — used by the CLI's stdin path (`apply -o -`) to
 	// feed a stdin-reading repository. nil keeps the standard SnapshotsDir
-	// loader (with integrity options applied).
+	// loader.
 	ObservationRepo appcontracts.ObservationRepository
 
 	// ControlIDAllowlist scopes evaluation to only these control IDs (used by
@@ -124,6 +122,10 @@ type Inputs struct {
 	// after load, so the report, summary, and fingerprint reflect only the
 	// scoped set.
 	ControlIDAllowlist []string
+
+	// Packs and Services are the names that ControlIDAllowlist comes from, for
+	// the scope in the report.
+	Packs, Services []string
 
 	// ExcludeLifecycle drops controls whose lifecycle.status matches
 	// any of these values before evaluation begins.
@@ -207,6 +209,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		knownIDs = append(knownIDs, controls[i].ID)
 	}
 	controls, exceptionCfg := applyControlFilters(controls, in)
+	scope := scopeOf(in, knownIDs, controls)
 
 	clock := buildClock(in.EvalTime)
 
@@ -217,11 +220,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 
 	obsRepo := in.ObservationRepo
 	if obsRepo == nil {
-		var obsOpts []observations.LoaderOption
-		if in.IntegrityManifest != "" {
-			obsOpts = append(obsOpts, observations.WithIntegrityCheck(in.IntegrityManifest, in.IntegrityPublicKey))
-		}
-		obsRepo = observations.NewObservationLoader(obsOpts...)
+		obsRepo = observations.NewObservationLoader()
 	}
 	wf := &appeval.AuditWorkflow{
 		ObservationRepo:  obsRepo,
@@ -271,18 +270,11 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	assessmentCfg.KnownControlIDs = knownIDs
 	assessmentCfg.UnloadedControlIDs = unloadedIDs
 
-	if in.IntegrityManifest != "" {
-		assessmentCfg.Metadata.Integrity = &evaluation.IntegrityStatus{
-			Verified:     true,
-			ManifestPath: in.IntegrityManifest,
-			VerifiedAt:   clock.Now(),
-		}
-	}
-
 	report, _, err := wf.PerformAssessment(ctx, assessmentCfg)
 	if err != nil {
 		return nil, fmt.Errorf("perform assessment: %w", err)
 	}
+	report.Scope = scope
 	if loaded := wf.Controls(); len(loaded) > 0 {
 		controls = loaded
 	}
@@ -436,6 +428,24 @@ func applyControlFilters(controls []policy.ControlDefinition, in Inputs) ([]poli
 		controls = filterByLifecycle(controls, in.ExcludeLifecycle)
 	}
 	return controls, in.ExceptionRules
+}
+
+// scopeOf says which of the known controls don't run, or nil when all do.
+func scopeOf(in Inputs, known []kernel.ControlID, controls []policy.ControlDefinition) *evaluation.Scope {
+	runs := make(map[kernel.ControlID]bool, len(controls))
+	for i := range controls {
+		runs[controls[i].ID] = true
+	}
+	notRun := slices.DeleteFunc(slices.Clone(known), func(id kernel.ControlID) bool { return runs[id] })
+	if len(notRun) == 0 {
+		return nil
+	}
+	slices.Sort(notRun)
+	return &evaluation.Scope{
+		Packs: in.Packs, Services: in.Services, ExcludedControls: in.Controls.ExcludedIDs(),
+		ExcludedLifecycles: in.ExcludeLifecycle, ControlIDPrefix: in.ControlIDPrefix,
+		ControlsNotRun: len(notRun), NotRun: notRun,
+	}
 }
 
 // loadChainDefs reads the chains of every source, sorted by ID; no source

@@ -25,12 +25,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sync"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/env"
 )
 
 const (
@@ -65,23 +67,20 @@ const (
 	//
 	// Version 10: deciding_layer follows a new rule.
 	cacheFormatVersion = 10
-	disableEnv         = "STAVE_DISABLE_ASSESSMENT_CACHE"
+
+	// maxCacheBytes is how much the reports in one folder may take. One report
+	// takes from some KB to some MB.
+	maxCacheBytes = 500 << 20
 )
 
-// IsDisabled reports whether the cache is short-circuited by the
-// kill-switch env var. Operators set STAVE_DISABLE_ASSESSMENT_CACHE
-// to any non-empty value to bypass both load and persist — useful
-// when debugging a suspected stale-cache issue or proving the
-// engine still works without the cache.
-func IsDisabled() bool {
-	return os.Getenv(disableEnv) != ""
-}
-
-// DefaultCacheDir returns $XDG_CACHE_HOME/stave/assessments/v1 (or
-// the platform equivalent), the CLI's cache folder. Empty means the OS
-// could not resolve a cache dir; callers treat that as "no cache,
-// run normally" rather than as a hard failure.
-func DefaultCacheDir() string {
+// CLIDir returns the CLI's cache folder, $XDG_CACHE_HOME/stave/assessments/v1 or
+// the platform's equivalent. Empty means no cache: STAVE_ASSESSMENT_CACHE doesn't
+// ask for one, the OS has no cache folder, or the run has no fixed evaluation
+// time, so that no later run could use its report.
+func CLIDir(fixedEvalTime bool) string {
+	if !fixedEvalTime || !env.AssessmentCache.IsTrue() {
+		return ""
+	}
 	root, err := os.UserCacheDir()
 	if err != nil {
 		return ""
@@ -334,24 +333,24 @@ func ComputeInputHashesKey(h *evaluation.InputHashes) (string, error) {
 type Cache struct {
 	dir string
 	mu  sync.Mutex // serialises atomic rename writes per-file
+
+	maxBytes int64
 }
 
 // New constructs a Cache rooted at dir. Empty dir disables the
 // cache entirely — Load returns (zero, false) and Persist is a
-// no-op. This is the shape callers want when the platform has no
-// cache directory (DefaultCacheDir returned "") so they don't have
-// to wrap every call in a nil-check.
+// no-op, so callers without a cache need no check of their own.
 func New(dir string) *Cache {
-	return &Cache{dir: dir}
+	return &Cache{dir: dir, maxBytes: maxCacheBytes}
 }
 
 // Load returns the cached report for the key, or false if missing /
-// corrupted / kill-switched. Never returns an error: a missing or
+// corrupted. Never returns an error: a missing or
 // corrupted cache must never block evaluation. A corrupted entry
 // is logged and treated as a miss; the caller runs the engine and
 // the next Persist rewrites the file.
 func (c *Cache) Load(k Key) (evaluation.ComplianceReport, bool) {
-	if c == nil || c.dir == "" || IsDisabled() {
+	if c == nil || c.dir == "" {
 		return evaluation.ComplianceReport{}, false
 	}
 	data, err := os.ReadFile(c.path(k)) //nolint:gosec // path derived from operator cache dir
@@ -375,9 +374,9 @@ func (c *Cache) Load(k Key) (evaluation.ComplianceReport, bool) {
 
 // Persist writes the report under the key. Atomic rename so a
 // concurrent reader sees either no file or the full file; never a
-// torn write.
+// torn write. Then the oldest reports go, until the rest fits the limit.
 func (c *Cache) Persist(k Key, report *evaluation.ComplianceReport) error {
-	if c == nil || c.dir == "" || IsDisabled() {
+	if c == nil || c.dir == "" {
 		return nil
 	}
 	c.mu.Lock()
@@ -411,6 +410,45 @@ func (c *Cache) Persist(k Key, report *evaluation.ComplianceReport) error {
 	if err := os.Rename(tmpPath, c.path(k)); err != nil {
 		_ = os.Remove(tmpPath)
 		return fmt.Errorf("rename cache: %w", err)
+	}
+	return c.prune()
+}
+
+// cacheFile matches a report, and the temporary file of a run that was
+// interrupted. A caller's folder may hold other files, which stay.
+var cacheFile = regexp.MustCompile(`^([0-9a-f]{64}\.json|\.assess-.*\.tmp)$`)
+
+// prune removes the oldest reports until the rest takes at most maxBytes.
+func (c *Cache) prune() error {
+	entries, err := os.ReadDir(c.dir)
+	if err != nil {
+		return fmt.Errorf("list cache: %w", err)
+	}
+	var files []os.FileInfo
+	var total int64
+	for _, e := range entries {
+		if !cacheFile.MatchString(e.Name()) {
+			continue
+		}
+		info, err := e.Info()
+		if errors.Is(err, os.ErrNotExist) {
+			continue // another run removed it
+		}
+		if err != nil {
+			return fmt.Errorf("list cache: %w", err)
+		}
+		files = append(files, info)
+		total += info.Size()
+	}
+	slices.SortFunc(files, func(a, b os.FileInfo) int { return a.ModTime().Compare(b.ModTime()) })
+	for _, f := range files {
+		if total <= c.maxBytes {
+			break
+		}
+		if err := os.Remove(filepath.Join(c.dir, f.Name())); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fmt.Errorf("remove old report: %w", err)
+		}
+		total -= f.Size()
 	}
 	return nil
 }

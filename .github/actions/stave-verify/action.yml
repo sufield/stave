@@ -53,7 +53,10 @@ inputs:
     required: false
     default: ""
   stave-version:
-    description: "Stave release tag to download when `stave-binary` is empty (e.g. v0.1.0 or 'latest')."
+    description: >
+      Stave release tag to download when `stave-binary` is empty (e.g. v0.0.5 or
+      'latest'). The action refuses v0.0.4 and older, also as `stave-binary`:
+      they report missing data as a pass.
     required: false
     default: "latest"
   github-token:
@@ -81,24 +84,7 @@ runs:
       env:
         INPUT_STAVE_BINARY: ${{ inputs.stave-binary }}
         INPUT_STAVE_VERSION: ${{ inputs.stave-version }}
-      run: |
-        set -euo pipefail
-        if [ -n "$INPUT_STAVE_BINARY" ]; then
-          echo "bin=$INPUT_STAVE_BINARY" >> "$GITHUB_OUTPUT"
-        else
-          os=$(uname -s | tr '[:upper:]' '[:lower:]'); arch=$(uname -m)
-          [ "$arch" = "x86_64" ] && arch=amd64; [ "$arch" = "aarch64" ] && arch=arm64
-          tag="$INPUT_STAVE_VERSION"
-          if [ "$tag" = "latest" ]; then
-            tag=$(curl -fsSL https://api.github.com/repos/sufield/stave/releases/latest | jq -r .tag_name)
-          fi
-          asset="stave_${os}_${arch}"
-          curl -fsSL -o /tmp/stave "https://github.com/sufield/stave/releases/download/${tag}/${asset}"
-          curl -fsSL -o /tmp/stave.sha256 "https://github.com/sufield/stave/releases/download/${tag}/${asset}.sha256"
-          (cd /tmp && sha256sum -c stave.sha256)
-          chmod +x /tmp/stave
-          echo "bin=/tmp/stave" >> "$GITHUB_OUTPUT"
-        fi
+      run: bash "${{ github.action_path }}/resolve.sh"
 
     - name: Evaluate
       id: evaluate
@@ -114,10 +100,10 @@ runs:
       run: bash "$ACTION_PATH/evaluate.sh"
 
     - name: Upload SARIF
-      if: ${{ inputs.sarif == 'true' && hashFiles(format('{0}/stave.sarif', runner.temp)) != '' }}
+      if: ${{ steps.evaluate.outputs.sarif-file != '' }}
       uses: github/codeql-action/upload-sarif@v3
       with:
-        sarif_file: ${{ runner.temp }}/stave.sarif
+        sarif_file: ${{ steps.evaluate.outputs.sarif-file }}
         category: stave
 
     - name: Comment on PR
@@ -128,9 +114,9 @@ runs:
         PR_NUMBER: ${{ github.event.pull_request.number }}
       run: |
         gh pr comment "$PR_NUMBER" \
-          --body-file "${RUNNER_TEMP:-/tmp}/stave-comment.md" --edit-last 2>/dev/null \
+          --body-file "${RUNNER_TEMP:-/tmp}/stave-verify/stave-comment.md" --edit-last 2>/dev/null \
           || gh pr comment "$PR_NUMBER" \
-               --body-file "${RUNNER_TEMP:-/tmp}/stave-comment.md"
+               --body-file "${RUNNER_TEMP:-/tmp}/stave-verify/stave-comment.md"
 
     - name: Enforce gate
       shell: bash
@@ -142,3 +128,10 @@ runs:
         INPUT_FAIL_ON_UNDECIDED: ${{ inputs.fail-on-undecided }}
         ACTION_PATH: ${{ github.action_path }}
       run: bash "$ACTION_PATH/enforce.sh"
+
+    # Last, so that the upload and the comment have read their files. always():
+    # also when a step before it failed.
+    - name: Remove temporary files
+      if: ${{ always() }}
+      shell: bash
+      run: rm -rf "${RUNNER_TEMP:-/tmp}/stave-verify"

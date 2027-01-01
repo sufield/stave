@@ -60,9 +60,6 @@ func Test_RedGate_CacheHitMetadata(t *testing.T) {
 		}
 	}()
 
-	// Clearing the kill-switch ensures the cache in cfg.CacheDir is active.
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
-
 	now := time.Date(2026, 1, 20, 0, 0, 0, 0, time.UTC)
 	ctl := policy.ControlDefinition{
 		ID:          "CTL.TEST.PUBLIC.001",

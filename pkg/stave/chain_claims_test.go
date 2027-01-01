@@ -33,8 +33,8 @@ func TestChainsShowTheirClaim(t *testing.T) {
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 93 {
-		t.Fatalf("%d chains, want 93", len(cases))
+	if len(cases) != 94 {
+		t.Fatalf("%d chains, want 94", len(cases))
 	}
 	chains, err := yamladapter.LoadChains("../../internal/chains", nil)
 	if err != nil {

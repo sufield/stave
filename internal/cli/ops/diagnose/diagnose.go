@@ -20,6 +20,7 @@ import (
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/diagnosis"
+	"github.com/sufield/stave/internal/core/evaluation/engine"
 	"github.com/sufield/stave/internal/core/kernel"
 	corereport "github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/platform/crypto"
@@ -223,6 +224,9 @@ func TracePredicate(control *stave.ControlDefinition, snapshot *ObservationSnaps
 	if err != nil {
 		return nil, err //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
 	}
+	if err = addMissingFields(trace, control, snapshot, assetID); err != nil {
+		return nil, err
+	}
 	if !s.MasksNames() {
 		return trace, nil
 	}
@@ -233,4 +237,22 @@ func TracePredicate(control *stave.ControlDefinition, snapshot *ObservationSnaps
 	s.AddNames(*snapshot)
 	masked.Sanitize(s)
 	return trace, nil
+}
+
+// addMissingFields names the fields that leave the trace's result unknown, as
+// the report does for an undecided check.
+func addMissingFields(trace PredicateTraceResult, control *stave.ControlDefinition, snapshot *ObservationSnapshot, assetID string) error {
+	result, ok := trace.(*cel.TraceResult)
+	a, found := snapshot.FindAsset(assetID)
+	if !ok || !found || result.Error != "" {
+		return nil
+	}
+	eval, err := cel.NewPredicateEval()
+	if err != nil {
+		return fmt.Errorf("create CEL evaluator: %w", err)
+	}
+	for _, m := range engine.DataGap(control, a, eval, ctlyaml.ParsePredicate, snapshot.Identities) {
+		result.MissingFields = append(result.MissingFields, m.DisplayProperty())
+	}
+	return nil
 }

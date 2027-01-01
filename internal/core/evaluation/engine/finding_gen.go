@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -160,24 +161,69 @@ func toSorted[T ~string](values []string) []T {
 // that holds whatever the missing fields contain (another condition of an
 // all block is false) is not a gap. Absence operators (missing, present
 // alone, identity matches) decide on absence by design; a present check
-// that only guards a comparison of the same field does not. Only controls
-// that name the asset's type report gaps: an untyped control makes no
-// claim that every asset carries its fields. Returns nil when the pass is
-// certain.
-func dataGapFinding(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, eval policy.PredicateEval, ids []asset.CloudIdentity) *evaluation.Finding {
-	if ctl == nil || t == nil || eval == nil || !ctl.HasApplicableAssetTypes() {
+// that only guards a comparison of the same field does not. An untyped
+// control makes no claim that every asset carries its fields, so it reports
+// gaps only for any_match and the *_field operators, and only when the asset
+// has the object that the field belongs to, or the field is identities. The
+// compiled predicate does the same for the other comparisons. Returns nil when the pass is certain.
+func dataGapFinding(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, eval policy.PredicateEval, parse policy.PredicateParser, ids []asset.CloudIdentity) *evaluation.Finding {
+	if ctl == nil || t == nil || eval == nil {
 		return nil
 	}
-	g := gapEval{ctl: ctl, a: t.Asset(), props: t.Asset().Map(), eval: eval, ids: ids, compared: comparedFields(ctl)}
-	if g.predicate(ctl.UnsafePredicate) != triUnknown || len(g.unknown) == 0 {
+	untyped := !ctl.HasApplicableAssetTypes()
+	if untyped && !usesOperator(ctl, func(r policy.PredicateRule) bool { return matchesItems(r) || comparesFields(r.Op) }) {
+		return nil
+	}
+	gap := dataGap(ctl, t.Asset(), eval, parse, ids, untyped)
+	if len(gap) == 0 {
 		return nil
 	}
 	f := newBaseFinding(ctl, t)
 	if f == nil {
 		return nil
 	}
-	f.Evidence = evaluation.Evidence{Misconfigurations: g.unknown}
+	f.Evidence = evaluation.Evidence{Misconfigurations: gap}
 	return f
+}
+
+// DataGap returns the missing fields that leave the predicate's result
+// unknown, for a control of any kind; nil when the result is certain.
+func DataGap(ctl *policy.ControlDefinition, a asset.Asset, eval policy.PredicateEval, parse policy.PredicateParser, ids []asset.CloudIdentity) []policy.Misconfiguration {
+	return dataGap(ctl, a, eval, parse, ids, false)
+}
+
+func dataGap(ctl *policy.ControlDefinition, a asset.Asset, eval policy.PredicateEval, parse policy.PredicateParser, ids []asset.CloudIdentity, needsParent bool) []policy.Misconfiguration {
+	g := gapEval{ctl: ctl, a: a, props: a.Map(), eval: eval, parse: parse, ids: ids, compared: comparedFields(ctl.UnsafePredicate), needsParent: needsParent}
+	if g.predicate(ctl.UnsafePredicate) != triUnknown {
+		return nil
+	}
+	return g.unknown
+}
+
+// undecideItems makes the finding undecided when its any_match rule holds only
+// because an item lacks a field: the evidence of the finding names the list,
+// not the fields of its items.
+func undecideItems(f *evaluation.Finding, ctl *policy.ControlDefinition, a asset.Asset, eval policy.PredicateEval, parse policy.PredicateParser, ids []asset.CloudIdentity) {
+	if f == nil || eval == nil || !usesOperator(ctl, matchesItems) {
+		return
+	}
+	if gap := DataGap(ctl, a, eval, parse, ids); len(gap) > 0 {
+		f.Evidence.Misconfigurations = gap
+		f.ReasoningTrace = evaluation.ReasoningTraceFromMisconfigurations(gap)
+		f.Delta = nil
+	}
+}
+
+func usesOperator(ctl *policy.ControlDefinition, is func(policy.PredicateRule) bool) bool {
+	found := false
+	ctl.UnsafePredicate.Walk(func(r policy.PredicateRule) { found = found || is(r) })
+	return found
+}
+
+// matchesItems reports whether the rule looks at the items of a list of the
+// asset, or at the identities of the snapshot.
+func matchesItems(r policy.PredicateRule) bool {
+	return r.Op == predicate.OpAnyMatch
 }
 
 type tri int
@@ -213,18 +259,22 @@ type gapEval struct {
 	a       asset.Asset
 	props   map[string]any
 	eval    policy.PredicateEval
+	parse   policy.PredicateParser
 	ids     []asset.CloudIdentity
 	unknown []policy.Misconfiguration
 	// compared holds fields some leaf reads with a non-absence operator.
 	// A present check on such a field only guards the comparison, so an
 	// absent field leaves the result unknown rather than false.
 	compared map[string]bool
+	// needsParent leaves out the fields of an object that the asset doesn't
+	// have at all (storage in properties.storage.x).
+	needsParent bool
 }
 
-func comparedFields(ctl *policy.ControlDefinition) map[string]bool {
+func comparedFields(p policy.UnsafePredicate) map[string]bool {
 	out := map[string]bool{}
-	ctl.UnsafePredicate.Walk(func(r policy.PredicateRule) {
-		if !r.Field.IsZero() && !decidesOnAbsence(r.Op) {
+	p.Walk(func(r policy.PredicateRule) {
+		if !r.Field.IsZero() && !predicate.DecidesOnAbsence(r.Op) {
 			out[r.Field.String()] = true
 		}
 	})
@@ -262,14 +312,23 @@ func (g *gapEval) rule(r policy.PredicateRule) tri {
 
 func (g *gapEval) leaf(r policy.PredicateRule) tri {
 	guard := r.Op == predicate.OpPresent && g.compared[r.Field.String()]
-	if v, ok, isConfig := r.FieldValue(g.props); isConfig && (guard || !decidesOnAbsence(r.Op)) && (!ok || v == nil) {
-		g.unknown = append(g.unknown, policy.Misconfiguration{
-			Property:    predicate.NewFieldPath(r.Field.TrimPrefix("properties.")),
-			FieldAbsent: true,
-			Operator:    r.Op,
-			UnsafeValue: r.Value.Raw(),
-		})
-		return triUnknown
+	value, ok, isConfig := r.FieldValue(g.props)
+	if r.Field.String() == policy.IdentitiesField {
+		value, ok = identityItems(g.ids), g.ids != nil
+	}
+	if isConfig && (guard || !predicate.DecidesOnAbsence(r.Op)) && (!ok || value == nil) {
+		return g.missing(r, r.Field.String())
+	}
+	if other, isPath := r.Value.Raw().(string); isPath && comparesFields(r.Op) && r.ValueFromParam == "" {
+		list, isList := value.([]any)
+		_, ok, _ := policy.PredicateRule{Field: predicate.NewFieldPath(other)}.FieldValue(g.props)
+		// An empty list has nothing to compare, whatever the other field holds.
+		if !ok && (!isList || len(list) > 0) {
+			return g.missing(r, other)
+		}
+	}
+	if list, isList := value.([]any); isList && matchesItems(r) {
+		return g.items(r, list)
 	}
 	leafOnly := r
 	leafOnly.Any, leafOnly.All = nil, nil
@@ -282,13 +341,96 @@ func (g *gapEval) leaf(r policy.PredicateRule) tri {
 	return triTrue
 }
 
-// decidesOnAbsence lists the operators whose answer is defined when the
-// field is absent (see Finding.IsIndeterminate).
-func decidesOnAbsence(op predicate.Operator) bool {
-	switch op {
-	case predicate.OpMissing, predicate.OpPresent,
-		predicate.OpAnyMatch, predicate.OpAnyIdentityMatch:
-		return true
+// identityItems returns the identities as the items of an any_match rule.
+func identityItems(ids []asset.CloudIdentity) []any {
+	out := make([]any, len(ids))
+	for i := range ids {
+		m := ids[i].Map()
+		m["id"], m["type"], m["vendor"] = string(ids[i].ID), string(ids[i].Type), string(ids[i].Vendor)
+		out[i] = m
 	}
-	return false
+	return out
+}
+
+// missing notes that the rule can't be decided without the field.
+func (g *gapEval) missing(r policy.PredicateRule, field string) tri {
+	if g.needsParent && field != policy.IdentitiesField {
+		parts := strings.Split(field, ".")
+		if len(parts) < 3 {
+			return triFalse
+		}
+		if _, ok := g.props[parts[1]]; !ok {
+			return triFalse
+		}
+	}
+	g.unknown = append(g.unknown, policy.Misconfiguration{
+		Property:    predicate.NewFieldPath(strings.TrimPrefix(field, "properties.")),
+		FieldAbsent: true,
+		Operator:    r.Op,
+		UnsafeValue: r.Value.Raw(),
+	})
+	return triUnknown
+}
+
+// items answers an any_match rule: each item is checked like an asset whose
+// properties are the item.
+func (g *gapEval) items(r policy.PredicateRule, list []any) tri {
+	nested, err := g.nested(r.Value.Raw())
+	if err != nil || nested == nil {
+		return triFalse // reported by the main pass
+	}
+	p := policy.UnsafePredicate{Any: itemRules(nested.Any), All: itemRules(nested.All)}
+	res := triFalse
+	named := map[string]bool{}
+	for _, item := range list {
+		props, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		one := gapEval{ctl: g.ctl, a: g.a, props: props, eval: g.eval, parse: g.parse, ids: g.ids, compared: comparedFields(p)}
+		one.a.Properties = props
+		itemRes := one.predicate(p)
+		res = or3(res, itemRes)
+		if itemRes != triUnknown {
+			continue
+		}
+		for _, m := range one.unknown {
+			name := r.Field.TrimPrefix("properties.") + "[]." + m.Property.String()
+			if !named[name] {
+				named[name] = true
+				m.Property = predicate.NewFieldPath(name)
+				g.unknown = append(g.unknown, m)
+			}
+		}
+	}
+	return res
+}
+
+func (g *gapEval) nested(v any) (*policy.UnsafePredicate, error) {
+	switch p := v.(type) {
+	case *policy.UnsafePredicate:
+		return p, nil
+	case policy.UnsafePredicate:
+		return &p, nil
+	}
+	if g.parse == nil {
+		return nil, nil
+	}
+	return g.parse(v)
+}
+
+// itemRules makes the rules about an item read the properties of an asset.
+func itemRules(rules []policy.PredicateRule) []policy.PredicateRule {
+	out := slices.Clone(rules)
+	for i := range out {
+		r := &out[i]
+		if !r.Field.IsZero() {
+			r.Field = predicate.NewFieldPath("properties." + r.Field.String())
+		}
+		if other, ok := r.Value.Raw().(string); ok && comparesFields(r.Op) && r.ValueFromParam == "" {
+			r.Value = policy.NewOperand("properties." + other)
+		}
+		r.Any, r.All = itemRules(r.Any), itemRules(r.All)
+	}
+	return out
 }

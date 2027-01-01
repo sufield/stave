@@ -119,6 +119,9 @@ func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfigu
 	}
 
 	val, found := resolvePropertyValue(ctx.PropertyMap(), r.Field.Parts())
+	if r.Field.String() == IdentitiesField {
+		found = len(ctx.Identities) > 0
+	}
 
 	unsafeVal := r.Value.Raw()
 	if r.ValueFromParam != "" {

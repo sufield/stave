@@ -1,6 +1,10 @@
 package ports
 
-import "github.com/sufield/stave/internal/core/trace"
+import (
+	"time"
+
+	"github.com/sufield/stave/internal/core/trace"
+)
 
 // Tracer records the reasoning chain during security evaluation.
 // Implementations must be safe for concurrent use — BeginAssessment
@@ -28,6 +32,7 @@ type FinalizeArgs struct {
 	RunID        string
 	StaveVersion string
 	Hashes       map[string]string
+	EvalTime     time.Time // becomes generated_at, so that equal runs give equal traces
 }
 
 // AssessmentSpan records steps within a single control×asset evaluation.

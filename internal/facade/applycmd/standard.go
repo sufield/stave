@@ -48,24 +48,23 @@ var ErrInvalidInput = errors.New("invalid input")
 // StandardRequest is the parsed input for the default `apply` (standard
 // evaluation) path. All fields are primitives or stdlib types.
 type StandardRequest struct {
-	Controls           controlset.Spec
-	ObservationsDir    string
-	MaxUnsafe          string // raw --max-unsafe (e.g. "168h", "7d"); parsed by the engine
-	EvalTime           string // raw --eval-time (RFC3339) or ""; parsed by the engine
-	SanitizeIDs        bool
-	PathMode           string
-	Format             string
-	Verbose            bool
-	AckFile            string
-	IntegrityManifest  string
-	IntegrityPublicKey string
-	TracePath          string
-	AssertRecent       string    // --assert-recent: fail fast if newest snapshot older than this
-	Stdin              io.Reader // used only when ObservationsDir == "-" (stdin observations)
+	Controls        controlset.Spec
+	ObservationsDir string
+	MaxUnsafe       string // raw --max-unsafe (e.g. "168h", "7d"); parsed by the engine
+	EvalTime        string // raw --eval-time (RFC3339) or ""; parsed by the engine
+	SanitizeIDs     bool
+	PathMode        string
+	Format          string
+	Verbose         bool
+	AckFile         string
+	TracePath       string
+	AssertRecent    string    // --assert-recent: fail fast if newest snapshot older than this
+	Stdin           io.Reader // used only when ObservationsDir == "-" (stdin observations)
 
 	// ControlIDAllowlist scopes evaluation to only these control IDs
 	// (`apply --pack`). Empty = whole catalog.
 	ControlIDAllowlist []string
+	Packs, Services    []string // the names that it comes from
 
 	// IncludeAtomic includes per-control (atomic) findings in output.
 	// When false (default), only compound chain findings are rendered;
@@ -75,15 +74,7 @@ type StandardRequest struct {
 	FindingsOnly      bool // --findings-only: suppress indeterminate from output
 	IndeterminateOnly bool // --indeterminate-only: suppress confirmed findings from output
 
-	VerifyKey     string // --verify-key: path to Ed25519 public key PEM
-	RequireSigned bool   // --require-signed: refuse to evaluate unsigned snapshots
-
 	ExcludeLifecycle []string // --exclude-lifecycle: drop controls with these lifecycle statuses
-
-	// AttestationStatus is populated by the facade's pre-evaluation
-	// verification pass when --verify-key is set. Nil when no
-	// verification was requested.
-	AttestationStatus *evaluation.AttestationStatus
 }
 
 // StandardResult is the rendered outcome of a standard evaluation. Everything
@@ -149,8 +140,6 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		ControlWarnings:     &controlWarnings,
 		SnapshotsDir:        req.ObservationsDir,
 		Controls:            req.Controls,
-		IntegrityManifest:   req.IntegrityManifest,
-		IntegrityPublicKey:  req.IntegrityPublicKey,
 		MaxUnsafe:           maxUnsafe,
 		EvalTime:            now,
 		ExemptionRules:      acceptance.Exemptions,
@@ -159,17 +148,15 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		Tracer:              tracer,
 		ObservationRepo:     obsRepo,
 		ControlIDAllowlist:  req.ControlIDAllowlist,
+		Packs:               req.Packs,
+		Services:            req.Services,
 		ExcludeLifecycle:    req.ExcludeLifecycle,
-		CacheDir:            cache.DefaultCacheDir(),
+		CacheDir:            cache.CLIDir(req.EvalTime != ""),
 	})
 	if err != nil {
 		return StandardResult{}, fmt.Errorf("evaluate: %w", err)
 	}
 	report := result.Report
-
-	if req.AttestationStatus != nil {
-		report.Metadata.Attestation = req.AttestationStatus
-	}
 
 	if err = annotateReachability(report, req.ObservationsDir); err != nil {
 		return StandardResult{}, err
@@ -188,12 +175,16 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 	}
 
 	if fileTracer != nil {
-		lt := fileTracer.Finalize(ports.FinalizeArgs{StaveVersion: version.String})
+		lt := fileTracer.Finalize(ports.FinalizeArgs{StaveVersion: version.String, EvalTime: now})
 		if req.SanitizeIDs {
 			lt.Sanitize(sanitizer)
 		}
 		if writeErr := telemetry.WriteTraceFile(lt, req.TracePath); writeErr != nil {
-			slog.Warn("failed to write logic trace", "path", req.TracePath, "error", writeErr)
+			return StandardResult{}, &appcontracts.FixableError{
+				Err:    fmt.Errorf("--trace %s: %w: %w", req.TracePath, writeErr, ErrInvalidInput),
+				Fix:    "Name a file in an existing folder that you can write to, or leave out --trace.",
+				Reason: "The trace was not saved, so the run can't end as if it was.",
+			}
 		}
 	}
 
@@ -315,7 +306,15 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 		if enrichErr != nil {
 			return enriched, fmt.Errorf("enrich findings: %w", enrichErr)
 		}
-		if !includeAtomic && rep.HasChainFindings() {
+		chainsOnly := !includeAtomic && rep.HasChainFindings()
+		if chainsOnly || indeterminateOnly {
+			for i := range enriched.Findings {
+				if !enriched.Findings[i].IsSuppressed() {
+					enriched.Result.Omitted.Violations++
+				}
+			}
+		}
+		if chainsOnly {
 			enriched.Result.CompoundOnlyMode = true
 			enriched.Result.UnchainedHighSeverity = risk.LintUnchainedHighSeverity(
 				atomicControlIDs, atomicSeverities, rep.ChainFindings)
@@ -327,8 +326,15 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 		if !includeAtomic { // only a comparison needs the lists, and it needs all findings
 			enriched.Result.Assets = nil
 			enriched.Result.ChainRules = nil
+			if s := enriched.Result.Scope; s != nil {
+				short := *s
+				short.NotRun = nil
+				enriched.Result.Scope = &short
+			}
 		}
 		if findingsOnly {
+			enriched.Result.Omitted.Indeterminate = len(enriched.IndeterminateFindings)
+			enriched.Result.Omitted.UncheckedChains = len(enriched.Result.UncheckedChains)
 			enriched.IndeterminateFindings = nil
 			enriched.Result.UncheckedChains = nil
 		}

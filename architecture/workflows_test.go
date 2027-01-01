@@ -19,8 +19,7 @@ var canPush = regexp.MustCompile(`\bgit\b[^|;&]*\spush\b|contents:\s*["']?write\
 // mayPush lists the workflows that need that right, and why. No test compares
 // with what they write.
 var mayPush = map[string]string{
-	"release.yml":               "creates the GitHub release",
-	"monthly-catalog-sweep.yml": "saves its own report in docs-internal/monthly-sweeps",
+	"release.yml": "creates the GitHub release",
 }
 
 // workflowProblems says what is wrong with the workflow file called name.

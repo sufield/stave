@@ -369,7 +369,8 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	// compounds. Markers stay out of Summary.Violations and the
 	// attack-stage summary by design: they contribute to compound
 	// risk chains but are not violations themselves.
-	failures, violationCount := collectFailures(report)
+	failures := collectFailures(report)
+	report.WithinLimit = withinLimit(report)
 
 	controlLookup := make(map[kernel.ControlID]*policy.ControlDefinition, len(controls))
 	for i := range controls {
@@ -386,7 +387,11 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 		}
 		report.NearMissChains = risk.DetectNearMisses(failures, chainDefs, controlLookup, scopeResolver)
 		passed, undecided := report.CollectVerdicts()
-		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), scopeResolver)
+		within := make([]risk.FailingControl, len(report.WithinLimit))
+		for i := range report.WithinLimit {
+			within[i] = risk.FailingControl{ControlID: report.WithinLimit[i].ControlID, AssetID: report.WithinLimit[i].AssetID}
+		}
+		risk.SetMissingControlStates(report.NearMissChains, chainDefs, passed, slices.Collect(maps.Keys(undecided)), within, scopeResolver)
 		report.UncheckedChains = risk.DetectUncheckedChains(failures, undecided, chainDefs, scopeResolver)
 		report.ChainRules = risk.ChainRules(failures, chainDefs, report.ChainFindings)
 	}
@@ -418,9 +423,7 @@ func (w *AuditWorkflow) enrichWithRiskReasoning(
 	sharedRoleIdx := risk.ComputeSharedRoleIndex(snapshots)
 	annotateSharedRoles(report, sharedRoleIdx, snapshots)
 
-	// Build attack stage summary from violation failures only —
-	// marker findings carry no attack-stage semantics on their own.
-	report.AttackStageSummary = risk.BuildAttackStageSummary(failures[:violationCount], controlLookup)
+	report.AttackStageSummary = buildAttackStageSummary(report, controlLookup)
 
 	evaluation.SortFindings(report.Findings)
 
@@ -452,16 +455,60 @@ func warnOrphanedChainRefs(chainDefs []policy.ChainDefinition, controls []policy
 	}
 }
 
-func collectFailures(report *evaluation.ComplianceReport) ([]risk.FailingControl, int) {
+// withinLimit returns the risk signals that are no finding yet.
+func withinLimit(report *evaluation.ComplianceReport) findings.ThresholdItems {
+	reported := make(map[risk.FailingControl]bool, len(report.Findings))
+	for i := range report.Findings {
+		reported[report.Findings[i].ToFailingControl()] = true
+	}
+	var items findings.ThresholdItems
+	for i := range report.RiskSignals {
+		item := &report.RiskSignals[i]
+		if !reported[risk.FailingControl{ControlID: item.ControlID, AssetID: item.AssetID}] {
+			items = append(items, *item)
+		}
+	}
+	return items
+}
+
+// buildAttackStageSummary sorts the checks by what the report says about them.
+// The finding decides: a missing field can leave a check's verdict at violation
+// or at pass. An accepted finding can be undecided too.
+func buildAttackStageSummary(report *evaluation.ComplianceReport, lookup map[kernel.ControlID]*policy.ControlDefinition) map[kernel.AttackStage]string {
+	passed, undecided := report.CollectVerdicts()
+	var violations []risk.FailingControl
+	for i := range report.Findings {
+		pair := report.Findings[i].ToFailingControl()
+		if report.Findings[i].IsIndeterminate() {
+			undecided[pair] = nil
+		} else {
+			violations = append(violations, pair)
+		}
+	}
+	within := map[risk.FailingControl]bool{}
+	for i := range report.WithinLimit {
+		item := &report.WithinLimit[i]
+		pair := risk.FailingControl{ControlID: item.ControlID, AssetID: item.AssetID}
+		if _, ok := undecided[pair]; !ok { // with too few snapshots a check is both
+			within[pair] = true
+		}
+	}
+	passed = slices.DeleteFunc(passed, func(p risk.FailingControl) bool {
+		_, ok := undecided[p]
+		return ok || within[p]
+	})
+	return risk.BuildAttackStageSummary(violations, slices.Collect(maps.Keys(undecided)), slices.Collect(maps.Keys(within)), passed, lookup)
+}
+
+func collectFailures(report *evaluation.ComplianceReport) []risk.FailingControl {
 	failures := make([]risk.FailingControl, 0, len(report.Findings)+len(report.MarkerFindings))
 	for i := range report.Findings {
 		failures = append(failures, report.Findings[i].ToFailingControl())
 	}
-	violationCount := len(failures)
 	for i := range report.MarkerFindings {
 		failures = append(failures, report.MarkerFindings[i].ToFailingControl())
 	}
-	return failures, violationCount
+	return failures
 }
 
 // chainMembers matches a chain to its findings: the same control, on an asset

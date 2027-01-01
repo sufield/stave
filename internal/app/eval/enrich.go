@@ -75,17 +75,14 @@ func PrepareMarkerFindings(enricher remediation.FindingEnricher, sanitizer kerne
 }
 
 // sanitizeResultSidecars masks asset identifiers across report sidecars
-// (RiskSignals, ChainFindings, NearMissChains, UncheckedChains, Metadata.ResolvedPaths).
+// (RiskSignals, WithinLimit, ChainFindings, NearMissChains, UncheckedChains, Metadata.ResolvedPaths).
 // Findings (including suppressed) are sanitized by the main loop.
 func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) {
-	if len(r.RiskSignals) > 0 {
-		signals := make(findings.ThresholdItems, len(r.RiskSignals))
-		for i := range r.RiskSignals {
-			item := r.RiskSignals[i]
-			item.AssetID = asset.ID(s.ID(string(item.AssetID)))
-			signals[i] = item
+	for _, list := range []*findings.ThresholdItems{&r.RiskSignals, &r.WithinLimit} {
+		*list = slices.Clone(*list)
+		for i := range *list {
+			(*list)[i].AssetID = asset.ID(s.ID(string((*list)[i].AssetID)))
 		}
-		r.RiskSignals = signals
 	}
 	if r.HasChainFindings() {
 		r.ChainFindings = sanitizeChainFindings(s, r.ChainFindings)

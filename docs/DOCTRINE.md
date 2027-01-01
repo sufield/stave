@@ -18,11 +18,10 @@ allows metadata access, and an S3 bucket containing PHI are each
 acceptable alone; together they're an exfiltration path. The unit of
 analysis is the tuple, not the row.
 
-**In the code:** [`chains/`](../internal/chains/) holds 585+ compound-risk
+**In the code:** [`chains/`](../internal/chains/) holds 700+ compound-risk
 chains alongside 3,000+ single-resource controls in
 [`controls/`](../internal/controls/). The same `apply` engine evaluates both, 
-a single-resource control is a chain of size 1. The `stave.chains` MCP
-tool lists each chain's co-failing controls and affected assets.
+a single-resource control is a chain of size 1.
 
 ---
 

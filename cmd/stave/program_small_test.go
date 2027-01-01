@@ -19,7 +19,7 @@ func TestProgramSmall(t *testing.T) {
 			t.Parallel()
 			c := exec.CommandContext(t.Context(), "stave", append([]string{command}, in...)...)
 			c.Dir = "testdata/sanitize"
-			c.Env = append(os.Environ(), "STAVE_DISABLE_ASSESSMENT_CACHE=1")
+			c.Env = append(os.Environ(), "STAVE_ASSESSMENT_CACHE=")
 			out, _ := c.CombinedOutput()
 			if code := c.ProcessState.ExitCode(); code != want || strings.Contains(string(out), "DATA RACE") {
 				t.Errorf("exit %d, want %d:\n%s", code, want, out)

@@ -9,45 +9,6 @@ import (
 	"github.com/sufield/stave/internal/core/kernel"
 )
 
-func TestGenerateSigningKeyPair(t *testing.T) {
-	privPEM, pubPEM, err := GenerateSigningKeyPair()
-	if err != nil {
-		t.Fatalf("GenerateSigningKeyPair() error: %v", err)
-	}
-
-	if !strings.Contains(string(privPEM), "PRIVATE KEY") {
-		t.Error("private key PEM missing PRIVATE KEY header")
-	}
-	if !strings.Contains(string(pubPEM), "PUBLIC KEY") {
-		t.Error("public key PEM missing PUBLIC KEY header")
-	}
-
-	// Round-trip: parse and sign/verify
-	signer, err := ParsePrivateKeyPEM(privPEM)
-	if err != nil {
-		t.Fatalf("ParsePrivateKeyPEM() error: %v", err)
-	}
-
-	pubKey, err := ParsePublicKeyPEM(pubPEM)
-	if err != nil {
-		t.Fatalf("ParsePublicKeyPEM() error: %v", err)
-	}
-
-	msg := []byte("test-message")
-	sig, err := signer.Sign(msg)
-	if err != nil {
-		t.Fatalf("Sign() error: %v", err)
-	}
-
-	v, err := NewVerifier(pubKey)
-	if err != nil {
-		t.Fatalf("NewVerifier() error: %v", err)
-	}
-	if err := v.Verify(msg, sig); err != nil {
-		t.Fatalf("Verify() error: %v", err)
-	}
-}
-
 func TestShortToken(t *testing.T) {
 	tok := ShortToken("my-bucket")
 	if len(tok) != 16 {

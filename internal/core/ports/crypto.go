@@ -2,12 +2,6 @@ package ports
 
 import "github.com/sufield/stave/internal/core/kernel"
 
-// Verifier defines the capability to validate cryptographic signatures
-// against raw data, ensuring authenticity and integrity.
-type Verifier interface {
-	Verify(data []byte, sig kernel.Signature) error
-}
-
 // Digester provides deterministic content digests for auditing
 // and tracking changes in domain entities.
 type Digester interface {

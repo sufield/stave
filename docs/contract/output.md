@@ -78,11 +78,59 @@ input; Stave refuses to write output that breaks this (exit 4).
 `true` when `findings` leaves out the single-control findings behind the
 listed compound findings (`stave apply` without `--include-atomic`). Such a
 file can show `findings: []` while chains fired: read `chain_findings` too,
-not only `findings`, to decide whether anything failed.
+not only `findings`, to decide whether anything failed. `violations_omitted` is
+the number of findings left out.
 
 The output carries no counts. Count the lists yourself, for example with
 `jq '(.findings | length) + (.chain_findings // [] | length)'` or DuckDB's
 `len(findings)`.
+
+## `violations_omitted`, `indeterminate_omitted`, `unchecked_chains_omitted`
+
+How many results the report leaves out. Each is there only when it isn't zero.
+
+| Field | Counts | Left out by |
+|-------|--------|-------------|
+| `violations_omitted` | active single-control findings | `--indeterminate-only`; a run with chains but without `--include-atomic` |
+| `indeterminate_omitted` | entries of `indeterminate` | `--findings-only` |
+| `unchecked_chains_omitted` | entries of `unchecked_chains` | `--findings-only` |
+
+What reads a saved report uses them:
+
+- `stave ci gate`, `stave ci baseline`, `stave diff` and `LoadAssessment` in the Go
+  library refuse a file made with `--indeterminate-only` or `--findings-only` (exit 2).
+- A file without `--include-atomic` that lists chains is no filtered file:
+  `stave ci gate --policy fail_on_any_violation` fails on the chains. What compares
+  findings refuses it (exit 2), because the findings behind the chains would look fixed.
+
+SARIF has the same numbers in `runs[0].properties`, and the text says `Left out of
+this report`.
+
+Reports from before these fields don't say what they leave out. Such a file is refused
+when its `status` shows it: `NON_COMPLIANT` without any violation in the file, or
+`INCONCLUSIVE` without anything undecided. **One case can't be recognized:** a report
+made with `--findings-only` that also has violations. The gate fails on those, but
+`fail_on_new_violation` can pass although undecided results were left out. Make such
+reports again with this version.
+
+## `scope`
+
+Which controls didn't run, and the flags that left them out: `--pack`, `--services`,
+`--exclude-controls` and `--exclude-lifecycle`. It is absent when every control of
+`--controls` ran. SARIF has it in `runs[0].properties`.
+
+| Field | Meaning |
+|-------|---------|
+| `controls_not_run` | How many controls didn't run |
+| `not_run` | Their IDs, only with `--include-atomic` |
+| `packs`, `services`, `excluded_controls`, `excluded_lifecycles` | The values of the flags |
+
+Such a report can pass the gate, but the gate says what wasn't checked: in the text
+under `Not checked`, in its JSON under `not_checked`. It also says so when the run had
+only your own `--controls` and not the built-in ones. `stave diff` and
+`stave ci baseline check` list a finding whose control didn't run under `undecided`, not
+under `resolved` (exit 5). They can't do that for a run with other `--controls` folders:
+use the same folders for both. Reports from before this field don't say what didn't run.
 
 ## `indeterminate`
 

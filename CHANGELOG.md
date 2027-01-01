@@ -7,8 +7,65 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **`stave ci gate` no longer passes a report that hides violations.** A report made
+  with `--indeterminate-only` left the violations out without saying so, and the gate
+  answered PASS. The JSON now has `violations_omitted`, `indeterminate_omitted` and
+  `unchecked_chains_omitted`, SARIF has them too, and the text says what is left out.
+  `stave ci gate`, `stave ci baseline`, `stave diff` and `LoadAssessment` in the Go
+  library refuse a report made with `--indeterminate-only` or `--findings-only` (exit
+  2). Older filtered reports are refused when their `status` shows it;
+  `docs/contract/output.md` names the case that can't be recognized. **Check saved
+  baselines:** one made from a filtered report has no findings in it.
+- **A report says which controls didn't run.** With `--pack`, `--services`,
+  `--exclude-controls` or `--exclude-lifecycle`, the JSON has a `scope`, and `stave ci
+  gate` and the stave-verify action say what wasn't checked. `stave diff` and `stave ci
+  baseline check` called a finding resolved when its control was only left out of the
+  run. Now it is undecided (exit 5).
+- **The report cache is off by default.** `stave apply` and `stave ci gate --policy
+  fail_on_overdue_upcoming` saved every full report, with ARNs, in your cache folder,
+  and never deleted one. Now they store nothing unless you set
+  `STAVE_ASSESSMENT_CACHE=1` and give `--eval-time`. Above 500 MB, the oldest reports
+  are deleted, also in a `CacheDir` of the Go library. `STAVE_DISABLE_ASSESSMENT_CACHE`
+  is gone. **Delete the old reports:** `rm -r ~/Library/Caches/stave/assessments` on
+  macOS, `rm -r "${XDG_CACHE_HOME:-$HOME/.cache}/stave/assessments"` on Linux, and
+  `%LocalAppData%\stave\assessments` on Windows.
+
+### Known limits
+
+Missing data is normally undecided (exit 5). In these cases a control can still pass.
+`docs/evaluation-semantics.md` has the details.
+
+- **A control that names no asset type** passes on an asset that lacks the whole object
+  that it reads, such as `storage` in `properties.storage.x`. Eight built-in controls do:
+  `CTL.EXPOSURE.ANON.*`, `CTL.EXPOSURE.EXFIL.*` and `CTL.EXPOSURE.SOVEREIGNTY.001` pass
+  when an asset has no `reachability`. What to do: name `applicable_asset_types` in your
+  own controls, and don't read a pass of these eight as proof unless your collector
+  writes `reachability`.
+- **A `null` in such a control:** `eq`, `in` and `contains` pass on it. What to do: name
+  the asset types, or leave the field out when it wasn't collected.
+- **`missing: false` or `present: true` alone** pass when the field is absent, because
+  that is what they ask. What to do: compare the value of the field in the same control.
+- **A list that isn't complete.** Stave can't see that a collector left items out of a
+  list, such as an `app_signer` in `identities`. What to do: leave the whole field out
+  when a call failed or a page is missing. Never write an empty list for it.
+- **A wrong value from a collector.** Versions of the iam-lean `transform` before
+  January 2027 write `is_admin_equivalent: false` for a role whose inline policy allows
+  `*`. What to do: build `transform` again and convert your raw files again.
+
 ### Removed
 
+- **`stave apply --integrity-manifest` and `--integrity-public-key` are gone**,
+  also `IntegrityManifest` and `IntegrityPublicKey` in the Go library's
+  `Config`, and `extensions.integrity` in the report. Verify the files with your
+  own tool before running Stave, or compare them with `run.input_hashes` in the
+  JSON report: they are SHA-256 hashes. `docs/snapshots.md` has an example.
+- **Snapshot attestation is removed.** The `stave apply` flags `--verify-key`
+  and `--require-signed` and exit code 6 are gone. A snapshot with an
+  `attestation` field is rejected with exit 2, so remove the field. To prove
+  that a snapshot wasn't changed, sign and verify the file with your own tool
+  before running Stave.
 - **The Azure and GCP controls are removed**: 220 controls (`CTL.AZURE.*`,
   `CTL.GCP.*`, `CTL.GCS.*`), the 46 chains that used only them, and the `gcs`
   pack. Stave no longer checks Azure or GCP. `azure` and `gcp` remain valid
@@ -40,6 +97,144 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`any_match` on `identities` is undecided when the data is missing.** Without the
+  `identities` list, or when an identity lacks a field that could make it match, the
+  rule passed. This affects the built-in `CTL.S3.TENANT.ISOLATION.001`: a shared bucket
+  is undecided when the snapshot has no `identities`, or an `app_signer` has no
+  `purpose`. An empty list still means that there are none.
+- **The pre-commit hook in `contrib/hooks` no longer lets a commit through when Stave
+  can't evaluate.** With `STAVE_PRECOMMIT_PROFILE` set it used `--profile`, a flag that is
+  gone, and called the error "non-blocking". It now uses `--pack`, and blocks the commit
+  on undecided results (exit 5) and on every error, also when `stave` isn't installed.
+  `STAVE_PRECOMMIT_STRICT` is gone. The hook is a copy in your repository: **copy it
+  again.**
+- **`contrib/atlantis/stave-post-plan.sh` works with `STAVE_PROFILE` again.** It used the
+  same flag, so every plan failed. It no longer needs `jq`.
+- **`stave --help` no longer suggests `--dry-run`**, which was removed: `stave lint`
+  checks the inputs. It also lists exit code 5, undecided.
+- **The stave-verify comment always fits.** With about 500 findings it was longer than
+  GitHub allows and the step failed. It now shows the most severe findings and says how
+  many aren't shown; the outputs still count them all. Asset names and other text from
+  the report can no longer add links, mentions, images or formatting to the comment.
+- **stave-verify says when the SARIF report fails.** The action ignored that error, and
+  could upload half a report or none, which looks like no findings in the Security tab.
+  The step now fails and shows the error.
+- **`aws-snapshot.sh`: a failed call is no longer an empty list.** When AWS denied or
+  throttled one of 15 list calls, such as `list-roles`, the script wrote that there
+  are none. It now leaves the file out, so the controls are undecided, and lists the
+  failed calls with their reason. It also no longer keeps files of an earlier run for
+  calls that fail now, no longer takes a deleted bucket for one without a policy, and
+  stops with exit 1 when it has no access to AWS or nothing could be collected.
+- **`stave exempt acknowledge` checks what it saves.** A space after a comma in
+  `--compensating` made a file that no command could read. `--review-cadence 90d`, and
+  any typing mistake there, set no review date. A control ID that doesn't exist was
+  saved and never applied. Spaces are now removed, days work, and the other two are
+  refused with exit 2, as in `stave exempt except`. For a control of your own, give
+  its folder with the new flag `--controls`.
+- **Custom controls: three more cases of missing data are undecided, no longer a
+  pass.** `any_match` when an item lacks the field that the nested rule reads,
+  `neq_field`, `not_in_field`, `not_subset_of_field` and `any_in_field` when the other
+  field is absent, and the same four in a control without `applicable_asset_types`
+  when their own field is absent. `any_match` with a nested `ne` or `list_empty` no
+  longer reports a violation for an item that lacks the field. No built-in control
+  changes its result.
+- **`any_match` on a list that wasn't collected is undecided, no longer a pass.** This
+  affects your own controls; the only built-in one reads the snapshot's `identities`,
+  and hasn't changed. Write an empty list when there are no items.
+- **A user who can read every IAM policy no longer passes the controls for that.**
+  `CTL.IAM.RECON.VICTIM.SELECTION.001` and `CTL.IAM.RECON.SIMULATE.001` passed for a
+  full administrator, for wildcards such as `iam:*`, and when the snapshot had no SCP.
+  Stave now checks each action against the policies, the SCP, the boundary and the
+  Denies. Without an SCP it reports what the policies allow. Without the policies, or
+  with a layer that it can't read, the controls are undecided. **Expect new
+  findings.**
+- **Stave no longer replaces a value that your collector wrote** in
+  `identity.reconnaissance`, `identity.escalation.confused_lambda_invoke`,
+  `identity.escalation.confused_cfn_update` and `identity.chain.ghost_deletion`. It
+  writes a role chain only when it finds one, and no longer writes `present: false`,
+  because a role or a policy may not have been collected.
+- **A boundary or SCP that allows only a part of a policy's permissions no longer
+  removes all of them.** With `*` in the policy and `iam:*` in the boundary, Stave
+  worked out that a role has no permissions, so its role chains and its privilege
+  level were missing from the exported facts. `NotAction` in a policy, an SCP or a
+  Deny is handled too, and so are wildcards inside an action name.
+- **`stave exempt` no longer loses entries.** When several commands changed the same
+  acceptance file at once, each said that its entry was saved, but some were gone.
+  They now wait for each other with `<file>.lock` and replace the file in one step. If
+  the lock can't be had within 10 seconds, the command exits 2 and says what to do.
+  **Check your acceptance files** if you ran such commands in parallel.
+- **`stave ci baseline save --force` replaces the baseline in one step.** Before, two
+  commands at once could mix their output, and a failed write deleted the old baseline.
+- **`cryptographic_boundary_collapse` can fire when development and production
+  are in different accounts.** It now uses `CTL.IAM.CROSS.ENV.PATH.001`, about
+  the production role, no longer `CTL.IAM.CROSS.ENV.001`. Its postcondition is now
+  `lateral_movement`, no longer S3 and RDS data access: its controls don't show
+  that anyone can read data.
+- **`ftx_governance_failure_path` no longer uses
+  `CTL.ORG.IDENTITYCENTER.ENABLED.001`.** An account outside an organization has
+  no organization to check. Its severity is now high, no longer critical, as
+  that of its two controls. Its postcondition is now
+  `ungoverned_operation`, no longer `org_admin_access`: without an organization
+  there is no management account to take over.
+- **The `stave-verify` action refuses Stave v0.0.4 and older.** They report
+  missing data as `COMPLIANT`, with exit 0, and the action called that a pass.
+  It now needs v0.0.5, also when `latest` or `stave-binary` points to an older
+  version.
+- **`By domain` in `stave apply -v` no longer counts undecided checks and
+  markers as violations.** It counts the violations and gives the undecided
+  checks separately: `aws_s3: 6 (127 undecided)`.
+- **The attack stage summary no longer says `PASS` for stages that weren't
+  checked.** A stage is now `UNDECIDED` when data is missing, and `NOT CHECKED`
+  when no check covers it. The number of undecided checks is next to it:
+  `UNDECIDED (3)`, or `CRITICAL (29 undecided)` for a stage with a violation.
+- **The attack stage summary shows all 12 stages.** `privilege_escalation`,
+  `lateral_movement`, `discovery` and `impact` were missing, even with a violation.
+- **The text report of `stave apply` no longer hides an unsafe asset that is
+  still inside its time limit.** It says "No violations yet" and lists the asset
+  under `Within limit`, with its due date; its attack stage is `WITHIN LIMIT`, no
+  longer `PASS`. `--all` lists it too, and no longer says "All evaluated controls
+  passed". The exit code and the JSON are the same as before.
+- **A near miss no longer shows an unsafe asset as a safeguard that holds.** A
+  control whose time limit isn't over yet counted as passed. Its
+  `missing_control_state` is now `within_limit`, a new value in JSON and SARIF, and
+  the text report says so.
+- **A near miss no longer shows a control without data as a safeguard that
+  holds.** A control that names no asset type and lacks the fields to decide
+  counted as passed. Its state in `missing_control_state` is now
+  `not_evaluated`, as in the trace.
+- **`stave apply --trace` fails when it can't save the trace** (exit 2). It logged a
+  hidden warning and ended as usual.
+- **`stave apply --trace` no longer calls an unsafe asset a pass.** While the
+  asset is still inside the control's time limit, the verdict is `WITHIN_LIMIT`,
+  and the summary counts it under `within_limit`. The compliance-evidence example
+  doesn't count such a control as compliant.
+- **`stave apply --trace` no longer contradicts the report.** The trace called a
+  check that lacks data `VIOLATION` or `PASS`. It now has the report's verdict,
+  `INCONCLUSIVE`, and names the `missing_fields`. Every entry ends with a
+  `verdict_decision` step that gives the verdict and the reason. A marker that
+  found its fact is `MARKER`, no longer `VIOLATION`, and the summary counts it
+  under `markers`. A control that names no asset type and lacks the fields to
+  decide is `NOT_APPLICABLE`, no longer `PASS`. In the steps, `currently_unsafe` is gone: the predicate can
+  match only because a field is missing.
+- **The `stave-verify` action can download Stave again.** It asked for files that
+  no release has. It now downloads the archive and `SHA256SUMS`, checks the
+  checksum and unpacks `stave`. On Windows, set `stave-binary`.
+- **The `stave-verify` action uploads its SARIF file.** The upload was skipped in
+  every run, because its condition looked for the file only in the workspace.
+- **The `stave-verify` action leaves nothing on the runner.** It turns Stave's
+  cache off and removes its temporary files at the end, also when the check fails.
+- **The diagnose commands no longer take a missing field for an answer.**
+  - `stave diagnose` said `[OK] No diagnostic issues detected` when checks were
+    undecided, and exited 0. It now says how many are undecided and why, and exits
+    3. It no longer counts a missing field as a match, also not with
+    `--previous-output`.
+  - `stave diagnose trace` says `undecided` and names the missing fields. In JSON,
+    `result` is then `null`, no longer `true` or `false`.
+  - `stave diagnose finding` says that a check is undecided and what is missing,
+    not `finding not found`, and exits 2, no longer 4.
+- **Two traces with the same `--eval-time` are now equal byte for byte.**
+  `generated_at` was the current time; it is now the evaluation time. With
+  `--sanitize` they still differ, because each run makes new tokens.
 - **Nine escalation controls gave advice that left the attack open.** They said
   to remove one permission where others are enough, checked now against the AWS
   API documentation. What they find is unchanged.
@@ -140,6 +335,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`stave apply --trace` says why a check passed.** The last step of every entry
+  lists the fields that the control read, each with its value and the value that
+  would be unsafe, or `"missing": true`. `--sanitize` masks the values.
 - **A Go program can run its own chains beside the built-in ones.** The new
   field `ChainSources` of `stave.Config` takes `stave.Builtin` and chain folders,
   e.g. `[]string{stave.Builtin, "./my-chains"}`. `ChainsDir` still replaces the
@@ -240,6 +438,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The before/after report of `stave diff` has `"kind": "COMPARISON"`**, no
+  longer `"ATTESTATION"`. It compares two folders of snapshots and signs
+  nothing. Its other fields are the same. Change scripts that read `kind`.
 - **A `ChainsDir` that is missing or has no chains is an error in `stave.Apply`.**
   It ran the built-in chains instead, so a typing mistake in the path went
   unnoticed. `Readiness` still allows a missing folder.

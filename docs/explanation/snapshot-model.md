@@ -24,7 +24,7 @@ Because snapshots are files, they can be committed to git. This is the foundatio
 
 A git repository of daily snapshots is a complete history of infrastructure configuration. Running `stave apply` against a snapshot from 90 days ago produces the exact assessment that would have been produced 90 days ago. The evaluation is deterministic with the same input, engine and result.
 
-No other CSPM tool can do this. Cloud-connected tools query live state. They cannot evaluate historical state because the API returns current configuration, not past configuration. CloudTrail tells you what changed; a snapshot tells you the state.
+A tool that only queries the live API can't do this: the API returns current configuration, not past configuration. CloudTrail tells you what changed; a snapshot tells you the state. Services that record configuration history, such as AWS Config, also keep past states.
 
 ## The Trade-Off
 

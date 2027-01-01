@@ -15,7 +15,7 @@ import (
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	"github.com/sufield/stave/internal/adapters/observations"
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
-	appattest "github.com/sufield/stave/internal/app/attestation"
+	appcomparison "github.com/sufield/stave/internal/app/comparison"
 	"github.com/sufield/stave/internal/chaindata"
 	"github.com/sufield/stave/internal/core/capabilities"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -53,7 +53,7 @@ const (
 )
 
 // VerifyRemediation runs the same controls against the before- and after-
-// remediation observation directories and renders the attestation report
+// remediation observation directories and renders the comparison report
 // (resolved / remaining / introduced findings, and those not known to be
 // fixed) as JSON, returning the rendered bytes and the outcome, which the
 // caller maps to the exit code; the report is rendered regardless.
@@ -91,18 +91,18 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ou
 	}
 
 	var buf bytes.Buffer
-	perr := appattest.PerformAttestation(ctx, appattest.WorkflowDeps{
+	perr := appcomparison.PerformComparison(ctx, appcomparison.WorkflowDeps{
 		LoadPolicies: func(ctx context.Context, _ string) ([]policy.ControlDefinition, error) {
 			return cfg.Controls.Load(ctx, os.Stderr) //nolint:wrapcheck // controlset errors carry the fix
 		},
 		NewObservationRepo: func() (appcontracts.ObservationRepository, error) {
 			return observations.NewObservationLoader(), nil
 		},
-		PublishAttestation: func(w io.Writer, a *report.Attestation) error {
+		PublishComparison: func(w io.Writer, a *report.Comparison) error {
 			return outjson.WriteVerification(w, a)
 		},
 		BeginStage: cfg.Progress,
-	}, appattest.Request{
+	}, appcomparison.Request{
 		ChainDefs:       chains,
 		KnownControlIDs: append(cfg.Controls.ExcludedIDs(), unloaded...),
 		BaselineSource:  cfg.BeforeDir,
@@ -119,7 +119,7 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ou
 		return buf.Bytes(), VerifyFixed, nil
 	case errors.Is(perr, appcontracts.ErrViolationsFound):
 		return buf.Bytes(), VerifyViolations, nil
-	case errors.Is(perr, appattest.ErrUnproven):
+	case errors.Is(perr, appcomparison.ErrUnproven):
 		return buf.Bytes(), VerifyUnproven, nil
 	}
 	return nil, "", perr //nolint:wrapcheck // app layer already wrapped; preserve exit 4.

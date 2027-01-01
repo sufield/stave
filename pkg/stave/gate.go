@@ -5,6 +5,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
@@ -71,8 +74,11 @@ type GateConfig struct {
 	// Controls, when set, is the control set for the overdue policy.
 	// ControlsDir or ControlSources then only names it in the report;
 	// nothing is loaded from there.
-	Controls        []ControlDefinition
-	ObservationsDir string
+	Controls []ControlDefinition
+	// ExcludedControls are left out of the overdue policy's controls, and
+	// [GateResult.NotChecked] names them.
+	ExcludedControls []string
+	ObservationsDir  string
 	// MaxUnsafe is how long an asset may stay unsafe under the overdue
 	// policy, for controls without their own limit. Zero allows no
 	// time; unlike [Config], there is no default.
@@ -126,6 +132,10 @@ type GateResult struct {
 	// UnevaluatedAssets is the number of assets no control evaluates, so
 	// the verdict says nothing about them. It does not change the verdict.
 	UnevaluatedAssets int
+
+	// NotChecked says which controls didn't run, one line each, so the
+	// verdict says nothing about them. It does not change the verdict.
+	NotChecked []string
 }
 
 // IsIndeterminate reports whether the gate failed only on indeterminate
@@ -162,6 +172,8 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("stave.Gate: %w", err)
 	}
+
+	controls.Exclude = cfg.ExcludedControls
 
 	// Strict schema: the gate must not read a forged or truncated
 	// evaluation file as "no findings" and pass.
@@ -231,6 +243,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 		OverdueCount:      resp.OverdueUpcoming,
 		Indeterminate:     resp.Indeterminate,
 		UnevaluatedAssets: resp.UnevaluatedAssets,
+		NotChecked:        resp.NotChecked,
 	}, nil
 }
 
@@ -239,6 +252,19 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 type overdueCounter struct {
 	cfg      GateConfig
 	controls controlset.Spec
+}
+
+// controlFolders names the folders of spec without their path, as a report does,
+// or returns "" when the built-in controls are among the sources.
+func controlFolders(spec controlset.Spec) string {
+	if len(spec.Sources) == 0 || slices.Contains(spec.Sources, controlset.Builtin) {
+		return ""
+	}
+	names := spec.Dirs()
+	for i := range names {
+		names[i] = filepath.Base(names[i])
+	}
+	return strings.Join(names, ",")
 }
 
 func (o overdueCounter) CountOverdue(ctx context.Context, maxUnsafe time.Duration, now time.Time) (infragate.OverdueCounts, error) {
@@ -261,5 +287,6 @@ func (o overdueCounter) CountOverdue(ctx context.Context, maxUnsafe time.Duratio
 		Overdue:       r.Report.RiskSignals.CountOverdue(),
 		Indeterminate: len(r.Report.IndeterminateFindings),
 		Unevaluated:   len(r.Report.UnevaluatedAssets),
+		NotChecked:    report.NotChecked(r.Report.Scope, controlFolders(o.controls)),
 	}, nil
 }

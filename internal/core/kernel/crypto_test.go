@@ -61,65 +61,6 @@ func TestDigest_IsValid(t *testing.T) {
 	}
 }
 
-func TestSignature_String(t *testing.T) {
-	s := Signature("deadbeef")
-	if got := s.String(); got != "deadbeef" {
-		t.Errorf("Signature.String() = %q, want %q", got, "deadbeef")
-	}
-}
-
-func TestSignature_IsValid(t *testing.T) {
-	tests := []struct {
-		name string
-		s    Signature
-		want bool
-	}{
-		{
-			name: "valid even-length lowercase hex",
-			s:    Signature("deadbeef"),
-			want: true,
-		},
-		{
-			name: "valid two chars",
-			s:    Signature("ab"),
-			want: true,
-		},
-		{
-			name: "empty",
-			s:    Signature(""),
-			want: false,
-		},
-		{
-			name: "odd length",
-			s:    Signature("abc"),
-			want: false,
-		},
-		{
-			name: "uppercase rejected",
-			s:    Signature("DEADBEEF"),
-			want: false,
-		},
-		{
-			name: "non-hex character",
-			s:    Signature("zzzz"),
-			want: false,
-		},
-		{
-			name: "single char (odd)",
-			s:    Signature("a"),
-			want: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := tt.s.IsValid(); got != tt.want {
-				t.Errorf("Signature(%q).IsValid() = %v, want %v", tt.s, got, tt.want)
-			}
-		})
-	}
-}
-
 func TestIsLowerHex(t *testing.T) {
 	tests := []struct {
 		in   string

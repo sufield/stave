@@ -397,8 +397,7 @@ func TestFailedRunLeavesNoFile(t *testing.T) {
 // the user's cache folder.
 func TestNothingInCacheFolder(t *testing.T) {
 	home := t.TempDir()
-	// Set, it would hide a Stave that saves its report.
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	t.Setenv("STAVE_ASSESSMENT_CACHE", "1")                                   // only the CLI reads it
 	for _, name := range []string{"HOME", "XDG_CACHE_HOME", "LocalAppData"} { // os.UserCacheDir reads one of these
 		t.Setenv(name, home)
 	}

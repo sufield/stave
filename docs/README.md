@@ -33,7 +33,6 @@ Task-oriented guides.
 - [Use compliance lenses](how-to/use-compliance.md) — HIPAA, SOC2, PCI-DSS, NIST mapping
 - [Use packs](how-to/use-packs.md) — scoped control bundles (IAM, GuardDuty, FedRAMP, …)
 - [Evaluate exploitability](how-to/evaluate-exploitability.md) — compound chains and severity tiers
-- [Generate evidence packets](how-to/evidence-packet.md) — tamper-evident bundles for auditors
 - [Integrate with other tools](../internal/integrations/README.md) — Terraform, Steampipe, AWS Config, Slack, pre-commit
 - [Write a control](how-to/write-a-control.md) — contributing to the catalog
 

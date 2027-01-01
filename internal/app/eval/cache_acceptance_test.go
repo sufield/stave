@@ -32,7 +32,6 @@ type acceptanceRun struct {
 // newAcceptanceRun has the cache on, in an empty folder.
 func newAcceptanceRun(t *testing.T) *acceptanceRun {
 	t.Helper()
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
 	return &acceptanceRun{
 		cache:  t.TempDir(),
 		hashes: &evaluation.InputHashes{Overall: kernel.Digest(strings.Repeat("b", 64))},

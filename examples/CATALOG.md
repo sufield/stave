@@ -23,7 +23,7 @@ Pick the scenario closest to your environment and adapt it.
 
 ### Cross-Service Trust Chains
 
-- **[iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md)** — 2 fixture(s): remediated, vulnerable. CEL findings — remediated: 0, vulnerable: 0.
+- **[iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md)** — 2 fixture(s): remediated, vulnerable. CEL findings — remediated: 2, vulnerable: 2.
 - **[sns-secrets-compound-chain](sns-secrets-compound-chain/multi-engine-results.md)** — 2 fixture(s): remediated-config, writeup-config. CEL findings — remediated-config: 0, writeup-config: 0.
 
 ### S3 Exposure & Tenant Boundaries
@@ -138,7 +138,7 @@ through for full per-fixture detail.
 | [iam-attach-user-policy-self](iam-attach-user-policy-self/multi-engine-results.md) | 1 | sat | 0 anon, 3 total | P=0% | no-path |
 | [iam-autoscaling-privesc-bypass](iam-autoscaling-privesc-bypass/multi-engine-results.md) | 1 | sat | 0 anon, 19 total | P=40% | $900 |
 | [iam-cred-ttl-exceeded](iam-cred-ttl-exceeded/multi-engine-results.md) | 1 | — | 0 anon, 0 total | P=0% | no-path |
-| [iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md) | 0 | sat | 0 anon, 10 total | P=73% | $2300 |
+| [iam-multi-hop-trust](iam-multi-hop-trust/multi-engine-results.md) | 2 | sat | 0 anon, 10 total | P=73% | $2300 |
 | [iam-overpermission-wildcard](iam-overpermission-wildcard/multi-engine-results.md) | 1 | sat (some) | 0 anon, 8 total | P=65% | $900 |
 | [imds-ssrf-chain](imds-ssrf-chain/multi-engine-results.md) | 2 | — | 0 anon, 0 total | P=0% | no-path |
 | [meta-observation-stale](meta-observation-stale/multi-engine-results.md) | 0 | — | 0 anon, 0 total | P=0% | no-path |
@@ -179,14 +179,14 @@ through for full per-fixture detail.
 
 | Engine | Useful | Empty / no-signal | n/a / skipped | Error |
 |---|---:|---:|---:|---:|
-| cel | 65 | 50 | 0 | 0 |
-| souffle | 115 | 0 | 0 | 0 |
-| clingo | 27 | 88 | 0 | 0 |
-| prolog | 28 | 87 | 0 | 0 |
-| pysat | 8 | 107 | 0 | 0 |
-| risk | 7 | 108 | 0 | 0 |
-| tla | 6 | 109 | 0 | 0 |
-| game | 8 | 107 | 0 | 0 |
+| cel | 65 | 48 | 0 | 0 |
+| souffle | 113 | 0 | 0 | 0 |
+| clingo | 27 | 86 | 0 | 0 |
+| prolog | 28 | 85 | 0 | 0 |
+| pysat | 8 | 105 | 0 | 0 |
+| risk | 7 | 106 | 0 | 0 |
+| tla | 6 | 107 | 0 | 0 |
+| game | 8 | 105 | 0 | 0 |
 
 *Useful* counts cells that surfaced a positive signal
 (non-zero finding count, sat verdict, non-trivial

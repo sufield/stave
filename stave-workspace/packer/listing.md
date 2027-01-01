@@ -11,17 +11,17 @@ Stave — Cloud Security Evaluation
 
 ## One-line summary
 
-Deterministic cloud security evaluation — 2,650+ controls against
+Deterministic cloud security evaluation — 3,337 controls (Dec 31, 2026) against
 configuration snapshots. Air-gapped, no credentials, reproducible
 verdicts.
 
 ## Description
 
 Stave evaluates cloud configuration snapshots against a catalog of
-2,650+ controls and 585+ compound-risk chains. It produces
+3,337 controls and 723 compound-risk chains (Dec 31, 2026). It produces
 deterministic verdicts (same inputs → same output, every time) and
-finds the *combinations* of conditions that single-resource scanners
-structurally miss — the IAM role plus the security group plus the S3
+finds *combinations* of conditions that a check of one resource
+misses — the IAM role plus the security group plus the S3
 bucket that, together, compose into an exploitable path.
 
 This droplet is pre-configured for the full evaluation loop:
@@ -83,8 +83,8 @@ AWS-account snapshot.
 
 ## Use cases
 
-- **SOC 2 / HIPAA / PCI-DSS evidence** — render a deterministic
-  compliance scorecard against the embedded framework profiles
+- **SOC 2 / HIPAA / PCI-DSS evidence** — evaluate a snapshot
+  against the embedded framework packs
   (CIS AWS v3.0, HIPAA, PCI-DSS v4.0, FedRAMP Moderate, SOC 2,
   and more).
 - **Pre-audit posture review** — find the compound-risk paths an

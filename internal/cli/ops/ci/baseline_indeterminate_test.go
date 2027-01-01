@@ -20,7 +20,7 @@ func TestEvaluationIndeterminateCount(t *testing.T) {
 	if err := json.Unmarshal(data, &doc); err != nil {
 		t.Fatal(err)
 	}
-	doc["findings"] = []any{}
+	doc["findings"], doc["status"] = []any{}, "INCONCLUSIVE"
 	data, err = json.Marshal(doc)
 	if err != nil {
 		t.Fatal(err)

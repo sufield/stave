@@ -9,39 +9,39 @@ import (
 	"github.com/sufield/stave/internal/util/strutil"
 )
 
-// DomainCount represents the number of violations in a specific business domain.
+// DomainCount is the number of violations and of undecided checks in one asset
+// domain.
 type DomainCount struct {
-	Domain kernel.AssetDomain
-	Count  int
+	Domain     kernel.AssetDomain
+	Violations int
+	Undecided  int
 }
 
-// GroupViolationsByDomain aggregates violation rows into sorted counts by asset domain.
-func GroupViolationsByDomain(rows []evaluation.ResourceCheck) []DomainCount {
-	if len(rows) == 0 {
-		return nil
-	}
-
-	counts := make(map[kernel.AssetDomain]int, len(rows)/10)
-	for i := range rows {
-		if !rows[i].IsViolation() {
-			continue
+// CountByDomain counts the report's findings by asset domain, sorted by domain.
+// It doesn't read the checks: a missing field can leave a check's verdict at
+// violation, and only the finding says that the check is undecided.
+func CountByDomain(result *evaluation.ComplianceReport) []DomainCount {
+	counts := map[kernel.AssetDomain]*DomainCount{}
+	for _, list := range [][]evaluation.Finding{result.Findings, result.IndeterminateFindings} {
+		for i := range list {
+			d := kernel.AssetDomain(cmp.Or(strutil.ToLowerTrim(string(list[i].AssetType.Domain())), "unknown"))
+			if counts[d] == nil {
+				counts[d] = &DomainCount{Domain: d}
+			}
+			if list[i].IsIndeterminate() {
+				counts[d].Undecided++
+			} else {
+				counts[d].Violations++
+			}
 		}
-
-		d := kernel.AssetDomain(strutil.ToLowerTrim(string(rows[i].AssetDomain)))
-		if d == "" {
-			d = "unknown"
-		}
-		counts[d]++
 	}
 
 	res := make([]DomainCount, 0, len(counts))
-	for d, c := range counts {
-		res = append(res, DomainCount{Domain: d, Count: c})
+	for _, c := range counts {
+		res = append(res, *c)
 	}
-
 	slices.SortFunc(res, func(a, b DomainCount) int {
 		return cmp.Compare(a.Domain, b.Domain)
 	})
-
 	return res
 }

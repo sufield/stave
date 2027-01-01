@@ -1,5 +1,7 @@
 # Example: drop this in a consuming repo at .github/workflows/stave.yml
 # It verifies obs.v0.1 snapshots committed under security/snapshots/ on every PR.
+# It works from release v0.0.5 on: older releases report missing data as a pass,
+# so the action refuses them.
 name: Stave Security Verification
 on:
   pull_request:
@@ -15,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: sufield/stave/.github/actions/stave-verify@v0.1.0
+      - uses: sufield/stave/.github/actions/stave-verify@v0.0.5
         with:
           snapshot-path: security/snapshots
           # pack: quick          # optional: scope to a pack (default = full catalog)

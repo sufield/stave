@@ -32,7 +32,7 @@ func Test_RedGate_AttackStageSeverityNone(t *testing.T) {
 		{ControlID: "c1", AssetID: asset.ID("a1")},
 	}
 
-	summary := BuildAttackStageSummary(failures, lookup)
+	summary := BuildAttackStageSummary(failures, nil, nil, nil, lookup)
 
 	// "impact" has an active failure (c1), so it must not be reported as
 	// a clean/passing stage.

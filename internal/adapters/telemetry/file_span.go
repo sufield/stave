@@ -2,7 +2,6 @@ package telemetry
 
 import (
 	"slices"
-	"time"
 
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/trace"
@@ -14,7 +13,6 @@ type fileSpan struct {
 	tracer     *LocalFileTracer
 	resourceID string
 	policyID   string
-	start      time.Time
 	steps      []trace.Step
 	verdict    string
 	confidence string

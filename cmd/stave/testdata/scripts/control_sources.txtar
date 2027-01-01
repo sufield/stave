@@ -1,6 +1,5 @@
 # --controls takes control directories and "builtin", repeated or
 # comma-separated, and merges them into one run.
-env STAVE_DISABLE_ASSESSMENT_CACHE=1
 
 # Built-in catalog plus a folder: both fire in one run.
 ! exec stave apply --controls builtin --controls acme --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
@@ -24,7 +23,8 @@ stderr 'control CTL.S3.ENCRYPT.001 is in both builtin and shadow'
 # --exclude-controls drops a control; an ID that is not loaded is an error.
 ! exec stave apply --controls builtin,acme --exclude-controls CTL.S3.ENCRYPT.001 --observations obs --max-unsafe 1h --eval-time 2026-01-02T00:00:00Z --format json
 stdout 'CTL.ACME.S3.ENCRYPT.001'
-! stdout '"CTL.S3.ENCRYPT.001"'
+! stdout '"control_id": "CTL.S3.ENCRYPT.001"'
+stdout '"controls_not_run": 1'
 ! exec stave apply --controls acme --exclude-controls CTL.ACME.TYPO.001 --observations obs --max-unsafe 1h
 stderr 'exclude-controls CTL.ACME.TYPO.001: no such control'
 

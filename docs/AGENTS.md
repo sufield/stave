@@ -105,7 +105,7 @@ These terms are final. The renames are done. Use the canonical term.
 | `AccessSummary` | Facts |
 | `StatementAssessment` | risk.Audit |
 | `report` (package) | safetyenvelope |
-| `attestation` (package) | verify |
+| `comparison` (package) | verify |
 | `compliance` (package) | hipaa |
 | `collector` | accumulator |
 | `mapper` | translator |
@@ -230,7 +230,7 @@ After adding or modifying controls, golden files must be regenerated. There are
 
 ### E2E forge fixtures (`testdata/e2e/e2e-*`)
 
-`make regenerate-goldens` regenerates `output.json`, `expected.summary.json` (attestation cases), and
+`make regenerate-goldens` regenerates `output.json`, `expected.summary.json` (`stave diff` cases), and
 `expected.findings.count` for all `e2e-*` directories. These use
 `--controls`/`--observations` flags and `--eval-time 2026-01-11T00:00:00Z`.
 

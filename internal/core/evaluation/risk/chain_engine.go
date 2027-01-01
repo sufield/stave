@@ -368,13 +368,14 @@ func chainNearMisses(chain *policy.ChainDefinition, b *chainBuckets, controlLook
 // SetMissingControlStates says, for each near miss, whether its missing
 // control is known to hold in the chain's scope. A control that did not fail
 // is not a safeguard by itself: it may have had no data to judge, or no asset
-// to judge. One undecided asset makes the control undecided.
+// to judge, or an asset that is unsafe but still inside the time limit. One such
+// asset is enough; undecided comes before within limit.
 //
-// passed and undecided are the control/asset pairs with those verdicts.
+// passed, undecided and withinLimit are the control/asset pairs in that state.
 func SetMissingControlStates(
 	nearMisses []findingsdata.NearMissChain,
 	chains []policy.ChainDefinition,
-	passed, undecided []FailingControl,
+	passed, undecided, withinLimit []FailingControl,
 	scopeResolver ScopeResolver,
 ) {
 	if len(nearMisses) == 0 {
@@ -382,6 +383,7 @@ func SetMissingControlStates(
 	}
 	passedByChain := bucketFailuresByChain(passed, chains, scopeResolver)
 	undecidedByChain := bucketFailuresByChain(undecided, chains, scopeResolver)
+	withinByChain := bucketFailuresByChain(withinLimit, chains, scopeResolver)
 	chainIndex := make(map[kernel.ChainID]int, len(chains))
 	for i := range chains {
 		chainIndex[chains[i].ID] = i
@@ -392,6 +394,8 @@ func SetMissingControlStates(
 		switch {
 		case ok && undecidedByChain[ci].has(nm.ScopeID, nm.MissingControl):
 			nm.MissingControlState = findingsdata.MissingControlUndecided
+		case ok && withinByChain[ci].has(nm.ScopeID, nm.MissingControl):
+			nm.MissingControlState = findingsdata.MissingControlWithinLimit
 		case ok && passedByChain[ci].has(nm.ScopeID, nm.MissingControl):
 			nm.MissingControlState = findingsdata.MissingControlHolding
 		default:
@@ -402,8 +406,8 @@ func SetMissingControlStates(
 
 // DetectUncheckedChains finds the chains that did not fire in a scope only
 // because data is missing: at least one control fails there, failing plus
-// undecided controls reach the threshold, and no required control is known to
-// hold. undecided maps each undecided control/asset pair to the fields it
+// undecided controls reach the threshold, and no required control is known not
+// to fail. undecided maps each undecided control/asset pair to the fields it
 // lacks. A chain that may have fired on resources without the field that links
 // them (scope_field, or account_id for scope account) is listed once, with
 // that field.

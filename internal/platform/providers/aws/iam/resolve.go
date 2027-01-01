@@ -1,6 +1,10 @@
 package iam
 
 import (
+	"fmt"
+	"path"
+	"reflect"
+	"slices"
 	"strings"
 
 	coreiam "github.com/sufield/stave/internal/core/iam"
@@ -58,6 +62,12 @@ type ResolvedPermissions struct {
 	// derived from the policies are written only then.
 	PoliciesCollected bool
 
+	// layers holds the policies that Resolve was given, so that a projection
+	// can ask about one action. layersUnreadable is true when one of them is
+	// missing its document or can't be parsed.
+	layers           policyLayers
+	layersUnreadable bool
+
 	// Risk profile from sensitive action registry.
 	RiskProfile RiskProfile
 
@@ -107,44 +117,28 @@ func Resolve(input ResolutionInput) ResolvedPermissions {
 		PoliciesCollected: len(input.IdentityPolicies) > 0,
 	}
 
+	result.layers = newPolicyLayers(input)
+	result.layersUnreadable = len(input.MalformedLayers) > 0 ||
+		(input.BoundaryPresent && input.BoundaryPolicy == nil)
+
 	if checkInputCompleteness(input, &result) {
 		return result
 	}
 
-	// Layer 4: collect all identity-based allows.
-	var identityAllows []ActionGrant
-	for _, doc := range input.IdentityPolicies {
-		allows := doc.Allows()
-		for i := range allows {
-			identityAllows = append(identityAllows, expandGrants(allows[i], "identity-based")...)
-		}
-	}
-
-	// Layer 2: compute SCP ceiling (intersection of all SCP allows).
-	scpCeiling := collectSCPCeiling(input.SCPHierarchy)
-
-	// Layer 3: compute boundary ceiling.
-	boundaryCeiling := collectBoundaryCeiling(input.BoundaryPolicy)
-
-	// Layer 1: collect all explicit denies across all layers.
-	explicitDenies := collectExplicitDenies(input)
-
 	// Apply layers: effective = (identity ∩ scp ∩ boundary) - denies
 	var effective []ActionGrant
-	for _, grant := range identityAllows {
-		if isExplicitlyDenied(grant, explicitDenies) {
+	for _, grant := range result.layers.allows {
+		net := result.layers.net(grant)
+		if net.denied {
 			result.ExplicitDeny = append(result.ExplicitDeny, grant)
-			continue
 		}
-		if !matchesCeiling(grant, scpCeiling) {
+		if net.scpBlocked {
 			result.SCPBlocked = append(result.SCPBlocked, grant.Action)
-			continue
 		}
-		if !matchesCeiling(grant, boundaryCeiling) {
+		if net.boundaryBlocked {
 			result.BoundaryBlocked = append(result.BoundaryBlocked, grant.Action)
-			continue
 		}
-		effective = append(effective, grant)
+		effective = append(effective, net.left...)
 	}
 
 	result.EffectiveAllow = effective
@@ -164,6 +158,136 @@ func Resolve(input ResolutionInput) ResolvedPermissions {
 	}
 
 	return result
+}
+
+// policyLayers holds the grants of every policy layer of one principal. A nil
+// ceiling means that there is none.
+type policyLayers struct {
+	allows, scp, boundary, denies []ActionGrant
+}
+
+func newPolicyLayers(input ResolutionInput) policyLayers {
+	l := policyLayers{
+		scp:      collectSCPCeiling(input.SCPHierarchy),
+		boundary: collectBoundaryCeiling(input.BoundaryPolicy),
+		denies:   collectExplicitDenies(input),
+	}
+	for _, doc := range input.IdentityPolicies {
+		allows := doc.Allows()
+		for i := range allows {
+			l.allows = append(l.allows, expandGrants(allows[i], "identity-based")...)
+		}
+	}
+	return l
+}
+
+// netGrant is what the other layers leave of one identity grant.
+type netGrant struct {
+	left                                []ActionGrant
+	denied, scpBlocked, boundaryBlocked bool
+}
+
+func (l *policyLayers) net(grant ActionGrant) netGrant {
+	var n netGrant
+	if n.left = subtractDenies([]ActionGrant{grant}, l.denies); len(n.left) == 0 {
+		n.denied = true
+		return n
+	}
+	n.left, n.scpBlocked = narrowToCeiling(n.left, l.scp)
+	n.left, n.boundaryBlocked = narrowToCeiling(n.left, l.boundary)
+	if len(n.left) > 0 {
+		// A Deny that is narrower than the grant can cover what is left of it.
+		n.left = subtractDenies(n.left, l.denies)
+		n.denied = len(n.left) == 0
+	}
+	return n
+}
+
+// allowsAction reports whether the principal may use the action on at least
+// one resource, as far as the collected layers show.
+func (l *policyLayers) allowsAction(action string) bool {
+	for _, grant := range l.allows {
+		if !grantCoversAction(grant, action) {
+			continue
+		}
+		grant.Action, grant.NotActions = action, nil
+		if len(l.net(grant).left) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// allowsEscalation reports whether anything that is left of the grants
+// includes an action that can raise privileges.
+func (l *policyLayers) allowsEscalation() bool {
+	for _, grant := range l.allows {
+		for _, left := range l.net(grant).left {
+			if sensitiveActions.HasPrivEsc(left.Action) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// narrowToCeiling keeps the part of each grant that the ceiling allows too, and
+// reports whether that is less than the grants. A nil ceiling keeps everything.
+func narrowToCeiling(grants, ceiling []ActionGrant) ([]ActionGrant, bool) {
+	if ceiling == nil {
+		return grants, false
+	}
+	var out []ActionGrant
+	blocked := false
+	for _, grant := range grants {
+		var parts []ActionGrant
+		whole := false
+		for _, allowed := range ceiling {
+			part, ok := intersectGrant(grant, allowed)
+			if !ok {
+				continue
+			}
+			if whole = reflect.DeepEqual(part, grant); whole {
+				parts = []ActionGrant{grant}
+				break
+			}
+			parts = append(parts, part)
+		}
+		blocked = blocked || !whole
+		out = append(out, parts...)
+	}
+	return out, blocked
+}
+
+// subtractDenies removes what the Denies cover. A Deny with NotAction or
+// NotResource leaves the part that it names. A Deny that covers only a part of
+// a grant leaves the grant as it is, because a grant can't hold an exception;
+// allowsAction asks about one action, so it isn't affected.
+func subtractDenies(grants, denies []ActionGrant) []ActionGrant {
+	for _, deny := range denies {
+		if denyHasNarrowingConditions(deny.Conditions) {
+			continue
+		}
+		var out []ActionGrant
+		for _, grant := range grants {
+			if !grantCoversAction(deny, grant.Action) || !grantCoversResource(deny, grant.Resource) {
+				out = append(out, grant)
+				continue
+			}
+			for _, action := range deny.NotActions {
+				if part, ok := intersectGrant(grant, ActionGrant{Action: action, Resource: "*"}); ok {
+					out = append(out, part)
+				}
+			}
+			for _, resource := range deny.NotResources {
+				if part, ok := intersectGrant(grant, ActionGrant{Action: "*", Resource: resource}); ok {
+					out = append(out, part)
+				}
+			}
+		}
+		grants = out
+	}
+	return grants
 }
 
 func checkInputCompleteness(input ResolutionInput, result *ResolvedPermissions) bool {
@@ -210,7 +334,7 @@ func collectSCPCeiling(scps []PolicyDocument) []ActionGrant {
 			// chain's strongest possible verdict.
 			//
 			// Return a non-nil empty slice, NOT nil. nil means
-			// "no ceiling, everything passes" to matchesCeiling;
+			// "no ceiling, everything passes" to narrowToCeiling;
 			// an empty-but-present ceiling must DENY everything.
 			// Returning nil here let an action survive a chain
 			// that allowed nothing in common — the exact
@@ -229,7 +353,7 @@ func collectSCPCeiling(scps []PolicyDocument) []ActionGrant {
 
 // emptyCeiling is a non-nil, zero-length ActionGrant slice. It
 // signals "a ceiling is present but admits no actions" — distinct
-// from a nil ceiling, which means "no ceiling at all". matchesCeiling
+// from a nil ceiling, which means "no ceiling at all". narrowToCeiling
 // reports false for every grant against it, denying everything.
 func emptyCeiling() []ActionGrant {
 	return []ActionGrant{}
@@ -249,7 +373,7 @@ func scpAllowGrants(doc PolicyDocument) []ActionGrant {
 // intersectGrants returns the grants allowed by BOTH inputs, honoring
 // wildcard subsumption rather than exact (action, resource) equality. A
 // grant from one side is in the intersection when the other side covers it
-// under matchesCeiling's wildcard semantics; the more specific of two
+// under narrowToCeiling's wildcard semantics; the more specific of two
 // overlapping grants is kept. This is what makes the AWS-default
 // FullAWSAccess SCP behave correctly: {"*","*"} ∩ {s3:GetObject} =
 // {s3:GetObject}, not the empty (deny-everything) set an exact-pair
@@ -259,29 +383,87 @@ func intersectGrants(a, b []ActionGrant) []ActionGrant {
 	if len(a) == 0 || len(b) == 0 {
 		return nil
 	}
-	type grantKey struct {
-		Action   string
-		Resource string
-	}
 	var out []ActionGrant
-	seen := make(map[grantKey]struct{})
+	seen := make(map[string]struct{})
 	for _, ga := range a {
 		for _, gb := range b {
-			act, actOk := intersectAction(ga.Action, gb.Action)
-			res, resOk := intersectResource(ga.Resource, gb.Resource)
-			if actOk && resOk {
-				k := grantKey{act, res}
-				if _, ok := seen[k]; !ok {
-					seen[k] = struct{}{}
-					out = append(out, ActionGrant{
-						Action:   act,
-						Resource: res,
-					})
-				}
+			part, ok := intersectGrant(ga, gb)
+			if !ok {
+				continue
+			}
+			part.Source = ""
+			k := fmt.Sprintf("%q", []any{part.Action, part.NotActions, part.Resource, part.NotResources})
+			if _, dup := seen[k]; !dup {
+				seen[k] = struct{}{}
+				out = append(out, part)
 			}
 		}
 	}
 	return out
+}
+
+// intersectGrant returns the part of a that b allows too, or false if they have
+// nothing in common. It can return more than the exact part, never less.
+func intersectGrant(a, b ActionGrant) (ActionGrant, bool) {
+	var ok bool
+	out := a
+	if out.Action, out.NotActions, ok = intersectSide(a.Action, a.NotActions, b.Action, b.NotActions, intersectAction, actionMatches); !ok {
+		return ActionGrant{}, false
+	}
+	if out.Resource, out.NotResources, ok = intersectSide(a.Resource, a.NotResources, b.Resource, b.NotResources, intersectResource, resourceMatches); !ok {
+		return ActionGrant{}, false
+	}
+	return out, true
+}
+
+// intersectSide intersects two patterns, each given either as the pattern or as
+// the list of what it leaves out.
+func intersectSide(
+	a string, notA []string, b string, notB []string,
+	intersect func(a, b string) (string, bool), matches func(pattern, target string) bool,
+) (string, []string, bool) {
+	leftOut := func(pattern string, not []string) bool {
+		return slices.ContainsFunc(not, func(n string) bool { return matches(n, pattern) })
+	}
+	switch {
+	case len(notA) > 0 && len(notB) > 0:
+		return "", slices.Concat(notA, notB), true
+	case len(notA) > 0:
+		if b == "*" {
+			return "", notA, true
+		}
+		return b, nil, !leftOut(b, notA)
+	case len(notB) > 0:
+		if a == "*" {
+			return "", notB, true
+		}
+		return a, nil, !leftOut(a, notB)
+	}
+	if part, ok := intersect(a, b); ok {
+		return part, nil, true
+	}
+	// With a wildcard inside, the patterns can overlap where neither covers
+	// the other. Keep a, unless they already differ before the first wildcard.
+	if hasInnerWildcard(a) || hasInnerWildcard(b) {
+		if matches(a, b) {
+			return b, nil, true
+		}
+		prefixA, prefixB := strings.ToLower(literalPrefix(a)), strings.ToLower(literalPrefix(b))
+		n := min(len(prefixA), len(prefixB))
+		return a, nil, prefixA[:n] == prefixB[:n]
+	}
+	return "", nil, false
+}
+
+func literalPrefix(pattern string) string {
+	if i := strings.IndexAny(pattern, "*?"); i >= 0 {
+		return pattern[:i]
+	}
+	return pattern
+}
+
+func hasInnerWildcard(pattern string) bool {
+	return strings.ContainsAny(strings.TrimSuffix(pattern, "*"), "*?")
 }
 
 func intersectAction(p1, p2 string) (string, bool) {
@@ -388,7 +570,7 @@ func collectBoundaryCeiling(boundary *PolicyDocument) []ActionGrant {
 // the emitted ActionGrant tuples.
 //
 // Iter 7 (scoped Deny): conditions are now carried so the
-// coverage check (isExplicitlyDenied) can recognize a Deny that
+// coverage check (subtractDenies) can recognize a Deny that
 // is scoped to a subset of principals/contexts and decline to
 // credit it as universally protective. Pre-Iter-7 the
 // Action+Resource cross-product was emitted with no condition
@@ -422,45 +604,11 @@ func collectExplicitDenies(input ResolutionInput) []ActionGrant {
 	return denies
 }
 
-// isExplicitlyDenied checks if a grant is covered by any explicit
-// deny. Action + Resource scope must match AND the Deny's
-// Condition block must not narrow the scope below "every
-// principal/context".
+// A Deny with any Condition isn't credited as blocking: unless the condition
+// is proven to hold for the principal (it can't be for keys such as
+// aws:PrincipalOrgID or aws:SourceVpce), the path is reported. A wrong finding
+// can be checked; a wrong pass stays hidden.
 //
-// Iter 7 (scoped Deny): the conservative v1 rule is that ANY
-// Condition block on a Deny disqualifies it as universally
-// protective. The reasoning mirrors Iter 1's condition encoder
-// in reverse — Iter 1 fixed the false-positive case where
-// conditioned Allows were credited as public; Iter 7 fixes the
-// false-negative case where conditioned Denies are credited as
-// blocking.
-//
-// Why conservative is correct here: the gap-closure premise per
-// gap-prompt.md:8 is that Stave hides attack paths behind
-// Denies that don't actually apply. If we cannot prove the
-// Deny's condition holds for the attacker (which we cannot for
-// principal-scoping keys like aws:PrincipalOrgID,
-// aws:PrincipalArn, aws:SourceVpce), we surface the path. False
-// positives are recoverable; false negatives let attackers slip
-// through silently.
-//
-// V2 follow-up: recognize universally-applicable condition keys
-// (aws:SecureTransport=true, certain Bool gates) and credit
-// those Denies as still protective. Out of scope for v1.
-func isExplicitlyDenied(grant ActionGrant, denies []ActionGrant) bool {
-	for _, deny := range denies {
-		if !grantCoversAction(deny, grant.Action) ||
-			!grantCoversResource(deny, grant.Resource) {
-			continue
-		}
-		if denyHasNarrowingConditions(deny.Conditions) {
-			continue
-		}
-		return true
-	}
-	return false
-}
-
 // denyHasNarrowingConditions reports whether the Condition block
 // makes the Deny scope-narrowed below "every principal". Treats
 // any non-empty condition block as narrowing — the v1
@@ -483,23 +631,9 @@ func denyHasNarrowingConditions(raw any) bool {
 	return len(m) > 0
 }
 
-// matchesCeiling checks if a grant passes through a ceiling (SCP or boundary).
-// nil ceiling means no restriction (all actions pass).
-func matchesCeiling(grant ActionGrant, ceiling []ActionGrant) bool {
-	if ceiling == nil {
-		return true // no ceiling = everything passes
-	}
-	for _, allowed := range ceiling {
-		if grantCoversAction(allowed, grant.Action) &&
-			grantCoversResource(allowed, grant.Resource) {
-			return true
-		}
-	}
-	return false
-}
-
 // actionMatches checks if a pattern action covers a specific action.
-// Supports * (all actions) and service:* (all actions for a service).
+// Supports * (all actions), service:* (all actions for a service) and
+// wildcards inside the name.
 func actionMatches(pattern, target string) bool {
 	if pattern == "*" {
 		return true
@@ -514,7 +648,9 @@ func actionMatches(pattern, target string) bool {
 			return true
 		}
 	}
-	return false
+	// A wildcard inside the name, as in iam:Get*Policy.
+	ok, err := path.Match(strings.ToLower(pattern), strings.ToLower(target))
+	return err == nil && ok
 }
 
 // resourceMatches checks if a pattern resource covers a specific resource.
@@ -604,7 +740,7 @@ func expandGrants(stmt Statement, source string) []ActionGrant {
 }
 
 // expandDenyGrants is like expandGrants but preserves the Condition
-// block, which isExplicitlyDenied uses to detect scope-narrowed Denies.
+// block, which subtractDenies uses to detect scope-narrowed Denies.
 func expandDenyGrants(stmt Statement, source string) []ActionGrant {
 	actions := stmt.Action
 	notActions := stmt.NotAction
@@ -721,7 +857,14 @@ func classifyGrant(grant ActionGrant, profile *RiskProfile, hasAdmin, hasElevate
 			profile.Discovery++
 		}
 	}
-	if !isEffectivelyBroadResource(grant.Resource) {
+	if len(grant.NotResources) == 0 && !isEffectivelyBroadResource(grant.Resource) {
+		return
+	}
+	if len(grant.NotActions) > 0 {
+		// Everything except a few actions: admin, unless those include the
+		// IAM actions that change permissions.
+		*hasAdmin = *hasAdmin || grantCoversAction(grant, "iam:CreatePolicyVersion")
+		*hasElevated = true
 		return
 	}
 	if action == "*" || action == "iam:*" || isIAMAdminAction(action) {

@@ -21,6 +21,12 @@ import (
 // one bucket with these storage fields.
 func verdictOf(t *testing.T, header, predicate, storage string) string {
 	t.Helper()
+	return verdictWith(t, header, predicate, storage, "")
+}
+
+// verdictWith adds more top-level fields, such as identities, to the snapshot.
+func verdictWith(t *testing.T, header, predicate, storage, more string) string {
+	t.Helper()
 	dir := t.TempDir()
 	control := `dsl_version: ctrl.v1
 id: CTL.T.ABSENT.001
@@ -36,7 +42,7 @@ classification: state_assertion
 	}
 	a, err := stave.Apply(context.Background(), stave.Config{
 		Snapshot: strings.NewReader(`{"schema_version":"obs.v0.1","captured_at":"2026-01-02T00:00:00Z","source":"deployed",
-			"assets":[{"id":"b","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":` + storage + `}}]}`),
+			"assets":[{"id":"b","type":"aws_s3_bucket","vendor":"aws","properties":{"storage":` + storage + `}}]` + more + `}`),
 		ControlsDir: dir,
 		SkipChains:  true,
 		EvalTime:    time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC),
@@ -161,7 +167,20 @@ func TestMissingFieldDoc(t *testing.T) {
 	for _, tc := range []struct{ name, header, predicate, storage, want string }{
 		{"any: missing or ne", namesBuckets, "{any: " + guarded("missing: true"), `{"on":true}`, "VIOLATION"},
 		{"all: present and ne", namesBuckets, "{all: " + guarded("present: true"), `{"on":true}`, "INDETERMINATE"},
-		{"any_match, items without the nested field", namesBuckets, anyMatch, `{"f":[{"z":1}]}`, "PASS"},
+		{"any_match, items without the nested field", namesBuckets, anyMatch, `{"f":[{"z":1}]}`, "INDETERMINATE"},
+		{"the same, no asset type named", "", anyMatch, `{"f":[{"z":1}]}`, "INDETERMINATE"},
+		{"any_match, one item matches, one lacks the field", namesBuckets, anyMatch, `{"f":[{"z":1},{"n":1}]}`, "VIOLATION"},
+		{"any_match, every item has another value", namesBuckets, anyMatch, `{"f":[{"n":2}]}`, "PASS"},
+		{"any_match, another condition rules the item out", namesBuckets,
+			"{all: [{field: properties.storage.f, op: any_match, value: {all: [{field: z, op: eq, value: 2}, {field: n, op: eq, value: 1}]}}]}", `{"f":[{"z":1}]}`, "PASS"},
+		{"any_match with ne, item without the field", namesBuckets,
+			"{all: [{field: properties.storage.f, op: any_match, value: {all: [{field: n, op: ne, value: 1}]}}]}", `{"f":[{"z":1}]}`, "INDETERMINATE"},
+		{"any_match with ne, item with another value", namesBuckets,
+			"{all: [{field: properties.storage.f, op: any_match, value: {all: [{field: n, op: ne, value: 1}]}}]}", `{"f":[{"n":2}]}`, "VIOLATION"},
+		{"any_match, second field of the item missing", namesBuckets,
+			"{all: [{field: properties.storage.f, op: any_match, value: {all: [{field: n, op: neq_field, value: m}]}}]}", `{"f":[{"n":2}]}`, "INDETERMINATE"},
+		{"not_subset_of_field, empty list", namesBuckets, "{all: [" + ruleFor("not_subset_of_field") + "]}", `{"f":[]}`, "PASS"},
+		{"any_in_field, empty list", namesBuckets, "{all: [" + ruleFor("any_in_field") + "]}", `{"f":[]}`, "PASS"},
 	} {
 		if got := verdictOf(t, tc.header, tc.predicate, tc.storage); got != tc.want {
 			t.Errorf("%s: %s, want %s", tc.name, got, tc.want)
@@ -179,6 +198,32 @@ func TestMissingFieldDoc(t *testing.T) {
 	}
 }
 
+// The identities are a list of the snapshot. A rule on them is undecided when
+// the snapshot has no such list, or an identity lacks a field that could make
+// it match.
+func TestAnyMatchOnIdentities(t *testing.T) {
+	signer := `{"id":"appsigner:x","type":"app_signer","vendor":"aws","properties":`
+	rule := `{field: identities, op: any_match, value: {all: [{field: type, op: eq, value: app_signer}, {field: id, op: contains, value: "appsigner:"}, {any: [{field: purpose, op: contains, value: bad}, {field: purpose, op: contains, value: worse}]}]}}`
+	predicate := "{all: [{field: properties.storage.on, op: eq, value: true}, " + rule + "]}"
+	for _, header := range []string{namesBuckets, ""} {
+		for _, tc := range []struct{ name, storage, identities, want string }{
+			{"no list", `{"on":true}`, ``, "INDETERMINATE"},
+			{"no list, another rule settles it", `{"on":false}`, ``, "PASS"},
+			{"empty list", `{"on":true}`, `,"identities":[]`, "PASS"},
+			{"field missing", `{"on":true}`, `,"identities":[` + signer + `{"owner":"a"}}]`, "INDETERMINATE"},
+			{"field null", `{"on":true}`, `,"identities":[` + signer + `{"purpose":null}}]`, "INDETERMINATE"},
+			{"safe value", `{"on":true}`, `,"identities":[` + signer + `{"purpose":"good"}}]`, "PASS"},
+			{"unsafe value", `{"on":true}`, `,"identities":[` + signer + `{"purpose":"bad"}}]`, "VIOLATION"},
+			{"one unsafe, one without the field", `{"on":true}`, `,"identities":[` + signer + `{}},` + signer + `{"purpose":"bad"}}]`, "VIOLATION"},
+			{"the field is missing on another type", `{"on":true}`, `,"identities":[{"id":"appsigner:y","type":"aws_iam_user","vendor":"aws","properties":{}}]`, "PASS"},
+		} {
+			if got := verdictWith(t, header, predicate, tc.storage, tc.identities); got != tc.want {
+				t.Errorf("%s (header %q): %s, want %s", tc.name, header, got, tc.want)
+			}
+		}
+	}
+}
+
 // The doc names the built-in controls that each exception can affect.
 func TestMissingFieldDocControls(t *testing.T) {
 	raw, err := os.ReadFile("../../docs/evaluation-semantics.md")
@@ -190,7 +235,7 @@ func TestMissingFieldDocControls(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string][]string{"any_match": nil, "*_field": nil, "own parameters": nil, "no asset type": nil}
+	want := map[string][]string{"*_field": nil, "own parameters": nil, "no asset type": nil}
 	add := func(exception string, ctl *policy.ControlDefinition) {
 		if id := ctl.ID.String(); !slices.Contains(want[exception], id) {
 			want[exception] = append(want[exception], id)
@@ -208,8 +253,6 @@ func TestMissingFieldDocControls(t *testing.T) {
 		walk = func(rules []policy.PredicateRule) {
 			for _, r := range rules {
 				switch {
-				case r.Op == "any_match":
-					add("any_match", ctl)
 				case strings.HasSuffix(string(r.Op), "_field") && r.ValueFromParam.IsZero():
 					add("*_field", ctl)
 				case strings.HasSuffix(string(r.Op), "_field"):

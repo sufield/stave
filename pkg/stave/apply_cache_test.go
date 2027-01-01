@@ -18,7 +18,7 @@ func emptyHome(t *testing.T) string {
 	t.Setenv("HOME", home)
 	t.Setenv("XDG_CACHE_HOME", home)
 	t.Setenv("LocalAppData", home)
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
+	t.Setenv("STAVE_ASSESSMENT_CACHE", "1") // only the CLI reads it
 	return home
 }
 

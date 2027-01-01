@@ -10,31 +10,25 @@ environments via `sts:AssumeRole` chains.
 
 Pure function over already-collected IAM role JSON. No live API calls.
 
-### Types
-
-```lean
-inductive EnvClass where
-  | production | staging | development | unknown
-
-structure TrustEdge where
-  sourceAccount : String
-  targetAccount : String
-  targetRoleArn : String
-```
-
 ### Pipeline
 
-1. **`buildTrustGraph`** — Parses each role's `AssumeRolePolicyDocument`,
-   extracts cross-account `Principal.AWS` ARNs, builds directed edges.
-   Self-loops (same account) are filtered out.
+1. **`trusted`** reads a role's `AssumeRolePolicyDocument`: who may assume the role,
+   and whether something in it can't be decided.
+2. **`search`** follows the trust of one production role backwards, nearest roles
+   first, until it finds a lower environment or has seen every path.
+3. **`analyzeCrossEnv`** does this for each role in a production account.
 
-2. **`bfsFromAccounts`** — BFS from all lower-environment accounts,
-   following trust edges. Returns `(account, roleArn, hopCount, bridgeRole)`
-   tuples. Fuel-bounded (default 10 hops × edge count).
+### Rules
 
-3. **`analyzeCrossEnv`** — Orchestrator. Takes an environment map
-   (`List (String × EnvClass)`) and role JSON list. Filters BFS results
-   to only production-account targets. Outputs `List ObsAsset`.
+| `reachable_from_lower_env` | When |
+|---|---|
+| `true` | The role trusts a listed staging or development account, directly or through other roles, or it trusts everyone (`*`), and no `Condition` limits that trust. |
+| `false` | Every trust path was collected, every account in it is listed, and none leads to a lower environment. |
+| no field | An account isn't listed, a role on the path or a page of the role list is missing, or a trust has something that isn't decided here: a `Condition`, a `Deny`, `NotAction`, `NotPrincipal` or an identity provider. |
+
+One path that is `true` is enough, even if another one can't be decided. Without the
+field, Stave reports the check as indeterminate, not as passed.
+[Collect snapshots](how-to/collect-snapshots.md) explains the rules.
 
 ### Input
 
@@ -46,6 +40,9 @@ Source this from AWS Organizations tags, SSM parameters, or a
 configuration file.
 
 ## Output (obs.v0.1)
+
+A role with `false` has only that field. If the role trusts `*`, `source_env` is
+`unknown`.
 
 ```json
 {
@@ -70,17 +67,19 @@ configuration file.
 
 ## Verified properties
 
-- `arnAccount` extracts the correct 12-digit field (proved via `native_decide`)
-- Single-hop trust chain produces hop count 1 (`#guard`)
-- Two-hop chain (dev → staging → prod) produces 2 results (`#guard`)
-- Unreachable accounts produce empty results (`#guard`)
+`CrossEnv.lean` has a `#guard` for each rule above, which the build checks: direct
+trust, trust through a role or a whole account, `*`, each kind of trust that can't be
+decided, and an undecided path beside one that is `true`.
 
-## Controls that evaluate this output
+## Control that evaluates this output
 
 | Control | What it checks | Severity |
 |---|---|---|
-| CTL.IAM.CROSS.ENV.001 | Direct cross-env access (boolean) | critical |
-| CTL.IAM.CROSS.ENV.PATH.001 | Transitive trust path | critical |
+| CTL.IAM.CROSS.ENV.PATH.001 | A lower environment can reach the production role, directly or through other roles (`reachable_from_lower_env`) | critical |
+
+`CTL.IAM.CROSS.ENV.001` doesn't read this output. Its field, `cross_env_prod_access`,
+belongs on the role that reaches into production, and this extractor describes the
+role in production.
 
 ## Working example
 

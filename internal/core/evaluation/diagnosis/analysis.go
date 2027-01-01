@@ -2,6 +2,8 @@ package diagnosis
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -42,6 +44,11 @@ func newSession(input Input, totalAssets int) *session {
 func (s *session) diagnoseMissingFindings() []Insight {
 	var issues []Insight
 
+	// 0. Without data there is no answer, so say that before anything else
+	if len(s.input.Undecided) > 0 {
+		issues = append(issues, undecidedIssue(s.input.Undecided))
+	}
+
 	// 1. Temporal Constraints
 	if tsIssue := checkTimeSpan(s.input); tsIssue != nil {
 		issues = append(issues, *tsIssue)
@@ -54,6 +61,22 @@ func (s *session) diagnoseMissingFindings() []Insight {
 	issues = append(issues, s.diagnoseThresholdGaps()...)
 
 	return issues
+}
+
+func undecidedIssue(undecided []UndecidedCheck) Insight {
+	first := undecided[0]
+	why := first.Reason
+	if len(first.MissingFields) > 0 {
+		why = "missing " + strings.Join(first.MissingFields, ", ")
+	}
+	return Insight{
+		Case:     ScenarioExpectedNone,
+		Signal:   "Some checks are undecided, so safety is not proven",
+		Evidence: fmt.Sprintf("%d undecided; the first is control=%s asset=%s: %s", len(undecided), first.ControlID, first.AssetID, why),
+		Action:   "Add the missing data to the snapshots; stave apply --indeterminate-only lists every undecided check",
+		Command:  "stave apply --indeterminate-only",
+		AssetID:  first.AssetID,
+	}
 }
 
 func (s *session) diagnoseMatchCoverage() []Insight {
@@ -93,10 +116,12 @@ func (s *session) hasNoCoverage(uniqueMatches int) bool {
 	return uniqueMatches == 0 && s.totalAssets > 0
 }
 
-// controlHasNoCoverage reports whether a specific control matched zero assets.
+// controlHasNoCoverage reports whether a specific control matched zero assets,
+// and could decide that.
 func (s *session) controlHasNoCoverage(id kernel.ControlID) bool {
 	stat, ok := s.stats[id]
-	return ok && len(stat.matchedAssetIDs) == 0 && s.totalAssets > 0
+	return ok && len(stat.matchedAssetIDs) == 0 && s.totalAssets > 0 &&
+		!slices.ContainsFunc(s.input.Undecided, func(u UndecidedCheck) bool { return u.ControlID == id })
 }
 
 func (s *session) diagnoseThresholdGaps() []Insight {

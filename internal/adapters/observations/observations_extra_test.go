@@ -87,17 +87,3 @@ func TestStdinObservationLoader_LoadSnapshots_EmptyInput(t *testing.T) {
 		t.Fatal("expected error for empty stdin input")
 	}
 }
-
-// ---------------------------------------------------------------------------
-// ObservationLoader options
-// ---------------------------------------------------------------------------
-
-func TestWithIntegrityCheck(t *testing.T) {
-	l := NewObservationLoader(WithIntegrityCheck("/manifest.json", "/key.pem"))
-	if l.integrityManifestPath != "/manifest.json" {
-		t.Fatalf("manifestPath = %q", l.integrityManifestPath)
-	}
-	if l.integrityPublicKeyPath != "/key.pem" {
-		t.Fatalf("publicKeyPath = %q", l.integrityPublicKeyPath)
-	}
-}

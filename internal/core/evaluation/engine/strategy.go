@@ -236,8 +236,7 @@ func (s *unsafeStateStrategy) Evaluate(t *asset.ExposureLifecycle, now time.Time
 	span := s.deps.currentSpan()
 
 	span.RecordStep("predicate_evaluation", map[string]any{
-		"currently_unsafe": !t.IsSecure(),
-		"exposure_count":   t.History().Count(),
+		"exposure_count": t.History().Count(),
 	}, map[string]any{
 		"matched": !t.IsSecure(),
 	})
@@ -251,10 +250,7 @@ func (s *unsafeStateStrategy) Evaluate(t *asset.ExposureLifecycle, now time.Time
 		// reason to drive the trace step instead of re-querying
 		// IsExposed.
 		if reason == asset.ReasonSecurePredicateNotMatched {
-			span.RecordStep("verdict_decision", nil, map[string]any{
-				"verdict": "PASS",
-				"reason":  reason,
-			})
+			observation.Reason = reason
 			observation.ConfidenceBasis = evaluation.BasisPolicy
 			return finalizeRow(observation, evaluation.VerdictPass, evaluation.ConfidenceHigh), nil
 		}
@@ -272,10 +268,7 @@ func (s *unsafeStateStrategy) Evaluate(t *asset.ExposureLifecycle, now time.Time
 		span.RecordStep("threshold_check", thresholdInputs, map[string]any{
 			"exceeds_threshold": false,
 		})
-		span.RecordStep("verdict_decision", nil, map[string]any{
-			"verdict": "PASS",
-			"reason":  reason,
-		})
+		observation.Reason = reason
 		// Confidence derivation divides by maxUnsafe; a zero
 		// denominator is undefined. Reading the check as a domain
 		// statement rather than a math guard: "no SLA threshold
@@ -352,8 +345,8 @@ func (s *unsafeDurationStrategy) Evaluate(t *asset.ExposureLifecycle, now time.T
 	// so the trace does not claim the control matched (or did not
 	// match) before the duration check has run.
 	span.RecordStep("predicate_evaluation", map[string]any{
-		"currently_unsafe": t.IsExposed(),
-		"exposure_count":   t.History().Count(),
+		"currently_matched": t.IsExposed(),
+		"exposure_count":    t.History().Count(),
 	}, nil)
 
 	// 1. Violation Check (Always takes precedence)
@@ -399,10 +392,7 @@ func (s *unsafeDurationStrategy) Evaluate(t *asset.ExposureLifecycle, now time.T
 	}
 
 	// 3. Adequate coverage and no violation => PASS
-	span.RecordStep("verdict_decision", nil, map[string]any{
-		"verdict": "PASS",
-		"reason":  "threshold not exceeded and observation coverage is sufficient",
-	})
+	observation.Reason = "threshold not exceeded and observation coverage is sufficient"
 	confidence := s.deps.confidenceCalculator().Derive(t.Stats().MaxGap(), maxUnsafe)
 	observation.ConfidenceBasis = evaluation.BasisCoverage
 	return finalizeRow(observation, evaluation.VerdictPass, confidence), nil
@@ -505,10 +495,7 @@ func (s *unsafeRecurrenceStrategy) Evaluate(t *asset.ExposureLifecycle, now time
 		return observation, nil
 	}
 
-	span.RecordStep("verdict_decision", nil, map[string]any{
-		"verdict": "PASS",
-		"reason":  "recurrence count within limit and coverage is sufficient",
-	})
+	observation.Reason = "recurrence count within limit and coverage is sufficient"
 	confidence := s.deps.confidenceCalculator().Derive(t.Stats().MaxGap(), p.WindowDuration())
 	observation.ConfidenceBasis = evaluation.BasisCoverage
 	return finalizeRow(observation, evaluation.VerdictPass, confidence), nil

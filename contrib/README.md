@@ -14,7 +14,7 @@ Configuration via environment variables:
 |----------|---------|---------|
 | `STAVE_EXTRACTOR` | _(required)_ | Command run as `$STAVE_EXTRACTOR <plan-file> <observations-dir>`; writes obs.v0.1 JSON into the directory |
 | `STAVE_CONTROLS` | _(built-in catalog)_ | Path to custom controls directory |
-| `STAVE_PROFILE` | _(none)_ | Compliance profile (e.g. `hipaa`, `soc2`); needs `jq` |
+| `STAVE_PROFILE` | _(all controls)_ | Run only the controls of this pack, e.g. `hipaa` (see `stave plan --packs`) |
 | `STAVE_MAX_UNSAFE` | _(Stave default)_ | Max unsafe duration threshold |
 
 Prerequisites: `stave` on the Atlantis server PATH, plus your extractor.
@@ -23,7 +23,9 @@ Prerequisites: `stave` on the Atlantis server PATH, plus your extractor.
 
 **`pre-commit`** -- Git pre-commit hook that blocks commits introducing unsafe configurations.
 
-Runs `stave apply` when observation, control, or YAML files are staged. Blocks on exit 3 (violations found); passes through on other exit codes.
+Runs `stave apply` on `observations/` when observation or control files are staged, and other YAML files in a Stave project. The commit goes through only when Stave exits 0: violations (exit 3), undecided results (exit 5), errors, and a missing `stave` all block it, and the hook says why.
+
+It runs the built-in controls. It doesn't run your own controls in `controls/`.
 
 Install:
 
@@ -36,6 +38,5 @@ Configuration via environment variables:
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `STAVE_PRECOMMIT_PROFILE` | _(none)_ | Compliance profile |
-| `STAVE_PRECOMMIT_STRICT` | `0` | Set to `1` to also block on input errors |
+| `STAVE_PRECOMMIT_PROFILE` | _(all controls)_ | Run only the controls of this pack, e.g. `hipaa` |
 | `STAVE_PRECOMMIT_SKIP` | `0` | Set to `1` to skip the hook |

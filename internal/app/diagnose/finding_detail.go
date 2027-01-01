@@ -2,8 +2,10 @@ package diagnose
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
@@ -25,6 +27,20 @@ type FindingDetailInput struct {
 // BuildFindingDetail delegates to the Result aggregate, injecting the
 // trace builder provided by the caller.
 func BuildFindingDetail(input FindingDetailInput) (*evaluation.FindingDetail, error) {
+	if input.Result != nil {
+		for i := range input.Result.IndeterminateFindings {
+			f := &input.Result.IndeterminateFindings[i]
+			if f.ControlID != input.ControlID || f.AssetID != input.AssetID {
+				continue
+			}
+			why, fix := f.InconclusiveReason, "add the snapshots that the control needs"
+			if missing := f.MissingFields(); len(missing) > 0 {
+				why, fix = "the snapshot lacks "+strings.Join(missing, ", "), "add these fields to the snapshot"
+			}
+			return nil, fmt.Errorf("%w: control %s is undecided on asset %s, so there is no violation to explain: %s.\nFix: %s, then rerun",
+				contracts.ErrInvalidInput, input.ControlID, input.AssetID, why, fix)
+		}
+	}
 	detail, err := remediation.BuildFindingDetail(input.Result, evaluation.FindingDetailRequest{
 		ControlID:    input.ControlID,
 		AssetID:      input.AssetID,

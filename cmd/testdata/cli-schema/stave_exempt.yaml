@@ -11,6 +11,10 @@ description: |-
       list          List all active entries
       remove        Mark an acknowledgment as revoked
 
+    Commands that change the same file at the same time wait for each other, with
+    the lock file <file>.lock. When a command was interrupted and its lock file
+    stays, the next one stops with exit 2 and names the file to delete.
+
     The audit commands (history, upcoming, export, suggest) are in stave-grc.
 usage: stave exempt
 options:

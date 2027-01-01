@@ -47,8 +47,8 @@ Transform the captured config into `obs.v0.1` observation files:
   to evaluate dwell time),
 - `schema_version: obs.v0.1`, `source: deployed`,
 - per-asset `properties` populated with the exact fields the relevant controls
-  read (find them with `./stave search` + the control's `observation_fields`,
-  same as `lab-validation` step 4).
+  read (find them with `./stave plan --services <service>`, or as in
+  `lab-validation` step 4).
 ```
 jq . <your-obs-dir>/*.json > /dev/null && echo "valid JSON"
 ```

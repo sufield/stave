@@ -57,3 +57,25 @@ func TestRenderAllStaged_NoFindings(t *testing.T) {
 		t.Errorf("empty render wrong:\n%s", out)
 	}
 }
+
+// An asset inside its time limit has no finding yet, but it didn't pass.
+func TestRenderAllStaged_WithinLimit(t *testing.T) {
+	const signals = `"risk_signals":[
+		{"control_id":"CTL.TEST.PUBLIC.001","asset_id":"arn:aws:s3:::reports","due_at":"2026-01-16T00:00:00Z"},
+		{"control_id":"CTL.TEST.LOG.001","asset_id":"b","due_at":"2026-01-01T00:00:00Z"}]`
+	const line = "[within limit] 1 unsafe, not yet a violation\n  CTL.TEST.PUBLIC.001 — reports, due 2026-01-16T00:00:00Z\n"
+	var b bytes.Buffer
+	if err := renderAllStaged([]byte(`{"findings":[{"control_id":"CTL.TEST.LOG.001","asset_id":"b","control_severity":"low"}],`+signals+`}`), &b); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.String(), line) {
+		t.Errorf("got:\n%s\nwant:\n%s", b.String(), line)
+	}
+	b.Reset()
+	if err := renderAllStaged([]byte(`{"findings":[],"risk_signals":[{"control_id":"CTL.TEST.PUBLIC.001","asset_id":"arn:aws:s3:::reports","due_at":"2026-01-16T00:00:00Z"}]}`), &b); err != nil {
+		t.Fatal(err)
+	}
+	if out := b.String(); !strings.Contains(out, line) || strings.Contains(out, "All evaluated controls passed.") {
+		t.Errorf("an unsafe asset counts as passed:\n%s", out)
+	}
+}

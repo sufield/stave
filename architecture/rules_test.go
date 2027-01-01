@@ -29,7 +29,6 @@ func TestExitCodeConstants(t *testing.T) {
 		{"ExitViolations", ui.ExitViolations, 3},
 		{"ExitInternal", ui.ExitInternal, 4},
 		{"ExitIndeterminate", ui.ExitIndeterminate, 5},
-		{"ExitAttestationFailed", ui.ExitAttestationFailed, 6},
 		{"ExitInterrupted", ui.ExitInterrupted, 130},
 	}
 	for _, tc := range cases {

@@ -3,10 +3,12 @@ package ci
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	infrabaseline "github.com/sufield/stave/internal/adapters/baseline"
@@ -16,6 +18,7 @@ import (
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fileout"
+	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/internal/util/jsonutil"
 )
@@ -25,8 +28,23 @@ import (
 // line. It is the library entry point behind `stave ci baseline save`.
 // Failures stay plain (exit 4).
 func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwrite, allowSymlink bool) ([]byte, error) {
+	target := outputPath
+	if allowSymlink { // replace the file that a link points to, not the link
+		if linked, err := filepath.EvalSymlinks(outputPath); err == nil {
+			target = linked
+		}
+	}
 	writer, err := infrabaseline.NewWriter(func(path string) (*os.File, error) {
-		return fileout.OpenOutputFile(path, fileout.FileOptions{DirPerms: 0o755, Overwrite: overwrite, AllowSymlinks: allowSymlink})
+		if overwrite {
+			// The writer renames the temporary file over path.
+			if !allowSymlink {
+				if err := fsutil.CheckSymlinkSafety(path); err != nil {
+					return nil, err //nolint:wrapcheck // names the path and the flag
+				}
+			}
+			path += ".tmp-" + rand.Text()
+		}
+		return fileout.OpenOutputFile(path, fileout.FileOptions{DirPerms: 0o755, AllowSymlinks: allowSymlink})
 	})
 	if err != nil {
 		return nil, fmt.Errorf("wire baseline writer: %w", err)
@@ -34,7 +52,7 @@ func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwr
 
 	resp, err := reporting.BaselineSave(ctx, reporting.BaselineSaveRequest{
 		EvaluationPath: evaluationPath,
-		OutputPath:     outputPath,
+		OutputPath:     target,
 	}, reporting.BaselineSaveDeps{
 		Loader: &infrabaseline.EvaluationLoader{},
 		Writer: writer,
@@ -44,7 +62,7 @@ func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwr
 		return nil, fmt.Errorf("save baseline: %w", err)
 	}
 
-	return fmt.Appendf(nil, "Saved baseline: %s (findings=%d)\n", resp.OutputPath, resp.FindingsCount), nil
+	return fmt.Appendf(nil, "Saved baseline: %s (findings=%d)\n", outputPath, resp.FindingsCount), nil
 }
 
 // BaselineCheck compares the findings in an evaluation artifact against a

@@ -96,8 +96,8 @@ type Config struct {
 	// CacheDir is a folder where Apply saves the full report, so that
 	// the same inputs with the same EvalTime are not evaluated again.
 	// The report contains ARNs; anyone who can read the folder can read
-	// them. Nothing is ever deleted from it. Empty (default) means no
-	// cache. The CLI uses its own folder in the user's cache folder.
+	// them. Above 500 MB, the oldest reports are deleted. Empty (default)
+	// means no cache. The CLI has one only with STAVE_ASSESSMENT_CACHE=1.
 	CacheDir string
 
 	// ExemptionRules carries asset-level exemptions evaluated
@@ -116,19 +116,6 @@ type Config struct {
 	// ExceptionRules suppresses findings for control/asset pairs until
 	// each rule's expiry date. Nil disables exception matching.
 	ExceptionRules *ExceptionConfig
-
-	// IntegrityManifest is the path to the manifest used to
-	// verify observation provenance. When set together with
-	// IntegrityPublicKey, the observation loader rejects any
-	// snapshot whose checksum doesn't match. Empty disables
-	// integrity verification. Maps to --integrity-manifest.
-	IntegrityManifest string
-
-	// IntegrityPublicKey is the path to the Ed25519 public key
-	// authorizing the manifest. Required when IntegrityManifest
-	// is set; ignored when manifest is empty. Maps to
-	// --integrity-public-key.
-	IntegrityPublicKey string
 
 	// Tracer, when non-nil, receives a (control, asset) decision
 	// span for every evaluation. CLI callers wire it from --trace

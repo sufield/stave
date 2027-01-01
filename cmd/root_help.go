@@ -18,7 +18,6 @@ Getting Started:
 Operational Workflow:
   1. lint       - Check inputs are well-formed (run first)
   2. apply      - Run control evaluation and produce findings
-                  Use --dry-run to verify readiness first
   3. diagnose   - Understand unexpected results
 
 Input Formats:
@@ -47,6 +46,7 @@ Exit Codes:
   2   Invalid input or validation failure
   3   Violations found (apply) or diagnostics found (diagnose)
   4   Unexpected internal error
+  5   Undecided: no violations, but data is missing or an asset wasn't evaluated
   130 Interrupted (SIGINT/Ctrl+C)
 
 Examples:

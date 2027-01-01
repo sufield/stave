@@ -81,6 +81,9 @@ func (idx IdentityIndex) mergeIdentitiesAt(idxRef int, matchTime time.Time) []as
 
 	var merged []asset.CloudIdentity
 	for k := start; k <= end; k++ {
+		if merged == nil && idx.entries[k].identities != nil {
+			merged = []asset.CloudIdentity{} // collected, but empty
+		}
 		merged = append(merged, idx.entries[k].identities...)
 	}
 	return merged

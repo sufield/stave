@@ -33,7 +33,8 @@ type ChainFinding struct {
 
 	// MissingSafeguards lists chain-member controls that did NOT fire.
 	// A chain with "3 controls, escalation_threshold: 2" can activate
-	// with 2 fired + 1 holding; MissingSafeguards names the holding one.
+	// with 2 fired; MissingSafeguards names the third. It doesn't say that
+	// this control passed: it may be undecided or within its time limit.
 	MissingSafeguards []ControlID
 
 	// Severity is the chain's declared compound severity, not

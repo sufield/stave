@@ -60,9 +60,9 @@ aws iam list-attached-user-policies --user-name privesc4-CreateAccessKey-user --
 
 ### 4. Find the matching control and its exact field
 ```
-./stave search "CreateAccessKey escalation"
+find internal/controls -name '*CREATEACCESSKEY*'
 # → CTL.IAM.ESCALATE.CREATEACCESSKEY.001
-find controls -name '*CREATEACCESSKEY*' -exec grep -A4 unsafe_predicate {} \;
+find internal/controls -name '*CREATEACCESSKEY*' -exec grep -A4 unsafe_predicate {} \;
 # field: properties.identity.escalation.create_access_key.present  (== true)
 ```
 Read the control's `observation_fields` — those are the exact field names to populate.

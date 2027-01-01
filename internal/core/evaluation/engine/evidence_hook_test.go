@@ -213,3 +213,24 @@ func TestBuildEvidencePackage_MarkerSkipped(t *testing.T) {
 		t.Errorf("records = %+v, want only CTL.S3.VERSION.001", pkg.Records)
 	}
 }
+
+// The checks still say violation or pass where data is missing; the finding
+// says that the check is undecided, and it wins.
+func TestBuildEvidencePackage_Undecided(t *testing.T) {
+	controls := []policy.ControlDefinition{{
+		ID:         "CTL.S3.ENCRYPT.001",
+		Compliance: policy.ComplianceMapping{"soc2": "CC6.7"},
+	}}
+	findings := []evaluation.Finding{{
+		ControlID:          "CTL.S3.ENCRYPT.001",
+		AssetID:            "unread",
+		InconclusiveReason: "missing storage.encrypted",
+	}}
+	checks := []evaluation.ResourceCheck{{ControlID: "CTL.S3.ENCRYPT.001", AssetID: "unread", Verdict: evaluation.VerdictPass}}
+
+	pkg := buildEvidencePackage(findings, checks, controls, &asset.Snapshot{}, time.Date(2026, 1, 15, 0, 0, 0, 0, time.UTC))
+
+	if pkg.TotalRecords() != 1 || pkg.Records[0].Verdict != evidence.VerdictIncomplete {
+		t.Errorf("want one incomplete record, got %+v", pkg.Records)
+	}
+}

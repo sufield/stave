@@ -1,15 +1,12 @@
 package apply
 
 import (
-	"errors"
-
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 
 	"github.com/spf13/cobra"
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
-	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
@@ -61,16 +58,12 @@ func (o *SharedOptions) HasScoping() bool {
 type Options struct {
 	SharedOptions
 	AcknowledgmentFile string
-	IntegrityManifest  string
-	IntegrityPublicKey string
 	TracePath          string
 	AssertRecent       string
-	IncludeAtomic      bool   // --include-atomic: show per-control findings alongside compound
-	FindingsOnly       bool   // --findings-only: show only confirmed findings, suppress indeterminate
-	IndeterminateOnly  bool   // --indeterminate-only: show only indeterminate results, suppress findings
-	VerifyKey          string // --verify-key: Ed25519 public key PEM for snapshot attestation verification
-	Strict             bool   // --strict: check the built-in packs first
-	RequireSigned      bool   // --require-signed: refuse to evaluate unsigned snapshots
+	IncludeAtomic      bool // --include-atomic: show per-control findings alongside compound
+	FindingsOnly       bool // --findings-only: show only confirmed findings, suppress indeterminate
+	IndeterminateOnly  bool // --indeterminate-only: show only indeterminate results, suppress findings
+	Strict             bool // --strict: check the built-in packs first
 }
 
 // Prepare resolves the control sources, normalizes paths,
@@ -89,15 +82,12 @@ func (o *Options) Prepare(cmd *cobra.Command) error {
 			return err //nolint:wrapcheck // names both flags (exit 2).
 		}
 	}
-	return o.validate()
+	return nil
 }
 
 func (o *Options) normalize() {
 	o.SharedOptions.normalize()
 	o.AcknowledgmentFile = fsutil.CleanUserPath(o.AcknowledgmentFile)
-	o.IntegrityManifest = fsutil.CleanUserPath(o.IntegrityManifest)
-	o.IntegrityPublicKey = fsutil.CleanUserPath(o.IntegrityPublicKey)
-	o.VerifyKey = fsutil.CleanUserPath(o.VerifyKey)
 }
 
 // NewApplyCmd constructs the apply command.
@@ -134,12 +124,12 @@ Outputs:
   stderr                    Progress and diagnostic messages
 
 Cache:
-  A second run with the same inputs and --eval-time reads its report from a
-  cache. The cache is the folder stave/assessments/v1 in your cache folder:
-  ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache on Linux,
+  Off by default: Stave stores nothing. With STAVE_ASSESSMENT_CACHE=1 and
+  --eval-time, it saves the full report, and a second run with the same inputs
+  and --eval-time reads it. The cache is the folder stave/assessments/v1 in your
+  cache folder: ~/Library/Caches on macOS, $XDG_CACHE_HOME or ~/.cache on Linux,
   %LocalAppData% on Windows. The saved reports contain ARNs, also with
-  --sanitize. Stave never deletes them, but you can. To turn the cache off, set
-  STAVE_DISABLE_ASSESSMENT_CACHE=1.
+  --sanitize. Above 500 MB, Stave deletes the oldest ones.
 
 Exit Codes:
   0   - Evaluation completed with no violations
@@ -147,7 +137,6 @@ Exit Codes:
   3   - Violations found
   4   - Internal error
   5   - No violations, but data gaps exist: indeterminate controls, or assets no control evaluated
-  6   - Attestation verification failed (tampered or unsigned when required)
   130 - Interrupted (SIGINT)
 
 Remediation scope:
@@ -201,23 +190,12 @@ Remediation scope:
 func (o *Options) bindApplySpecific(cmd *cobra.Command) {
 	f := cmd.Flags()
 	f.StringVar(&o.AcknowledgmentFile, "acknowledgment-file", "", "Path to the acceptance file written by stave exempt (acknowledgments, exceptions, exemptions)")
-	f.StringVar(&o.IntegrityManifest, "integrity-manifest", "", "Path to manifest JSON containing expected hashes")
-	f.StringVar(&o.IntegrityPublicKey, "integrity-public-key", "", "Path to Ed25519 public key for signed manifests")
 	f.StringVar(&o.TracePath, "trace", "", "Write full step-by-step audit trace to file. Every finding already emits a compact reasoning_trace inline (rendered as prose in text output, as raw DSL in JSON/SARIF); this flag writes the full Assessment.Steps[] superset to a separate file for users who want the precise predicate-DSL form or per-step timing.")
 	f.StringVar(&o.AssertRecent, "assert-recent", "", "Fail if the newest snapshot of any collector is older than this duration (e.g. 48h)")
 	f.BoolVar(&o.IncludeAtomic, "include-atomic", false, "Include per-control (atomic) findings in output, not only compound findings")
-	f.BoolVar(&o.FindingsOnly, "findings-only", false, "Show only confirmed findings, suppress indeterminate results")
-	f.BoolVar(&o.IndeterminateOnly, "indeterminate-only", false, "Show only indeterminate results, suppress confirmed findings")
-	f.StringVar(&o.VerifyKey, "verify-key", "", "Path to Ed25519 public key PEM for snapshot attestation verification")
+	f.BoolVar(&o.FindingsOnly, "findings-only", false, "Show only confirmed findings, suppress indeterminate results (the report says how many; stave ci gate refuses it)")
+	f.BoolVar(&o.IndeterminateOnly, "indeterminate-only", false, "Show only indeterminate results, suppress confirmed findings (the report says how many; stave ci gate refuses it)")
 	f.BoolVar(&o.Strict, "strict", false, "Check the built-in control packs before the evaluation, and stop if one is damaged")
-	f.BoolVar(&o.RequireSigned, "require-signed", false, "Refuse to evaluate unsigned (unattested) snapshots")
-}
-
-func (o *Options) validate() error {
-	if o.RequireSigned && o.VerifyKey == "" {
-		return &ui.UserError{Err: errors.New("--require-signed requires --verify-key (the public key is needed to verify attestation)")}
-	}
-	return nil
 }
 
 // markMutuallyExclusive registers flag groups that cannot be combined.

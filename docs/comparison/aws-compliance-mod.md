@@ -4,8 +4,8 @@
 
 Per-resource framework checks would have passed; the breach
 happened because of resource composition. Stave's job is the
-composition. The chains and cross-resource invariants that
-per-resource scanners can't see by construction. Run both.
+composition: the chains and cross-resource invariants that a
+check of one resource can't see. Run both.
 
 ---
 
@@ -49,16 +49,16 @@ auditors and CI/CD can treat as evidence.
 
 The catalog has two axes:
 
-- **Atomic controls** (95.5% of the catalog today, 3,784 of
-  3,962) — single-asset property checks. Stave doesn't compete
+- **Atomic controls** (most of the 3,337 controls, counted
+  Dec 31, 2026) — single-asset property checks. Stave doesn't compete
   with the AWS Compliance Mod on this axis; the framework
   coverage and ecosystem maturity are AWS Compliance Mod's
   territory.
-- **Compound controls** (4.5% today, 178 of 3,962 — growing) —
-  predicates that reason across multiple related assets.
+- **Compound controls and 723 chains** (counted Dec 31, 2026) —
+  they reason across multiple related assets.
   Cross-resource invariants, chain failures, ghost references
-  (dangling cross-resource pointers single-resource scanners
-  can't see). This is Stave's defensible territory.
+  (dangling cross-resource pointers that a check of one resource
+  can't see).
 
 Three additional properties that distinguish Stave architecturally:
 
@@ -67,14 +67,12 @@ Three additional properties that distinguish Stave architecturally:
   produces byte-identical output (`out.v0.1.json`). The verdict
   becomes auditable evidence rather than "the cloud was in this
   state when I asked, last Tuesday."
-- **Engine-swappable predicates.** Controls are CEL predicates
-  today; the same control surface can export to SMT-LIB (Z3),
-  Soufflé Datalog, Clingo ASP, Prolog, or PRISM probabilistic
-  model checker. The reasoning engine is replaceable; the
-  contract isn't.
+- **Facts for external engines.** Controls are CEL predicates.
+  `stave-reason`, a separate program that isn't public yet, exports
+  the snapshot's facts for Z3, cvc5 and Soufflé. It exports facts,
+  not the controls.
 - **Compound-risk chain modeling.** Multiple co-failing controls
-  compose into a single chain finding with its own severity. A
-  chain is an attack-path that the per-resource scanners can't represent.
+  compose into a single chain finding with its own severity.
 
 If your question is _"would the Capital-One-shape of risk get
 through my CI?"_, Stave is the answer.
@@ -104,8 +102,7 @@ Compliance Mod's framework breadth.
 
 ## Where they don't overlap (compound scope and beyond)
 
-Four classes of risk single-resource framework scanners cannot
-represent by construction:
+Four things that a check of one live resource doesn't give you:
 
 1. **Compound risk chains.** A set of controls that, when they
    co-fail, create more risk than the sum of individual
@@ -119,28 +116,20 @@ represent by construction:
    CloudFront distribution whose S3 origin no longer exists, an
    ECS task naming a removed IAM role. The reference exists in
    one asset's configuration; the absence is in another asset's
-   inventory. Per-resource scanners that don't model
-   cross-resource invariants miss every one of these. Stave's
-   catalog has 104 ghost-reference controls today across 18 AWS
-   services. APIGateway (7), CloudFront (7), CloudTrail (4),
-   CloudWatch (6), Cognito (16 — the densest surface),
-   Config (6), DynamoDB (3), EC2 (4), ECS (4), EKS (11),
-   ELB (9), EventBridge (9), IAM (4), Route53 (1), S3 (1),
-   Secrets Manager (3), SNS (6), SQS (3).
+   inventory. A check that reads one resource at a time misses
+   these. To list Stave's ghost-reference controls, run
+   `find internal/controls -name '*GHOST*'`.
 3. **Snapshot-anchored reproducibility.** Re-running the same
    `obs.v0.1` snapshot produces byte-identical output. Few
    weeks later, a different engineer points the same snapshot
    at Stave and gets the same verdict. This is useful for audit
    timelines, regression bisects, "what did we know at time T"
-   questions. Live-API tools can't offer this property because
-   the live API has moved on.
-4. **Engine-swappable predicates with formal-method export.** CEL
-   predicates are the default authoring vocabulary; the same
-   semantics export to SMT-LIB for Z3 satisfiability checks,
-   Soufflé Datalog for relational analysis, etc. A security
-   research team that wants to verify a class of attack paths
-   formally has the reasoning engine of their choice; the
-   catalog stays the same.
+   questions. A tool that only queries the live API can't repeat
+   an old run, because the live state has moved on.
+4. **Facts for formal methods.** `stave-reason`, which isn't
+   public yet, exports the snapshot's facts as SMT-LIB for Z3 and
+   cvc5 and as JSONL for Soufflé. A proof covers only the data in
+   the snapshot and the question asked.
 
 ---
 
@@ -218,14 +207,14 @@ unsafe_predicate:
 The predicate checks three properties on a single role. But
 two of those properties (`blast_radius_scope` and
 `cross_account_trust_without_external_id`) are pre-computed by
-the Stave observation extractor by **reasoning across the
+the tool that builds the observation, not by Stave, by **reasoning across the
 role's trust policy, attached permissions, and the reachable
 resources in other accounts**. The extractor walks the IAM
 graph; the predicate evaluates the result. The control fires
 when the composition produces the unsafe state.
 
-That composition is AWS Compliance Mod's per-row SQL
-shape can't express. The "is the trust missing an external
+That composition doesn't fit a check that reads one row. SQL
+can also join tables, so a custom query could compute it. The "is the trust missing an external
 ID?" question is per-role and SQL-shaped; the "does the role
 have cross-account reach AND does the trust permit assumption
 from any principal in the trusted account?" question is
@@ -244,24 +233,19 @@ predicated on at query time.
 | "Would the Capital One pattern get through my CI?" | Stave |
 | "Where are my dangling cross-resource references?" | Stave |
 | "Can I prove this verdict was deterministic against this snapshot?" | Stave |
-| "Can I export my detection logic to Z3 / Soufflé for formal analysis?" | Stave |
 | "I want both auditor reporting and compound-risk detection" | Both, side by side |
 
 ---
 
 ## Running both together
 
-Both tools render in Powerpipe and consume Steampipe / DuckDB
-backends. Install side by side:
+Install side by side:
 
 ```bash
 # AWS Compliance Mod — framework benchmarks against live AWS.
 powerpipe mod install github.com/turbot/steampipe-mod-aws-compliance
 
-# Stave Powerpipe mod — compound risk + ghost references over snapshots.
-powerpipe mod install github.com/zepho/powerpipe-mod-stave
-
-# Stave itself — produces the snapshot the powerpipe-mod-stave consumes.
+# Stave — reads snapshots that you make with another tool.
 go install github.com/sufield/stave/cmd/stave@latest
 ```
 
@@ -273,12 +257,6 @@ A typical workflow:
 2. **Pre-audit:** `powerpipe benchmark run cis_v3 --mod
    aws_compliance` renders the framework-cited evidence pack
    auditors expect.
-3. **Architecture review:** `powerpipe server` opens both
-   dashboards. The AWS Compliance Mod's severity rollup answers
-   the framework question; Stave's `stave_posture` dashboard
-   answers the composition question.
-
-The two surfaces are intentionally orthogonal. Stave's
-Powerpipe mod focuses on compound-risk chains and ghost
-references, while the AWS Compliance Mod focuses on
-per-resource framework coverage.
+3. **Architecture review:** `powerpipe server` opens the AWS
+   Compliance Mod's dashboard for the framework question; Stave's
+   chain findings answer the composition question.

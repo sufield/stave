@@ -99,14 +99,10 @@ func TestBoundaryBlocksEscalation(t *testing.T) {
 	cases := []TestCase{buildTestCases()[5]} // boundary-blocks-escalation
 	results := run(cases, true)
 
-	// Stave's resolver blocks the entire iam:* wildcard grant when
-	// the boundary only allows iam:PassRole. It doesn't split iam:*
-	// into individual actions. This is a conservative overapproximation:
-	// iam:PassRole is absent because its carrier grant (iam:*) was
-	// boundary-blocked. Known semantic difference vs AWS.
+	// The policy allows iam:*, the boundary of it only iam:PassRole.
 	for _, r := range results {
-		if r.StavePresent {
-			t.Errorf("boundary: expected %s to be blocked (iam:* blocked at boundary level)", r.Action)
+		if want := r.Action == "iam:PassRole"; r.StavePresent != want {
+			t.Errorf("boundary: %s present = %v, want %v", r.Action, r.StavePresent, want)
 		}
 	}
 }

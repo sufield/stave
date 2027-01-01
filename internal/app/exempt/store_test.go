@@ -127,7 +127,7 @@ func TestLoadSave_RoundTrip(t *testing.T) {
 	_ = f.AddException(ExceptionEntry{ControlID: "CTL.B", AssetID: "arn:b", Reason: "migration"}, "2025-11-15T14:00:00Z")
 	_ = f.AddExemption(ExemptionEntry{AssetPattern: "arn:aws:s3:::sandbox-*", Reason: "sandbox"})
 
-	if err := Save(path, f, "test", "2025-11-15T14:00:00Z", false); err != nil {
+	if err := save(path, f); err != nil {
 		t.Fatalf("save: %v", err)
 	}
 
@@ -156,7 +156,7 @@ func TestLoadSave_YAMLFieldCompatibility(t *testing.T) {
 	_ = f.AddAcknowledgment(AcknowledgmentEntry{
 		ControlID: "CTL.A", AssetID: "arn:a", Reason: "my rationale", Approver: "alice@co", ExpiryDate: "2026-09-01",
 	}, "2025-11-15T14:00:00Z")
-	_ = Save(path, f, "test", "2025-11-15T14:00:00Z", false)
+	_ = save(path, f)
 
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -437,4 +437,12 @@ func TestDaysRemaining_SameDayInLocalTimezoneWithNegativeOffset(t *testing.T) {
 	if days.Int() != 1 {
 		t.Errorf("expected 1 day remaining, got %d", days)
 	}
+}
+
+// save writes f over an empty acceptance file.
+func save(path string, f *AcceptanceFile) error {
+	return Update(path, "test", "2025-11-15T14:00:00Z", false, func(old *AcceptanceFile) error {
+		*old = *f
+		return nil
+	})
 }

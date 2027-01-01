@@ -22,8 +22,8 @@ func ValidateAssessment(payload any) error {
 	return validatePayload(string(schemas.KindOutput), kernel.RegistryLayoutStandard, payload)
 }
 
-// ValidateAttestation marshals the payload and checks it against the output schema.
-func ValidateAttestation(payload any) error {
+// ValidateComparison marshals the payload and checks it against the output schema.
+func ValidateComparison(payload any) error {
 	return validatePayload(string(schemas.KindOutput), kernel.RegistryLayoutStandard, payload)
 }
 

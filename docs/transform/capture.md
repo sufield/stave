@@ -36,6 +36,11 @@ Placeholders: `<bucket>` / `<role>` / `<user>` / `<group>` / `<keyid>` /
 - **Self-describing responses** — `get-role`, `get-user`, `get-role-policy`,
   `get-user-policy`, `get-group-policy` and `opensearch describe-domain`
   name their resource inside the JSON. Any file name works.
+- **A call that fails or is denied is "not collected"** — write no file (for
+  S3, see below). An empty list says that there is nothing, and that can hide an
+  exposure. If one inline policy of a role, user or group can't be read, leave
+  out all of them. `aws-snapshot.sh` does this, and lists at the end which calls
+  failed and why.
 - Pass `--account-id <id>` and `--region <region>` to the transform. It
   builds the ARNs of roles, users, KMS keys and EBS volumes from them, since
   many responses carry no ARN. Get the account ID with
@@ -47,12 +52,24 @@ Placeholders: `<bucket>` / `<role>` / `<user>` / `<group>` / `<keyid>` /
 |---|---|---|---|
 | roles (list) | `aws iam list-roles --output json` | `iam_roles.json` | name |
 | role attached policies | `aws iam list-attached-role-policies --role-name <role> --output json` | `role-attached-<role>.json` | filename |
+| role inline policies | `aws iam list-role-policies --role-name <role> --output json` | `role-inline-<role>.json` | filename |
 | users (list) | `aws iam list-users --output json` | `iam_users.json` | name |
 | user inline policies | `aws iam list-user-policies --user-name <user> --output json` | `user-inline-<user>.json` | filename |
+| user attached policies | `aws iam list-attached-user-policies --user-name <user> --output json` | `user-attached-<user>.json` | filename |
+| groups of a user | `aws iam list-groups-for-user --user-name <user> --output json` | `user-groups-<user>.json` | filename |
 | groups (list) | `aws iam list-groups --output json` | `iam_groups.json` | name |
 | group inline policies | `aws iam list-group-policies --group-name <group> --output json` | `group-inline-<group>.json` | filename |
+| group attached policies | `aws iam list-attached-group-policies --group-name <group> --output json` | `group-attached-<group>.json` | filename |
+| attached policy doc | `aws iam get-policy-version --policy-arn <arn> --version-id <default version> --output json` | `policy-doc-<policy>.json` | filename |
 | inline policy doc | `aws iam get-user-policy --user-name <user> --policy-name <pol> --output json` (or `get-group-policy` / `get-role-policy`) | any name | self-describing |
 | password policy | `aws iam get-account-password-policy --output json` | `iam_password_policy.json` | name |
+
+**Who is an administrator** (`is_admin_equivalent`, `has_admin_access`) needs all
+policies of a principal, and for a user also its groups and their policies.
+`aws iam get-account-authorization-details` has all of it in one file, with any name,
+and `aws-snapshot.sh` collects it. Without that file, `transform` needs the lists and
+policy documents above. When one is missing and no other policy allows everything, it
+leaves the fields out, and the controls are undecided.
 
 `aws-snapshot.sh` also saves role tags (`iam-tags-<role>.json`), but the
 provided transform does not read them yet.
@@ -105,7 +122,6 @@ an exposure. `aws-snapshot.sh` does this.
 
 ## Additional calls collected by aws-snapshot.sh
 
-`aws-snapshot.sh` also captures: `aws iam get-account-authorization-details`,
-`aws ec2 describe-network-interfaces`, `aws ec2 describe-instance-attribute
+`aws-snapshot.sh` also captures: `aws ec2 describe-network-interfaces`, `aws ec2 describe-instance-attribute
 --attribute userData`, `aws cloudtrail get-event-selectors`, `aws ses
 get-identity-dkim-attributes`, `aws ses list-identity-policies`.

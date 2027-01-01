@@ -177,9 +177,12 @@ type SkippedControl struct {
 // compose them with violation findings, but never affect posture
 // or exit codes on their own.
 type ComplianceReport struct {
-	Run                   RunInfo                 `json:"run"`
-	SecurityState         SecurityState           `json:"security_state"`
-	RiskSignals           findings.ThresholdItems `json:"risk_signals,omitempty"`
+	Run           RunInfo                 `json:"run"`
+	SecurityState SecurityState           `json:"security_state"`
+	RiskSignals   findings.ThresholdItems `json:"risk_signals,omitempty"`
+	// WithinLimit are the risk signals without a finding: the asset is unsafe
+	// now, and still inside its time limit. The JSON has them in risk_signals.
+	WithinLimit           findings.ThresholdItems `json:"-"`
 	Findings              []Finding               `json:"findings"`
 	IndeterminateFindings []Finding               `json:"indeterminate_findings,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAsset      `json:"unevaluated_assets,omitempty"`
@@ -205,6 +208,13 @@ type ComplianceReport struct {
 	// output (compound-only default). Renderers use this to emit the
 	// suppressed count in the summary line.
 	CompoundOnlyMode bool `json:"compound_only_mode,omitempty"`
+
+	// Omitted counts what the output leaves out. Set while rendering.
+	Omitted Omitted `json:"-"`
+
+	// Scope says which controls didn't run. Nil when all did. Not in the cache:
+	// the flags of this run decide.
+	Scope *Scope `json:"-"`
 
 	// UnchainedHighSeverity lists control IDs of critical/high findings
 	// not covered by any compound chain — potential blind spots.

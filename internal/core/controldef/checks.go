@@ -237,5 +237,9 @@ func (r PredicateRule) FieldValue(props map[string]any) (v any, ok bool, isConfi
 	return v, ok, true
 }
 
+// IdentitiesField names the identities of the snapshot in a rule. It is the
+// only field that isn't a property of the asset.
+const IdentitiesField = "identities"
+
 // identityKeys are the top-level keys Asset.Map adds beside the properties.
 var identityKeys = map[string]bool{"id": true, "type": true, "vendor": true}

@@ -51,6 +51,9 @@ func writeMissingControl(d *drawer, nm evaluation.NearMissEntry) {
 	case findings.MissingControlHolding:
 		d.f("     HOLDING (gate preventing full exploitation):\n")
 		d.f("       ✓ %s\n", nm.MissingControl)
+	case findings.MissingControlWithinLimit:
+		d.f("     WITHIN LIMIT (already unsafe, and completes this chain after the due date):\n")
+		d.f("       ! %s\n", nm.MissingControl)
 	case findings.MissingControlNotEvaluated:
 		d.f("     NOT EVALUATED (nothing in this snapshot for it to judge):\n")
 		d.f("       - %s\n", nm.MissingControl)

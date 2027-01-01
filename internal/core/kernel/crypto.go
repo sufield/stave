@@ -47,19 +47,6 @@ func (d Digest) IsValid() bool {
 	return isLowerHex(string(d))
 }
 
-// Signature represents a hex-encoded cryptographic signature.
-type Signature string
-
-func (s Signature) String() string { return string(s) }
-
-// IsValid reports whether s is a non-empty, even-length, lowercase hex string.
-func (s Signature) IsValid() bool {
-	if len(s) == 0 || len(s)%2 != 0 {
-		return false
-	}
-	return isLowerHex(string(s))
-}
-
 // isLowerHex checks if a string consists only of decimal digits and lowercase a-f.
 func isLowerHex(s string) bool {
 	for i := 0; i < len(s); i++ {

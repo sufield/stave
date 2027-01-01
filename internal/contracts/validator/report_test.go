@@ -7,9 +7,9 @@ import (
 	"github.com/sufield/stave/internal/core/report"
 )
 
-func TestValidateAttestation_PassesSchemaValidation(t *testing.T) {
-	v := report.NewAttestation(report.AttestationRequest{
-		Run: report.AttestationRunInfo{
+func TestValidateComparison_PassesSchemaValidation(t *testing.T) {
+	v := report.NewComparison(report.ComparisonRequest{
+		Run: report.ComparisonRunInfo{
 			ToolVersion:     "0.1.0",
 			Offline:         true,
 			EvalTime:        time.Now(),
@@ -17,7 +17,7 @@ func TestValidateAttestation_PassesSchemaValidation(t *testing.T) {
 			BeforeSnapshots: 1,
 			AfterSnapshots:  1,
 		},
-		Summary: report.AttestationSummary{
+		Summary: report.ComparisonSummary{
 			PreviousViolations: 1,
 			CurrentViolations:  0,
 			Remediated:         1,
@@ -26,7 +26,7 @@ func TestValidateAttestation_PassesSchemaValidation(t *testing.T) {
 		},
 	})
 
-	if err := ValidateAttestation(v); err != nil {
-		t.Fatalf("ValidateAttestation failed: %v", err)
+	if err := ValidateComparison(v); err != nil {
+		t.Fatalf("ValidateComparison failed: %v", err)
 	}
 }

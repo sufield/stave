@@ -21,12 +21,6 @@ import (
 // Callers: outside this repository, in stave-author, stave-collect, stave-forge, stave-grc, stave-reason, remediation.
 var ErrInvalidInput = appcontracts.ErrInvalidInput
 
-// ErrAttestationFailed marks an attestation verification failure —
-// a tampered snapshot, a key mismatch, or an unsigned snapshot when
-// --require-signed is set. The CLI exit-code shim maps this to exit 6
-// (ExitAttestationFailed).
-var ErrAttestationFailed = appcontracts.ErrAttestationFailed
-
 // FixableError is an input problem the user can resolve: Fix says what to
 // do and Reason why. The CLI exits 2 and prints both.
 // Callers: outside this repository, in stave-author, stave-forge.

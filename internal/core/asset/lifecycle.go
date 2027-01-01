@@ -344,8 +344,8 @@ func (v Verdict) String() string {
 // can render the right diagnostic message without re-querying the
 // lifecycle. Used by VerdictWithReason.
 const (
-	ReasonSecurePredicateNotMatched     = "predicate not matched — resource is compliant"
-	ReasonSecureWithinThreshold         = "predicate matched but exposure within SLA threshold"
+	ReasonSecurePredicateNotMatched     = "the unsafe condition does not hold"
+	ReasonSecureWithinThreshold         = "the unsafe condition holds, but not for longer than the time limit"
 	ReasonExposedThresholdExceeded      = "exposure exceeds the SLA threshold"
 	ReasonInconclusiveMissingTimestamps = "missing timestamps"
 	ReasonInconclusiveClampedWindow     = "clamped exposure window — duration math unreliable"

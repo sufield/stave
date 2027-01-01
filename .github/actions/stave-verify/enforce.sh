@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The action's last step: decides whether the check fails.
+# The action's gate: decides whether the check fails.
 # cmd/stave/stave_verify_action_test.go tests it.
 set -euo pipefail
 

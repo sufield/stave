@@ -42,9 +42,17 @@ func buildEvidencePackage(
 
 	var inputs []evidence.FindingInput
 
-	// Violation findings.
+	// Findings: violations and undecided checks.
+	type pair struct {
+		control kernel.ControlID
+		asset   asset.ID
+	}
+	undecided := map[pair]bool{}
 	for i := range findings {
 		f := &findings[i]
+		if f.IsIndeterminate() {
+			undecided[pair{f.ControlID, f.AssetID}] = true
+		}
 		ctl := ctlIndex[f.ControlID]
 		if ctl == nil || len(ctl.Compliance) == 0 {
 			continue
@@ -52,10 +60,10 @@ func buildEvidencePackage(
 		inputs = append(inputs, findingToInput(f, ctl, latestSnapshot))
 	}
 
-	// Pass checks.
+	// Pass checks. A check can say pass where its finding says undecided.
 	for i := range checks {
 		c := &checks[i]
-		if !c.IsPass() {
+		if !c.IsPass() || undecided[pair{c.ControlID, c.AssetID}] {
 			continue
 		}
 		ctl := ctlIndex[c.ControlID]
@@ -73,11 +81,15 @@ func findingToInput(
 	ctl *policy.ControlDefinition,
 	snap *asset.Snapshot,
 ) evidence.FindingInput {
+	verdict := kernel.VerdictViolation
+	if f.IsIndeterminate() {
+		verdict = kernel.VerdictInconclusive
+	}
 	return evidence.FindingInput{
 		ControlID:         f.ControlID,
 		ControlName:       f.ControlName,
 		ResourceARN:       string(f.AssetID),
-		Verdict:           "VIOLATION",
+		Verdict:           verdict,
 		Severity:          ctl.Severity.String(),
 		Compliance:        complianceToMap(ctl.Compliance),
 		ObservationFields: ctl.ObservationFields,

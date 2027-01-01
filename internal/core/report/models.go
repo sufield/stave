@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -21,8 +23,8 @@ type Kind string
 const (
 	// KindAssessment is the primary security posture report.
 	KindAssessment Kind = "ASSESSMENT"
-	// KindAttestation is a verification report proving remediation or drift.
-	KindAttestation Kind = "ATTESTATION"
+	// KindComparison is a verification report proving remediation or drift.
+	KindComparison Kind = "COMPARISON"
 )
 
 // --- Security Assessment Models ---
@@ -132,30 +134,34 @@ func (a *Assessment) ValidateKind(expected Kind, source string) error {
 
 // Assessment is the top-level schema for a security evaluation outcome.
 type Assessment struct {
-	SchemaVersion         kernel.Schema                 `json:"schema_version"`
-	Kind                  Kind                          `json:"kind"`
-	Run                   evaluation.RunInfo            `json:"run"`
-	Status                evaluation.SecurityState      `json:"status"`
-	AtomicFindingsOmitted bool                          `json:"atomic_findings_omitted,omitempty"`
-	RiskSignals           findings.ThresholdItems       `json:"risk_signals,omitempty"`
-	Findings              []remediation.Finding         `json:"findings"`
-	IndeterminateFindings []remediation.Finding         `json:"indeterminate,omitempty"`
-	UnevaluatedAssets     []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
-	UnlistedKinds         []evaluation.UnlistedKind     `json:"unlisted_kinds,omitempty"`
-	Assets                []evaluation.SeenAsset        `json:"assets,omitempty"`
-	MarkerFindings        []remediation.Finding         `json:"marker_findings,omitempty"`
-	ChainFindings         []findings.CompoundFinding    `json:"chain_findings,omitempty"`
-	NearMissChains        []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
-	UncheckedChains       []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
-	ChainRules            []findings.ChainRule          `json:"chain_rules,omitempty"`
-	AttackStageSummary    map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
-	Issues                []evaluation.Issue            `json:"issues,omitempty"`
-	RemediationGroups     []remediation.Group           `json:"remediation_groups,omitempty"`
-	SkippedControls       []evaluation.SkippedControl   `json:"skipped_controls,omitempty"`
-	ExemptedAssets        []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
-	ChainSuggestions      []findings.ChainSuggestion    `json:"chain_suggestions,omitempty"`
-	CoveragePosture       *coverage.CoverageIndex       `json:"-"`
-	Extensions            *evaluation.Extensions        `json:"extensions,omitempty"`
+	SchemaVersion          kernel.Schema                 `json:"schema_version"`
+	Kind                   Kind                          `json:"kind"`
+	Run                    evaluation.RunInfo            `json:"run"`
+	Status                 evaluation.SecurityState      `json:"status"`
+	AtomicFindingsOmitted  bool                          `json:"atomic_findings_omitted,omitempty"`
+	ViolationsOmitted      int                           `json:"violations_omitted,omitempty"`
+	IndeterminateOmitted   int                           `json:"indeterminate_omitted,omitempty"`
+	UncheckedChainsOmitted int                           `json:"unchecked_chains_omitted,omitempty"`
+	Scope                  *evaluation.Scope             `json:"scope,omitempty"`
+	RiskSignals            findings.ThresholdItems       `json:"risk_signals,omitempty"`
+	Findings               []remediation.Finding         `json:"findings"`
+	IndeterminateFindings  []remediation.Finding         `json:"indeterminate,omitempty"`
+	UnevaluatedAssets      []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
+	UnlistedKinds          []evaluation.UnlistedKind     `json:"unlisted_kinds,omitempty"`
+	Assets                 []evaluation.SeenAsset        `json:"assets,omitempty"`
+	MarkerFindings         []remediation.Finding         `json:"marker_findings,omitempty"`
+	ChainFindings          []findings.CompoundFinding    `json:"chain_findings,omitempty"`
+	NearMissChains         []findings.NearMissChain      `json:"near_miss_chains,omitempty"`
+	UncheckedChains        []findings.UncheckedChain     `json:"unchecked_chains,omitempty"`
+	ChainRules             []findings.ChainRule          `json:"chain_rules,omitempty"`
+	AttackStageSummary     map[kernel.AttackStage]string `json:"attack_stage_summary,omitempty"`
+	Issues                 []evaluation.Issue            `json:"issues,omitempty"`
+	RemediationGroups      []remediation.Group           `json:"remediation_groups,omitempty"`
+	SkippedControls        []evaluation.SkippedControl   `json:"skipped_controls,omitempty"`
+	ExemptedAssets         []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
+	ChainSuggestions       []findings.ChainSuggestion    `json:"chain_suggestions,omitempty"`
+	CoveragePosture        *coverage.CoverageIndex       `json:"-"`
+	Extensions             *evaluation.Extensions        `json:"extensions,omitempty"`
 }
 
 // ErrAtomicFindingsHidden is returned when an assessment cannot be compared
@@ -163,20 +169,91 @@ type Assessment struct {
 // left the single-control findings out of the file.
 var ErrAtomicFindingsHidden = errors.New("the evaluation lists only compound findings, so its single-control findings cannot be compared.\nFix: re-run stave apply with --include-atomic")
 
-// HidesAtomicFindings reports whether the file leaves out single-control
-// findings (atomic_findings_omitted).
-func (a *Assessment) HidesAtomicFindings() bool {
-	return a != nil && a.AtomicFindingsOmitted
+// ErrResultsLeftOut is returned for a file that a filter flag of stave apply
+// left results out of.
+var ErrResultsLeftOut = errors.New("a filter flag left results out of the evaluation, so a verdict or a comparison would miss them.\nFix: re-run stave apply without --findings-only and --indeterminate-only")
+
+// errOldFiltered is what a file from before the *_omitted counts gets: how much
+// it hides is unknown.
+var errOldFiltered = errors.New("an older version of Stave wrote this evaluation, and its status doesn't fit its results: some were left out.\nFix: re-run stave apply without --findings-only and --indeterminate-only")
+
+// RequireAllResults returns an error when the file leaves results out, so that
+// comparing it with another file would be wrong.
+func (a *Assessment) RequireAllResults() error {
+	switch {
+	case a == nil:
+		return nil
+	case a.AtomicFindingsOmitted:
+		return ErrAtomicFindingsHidden
+	}
+	return a.RequireUnfiltered()
+}
+
+// RequireUnfiltered returns an error when a filter flag left results out of the
+// file. The default output of chains without their single-control findings is
+// no filter: the chains in it are violations too.
+func (a *Assessment) RequireUnfiltered() error {
+	if a == nil {
+		return nil
+	}
+	omitted := evaluation.Omitted{Violations: a.ViolationsOmitted, Indeterminate: a.IndeterminateOmitted, UncheckedChains: a.UncheckedChainsOmitted}
+	if a.AtomicFindingsOmitted {
+		omitted.Violations = 0
+	}
+	if what := omitted.String(); what != "" {
+		return fmt.Errorf("%s left out: %w", what, ErrResultsLeftOut)
+	}
+	return a.requireKnownOmissions()
+}
+
+// NotChecked says which controls the evaluation says nothing about, because the
+// run left them out: one line each.
+func (a *Assessment) NotChecked() []string {
+	if a == nil {
+		return nil
+	}
+	var paths map[string]string
+	if a.Extensions != nil {
+		paths = a.Extensions.ResolvedPaths
+	}
+	return NotChecked(a.Scope, paths["controls"])
+}
+
+// NotChecked is [Assessment.NotChecked] for a run that has no file. controls is
+// its --controls value; "" means the built-in catalog.
+func NotChecked(scope *evaluation.Scope, controls string) []string {
+	var out []string
+	if s := scope.String(); s != "" {
+		out = append(out, s)
+	}
+	if controls != "" && !slices.Contains(strings.Split(controls, ","), "builtin") {
+		out = append(out, "the built-in controls, because only the controls in "+controls+" ran")
+	}
+	return out
+}
+
+// requireKnownOmissions returns an error for a file of an older version that
+// left results out without saying so. The status, which no filter changes,
+// shows it: it needs a violation or an undecided result that isn't there. A
+// file whose status fits what is left can't be recognized.
+func (a *Assessment) requireKnownOmissions() error {
+	noViolation := !a.AtomicFindingsOmitted && a.ViolationsOmitted+len(a.Findings)+len(a.MarkerFindings) == 0
+	noUndecided := a.IndeterminateOmitted+len(a.IndeterminateFindings)+len(a.UnevaluatedAssets) == 0
+	if a.Status == evaluation.StateNonCompliant && noViolation || a.Status == evaluation.StateInconclusive && noUndecided {
+		return errOldFiltered
+	}
+	return nil
 }
 
 // ViolationCount is the number of violations a gate must see: the larger
-// of the listed single-control and compound findings. Suppressed
-// (acknowledged or excepted) findings are not violations.
+// of the single-control findings, with those the file leaves out, and the
+// compound findings. Suppressed (acknowledged or excepted) findings are not
+// violations.
 func (a *Assessment) ViolationCount() int {
 	if a == nil {
 		return 0
 	}
-	return max(len(a.activeFindings()), len(a.ChainFindings))
+	return max(len(a.activeFindings())+a.ViolationsOmitted, len(a.ChainFindings))
 }
 
 // activeFindings returns the listed single-control findings that count as
@@ -261,35 +338,35 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 	}
 }
 
-// --- Remediation Attestation Models ---
+// --- Remediation Comparison Models ---
 
-// Attestation represents a "before-and-after" verification of security state.
-type Attestation struct {
-	SchemaVersion kernel.Schema      `json:"schema_version"`
-	Kind          Kind               `json:"kind"`
-	Run           AttestationRunInfo `json:"run"`
-	Summary       AttestationSummary `json:"summary"`
-	Remediated    []AttestationEntry `json:"remediated"`
-	Open          []AttestationEntry `json:"open"`
-	Regressions   []AttestationEntry `json:"regressions"`
+// Comparison represents a "before-and-after" verification of security state.
+type Comparison struct {
+	SchemaVersion kernel.Schema     `json:"schema_version"`
+	Kind          Kind              `json:"kind"`
+	Run           ComparisonRunInfo `json:"run"`
+	Summary       ComparisonSummary `json:"summary"`
+	Remediated    []ComparisonEntry `json:"remediated"`
+	Open          []ComparisonEntry `json:"open"`
+	Regressions   []ComparisonEntry `json:"regressions"`
 	// NotSeen are findings whose asset the newest after snapshot doesn't
 	// show; Undecided those it can't decide. Neither is known to be fixed.
-	NotSeen   []AttestationEntry `json:"not_seen"`
-	Undecided []AttestationEntry `json:"undecided"`
+	NotSeen   []ComparisonEntry `json:"not_seen"`
+	Undecided []ComparisonEntry `json:"undecided"`
 	// NewChains are compound chains open after but not before;
 	// ClosedChains the reverse. A new chain is a regression.
-	NewChains    []AttestationChainEntry `json:"new_chains,omitempty"`
-	ClosedChains []AttestationChainEntry `json:"closed_chains,omitempty"`
+	NewChains    []ComparisonChainEntry `json:"new_chains,omitempty"`
+	ClosedChains []ComparisonChainEntry `json:"closed_chains,omitempty"`
 	// OpenChains are open in both. NotSeenChains and UndecidedChains are as
 	// NotSeen and Undecided.
-	OpenChains      []AttestationChainEntry `json:"open_chains,omitempty"`
-	NotSeenChains   []AttestationChainEntry `json:"not_seen_chains,omitempty"`
-	UndecidedChains []AttestationChainEntry `json:"undecided_chains,omitempty"`
+	OpenChains      []ComparisonChainEntry `json:"open_chains,omitempty"`
+	NotSeenChains   []ComparisonChainEntry `json:"not_seen_chains,omitempty"`
+	UndecidedChains []ComparisonChainEntry `json:"undecided_chains,omitempty"`
 }
 
-// AttestationChainEntry is one compound chain that opened or closed
+// ComparisonChainEntry is one compound chain that opened or closed
 // between the before and after snapshots.
-type AttestationChainEntry struct {
+type ComparisonChainEntry struct {
 	FindingID       kernel.FindingID   `json:"finding_id"`
 	Chain           kernel.ChainID     `json:"chain"`
 	AssetID         asset.ID           `json:"asset_id,omitempty"`
@@ -301,8 +378,8 @@ type AttestationChainEntry struct {
 	MissingFields []string `json:"missing_fields,omitempty"`
 }
 
-// AttestationRunInfo contains metadata for the verification process.
-type AttestationRunInfo struct {
+// ComparisonRunInfo contains metadata for the verification process.
+type ComparisonRunInfo struct {
 	ToolVersion     string        `json:"tool_version"`
 	Offline         bool          `json:"offline"`
 	EvalTime        time.Time     `json:"eval_time"`
@@ -313,8 +390,8 @@ type AttestationRunInfo struct {
 
 // MarshalJSON renders SLAThreshold as a human-readable string
 // (e.g. "168h0m0s") instead of raw nanoseconds.
-func (v AttestationRunInfo) MarshalJSON() ([]byte, error) {
-	type alias AttestationRunInfo
+func (v ComparisonRunInfo) MarshalJSON() ([]byte, error) {
+	type alias ComparisonRunInfo
 	data, err := json.Marshal(&struct {
 		SLA string `json:"sla_threshold"`
 		alias
@@ -323,13 +400,13 @@ func (v AttestationRunInfo) MarshalJSON() ([]byte, error) {
 		alias: alias(v),
 	})
 	if err != nil {
-		return nil, fmt.Errorf("marshal attestation run info: %w", err)
+		return nil, fmt.Errorf("marshal comparison run info: %w", err)
 	}
 	return data, nil
 }
 
-// AttestationSummary provides aggregate counts for remediation verification.
-type AttestationSummary struct {
+// ComparisonSummary provides aggregate counts for remediation verification.
+type ComparisonSummary struct {
 	PreviousViolations int `json:"previous_violations"`
 	CurrentViolations  int `json:"current_violations"`
 	Remediated         int `json:"remediated"`
@@ -340,55 +417,55 @@ type AttestationSummary struct {
 }
 
 // HasRegressions reports whether any regressions were introduced.
-func (s AttestationSummary) HasRegressions() bool {
+func (s ComparisonSummary) HasRegressions() bool {
 	return s.Regressions > 0
 }
 
 // HasOpen reports whether any violations remain open.
-func (s AttestationSummary) HasOpen() bool {
+func (s ComparisonSummary) HasOpen() bool {
 	return s.Open > 0
 }
 
 // IsRegressionFree reports whether remediation introduced no regressions.
-func (s AttestationSummary) IsRegressionFree() bool {
+func (s ComparisonSummary) IsRegressionFree() bool {
 	return !s.HasRegressions()
 }
 
 // HasViolations reports whether any outstanding violations (open or regression) exist.
-func (s AttestationSummary) HasViolations() bool {
+func (s ComparisonSummary) HasViolations() bool {
 	return s.Open > 0 || s.Regressions > 0
 }
 
 // TotalOutstanding returns the sum of open and regression violations.
-func (s AttestationSummary) TotalOutstanding() int {
+func (s ComparisonSummary) TotalOutstanding() int {
 	return s.Open + s.Regressions
 }
 
 // HasRegressions reports whether any regressions were introduced.
-func (a *Attestation) HasRegressions() bool {
+func (a *Comparison) HasRegressions() bool {
 	return a != nil && a.Summary.HasRegressions()
 }
 
 // IsRegressionFree reports whether remediation introduced no regressions.
-func (a *Attestation) IsRegressionFree() bool {
+func (a *Comparison) IsRegressionFree() bool {
 	return a != nil && a.Summary.IsRegressionFree()
 }
 
 // HasViolations reports whether any outstanding violations exist.
-func (a *Attestation) HasViolations() bool {
+func (a *Comparison) HasViolations() bool {
 	return a != nil && a.Summary.HasViolations()
 }
 
 // TotalOutstanding returns the count of remaining and introduced violations.
-func (a *Attestation) TotalOutstanding() int {
+func (a *Comparison) TotalOutstanding() int {
 	if a == nil {
 		return 0
 	}
 	return a.Summary.TotalOutstanding()
 }
 
-// AttestationEntry identifies a specific resource-control pairing.
-type AttestationEntry struct {
+// ComparisonEntry identifies a specific resource-control pairing.
+type ComparisonEntry struct {
 	ControlID   kernel.ControlID `json:"control_id"`
 	ControlName string           `json:"control_name"`
 	AssetID     asset.ID         `json:"asset_id"`
@@ -399,27 +476,27 @@ type AttestationEntry struct {
 	Reason        string    `json:"reason,omitempty"`
 }
 
-// AttestationRequest bundles inputs for constructing an Attestation.
-type AttestationRequest struct {
-	Run             AttestationRunInfo
-	Summary         AttestationSummary
-	Remediated      []AttestationEntry
-	Open            []AttestationEntry
-	Regressions     []AttestationEntry
-	NotSeen         []AttestationEntry
-	Undecided       []AttestationEntry
-	NewChains       []AttestationChainEntry
-	ClosedChains    []AttestationChainEntry
-	OpenChains      []AttestationChainEntry
-	NotSeenChains   []AttestationChainEntry
-	UndecidedChains []AttestationChainEntry
+// ComparisonRequest bundles inputs for constructing a Comparison.
+type ComparisonRequest struct {
+	Run             ComparisonRunInfo
+	Summary         ComparisonSummary
+	Remediated      []ComparisonEntry
+	Open            []ComparisonEntry
+	Regressions     []ComparisonEntry
+	NotSeen         []ComparisonEntry
+	Undecided       []ComparisonEntry
+	NewChains       []ComparisonChainEntry
+	ClosedChains    []ComparisonChainEntry
+	OpenChains      []ComparisonChainEntry
+	NotSeenChains   []ComparisonChainEntry
+	UndecidedChains []ComparisonChainEntry
 }
 
-// NewAttestation constructs an Attestation with normalized slices.
-func NewAttestation(req AttestationRequest) *Attestation {
-	return &Attestation{
+// NewComparison constructs a Comparison with normalized slices.
+func NewComparison(req ComparisonRequest) *Comparison {
+	return &Comparison{
 		SchemaVersion:   kernel.SchemaOutput,
-		Kind:            KindAttestation,
+		Kind:            KindComparison,
 		Run:             req.Run,
 		Summary:         req.Summary,
 		Remediated:      emptyIfNil(req.Remediated),

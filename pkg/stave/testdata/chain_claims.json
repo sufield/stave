@@ -173,10 +173,15 @@
   ]
  },
  "cross_env_pivot": {
-  "false_set": [{"id": "r0", "type": "aws_resource_access", "vendor": "aws", "properties": {"identity": {"kind": "resource_access", "access": {"perimeter_only": true}, "role": {"cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}],
+  "false_set": [{"id": "r0", "type": "aws_resource_access", "vendor": "aws", "properties": {"identity": {"kind": "resource_access", "access": {"perimeter_only": true}, "role": {"cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}, "cross_env_prod_access": true}}, "account_id": "111122223333"}}],
   "claims": [
-   {"controls": ["CTL.IAM.CROSS.ENV.PATH.001", "CTL.IAM.CROSS.ENV.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}, "cross_env_prod_access": true}}, "account_id": "111122223333"}}]},
    {"controls": ["CTL.IAM.CROSS.ENV.PATH.001", "CTL.IAM.TRUST.EXTERNALID.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}, "cross_account_trust_without_external_id": true, "principal_is_account_root": true}}, "account_id": "111122223333"}}]}
+  ]
+ },
+ "cryptographic_boundary_collapse": {
+  "false_set": [{"id": "phi", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"account_id": "111122223333", "storage": {"kind": "bucket", "tags": {"data-classification": "phi"}}, "cryptography": {"algorithm": "aws:kms", "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"}}}, {"id": "web", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"account_id": "111122223333", "storage": {"kind": "bucket", "tags": {"data-classification": "internal"}}, "cryptography": {"algorithm": "aws:kms", "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"}}}, {"id": "dev-ci", "type": "aws_iam_role", "vendor": "aws", "properties": {"account_id": "111122223333", "identity": {"kind": "role", "role": {"cross_env_prod_access": true}}}}],
+  "claims": [
+   {"controls": ["CTL.IAM.CROSS.ENV.PATH.001", "CTL.KMS.ISOLATION.001"], "assets": [{"id": "phi", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"account_id": "111122223333", "storage": {"kind": "bucket", "tags": {"data-classification": "phi"}}, "cryptography": {"algorithm": "aws:kms", "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"}}}, {"id": "web", "type": "aws_s3_bucket", "vendor": "aws", "properties": {"account_id": "111122223333", "storage": {"kind": "bucket", "tags": {"data-classification": "internal"}}, "cryptography": {"algorithm": "aws:kms", "kms_key_id": "arn:aws:kms:us-east-1:111122223333:key/11111111-2222-3333-4444-555555555555"}}}, {"id": "dev-ci", "type": "aws_iam_role", "vendor": "aws", "properties": {"account_id": "444455556666", "identity": {"kind": "role", "role": {"cross_env_prod_access": true}}}}, {"id": "deploy", "type": "aws_iam_role", "vendor": "aws", "properties": {"account_id": "111122223333", "identity": {"kind": "role", "role": {"cross_env": {"reachable_from_lower_env": true}}}}}]}
   ]
  },
  "data_exfiltration_path": {
@@ -348,6 +353,12 @@
    {"controls": ["CTL.EVENTBRIDGE.BUS.PUBLIC.001", "CTL.EVENTBRIDGE.POLICY.PARTNER.BROAD.001"], "assets": [{"id": "r0", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"bus_policy_public": true}}, "account_id": "111122223333"}}, {"id": "r1", "type": "aws_eventbridge_bus", "vendor": "aws", "properties": {"governance": {"kind": "eventbridge_bus", "events": {"policy_partner_broad": true}}, "account_id": "111122223333"}}]}
   ]
  },
+ "ftx_governance_failure_path": {
+  "false_set": [{"id": "o-1", "type": "aws_organization", "vendor": "aws", "properties": {"account_id": "111122223333", "organization": {"kind": "org_config", "identity_center_enabled": false}}}, {"id": "ann", "type": "aws_iam_user", "vendor": "aws", "properties": {"account_id": "111122223333", "identity": {"kind": "user", "console_access": {"enabled": true, "mfa_enabled": false}}}}],
+  "claims": [
+   {"controls": ["CTL.IAM.CONSOLE.MFA.001", "CTL.ORG.EXISTS.001"], "assets": [{"id": "111122223333", "type": "aws_account_summary", "vendor": "aws", "properties": {"account_id": "111122223333", "account": {"in_organization": false}}}, {"id": "ann", "type": "aws_iam_user", "vendor": "aws", "properties": {"account_id": "111122223333", "identity": {"kind": "user", "console_access": {"enabled": true, "mfa_enabled": false}}}}]}
+  ]
+ },
  "github_secret_exposure": {
   "false_set": [{"id": "r0", "type": "github_repository", "vendor": "github", "properties": {"github": {"repo": {"kind": "repository", "secret_scanning_enabled": false, "organization": "link0"}}}}, {"id": "r1", "type": "github_repository", "vendor": "github", "properties": {"github": {"repo": {"kind": "repository", "secret_scanning_push_protection": false, "organization": "link1"}}}}],
   "claims": [
@@ -499,12 +510,6 @@
   "claims": [
    {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.EXTERNAL.DOMAINS.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "external_domains_restricted": false}}}, "account_id": "111122223333"}}]},
    {"controls": ["CTL.M365.TEAMS.ANON.001", "CTL.M365.TEAMS.EXTERNAL.FILES.001"], "assets": [{"id": "r0", "type": "m365_resource", "vendor": "m365", "properties": {"m365": {"collaboration": {"kind": "teams_config", "teams": {"anon_join_enabled": true, "external_file_sharing_restricted": false}}}, "account_id": "111122223333"}}]}
-  ]
- },
- "midnight_blizzard_crossenv_path": {
-  "false_set": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"role": {"cross_env_prod_access": true, "cross_env": {"reachable_from_lower_env": true}}, "kind": "role"}, "account_id": "111122223333"}}],
-  "claims": [
-   {"controls": ["CTL.IAM.TRUST.CROSSENV.ELEVATION.001", "CTL.IAM.CROSS.ENV.PATH.001"], "assets": [{"id": "r0", "type": "aws_iam_role", "vendor": "aws", "properties": {"identity": {"kind": "role", "role": {"cross_env_prod_access": true, "cross_env": {"reachable_from_lower_env": true}}, "policies": {"has_admin_access": true}}, "account_id": "111122223333"}}]}
   ]
  },
  "public_phi_exposure": {

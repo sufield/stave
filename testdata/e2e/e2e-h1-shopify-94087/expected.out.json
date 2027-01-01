@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T012815Z-55d98ea-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "905a9f4070f7492e0d7bc825ed3690172246b4af37d8a442aeb0841e752d01dd"
     },
-    "policy_fingerprint": "987b80cce564c67117bc4db9a97e1fa8179d03116d6e3eae80a17336ef35758b",
+    "policy_fingerprint": "e17dcc1809142c6099abf7c27f545f671b72607a2c2ccf4b264d5d36e15489b4",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -285,6 +285,18 @@
   ],
   "indeterminate": [
     {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "shopify-merchant-assets",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.ACCESS.002",
       "control_name": "No Wildcard Principal Policies",
       "severity": "high",
@@ -511,7 +523,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens4119950608",
       "observations": "observations"
     }
   }

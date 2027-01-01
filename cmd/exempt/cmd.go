@@ -9,6 +9,7 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
+	"github.com/sufield/stave/cmd/cmdutil/compose"
 	exemptops "github.com/sufield/stave/internal/cli/ops/exempt"
 	"github.com/sufield/stave/pkg/stave"
 )
@@ -28,6 +29,10 @@ Subcommands:
   exempt        Add a scope exclusion
   list          List all active entries
   remove        Mark an acknowledgment as revoked
+
+Commands that change the same file at the same time wait for each other, with
+the lock file <file>.lock. When a command was interrupted and its lock file
+stays, the next one stops with exit 2 and names the file to delete.
 
 The audit commands (history, upcoming, export, suggest) are in stave-grc.`,
 		Args: cobra.NoArgs,
@@ -52,6 +57,7 @@ type acknowledgeOptions struct {
 	Expires       string
 	Compensating  string
 	ReviewCadence string
+	Controls      compose.ControlFlags
 	File          string
 }
 
@@ -80,6 +86,10 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			controls, err := opts.Controls.Spec(cmd)
+			if err != nil {
+				return err //nolint:wrapcheck // names the flag and the folder.
+			}
 			if err := exemptops.AddAcknowledgment(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.AcknowledgmentInput{
 				ControlID:     stave.ControlID(opts.ControlID),
 				AssetID:       opts.AssetID,
@@ -88,6 +98,7 @@ Exit Codes:
 				Expires:       opts.Expires,
 				Compensating:  opts.Compensating,
 				ReviewCadence: opts.ReviewCadence,
+				Controls:      controls,
 			}); err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 			}
@@ -105,6 +116,7 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.Expires, "expires", "", "expiry date YYYY-MM-DD (required)")
 	cmd.Flags().StringVar(&opts.Compensating, "compensating", "", "comma-separated compensating control IDs")
 	cmd.Flags().StringVar(&opts.ReviewCadence, "review-cadence", "", "review cadence (annual, quarterly, monthly, or duration like 90d)")
+	opts.Controls.Register(cmd, false)
 	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
 
 	cliflags.MustMarkRequired(cmd, "control-id")
@@ -123,6 +135,7 @@ type exceptOptions struct {
 	AssetID   string
 	Expires   string
 	Reason    string
+	Controls  compose.ControlFlags
 	File      string
 }
 
@@ -144,11 +157,17 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			controls, err := opts.Controls.Spec(cmd)
+			if err != nil {
+				return err //nolint:wrapcheck // names the flag and the folder.
+			}
 			return exemptops.AddException(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
 				ControlID: stave.ControlID(opts.ControlID),
 				AssetID:   opts.AssetID,
 				Expires:   opts.Expires,
 				Reason:    opts.Reason,
+
+				Controls: controls,
 			})
 		},
 	}
@@ -157,6 +176,7 @@ Exit Codes:
 	cmd.Flags().StringVar(&opts.AssetID, "asset-id", "", "asset ARN or ID (required)")
 	cmd.Flags().StringVar(&opts.Expires, "expires", "", "expiry date YYYY-MM-DD")
 	cmd.Flags().StringVar(&opts.Reason, "reason", "", "reason for exception")
+	opts.Controls.Register(cmd, false)
 	cmd.Flags().StringVar(&opts.File, "file", opts.File, "path to acceptance file")
 
 	cliflags.MustMarkRequired(cmd, "control-id")

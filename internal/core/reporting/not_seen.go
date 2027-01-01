@@ -1,6 +1,7 @@
 package reporting
 
 import (
+	"fmt"
 	"slices"
 	"time"
 
@@ -22,6 +23,7 @@ const (
 	reasonNoRecord = "the baseline doesn't say which controls the chain was made of, because it is from an older Stave; run stave apply again and save the result, and the next comparison is exact"
 	reasonNotYet   = "its controls still fail, but not yet for longer than --max-unsafe"
 	reasonNoRules  = "its controls still fail, and the current evaluation doesn't list the rules of its chains; re-run stave apply with --include-atomic"
+	reasonNotRun   = "a control that it needs was not in the current run: %s. Run stave apply again with it"
 	reasonChanged  = "its controls still fail, but its rule changed or no longer exists"
 )
 
@@ -81,12 +83,13 @@ type currentState struct {
 	violating map[pair]bool // findings and markers
 	unchecked map[kernel.ChainID][]findings.UncheckedChain
 	rules     []findings.ChainRule
+	scope     *evaluation.Scope
 }
 
 func newCurrentState(a *report.Assessment) currentState {
 	s := currentState{
 		listed: len(a.Assets) > 0, assets: seenAssets(a),
-		rules: a.ChainRules, undecided: map[pair][]string{}, failing: map[pair]bool{}, violating: map[pair]bool{}, unchecked: map[kernel.ChainID][]findings.UncheckedChain{},
+		rules: a.ChainRules, scope: a.Scope, undecided: map[pair][]string{}, failing: map[pair]bool{}, violating: map[pair]bool{}, unchecked: map[kernel.ChainID][]findings.UncheckedChain{},
 	}
 	for i := range a.IndeterminateFindings {
 		f := &a.IndeterminateFindings[i]
@@ -195,10 +198,22 @@ func (s currentState) notPassing(f BaselineFinding, undecided []kernel.ControlID
 	return n
 }
 
-// whyNotFixed returns why a chain that is gone may not be fixed, or "" if it
+// leftOut reports whether the current run left out a control of f. Without a list
+// of what it left out, it may have been any.
+func (s currentState) leftOut(f BaselineFinding) bool {
+	if s.scope == nil || s.scope.ControlsNotRun == 0 {
+		return false
+	}
+	return len(s.scope.NotRun) == 0 || slices.Contains(s.scope.NotRun, kernel.ControlID(f.ControlID)) ||
+		slices.ContainsFunc(f.Controls, func(c string) bool { return slices.Contains(s.scope.NotRun, kernel.ControlID(c)) })
+}
+
+// whyNotFixed returns why a finding that is gone may not be fixed, or "" if it
 // is. All its assets are seen and none of its controls is undecided.
 func (s currentState) whyNotFixed(f BaselineFinding) string {
 	switch {
+	case s.leftOut(f):
+		return fmt.Sprintf(reasonNotRun, s.scope)
 	case f.FindingID == "":
 		return ""
 	case len(f.Controls) == 0:

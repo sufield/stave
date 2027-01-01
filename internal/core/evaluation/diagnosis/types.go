@@ -67,11 +67,20 @@ type DiagnosticFinding struct {
 	ThresholdHours      float64          `json:"threshold_hours"`
 }
 
+// UndecidedCheck is a check that the report could not decide.
+type UndecidedCheck struct {
+	AssetID       asset.ID
+	ControlID     kernel.ControlID
+	MissingFields []string
+	Reason        string // set when no field is missing, such as too few snapshots
+}
+
 // Input encapsulates all data required to run a diagnosis.
 type Input struct {
 	Snapshots         asset.Snapshots
 	Controls          []policy.ControlDefinition
 	Findings          []DiagnosticFinding
+	Undecided         []UndecidedCheck
 	MaxUnsafeDuration time.Duration
 	EvalTime          time.Time
 	PredicateEval     policy.PredicateEval

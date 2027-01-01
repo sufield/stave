@@ -80,7 +80,6 @@ func TestControlSources_Apply(t *testing.T) {
 	own := controlFolder(t, ownControl)
 	other := controlFolder(t, "CTL.ACME.OTHER.001")
 	cache := t.TempDir()
-	t.Setenv("STAVE_DISABLE_ASSESSMENT_CACHE", "")
 
 	for range 2 { // the second time from the cache
 		for _, tc := range []struct {

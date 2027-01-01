@@ -27,19 +27,11 @@ type InputHashesDTO struct {
 
 // ExtensionsDTO mirrors evaluation.Extensions.
 type ExtensionsDTO struct {
-	SelectedSource      string                `json:"selected_controls_source,omitempty"`
-	ResolvedPaths       map[string]string     `json:"resolved_paths,omitempty"`
-	ResolvedControlIDs  []kernel.ControlID    `json:"resolved_control_ids,omitempty"`
-	PackRegistryVersion string                `json:"pack_registry_version,omitempty"`
-	PackRegistryHash    kernel.Digest         `json:"pack_registry_hash,omitempty"`
-	Attestation         *AttestationStatusDTO `json:"attestation,omitempty"`
-}
-
-// AttestationStatusDTO surfaces snapshot attestation (Ed25519 signature) status in JSON output.
-type AttestationStatusDTO struct {
-	Status         string `json:"status"`
-	KeyFingerprint string `json:"key_fingerprint,omitempty"`
-	SignedAt       string `json:"signed_at,omitempty"`
+	SelectedSource      string             `json:"selected_controls_source,omitempty"`
+	ResolvedPaths       map[string]string  `json:"resolved_paths,omitempty"`
+	ResolvedControlIDs  []kernel.ControlID `json:"resolved_control_ids,omitempty"`
+	PackRegistryVersion string             `json:"pack_registry_version,omitempty"`
+	PackRegistryHash    kernel.Digest      `json:"pack_registry_hash,omitempty"`
 }
 
 // IssueDTO mirrors evaluation.Issue for JSON output.
@@ -76,11 +68,18 @@ type ResultDTO struct {
 	// AtomicFindingsOmitted is true when findings[] leaves out the
 	// single-control findings behind the listed compound findings
 	// (stave apply without --include-atomic).
-	AtomicFindingsOmitted bool                  `json:"atomic_findings_omitted,omitempty"`
-	RiskSignals           []AtRiskItemDTO       `json:"risk_signals,omitempty"`
-	Findings              []FindingDTO          `json:"findings"`
-	Indeterminate         []IndeterminateDTO    `json:"indeterminate,omitempty"`
-	UnevaluatedAssets     []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
+	AtomicFindingsOmitted bool `json:"atomic_findings_omitted,omitempty"`
+	// These count the results that the report leaves out: active single-control
+	// findings, undecided results and unchecked chains.
+	ViolationsOmitted      int `json:"violations_omitted,omitempty"`
+	IndeterminateOmitted   int `json:"indeterminate_omitted,omitempty"`
+	UncheckedChainsOmitted int `json:"unchecked_chains_omitted,omitempty"`
+	// Scope says which controls didn't run, when some didn't.
+	Scope             *evaluation.Scope     `json:"scope,omitempty"`
+	RiskSignals       []AtRiskItemDTO       `json:"risk_signals,omitempty"`
+	Findings          []FindingDTO          `json:"findings"`
+	Indeterminate     []IndeterminateDTO    `json:"indeterminate,omitempty"`
+	UnevaluatedAssets []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
 	// UnlistedKinds are the assets with a kind that no control asks for.
 	UnlistedKinds []evaluation.UnlistedKind `json:"unlisted_kinds,omitempty"`
 	// Assets is listed with --include-atomic, for stave diff.

@@ -4572,17 +4572,20 @@
       "example": "iam-multi-hop-trust",
       "fixture": "remediated",
       "cel": {
-        "verdict": "COMPLIANT",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.IAM.RECON.SIMULATE.001",
+          "CTL.IAM.RECON.VICTIM.SELECTION.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 498
+        "lines": 486
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 64
+        "lines": 72
       },
       "smt_queries": [
         {
@@ -4594,7 +4597,8 @@
             "verdict": "unsat"
           },
           "yices": {
-            "verdict": "unsat"
+            "verdict": "n/a",
+            "detail": "yices-smt2 not on PATH"
           }
         }
       ],
@@ -4633,24 +4637,27 @@
         "verdict": "$1500",
         "cost": 1500
       },
-      "elapsed_s": 4.13
+      "elapsed_s": 3.7
     },
     {
       "label": "iam-multi-hop-trust/vulnerable",
       "example": "iam-multi-hop-trust",
       "fixture": "vulnerable",
       "cel": {
-        "verdict": "COMPLIANT",
-        "findings": 0,
-        "controls": []
+        "verdict": "NON_COMPLIANT",
+        "findings": 2,
+        "controls": [
+          "CTL.IAM.RECON.SIMULATE.001",
+          "CTL.IAM.RECON.VICTIM.SELECTION.001"
+        ]
       },
       "export_smt2": {
         "verdict": "ok",
-        "lines": 504
+        "lines": 491
       },
       "export_jsonl": {
         "verdict": "ok",
-        "lines": 65
+        "lines": 73
       },
       "smt_queries": [
         {
@@ -4662,7 +4669,8 @@
             "verdict": "sat"
           },
           "yices": {
-            "verdict": "sat"
+            "verdict": "n/a",
+            "detail": "yices-smt2 not on PATH"
           }
         }
       ],
@@ -4703,7 +4711,7 @@
         "verdict": "$2300",
         "cost": 2300
       },
-      "elapsed_s": 4.33
+      "elapsed_s": 2.77
     },
     {
       "label": "iam-overpermission-wildcard/after",

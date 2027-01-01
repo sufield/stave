@@ -19,6 +19,10 @@ func leaf(field string, op predicate.Operator, v any) policy.PredicateRule {
 	return r
 }
 
+func anyOpen(field string) policy.PredicateRule {
+	return leaf(field, predicate.OpAnyMatch, map[string]any{"any": []any{map[string]any{"field": "cidr", "op": "eq", "value": "0.0.0.0/0"}}})
+}
+
 // A check that passed is reported as a data gap only when absent or null
 // fields leave the predicate's result unknown.
 func TestDataGapFinding(t *testing.T) {
@@ -52,6 +56,13 @@ func TestDataGapFinding(t *testing.T) {
 			map[string]any{"other": 1}, nil},
 		{"missing operator decides on absence", policy.UnsafePredicate{All: []policy.PredicateRule{leaf("properties.public", predicate.OpMissing, nil)}},
 			map[string]any{"public": true}, nil},
+		{"any_match on a missing list", policy.UnsafePredicate{All: []policy.PredicateRule{anyOpen("properties.net.rules")}},
+			map[string]any{"net": map[string]any{"id": "x"}}, []string{"net.rules"}},
+		{"any_match on an empty list", policy.UnsafePredicate{All: []policy.PredicateRule{anyOpen("properties.net.rules")}},
+			map[string]any{"net": map[string]any{"rules": []any{}}}, nil},
+		// The identities are a list of the snapshot, and this one has none.
+		{"any_match on identities", policy.UnsafePredicate{All: []policy.PredicateRule{anyOpen("identities")}},
+			map[string]any{"net": map[string]any{}}, []string{"identities"}},
 		{"any: a present branch is true", policy.UnsafePredicate{Any: []policy.PredicateRule{publicTrue, unencrypted}},
 			map[string]any{"public": true}, nil},
 		{"any: present branch false, other unknown", policy.UnsafePredicate{Any: []policy.PredicateRule{publicTrue, unencrypted}},
@@ -64,7 +75,7 @@ func TestDataGapFinding(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			f := dataGapFinding(ctl, lc, eval, nil)
+			f := dataGapFinding(ctl, lc, eval, nil, nil)
 			if tc.want == nil {
 				if f != nil {
 					t.Fatalf("want no gap, got missing %v", f.MissingFields())
@@ -87,12 +98,12 @@ func TestDataGapFinding(t *testing.T) {
 	marker := &policy.ControlDefinition{ID: "CTL.TEST.MARK.001", Type: policy.TypeMarker,
 		ApplicableAssetTypes: []kernel.AssetType{"test_resource"},
 		UnsafePredicate:      policy.UnsafePredicate{All: []policy.PredicateRule{unencrypted}}}
-	if dataGapFinding(marker, lc, eval, nil) == nil {
+	if dataGapFinding(marker, lc, eval, nil, nil) == nil {
 		t.Error("a marker's gap must reach the chains (reports leave it out, see UndecidedMarkers)")
 	}
 	untyped := &policy.ControlDefinition{ID: "CTL.TEST.ANY.001", Type: policy.TypeUnsafeState,
 		UnsafePredicate: policy.UnsafePredicate{All: []policy.PredicateRule{unencrypted}}}
-	if dataGapFinding(untyped, lc, eval, nil) != nil {
+	if dataGapFinding(untyped, lc, eval, nil, nil) != nil {
 		t.Error("a control that names no asset type makes no claim about the asset's fields")
 	}
 }

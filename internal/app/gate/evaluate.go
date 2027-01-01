@@ -85,17 +85,24 @@ type EvaluateResponse struct {
 	// UnevaluatedAssets is the number of assets no control evaluates. It
 	// does not change the verdict.
 	UnevaluatedAssets int `json:"unevaluated_assets"`
+	// NotChecked says which controls didn't run, one line each. It does not
+	// change the verdict.
+	NotChecked []string `json:"not_checked,omitempty"`
 }
 
 // ViolationCounts is what the any-violation policy reads from an evaluation.
 type ViolationCounts struct {
-	// Violations is the larger of summary.violations and the listed
-	// single-control and compound findings.
+	// Violations is the larger of the single-control and the compound
+	// findings, with those that the file leaves out.
 	Violations int
+	// Omitted is how many of them the file leaves out.
+	Omitted int
 	// Compound is the number of compound (chain) findings.
 	Compound int
 	// Unevaluated is the number of assets no control evaluates.
 	Unevaluated int
+	// NotChecked says which controls didn't run.
+	NotChecked []string
 }
 
 // FindingsCounterPort counts violations in an evaluation artifact.
@@ -112,6 +119,8 @@ type BaselineCounts struct {
 	// Note is set when compound findings count as new only because the
 	// baseline records none (see evaluation.OldBaselineNote).
 	Note string
+	// NotChecked says which controls didn't run.
+	NotChecked []string
 }
 
 // IndeterminateCounterPort counts indeterminate results (controls that
@@ -133,6 +142,8 @@ type OverdueCounts struct {
 	Indeterminate int
 	// Unevaluated is the number of assets no control evaluates.
 	Unevaluated int
+	// NotChecked says which controls didn't run.
+	NotChecked []string
 }
 
 // OverdueCounterPort counts overdue actions in a fresh assessment.
@@ -192,6 +203,9 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 	count := counts.Violations
 	pass := count == 0 && counts.Compound == 0
 	reason := fmt.Sprintf("violations=%d, compound findings=%d", count, counts.Compound)
+	if counts.Omitted > 0 {
+		reason += fmt.Sprintf(" (%d left out of the report)", counts.Omitted)
+	}
 	if pass {
 		reason = "no current findings"
 	}
@@ -204,6 +218,7 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		EvaluationPath:    req.EvaluationPath,
 		CurrentViolations: count,
 		UnevaluatedAssets: counts.Unevaluated,
+		NotChecked:        counts.NotChecked,
 	}
 	return blockOnIndeterminate(ctx, req, deps, resp, "findings")
 }
@@ -263,6 +278,7 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		CurrentViolations: currentCount,
 		NewViolations:     newCount,
 		UnevaluatedAssets: bc.Unevaluated,
+		NotChecked:        bc.NotChecked,
 	}
 	return blockOnIndeterminate(ctx, req, deps, resp, "new findings")
 }
@@ -291,5 +307,6 @@ func evaluateOverdue(ctx context.Context, req EvaluateRequest, deps EvaluateDeps
 		ObservationsPath:  req.ObservationsDir,
 		OverdueUpcoming:   counts.Overdue,
 		UnevaluatedAssets: counts.Unevaluated,
+		NotChecked:        counts.NotChecked,
 	}, counts.Indeterminate, "overdue upcoming actions"), nil
 }

@@ -156,8 +156,8 @@ Six executable skills guide you from install to real-environment evaluation. Eac
 ## Why not a scanner?
 
 CSPM tools scan for known-bad patterns. Stave verifies that
-invariants hold. It is deterministic, reproducible and mathematically
-grounded. It is a *verifier*, not scanner: proof, not heuristics.
+invariants hold for the data in your snapshot. It is deterministic and
+reproducible, and data that is missing is reported as undecided.
 
 Your AI agent has admin access. Your CSPM tool says you're compliant.
 
@@ -186,7 +186,7 @@ AI surface coverage spans [Bedrock](internal/controls/bedrock/) (agent, guardrai
 | **Access** | Require credentials + runtime access | Operate on an artifact, offline, credential-free |
 | **Trust** | Findings you trust on faith | Findings you can independently re-derive |
 
-Stave finds what your scanner cannot, the compound risks that exist in the relationships between individually-correct configurations.
+Stave finds compound risks that exist in the relationships between individually-correct configurations.
 
 ## Non-Goals
 
@@ -207,7 +207,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#non-goals).
 ## Catalog at a glance
 
 - **Built-in controls** across S3, IAM, VPC, EC2, RDS, Lambda, ECS, EKS, CloudTrail, KMS, OpenSearch, SageMaker, Bedrock, Cognito, and more.
-- **Ghost-reference controls** — cross-inventory detection of pointers to deleted resources (IAM → role, agent → Lambda, CNAME → S3 bucket). Single-resource scanners can't see absence.
+- **Ghost-reference controls** — cross-inventory detection of pointers to deleted resources (IAM → role, agent → Lambda, CNAME → S3 bucket). A check of one resource can't see absence.
 - **Compound chain definitions** — multi-step attack paths across identity, data, audit, and recovery surfaces, including AI agent identity (Bedrock + Lambda + S3 PHI, RAG → PHI, notebook → prod role).
 - **Compliance profiles** — HIPAA, CIS AWS v3.0, SOC 2, PCI-DSS v4.0, NIST 800-53, FedRAMP, GDPR, FFIEC, ISO 27001, NIST CSF 2.0.
 

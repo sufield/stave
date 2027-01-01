@@ -51,22 +51,39 @@ func NewFindingsCounter(loader EvaluationLoaderFunc) (*FindingsCounter, error) {
 	return &FindingsCounter{loadEvaluation: loader}, nil
 }
 
-// CountViolations loads an evaluation and returns its violation count (the
-// larger of summary.violations and the listed findings, compound included)
-// and its compound-finding count. Compound-only output lists no
-// single-control findings, so counting only the findings list would pass it.
-func (f *FindingsCounter) CountViolations(ctx context.Context, path string) (ViolationCounts, error) {
+// load loads an evaluation and refuses one that a filter flag left results out
+// of: its verdict could be wrong.
+func (f *FindingsCounter) load(ctx context.Context, path string) (*report.Assessment, error) {
 	eval, err := f.loadEvaluation(ctx, path)
+	if err != nil {
+		return nil, err
+	}
+	if err := eval.RequireUnfiltered(); err != nil {
+		return nil, fmt.Errorf("%s: %w: %w", path, err, appcontracts.ErrInvalidInput)
+	}
+	return eval, nil
+}
+
+// CountViolations loads an evaluation and returns its violation count, with
+// the findings that the file leaves out, and its compound-finding count.
+func (f *FindingsCounter) CountViolations(ctx context.Context, path string) (ViolationCounts, error) {
+	eval, err := f.load(ctx, path)
 	if err != nil {
 		return ViolationCounts{}, err
 	}
-	return ViolationCounts{Violations: eval.ViolationCount(), Compound: len(eval.ChainFindings), Unevaluated: len(eval.UnevaluatedAssets)}, nil
+	return ViolationCounts{
+		Violations:  eval.ViolationCount(),
+		Omitted:     eval.ViolationsOmitted,
+		Compound:    len(eval.ChainFindings),
+		Unevaluated: len(eval.UnevaluatedAssets),
+		NotChecked:  eval.NotChecked(),
+	}, nil
 }
 
 // CountIndeterminate loads an evaluation and returns how many results are
 // indeterminate (data missing).
 func (f *FindingsCounter) CountIndeterminate(ctx context.Context, path string) (int, error) {
-	eval, err := f.loadEvaluation(ctx, path)
+	eval, err := f.load(ctx, path)
 	if err != nil {
 		return 0, err
 	}
@@ -107,16 +124,16 @@ func NewBaselineComparer(
 }
 
 // CompareAgainstBaseline loads evaluation and baseline and compares their
-// single-control and compound findings. An evaluation that hides
-// single-control findings (compound-only output) cannot be compared: it
-// returns an invalid-input error rather than a pass that saw only part.
+// single-control and compound findings. An evaluation that leaves results out
+// cannot be compared: it returns an invalid-input error rather than a pass
+// that saw only part.
 func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (BaselineCounts, error) {
 	eval, err := b.loadEvaluation(ctx, evalPath)
 	if err != nil {
 		return BaselineCounts{}, fmt.Errorf("loading evaluation: %w", err)
 	}
-	if eval.HidesAtomicFindings() {
-		return BaselineCounts{}, fmt.Errorf("%s: %w: %w", evalPath, report.ErrAtomicFindingsHidden, appcontracts.ErrInvalidInput)
+	if err = eval.RequireAllResults(); err != nil {
+		return BaselineCounts{}, fmt.Errorf("%s: %w: %w", evalPath, err, appcontracts.ErrInvalidInput)
 	}
 	base, err := b.loadBaseline(ctx, baselinePath, kernel.KindBaseline)
 	if err != nil {
@@ -142,5 +159,6 @@ func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath,
 		New:         len(bc.Comparison.New),
 		Unevaluated: len(eval.UnevaluatedAssets),
 		Note:        evaluation.OldBaselineNote(records, newCompound),
+		NotChecked:  eval.NotChecked(),
 	}, nil
 }

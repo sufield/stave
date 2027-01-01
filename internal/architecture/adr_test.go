@@ -65,20 +65,6 @@ func TestADR002_ApplyUsesFacade(t *testing.T) {
 	}
 }
 
-func TestADR003_ExtensionsDTOIntegrity(t *testing.T) {
-	rt := reflect.TypeFor[evaluation.Extensions]()
-	f, ok := rt.FieldByName("Integrity")
-	if !ok {
-		t.Fatalf("ADR-003 violation: Extensions struct has no Integrity field.\n"+
-			"  Verified and unverified evaluations must produce different output.\n"+
-			"  See %s/ADR-003-extensions-dto-integrity.md", adrDir)
-	}
-	if f.Type.Kind() != reflect.Pointer {
-		t.Fatalf("ADR-003 violation: Extensions.Integrity should be a pointer (omittable), got %s.\n"+
-			"  See %s/ADR-003-extensions-dto-integrity.md", f.Type.Kind(), adrDir)
-	}
-}
-
 func TestADR004_CrossAssetChainsUseGlobalScope(t *testing.T) {
 	root := repoRoot(t)
 	chainsDir := filepath.Join(root, "internal", "chains")
@@ -122,23 +108,6 @@ func TestADR004_CrossAssetChainsUseGlobalScope(t *testing.T) {
 		}
 	}
 }
-
-func TestADR005_IntegrityFlagsReachApplycore(t *testing.T) {
-	root := repoRoot(t)
-	cmdData, err := os.ReadFile(filepath.Join(root, "cmd/apply/cmd.go"))
-	if err != nil {
-		t.Fatalf("read cmd/apply/cmd.go: %v", err)
-	}
-	if !strings.Contains(string(cmdData), "integrity-manifest") {
-		t.Fatalf("ADR-005 violation: cmd/apply/cmd.go does not define --integrity-manifest flag.\n"+
-			"  Integrity verification silently skipped without this flag.\n"+
-			"  See %s/ADR-005-integrity-applycore-path.md", adrDir)
-	}
-}
-
-// ADR-007 (attest verify prints why it failed) is enforced by
-// TestVerifyPrintsFailure in projects/stave-grc/internal/attest, where the
-// attest command now lives.
 
 func TestADR008_FixturesAreCommittedArtifacts(t *testing.T) {
 	root := repoRoot(t)

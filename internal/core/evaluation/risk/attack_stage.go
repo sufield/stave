@@ -2,6 +2,7 @@ package risk
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 
 	policy "github.com/sufield/stave/internal/core/controldef"
@@ -35,58 +36,67 @@ func AttackStages() []kernel.AttackStage {
 	return out
 }
 
-// BuildAttackStageSummary maps each attack stage to the worst severity
-// found across all findings. Stages with no findings are marked "PASS".
+// BuildAttackStageSummary gives each attack stage the first that applies:
+//   - its worst severity, if a check is a violation
+//   - UNDECIDED, if data is missing for a check
+//   - WITHIN LIMIT, if an asset is unsafe but still inside its time limit
+//   - PASS, if a check passed
+//   - NOT CHECKED
 //
-// failures is the slice of (control, asset) pairs with active violations.
-// lookup maps control IDs to their definitions for attack_stage metadata.
+// The number of undecided and of within-limit checks is next to it.
+// A control/asset pair must be in one list only. lookup gives the stage and
+// severity of each control. Markers don't count: they only record facts.
 func BuildAttackStageSummary(
-	failures []FailingControl,
+	violations, undecided, withinLimit, passed []FailingControl,
 	lookup map[kernel.ControlID]*policy.ControlDefinition,
 ) map[kernel.AttackStage]string {
-	// Track worst severity per stage, and which stages have any active
-	// failure at all. Presence is tracked separately from the worst
-	// severity because a failing control may carry SeverityNone (0),
-	// which is the zero value of the severity map and would otherwise be
-	// indistinguishable from "no failure here."
-	worstPerStage := make(map[kernel.AttackStage]policy.Severity)
-	failedStages := make(map[kernel.AttackStage]struct{})
-
-	for i := range failures {
-		cid := failures[i].ControlID
-		ctl, ok := lookup[cid]
-		if !ok {
-			continue
+	stageOf := func(id kernel.ControlID) kernel.AttackStage {
+		if ctl := lookup[id]; ctl != nil && !ctl.IsMarker() {
+			return ctl.AttackStage()
 		}
-		stage := ctl.AttackStage()
-		if stage == "" {
-			continue
-		}
-		failedStages[stage] = struct{}{}
-		sev := ctl.Severity
-		if sev > worstPerStage[stage] {
-			worstPerStage[stage] = sev
+		return ""
+	}
+	// A stage is in worst also if its violations have no severity.
+	worst := make(map[kernel.AttackStage]policy.Severity)
+	for i := range violations {
+		if stage := stageOf(violations[i].ControlID); stage != "" {
+			worst[stage] = max(worst[stage], lookup[violations[i].ControlID].Severity)
 		}
 	}
+	count := func(checks []FailingControl) map[kernel.AttackStage]int {
+		n := make(map[kernel.AttackStage]int)
+		for i := range checks {
+			n[stageOf(checks[i].ControlID)]++
+		}
+		return n
+	}
+	undecidedCount, withinCount, passCount := count(undecided), count(withinLimit), count(passed)
 
-	// Build summary with all known stages.
 	summary := make(map[kernel.AttackStage]string, len(allAttackStages))
 	for _, stage := range allAttackStages {
-		if _, ok := failedStages[stage]; !ok {
+		severity, violated := worst[stage]
+		n, within := undecidedCount[stage], withinCount[stage]
+		switch {
+		case violated && n > 0 && within > 0:
+			summary[stage] = fmt.Sprintf("%s (%d undecided, %d within limit)", severityLabel(severity), n, within)
+		case violated && n > 0:
+			summary[stage] = fmt.Sprintf("%s (%d undecided)", severityLabel(severity), n)
+		case violated && within > 0:
+			summary[stage] = fmt.Sprintf("%s (%d within limit)", severityLabel(severity), within)
+		case violated:
+			summary[stage] = severityLabel(severity)
+		case n > 0 && within > 0:
+			summary[stage] = fmt.Sprintf("UNDECIDED (%d), %d within limit", n, within)
+		case n > 0:
+			summary[stage] = fmt.Sprintf("UNDECIDED (%d)", n)
+		case within > 0:
+			summary[stage] = fmt.Sprintf("WITHIN LIMIT (%d)", within)
+		case passCount[stage] > 0:
 			summary[stage] = "PASS"
-			continue
+		default:
+			summary[stage] = "NOT CHECKED"
 		}
-		// Stage has an active failure: never report PASS. severityLabel
-		// returns "PASS" for SeverityNone, so floor the displayed
-		// severity at INFO to keep an active failure distinguishable
-		// from a clean stage.
-		sev := worstPerStage[stage]
-		if !sev.IsSet() {
-			sev = policy.SeverityInfo
-		}
-		summary[stage] = severityLabel(sev)
 	}
-
 	return summary
 }
 
@@ -126,6 +136,7 @@ func SortStagesByKillChain(stages []kernel.AttackStage) []kernel.AttackStage {
 	return out
 }
 
+// severityLabel is the label of a violation, so it is never PASS.
 func severityLabel(s policy.Severity) string {
 	switch s {
 	case policy.SeverityCritical:
@@ -136,9 +147,7 @@ func severityLabel(s policy.Severity) string {
 		return "MEDIUM"
 	case policy.SeverityLow:
 		return "LOW"
-	case policy.SeverityInfo:
-		return "INFO"
 	default:
-		return "PASS"
+		return "INFO"
 	}
 }

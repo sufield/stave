@@ -2,6 +2,9 @@
 
 Stave evaluates `obs.v0.1` JSON snapshots. Three ways to produce them.
 
+[Collect snapshots](../how-to/collect-snapshots.md) says what to collect, how to do it
+without slowing down the account's other tools, and what to do when a call fails.
+
 ## Option 1: aws CLI + jq
 
 Capture directly from the AWS APIs using the included collector script.
@@ -20,7 +23,8 @@ See [integrations/steampipe/](../../internal/integrations/steampipe/) for setup.
 
 ## Option 3: AWS Config
 
-Convert AWS Config snapshots to `obs.v0.1`.
+Not required: use it only if you already pay for AWS Config. Convert AWS Config
+snapshots to `obs.v0.1`.
 See [integrations/aws-config/](../../internal/integrations/aws-config/) for setup.
 
 ## Multi-source aggregation

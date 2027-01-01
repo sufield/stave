@@ -17,13 +17,13 @@ func TestLocalFileTracer_EndToEnd(t *testing.T) {
 	span1 := tracer.BeginAssessment("bucket-private", "CTL.S3.PUBLIC.001")
 	span1.RecordStep("exemption_check", nil, map[string]any{"exempted": false})
 	span1.RecordStep("predicate_evaluation", map[string]any{
-		"currently_unsafe": false,
+		"currently_matched": false,
 	}, map[string]any{
 		"matched": false,
 	})
 	span1.RecordStep("verdict_decision", nil, map[string]any{
 		"verdict": "PASS",
-		"reason":  "predicate not matched — resource is compliant",
+		"reason":  "the unsafe condition does not hold",
 	})
 	span1.SetVerdict("PASS", "HIGH")
 	span1.End()
@@ -32,7 +32,7 @@ func TestLocalFileTracer_EndToEnd(t *testing.T) {
 	span2 := tracer.BeginAssessment("bucket-public", "CTL.S3.PUBLIC.001")
 	span2.RecordStep("exemption_check", nil, map[string]any{"exempted": false})
 	span2.RecordStep("predicate_evaluation", map[string]any{
-		"currently_unsafe": true,
+		"currently_matched": true,
 	}, map[string]any{
 		"matched": true,
 	})

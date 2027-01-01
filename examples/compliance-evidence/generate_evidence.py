@@ -41,11 +41,11 @@ def load_framework(framework_name: str) -> dict:
 
 
 def load_results(findings_path: Path, trace_path: Path) -> dict:
-    """Sort Stave's results into failed, undecided and passed control IDs."""
+    """Sort Stave's results into failed, undecided, within-limit and passed control IDs."""
     output = json.loads(findings_path.read_text())
-    if output.get("atomic_findings_omitted"):
-        sys.exit(f"error: {findings_path} leaves findings out, so a failed control would look "
-                 "like a passed one. Run stave apply again with --include-atomic.")
+    if output.get("atomic_findings_omitted") or output.get("violations_omitted"):
+        sys.exit(f"error: {findings_path} leaves findings out, so a failed control would not look "
+                 "failed. Run stave apply again with --include-atomic, without --indeterminate-only.")
     trace: dict = {}
     for a in json.loads(trace_path.read_text())["assessments"]:
         if a["verdict"] not in ("NOT_APPLICABLE", "SKIPPED"):
@@ -59,10 +59,12 @@ def load_results(findings_path: Path, trace_path: Path) -> dict:
         sys.exit(f"error: {trace_path} doesn't contain {unknown[0]}, which {findings_path} reports. "
                  "Both files must come from the same run of stave apply.")
     # The trace has a verdict per resource. Only controls with nothing but PASS passed.
-    undecided |= {cid for cid, verdicts in trace.items() if verdicts != {"PASS"}}
+    undecided |= {cid for cid, verdicts in trace.items() if verdicts - {"PASS", "WITHIN_LIMIT"}}
     undecided -= failed
-    return {"findings": findings, "failed": failed, "undecided": undecided,
-            "passed": trace.keys() - failed - undecided}
+    # Unsafe now, but still inside the control's time limit: no violation yet, and no pass.
+    within_limit = {cid for cid, verdicts in trace.items() if "WITHIN_LIMIT" in verdicts} - failed - undecided
+    return {"findings": findings, "failed": failed, "undecided": undecided, "within_limit": within_limit,
+            "passed": trace.keys() - failed - undecided - within_limit}
 
 
 # =====================================================
@@ -107,13 +109,15 @@ def scan_catalog(catalog_root: Path, metadata_field: str) -> dict:
 # =====================================================
 def evaluate_control(reg_id: str, reg_def: dict, stave_ids: list, results: dict) -> dict:
     """Return the evidence + status block for one regulatory control."""
-    counts = {k: len(results[k].intersection(stave_ids)) for k in ("failed", "undecided", "passed")}
+    counts = {k: len(results[k].intersection(stave_ids)) for k in ("failed", "undecided", "within_limit", "passed")}
     counts["not_evaluated"] = len(stave_ids) - sum(counts.values())
 
     if counts["failed"]:
         status = "non_compliant"
     elif counts["undecided"]:
         status = "undecided"
+    elif counts["within_limit"]:
+        status = "within_limit"
     elif counts["passed"]:
         status = "compliant"
     elif stave_ids:
@@ -140,6 +144,7 @@ LABEL = {
     "compliant": "PASS",
     "non_compliant": "FAIL",
     "undecided": "UNDECIDED",
+    "within_limit": "WITHIN LIMIT",
     "not_evaluated": "NOT EVALUATED",
     "no_control": "NO CONTROL",
 }
@@ -169,6 +174,8 @@ def write_evidence_packet(report: dict, out_path: Path) -> None:
     lines.append(f"| Compliant | {s['compliant']} |")
     lines.append(f"| Non-compliant | {s['non_compliant']} |")
     lines.append(f"| Undecided (data is missing) | {s['undecided']} |")
+    if s["within_limit"]:
+        lines.append(f"| Within a time limit (unsafe now, no violation yet) | {s['within_limit']} |")
     lines.append(f"| Not evaluated (nothing to check in the snapshot) | {s['not_evaluated']} |")
     lines.append(f"| No Stave control | {s['no_control']} |")
     lines.append("")
@@ -186,7 +193,9 @@ def write_evidence_packet(report: dict, out_path: Path) -> None:
         c = ctrl["counts"]
         lines.append(
             f"**Mapped Stave controls:** {len(ctrl['stave_controls'])} "
-            f"({c['failed']} failed, {c['undecided']} undecided, {c['passed']} passed, "
+            f"({c['failed']} failed, {c['undecided']} undecided, "
+            + (f"{c['within_limit']} within the time limit, " if c["within_limit"] else "")
+            + f"{c['passed']} passed, "
             f"{c['not_evaluated']} not evaluated)."
         )
         lines.append("")
@@ -209,7 +218,7 @@ def write_control_matrix(report: dict, out_path: Path) -> None:
         writer.writerow([
             "regulatory_id", "title", "status", "stave_controls",
             "findings_count", "failed_controls", "undecided_controls",
-            "passed_controls", "not_evaluated_controls",
+            "within_limit_controls", "passed_controls", "not_evaluated_controls",
         ])
         for ctrl in report["controls"]:
             c = ctrl["counts"]
@@ -219,7 +228,7 @@ def write_control_matrix(report: dict, out_path: Path) -> None:
                 ctrl["status"],
                 "; ".join(ctrl["stave_controls"]),
                 len(ctrl["findings"]),
-                c["failed"], c["undecided"], c["passed"], c["not_evaluated"],
+                c["failed"], c["undecided"], c["within_limit"], c["passed"], c["not_evaluated"],
             ])
 
 
@@ -232,7 +241,8 @@ def write_executive_summary(report: dict, out_path: Path) -> None:
     lines.append(f"- Date: {report['generated_at'][:10]}")
     lines.append(f"- Compliance posture: **{s['compliant']} of {s['total']} requirements compliant ({pct:.0f}%)**")
     lines.append(f"- Not met: {s['non_compliant']} non-compliant, {s['undecided']} undecided, "
-                 f"{s['not_evaluated']} not evaluated, {s['no_control']} without a Stave control")
+                 + (f"{s['within_limit']} within a time limit, " if s["within_limit"] else "")
+                 + f"{s['not_evaluated']} not evaluated, {s['no_control']} without a Stave control")
     lines.append(f"- Scope: {report['scope']}")
     lines.append("")
     if s["non_compliant"]:
@@ -255,6 +265,16 @@ def write_executive_summary(report: dict, out_path: Path) -> None:
             if ctrl["status"] == "undecided":
                 lines.append(f"- {ctrl['regulatory_id']}: {ctrl['title']} — "
                              f"{ctrl['counts']['undecided']} undecided control(s)")
+        lines.append("")
+    if s["within_limit"]:
+        lines.append("## Within a time limit")
+        lines.append("")
+        lines.append("A resource is unsafe now, but still inside the time limit of the control.")
+        lines.append("")
+        for ctrl in report["controls"]:
+            if ctrl["status"] == "within_limit":
+                lines.append(f"- {ctrl['regulatory_id']}: {ctrl['title']} — "
+                             f"{ctrl['counts']['within_limit']} control(s)")
         lines.append("")
     if s["not_evaluated"] or s["no_control"]:
         lines.append("## No evidence")
@@ -285,7 +305,7 @@ def generate(args: argparse.Namespace) -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     rows: list = []
-    summary = {"total": 0, "compliant": 0, "non_compliant": 0, "undecided": 0, "not_evaluated": 0, "no_control": 0}
+    summary = {"total": 0, "compliant": 0, "non_compliant": 0, "undecided": 0, "within_limit": 0, "not_evaluated": 0, "no_control": 0}
     for reg_id, reg_def in framework.get("controls", {}).items():
         # Some YAML keys carry dot+paren chars (HIPAA "164.312(a)(1)"); prefix-match
         # the inverted-index keys to catch trailing whitespace etc.

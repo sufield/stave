@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T175142Z-6d629d6",
+    "tool_version": "edge-20270101T012815Z-55d98ea-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "dc22b6fe3206dca1fdda772ee929e95ec8c40c8f8120b2715161ab23a137f093"
     },
-    "policy_fingerprint": "c519430e51ba16978a00b057b2c8e56fb9f68a1ed549d2f6c2153e9be8863d53",
+    "policy_fingerprint": "a5700f5665dafbbc22e177653247af036775e4a688ff2ed270f8c01eb3c1c120",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -1774,6 +1774,42 @@
   ],
   "indeterminate": [
     {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "shopify-owned-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "shopify-owned-2",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
+      "control_id": "CTL.S3.ACCESS.001",
+      "control_name": "No Unauthorized Cross-Account Access",
+      "severity": "high",
+      "asset_id": "shopify-writeable-1",
+      "asset_type": "aws_s3_bucket",
+      "verdict": "INDETERMINATE",
+      "missing_fields": [
+        "storage.access.external_account_ids"
+      ],
+      "gap_cause": "derived_gap"
+    },
+    {
       "control_id": "CTL.S3.ACCESS.002",
       "control_name": "No Wildcard Principal Policies",
       "severity": "high",
@@ -2540,7 +2576,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2677869545",
       "observations": "observations"
     }
   }

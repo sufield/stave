@@ -742,10 +742,11 @@
           "type": "string",
           "enum": [
             "holding",
+            "within_limit",
             "undecided",
             "not_evaluated"
           ],
-          "description": "\"holding\": it was evaluated and passes. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
+          "description": "\"holding\": it was evaluated and passes. \"within_limit\": an asset in the scope is unsafe now, but still inside the control's time limit. \"undecided\": data is missing, so the chain may already be complete. \"not_evaluated\": no asset in the scope was judged by it."
         },
         "controls_failing": {
           "type": "array",

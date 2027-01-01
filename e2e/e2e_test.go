@@ -115,7 +115,7 @@ func TestE2E(t *testing.T) {
 // caseEnv is the environment for every stave run: the assessment cache
 // is off so a case tests evaluation, never a result cached by an earlier
 // run or another case.
-var caseEnv = append(os.Environ(), "STAVE_DISABLE_ASSESSMENT_CACHE=1")
+var caseEnv = append(os.Environ(), "STAVE_ASSESSMENT_CACHE=")
 
 func buildBinary(t *testing.T) string {
 	t.Helper()

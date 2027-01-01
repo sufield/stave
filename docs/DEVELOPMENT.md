@@ -39,7 +39,7 @@ internal/
   core/                 Domain — pure business logic, ZERO infrastructure imports
     kernel/             Shared primitives (ControlID, AssetID, Digest, etc.)
     evaluation/         Evaluation engine, compliance logic
-    report/             Output models (Assessment, Attestation, Readiness)
+    report/             Output models (Assessment, Comparison, Readiness)
     controldef/         Control definition model
     asset/              Asset model
     predicate/          Predicate types
@@ -52,7 +52,7 @@ internal/
   app/                  Use cases — orchestration layer (65+ packages)
     eval/               Evaluation orchestration
     fix/                Remediation loop
-    attestation/        Before/after comparison
+    comparison/         Before/after comparison
     readiness/          Pre-flight assessment
     ...
   adapters/             Infrastructure — implements ports (25+ packages)
@@ -268,7 +268,7 @@ Golden diff categories (from `regengoldens`):
 | Target | What It Does |
 |--------|-------------|
 | `make check` | All checks (fmt, vet, lint, terminology, deadcode, test) |
-| `make ci` | CI pipeline (tidy, check, build) |
+| `make ci` | CI pipeline (tidy, check, build, agent tool wrapper, sync guard) |
 | `make run` | Run with default fixtures |
 | `make run-now` | Run with fixed time for deterministic output |
 | `make parallelize PKG=...` | Insert `t.Parallel()` into tests |
@@ -334,15 +334,15 @@ make test-shard SHARD=3   # everything else (~150 packages)
 ## Project Layout
 
 ```
-controls/               Canonical control YAML files (86 domains, 2908 controls)
-chains/                 Compound chain YAML definitions (622 chains)
+internal/controls/      Canonical control YAML files (counts: docs/metrics.yaml)
+internal/chains/        Compound chain YAML definitions
 schemas/                JSON schemas (obs, ctrl, output, diagnose, finding)
 data/
-  frameworks/           Compliance framework YAMLs (8 frameworks)
+  frameworks/           Compliance framework YAMLs
   alternatives/         Alternative tool inventories
 contracts/
   steampipe/            Steampipe→Stave mapping YAMLs
-testdata/e2e/           E2E test fixtures (2687 fixtures)
+testdata/e2e/           E2E test fixtures
 examples/               Reference implementations and demos
 experiments/            Experimental scripts
 integrations/           Third-party integration configs (GitHub Actions, Atlantis, etc.)
@@ -370,7 +370,7 @@ Two mechanisms:
    `testdata/<fixture>.golden`. Regenerate with `UPDATE_GOLDEN=1`.
 2. **E2E fixture goldens**: `regengoldens` tool runs the stave binary
    per fixture. Files: `expected.out.json`, `expected.summary.json`
-   (attestation cases only), `expected.findings.count`, `expected.exit`,
+   (`stave diff` cases only), `expected.findings.count`, `expected.exit`,
    `golden.json`. `expected.list_lengths.json` pins list lengths
    (`indeterminate`, `unevaluated_assets`) by hand.
 

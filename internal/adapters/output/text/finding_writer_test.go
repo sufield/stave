@@ -146,38 +146,22 @@ func TestFindingWriter_ViolationDomainSummary(t *testing.T) {
 			EvaluatedState:    "deployed",
 		},
 		Findings: []evaluation.Finding{
-			{
-				ControlID:          "CTL.S3.PUBLIC.001",
-				ControlName:        "No Public Bucket Access",
-				ControlDescription: "Bucket must not be public",
-				AssetID:            "res-1",
-				AssetType:          kernel.AssetType("storage_bucket"),
-				AssetVendor:        kernel.Vendor("aws"),
-			},
-			{
-				ControlID:          "CTL.UNKNOWN.001",
-				ControlName:        "Unknown Domain Rule",
-				ControlDescription: "Test unknown domain fallback",
-				AssetID:            "res-2",
-				AssetType:          kernel.AssetType(""),
-				AssetVendor:        kernel.Vendor("aws"),
-			},
+			{ControlID: "CTL.S3.PUBLIC.001", AssetID: "res-1", AssetType: "aws_s3_bucket"},
+			{ControlID: "CTL.S3.ACCEPTED.001", AssetID: "res-1", AssetType: "aws_s3_bucket",
+				Status: evaluation.FindingSuppressed, InconclusiveReason: "a field is missing"},
+			{ControlID: "CTL.UNKNOWN.001", AssetID: "res-2"},
 		},
+		IndeterminateFindings: []evaluation.Finding{
+			{ControlID: "CTL.S3.LOG.001", AssetID: "res-1", AssetType: "aws_s3_bucket", InconclusiveReason: "a field is missing"},
+			{ControlID: "CTL.IAM.KEY.001", AssetID: "role", AssetType: "aws_iam_role", InconclusiveReason: "a field is missing"},
+		},
+		// The verdict of a check with a missing field can be a violation, and so
+		// can that of a marker, which has no finding.
 		Checks: []evaluation.ResourceCheck{
-			{
-				ControlID:   "CTL.S3.PUBLIC.001",
-				AssetID:     "res-1",
-				AssetType:   kernel.AssetType("storage_bucket"),
-				AssetDomain: "aws_s3",
-				Verdict:     evaluation.VerdictViolation,
-			},
-			{
-				ControlID:   "CTL.UNKNOWN.001",
-				AssetID:     "res-2",
-				AssetType:   kernel.AssetType(""),
-				AssetDomain: "",
-				Verdict:     evaluation.VerdictViolation,
-			},
+			{ControlID: "CTL.S3.PUBLIC.001", AssetID: "res-1", AssetDomain: "aws_s3", Verdict: evaluation.VerdictViolation},
+			{ControlID: "CTL.S3.LOG.001", AssetID: "res-1", AssetDomain: "aws_s3", Verdict: evaluation.VerdictViolation},
+			{ControlID: "CTL.S3.TAG.001", AssetID: "res-1", AssetDomain: "aws_s3", Verdict: evaluation.VerdictViolation},
+			{ControlID: "CTL.UNKNOWN.001", AssetID: "res-2", Verdict: evaluation.VerdictViolation},
 		},
 	}
 
@@ -191,7 +175,7 @@ func TestFindingWriter_ViolationDomainSummary(t *testing.T) {
 	}
 
 	out := string(data)
-	for _, want := range []string{"By domain:", "- aws_s3: 1", "- unknown: 1"} {
+	for _, want := range []string{"By domain:", "- aws_iam: 0 (1 undecided)\n", "- aws_s3: 1 (2 undecided)\n", "- unknown: 1\n"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("missing %q in output:\n%s", want, out)
 		}

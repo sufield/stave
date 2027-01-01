@@ -2,11 +2,6 @@ package observations
 
 import (
 	"context"
-	"crypto/ed25519"
-	"crypto/x509"
-	"encoding/hex"
-	"encoding/json"
-	"encoding/pem"
 	"errors"
 	"os"
 	"path/filepath"
@@ -15,10 +10,7 @@ import (
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 
-	"github.com/sufield/stave/internal/adapters/integrity"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
-	"github.com/sufield/stave/internal/core/evaluation"
-	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // TestObservationLoader_RejectsMissingSchemaVersion tests that LoadSnapshots returns an error
@@ -276,150 +268,6 @@ func TestObservationLoader_RejectsWhitespaceVendor(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "vendor") {
 		t.Errorf("error should mention vendor, got: %s", err.Error())
-	}
-}
-
-func TestObservationLoader_IntegrityManifest_Success(t *testing.T) {
-	obsDir := t.TempDir()
-	content := `{
-  "schema_version": "obs.v0.1",
-  "captured_at": "2026-01-01T00:00:00Z",
-  "assets": [
-    {"id": "res-1", "type": "storage_bucket", "vendor": "aws", "properties": {}}
-  ]
-}`
-	if err := os.WriteFile(filepath.Join(obsDir, "snapshot.json"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	loader := NewObservationLoader()
-	seedResult, err := loader.LoadSnapshots(context.Background(), obsDir)
-	if err != nil {
-		t.Fatalf("seed load failed: %v", err)
-	}
-	hashes := seedResult.Hashes
-	if hashes == nil {
-		t.Fatal("expected input hashes")
-	}
-
-	manifestPath := filepath.Join(t.TempDir(), "manifest.json")
-	manifest := integrity.Manifest{Files: hashes.Files, Overall: hashes.Overall}
-	data, err := json.Marshal(manifest)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(manifestPath, data, 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	loader2 := NewObservationLoader(WithIntegrityCheck(manifestPath, ""))
-	if _, err := loader2.LoadSnapshots(context.Background(), obsDir); err != nil {
-		t.Fatalf("expected successful integrity verification, got: %v", err)
-	}
-}
-
-func TestObservationLoader_IntegrityManifest_HashMismatch(t *testing.T) {
-	obsDir := t.TempDir()
-	content := `{
-  "schema_version": "obs.v0.1",
-  "captured_at": "2026-01-01T00:00:00Z",
-  "assets": [
-    {"id": "res-1", "type": "storage_bucket", "vendor": "aws", "properties": {}}
-  ]
-}`
-	if err := os.WriteFile(filepath.Join(obsDir, "snapshot.json"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	loader := NewObservationLoader()
-	seedResult, err := loader.LoadSnapshots(context.Background(), obsDir)
-	if err != nil {
-		t.Fatalf("seed load failed: %v", err)
-	}
-	hashes := seedResult.Hashes
-	manifestFiles := map[evaluation.FilePath]kernel.Digest{"snapshot.json": kernel.Digest(strings.Repeat("a", 64))}
-	if hashes == nil {
-		t.Fatal("expected input hashes")
-	}
-	manifest := integrity.Manifest{Files: manifestFiles, Overall: hashes.Overall}
-
-	manifestPath := filepath.Join(t.TempDir(), "manifest.json")
-	data, _ := json.Marshal(manifest)
-	if writeErr := os.WriteFile(manifestPath, data, 0644); writeErr != nil {
-		t.Fatal(writeErr)
-	}
-
-	loader2 := NewObservationLoader(WithIntegrityCheck(manifestPath, ""))
-	_, err = loader2.LoadSnapshots(context.Background(), obsDir)
-	if err == nil {
-		t.Fatal("expected integrity verification error")
-	}
-	if !errors.Is(err, integrity.ErrIntegrityViolation) {
-		t.Fatalf("expected ErrIntegrityViolation, got: %v", err)
-	}
-}
-
-func TestObservationLoader_SignedIntegrityManifest_Success(t *testing.T) {
-	obsDir := t.TempDir()
-	content := `{
-  "schema_version": "obs.v0.1",
-  "captured_at": "2026-01-01T00:00:00Z",
-  "assets": [
-    {"id": "res-1", "type": "storage_bucket", "vendor": "aws", "properties": {}}
-  ]
-}`
-	if err := os.WriteFile(filepath.Join(obsDir, "snapshot.json"), []byte(content), 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	loader := NewObservationLoader()
-	seedResult, err := loader.LoadSnapshots(context.Background(), obsDir)
-	if err != nil {
-		t.Fatalf("seed load failed: %v", err)
-	}
-	hashes := seedResult.Hashes
-	if hashes == nil {
-		t.Fatal("expected input hashes")
-	}
-	manifest := integrity.Manifest{Files: hashes.Files, Overall: hashes.Overall}
-	manifestBytes, err := manifest.CanonicalBytes()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	pub, priv, err := ed25519.GenerateKey(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	signature := ed25519.Sign(priv, manifestBytes)
-	signed := integrity.SignedManifest{
-		Manifest:  manifest,
-		Signature: kernel.Signature(hex.EncodeToString(signature)),
-	}
-	signedBytes, err := json.Marshal(signed)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	pubPKIX, err := x509.MarshalPKIXPublicKey(pub)
-	if err != nil {
-		t.Fatal(err)
-	}
-	pubPEM := pem.EncodeToMemory(&pem.Block{Type: "PUBLIC KEY", Bytes: pubPKIX})
-
-	tmp := t.TempDir()
-	manifestPath := filepath.Join(tmp, "signed-manifest.json")
-	pubPath := filepath.Join(tmp, "manifest.pub.pem")
-	if err := os.WriteFile(manifestPath, signedBytes, 0644); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(pubPath, pubPEM, 0644); err != nil {
-		t.Fatal(err)
-	}
-
-	loader2 := NewObservationLoader(WithIntegrityCheck(manifestPath, pubPath))
-	if _, err := loader2.LoadSnapshots(context.Background(), obsDir); err != nil {
-		t.Fatalf("expected signed integrity verification success, got: %v", err)
 	}
 }
 
