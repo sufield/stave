@@ -184,3 +184,6 @@ tests:
       properties:
         identity:
           kind: role
+          trust:
+            oidc:
+              has_oidc_trust: false
