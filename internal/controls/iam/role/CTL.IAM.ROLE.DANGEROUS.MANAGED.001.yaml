@@ -85,8 +85,8 @@ tests:
           kind: role
           policies:
             has_dangerous_managed_policy: false
-  - name: "role with null dangerous flag passes"
-    verdict: PASS
+  - name: "role with null dangerous flag is undecided"
+    verdict: INCONCLUSIVE
     asset:
       asset_id: "arn:aws:iam::123456789012:role/legacy-role"
       asset_type: aws_iam_role
@@ -96,3 +96,12 @@ tests:
           kind: role
           policies:
             has_dangerous_managed_policy: null
+  - name: "role with no managed policy data is undecided"
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:iam::123456789012:role/no-policy-data"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
