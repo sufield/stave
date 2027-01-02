@@ -56,7 +56,7 @@ func (l *ObservationLoader) parseBundle(data []byte) ([]asset.Snapshot, error) {
 		if issues.Failed() {
 			return nil, &appcontracts.FixableError{
 				Err:    fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
-				Fix:    schemaFix(entry, "bundle entry "+source),
+				Fix:    schemaFix("bundle entry " + source),
 				Reason: "Each bundle entry must match the obs.v0.1 schema, as a single snapshot file must, so a malformed entry could hide findings.",
 			}
 		}

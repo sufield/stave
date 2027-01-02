@@ -74,6 +74,7 @@ func register() {
 	derive.VPCCIDRTypes.NetworkACL = "aws_vpc_network_acl"
 	derive.BucketAPTypes.Bucket = "aws_s3_bucket"
 	derive.BucketAPTypes.AccessPoint = "aws_s3_access_point"
+	derive.IAMRoleType = "aws_iam_role"
 
 	remediation.TypeTokens["aws_s3_bucket"] = []remediation.TokenDef{
 		{Placeholder: "<bucket>"},

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "132410b324abc543dc3b68b57d12a95985ededf20a1e0a3273551872d7a7f617"
     },
-    "policy_fingerprint": "409e18969681f823580703b80f2f74c33d36cd0e4ef2e66351dd27796cfc3994",
+    "policy_fingerprint": "853b04f109776174aaa91020db4d10510ea9c5a474c4c8272c6105d481238135",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -161,13 +161,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set database.encryption.require_ssl to true"
-          },
-          {
-            "path": "database.kind",
-            "current_value": "rds_instance",
-            "required_value": "any value other than rds_instance",
-            "has_safe_default": false,
-            "description": "Change database.kind away from rds_instance"
           }
         ]
       },
@@ -334,7 +327,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens607137811",
       "observations": "observations"
     }
   }

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "ed5adbd782abc369cbd97dc9275d59480ca01d9bc7e607e62fbc264312afd8fc"
     },
-    "policy_fingerprint": "324df83a192791740ddfe6d0ed236b0498bbce12d677589ec7a94327c84e3e06",
+    "policy_fingerprint": "81bdf0b078c9187b75f1a7e135c9f229bad7b24d129c160ee17a43948e328ce1",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -160,13 +160,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set compute.ec2.imds_hop_limit_excessive to false"
-          },
-          {
-            "path": "compute.kind",
-            "current_value": "instance",
-            "required_value": "any value other than instance",
-            "has_safe_default": false,
-            "description": "Change compute.kind away from instance"
           }
         ]
       },
@@ -332,7 +325,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens3821617447",
       "observations": "observations"
     }
   }

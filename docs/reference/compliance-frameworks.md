@@ -1,12 +1,12 @@
 # Compliance Frameworks
 
-Stave maps controls to compliance frameworks. Each framework directory
-contains YAML mappings from framework requirements to Stave control IDs.
+Stave maps controls to compliance frameworks. Each directory or page below
+maps a framework's requirements to Stave control IDs.
 
 ## Supported Frameworks
 
-| Framework | Directory | Controls Mapped |
-|-----------|-----------|-----------------|
+| Framework | Directory or page | Parts |
+|-----------|-------------------|-------|
 | NIST 800-53 | [nist-800-53/](../nist-800-53/README.md) | AC, AU, CM, IA, IR, MP, RA, SA, SC, SI |
 | NIST CSF 2.0 | [nist-csf-2/](../nist-csf-2/README.md) | Govern, Identify, Protect, Detect, Respond, Recover |
 | ISO 27001 | [iso27001/](../iso27001/README.md) | Organizational, People, Physical, Technological |
@@ -18,9 +18,10 @@ contains YAML mappings from framework requirements to Stave control IDs.
 ## Framework checklists
 
 [`data/frameworks/`](../../data/README.md) holds checklists: each lists
-a framework's checkable items and the Stave controls that cover them.
-Each item names its covering controls, so the file itself shows what the
-catalog covers. `stave-grc compliance` doesn't read these files.
+a framework's checkable items. Most don't say which Stave controls cover an
+item. Only `cross-account-v1.yaml`, `iam-privilege-escalation.yaml` and
+`openai-hf-incident-2026.yaml` name controls, in the item's description.
+`stave-grc compliance` doesn't read these files.
 
 | Checklist | File | Items |
 |-----------|------|-------|
@@ -31,7 +32,7 @@ catalog covers. `stave-grc compliance` doesn't read these files.
 | Cross-Account Mechanism Coverage v1 | `cross-account-v1.yaml` | 64 |
 | CSA AI Controls Matrix | `csa-aicm-v1.1.yaml` | 247 |
 | CSA Cloud Controls Matrix v4.0 | `csa-ccm-v4.yaml` | 53 |
-| IAM Privilege Escalation (Pacu `iam__privesc_scan`) | `iam-privilege-escalation.yaml` | 26 |
+| IAM Privilege Escalation Denominator (Pacu `iam__privesc_scan`) | `iam-privilege-escalation.yaml` | 26 |
 | AWS KMS Integrated Services 2026 | `kms-integrations-2026.yaml` | 117 |
 | OpenAI Hugging Face Incident Coverage July 2026 | `openai-hf-incident-2026.yaml` | 17 |
 | Prowler AWS Checks (v4.x) | `prowler-aws.yaml` | 59 |
@@ -48,7 +49,7 @@ stave-grc compliance --verify-mapping
 
 # doctest:skip — compliance and export require an observation snapshot
 # Check posture against a framework
-stave-grc compliance --framework aicm-v1.1 --snapshot observations.json
+stave-grc compliance --framework aicm-v1.1 --snapshot ./observations
 
 # Export compliance evidence
 stave-grc export compliance --snapshot observations.json --profile hipaa

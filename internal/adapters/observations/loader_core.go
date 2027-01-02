@@ -157,7 +157,7 @@ func (l *ObservationLoader) processShaped(data []byte, source string, shape file
 	if issues.Failed() {
 		return nil, "", &appcontracts.FixableError{
 			Err:    fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
-			Fix:    schemaFix(data, source),
+			Fix:    schemaFix(source),
 			Reason: "Stave evaluates only snapshots that match the obs.v0.1 schema, so a malformed snapshot could hide findings.",
 		}
 	}
@@ -182,14 +182,8 @@ func (l *ObservationLoader) processShaped(data []byte, source string, shape file
 }
 
 // schemaFix says how to repair a snapshot that fails the schema.
-func schemaFix(data []byte, where string) string {
-	var snap struct {
-		Attestation json.RawMessage `json:"attestation"`
-	}
-	if json.Unmarshal(data, &snap) == nil && snap.Attestation != nil {
-		return `Remove the "attestation" field from ` + where + ", then rerun. Stave does not check signatures: verify the file with your own tool first."
-	}
-	return "Add or correct the fields listed above in " + where + ", then rerun."
+func schemaFix(where string) string {
+	return "Add, correct or remove the fields listed above in " + where + ", then rerun."
 }
 
 func buildInputHashes(fileHashes map[string]string) *evaluation.InputHashes {

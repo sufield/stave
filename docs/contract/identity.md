@@ -35,6 +35,14 @@ For IAM evaluation, these property namespaces are the stability surface.
 | `identity.user.reachable_resources_count` | int | Resources reachable through user's attached and inline policies |
 | `identity.user.sensitive_resource_count` | int | Sensitive resources (PHI/PII/confidential) reachable through user's policies |
 
+### Role-level (`aws_iam_role`)
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `identity.kind` | string | `"role"` — discriminator |
+| `identity.policies.has_admin_access` | bool | Role has full admin access. Leave it out when the snapshot can't tell |
+| `identity.role.is_service_linked` | bool | AWS service-linked role. Stave sets it to `true` when the asset's id is an ARN with the path `role/aws-service-role/`, so collectors don't need to write it |
+
 ### Password policy (`aws_iam_password_policy`)
 
 | Field | Type | Description |

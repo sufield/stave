@@ -7,9 +7,12 @@ package docsverify
 
 import (
 	"context"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -41,6 +44,8 @@ func TestDocumentationCommands(t *testing.T) {
 	if len(mdFiles) == 0 {
 		t.Fatalf("no .md files found in %s", docsDir)
 	}
+	readme := filepath.Join(repoRoot, "README.md")
+	mdFiles = append(mdFiles, readme)
 
 	var total, skipped, tested int
 	for _, file := range mdFiles {
@@ -58,6 +63,9 @@ func TestDocumentationCommands(t *testing.T) {
 
 		relFile, _ := filepath.Rel(repoRoot, file)
 		for _, cmd := range commands {
+			if file == readme && len(cmd.ExitCodes) == 0 {
+				continue // README.md also has commands for the reader's own snapshot
+			}
 			total++
 			subcommand := "unknown"
 			if fields := strings.Fields(cmd.Command); len(fields) > 1 {
@@ -101,16 +109,44 @@ func TestDocumentationCommands(t *testing.T) {
 					return
 				}
 
-				// Exit 3 = violations found = success for apply
-				if exitCode != 0 && exitCode != 3 {
-					t.Errorf("%s:%d exit %d\nCommand: %s\nOutput:\n%s",
-						relFile, cmd.Line, exitCode, cmd.Command, truncate(output, 500))
+				want := cmd.ExitCodes
+				if len(want) == 0 {
+					want = []int{0, 3} // the page doesn't say: 3 means violations found
+				}
+				if !slices.Contains(want, exitCode) {
+					t.Errorf("%s:%d exit %d, want one of %v\nCommand: %s\nOutput:\n%s",
+						relFile, cmd.Line, exitCode, want, cmd.Command, truncate(output, 500))
 				}
 			})
 		}
 	}
 
 	t.Logf("docs: %d commands found, %d tested, %d skipped", total, tested, skipped)
+}
+
+// The table in collect-snapshots.md says how each case of its example ends.
+func TestCollectSnapshotsExample(t *testing.T) {
+	repoRoot := findRepoRoot(t)
+	run := exec.Command("bash", "docs/how-to/collect-snapshots/run.sh")
+	run.Dir = repoRoot
+	run.Env = append(os.Environ(), "STAVE="+buildBinary(t, repoRoot))
+	out, err := run.CombinedOutput()
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	ended := regexp.MustCompile(`(?s)=== ([a-z-]+)\n.*?\nexit (\d+)\n`).FindAllStringSubmatch(string(out), -1)
+	got := map[string]string{}
+	for _, m := range ended {
+		got[m[1]] = m[2]
+	}
+	want := map[string]string{}
+	page := readDoc(t, "docs/how-to/collect-snapshots.md")
+	for _, m := range regexp.MustCompile("(?m)^\\| `([a-z-]+)` \\|.*, exit (\\d+) \\|$").FindAllStringSubmatch(page, -1) {
+		want[m[1]] = m[2]
+	}
+	if len(want) == 0 || !maps.Equal(got, want) {
+		t.Errorf("the example ends with %v, the page says %v", got, want)
+	}
 }
 
 func truncate(b []byte, max int) string {

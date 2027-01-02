@@ -1,6 +1,7 @@
 id: iam_shadow_admin
 description: >
-  Principal can create new AWS accounts OR already has admin access.
+  A principal can create new AWS accounts OR a user already has admin
+  access.
   Creating a new account within the organization provides a fresh
   admin scope outside existing monitoring and controls. The new
   account may lack CloudTrail, GuardDuty, and Config until

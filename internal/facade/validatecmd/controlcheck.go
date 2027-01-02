@@ -27,6 +27,7 @@ import (
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/platform/crypto"
 	"github.com/sufield/stave/internal/platform/fsutil"
+	"github.com/sufield/stave/internal/platform/providers/aws"
 	"github.com/sufield/stave/internal/platform/providers/aws/iam"
 	"github.com/sufield/stave/internal/schemas"
 )
@@ -62,6 +63,8 @@ var checkLookups = sync.OnceValues(func() (controlcheck.Lookups, error) {
 // "true"/"false" string coercion), the IAM chain enricher, the derived
 // fields and the engine, over two snapshots an hour apart.
 func testVerdict(eval policy.PredicateEval) func(*policy.ControlDefinition, policy.ControlTest) (string, error) {
+	// The derived fields need the provider's asset types, also in the Go library.
+	aws.Register()
 	loader := observations.NewObservationLoader()
 	return func(ctl *policy.ControlDefinition, tc policy.ControlTest) (string, error) {
 		t0 := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)

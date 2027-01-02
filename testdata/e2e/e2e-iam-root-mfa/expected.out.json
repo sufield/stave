@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
+    "tool_version": "edge-20270101T163356Z-112cdbd-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "6293e0c00fb341fb493e6653d0c3802e1b7f83ddecc37dbd50a798c7fbec8c30"
     },
-    "policy_fingerprint": "70e58b13d774bfc38b878dd03c7c4f1f78928151313042b1dab40db03ce355e9",
+    "policy_fingerprint": "24d96b4b3f514feceac42c09e0c504870d66923d1661544be59b3d5ad79dcd22",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -189,13 +189,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "identity.kind",
-            "current_value": "account",
-            "required_value": "any value other than account",
-            "has_safe_default": false,
-            "description": "Change identity.kind away from account"
-          },
           {
             "path": "identity.root.mfa_enabled",
             "current_value": "false",
@@ -401,7 +394,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens432635900",
+      "controls": "regengoldens931314946",
       "observations": "observations"
     }
   }

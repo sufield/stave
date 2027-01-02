@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "d09d2f27ebca6f7b62420bcde97468ce1e63828b485be4bf78ca4e40c0f7e6e5"
     },
-    "policy_fingerprint": "fd0736750f5f9d0d6b37a7ff2445b8ee171156e33596f6553ae70ed647a252d1",
+    "policy_fingerprint": "37297c1ff0fa5fcf95a2edbee130ca40fb5f94d421af6e48658b8339de00ddd7",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -133,13 +133,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set storage.access.has_external_write to false"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -285,7 +278,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens3754628992",
       "observations": "observations"
     }
   }

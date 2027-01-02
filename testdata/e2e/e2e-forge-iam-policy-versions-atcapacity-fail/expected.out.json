@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T163356Z-112cdbd-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "951fbbd31ac4e18c55aec3d24ec67956649e78f6bc563c505281f566dc26dff6"
     },
-    "policy_fingerprint": "0dcf8a013723fe67006b14c3f867806f0deb7cd8376ecdecc80051de86b443c5",
+    "policy_fingerprint": "acdb57e0c271866955bc7d11c8c2eb6efa02fde856f898a5a13da5eacaff36d9",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -139,13 +139,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "identity.kind",
-            "current_value": "user",
-            "required_value": "any value other than user",
-            "has_safe_default": false,
-            "description": "Change identity.kind away from user"
-          },
           {
             "path": "identity.policy.version_count",
             "current_value": "5",
@@ -321,7 +314,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2620545777",
       "observations": "observations"
     }
   }

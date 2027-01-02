@@ -23,7 +23,7 @@
 #
 # Coverage: S3 (policy, ACL, public access block, encryption, versioning,
 # logging, ownership, lifecycle, object lock, website, CORS, tags), IAM
-# (roles/users/groups/password policy/inline policies), EBS,
+# (root user, roles/users/groups/password policy/inline policies), EBS,
 # EC2 (instances, security groups), CloudTrail, AWS Config, OpenSearch,
 # CloudWatch alarms, KMS, SES.
 #
@@ -69,7 +69,7 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text 2>"$TMP/err"
 }
 
 # A file of an earlier run would look like an answer to a call that fails now.
-for old in iam-authorization-details iam_password_policy iam_roles 'role-attached-*' 'iam-tags-*' \
+for old in iam-authorization-details iam_password_policy iam_account_summary iam_roles 'role-attached-*' 'iam-tags-*' \
 	iam_users 'user-inline-*' iam_groups 'group-inline-*' 'inline-user-*' 'inline-group-*' 'inline-role-*' \
 	s3_buckets 's3-public-access-*' 's3-encryption-*' 's3-tags-*' 's3-policy-*' 's3-acl-*' 's3-versioning-*' \
 	's3-logging-*' 's3-ownership-*' 's3-lifecycle-*' 's3-object-lock-*' 's3-website-*' 's3-cors-*' \
@@ -106,6 +106,7 @@ echo "==> Collecting raw AWS snapshots into $RAW_DIR (read-only)"
 echo "  IAM"
 cap iam-authorization-details.json iam get-account-authorization-details
 cap iam_password_policy.json iam get-account-password-policy
+cap iam_account_summary.json iam get-account-summary
 
 # inline_docs <user|group|role> <name>: fetch each inline policy document.
 # get-*-policy responses name their principal, so the transform routes them

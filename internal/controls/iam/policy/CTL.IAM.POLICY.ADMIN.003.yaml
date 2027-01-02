@@ -1,0 +1,155 @@
+dsl_version: ctrl.v1
+id: CTL.IAM.POLICY.ADMIN.003
+name: No Full Admin Policies on IAM Roles
+description: >
+  An IAM role has full administrative access: its policies allow
+  Action "*" on Resource "*". Everyone who may assume the role is an
+  administrator of the account for as long as the session lasts. Some
+  admin roles are intended, such as a break-glass role, so check
+  whether this one is, and who may assume it. AWS service-linked roles
+  are left out: AWS manages them, and nobody can change them.
+  CTL.IAM.POLICY.ADMIN.001 checks users and CTL.IAM.POLICY.ADMIN.002
+  checks groups.
+domain: identity
+severity: high
+compliance:
+  cis_aws_v3.0: "1.16"
+  soc2: "CC6.1"
+  pci_dss_v4.0: "7.2.1"
+  nist_800_53_r5: "AC-6"
+  fedramp_moderate: "AC-6"
+  gdpr: "Art.32"
+  ffiec: "CAT-D3"
+  iso_27001_2022: "A.8.3"
+  nist_csf_2.0: "PR.AA"
+  ccm_v4: ["IAM-05", "IAM-16"]
+  owasp_subtractive: "S02"
+  subtractive_tier: "deletion"
+scope_tags:
+  - aws
+  - iam
+taxonomy:
+  - least-privilege
+subtractive_category:
+  - S02
+type: unsafe_state
+classification: state_assertion
+corpus_reference: MITRE:T1078.004
+applicable_asset_types:
+  - aws_iam_role
+params:
+  attack_stage: privilege_escalation
+observation_fields:
+  - identity.policies.has_admin_access
+remediation:
+  description: >
+    IAM role has full administrative access.
+  action: >
+    First check two things. (1) Is an admin role intended here? (2) Who may
+    assume it? Read its trust policy: only the people and services that need it
+    should be named, people with MFA. If the role is not meant to be an admin,
+    replace the admin policy with one that has only the permissions it uses; IAM
+    Access Analyzer can write one from CloudTrail activity. A role of IAM Identity
+    Center (AWSReservedSSO_...) is changed in its permission set. If the role is
+    intended, accept it once: run "stave exempt acknowledge" with --control-id
+    CTL.IAM.POLICY.ADMIN.003, --asset-id (the role's ARN), --reason, --approver and
+    --expires, then give the file to "stave apply --acknowledgment-file". The finding
+    stays in the report as accepted until that date.
+  example: |
+    {
+      "identity": {
+        "kind": "role",
+        "policies": {
+          "has_admin_access": false
+        }
+      }
+    }
+mitre_attack:
+  - id: T1078.004
+    name: "Valid Accounts: Cloud Accounts"
+    tactic: privilege-escalation
+unsafe_predicate:
+  all:
+    - field: properties.identity.policies.has_admin_access
+      op: eq
+      value: true
+    # Stave sets this field when the ARN shows a service-linked role. Without the
+    # field, nothing shows that it is one, so the role counts.
+    - any:
+        - field: properties.identity.role.is_service_linked
+          op: missing
+          value: true
+        - field: properties.identity.role.is_service_linked
+          op: ne
+          value: true
+defect: >
+  The policies of this role allow every action on every resource.
+infection: >
+  Whoever may assume the role gets full admin rights with one
+  sts:AssumeRole call, and so does whoever takes over a server or
+  function that runs as the role. The session ends, but an access key
+  or a new admin user made during it stays.
+failure: >
+  Full account compromise through one role. How likely that is depends
+  on who may assume it, which this control does not check.
+tests:
+  - name: role with full admin access fires
+    verdict: VIOLATION
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/admin"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          policies:
+            has_admin_access: true
+  - name: role without full admin access passes
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/reader"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          policies:
+            has_admin_access: false
+  - name: role whose admin access was not collected is undecided
+    verdict: INCONCLUSIVE
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/unknown"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+  - name: service-linked role, shown by its ARN, passes
+    verdict: PASS
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/aws-service-role/support.amazonaws.com/AWSServiceRoleForSupport"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          policies:
+            has_admin_access: true
+  - name: own role with a name like a service-linked role fires
+    verdict: VIOLATION
+    asset:
+      asset_id: "arn:aws:iam::111122223333:role/my/aws-service-role/AWSServiceRoleForNothing"
+      asset_type: aws_iam_role
+      vendor: aws
+      properties:
+        identity:
+          kind: role
+          policies:
+            has_admin_access: true
+alternatives:
+  - tool: prowler
+    check_id: iam_role_administratoraccess_policy
+    coverage: covered
+    note: >-
+      Fires on has_admin_access = true for roles, whichever policy gives it.
+      Service-linked roles are left out.

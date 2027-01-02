@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261227T052255Z-c007492",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "27a48f4152705f4a21f02a6b2a4d1a43a585e1904fc2b1e602c8739bb6d72399"
     },
-    "policy_fingerprint": "b0eee2a2a274383eeb2132f8b997ae3e5755832a99c01f7d24f13352f846ab8d",
+    "policy_fingerprint": "a6260e375e4016632cc7b7ee7f4d7909769ad63bcadffb14043ccb66bb654244",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -218,13 +218,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          },
           {
             "path": "storage.object_lock.enabled",
             "current_value": "false",
@@ -875,7 +868,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2353036976",
       "observations": "observations"
     }
   }

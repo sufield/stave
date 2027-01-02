@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "01000bee5669cfba41ce3f3e0803a684ccf865aaa0cc54d7b9d22db732d9d6f7"
     },
-    "policy_fingerprint": "1b511cee98c75ea2aca88075aa481eb598bcbea9bfb39fbc3f9b9c625e053528",
+    "policy_fingerprint": "e9f0eb62d9899876ed10ed848db7b52b128911ef00431528b54688cb67c3c836",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -230,13 +230,6 @@
             "required_value": "(see control definition)",
             "has_safe_default": false,
             "description": "Change identities from "
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           },
           {
             "path": "storage.tags.tenant_mode",
@@ -604,7 +597,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens4217685656",
       "observations": "observations"
     }
   }

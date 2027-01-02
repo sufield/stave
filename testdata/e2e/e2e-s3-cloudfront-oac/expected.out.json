@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "525666646e8b8845b2e3f8b3af202a5af48ee163e7af1cad40895d9fafb4cd00"
     },
-    "policy_fingerprint": "15f860589b6d3a6543cc007b9705b0b3ca1925212418966373e7ae2747daa520",
+    "policy_fingerprint": "1b8e964fdb9ab27dc5baf499f1d989718f8131be4ed1f2e720510f9bf649e18d",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -200,13 +200,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set storage.controls.public_access_fully_blocked to false"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -341,13 +334,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set storage.cdn_access.cloudfront_oai.enabled to false"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -548,7 +534,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens2252490603",
       "observations": "observations"
     }
   }

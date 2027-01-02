@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20270101T012815Z-55d98ea-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -232,13 +232,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set storage.controls.public_access_fully_blocked to true"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -388,13 +381,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set storage.controls.public_access_fully_blocked to true"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -544,13 +530,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set storage.controls.public_access_fully_blocked to true"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           }
         ]
       },
@@ -2576,7 +2555,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens2677869545",
+      "controls": "regengoldens2098890383",
       "observations": "observations"
     }
   }

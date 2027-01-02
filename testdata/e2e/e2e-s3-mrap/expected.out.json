@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "0044dc0b64dd3cab31a58af2c93dd84465fd1f10e9845211813504dc9f755b49"
     },
-    "policy_fingerprint": "97df2b5213e5970fc9e78456f1cf806685c7a576ea0324a4e398273edce9cab3",
+    "policy_fingerprint": "db038e839dda670ab5ea18fc9cbce47de506dedec23cfbc87baac47932ac265d",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -143,13 +143,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          },
           {
             "path": "storage.mrap_public_access_blocked",
             "current_value": "false",
@@ -282,13 +275,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
-          },
           {
             "path": "storage.mrap_policy_is_public",
             "current_value": "true",
@@ -463,7 +449,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens1704189008",
       "observations": "observations"
     }
   }

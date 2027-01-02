@@ -49,8 +49,8 @@ auditors and CI/CD can treat as evidence.
 
 The catalog has two axes:
 
-- **Atomic controls** (most of the 3,337 controls, counted
-  Dec 31, 2026) — single-asset property checks. Stave doesn't compete
+- **Atomic controls** (most of the 3,338 controls, counted
+  Jan 1, 2027) — single-asset property checks. Stave doesn't compete
   with the AWS Compliance Mod on this axis; the framework
   coverage and ecosystem maturity are AWS Compliance Mod's
   territory.

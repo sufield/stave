@@ -6,4 +6,5 @@ func init() {
 	VPCCIDRTypes.NetworkACL = "aws_vpc_network_acl"
 	BucketAPTypes.Bucket = "aws_s3_bucket"
 	BucketAPTypes.AccessPoint = "aws_s3_access_point"
+	IAMRoleType = "aws_iam_role"
 }

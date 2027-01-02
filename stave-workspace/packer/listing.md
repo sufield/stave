@@ -11,14 +11,14 @@ Stave — Cloud Security Evaluation
 
 ## One-line summary
 
-Deterministic cloud security evaluation — 3,337 controls (Dec 31, 2026) against
+Deterministic cloud security evaluation — 3,338 controls (Jan 1, 2027) against
 configuration snapshots. Air-gapped, no credentials, reproducible
 verdicts.
 
 ## Description
 
 Stave evaluates cloud configuration snapshots against a catalog of
-3,337 controls and 723 compound-risk chains (Dec 31, 2026). It produces
+3,338 controls and 723 compound-risk chains (Jan 1, 2027). It produces
 deterministic verdicts (same inputs → same output, every time) and
 finds *combinations* of conditions that a check of one resource
 misses — the IAM role plus the security group plus the S3

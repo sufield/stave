@@ -28,8 +28,8 @@ remediation:
     IAM assessment data is incomplete. The extractor did not populate
     required root account properties.
   action: >
-    Re-run the extractor with IAM permissions: iam:GetAccountSummary,
-    iam:GenerateCredentialReport, iam:ListMFADevices.
+    Collect the output of `aws iam get-account-summary`, which needs
+    iam:GetAccountSummary, and create the snapshot again.
 unsafe_predicate:
   all:
     - field: properties.identity.kind

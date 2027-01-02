@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "96cc4081531724cdbae76e58a5b24fad596f1e979a3b9e493a3e343f18965c14"
     },
-    "policy_fingerprint": "9fa3fccfcec2ea7736b03e9e3d1440c39822bd79d14b82b69c8524321339beaa",
+    "policy_fingerprint": "b4892baa41cf388277c71d03b1e900643ab23f19126f5f6bcca6d467918009ca",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -270,13 +270,6 @@
           ]
         },
         "changes": [
-          {
-            "path": "audit_trail.kind",
-            "current_value": "trail",
-            "required_value": "any value other than trail",
-            "has_safe_default": false,
-            "description": "Change audit_trail.kind away from trail"
-          },
           {
             "path": "audit_trail.multi_region_enabled",
             "current_value": "false",
@@ -569,7 +562,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens4272558601",
+      "controls": "regengoldens357687711",
       "observations": "observations"
     }
   }

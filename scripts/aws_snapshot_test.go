@@ -14,6 +14,7 @@ var awsReplies = map[string]string{
 	"sts-get-caller-identity":                        `111122223333`,
 	"iam-get-account-authorization-details":          `{"UserDetailList":[{"UserName":"u"}]}`,
 	"iam-get-account-password-policy":                `{"PasswordPolicy":{"MinimumPasswordLength":8}}`,
+	"iam-get-account-summary":                        `{"SummaryMap":{"AccountMFAEnabled":1,"AccountAccessKeysPresent":0}}`,
 	"iam-list-roles":                                 `{"Roles":[{"RoleName":"r","Arn":"arn:aws:iam::111122223333:role/r"}]}`,
 	"iam-list-attached-role-policies":                `{"AttachedPolicies":[{"PolicyArn":"arn:aws:iam::aws:policy/AdministratorAccess"}]}`,
 	"iam-list-role-tags":                             `{"Tags":[{"Key":"k","Value":"v"}]}`,

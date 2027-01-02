@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "82841d934bfb704b55eeb00535ee4b4a100d8844fbf9d072ca393aa9278ff65f"
     },
-    "policy_fingerprint": "eb3fdba1af007356ae43a557b6de0be1d6249f4c8cb35ea72b4e5a9002f0e5dd",
+    "policy_fingerprint": "596cadda4379d86b891543c020f34a77e796295b0c0d5803a8e57ea1c5eb207c",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -154,13 +154,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set database.access.iam_authentication_enabled to true"
-          },
-          {
-            "path": "database.kind",
-            "current_value": "rds_instance",
-            "required_value": "any value other than rds_instance",
-            "has_safe_default": false,
-            "description": "Change database.kind away from rds_instance"
           }
         ]
       },
@@ -327,7 +320,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens2930153612",
+      "controls": "regengoldens1623799815",
       "observations": "observations"
     }
   }

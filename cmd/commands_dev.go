@@ -3,7 +3,6 @@ package cmd
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -11,7 +10,6 @@ import (
 	"runtime/debug"
 	"slices"
 	"strings"
-	"time"
 
 	"github.com/spf13/cobra"
 
@@ -105,7 +103,7 @@ func (r *VersionRunner) enrichWithIntegrity(out *versionOutput) {
 	out.ControlCount = count
 	switch {
 	case err != nil:
-		out.IntegrityError = fmt.Sprintf("policy hash incomplete (not attesting a partial set): %v", err)
+		out.IntegrityError = fmt.Sprintf("policy hash incomplete (a hash of only some controls would mislead): %v", err)
 	case hash == "":
 		out.IntegrityError = "policy hash incomplete: no embedded control YAML found"
 	default:
@@ -121,14 +119,14 @@ func (r *VersionRunner) enrichWithIntegrity(out *versionOutput) {
 	}
 }
 
-// policyLibraryHash computes the attestation hash over every control YAML
+// policyLibraryHash computes one hash over every control YAML
 // in cfs: the sorted, newline-joined sha256 of each file, re-hashed and
 // prefixed "sha256:". It returns the hash, the number of files covered,
 // and an error if ANY file cannot be read.
 //
 // It never returns a partial hash. Skipping an unreadable file would yield
-// a value that looks valid while attesting to an incomplete control set —
-// a false attestation. Any read or walk error aborts so the caller can
+// a value that looks valid but covers an incomplete control set. Any read
+// or walk error aborts so the caller can
 // surface the gap instead of publishing a hash over fewer controls than
 // the binary actually ships. An empty FS returns ("", 0, nil) so the
 // caller can distinguish "no controls" from "read failed".
@@ -167,14 +165,13 @@ func policyLibraryHash(cfs fs.FS) (string, int, error) {
 // ---------------------------------------------------------------------------
 
 func newVersionCmd() *cobra.Command {
-	var verbose, verify, sbom, caps bool
+	var verbose, verify, caps bool
 	cmd := &cobra.Command{
 		Use:   "version",
 		Short: "Print version and environment state",
 		Long: `Version prints binary version and, with --details, schema versions.
 With --verify, prints integrity hashes for the binary, embedded policy library,
 and Go module dependencies. Auditors compare these against known-good values.
-With --sbom, outputs a CycloneDX JSON Software Bill of Materials.
 With --capabilities, prints the protocol metadata consumers parse as JSON:
 observation schemas, control DSL versions, input source types and command
 capability metadata.
@@ -187,7 +184,6 @@ Examples:
   stave version
   stave version --details
   stave version --verify
-  stave version --sbom > stave-sbom.json
   stave version --capabilities | jq '.observation_support.schemas'` + OfflineHelpSuffix,
 		Example:       `  stave version --verify`,
 		Args:          cobra.NoArgs,
@@ -197,9 +193,6 @@ Examples:
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			if caps {
 				return jsonutil.WriteIndented(cmd.OutOrStdout(), capabilities.Summarize(Version()))
-			}
-			if sbom {
-				return writeSBOM(cmd.OutOrStdout())
 			}
 			runner := &VersionRunner{
 				Stdout: cmd.OutOrStdout(),
@@ -213,86 +206,9 @@ Examples:
 	// here — passing `-vv` to the version command did nothing.
 	cmd.Flags().BoolVar(&verbose, "details", false, "Include schema versions")
 	cmd.Flags().BoolVar(&verify, "verify", false, "Print binary and policy library integrity hashes")
-	cmd.Flags().BoolVar(&sbom, "sbom", false, "Output CycloneDX JSON Software Bill of Materials")
 	cmd.Flags().BoolVar(&caps, "capabilities", false, "Print supported input types and version constraints as JSON")
-	cmd.MarkFlagsMutuallyExclusive("capabilities", "sbom", "verify", "details")
+	cmd.MarkFlagsMutuallyExclusive("capabilities", "verify", "details")
 	return cmd
-}
-
-// writeSBOM generates a CycloneDX 1.5 JSON SBOM from Go build info.
-func writeSBOM(w io.Writer) error {
-	bi, ok := debug.ReadBuildInfo()
-	if !ok {
-		return errors.New("build info unavailable (binary built without module support)")
-	}
-
-	type sbomComponent struct {
-		Type    string `json:"type"`
-		Name    string `json:"name"`
-		Version string `json:"version"`
-		Purl    string `json:"purl,omitempty"`
-	}
-
-	type sbomTool struct {
-		Vendor  string `json:"vendor"`
-		Name    string `json:"name"`
-		Version string `json:"version"`
-	}
-
-	type sbomMetadata struct {
-		Timestamp string     `json:"timestamp"`
-		Tools     []sbomTool `json:"tools"`
-		Component struct {
-			Type    string `json:"type"`
-			Name    string `json:"name"`
-			Version string `json:"version"`
-		} `json:"component"`
-	}
-
-	type cyclonedx struct {
-		BOMFormat   string          `json:"bomFormat"`
-		SpecVersion string          `json:"specVersion"`
-		Version     int             `json:"version"`
-		Metadata    sbomMetadata    `json:"metadata"`
-		Components  []sbomComponent `json:"components"`
-	}
-
-	components := make([]sbomComponent, 0, len(bi.Deps))
-	for _, dep := range bi.Deps {
-		components = append(components, sbomComponent{
-			Type:    "library",
-			Name:    dep.Path,
-			Version: dep.Version,
-			Purl:    "pkg:golang/" + dep.Path + "@" + dep.Version,
-		})
-	}
-
-	doc := cyclonedx{
-		BOMFormat:   "CycloneDX",
-		SpecVersion: "1.5",
-		Version:     1,
-		Metadata: sbomMetadata{
-			// CycloneDX 1.5 § "metadata/timestamp" requires a
-			// formatted timestamp. UTC + RFC 3339 matches the
-			// spec's example shape; reproducible-build users
-			// can post-process if a fixed value is required.
-			Timestamp: time.Now().UTC().Format(time.RFC3339),
-			Tools: []sbomTool{{
-				Vendor:  "sufield",
-				Name:    "stave",
-				Version: Version(),
-			}},
-		},
-		Components: components,
-	}
-	doc.Metadata.Component.Type = "application"
-	doc.Metadata.Component.Name = "stave"
-	doc.Metadata.Component.Version = Version()
-
-	if err := jsonutil.WriteIndented(w, doc); err != nil {
-		return fmt.Errorf("write SBOM: %w", err)
-	}
-	return nil
 }
 
 // versionOutput represents the structured metadata for the binary.

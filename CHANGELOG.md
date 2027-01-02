@@ -61,6 +61,9 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
   `Config`, and `extensions.integrity` in the report. Verify the files with your
   own tool before running Stave, or compare them with `run.input_hashes` in the
   JSON report: they are SHA-256 hashes. `docs/snapshots.md` has an example.
+- **`stave version --sbom` is removed.** Stave no longer creates SBOMs itself. To
+  make one with Syft, see "Make an SBOM for your own build" in
+  `docs/trust/02-release-security.md`.
 - **Snapshot attestation is removed.** The `stave apply` flags `--verify-key`
   and `--require-signed` and exit code 6 are gone. A snapshot with an
   `attestation` field is rejected with exit 2, so remove the field. To prove
@@ -97,6 +100,24 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Fixed
 
+- **The collector policy lets the collector read a bucket's Public Access Block and its
+  encryption.** It lacked `s3:GetBucketPublicAccessBlock` and
+  `s3:GetEncryptionConfiguration`, so with that role `aws-snapshot.sh` couldn't collect
+  them. It also allows `iam:GetRole` and `iam:GetUser`, which the manual capture guide
+  names. Five actions are gone: `iam:ListAccountAliases`,
+  `organizations:DescribeOrganization` and `organizations:ListAccounts`, which nothing
+  used, and `s3:GetBucketEncryption` and `s3:GetPublicAccessBlock`, which aren't IAM
+  actions. **Deploy `collector-role.yaml` again.**
+- **`aws-snapshot.sh` collects the root user's MFA and access keys.** It now calls
+  `aws iam get-account-summary`, which the collector policy allows. The controls for the
+  root user were undecided without it.
+- **The chain `service_role_lateral_movement` can fire.** It needs an admin role that an
+  AWS service may assume without an `aws:SourceArn` or `aws:SourceAccount` condition, but
+  it used `CTL.IAM.POLICY.ADMIN.001`, which checks only users. It now uses
+  `CTL.IAM.POLICY.ADMIN.003`. **Expect new critical chain findings.**
+- **Fix advice no longer suggests changing what kind of thing an asset is.** This is about
+  every field that ends in `.kind`, such as `identity.kind`, `compute.kind` or
+  `storage.kind`. Changing it would only hide the finding. This affects `remediation_context.changes` in the JSON report.
 - **`any_match` on `identities` is undecided when the data is missing.** Without the
   `identities` list, or when an identity lacks a field that could make it match, the
   rule passed. This affects the built-in `CTL.S3.TENANT.ISOLATION.001`: a shared bucket
@@ -335,6 +356,13 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Added
 
+- **Stave reports IAM roles with full admin rights: `CTL.IAM.POLICY.ADMIN.003`**, severity
+  high. `CTL.IAM.POLICY.ADMIN.001` checks only users and `CTL.IAM.POLICY.ADMIN.002` only
+  groups, although the notes of `ADMIN.001` said that it covers roles too. The new control
+  reads `identity.policies.has_admin_access`, and a role without that field is undecided.
+  Service-linked roles are left out: Stave knows them by the path `aws-service-role/` in
+  the ARN and sets `identity.role.is_service_linked`. **Expect new findings.** If an admin
+  role is intended, accept it once with `stave exempt acknowledge`.
 - **`stave apply --trace` says why a check passed.** The last step of every entry
   lists the fields that the control read, each with its value and the value that
   would be unsafe, or `"missing": true`. `--sanitize` masks the values.

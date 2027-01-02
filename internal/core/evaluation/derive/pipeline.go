@@ -9,5 +9,6 @@ import "github.com/sufield/stave/internal/core/asset"
 func Pipeline(snapshots []asset.Snapshot) []asset.Snapshot {
 	snapshots = EnrichBucketAPExposure(snapshots)
 	snapshots = EnrichVPCCIDRCoverage(snapshots)
+	snapshots = EnrichServiceLinkedRoles(snapshots)
 	return snapshots
 }

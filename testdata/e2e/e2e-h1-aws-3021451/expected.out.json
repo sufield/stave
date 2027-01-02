@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "096e9cbd98d6604416cdd93d8115ef4e099e79cd880c0fa8e5b589942ad62bae"
     },
-    "policy_fingerprint": "d6f0907444402d33e59aaafd8ea26a39046947f08bdbe101ddcbae27b6c43aae",
+    "policy_fingerprint": "f194408a4a89f4feb2335b407241242d6b7a2ebc6e57764faae148fb6cdca356",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -134,13 +134,6 @@
             "required_value": "true",
             "has_safe_default": false,
             "description": "Set audit_trail.elasticache_endpoint_coverage.all_endpoints_logged to true"
-          },
-          {
-            "path": "audit_trail.kind",
-            "current_value": "trail",
-            "required_value": "any value other than trail",
-            "has_safe_default": false,
-            "description": "Change audit_trail.kind away from trail"
           }
         ]
       },
@@ -283,7 +276,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens3240259587",
       "observations": "observations"
     }
   }

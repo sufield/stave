@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261223T220244Z-202a01f-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "db79f69df8052641853ba728eb6040f0d17d2f846a60066843678d1ff6e7d5b9"
     },
-    "policy_fingerprint": "e99130ab813ae6e60d93695aab3ef55444217f667883f6e32ee3eb34a8db8fe1",
+    "policy_fingerprint": "37da4f8f70e9bfd0a094b6b21a00d8130810e8ea40f6796220f79285e6977429",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -192,13 +192,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set storage.access.public_list to false"
-          },
-          {
-            "path": "storage.kind",
-            "current_value": "bucket",
-            "required_value": "any value other than bucket",
-            "has_safe_default": false,
-            "description": "Change storage.kind away from bucket"
           },
           {
             "path": "storage.tags.public_list_intended",
@@ -406,7 +399,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "controls",
+      "controls": "regengoldens3431287115",
       "observations": "observations"
     }
   }

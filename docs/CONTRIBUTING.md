@@ -313,6 +313,7 @@ Documentation is treated as a first-class artifact:
 1. User-visible behavior changes must ship with docs updates in the same PR.
 2. CLI usage reference generation is owned by sibling `../publisher` tooling, not hand-edited per-command pages.
 3. Stave CI runs link checks; publisher workflows own docs generation.
+4. A doc says what users can see, not how the code does it. A claim that code can check, such as an exit code, a field or a number, gets a test (see `internal/docsverify`).
 
 ## Adding Controls
 
@@ -411,8 +412,8 @@ When filing a bug report, include a minimal, deterministic reproduction. See the
 
 ## Scope
 
-Stave evaluates cloud configurations, AWS first, with 3,337 controls
-and 723 compound chains (counted Dec 31, 2026).
+Stave evaluates cloud configurations, AWS first, with 3,338 controls
+and 723 compound chains (counted Jan 1, 2027).
 
 ## Vocabulary
 

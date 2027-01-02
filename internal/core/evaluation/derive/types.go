@@ -17,3 +17,8 @@ var BucketAPTypes struct {
 	Bucket      string
 	AccessPoint string
 }
+
+// IAMRoleType is the asset type of an IAM role for the service-linked role
+// enricher. Populated by the provider's Register function at startup; an
+// empty string disables the enricher.
+var IAMRoleType string

@@ -37,7 +37,7 @@ func DeriveDeltas(misconfigs []Misconfiguration) []DeltaPath {
 			continue
 		}
 
-		if isKindGate(path, m.Operator) {
+		if onlySelects(path) {
 			continue
 		}
 

@@ -3,8 +3,8 @@
 > Auto-generated from the built-in control catalog.
 > Do not edit manually. Run: `go run ./internal/tools/gencontroldocs`
 
-**Total controls:** 3337
-**Pack hash:** `81bfc55758af5b6f8132823b895354a4369f444b9f4fe7b331d9d0ea49f81a63`
+**Total controls:** 3338
+**Pack hash:** `cf407f2bf72266aefcb619888535d16150e034923a4192ef6c3c9b4b92a3b6bb`
 
 The full per-control detail is split by service so every page renders on
 GitHub. Pick a service below.
@@ -14,7 +14,7 @@ GitHub. Pick a service below.
 | Severity | Count |
 |----------|-------|
 | critical | 360 |
-| high | 1425 |
+| high | 1426 |
 | info | 19 |
 | low | 271 |
 | medium | 1262 |
@@ -31,7 +31,7 @@ GitHub. Pick a service below.
 | exposure | 1424 |
 | governance | 711 |
 | hygiene | 21 |
-| identity | 650 |
+| identity | 651 |
 | lifecycle | 32 |
 | network | 66 |
 | resilience | 51 |
@@ -109,7 +109,7 @@ GitHub. Pick a service below.
 | [GRAFANA](reference/grafana.md) | 2 |
 | [GUARDDUTY](reference/guardduty.md) | 21 |
 | [GUARDRAIL](reference/guardrail.md) | 1 |
-| [IAM](reference/iam.md) | 348 |
+| [IAM](reference/iam.md) | 349 |
 | [INSPECTOR](reference/inspector.md) | 5 |
 | [IOT](reference/iot.md) | 9 |
 | [K8S](reference/k8s.md) | 68 |

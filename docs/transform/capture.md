@@ -33,9 +33,10 @@ Placeholders: `<bucket>` / `<role>` / `<user>` / `<group>` / `<keyid>` /
   file name carries it: `s3-public-access-<bucket>.json`,
   `role-attached-<role>.json`, `kms-key-<keyid>.json`. Name the file exactly
   as shown.
-- **Self-describing responses** — `get-role`, `get-user`, `get-role-policy`,
-  `get-user-policy`, `get-group-policy` and `opensearch describe-domain`
-  name their resource inside the JSON. Any file name works.
+- **Self-describing responses** — `aws iam get-role`, `aws iam get-user`,
+  `aws iam get-role-policy`, `aws iam get-user-policy`, `aws iam get-group-policy`
+  and `aws opensearch describe-domain` name their resource inside the JSON. Any
+  file name works.
 - **A call that fails or is denied is "not collected"** — write no file (for
   S3, see below). An empty list says that there is nothing, and that can hide an
   exposure. If one inline policy of a role, user or group can't be read, leave
@@ -60,9 +61,10 @@ Placeholders: `<bucket>` / `<role>` / `<user>` / `<group>` / `<keyid>` /
 | groups (list) | `aws iam list-groups --output json` | `iam_groups.json` | name |
 | group inline policies | `aws iam list-group-policies --group-name <group> --output json` | `group-inline-<group>.json` | filename |
 | group attached policies | `aws iam list-attached-group-policies --group-name <group> --output json` | `group-attached-<group>.json` | filename |
-| attached policy doc | `aws iam get-policy-version --policy-arn <arn> --version-id <default version> --output json` | `policy-doc-<policy>.json` | filename |
-| inline policy doc | `aws iam get-user-policy --user-name <user> --policy-name <pol> --output json` (or `get-group-policy` / `get-role-policy`) | any name | self-describing |
+| attached policy doc | `aws iam get-policy-version --policy-arn <arn> --version-id <default version> --output json` (`aws iam get-policy` gives the default version) | `policy-doc-<policy>.json` | filename |
+| inline policy doc | `aws iam get-user-policy --user-name <user> --policy-name <pol> --output json` (or `aws iam get-group-policy` / `aws iam get-role-policy`) | any name | self-describing |
 | password policy | `aws iam get-account-password-policy --output json` | `iam_password_policy.json` | name |
+| root user: MFA and access keys | `aws iam get-account-summary --output json` | `iam_account_summary.json` | name |
 
 **Who is an administrator** (`is_admin_equivalent`, `has_admin_access`) needs all
 policies of a principal, and for a user also its groups and their policies.

@@ -87,3 +87,26 @@ func TestDeriveChanges_EmptyInput(t *testing.T) {
 		t.Errorf("expected 0 changes for nil input, got %d", len(changes))
 	}
 }
+
+// A kind field says which assets a control checks. Changing it would only hide the finding.
+func TestFixAdvice_NeverChangesKind(t *testing.T) {
+	admin := Misconfiguration{
+		Property: predicate.NewFieldPath("properties.identity.policies.has_admin_access"), ActualValue: true,
+		Operator: predicate.OpEq, UnsafeValue: true,
+	}
+	for _, path := range []string{"properties.identity.kind", "properties.m365.identity.kind", "properties.compute.kind", "properties.storage.kind", "properties.network.vpc_endpoint.kind"} {
+		for op, unsafe := range map[predicate.Operator]any{
+			predicate.OpEq: "user", predicate.OpIn: []any{"user", "role"}, predicate.OpNe: "group",
+			predicate.OpPresent: true, predicate.OpMissing: true,
+		} {
+			kind := Misconfiguration{Property: predicate.NewFieldPath(path), ActualValue: "user", Operator: op, UnsafeValue: unsafe}
+			both := []Misconfiguration{kind, admin}
+			if got := DeriveChanges(both); len(got) != 1 || got[0].PropertyPath != admin.Property.String() {
+				t.Errorf("%s %s: changes = %+v, want only the admin access", path, op, got)
+			}
+			if got := DeriveDeltas(both); len(got) != 1 || got[0].PropertyPath != "identity.policies.has_admin_access" {
+				t.Errorf("%s %s: deltas = %+v, want only the admin access", path, op, got)
+			}
+		}
+	}
+}

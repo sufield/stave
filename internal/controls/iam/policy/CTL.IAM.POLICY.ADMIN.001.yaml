@@ -3,8 +3,10 @@ id: CTL.IAM.POLICY.ADMIN.001
 name: No Full Admin Policies Attached
 description: >
   No IAM policy with Effect Allow on Action "*" and Resource "*"
-  should be attached to any IAM entity. Full admin policies violate
-  least privilege and grant unrestricted access to all services.
+  should apply to an IAM user. Full admin policies violate least
+  privilege and grant unrestricted access to all services. This
+  control checks users. CTL.IAM.POLICY.ADMIN.002 checks groups and
+  CTL.IAM.POLICY.ADMIN.003 checks roles.
 domain: identity
 severity: critical
 compliance:
@@ -39,7 +41,7 @@ params:
   attack_stage: privilege_escalation
 remediation:
   description: >
-    IAM entity has a policy granting full *:* administrative access.
+    IAM user has a policy granting full *:* administrative access.
   action: >
     Replace wildcard admin policies with scoped policies granting
     only the specific permissions required. Use AWS Access Analyzer
@@ -81,12 +83,14 @@ alternatives:
     check_id: iam_aws_attached_policy_no_administrative_privileges
     coverage: covered
     note: >-
-      Fires on identity.policies.has_admin_access = true for any principal attachment,
-      including AWS-managed.
+      Fires on identity.policies.has_admin_access = true for users, including
+      AWS-managed policies. CTL.IAM.POLICY.ADMIN.003 does the same for roles.
   - tool: prowler
     check_id: iam_customer_attached_policy_no_administrative_privileges
     coverage: covered
-    note: Same field as AWS-managed; has_admin_access is agnostic to policy source.
+    note: >-
+      Same field as AWS-managed; has_admin_access is agnostic to policy source. Users
+      only; CTL.IAM.POLICY.ADMIN.003 checks roles.
   - tool: prowler
     check_id: iam_customer_unattached_policy_no_administrative_privileges
     coverage: partial
@@ -100,11 +104,9 @@ alternatives:
   - tool: prowler
     check_id: iam_inline_policy_no_administrative_privileges
     coverage: covered
-    note: "POLICY.ADMIN catches *:*; POLICY.INLINE enforces no-inline-on-users as structural hygiene."
-  - tool: prowler
-    check_id: iam_role_administratoraccess_policy
-    coverage: covered
-    note: has_admin_access is principal-kind-agnostic; same control covers user and role cases.
+    note: >-
+      POLICY.ADMIN.001 catches *:* on users and POLICY.ADMIN.003 on roles; POLICY.INLINE
+      enforces no-inline-on-users as structural hygiene.
   - tool: prowler
     check_id: iam_user_administrator_access_policy
     coverage: covered

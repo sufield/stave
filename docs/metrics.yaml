@@ -2,7 +2,7 @@
 # Run: make metrics
 
 catalog:
-  controls: 3337
+  controls: 3338
   services: 131
 
 chains:
@@ -13,6 +13,6 @@ frameworks:
 
 proof_class:
   trivial: 2235
-  compound: 1102
+  compound: 1103
 
-updated: 2026-12-31
+updated: 2027-01-01

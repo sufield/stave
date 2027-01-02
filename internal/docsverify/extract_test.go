@@ -1,6 +1,7 @@
 package docsverify
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -213,5 +214,32 @@ func TestExtractCommands_NoCodeBlocks(t *testing.T) {
 	}
 	if len(cmds) != 0 {
 		t.Fatalf("got %d commands, want 0", len(cmds))
+	}
+}
+
+func TestExtractCommands_StatedExitCodes(t *testing.T) {
+	content := "```bash\n" + `# Evaluate a bucket (exit 3: findings)
+./stave apply \
+  --observations obs
+stave plan
+stave lint   # exits with 2
+# Exit 3 if violations found, exit 0 if clean
+stave ci gate
+
+# The exit code says more.
+stave version
+` + "```\n"
+	cmds, err := ExtractCommands([]byte(content), "test.md", []string{"bash"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := [][]int{{3}, nil, {2}, {3, 0}, nil}
+	if len(cmds) != len(want) {
+		t.Fatalf("got %d commands, want %d: %+v", len(cmds), len(want), cmds)
+	}
+	for i, cmd := range cmds {
+		if !slices.Equal(cmd.ExitCodes, want[i]) {
+			t.Errorf("%s: exit codes %v, want %v", cmd.Command, cmd.ExitCodes, want[i])
+		}
 	}
 }

@@ -1963,7 +1963,7 @@ More than 20 IAM users in the account. Large numbers of IAM users indicate that 
 
 IAM account safety cannot be proven when root account MFA status or access key data is missing from the snapshot. The extractor must populate identity.root.mfa_enabled and identity.root.has_access_keys.
 
-**Remediation:** Re-run the extractor with IAM permissions: iam:GetAccountSummary, iam:GenerateCredentialReport, iam:ListMFADevices.
+**Remediation:** Collect the output of `aws iam get-account-summary`, which needs iam:GetAccountSummary, and create the snapshot again.
 
 ---
 
@@ -2507,7 +2507,7 @@ IAM policy uses tag-based condition keys (aws:ResourceTag, aws:RequestTag, aws:T
 - **Domain:** identity
 - **Compliance:** cis_aws_v3.0: 1.16; fedramp_moderate: AC-6; ffiec: CAT-D3; gdpr: Art.32; iso_27001_2022: A.8.3; nist_800_53_r5: AC-6; nist_csf_2.0: PR.AA; owasp_nhi: NHI5; owasp_subtractive: S02; pci_dss_v4.0: 7.2.1; soc2: CC6.1; subtractive_tier: deletion;
 
-No IAM policy with Effect Allow on Action "*" and Resource "*" should be attached to any IAM entity. Full admin policies violate least privilege and grant unrestricted access to all services.
+No IAM policy with Effect Allow on Action "*" and Resource "*" should apply to an IAM user. Full admin policies violate least privilege and grant unrestricted access to all services. This control checks users. CTL.IAM.POLICY.ADMIN.002 checks groups and CTL.IAM.POLICY.ADMIN.003 checks roles.
 
 **Remediation:** Replace wildcard admin policies with scoped policies granting only the specific permissions required. Use AWS Access Analyzer to generate least-privilege policies from CloudTrail activity.
 
@@ -2525,6 +2525,21 @@ No IAM policy with Effect Allow on Action "*" and Resource "*" should be attache
 IAM groups must not have policies granting Effect Allow on Action "*" and Resource "*". An admin policy on a group grants every member full admin access by group membership alone — the group becomes a shadow admin factory. Adding a user to the group (iam:AddUserToGroup) is a single API call that bypasses all per-user permission review. CTL.IAM.POLICY.ADMIN.001 enforces this for users; this control enforces it for groups.
 
 **Remediation:** Replace the wildcard admin policy with scoped policies granting only the permissions the group's members require. Use AWS Access Analyzer to generate least-privilege policies from CloudTrail activity for each group member.
+
+---
+
+### CTL.IAM.POLICY.ADMIN.003
+
+**No Full Admin Policies on IAM Roles**
+
+- **Severity:** high
+- **Type:** unsafe_state
+- **Domain:** identity
+- **Compliance:** cis_aws_v3.0: 1.16; fedramp_moderate: AC-6; ffiec: CAT-D3; gdpr: Art.32; iso_27001_2022: A.8.3; nist_800_53_r5: AC-6; nist_csf_2.0: PR.AA; owasp_subtractive: S02; pci_dss_v4.0: 7.2.1; soc2: CC6.1; subtractive_tier: deletion;
+
+An IAM role has full administrative access: its policies allow Action "*" on Resource "*". Everyone who may assume the role is an administrator of the account for as long as the session lasts. Some admin roles are intended, such as a break-glass role, so check whether this one is, and who may assume it. AWS service-linked roles are left out: AWS manages them, and nobody can change them. CTL.IAM.POLICY.ADMIN.001 checks users and CTL.IAM.POLICY.ADMIN.002 checks groups.
+
+**Remediation:** First check two things. (1) Is an admin role intended here? (2) Who may assume it? Read its trust policy: only the people and services that need it should be named, people with MFA. If the role is not meant to be an admin, replace the admin policy with one that has only the permissions it uses; IAM Access Analyzer can write one from CloudTrail activity. A role of IAM Identity Center (AWSReservedSSO_...) is changed in its permission set. If the role is intended, accept it once: run "stave exempt acknowledge" with --control-id CTL.IAM.POLICY.ADMIN.003, --asset-id (the role's ARN), --reason, --approver and --expires, then give the file to "stave apply --acknowledgment-file". The finding stays in the report as accepted until that date.
 
 ---
 

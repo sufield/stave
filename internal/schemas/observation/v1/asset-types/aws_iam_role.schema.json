@@ -2,7 +2,7 @@
   "$id": "urn:stave:schema:asset-type:aws_iam_role",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": true,
-  "description": "Property schema for aws_iam_role observations. 204 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
+  "description": "Property schema for aws_iam_role observations. 205 controls declare applicable_asset_types for this type. Generated from the embedded control catalog — do not edit by hand.",
   "properties": {
     "iam": {
       "additionalProperties": true,
@@ -1156,7 +1156,7 @@
               ]
             },
             "has_admin_access": {
-              "description": "Read by control(s): CTL.IAM.MFA.HWKEY.001, CTL.IAM.OAUTH.DELEGATIONBLAST.001, CTL.IAM.TRUST.CROSSENV.ELEVATION.001",
+              "description": "Read by 4 controls: CTL.IAM.MFA.HWKEY.001, CTL.IAM.OAUTH.DELEGATIONBLAST.001, CTL.IAM.POLICY.ADMIN.003, …",
               "type": [
                 "boolean",
                 "null"
@@ -1538,6 +1538,13 @@
             },
             "is_security_admin": {
               "description": "Read by control(s): CTL.IAM.ROLE.CREDENTIALEXPOSURE.001",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "is_service_linked": {
+              "description": "Read by control(s): CTL.IAM.POLICY.ADMIN.003",
               "type": [
                 "boolean",
                 "null"

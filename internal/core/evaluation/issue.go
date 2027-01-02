@@ -102,6 +102,8 @@ var discriminatorKeys = map[string]struct{}{
 	"cryptography.kind": {},
 	"container.kind":    {},
 	"backup.kind":       {},
+	// It selects roles too: see controldef.onlySelects.
+	"identity.role.is_service_linked": {},
 }
 
 // rootCauseKeys projects a finding's ReasoningTrace ObservationKeys

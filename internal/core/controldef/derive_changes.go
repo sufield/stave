@@ -13,7 +13,7 @@ func DeriveChanges(misconfigs []Misconfiguration) []PropertyChange {
 	var changes []PropertyChange
 	for i := range misconfigs {
 		m := &misconfigs[i]
-		if m.Property.IsZero() {
+		if m.Property.IsZero() || onlySelects(m.DisplayProperty()) {
 			continue
 		}
 

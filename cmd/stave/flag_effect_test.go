@@ -230,7 +230,6 @@ var flagRuns = map[string]flagRun{
 
 	"stave version --capabilities": {with: "--capabilities"},
 	"stave version --details":      {with: "--details"},
-	"stave version --sbom":         {with: "--sbom"},
 	"stave version --verify":       {with: "--verify"},
 }
 

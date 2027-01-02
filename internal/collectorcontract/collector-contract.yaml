@@ -12467,6 +12467,7 @@ contracts:
       - CTL.IAM.MFA.HWKEY.001
       - CTL.IAM.OAUTH.DELEGATIONBLAST.001
       - CTL.IAM.POLICY.ADMIN.001
+      - CTL.IAM.POLICY.ADMIN.003
       - CTL.IAM.POLLUTION.STALEADMIN.001
       - CTL.IAM.TRUST.CROSSENV.ELEVATION.001
 
@@ -12909,6 +12910,13 @@ contracts:
     type: boolean
     consumers:
       - CTL.IAM.ROLE.CREDENTIALEXPOSURE.001
+
+  - field: identity.role.is_service_linked
+    type: boolean
+    postcondition: >
+      True if AWS made the role for one of its services, a service-linked role. Collectors don't need to write it: Stave sets it to true when the role's ARN has the path role/aws-service-role/. Leave it out when the ARN isn't the asset's id and the path wasn't collected.
+    consumers:
+      - CTL.IAM.POLICY.ADMIN.003
 
   - field: identity.role.is_unused
     type: boolean

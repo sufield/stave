@@ -110,7 +110,7 @@ func TestFlagWithoutMeaningIsAnError(t *testing.T) {
 		{[]string{"diff", "obs", "obs"}, "--no-pager", "--drift"},
 		{[]string{"diff", "obs", "obs"}, "--fail-on-new", "directories"},
 
-		{[]string{"version"}, "--sbom --verify", "--sbom"},
+		{[]string{"version"}, "--details --verify", "--details"},
 	} {
 		t.Run(strings.Join(tc.args[:1], " ")+" "+tc.extra+" with "+tc.other, func(t *testing.T) {
 			t.Parallel()

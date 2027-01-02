@@ -11,7 +11,7 @@ embedded into the binary at build time and used for runtime validation.
 | `observation.v1` | `observation/v1/observation.schema.json` | Observation snapshot structure (`obs.v0.1`) | `stave lint --type observation`, snapshot ingest |
 | Asset-type sub-schemas | `observation/v1/asset-types/*.json` | Per-asset-type property validation (109 types) | Referenced via `$ref` from the observation schema during ingest |
 | `finding.v1` | `finding/v1/finding.schema.json` | Individual finding structure | Each entry of `findings` and `marker_findings` in `out.v0.1`, by `$ref: urn:stave:schema:finding:v1` |
-| `output.v1` | `output/v1/output.schema.json` | Evaluation output envelope (`out.v0.1`); see [docs/contract/output.md](../../docs/contract/output.md) | `stave apply` JSON output validation, assessment/attestation payloads, `stave ci` input checks |
+| `output.v1` | `output/v1/output.schema.json` | Evaluation output envelope (`out.v0.1`); see [docs/contract/output.md](../../docs/contract/output.md) | `stave apply` JSON output validation, `stave ci` input checks |
 | `diagnose.v1` | `diagnose/v1/diagnose.schema.json` | Diagnostic report structure | `stave diagnose --format json` output validation |
 
 ## How Schemas Are Used

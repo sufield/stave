@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "f771e0f6d1a200321067159fb1c16040b9b7a203f3811d313632e8668199e684"
     },
-    "policy_fingerprint": "cdf7bd7860e3d04ff8e002c5bdef7f099bd5c5a5f9d3ec344a0dd6e2ba5dc510",
+    "policy_fingerprint": "061b65c78931a8ddfe91b71d0ec07cefecd647bc63dd4739fab25c3ceb0b13ee",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -144,13 +144,6 @@
             "required_value": "false",
             "has_safe_default": true,
             "description": "Set network.dns.has_dangling_eip to false"
-          },
-          {
-            "path": "network.kind",
-            "current_value": "route53_record",
-            "required_value": "any value other than route53_record",
-            "has_safe_default": false,
-            "description": "Change network.kind away from route53_record"
           }
         ]
       },
@@ -556,7 +549,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens1601000324",
+      "controls": "regengoldens2955129622",
       "observations": "observations"
     }
   }

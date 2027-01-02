@@ -191,7 +191,7 @@ func (l *ControlLoader) loadOne(path string) (policy.ControlDefinition, error) {
 	if issues.Failed() {
 		return policy.ControlDefinition{}, &appcontracts.FixableError{
 			Err:    fmt.Errorf("%w: %w", contractvalidator.ErrSchemaValidationFailed, issues),
-			Fix:    "Add or correct the fields listed above in " + path + ", then rerun.",
+			Fix:    "Add, correct or remove the fields listed above in " + path + ", then rerun.",
 			Reason: "Stave loads only controls that match the ctrl.v1 schema, so a malformed control would be evaluated wrongly or not at all.",
 		}
 	}

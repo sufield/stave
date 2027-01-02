@@ -46,7 +46,7 @@ func TestPolicyLibraryHash_CompleteSet(t *testing.T) {
 func TestPolicyLibraryHash_UnreadableFileFailsLoud(t *testing.T) {
 	// A .yaml that cannot be read must abort with an error, NOT be
 	// silently skipped to produce a hash over the remaining files —
-	// that would be a false attestation over a partial control set.
+	// that would look valid for a control set that is only partial.
 	base := fstest.MapFS{
 		"a/one.yaml": {Data: []byte("id: one")},
 		"b/two.yaml": {Data: []byte("id: two")},

@@ -4,6 +4,8 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -16,6 +18,21 @@ type ExtractedCommand struct {
 	Skip        bool
 	SkipReason  string
 	ExpectError bool
+	// ExitCodes are the codes that the comment on the command, or just before
+	// it, names: "(exit 3: findings)". Empty if it names none.
+	ExitCodes []int
+}
+
+var statedExit = regexp.MustCompile(`(?i)\bexits?(?: with)?(?: code)? (\d+)\b`)
+
+func exitCodes(comment string) []int {
+	var codes []int
+	for _, m := range statedExit.FindAllStringSubmatch(comment, -1) {
+		if code, err := strconv.Atoi(m[1]); err == nil {
+			codes = append(codes, code)
+		}
+	}
+	return codes
 }
 
 // ExtractCommands parses a Markdown file and returns all code blocks
@@ -78,11 +95,17 @@ func parseBlock(lines []string, file string, startLine int, lang string) []Extra
 	var commands []ExtractedCommand
 	var continuation string
 	contStart := 0
+	comment := ""
 
 	for i, line := range lines {
 		trimmed := strings.TrimSpace(line)
 
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+		if trimmed == "" {
+			comment = ""
+			continue
+		}
+		if strings.HasPrefix(trimmed, "#") {
+			comment += " " + trimmed
 			continue
 		}
 
@@ -103,7 +126,8 @@ func parseBlock(lines []string, file string, startLine int, lang string) []Extra
 
 		cmd := stripInlineComment(continuation)
 		cmdLine := contStart
-		continuation = ""
+		codes := exitCodes(comment + strings.TrimPrefix(continuation, cmd))
+		continuation, comment = "", ""
 
 		if !isStaveCommand(cmd) {
 			continue
@@ -115,6 +139,7 @@ func parseBlock(lines []string, file string, startLine int, lang string) []Extra
 			Lang:        lang,
 			Command:     cmd,
 			ExpectError: expectError,
+			ExitCodes:   codes,
 			Skip:        skip,
 			SkipReason:  skipReason,
 		}
@@ -135,7 +160,7 @@ func isStaveCommand(line string) bool {
 	if len(fields) < 1 {
 		return false
 	}
-	if fields[0] != "stave" {
+	if fields[0] != "stave" && fields[0] != "./stave" {
 		return false
 	}
 	// "stave := ..." is Go, not CLI

@@ -2,7 +2,7 @@
   "schema_version": "out.v0.1",
   "kind": "ASSESSMENT",
   "run": {
-    "tool_version": "edge-20261230T032001Z-675f45b-dirty",
+    "tool_version": "edge-20270101T210157Z-801cd7d-dirty",
     "offline": true,
     "eval_time": "2026-01-11T00:00:00Z",
     "sla_threshold": "7d",
@@ -13,7 +13,7 @@
       },
       "overall": "af6f2ec75f5c0f1b4444517d79878fffc4e3b227ae2f2961bc319199f726355c"
     },
-    "policy_fingerprint": "8b3a24ba7fd7e85735221322b6a46c8ba73ed599ff246b7bd92262cba567a643",
+    "policy_fingerprint": "6b8521077ddb5bd056d644c8259125a73d0b8e4c26717d3cc944bc4d86c2f940",
     "evaluated_state": "deployed"
   },
   "status": "NON_COMPLIANT",
@@ -279,13 +279,6 @@
             "required_value": "true",
             "has_safe_default": true,
             "description": "Set network.flow_log.enabled to true"
-          },
-          {
-            "path": "network.kind",
-            "current_value": "vpc",
-            "required_value": "any value other than vpc",
-            "has_safe_default": false,
-            "description": "Change network.kind away from vpc"
           }
         ]
       },
@@ -584,7 +577,7 @@
   "extensions": {
     "selected_controls_source": "dir",
     "resolved_paths": {
-      "controls": "regengoldens2273473247",
+      "controls": "regengoldens2648070827",
       "observations": "observations"
     }
   }

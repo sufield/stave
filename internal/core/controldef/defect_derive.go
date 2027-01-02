@@ -51,7 +51,7 @@ func collectClauses(r *PredicateRule, dr *deriveResult) {
 	field := r.Field.String()
 	clean := strings.TrimPrefix(field, "properties.")
 
-	if isKindGate(clean, r.Op) {
+	if onlySelects(clean) {
 		return
 	}
 	if clean == "type" {
@@ -117,8 +117,11 @@ func specialClause(path string, op predicate.Operator, value any) (string, bool)
 	return "", false
 }
 
-func isKindGate(path string, op predicate.Operator) bool {
-	return strings.HasSuffix(path, ".kind") && op == predicate.OpEq
+// onlySelects reports whether the field at path only says which assets a control
+// checks: the kind of an asset, or that AWS manages the role. It is never what
+// is wrong, and changing it would only hide the finding.
+func onlySelects(path string) bool {
+	return strings.HasSuffix(path, ".kind") || path == "identity.role.is_service_linked"
 }
 
 // --- Operator phrase mapping ---
