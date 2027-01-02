@@ -29,8 +29,10 @@ import (
 	"slices"
 	"sync"
 
+	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/env"
 )
@@ -66,7 +68,14 @@ const (
 	// undecided.
 	//
 	// Version 10: deciding_layer follows a new rule.
-	cacheFormatVersion = 10
+	//
+	// Version 11: the metadata segment also carries WithinLimit, UndecidedMarkers
+	// and the assets of each chain (all json:"-"). A cached run left the assets
+	// within their time limit out of the text report.
+	//
+	// Version 12: the metadata segment also carries the types that JSON loses
+	// in values: a cached run gave the int of a control back as a float64.
+	cacheFormatVersion = 12
 
 	// maxCacheBytes is how much the reports in one folder may take. One report
 	// takes from some KB to some MB.
@@ -478,7 +487,7 @@ func encode(keyHex string, report *evaluation.ComplianceReport) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	meta, err := json.Marshal(report.Metadata)
+	meta, err := json.Marshal(newReportExtra(report))
 	if err != nil {
 		return nil, err
 	}
@@ -555,7 +564,8 @@ func decode(data []byte, report *evaluation.ComplianceReport) (string, bool) {
 	if uint64(pos)+uint64(metaLen) > uint64(len(data)) { //nolint:gosec // pos and len(data) are non-negative byte offsets; uint64 widening only
 		return "", false
 	}
-	if err := json.Unmarshal(data[pos:pos+int(metaLen)], &report.Metadata); err != nil {
+	var extra reportExtra
+	if err := json.Unmarshal(data[pos:pos+int(metaLen)], &extra); err != nil || !extra.apply(report) {
 		return "", false
 	}
 	pos += int(metaLen)
@@ -577,6 +587,49 @@ func decode(data []byte, report *evaluation.ComplianceReport) (string, bool) {
 	return keyHex, true
 }
 
+// reportExtra carries the json:"-" fields of the report and its chains.
+type reportExtra struct {
+	Metadata         evaluation.Metadata
+	WithinLimit      findings.ThresholdItems
+	UndecidedMarkers []evaluation.Finding
+	ChainAssets      [][]asset.ID // one list per chain finding
+	ValueTypes       map[int]any  // index in values -> lostTypes
+}
+
+func newReportExtra(r *evaluation.ComplianceReport) reportExtra {
+	e := reportExtra{Metadata: r.Metadata, WithinLimit: r.WithinLimit, UndecidedMarkers: r.UndecidedMarkers}
+	for i := range r.ChainFindings {
+		e.ChainAssets = append(e.ChainAssets, r.ChainFindings[i].Assets)
+	}
+	e.ValueTypes = map[int]any{}
+	for i, v := range values(r) {
+		if t := lostTypes(*v); t != nil {
+			e.ValueTypes[i] = t
+		}
+	}
+	return e
+}
+
+// apply writes the fields back onto the decoded report. It returns false when
+// the chains do not match (treat as a miss).
+func (e reportExtra) apply(r *evaluation.ComplianceReport) bool {
+	if len(e.ChainAssets) != len(r.ChainFindings) {
+		return false
+	}
+	r.Metadata, r.WithinLimit, r.UndecidedMarkers = e.Metadata, e.WithinLimit, e.UndecidedMarkers
+	for i := range r.ChainFindings {
+		r.ChainFindings[i].Assets = e.ChainAssets[i]
+	}
+	all := values(r)
+	for i, t := range e.ValueTypes {
+		if i < 0 || i >= len(all) {
+			return false
+		}
+		*all[i] = restoreTypes(*all[i], t)
+	}
+	return true
+}
+
 // misconfigExtra carries the json:"-" fields of one misconfiguration.
 type misconfigExtra struct {
 	Group    int             `json:"g,omitempty"`
@@ -584,25 +637,37 @@ type misconfigExtra struct {
 	Branches uint64          `json:"b,omitempty"`
 }
 
-// reportFindings lists every finding slice whose evidence carries
-// misconfigurations, in a fixed order shared by encode and decode.
-func reportFindings(r *evaluation.ComplianceReport) [][]evaluation.Finding {
-	return [][]evaluation.Finding{r.Findings, r.IndeterminateFindings, r.MarkerFindings}
+func findingLists(r *evaluation.ComplianceReport) [][]evaluation.Finding {
+	return [][]evaluation.Finding{r.Findings, r.IndeterminateFindings, r.MarkerFindings, r.UndecidedMarkers}
 }
 
-// misconfigExtras returns, per finding, the DisjunctionID, Category and Branches
-// of each misconfiguration.
+// misconfigurations lists those of each finding and check, in a fixed order
+// shared by encode and decode.
+func misconfigurations(r *evaluation.ComplianceReport) [][]policy.Misconfiguration {
+	var out [][]policy.Misconfiguration
+	for _, list := range findingLists(r) {
+		for i := range list {
+			out = append(out, list[i].Evidence.Misconfigurations)
+		}
+	}
+	for i := range r.Checks {
+		if e := r.Checks[i].Evidence; e != nil {
+			out = append(out, e.Misconfigurations)
+		}
+	}
+	return out
+}
+
+// misconfigExtras returns the DisjunctionID, Category and Branches of each
+// misconfiguration.
 func misconfigExtras(r *evaluation.ComplianceReport) [][]misconfigExtra {
 	var out [][]misconfigExtra
-	for _, list := range reportFindings(r) {
-		for i := range list {
-			ms := list[i].Evidence.Misconfigurations
-			row := make([]misconfigExtra, len(ms))
-			for j := range ms {
-				row[j] = misconfigExtra{Group: ms[j].DisjunctionID, Category: ms[j].Category, Branches: ms[j].Branches}
-			}
-			out = append(out, row)
+	for _, ms := range misconfigurations(r) {
+		row := make([]misconfigExtra, len(ms))
+		for j := range ms {
+			row[j] = misconfigExtra{Group: ms[j].DisjunctionID, Category: ms[j].Category, Branches: ms[j].Branches}
 		}
+		out = append(out, row)
 	}
 	return out
 }
@@ -610,25 +675,21 @@ func misconfigExtras(r *evaluation.ComplianceReport) [][]misconfigExtra {
 // applyMisconfigExtras writes the extras back onto the decoded report.
 // It returns false when the shape does not match (treat as a miss).
 func applyMisconfigExtras(r *evaluation.ComplianceReport, extras [][]misconfigExtra) bool {
-	n := 0
-	for _, list := range reportFindings(r) {
-		for i := range list {
-			if n >= len(extras) {
-				return false
-			}
-			ms := list[i].Evidence.Misconfigurations
-			if len(extras[n]) != len(ms) {
-				return false
-			}
-			for j := range ms {
-				ms[j].DisjunctionID = extras[n][j].Group
-				ms[j].Category = extras[n][j].Category
-				ms[j].Branches = extras[n][j].Branches
-			}
-			n++
+	all := misconfigurations(r)
+	if len(all) != len(extras) {
+		return false
+	}
+	for n, ms := range all {
+		if len(extras[n]) != len(ms) {
+			return false
+		}
+		for j := range ms {
+			ms[j].DisjunctionID = extras[n][j].Group
+			ms[j].Category = extras[n][j].Category
+			ms[j].Branches = extras[n][j].Branches
 		}
 	}
-	return n == len(extras)
+	return true
 }
 
 // Suppress unused warnings — the type is part of the public package

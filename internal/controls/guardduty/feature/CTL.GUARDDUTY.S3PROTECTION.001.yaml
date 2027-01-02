@@ -9,9 +9,7 @@ description: >
   GuardDuty detector. An account with GuardDuty enabled but S3
   Protection disabled has a false sense of coverage — the detector
   analyzes CloudTrail management events and VPC flow logs but
-  ignores S3 data access entirely. This gap was discovered through
-  cross-cloud transposition from Azure Defender for Storage, which
-  has an explicit per-resource-type enable/disable toggle. The same
+  ignores S3 data access entirely. The same
   pattern applies to all GuardDuty feature toggles: EKS audit,
   Lambda network activity, RDS login events.
 domain: detection

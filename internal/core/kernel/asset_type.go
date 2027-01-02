@@ -9,7 +9,7 @@ import (
 )
 
 // AssetType represents a normalized identifier for an infrastructure resource type.
-// Example: "aws_s3_bucket" or "gcp_compute_instance".
+// Example: "aws_s3_bucket" or "kubernetes_pod".
 type AssetType string
 
 // assetTypePattern enforces lowercase alphanumeric names with limited separators.

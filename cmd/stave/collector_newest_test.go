@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"os"
 	"fmt"
 	"path/filepath"
 	"slices"
@@ -231,6 +232,11 @@ func TestBaselineCheckExplainsWhatItCannotTell(t *testing.T) {
 		t.Skip("runs the stave binary")
 	}
 	fixture, _ := chainFixture(t)
+	// Without the control that is always undecided, only the chains can keep the
+	// gate from passing.
+	if err := os.Remove(filepath.Join(fixture, "controls", "CTL.TEST.UNREAD.001.yaml")); err != nil {
+		t.Fatal(err)
+	}
 	apply := func(dir string) string {
 		out, _ := runStave(t, "apply", "--observations", dir, "--controls", filepath.Join(fixture, "controls"),
 			"--max-unsafe", "12h", "--eval-time", "2026-01-06T00:00:00Z", "--include-atomic", "-f", "json")
@@ -263,6 +269,9 @@ func TestBaselineCheckExplainsWhatItCannotTell(t *testing.T) {
 	writeFile(t, base, data)
 	if out, _ := runStave(t, "ci", "baseline", "check", "--in", apply(closed), "--baseline", base); !strings.Contains(string(out), note) {
 		t.Errorf("a chain of an old baseline isn't undecided:\n%s", out)
+	}
+	if out, exit := runStave(t, "ci", "gate", "--policy", "fail_on_new_violation", "--in", apply(closed), "--baseline", base); exit != 5 || !strings.Contains(string(out), "2 baseline chains undecided") {
+		t.Errorf("the gate passes the undecided chain: exit %d\n%s", exit, out)
 	}
 }
 
@@ -303,6 +312,9 @@ func TestComparisonExitCodes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 			now := apply(t, tc.now, "05T00:00")
+			if out, exit := runStave(t, "ci", "gate", "--policy", "fail_on_new_violation", "--in", now, "--baseline", base); exit != tc.want {
+				t.Errorf("gate: exit %d, want %d\n%s", exit, tc.want, out)
+			}
 			for _, args := range [][]string{
 				{"ci", "baseline", "check", "--in", now, "--baseline", base},
 				{"diff", before, now},

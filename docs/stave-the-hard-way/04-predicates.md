@@ -43,7 +43,6 @@ Stave supports 17 predicate operators:
 | `neq_field` | differs from another field |
 | `not_in_field` | value not in another field's list |
 | `any_in_field` | list intersects another field |
-| `any_identity_match` | iterate identities list |
 
 Most controls use `eq`, `ne`, `present`, and `missing`.
 

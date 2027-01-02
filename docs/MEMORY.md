@@ -133,8 +133,7 @@ Controls are declarative YAML+CEL, not imperative Go. The forge scaffolds ctrl.v
 - Remaining: SBOM generation in CI, binary signing with Cosign for release artifacts
 
 ### 3. Explainability Loop (DONE)
-- `stave prompt from-finding --trace-file audit_trace.json`
-- Extends existing `prompt from-finding` with trace reasoning chain
+- Removed from Stave: `prompt from-finding`
 - Template renders step-by-step evaluation logic (exemption check, predicate evaluation, threshold check)
 - Works offline: copy-paste prompt for any AI assistant
 

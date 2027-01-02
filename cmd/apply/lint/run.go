@@ -94,7 +94,7 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 	}
 	data, source, err := ui.ReadInput(in.Stdin, in.Opts.InputPath)
 	if err != nil {
-		return fmt.Errorf("read input %q: %w", source, err)
+		return ui.FileError("read", source, err)
 	}
 
 	kind := ""
@@ -133,6 +133,9 @@ func runValidateSingleFile(ctx context.Context, in Input) error {
 		}
 	}
 
+	if res.ExitErr != nil && !in.Sanitize {
+		fmt.Fprintf(in.Stderr, "These problems are in %s.\n", source)
+	}
 	return res.ExitErr //nolint:wrapcheck // facade exit-code sentinel; preserve mapping.
 }
 
@@ -165,7 +168,7 @@ func runLintExemptions(in Input) error {
 	// The library reads a missing acceptance file as empty; a file named
 	// for linting must exist.
 	if _, err := os.Stat(in.Opts.ExemptFile); err != nil {
-		return &ui.UserError{Err: fmt.Errorf("--exempt-file: %w", err)}
+		return ui.FileError("read acceptance file", in.Opts.ExemptFile, err)
 	}
 	result, err := exemptops.ValidateAcceptances(in.Opts.ExemptFile)
 	if err != nil {

@@ -26,21 +26,22 @@ func FromEvaluation(e *report.Assessment) (ResultDTO, error) {
 		IndeterminateOmitted:   e.IndeterminateOmitted,
 		UncheckedChainsOmitted: e.UncheckedChainsOmitted,
 		Scope:                  e.Scope,
-		RiskSignals:            fromAtRiskItems(e.RiskSignals),
+		RiskSignals:            listOf(fromAtRiskItems(e.RiskSignals), e.EmptyLists),
 		Findings:               fromFindings(e.Findings),
-		Indeterminate:          fromIndeterminateFindings(e.IndeterminateFindings),
-		UnevaluatedAssets:      fromUnevaluatedAssets(e.UnevaluatedAssets),
-		UnlistedKinds:          e.UnlistedKinds,
+		Indeterminate:          listOf(fromIndeterminateFindings(e.IndeterminateFindings), e.EmptyLists),
+		UnevaluatedAssets:      listOf(fromUnevaluatedAssets(e.UnevaluatedAssets), e.EmptyLists),
+		UnlistedKinds:          listOf(e.UnlistedKinds, e.EmptyLists),
+		UnreadPolicies:         listOf(e.UnreadPolicies, e.EmptyLists),
 		Assets:                 e.Assets,
-		MarkerFindings:         fromFindings(e.MarkerFindings),
-		ChainFindings:          fromCompoundFindings(e.ChainFindings, e.Findings),
+		MarkerFindings:         listOf(fromFindings(e.MarkerFindings), e.EmptyLists),
+		ChainFindings:          listOf(fromCompoundFindings(e.ChainFindings, e.Findings), e.EmptyLists),
 		NearMissChains:         fromNearMissChains(e.NearMissChains),
-		UncheckedChains:        mapSlice(e.UncheckedChains, fromUncheckedChain),
+		UncheckedChains:        listOf(mapSlice(e.UncheckedChains, fromUncheckedChain), e.EmptyLists),
 		ChainRules:             e.ChainRules,
-		Issues:                 fromIssues(e.Issues),
+		Issues:                 listOf(fromIssues(e.Issues), e.EmptyLists),
 		RemediationGroups:      fromRemediationGroups(e.RemediationGroups),
 		SkippedControls:        fromSkippedControls(e.SkippedControls),
-		ExemptedAssets:         fromExemptedAssets(e.ExemptedAssets),
+		ExemptedAssets:         listOf(fromExemptedAssets(e.ExemptedAssets), e.EmptyLists),
 		CoveragePosture:        FromCoverageIndex(e.CoveragePosture),
 		Extensions:             NewExtensionsDTO(e.Extensions),
 	}, nil
@@ -112,6 +113,18 @@ func fromIssues(is []evaluation.Issue) []IssueDTO {
 		}
 	}
 	return out
+}
+
+// listOf gives an empty list when empty is set, and otherwise nil, which the JSON
+// leaves out.
+func listOf[T any](s []T, empty bool) []T {
+	switch {
+	case len(s) > 0:
+		return s
+	case empty:
+		return []T{}
+	}
+	return nil
 }
 
 func mapSlice[T, U any](s []T, f func(T) U) []U {

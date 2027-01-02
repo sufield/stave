@@ -9,4 +9,3 @@ How and why things work under the hood.
 | [Exploitability model](exploitability.md) | The three-tier classification |
 | [Snapshot model](snapshot-model.md) | Why snapshots instead of live APIs |
 | [Evaluation semantics](../evaluation-semantics.md) | Predicates, thresholds, and duration |
-| [Ontology](../ontology/README.md) | Attack stages, resource classes, domain taxonomy |

@@ -233,7 +233,7 @@ func (r *Index) ResolveEnabledPacks(names []string) ([]kernel.ControlID, error) 
 		}
 		p, ok := r.packs[name]
 		if !ok {
-			return nil, fmt.Errorf("unknown control pack %q; run `stave packs list` to see available packs", name)
+			return nil, fmt.Errorf("unknown control pack %q; run `stave plan --packs` to see available packs", name)
 		}
 		for _, id := range p.Controls {
 			if _, dup := seen[id]; !dup {

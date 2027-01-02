@@ -51,7 +51,7 @@ func (l *EvaluationLoader) LoadEvaluation(ctx context.Context, path string) (*re
 	loader := evaljson.NewLoader().WithStrictSchema()
 	eval, err := loader.LoadEnvelopeFromFile(ctx, fsutil.CleanUserPath(path))
 	if err != nil {
-		return nil, fmt.Errorf("load evaluation findings %s: %w", path, err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 	if err := eval.RequireAllResults(); err != nil {
 		return nil, fmt.Errorf("%s: %w: %w", path, err, appcontracts.ErrInvalidInput)
@@ -72,7 +72,7 @@ func (l *Loader) LoadBaseline(ctx context.Context, path string) ([]reporting.Bas
 	loader := evaljson.NewLoader().WithStrictSchema()
 	base, err := loader.LoadBaselineFromFile(ctx, fsutil.CleanUserPath(path), kernel.KindBaseline)
 	if err != nil {
-		return nil, false, fmt.Errorf("load baseline %s: %w", path, err)
+		return nil, false, err //nolint:wrapcheck // names the file.
 	}
 	return reporting.FindingsFromEntries(base.Findings, base.ChainRules), base.RecordsCompoundFindings, nil
 }
@@ -126,7 +126,7 @@ func (w *Writer) WriteBaseline(ctx context.Context, path string, findings []repo
 	cleanPath := fsutil.CleanUserPath(path)
 	f, err := w.openFile(cleanPath)
 	if err != nil {
-		return fmt.Errorf("create %s: %w", path, err)
+		return appcontracts.NewFileError("write baseline file", path, err)
 	}
 	tmpPath := f.Name()
 	// Track whether we still want the on-disk file when this function

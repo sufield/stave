@@ -34,3 +34,19 @@ func TestTraceThatCannotBeSavedIsAnError(t *testing.T) {
 		t.Errorf("exit %d, want 2 and the fix:\n%s", code, out)
 	}
 }
+
+// A report from the cache lists the assets that are still within their limit.
+func TestReportIsTheSameWithTheCache(t *testing.T) {
+	t.Parallel()
+	dir, controls := teamDir(t, teamFile{"a", "02T00:00", map[string]string{"x": bucketOpen}}), notSeenControls(t)
+	home := t.TempDir()
+	vars := []string{"STAVE_ASSESSMENT_CACHE=1", "HOME=" + home, "XDG_CACHE_HOME=" + home}
+	var reports []string
+	for range 2 {
+		_, out := staveOut(t, dir, vars, "apply", "--observations", dir, "--controls", controls, "--max-unsafe", "168h", "--eval-time", "2026-01-03T00:00:00Z")
+		reports = append(reports, out)
+	}
+	if !strings.Contains(reports[0], "inside its time limit") || reports[0] != reports[1] {
+		t.Errorf("the reports differ: %s\n%s", firstDifference(reports[0], reports[1]), reports[0])
+	}
+}

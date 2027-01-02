@@ -44,7 +44,7 @@ func Run(ctx context.Context, w io.Writer, opts Options) error {
 		ChainsDir:    opts.ChainsDir,
 	})
 	if err != nil {
-		return fmt.Errorf("analyze readiness: %w", err)
+		return err //nolint:wrapcheck // names the folder.
 	}
 
 	if err := renderer.Render(w, *report); err != nil {

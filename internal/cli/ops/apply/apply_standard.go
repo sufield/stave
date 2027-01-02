@@ -33,7 +33,7 @@ func EvaluateStandard(ctx context.Context, req StandardRequest) (StandardResult,
 		if errors.Is(err, applycmd.ErrInvalidInput) {
 			return StandardResult{}, asInvalidInput(err)
 		}
-		return StandardResult{}, err //nolint:wrapcheck // engine already wrapped; preserve exit 4.
+		return StandardResult{}, err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 	return res, nil
 }

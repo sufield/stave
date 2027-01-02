@@ -14,7 +14,7 @@ type AirgapPolicy struct {
 	bannedImports        []string
 	allowedImports       map[string]map[string]struct{}
 	bannedCredentialKeys []string
-	cloudPermissions     map[Vendor][]string // keyed by provider (e.g., "aws", "azure")
+	cloudPermissions     map[Vendor][]string // keyed by provider (e.g., "aws", "m365")
 }
 
 // airgapRegistry holds the vendor-contributed air-gap inputs — banned

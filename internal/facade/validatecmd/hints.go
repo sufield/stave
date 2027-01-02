@@ -90,10 +90,7 @@ func hintGenerateControl(issue diag.Finding, ctx hintContext) string {
 	// Sanitize ID for use as filename — replace path separators
 	safeID := strings.ReplaceAll(strings.ReplaceAll(id, "/", "_"), "..", "_")
 	filename := safeID + ".yaml"
-	return fmt.Sprintf("stave generate control --id %s --out %s",
-		shellQuote(id),
-		shellQuote(filepath.Join(ctx.ControlsDir, filename)),
-	)
+	return fmt.Sprintf("Write control %s in %s. docs/how-to/write-a-control.md shows how.", id, filepath.Join(ctx.ControlsDir, filename))
 }
 
 func hintCreateObservations(_ diag.Finding, _ hintContext) string {

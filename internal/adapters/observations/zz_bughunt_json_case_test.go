@@ -28,9 +28,9 @@ func TestBugHunt_ListObservationFiles_JSONCase(t *testing.T) {
 		t.Fatalf("failed to write file3: %v", err)
 	}
 
-	entries, err := listObservationFiles(tmpDir)
+	entries, err := ListFiles(tmpDir)
 	if err != nil {
-		t.Fatalf("listObservationFiles failed: %v", err)
+		t.Fatalf("ListFiles failed: %v", err)
 	}
 
 	// In the original code, only snap1.json is loaded because strings.HasSuffix is case-sensitive.

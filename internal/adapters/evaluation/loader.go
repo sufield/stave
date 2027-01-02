@@ -25,6 +25,17 @@ import (
 // ErrNoFindings is returned when input JSON does not contain evaluation findings.
 var ErrNoFindings = errors.New("input JSON does not contain evaluation findings")
 
+// The fixes for a file that isn't what the command needs.
+const (
+	reportFix   = "Give it the report that `stave apply --format json --include-atomic` writes."
+	baselineFix = "Give it the file that `stave ci baseline save` writes."
+)
+
+// notReport is the error for a file of the user that is no evaluation report.
+func notReport(source string, err error) error {
+	return appcontracts.NewFixableError(fmt.Errorf("%s is not an evaluation report: %w", source, err), reportFix, "")
+}
+
 // Loader reads evaluation result artifacts from JSON.
 //
 // Schema validation is opt-in via WithStrictSchema. Trust-boundary
@@ -82,7 +93,7 @@ func (l *Loader) LoadFromFile(path string) (*evaluation.ComplianceReport, error)
 	path = fsutil.CleanUserPath(path)
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
-		return nil, fmt.Errorf("failed to load output file %q: %w", path, err)
+		return nil, appcontracts.NewFileError("read evaluation file", path, err)
 	}
 	return l.parseResult(data, path)
 }
@@ -104,6 +115,9 @@ func (l *Loader) validateIfStrict(data []byte, source string) error {
 	if !l.strictSchema.Load() {
 		return nil
 	}
+	if err := json.Unmarshal(data, new(any)); err != nil {
+		return notReport(source, fmt.Errorf("invalid JSON: %w", err))
+	}
 	diags, valErr := l.schemaValidator().Validate(validator.Request{
 		Kind: schema.KindOutput,
 		Data: data,
@@ -113,9 +127,6 @@ func (l *Loader) validateIfStrict(data []byte, source string) error {
 	}
 	if len(diags) > 0 {
 		var b strings.Builder
-		b.WriteString("evaluation schema violations in ")
-		b.WriteString(source)
-		b.WriteString(":")
 		for i, d := range diags {
 			if i >= 5 {
 				b.WriteString("\n  ... (+")
@@ -128,9 +139,7 @@ func (l *Loader) validateIfStrict(data []byte, source string) error {
 			b.WriteString(": ")
 			b.WriteString(d.Message)
 		}
-		// ErrInvalidInput: a malformed evaluation file is a user input
-		// problem (exit 2), not an internal error (exit 4).
-		return fmt.Errorf("%s: %w: %w", b.String(), validator.ErrSchemaValidationFailed, appcontracts.ErrInvalidInput)
+		return notReport(source, fmt.Errorf("%w:%s", validator.ErrSchemaValidationFailed, b.String()))
 	}
 	return nil
 }
@@ -147,9 +156,23 @@ func (l *Loader) parseResult(data []byte, source string) (*evaluation.Compliance
 	if err := l.validateIfStrict(data, source); err != nil {
 		return nil, err
 	}
+	// Another kind of document would read as a report without findings.
+	var document struct {
+		Kind     report.Kind     `json:"kind"`
+		Findings json.RawMessage `json:"findings"`
+	}
+	if err := json.Unmarshal(data, &document); err != nil {
+		return nil, notReport(source, fmt.Errorf("invalid JSON: %w", err))
+	}
+	if document.Findings == nil {
+		return nil, notReport(source, ErrNoFindings)
+	}
+	if document.Kind != "" && document.Kind != report.KindAssessment {
+		return nil, notReport(source, fmt.Errorf("its kind is %q", document.Kind))
+	}
 	var result evaluation.ComplianceReport
 	if err := json.Unmarshal(data, &result); err != nil {
-		return nil, fmt.Errorf("failed to load output file %s: invalid JSON: %w", source, err)
+		return nil, notReport(source, fmt.Errorf("invalid JSON: %w", err))
 	}
 	// stave apply writes the undecided checks under another key than this type has.
 	var output struct {
@@ -161,7 +184,7 @@ func (l *Loader) parseResult(data []byte, source string) (*evaluation.Compliance
 		} `json:"indeterminate"`
 	}
 	if err := json.Unmarshal(data, &output); err != nil {
-		return nil, fmt.Errorf("failed to load output file %s: invalid JSON: %w", source, err)
+		return nil, notReport(source, fmt.Errorf("invalid JSON: %w", err))
 	}
 	for _, u := range output.Indeterminate {
 		result.IndeterminateFindings = append(result.IndeterminateFindings, evaluation.Finding{
@@ -179,7 +202,7 @@ func (l *Loader) parseResult(data []byte, source string) (*evaluation.Compliance
 	// silently weakened the strict-mode contract. Non-strict callers
 	// (test fixtures, partial diffs) still accept partial reports.
 	if l.strictSchema.Load() && !result.Run.IsValid() {
-		return nil, fmt.Errorf("failed to load output file %s: missing required Run fields (stave_version and now are both required); is this a ComplianceReport envelope?", source)
+		return nil, notReport(source, errors.New("missing required Run fields (stave_version and now are both required)"))
 	}
 	return &result, nil
 }
@@ -199,7 +222,7 @@ func (l *Loader) LoadEnvelopeFromFile(ctx context.Context, path string) (*report
 
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
-		return nil, fmt.Errorf("reading evaluation file %q: %w", path, err)
+		return nil, appcontracts.NewFileError("read evaluation file", path, err)
 	}
 	return l.LoadEnvelopeFromBytes(ctx, data, path)
 }
@@ -217,11 +240,11 @@ func (l *Loader) LoadEnvelopeFromBytes(ctx context.Context, data []byte, path st
 
 	var eval report.Assessment
 	if err := json.Unmarshal(data, &eval); err != nil {
-		return nil, fmt.Errorf("parsing evaluation JSON from %q: %w", path, err)
+		return nil, notReport(path, fmt.Errorf("invalid JSON: %w", err))
 	}
 
 	if err := eval.ValidateKind(report.KindAssessment, path); err != nil {
-		return nil, fmt.Errorf("validate evaluation kind %q: %w", path, err)
+		return nil, appcontracts.NewFixableError(err, reportFix, "")
 	}
 
 	return &eval, nil
@@ -236,7 +259,7 @@ func (l *Loader) LoadBaselineFromFile(ctx context.Context, path string, expected
 
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
-		return nil, fmt.Errorf("reading baseline file %q: %w", path, err)
+		return nil, appcontracts.NewFileError("read baseline file", path, err)
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("load baseline: %w", err)
@@ -244,11 +267,11 @@ func (l *Loader) LoadBaselineFromFile(ctx context.Context, path string, expected
 
 	var base evaluation.Baseline
 	if err := json.Unmarshal(data, &base); err != nil {
-		return nil, fmt.Errorf("parsing baseline JSON from %q: %w", path, err)
+		return nil, appcontracts.NewFixableError(fmt.Errorf("%s is not a baseline: invalid JSON: %w", path, err), baselineFix, "")
 	}
 
 	if err := PrepareBaseline(&base, expectedKind, path); err != nil {
-		return nil, fmt.Errorf("prepare baseline %q: %w", path, err)
+		return nil, err
 	}
 	return &base, nil
 }
@@ -257,7 +280,7 @@ func (l *Loader) LoadBaselineFromFile(ctx context.Context, path string, expected
 // It checks the kind field, initializes nil slices, and sorts findings deterministically.
 func PrepareBaseline(base *evaluation.Baseline, expectedKind kernel.OutputKind, source string) error {
 	if err := base.ValidateKind(expectedKind, source); err != nil {
-		return fmt.Errorf("validate baseline kind %q: %w", source, err)
+		return appcontracts.NewFixableError(err, baselineFix, "")
 	}
 	if base.Findings == nil {
 		base.Findings = []evaluation.BaselineEntry{}

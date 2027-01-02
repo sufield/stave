@@ -29,8 +29,8 @@ func TestAppliesToVendor(t *testing.T) {
 		},
 		{
 			name:      "vendor-shaped tags exist but none match — does not apply",
-			scopeTags: []string{"aws", "gcp"},
-			vendor:    "azure",
+			scopeTags: []string{"aws", "github"},
+			vendor:    "m365",
 			want:      false,
 		},
 		{
@@ -76,9 +76,9 @@ func TestAppliesToVendor(t *testing.T) {
 			want:      true,
 		},
 		{
-			name:      "multicloud tag is universal for gcp",
+			name:      "multicloud tag is universal for m365",
 			scopeTags: []string{"multicloud", "iam"},
-			vendor:    "gcp",
+			vendor:    "m365",
 			want:      true,
 		},
 		{

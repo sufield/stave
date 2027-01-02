@@ -288,7 +288,13 @@ func TestDiffOnlyCallsAClosedChainClosed(t *testing.T) {
 				files[name] = filepath.Join(t.TempDir(), "eval.json")
 				writeFile(t, files[name], out)
 			}
+			base := filepath.Join(t.TempDir(), "baseline.json")
+			runStave(t, "ci", "baseline", "save", "--in", files["before"], "--out", base)
 			for _, name := range []string{"new file", "all files"} {
+				_, check := runStave(t, "ci", "baseline", "check", "--in", files[name], "--baseline", base)
+				if out, gate := runStave(t, "ci", "gate", "--policy", "fail_on_new_violation", "--in", files[name], "--baseline", base); gate != check {
+					t.Errorf("%s: the gate ends with %d, baseline check with %d\n%s", name, gate, check, out)
+				}
 				diff, _ := runStave(t, "diff", files["before"], files[name])
 				for command, out := range map[string][]byte{"diff": diff, "baseline check": baselineCheck(t, files["before"], files[name])} {
 					var r map[string]any

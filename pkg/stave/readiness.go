@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/internal/chaindata"
 	"github.com/sufield/stave/internal/core/capabilities"
 	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/facade/applycore"
 )
 
 // ReadinessReport lists the observed asset types and, per control and
@@ -39,10 +40,8 @@ const (
 // Controls, when set, is the control set to forecast; nothing is loaded
 // from ControlsDir or ControlSources.
 //
-// ChainsDir empty omits chain readiness; the per-control forecast
-// still runs. Set it to load chain YAML and populate the chain
-// effectiveness block; a missing directory is non-fatal and reduces
-// to the no-chains case.
+// ChainsDir empty means the built-in chains. A folder that is missing or has
+// no chains is an error.
 type ReadinessOptions struct {
 	SnapshotsDir   string
 	ControlsDir    string
@@ -79,7 +78,7 @@ func Readiness(ctx context.Context, opts ReadinessOptions) (*ReadinessReport, er
 	if err != nil {
 		return nil, err
 	}
-	chains, err := loadChainsOptional(opts.ChainsDir)
+	chains, err := loadChainsOrBuiltin(opts.ChainsDir)
 	if err != nil {
 		return nil, err
 	}
@@ -109,25 +108,14 @@ func loadControlsOrBuiltin(ctx context.Context, dir string) ([]policy.ControlDef
 	return controls, nil
 }
 
-// loadChainsOptional loads chain YAML from dir using the builtin
-// capability registry. Empty dir loads the embedded chain catalog, so
-// every command sees all chains without a flag. A directory-not-found
-// error returns no chains (a missing fork dir is non-fatal).
-func loadChainsOptional(dir string) ([]policy.ChainDefinition, error) {
-	if dir == "" {
-		chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
-		if err != nil {
-			return nil, fmt.Errorf("load embedded chains: %w", err)
-		}
-		return chains, nil
+// loadChainsOrBuiltin loads the chains in dir, or the built-in ones without it.
+func loadChainsOrBuiltin(dir string) ([]policy.ChainDefinition, error) {
+	if dir != "" {
+		return applycore.LoadChainFolder(dir) //nolint:wrapcheck // names the folder and carries the fix.
 	}
-	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
+	chains, err := ctlyaml.LoadChainsFS(chaindata.FS, "embedded", capabilities.Builtin())
 	if err != nil {
-		var notFound interface{ NotFound() bool }
-		if errors.As(err, &notFound) && notFound.NotFound() {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("load chains from %s: %w", dir, err)
+		return nil, fmt.Errorf("load embedded chains: %w", err)
 	}
 	return chains, nil
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/sufield/stave/internal/core/asset"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 // TraceResult holds a CEL-based predicate evaluation trace.
@@ -32,6 +33,7 @@ type TraceResult struct {
 // value, so its text is dropped too.
 func (r *TraceResult) Sanitize(s kernel.IDSanitizer) {
 	r.AssetID = asset.ID(s.ID(string(r.AssetID)))
+	r.MissingFields = predicate.MaskAssets(r.MissingFields, s.ID)
 	if r.Error != "" {
 		r.Error = kernel.Redacted
 	}

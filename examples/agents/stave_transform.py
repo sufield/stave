@@ -6,7 +6,7 @@ observation snapshot for Stave. Two modes:
 
   Deterministic (default)
     Declarative transforms loaded from YAML files at
-    contracts/steampipe/<asset_type>.yaml. Each file maps
+    internal/contracts/steampipe/<asset_type>.yaml. Each file maps
     Steampipe columns to Stave property paths. Today aws_s3_bucket
     ships as a worked example. To add a new type, drop a YAML file
     in the contracts directory — no Python code change required.
@@ -55,11 +55,11 @@ def _project_root() -> Path:
 
 
 def _default_contracts_dir() -> Path:
-    return _project_root() / "contracts" / "steampipe"
+    return _project_root() / "internal" / "contracts" / "steampipe"
 
 
 def load_steampipe_mappings(contracts_dir: Path | None = None) -> dict[str, TransformSpec]:
-    """Load every YAML mapping under contracts/steampipe/. Returns a
+    """Load every YAML mapping under internal/contracts/steampipe/. Returns a
     mapping of asset_type -> raw spec dict, validated for required keys.
 
     Agents in other languages can perform the same load with their own
@@ -69,7 +69,7 @@ def load_steampipe_mappings(contracts_dir: Path | None = None) -> dict[str, Tran
         import yaml  # type: ignore  # pylint: disable=import-outside-toplevel
     except ImportError as exc:
         raise SystemExit(
-            "PyYAML is required to load contracts/steampipe/*.yaml. "
+            "PyYAML is required to load internal/contracts/steampipe/*.yaml. "
             "Install with: pip install pyyaml"
         ) from exc
 
@@ -98,7 +98,7 @@ BUILTIN_TRANSFORMS: dict[str, TransformSpec] = load_steampipe_mappings()
 
 
 # ---------------------------------------------------------------------------
-# Spec interpreter — the loader for the contracts/steampipe/*.yaml format
+# Spec interpreter — the loader for the internal/contracts/steampipe/*.yaml format
 # ---------------------------------------------------------------------------
 
 
@@ -473,7 +473,7 @@ def transform_rows(
     if not use_llm:
         raise SystemExit(
             f"ERROR: no built-in transform for asset type {asset_type!r}. "
-            f"Either drop a mapping file at contracts/steampipe/{asset_type}.yaml "
+            f"Either drop a mapping file at internal/contracts/steampipe/{asset_type}.yaml "
             f"or pass --llm to attempt an LLM-assisted mapping."
         )
     schema = load_target_schema(asset_type, schemas_dir)
@@ -484,14 +484,14 @@ def transform_rows(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n", maxsplit=1)[0])
-    parser.add_argument("--list-transforms", action="store_true", help="Print available asset types from contracts/steampipe/ and exit")
+    parser.add_argument("--list-transforms", action="store_true", help="Print available asset types from internal/contracts/steampipe/ and exit")
     parser.add_argument("--input", type=Path, help="Raw JSON file from steampipe_collector.py")
     parser.add_argument("--asset-type", help="Stave asset type, e.g. aws_s3_bucket")
     parser.add_argument(
         "--schema",
         type=Path,
-        default=Path("../../schemas/observation/v1"),
-        help="Path to schemas/observation/v1 (default: ../../schemas/observation/v1)",
+        default=_project_root() / "internal" / "schemas" / "observation" / "v1",
+        help="Path to the observation schemas (default: internal/schemas/observation/v1 of this repository)",
     )
     parser.add_argument("--output", type=Path, help="Output directory for the obs.v0.1 file (required unless --list-transforms)")
     parser.add_argument("--source", default="deployed", choices=["deployed", "planned", "local"])

@@ -319,6 +319,8 @@ func rehydrateControlRemediation(report *evaluation.ComplianceReport, controls [
 	}
 	attach(report.Findings)
 	attach(report.MarkerFindings)
+	attach(report.IndeterminateFindings)
+	attach(report.UndecidedMarkers)
 }
 
 func (w *AuditWorkflow) prepareAuditData(ctx context.Context, cfg ObservationConfig) IntentEvaluationResult {

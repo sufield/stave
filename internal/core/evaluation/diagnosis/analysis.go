@@ -8,6 +8,7 @@ import (
 
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 const (
@@ -67,7 +68,12 @@ func undecidedIssue(undecided []UndecidedCheck) Insight {
 	first := undecided[0]
 	why := first.Reason
 	if len(first.MissingFields) > 0 {
-		why = "missing " + strings.Join(first.MissingFields, ", ")
+		// Without the other assets in the names: --sanitize masks only this one.
+		fields := make([]string, len(first.MissingFields))
+		for i, f := range first.MissingFields {
+			fields[i], _, _ = strings.Cut(f, predicate.OfAsset)
+		}
+		why = "missing " + strings.Join(slices.Compact(fields), ", ")
 	}
 	return Insight{
 		Case:     ScenarioExpectedNone,

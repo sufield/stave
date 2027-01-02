@@ -4,6 +4,7 @@ package exempt
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/spf13/cobra"
 
@@ -11,10 +12,23 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	exemptops "github.com/sufield/stave/internal/cli/ops/exempt"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/pkg/stave"
 )
 
 const defaultFile = "./stave-acknowledgments.yaml"
+
+// checkNamedFile refuses a --file that doesn't exist. Without --file, a missing
+// default file only means that nothing is accepted yet.
+func checkNamedFile(cmd *cobra.Command, file string) error {
+	if !cmd.Flags().Changed("file") {
+		return nil
+	}
+	if _, err := os.Stat(file); err != nil {
+		return ui.FileError("read acceptance file", file, err)
+	}
+	return nil
+}
 
 // NewCmd constructs the exempt command group.
 func NewCmd() *cobra.Command {
@@ -100,7 +114,7 @@ Exit Codes:
 				ReviewCadence: opts.ReviewCadence,
 				Controls:      controls,
 			}); err != nil {
-				return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+				return err //nolint:wrapcheck // says what failed and has its exit code.
 			}
 			if _, err := fmt.Fprintf(cmd.OutOrStdout(), "Acknowledged: %s@%s (expires %s)\n", opts.ControlID, opts.AssetID, opts.Expires); err != nil {
 				return fmt.Errorf("write output: %w", err)
@@ -161,7 +175,7 @@ Exit Codes:
 			if err != nil {
 				return err //nolint:wrapcheck // names the flag and the folder.
 			}
-			return exemptops.AddException(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.ExceptionInput{ //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+			return exemptops.AddException(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, exemptops.ExceptionInput{ //nolint:wrapcheck // says what failed and has its exit code.
 				ControlID: stave.ControlID(opts.ControlID),
 				AssetID:   opts.AssetID,
 				Expires:   opts.Expires,
@@ -212,7 +226,7 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
-			return exemptops.AddAssetExemption(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, opts.Pattern, opts.Reason) //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+			return exemptops.AddAssetExemption(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, opts.Pattern, opts.Reason) //nolint:wrapcheck // says what failed and has its exit code.
 		},
 	}
 
@@ -251,6 +265,9 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := checkNamedFile(cmd, opts.File); err != nil {
+				return err
+			}
 			out, err := exemptops.ListAcceptances(opts.File, opts.Format, opts.ListType, opts.ShowExpired)
 			if err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
@@ -295,6 +312,9 @@ Exit Codes:
 		SilenceErrors: true,
 		Args:          cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := checkNamedFile(cmd, opts.File); err != nil {
+				return err
+			}
 			if err := exemptops.RemoveAcceptance(opts.File, cliflags.GetGlobalFlags(cmd).AllowSymlinkOut, opts.ID); err != nil {
 				return err //nolint:wrapcheck // facade already wrapped; preserve exit codes.
 			}

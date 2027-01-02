@@ -6,6 +6,7 @@ import (
 	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/sanitize"
 )
@@ -17,6 +18,7 @@ func SanitizeComparison(s *sanitize.Sanitizer, lists ...[]reporting.BaselineFind
 		for i := range list {
 			list[i].AssetID = s.ID(list[i].AssetID)
 			list[i].FindingID = s.ID(list[i].FindingID) // a hash of the asset ID
+			list[i].MissingFields = predicate.MaskAssets(list[i].MissingFields, s.ID)
 		}
 	}
 }

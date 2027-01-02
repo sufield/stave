@@ -23,6 +23,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gate` and the stave-verify action say what wasn't checked. `stave diff` and `stave ci
   baseline check` called a finding resolved when its control was only left out of the
   run. Now it is undecided (exit 5).
+- **`stave ci gate --policy fail_on_new_violation` no longer passes when an asset of the
+  baseline is missing from the newest snapshot, or when a chain of the baseline is
+  undecided.** It called both "no new findings". Now it says how many there are and ends
+  with exit 5, as `stave ci baseline check` does, which also says why. **If you really
+  deleted the asset,** the gate keeps ending with 5 until you save a new baseline: run
+  `stave apply --include-atomic --format json` on the new snapshot, then
+  `stave ci baseline save --force`. Look at the new findings first, because the new
+  baseline accepts them too.
+- **The CIDR coverage checks no longer pass on a subnet they can't read.** When a
+  subnet's `cidr_block` or a rule was missing or malformed,
+  `CTL.VPC.SG.CIDR.SUBNET.COVERAGE.001` and `CTL.VPC.NACL.CIDR.COVERAGE.001` skipped it
+  and passed. Now they are undecided (exit 5), and `missing_fields` says what couldn't
+  be read, such as `network.cidr_block of subnet-b`. The same holds for an associated
+  subnet that isn't in the snapshot, and for rules that weren't collected. A subnet counts
+  as uncovered only if every rule that could cover it was read. A prefix list can cover
+  one too, but a snapshot doesn't say what is in it.
+- **`ExtractFacts` refuses a snapshot with an IAM policy it can't read.** It left the
+  role chains and permissions of that policy out of the facts and didn't say so. Now it
+  returns a `FixableError` that names the principal and the field. `stave apply` still
+  gives its report: it names the policy under "Can't be read" (`unread_policies` in the
+  JSON, `Assessment.UnreadPolicies` in the library), and the findings keep the
+  `contributing_fact_ids` that don't depend on it.
 - **The report cache is off by default.** `stave apply` and `stave ci gate --policy
   fail_on_overdue_upcoming` saved every full report, with ARNs, in your cache folder,
   and never deleted one. Now they store nothing unless you set
@@ -56,6 +78,14 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Removed
 
+- **`docs/remediation` and its three scripts are gone.** The report already has fix advice
+  for each finding: in the text, and in `findings[].remediation` of the JSON.
+- **The operator `any_identity_match` is removed.** The control schema already refused
+  it, so no control file could use it. Write `field: identities` with `op: any_match`.
+  `OpAnyIdentityMatch` in the Go library is gone too.
+- **`docs/ontology`, `docs/examples/dora-profile.yaml` and
+  `docs/examples/python/query_triggers.py` are gone.** They described commands and
+  fields that Stave doesn't have.
 - **`stave apply --integrity-manifest` and `--integrity-public-key` are gone**,
   also `IntegrityManifest` and `IntegrityPublicKey` in the Go library's
   `Config`, and `extensions.integrity` in the report. Verify the files with your
@@ -100,6 +130,22 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Fixed
 
+- **A bad `Config.Snapshot` no longer ends the program that calls `stave.Apply`.** A
+  reader that holds a nil pointer, or that panics, is now an error.
+- **A report from the cache is now the report of a fresh run.** With
+  `Config.CacheDir` or `STAVE_ASSESSMENT_CACHE=1`, an undecided finding had general advice
+  instead of its control's, and a whole number from a control came back as a `float64`.
+- **A report from the cache lists the assets that are unsafe but still inside their time
+  limit.** With `STAVE_ASSESSMENT_CACHE=1`, the second run left them out of the text and
+  said "No violations found".
+- **Commands that don't exist are gone from hints, docs and examples.** An unknown pack
+  now points to `stave plan --packs`, a missing control to the page on writing one. The
+  Docker demo works again: it used `--now` and `stave evaluate`.
+- **The skills in `skills/superpowers` work again.** They named commands that Stave doesn't
+  have, such as `stave search` and `stave validate`. `writing-reasoning-specs` is gone: it
+  needed a program that isn't public.
+- **`examples/agents/stave_transform.py` finds its mappings again.** It looked in a folder
+  that had moved, so it refused every asset type.
 - **The collector policy lets the collector read a bucket's Public Access Block and its
   encryption.** It lacked `s3:GetBucketPublicAccessBlock` and
   `s3:GetEncryptionConfiguration`, so with that role `aws-snapshot.sh` couldn't collect
@@ -356,6 +402,20 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Added
 
+- **`LoadAssessment` in the Go library keeps what Apply reported:** also `Indeterminate`,
+  `MarkerFindings`, `UnevaluatedAssets`, `WithinLimit`, `UnlistedKinds` and `Scope`. It
+  dropped them, so a saved report looked more certain than it was. `NotSaved` names the
+  fields that the file doesn't hold: an empty one of these is unknown, not "none".
+- **JSON with `--include-atomic` writes empty lists and `scope`,** such as
+  `"indeterminate": []`, so that a program can tell "none" from "not saved". Reports
+  without the flag don't change. **Save a report again** if `NotSaved` names more than
+  `Coverage`, `SilentRiskControls` and `UndecidedMarkers`.
+- **`Assessment` in the Go library says what isn't settled:** `WithinLimit` (unsafe now, but
+  not yet for long enough to be a finding), `UndecidedMarkers`, `UnlistedKinds` and `Scope`
+  (the controls that didn't run). The comment of `Apply` lists the fields to check before
+  you call a result clean.
+- **`Assessment.ExemptedAssets` in the Go library** names the assets that an exemption rule
+  left out, each with the reason. `LoadAssessment` reads it too.
 - **Stave reports IAM roles with full admin rights: `CTL.IAM.POLICY.ADMIN.003`**, severity
   high. `CTL.IAM.POLICY.ADMIN.001` checks only users and `CTL.IAM.POLICY.ADMIN.002` only
   groups, although the notes of `ADMIN.001` said that it covers roles too. The new control
@@ -466,12 +526,45 @@ Missing data is normally undecided (exit 5). In these cases a control can still 
 
 ### Changed
 
+- **A mistake in something you typed, or in a file you named, now ends with exit 2.** Many
+  ended with exit 4, which is only for Stave's own faults. **Change scripts that expect
+  4.** The message names the flag or the file once and says how to fix it. New with exit 2:
+  - Files that are missing, malformed, or a folder: `--in`, `--baseline`,
+    `--acknowledgment-file`, `--previous-output`, `--file` of `stave exempt`,
+    `--observation`, the files for `stave diff`, and files that Stave can't write, such as
+    `--log-file` and `--out`. The same for a snapshot, control or chain file inside a
+    folder that Stave isn't allowed to read.
+  - A badly written time, date or duration, a bad `--template`, and a control ID that is
+    badly written or unknown.
+  - An unknown finding in `stave diagnose finding`, and an unknown `stave exempt remove --id`.
+- **Some mistakes that Stave accepted are now errors (exit 2).**
+  - Another kind of YAML file, such as a control, as the acceptance file: it counted as
+    a file without entries. Another kind of JSON as `--previous-output`.
+  - `stave exempt list --file` with a file that doesn't exist. Without `--file`, a missing
+    default file still shows 0 entries.
+  - An asset or type that no snapshot has, in `stave diff --drift` and
+    `stave diagnose bisect --resource`.
+  - An unknown service in `--services`, also next to a known one.
+  - An unknown `--log-level` or `--log-format`, `--schema-version` without `--kind`, and a
+    `--mem-profile` that can't be written.
+  - A folder without snapshots in `stave diagnose`.
+- **Go library: a wrong `Config` is an error before any control is loaded.** `Apply`,
+  `ApplyJSON` and `ExtractFacts` return a `FixableError`, which wraps `ErrInvalidInput`,
+  for a missing or empty `SnapshotsDir`, a negative `MaxUnsafe`, `SkipChains` set with
+  `ChainsDir`, and a `ControlIDPrefix` that no control has. The last three were accepted
+  before, and an unknown prefix gave a clean result. `Gate` and `Validate` check their
+  folder in the same way; `Validate` called an empty one valid. Errors start with the
+  function's name, such as `stave.Apply: `.
+- **Go library: changed values in the result of `Apply`.** `Run.EvalTime` is in UTC. In
+  `Finding.ReasoningTrace`, an observed asset type is a plain `string`, as it already was
+  in a report from the cache. `Issues` is an empty list instead of nil when there are none.
+  An error while loading the coverage data is returned; `Coverage` was just empty.
 - **The before/after report of `stave diff` has `"kind": "COMPARISON"`**, no
   longer `"ATTESTATION"`. It compares two folders of snapshots and signs
   nothing. Its other fields are the same. Change scripts that read `kind`.
 - **A `ChainsDir` that is missing or has no chains is an error in `stave.Apply`.**
   It ran the built-in chains instead, so a typing mistake in the path went
-  unnoticed. `Readiness` still allows a missing folder.
+  unnoticed. `Readiness` and `stave plan --chains` refuse such a folder too.
 - **A control folder that gives no controls is an error**, also next to
   `builtin`, on the command line (exit code 2) and in the Go library
   (`stave.ErrNoControls`). An empty folder beside `builtin` was ignored without

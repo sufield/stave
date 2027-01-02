@@ -3,12 +3,14 @@ package diagnose
 import (
 	"bytes"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
+	"github.com/sufield/stave/pkg/stave"
 
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
 )
@@ -83,7 +85,7 @@ func TestExplainNotFound(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for missing control")
 	}
-	if !strings.Contains(err.Error(), "Next: stave lint --controls") {
-		t.Fatalf("expected next-command hint, got: %v", err)
+	if !errors.Is(err, stave.ErrInvalidInput) || !strings.Contains(err.Error(), "has no controls") {
+		t.Fatalf("want an input error that says the folder has no controls, got: %v", err)
 	}
 }

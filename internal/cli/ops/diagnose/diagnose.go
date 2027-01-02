@@ -9,6 +9,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/cel"
 	ctlyaml "github.com/sufield/stave/internal/adapters/controls/yaml"
 	evaljson "github.com/sufield/stave/internal/adapters/evaluation"
+	"github.com/sufield/stave/internal/adapters/observations"
 	outjson "github.com/sufield/stave/internal/adapters/output/json"
 	outtext "github.com/sufield/stave/internal/adapters/output/text"
 	appdiagnose "github.com/sufield/stave/internal/app/diagnose"
@@ -81,7 +82,13 @@ const (
 )
 
 // ParseControlID validates s as a control ID.
-func ParseControlID(s string) (stave.ControlID, error) { return kernel.NewControlID(s) } //nolint:wrapcheck // thin facade pass-through; preserve the callee's error text
+func ParseControlID(s string) (stave.ControlID, error) {
+	id, err := kernel.NewControlID(s)
+	if err != nil {
+		return "", appcontracts.NewFixableError(err, "Write the ID in full, such as CTL.S3.PUBLIC.001.", "")
+	}
+	return id, nil
+}
 
 // NewDiagnosticEngine returns a diagnostic engine over the given
 // repositories. An empty controls source falls back to the built-in catalog.
@@ -97,6 +104,11 @@ func NewDiagnosticEngine(obsRepo ObservationRepository, ctlRepo stave.ControlRep
 // NewDiagnoseAuditRequest builds an audit request that evaluates
 // predicates with the CEL engine.
 func NewDiagnoseAuditRequest(controlsDir, observationsDir string, maxUnsafe time.Duration, clock stave.Clock) (DiagnoseAuditRequest, error) {
+	if files, err := observations.ListFiles(observationsDir); err == nil && len(files) == 0 {
+		return DiagnoseAuditRequest{}, appcontracts.NewFixableError(fmt.Errorf("no snapshots in %s", observationsDir),
+			"Give --observations the folder that holds the obs.v0.1 JSON files itself, not its parent.",
+			"Without a snapshot there is nothing to diagnose.")
+	}
 	celEval, err := cel.NewPredicateEval()
 	if err != nil {
 		return DiagnoseAuditRequest{}, fmt.Errorf("create CEL evaluator: %w", err)
@@ -119,13 +131,13 @@ func LoadDiagnoseBaseline(req *DiagnoseAuditRequest, path string, stdin io.Reade
 	case path == "-":
 		result, err := loader.LoadFromReader(stdin, "stdin")
 		if err != nil {
-			return fmt.Errorf("load evaluation from stdin: %w", err)
+			return err //nolint:wrapcheck // names stdin.
 		}
 		req.BaselineReport = result
 	case path != "":
 		result, err := loader.LoadFromFile(path)
 		if err != nil {
-			return fmt.Errorf("load evaluation from %q: %w", path, err)
+			return err //nolint:wrapcheck // names the file and carries the fix.
 		}
 		req.BaselineReport = result
 	}

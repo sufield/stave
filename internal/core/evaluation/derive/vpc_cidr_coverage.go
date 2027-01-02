@@ -1,9 +1,14 @@
 package derive
 
 import (
+	"cmp"
+	"fmt"
 	"net/netip"
+	"slices"
+	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 func subnetType() string        { return VPCCIDRTypes.Subnet }
@@ -24,6 +29,9 @@ func networkACLType() string    { return VPCCIDRTypes.NetworkACL }
 //   - network.nacl.cidr_coverage.covers_all_associated_subnets (bool)
 //   - network.nacl.cidr_coverage.uncovered_subnet_count (float64)
 //   - network.nacl.cidr_coverage.has_cidr_rules (bool)
+//
+// Both also get cidr_coverage.unread instead of the coverage when something
+// that could change the answer is missing or malformed: what it was.
 func EnrichVPCCIDRCoverage(snapshots []asset.Snapshot) []asset.Snapshot {
 	out := make([]asset.Snapshot, len(snapshots))
 	for i, snap := range snapshots {
@@ -33,11 +41,7 @@ func EnrichVPCCIDRCoverage(snapshots []asset.Snapshot) []asset.Snapshot {
 }
 
 func enrichSnapshotCIDRCoverage(snap asset.Snapshot) asset.Snapshot {
-	subnetsByVPC := collectSubnetCIDRsByVPC(snap)
-	if len(subnetsByVPC) == 0 {
-		return snap
-	}
-	subnetCIDRByID := collectSubnetCIDRByID(snap)
+	subnets := collectSubnets(snap)
 
 	enriched := snap
 	enriched.Assets = make([]asset.Asset, len(snap.Assets))
@@ -47,244 +51,281 @@ func enrichSnapshotCIDRCoverage(snap asset.Snapshot) asset.Snapshot {
 		a := &enriched.Assets[i]
 		switch {
 		case a.IsType(securityGroupType()):
-			enriched.Assets[i] = enrichSGCoverage(*a, subnetsByVPC)
+			enriched.Assets[i] = enrichSGCoverage(*a, subnets)
 		case a.IsType(networkACLType()):
-			enriched.Assets[i] = enrichNACLCoverage(*a, subnetsByVPC, subnetCIDRByID)
+			enriched.Assets[i] = enrichNACLCoverage(*a, subnets)
 		}
 	}
 	return enriched
 }
 
-// collectSubnetCIDRsByVPC returns vpc_id → list of parsed subnet prefixes.
-func collectSubnetCIDRsByVPC(snap asset.Snapshot) map[string][]netip.Prefix {
-	m := map[string][]netip.Prefix{}
+// subnet is one subnet of the snapshot. cidr is invalid when unread, the name
+// of the field, isn't empty.
+type subnet struct {
+	id, vpcID, unread string
+	cidr              netip.Prefix
+}
+
+// notACIDR follows the name of a field that is there but malformed.
+const notACIDR = " (not a CIDR)"
+
+func collectSubnets(snap asset.Snapshot) []subnet {
+	var out []subnet
 	for _, a := range snap.Assets {
 		if !a.IsType(subnetType()) {
 			continue
 		}
 		net, _ := a.Properties["network"].(map[string]any)
-		if net == nil {
-			continue
-		}
+		id, _ := net["subnet_id"].(string)
 		vpcID, _ := net["vpc_id"].(string)
-		cidrStr, _ := net["cidr_block"].(string)
-		if vpcID == "" || cidrStr == "" {
-			continue
+		s := subnet{id: cmp.Or(id, string(a.ID)), vpcID: vpcID}
+		block, _ := net["cidr_block"].(string)
+		var err error
+		if s.cidr, err = netip.ParsePrefix(block); err != nil {
+			s.unread = "network.cidr_block"
+			if net["cidr_block"] != nil {
+				s.unread += notACIDR
+			}
 		}
-		pfx, err := netip.ParsePrefix(cidrStr)
-		if err != nil {
-			continue
-		}
-		m[vpcID] = append(m[vpcID], pfx)
+		out = append(out, s)
 	}
-	return m
+	return out
 }
 
-// collectSubnetCIDRByID returns subnet_id → parsed prefix.
-func collectSubnetCIDRByID(snap asset.Snapshot) map[string]netip.Prefix {
-	m := map[string]netip.Prefix{}
-	for _, a := range snap.Assets {
-		if !a.IsType(subnetType()) {
-			continue
-		}
-		net, _ := a.Properties["network"].(map[string]any)
-		if net == nil {
-			continue
-		}
-		subnetID, _ := net["subnet_id"].(string)
-		cidrStr, _ := net["cidr_block"].(string)
-		if subnetID == "" || cidrStr == "" {
-			continue
-		}
-		pfx, err := netip.ParsePrefix(cidrStr)
-		if err != nil {
-			continue
-		}
-		m[subnetID] = pfx
-	}
-	return m
-}
-
-func enrichSGCoverage(a asset.Asset, subnetsByVPC map[string][]netip.Prefix) asset.Asset {
+func enrichSGCoverage(a asset.Asset, subnets []subnet) asset.Asset {
 	net, _ := a.Properties["network"].(map[string]any)
-	if net == nil {
-		return a
-	}
 	vpcID, _ := net["vpc_id"].(string)
-	if vpcID == "" {
-		return a
-	}
-	vpcSubnets, ok := subnetsByVPC[vpcID]
-	if !ok || len(vpcSubnets) == 0 {
-		return a
-	}
-
 	sg, _ := net["security_group"].(map[string]any)
-	if sg == nil {
+	if vpcID == "" || sg == nil {
 		return a
 	}
-	rules, _ := sg["ingress_rules"].([]any)
-	if len(rules) == 0 {
+	rules, ok := readRules(sg, "security_group", "ingress_rules", readSGRule)
+	if !ok {
 		return a
 	}
-
-	internalCIDRs := collectInternalCIDRsFromSGRules(rules)
-	if len(internalCIDRs) == 0 {
-		return a
-	}
-
-	uncovered := 0
-	for _, subnet := range vpcSubnets {
-		if !anyCIDRContains(internalCIDRs, subnet) {
-			uncovered++
+	var unread []string
+	var inVPC []netip.Prefix
+	for _, s := range subnets {
+		switch {
+		case s.vpcID == vpcID && s.unread == "":
+			inVPC = append(inVPC, s.cidr)
+		case s.vpcID == vpcID:
+			unread = append(unread, unreadOf(s.unread, s.id))
+		case s.vpcID == "" && (s.unread != "" || !anyCIDRContains(rules.allowed, s.cidr)):
+			// It may be in this VPC.
+			unread = append(unread, unreadOf("network.vpc_id", s.id))
 		}
 	}
-
-	newProps := cloneStringAnyMap(a.Properties)
-	newNet, _ := newProps["network"].(map[string]any)
-	if newNet == nil {
+	if len(inVPC) == 0 && len(unread) == 0 && len(rules.unread) == 0 {
 		return a
 	}
-	newSG, _ := newNet["security_group"].(map[string]any)
-	if newSG == nil {
-		return a
-	}
-
-	coverage := map[string]any{
-		"covers_all_vpc_subnets": uncovered == 0,
-		"uncovered_subnet_count": float64(uncovered),
-		"has_cidr_rules":         true,
-	}
-	newSG["cidr_coverage"] = coverage
-
-	return asset.Asset{
-		ID: a.ID, Type: a.Type, Vendor: a.Vendor,
-		Properties: newProps, Source: a.Source,
-	}
+	return withCoverage(a, "security_group", "covers_all_vpc_subnets", rules, inVPC, unread)
 }
 
-func enrichNACLCoverage(a asset.Asset, subnetsByVPC map[string][]netip.Prefix, subnetCIDRByID map[string]netip.Prefix) asset.Asset {
+func enrichNACLCoverage(a asset.Asset, subnets []subnet) asset.Asset {
 	net, _ := a.Properties["network"].(map[string]any)
-	if net == nil {
-		return a
-	}
-	vpcID, _ := net["vpc_id"].(string)
 	nacl, _ := net["nacl"].(map[string]any)
 	if nacl == nil {
 		return a
 	}
-
-	associatedIDs := toStringSlice(nacl["associated_subnet_ids"])
-	if len(associatedIDs) == 0 {
+	ids, _ := nacl["associated_subnet_ids"].([]any)
+	if len(ids) == 0 {
 		return a
 	}
-
-	// Resolve associated subnet CIDRs
-	var associatedSubnets []netip.Prefix
-	for _, sid := range associatedIDs {
-		if pfx, ok := subnetCIDRByID[sid]; ok {
-			associatedSubnets = append(associatedSubnets, pfx)
-		}
-	}
-	if len(associatedSubnets) == 0 {
-		// Fall back to all VPC subnets if we can't resolve by ID
-		if vpcID != "" {
-			associatedSubnets = subnetsByVPC[vpcID]
-		}
-		if len(associatedSubnets) == 0 {
-			return a
-		}
-	}
-
-	inboundRules, _ := nacl["inbound_rules"].([]any)
-	allowCIDRs := collectInternalCIDRsFromNACLRules(inboundRules)
-	if len(allowCIDRs) == 0 {
+	rules, ok := readRules(nacl, "nacl", "inbound_rules", readNACLRule)
+	if !ok {
 		return a
 	}
+	var unread []string
+	var associated []netip.Prefix
+	for i, raw := range ids {
+		id, _ := raw.(string)
+		if id == "" {
+			unread = append(unread, fmt.Sprintf("network.nacl.associated_subnet_ids[%d]", i))
+			continue
+		}
+		s := subnet{unread: "network.cidr_block"}
+		if at := slices.IndexFunc(subnets, func(s subnet) bool { return s.id == id }); at >= 0 {
+			s = subnets[at]
+		}
+		if s.unread != "" {
+			unread = append(unread, unreadOf(s.unread, id))
+			continue
+		}
+		associated = append(associated, s.cidr)
+	}
+	return withCoverage(a, "nacl", "covers_all_associated_subnets", rules, associated, unread)
+}
 
+// unreadOf names a field of another asset than the one that is checked.
+func unreadOf(field, assetID string) string { return field + predicate.OfAsset + assetID }
+
+// withCoverage adds cidr_coverage to network.<group>. A subnet is uncovered only
+// when no rule covers it and no unread rule could; one such subnet decides,
+// whatever else couldn't be read. Without one, anything unread leaves the
+// coverage out, and the field "unread" says what it was.
+func withCoverage(a asset.Asset, group, covers string, rules ruleSet, subnets []netip.Prefix, unread []string) asset.Asset {
 	uncovered := 0
-	for _, subnet := range associatedSubnets {
-		if !anyCIDRContains(allowCIDRs, subnet) {
+	listsNeeded := false
+	for _, s := range subnets {
+		switch {
+		case anyCIDRContains(rules.allowed, s):
+		case slices.ContainsFunc(rules.unread, func(r unreadRule) bool { return r.couldCover(s) }):
+		case len(rules.allowed) > 0 && len(rules.prefixLists) > 0:
+			listsNeeded = true
+		default:
 			uncovered++
 		}
 	}
-
-	newProps := cloneStringAnyMap(a.Properties)
-	newNet, _ := newProps["network"].(map[string]any)
-	if newNet == nil {
-		return a
+	all := make([]string, 0, len(rules.unread)+len(unread))
+	for _, r := range rules.unread {
+		all = append(all, r.path)
 	}
-	newNACL, _ := newNet["nacl"].(map[string]any)
-	if newNACL == nil {
-		return a
+	if listsNeeded {
+		all = append(all, rules.prefixLists...)
 	}
-
-	coverage := map[string]any{
-		"covers_all_associated_subnets": uncovered == 0,
-		"uncovered_subnet_count":        float64(uncovered),
-		"has_cidr_rules":                true,
+	all = append(all, unread...)
+	if len(rules.allowed) == 0 && len(all) == 0 {
+		return a // no internal CIDR rules
 	}
-	newNACL["cidr_coverage"] = coverage
-
-	return asset.Asset{
-		ID: a.ID, Type: a.Type, Vendor: a.Vendor,
-		Properties: newProps, Source: a.Source,
+	coverage := map[string]any{}
+	if len(rules.allowed) > 0 {
+		coverage["has_cidr_rules"] = true
 	}
+	if len(all) > 0 && (uncovered == 0 || len(rules.allowed) == 0) {
+		coverage["unread"] = toAnySlice(all)
+	} else {
+		coverage[covers] = uncovered == 0
+		coverage["uncovered_subnet_count"] = float64(uncovered)
+	}
+	a.Properties = cloneStringAnyMap(a.Properties)
+	childMap(childMap(a.Properties, "network"), group)["cidr_coverage"] = coverage
+	return a
 }
 
-// collectInternalCIDRsFromSGRules extracts RFC 1918 / internal CIDRs from
-// SG ingress rules. Skips 0.0.0.0/0 and non-internal ranges.
-func collectInternalCIDRsFromSGRules(rules []any) []netip.Prefix {
-	var cidrs []netip.Prefix
-	for _, r := range rules {
-		rule, ok := r.(map[string]any)
-		if !ok {
-			continue
-		}
-		cidrBlocks, _ := rule["cidr_blocks"].([]any)
-		for _, cb := range cidrBlocks {
-			s, _ := cb.(string)
-			if s == "" || s == "0.0.0.0/0" || s == "::/0" {
-				continue
-			}
-			pfx, err := netip.ParsePrefix(s)
-			if err != nil {
-				continue
-			}
-			if isInternalCIDR(pfx) {
-				cidrs = append(cidrs, pfx)
-			}
-		}
-	}
-	return cidrs
+// ruleSet is what the rules of one asset say about internal CIDRs.
+type ruleSet struct {
+	allowed     []netip.Prefix
+	unread      []unreadRule
+	prefixLists []string // paths of prefix lists: a snapshot doesn't say what is in them
 }
 
-// collectInternalCIDRsFromNACLRules extracts internal CIDRs from NACL
-// allow rules only (skips deny rules and 0.0.0.0/0).
-func collectInternalCIDRsFromNACLRules(rules []any) []netip.Prefix {
-	var cidrs []netip.Prefix
-	for _, r := range rules {
-		rule, ok := r.(map[string]any)
-		if !ok {
+// unreadRule is a rule that couldn't be read. only, when known, are the CIDRs
+// that it would allow; nil means any.
+type unreadRule struct {
+	path string
+	only []netip.Prefix
+}
+
+func (r unreadRule) couldCover(s netip.Prefix) bool {
+	return r.only == nil || anyCIDRContains(r.only, s)
+}
+
+// ruleRead is one rule: its CIDRs, and the field that couldn't be read. maybe
+// means that the CIDRs count only if that field says so.
+type ruleRead struct {
+	cidrs  []any
+	unread string
+	maybe  bool
+}
+
+// readRules reads the rules at from[key]. ok is false when there are none, or
+// when only the collector's own coverage is there.
+func readRules(from map[string]any, group, key string, read func(rule map[string]any) ruleRead) (set ruleSet, ok bool) {
+	path := "network." + group + "." + key
+	rules, isList := from[key].([]any)
+	if !isList {
+		_, collected := from["cidr_coverage"]
+		set.unread = []unreadRule{{path: path}}
+		return set, !collected
+	}
+	for i, r := range rules {
+		at := fmt.Sprintf("%s[%d]", path, i)
+		rule, isRule := r.(map[string]any)
+		if !isRule {
+			set.unread = append(set.unread, unreadRule{path: at})
 			continue
 		}
-		action, _ := rule["action"].(string)
-		if action != "allow" {
+		got := read(rule)
+		internal, malformed := internalCIDRs(got.cidrs)
+		u := unreadRule{path: at + "." + got.unread}
+		switch {
+		case malformed:
+			u.path = at + "." + cidrField(rule) + notACIDR
+		case got.maybe && got.cidrs != nil:
+			u.only = append([]netip.Prefix{}, internal...)
+		}
+		if got.unread != "" || malformed {
+			set.unread = append(set.unread, u)
+		}
+		if !got.maybe {
+			set.allowed = append(set.allowed, internal...)
+		}
+		if lists, _ := rule["prefix_list_ids"].([]any); len(lists) > 0 {
+			set.prefixLists = append(set.prefixLists, at+".prefix_list_ids")
+		}
+	}
+	return set, len(rules) > 0
+}
+
+// internalCIDRs returns the internal ones among cidrs, and whether one of them
+// isn't a CIDR.
+func internalCIDRs(cidrs []any) (internal []netip.Prefix, malformed bool) {
+	for _, c := range cidrs {
+		s, _ := c.(string)
+		if s == "0.0.0.0/0" || s == "::/0" {
 			continue
 		}
-		cidr, _ := rule["cidr_block"].(string)
-		if cidr == "" || cidr == "0.0.0.0/0" || cidr == "::/0" {
-			continue
-		}
-		pfx, err := netip.ParsePrefix(cidr)
+		pfx, err := netip.ParsePrefix(s)
 		if err != nil {
+			malformed = true
 			continue
 		}
 		if isInternalCIDR(pfx) {
-			cidrs = append(cidrs, pfx)
+			internal = append(internal, pfx)
 		}
 	}
-	return cidrs
+	return internal, malformed
+}
+
+// cidrField is the field that holds the CIDRs of the rule.
+func cidrField(rule map[string]any) string {
+	if _, ok := rule["cidr_block"]; ok {
+		return "cidr_block"
+	}
+	return "cidr_blocks"
+}
+
+// readSGRule reads an ingress rule. A rule can name another source than CIDRs;
+// one that names none couldn't be read.
+func readSGRule(rule map[string]any) ruleRead {
+	if cidrs, ok := rule["cidr_blocks"].([]any); ok {
+		return ruleRead{cidrs: cidrs}
+	}
+	for _, other := range []string{"ipv6_cidr_blocks", "prefix_list_ids", "security_groups", "self", "source", "source_security_group_id"} {
+		if rule[other] != nil {
+			return ruleRead{}
+		}
+	}
+	return ruleRead{unread: "cidr_blocks"}
+}
+
+// readNACLRule reads an allow rule. A deny rule allows nothing.
+func readNACLRule(rule map[string]any) ruleRead {
+	action, _ := rule["action"].(string)
+	var cidrs []any
+	if rule["cidr_block"] != nil {
+		cidrs = []any{rule["cidr_block"]}
+	}
+	switch {
+	case strings.EqualFold(action, "deny"):
+		return ruleRead{}
+	case !strings.EqualFold(action, "allow"):
+		return ruleRead{cidrs: cidrs, unread: "action", maybe: true}
+	case cidrs != nil || rule["ipv6_cidr_block"] != nil:
+		return ruleRead{cidrs: cidrs}
+	}
+	return ruleRead{unread: "cidr_block"}
 }
 
 // anyCIDRContains reports whether any CIDR in the list fully contains
@@ -342,20 +383,4 @@ func isInternalCIDR(p netip.Prefix) bool {
 		}
 	}
 	return false
-}
-
-func toStringSlice(v any) []string {
-	switch vv := v.(type) {
-	case []string:
-		return vv
-	case []any:
-		out := make([]string, 0, len(vv))
-		for _, item := range vv {
-			if s, ok := item.(string); ok {
-				out = append(out, s)
-			}
-		}
-		return out
-	}
-	return nil
 }

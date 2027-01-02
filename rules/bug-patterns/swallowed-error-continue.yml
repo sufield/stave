@@ -1,0 +1,19 @@
+id: stave-swallowed-error-continue
+language: go
+severity: warning
+message: "Error skipped with continue: a failed load or parse leaves the result incomplete and the run still exits 0."
+note: |
+  Bug class: skipped errors
+  Fix a2c05d540e: LoadControlsFromDisk skipped any folder that failed to load, so a
+  broken control gave an empty catalog and exit 0.
+  Return the error, or record what is missing. Skipping is fine when the result
+  can't look complete because of it.
+rule:
+  pattern: |
+    if $E != nil {
+      continue
+    }
+  inside:
+    kind: for_statement
+    stopBy:
+      kind: function_declaration

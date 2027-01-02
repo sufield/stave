@@ -12,7 +12,7 @@ func TestLoader(t *testing.T) {
 
 	t.Run("file loader errors", func(t *testing.T) {
 		_, err := loader.LoadFromFile("does-not-exist.json")
-		if err == nil || !strings.Contains(err.Error(), "failed to load output file") {
+		if err == nil || !strings.Contains(err.Error(), "read evaluation file does-not-exist.json") {
 			t.Fatalf("unexpected err: %v", err)
 		}
 	})

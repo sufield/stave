@@ -41,7 +41,8 @@ func resolvePackAllowlist(ctx context.Context, opts *Options, cfg RunConfig) ([]
 	if len(ids) == 0 {
 		// Scoping was requested but matched nothing (e.g. a typo'd --services).
 		// Fail loud rather than silently fall back to evaluating every control.
-		return nil, &ui.UserError{Err: fmt.Errorf("%w: --pack/--services matched no controls in the catalog", stave.ErrInvalidInput)}
+		return nil, ui.FixableError(errors.New("--pack/--services matched no controls in the catalog"),
+			"Choose another pack or service, or leave out --controls to use the built-in controls.")
 	}
 	return ids, nil
 }

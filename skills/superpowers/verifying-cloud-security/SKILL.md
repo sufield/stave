@@ -1,6 +1,6 @@
 ---
 name: verifying-cloud-security
-description: Verify cloud infrastructure security using the Stave platform with machine-verifiable contracts at every step
+description: Check AWS, Microsoft 365 and Kubernetes configuration with Stave, with an exit code to check after every step
 triggers:
   - cloud security
   - AWS security
@@ -14,10 +14,9 @@ triggers:
   - misconfiguration
   - compound risk
   - attack path
-  - blast radius
   - configuration drift
 requires:
-  - stave (go install github.com/sufield/stave@latest)
+  - stave (go install github.com/sufield/stave/cmd/stave@latest)
 ---
 
 # Verifying Cloud Security
@@ -27,238 +26,141 @@ infrastructure."*
 
 ## When to use this skill
 
-Load this skill when the task involves any of:
+- The task is about the configuration of cloud resources: *"is this safe?"*, *"what is
+  misconfigured?"*, *"did the fix work?"*
+- The task names a framework such as HIPAA, CIS, NIST 800-53, PCI DSS or SOC 2
+- There is a configuration snapshot to review
 
-- AWS resources (IAM, S3, Lambda, Bedrock, VPC, KMS, Cognito, CloudTrail)
-- Compliance frameworks (HIPAA, CIS, NIST 800-53, PCI-DSS, SOC 2)
-- Questions of the form *"is this safe?"*, *"what's misconfigured?"*,
-  *"what's the blast radius?"*, *"can an attacker reach X?"*
-- Reviewing cloud configuration snapshots
-- Detecting compound risk, attack paths, ghost references, or configuration drift
-
-If the task is *writing a new control* → use `stave:writing-stave-controls`.
-If the task is *adding a new collector mapping* → use `stave:writing-steampipe-mappings`.
-If the task is *formal verification* → use `stave:writing-reasoning-specs`.
+To write a new control, use `stave:writing-stave-controls`. To read a new kind of data
+from Steampipe, use `stave:writing-steampipe-mappings`.
 
 ## Prerequisites
 
 ```bash
-go install github.com/sufield/stave@latest
-stave --version  # confirm install
+go install github.com/sufield/stave/cmd/stave@latest
+git clone https://github.com/sufield/stave && cd stave   # for the examples
+stave --version
 ```
 
-For live AWS data collection:
-
-```bash
-brew install turbot/tap/steampipe
-steampipe plugin install aws
-```
-
-Stave is offline — no AWS credentials required for evaluation. Credentials
-only flow to Steampipe during collection.
+Stave reads files. It makes no network calls and needs no AWS credentials. Only the
+tool that collects the snapshot needs them.
 
 ## Workflow
 
-Every phase has a **binary checkpoint** — exit code or count, not prose.
-Stop and fix at the first failed checkpoint; do not proceed to the next
-phase with a failure behind you.
+After each phase, check the exit code. Stop at the first one that is wrong.
 
-### Phase 1 — Discover what to check
+### Phase 1: Find out what Stave checks
 
 ```bash
-stave search "<the security concern>"
+stave plan --services s3
+stave plan --packs
 ```
 
-Searches the capability catalog (controls + chains + operational features).
-If zero results, try synonyms: `public` ↔ `open`, `ghost` ↔ `orphan`,
-`mfa` ↔ `two-factor`, `unauthenticated` ↔ `anonymous`.
+The first lists each control for a service with the fields it reads. The second lists
+the packs: compliance frameworks such as `hipaa`, and concerns such as `entropy`.
 
-For the contract of a specific asset type:
+**Checkpoint 1:** exit 0, and the list has controls for your service.
+
+### Phase 2: Get a snapshot
+
+If you have one, skip to the lint step. Otherwise collect it:
+
+- From AWS: follow `docs/transform/capture.md`. It uses the AWS CLI and the public
+  [transform](https://github.com/sufield/transform) program.
+- From Steampipe rows: use `stave:writing-steampipe-mappings`.
+
+To try the rest without an account, use the one in `examples/public-bucket`:
 
 ```bash
-stave contract show --asset-type aws_s3_bucket --format json
+OBS=examples/public-bucket/observations
 ```
 
-Returns the per-asset JSON schema, the property paths the catalog reads,
-the control/chain count per path, and the Steampipe mapping if one exists.
-
-**Checkpoint 1:** `stave search` returns at least one capability.
-
-### Phase 2 — Collect observations
-
-If you already have Stave-shape observations, skip to Phase 3.
-
-If you have raw Steampipe rows, transform them:
+Then check its format:
 
 ```bash
-python3 examples/agents/stave_transform.py \
-    --input raw.json \
-    --asset-type aws_s3_bucket \
-    --output observations/
+stave lint --observations "$OBS"
 ```
 
-The transform reads `contracts/steampipe/<asset_type>.yaml` to map
-Steampipe columns onto Stave property paths. If no mapping exists for
-your asset type, switch to the `stave:writing-steampipe-mappings` skill.
+`observation-format.md` describes the format. An error names the file, the field and
+the fix.
 
-Validate the observation **before** trying to evaluate it:
+**Checkpoint 2:** exit 0, and the line `Checked:` counts your snapshots and assets.
+
+### Phase 3: Evaluate
 
 ```bash
-stave validate --in observations/*.obs.json --kind observation --strict
+stave apply --observations "$OBS" --eval-time 2026-01-15T00:00:00Z \
+    --include-atomic --format json > evaluation.json
+echo "exit $?"
 ```
 
-**Checkpoint 2: exit code MUST be 0.** Validation errors name the
-specific field and what's wrong. Read them, fix the observation, retry.
-Do not proceed with `--strict` failures — they will surface as confusing
-evaluation errors later.
+- **Always pass `--eval-time`.** Without it, Stave uses the clock, and the same snapshot
+  can give another result tomorrow.
+- **`--include-atomic`** lists every single finding. Without it, a report with attack
+  chains can leave out the findings that the chains cover.
 
-Note: `stave validate` can return exit 0 with "0 asset observations
-checked" when the file is structurally valid but empty or the loader
-skipped it. Confirm the count is non-zero before treating exit 0 as a
-green light.
+| Exit code | Meaning |
+|---|---|
+| 0 | No violations |
+| 3 | Violations. This is a result, not an error |
+| 5 | No violations, but not proven safe: data is missing, or an asset wasn't evaluated |
+| 2 | Wrong input or flag |
+| 4 | Internal error |
 
-### Phase 3 — Evaluate
+**Never report exit 5 as safe.** Say what is missing:
 
 ```bash
-stave apply --observations ./observations \
-    --eval-time $(date -u +%Y-%m-%dT%H:%M:%SZ) \
-    --format json
+jq '{violations: (.findings | length), chains: (.chain_findings // [] | length),
+     undecided: (.indeterminate // [] | length),
+     not_evaluated: (.unevaluated_assets // [] | length)}' evaluation.json
+jq '[.indeterminate[]? | {control: .control_id, asset: .asset_id, missing: .missing_fields}] | .[0:5]' evaluation.json
 ```
 
-**Always pass `--eval-time`.** Without it, time-dependent controls (credential
-TTL, observation freshness, unsafe-duration thresholds) read the system
-clock and the same snapshot produces different findings on different
-days. Pin `--eval-time` to the observation's `captured_at` for reproducibility
-across CI runs and agent iterations.
+Read the chains first. A chain is several problems that make an attack path together,
+so it matters more than one finding.
 
-The loader accepts observations whose `generated_by.source_type` is
-missing or non-standard by default — common on fixtures and
-hand-authored test cases. No flag is required.
+**Checkpoint 3:** exit 0, 3 or 5. For 5, your answer names the missing data.
 
-Exit codes:
-- `0` — no findings
-- `3` — findings present (this is expected on insecure fixtures, NOT an error)
-- `2` — input error (validation failed, bad flag)
-- `4` — internal error
+### Phase 4: Prove that the fix worked
 
-Check what you're missing:
+Collect again after the fix, into a second folder, and compare the two with the same
+controls. Here the fix is made by hand in a copy of the example:
 
 ```bash
-stave gaps --observations ./observations --format json | jq '.summary'
+mkdir -p fixed
+sed -e 's/"public_read": true/"public_read": false/' -e 's/"public_access_fully_blocked": false/"public_access_fully_blocked": true/' \
+    -e 's/2026-01-02T/2026-01-10T/' "$OBS/2026-01-02T000000Z.json" > fixed/2026-01-10T000000Z.json
+stave diff "$OBS" fixed --eval-time 2026-01-15T00:00:00Z > comparison.json
+echo "exit $?"
+jq '.summary' comparison.json
 ```
 
-Each gap is typed in `.remediation.type`:
-- `tag` → add a tag to the resource (agent fixable in seconds)
-- `derived` → add a field map entry in the Steampipe transform (agent fixable)
-- `api` → secondary cloud API call needed (operator escalation)
-- `collector` → cross-inventory analysis needed (operator escalation)
+Exit 0 means that everything was seen and is fixed. 3 means that violations remain or are
+new. 5 means that safety isn't proven, for example because an asset or a field is missing
+from the new snapshot. Stave never counts a missing asset as fixed.
 
-Read `.summary.fixable_by_agent_gaps` to know whether the OODA loop has
-work it can converge on without escalation.
+**Checkpoint 4:** exit 0, or your answer lists what remains.
 
-Coverage overview:
+### Phase 5: Block new problems in CI (optional)
 
 ```bash
-stave readiness --observations ./observations --format json
+stave ci baseline save --in evaluation.json --out baseline.json
+stave ci gate --policy fail_on_new_violation --in evaluation.json --baseline baseline.json
 ```
 
-Three buckets: `confirmed_active` (catalog evaluates this), `confirmed_blocked`
-(asset type absent from snapshot), `indeterminate` (control has no
-`applicable_asset_types` declaration). The `readiness_score` divides
-`can_fire` by `(can_fire + blocked)` — indeterminate controls are
-excluded from both sides; see `readiness_denominator` in the output.
-
-**Checkpoint 3:** `stave apply` exits 0 or 3 (not 2 or 4). Findings are
-the catalog's verdict on your observation; do not treat exit 3 as a
-failure.
-
-### Phase 4 — Formal proof (optional)
-
-For chains the SIR projects, export facts and run an external solver:
-
-```bash
-stave export sir --format smt2 \
-    --observations ./observations \
-    --eval-time $(date -u +%Y-%m-%dT%H:%M:%SZ) > facts.smt2
-```
-
-The export emits declarations + facts only — no query, no
-`(check-sat)`. You append a query that names the unsafe state you want
-checked. Minimal "is anonymous read of the PHI bucket reachable?"
-query:
-
-```smt2
-; query.smt2 — paste at the end of facts.smt2 before invoking z3
-(assert (exists ((p Principal))
-  (and (allows_unauthenticated p "true")
-       (has_permission_action p "s3:GetObject")
-       (has_tag "arn:aws:s3:::<bucket-arn>" "data-classification:phi"))))
-(check-sat)
-(get-model)
-```
-
-Replace `<bucket-arn>` with the asset id from your fixture. Predicate
-names come from the SIR's vocabulary — run
-`stave export sir --format smt2 ... | grep '^(declare-fun'` to list
-what's available before authoring more complex queries. For full
-solver-spec authoring discipline (engine selection, blind-trial,
-scope caveats), use the `stave:writing-reasoning-specs` skill.
-
-```bash
-cat facts.smt2 query.smt2 | z3 -in
-```
-
-Z3 returns:
-- `sat` — the dangerous state is reachable. SAT comes with a constructive
-  witness — the principal, action, and resource that compose the attack
-  path.
-- `unsat` — provably unreachable **within the SIR's exported scope**.
-
-The scope qualifier matters. The SIR covers 13 top-level configuration
-domains today (IAM, Cognito, S3 storage policies, Bedrock AI, delegation,
-credential lifecycle, trail logging, network, parts of compute/k8s).
-Properties in uncovered domains (M365, databases, messaging,
-secrets, monitoring, and others) are evaluated by CEL inside `stave apply`
-but are not in the export, so the proof is silent about chains whose
-members live in those domains. See `stave export sir --help` and the
-[Fact Export reference](https://github.com/sufield/stave-guide/blob/main/reference/fact-export.md#scope-of-the-exported-fact-set)
-for the full domain table.
-
-**Checkpoint 4:** solver returns `sat` or `unsat`. A timeout or `unknown`
-verdict means the query exceeded resource bounds — narrow the query or
-increase the solver's resource limits, do not interpret silence as safety.
+Save the baseline once. In CI, make a new `evaluation.json` and run the gate: 0 is a
+pass, 3 is a new violation, 5 is not proven. The example ends with 5, because its snapshot
+lacks many fields.
 
 ## Key principles
 
-- **Every step has a binary assertion.** Exit codes and counts, not
-  prose. If you cannot state a check as "exit 0" or "X > Y", you have
-  not defined the check.
-- **Determinism requires `--eval-time`.** Same snapshot + same `--eval-time` = same
-  findings, every time. CI workflows that omit it will see verdict counts
-  drift as time passes.
-- **Gaps are prioritized.** `stave gaps` ranks the missing properties by
-  how many controls and chains each would unlock. Fix the highest-impact
-  one first, not the alphabetically-first one.
-- **Compound risk > individual findings.** A chain that composes three
-  HIGHs into one CRITICAL is more important than any individual HIGH;
-  the chain's `compound_score` carries the escalation weight.
-- **Trust the collector, but verify boundary by boundary.** Stave reads
-  observation values as truth. The collector is responsible for value
-  correctness. If a finding looks wrong, check the observation before
-  doubting the control.
+- **Every step has an exit code.** If you can't state a check as an exit code or a count,
+  it isn't a check yet.
+- **Missing data is never a pass.** Report it as undecided.
+- **Stave believes the snapshot.** It checks types, not whether a value is true. If a
+  finding looks wrong, look at the value in the snapshot first.
 
 ## Supporting files
 
-- `commands-reference.md` — every Stave command relevant to verification,
-  with exit codes and an example each
-- `observation-format.md` — what a valid `obs.v0.1` JSON looks like,
-  with a minimal working example
-
-## Related skills
-
-- `superpowers:test-driven-development` — same binary-assertion discipline
-  applied to test-first authoring
-- `stave:writing-stave-controls` — author a new CEL control
-- `stave:writing-steampipe-mappings` — connect a new data source
-- `stave:writing-reasoning-specs` — formal verification questions for Z3,
-  cvc5, Soufflé, Clingo, Prolog, PRISM
+- `commands-reference.md`: the commands of this skill, with their exit codes
+- `observation-format.md`: what a snapshot looks like, with a minimal example

@@ -6,6 +6,7 @@ import (
 
 	schemas "github.com/sufield/stave/internal/contracts/schema"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/diag"
 )
 
@@ -34,7 +35,7 @@ func (r ExplicitRequest) Validate(v contractvalidator.SchemaValidator) (*Report,
 	}
 	version, err := schemas.ResolveVersion(r.Kind, r.SchemaVersion)
 	if err != nil {
-		return nil, fmt.Errorf("resolve version: %w", err)
+		return nil, appcontracts.NewFixableError(err, "Use one of the available versions, or leave --schema-version out.", "")
 	}
 	diags, err := v.Validate(contractvalidator.Request{
 		Kind:          r.Kind,

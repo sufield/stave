@@ -24,7 +24,8 @@ func TestExportedAPIRatchet(t *testing.T) {
 	}
 	var want []string
 	for _, l := range strings.Split(string(raw), "\n") {
-		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "#") {
+		l, _, _ = strings.Cut(l, "#") // a comment, or the callers of the export
+		if l = strings.TrimSpace(l); l != "" {
 			want = append(want, l)
 		}
 	}

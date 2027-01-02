@@ -30,15 +30,14 @@ type ScopeTag string
 
 // AccountID is a vendor-agnostic cloud account / project / subscription
 // identifier. The kernel enforces only the bare minimum invariant
-// (non-empty alphanumeric) so the same type can flow through AWS,
-// GCP, and Azure code paths. Per-vendor shape rules (e.g. AWS's
-// 12-digit constraint) live in the corresponding provider package.
+// (non-empty alphanumeric) so the same type works for every
+// vendor. Per-vendor shape rules (e.g. AWS's 12-digit constraint) live in the corresponding provider package.
 type AccountID string
 
 // accountIDPattern enforces only structural soundness — alphanumeric
 // plus the small set of separators that legitimate account / project
-// / subscription identifiers use across major clouds. Vendor-specific
-// length / format checks belong in the provider adapter.
+// / subscription identifiers use. Vendor-specific length /
+// format checks belong in the provider adapter.
 var accountIDPattern = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
 // String returns the raw account ID.

@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
 
@@ -51,12 +52,12 @@ func resolveControlPaths(ctx context.Context, dir string) ([]string, error) {
 func loadPathsFromRegistry(ctx context.Context, root, indexPath string) ([]string, error) {
 	data, err := fsutil.ReadFileLimited(indexPath)
 	if err != nil {
-		return nil, fmt.Errorf("read control index %s: %w", indexPath, err)
+		return nil, appcontracts.NewFileError("read control index", indexPath, err)
 	}
 
 	var idx registryIndex
 	if err := json.Unmarshal(data, &idx); err != nil {
-		return nil, fmt.Errorf("malformed registry JSON at %q: %w", indexPath, err)
+		return nil, appcontracts.NewFileError("read control index", indexPath, err)
 	}
 
 	paths := make([]string, 0, len(idx.Files))

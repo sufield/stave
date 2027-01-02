@@ -47,7 +47,7 @@ remediation:
     Enable Identity Center in the management account and configure
     permission sets for human access. Migrate existing IAM User
     access to Identity Center roles. If using an external IdP
-    (Okta, Azure AD), configure SAML federation per account.
+    (Okta, Microsoft Entra ID), configure SAML federation per account.
   example: |
     {
       "organization": {

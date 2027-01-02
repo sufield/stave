@@ -76,24 +76,26 @@ type ResultDTO struct {
 	UncheckedChainsOmitted int `json:"unchecked_chains_omitted,omitempty"`
 	// Scope says which controls didn't run, when some didn't.
 	Scope             *evaluation.Scope     `json:"scope,omitempty"`
-	RiskSignals       []AtRiskItemDTO       `json:"risk_signals,omitempty"`
+	RiskSignals       []AtRiskItemDTO       `json:"risk_signals,omitzero"`
 	Findings          []FindingDTO          `json:"findings"`
-	Indeterminate     []IndeterminateDTO    `json:"indeterminate,omitempty"`
-	UnevaluatedAssets []UnevaluatedAssetDTO `json:"unevaluated_assets,omitempty"`
+	Indeterminate     []IndeterminateDTO    `json:"indeterminate,omitzero"`
+	UnevaluatedAssets []UnevaluatedAssetDTO `json:"unevaluated_assets,omitzero"`
 	// UnlistedKinds are the assets with a kind that no control asks for.
-	UnlistedKinds []evaluation.UnlistedKind `json:"unlisted_kinds,omitempty"`
+	UnlistedKinds []evaluation.UnlistedKind `json:"unlisted_kinds,omitzero"`
+	// UnreadPolicies are the IAM policies that can't be read.
+	UnreadPolicies []evaluation.UnreadPolicy `json:"unread_policies,omitzero"`
 	// Assets is listed with --include-atomic, for stave diff.
 	Assets          []evaluation.SeenAsset `json:"assets,omitempty"`
-	MarkerFindings  []FindingDTO           `json:"marker_findings,omitempty"`
-	ChainFindings   []ChainFindingDTO      `json:"chain_findings,omitempty"`
+	MarkerFindings  []FindingDTO           `json:"marker_findings,omitzero"`
+	ChainFindings   []ChainFindingDTO      `json:"chain_findings,omitzero"`
 	NearMissChains  []NearMissChainDTO     `json:"near_miss_chains,omitempty"`
-	UncheckedChains []UncheckedChainDTO    `json:"unchecked_chains,omitempty"`
+	UncheckedChains []UncheckedChainDTO    `json:"unchecked_chains,omitzero"`
 	// ChainRules is listed with --include-atomic, for stave diff.
 	ChainRules        []findings.ChainRule  `json:"chain_rules,omitempty"`
-	Issues            []IssueDTO            `json:"issues,omitempty"`
+	Issues            []IssueDTO            `json:"issues,omitzero"`
 	RemediationGroups []RemediationGroupDTO `json:"remediation_groups,omitempty"`
 	SkippedControls   []SkippedControlDTO   `json:"skipped_controls,omitempty"`
-	ExemptedAssets    []ExemptedAssetDTO    `json:"exempted_assets,omitempty"`
+	ExemptedAssets    []ExemptedAssetDTO    `json:"exempted_assets,omitzero"`
 	CoveragePosture   CoveragePostureDTO    `json:"coverage_posture,omitempty"`
 	Extensions        *ExtensionsDTO        `json:"extensions,omitempty"`
 }

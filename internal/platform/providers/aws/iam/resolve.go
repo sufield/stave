@@ -789,7 +789,7 @@ func isTriviallyBroadBoundary(boundary *PolicyDocument) bool {
 	for i := range allows {
 		for _, action := range allows[i].Action {
 			for _, resource := range allows[i].Resource {
-				if resource == "*" && (action == "*" || action == "iam:*") {
+				if resource == "*" && (action == "*" || strings.EqualFold(action, "iam:*")) {
 					return true
 				}
 			}

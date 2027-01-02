@@ -38,6 +38,7 @@ type AssessmentRequest struct {
 	IndeterminateFindings []remediation.Finding
 	UnevaluatedAssets     []evaluation.UnevaluatedAsset
 	UnlistedKinds         []evaluation.UnlistedKind
+	UnreadPolicies        []evaluation.UnreadPolicy
 	Assets                []evaluation.SeenAsset
 	MarkerFindings        []remediation.Finding
 	ChainFindings         []findings.CompoundFinding
@@ -148,6 +149,7 @@ type Assessment struct {
 	IndeterminateFindings  []remediation.Finding         `json:"indeterminate,omitempty"`
 	UnevaluatedAssets      []evaluation.UnevaluatedAsset `json:"unevaluated_assets,omitempty"`
 	UnlistedKinds          []evaluation.UnlistedKind     `json:"unlisted_kinds,omitempty"`
+	UnreadPolicies         []evaluation.UnreadPolicy     `json:"unread_policies,omitempty"`
 	Assets                 []evaluation.SeenAsset        `json:"assets,omitempty"`
 	MarkerFindings         []remediation.Finding         `json:"marker_findings,omitempty"`
 	ChainFindings          []findings.CompoundFinding    `json:"chain_findings,omitempty"`
@@ -161,6 +163,7 @@ type Assessment struct {
 	ExemptedAssets         []asset.ExemptedAsset         `json:"exempted_assets,omitempty"`
 	ChainSuggestions       []findings.ChainSuggestion    `json:"chain_suggestions,omitempty"`
 	CoveragePosture        *coverage.CoverageIndex       `json:"-"`
+	EmptyLists             bool                          `json:"-"` // see evaluation.ComplianceReport.EmptyLists
 	Extensions             *evaluation.Extensions        `json:"extensions,omitempty"`
 }
 
@@ -324,6 +327,7 @@ func NewAssessment(req AssessmentRequest) *Assessment {
 		IndeterminateFindings: req.IndeterminateFindings,
 		UnevaluatedAssets:     req.UnevaluatedAssets,
 		UnlistedKinds:         req.UnlistedKinds,
+		UnreadPolicies:        req.UnreadPolicies,
 		Assets:                req.Assets,
 		MarkerFindings:        req.MarkerFindings,
 		ChainFindings:         req.ChainFindings,

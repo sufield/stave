@@ -12,7 +12,6 @@ import (
 // Fields that are CLI-adapter-specific (chain membership annotations, reachability context) or
 // not yet earned through consumer evidence are omitted. Add them
 // here when a consumer demonstrates a concrete need.
-// Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight.
 type Finding struct {
 	// FindingID is a stable fingerprint over (control, asset).
 	FindingID FindingID

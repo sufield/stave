@@ -22,7 +22,7 @@ import (
 func LoadSnapshotDir(dir string, readFile func(string) ([]byte, error), logger *slog.Logger) ([]asset.Snapshot, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return nil, fmt.Errorf("read snapshot directory %q: %w", dir, err)
+		return nil, appcontracts.NewFileError("read snapshot folder", dir, err)
 	}
 
 	type loaded struct {
@@ -55,7 +55,8 @@ func LoadSnapshotDir(dir string, readFile func(string) ([]byte, error), logger *
 	}
 
 	if len(files) == 0 {
-		return nil, fmt.Errorf("no valid snapshots found in %q", dir)
+		return nil, appcontracts.NewFixableError(fmt.Errorf("no valid snapshots found in %q", dir),
+			"Give the folder that holds the obs.v0.1 JSON files. `stave lint --observations` says what is wrong with them.", "")
 	}
 
 	// At equal times the content decides the order, so file names never do.

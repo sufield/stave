@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -87,17 +86,18 @@ type Fact struct {
 // of every asset's properties, sorted by (Subject, Predicate, Value.Text(),
 // FactID, Provenance.CapturedAt, Source). It never returns a partial slice.
 func ExtractFacts(ctx context.Context, cfg Config) ([]Fact, error) {
-	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
-		return nil, fmt.Errorf("stave.ExtractFacts: set exactly one of Config.SnapshotsDir and Config.Snapshot: %w", ErrInvalidInput)
-	}
 	r, err := run(ctx, cfg)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("stave.ExtractFacts: %w", err)
+	}
+	if r.SIRError != nil {
+		return nil, &FixableError{
+			Err:    fmt.Errorf("stave.ExtractFacts: %w", r.SIRError),
+			Fix:    "Correct that value in the snapshot, or collect it again.",
+			Reason: "Facts made without it would look complete, and a solver could prove something safe that isn't.",
+		}
 	}
 	doc := r.SIRDocument
-	if doc == nil {
-		return nil, errors.New("stave.ExtractFacts: the evaluation produced no fact document")
-	}
 	internal := sirfacts.ExtractFacts(doc)
 	internal = append(internal, sirfacts.ObservationFacts(doc.Assets)...)
 
@@ -105,7 +105,7 @@ func ExtractFacts(ctx context.Context, cfg Config) ([]Fact, error) {
 	for i := range internal {
 		facts[i], err = publicFact(&internal[i])
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("stave.ExtractFacts: %w", err)
 		}
 	}
 	slices.SortFunc(facts, func(a, b Fact) int {

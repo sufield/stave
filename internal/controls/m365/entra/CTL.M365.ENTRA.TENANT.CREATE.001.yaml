@@ -2,7 +2,7 @@ dsl_version: ctrl.v1
 id: CTL.M365.ENTRA.TENANT.CREATE.001
 name: Users Can Create Tenants
 description: >
-  Default users can create Azure AD tenants. Shadow IT risk —
+  Default users can create Microsoft Entra ID tenants. Shadow IT risk —
   data moves to unmanaged tenants.
 domain: identity
 severity: medium

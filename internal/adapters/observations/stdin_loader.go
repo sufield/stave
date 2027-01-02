@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 
 	"github.com/sufield/stave/internal/core/asset"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -92,13 +93,23 @@ func NewStdinObservationLoader(loader appcontracts.SnapshotReader, r io.Reader) 
 	if loader == nil {
 		loader = NewObservationLoader()
 	}
-	if r == nil {
-		return nil, errors.New("observations: nil io.Reader provided to StdinObservationLoader")
+	if isNilReader(r) {
+		return nil, fmt.Errorf("the snapshot reader is nil: %w", appcontracts.ErrInvalidInput)
 	}
 	return &StdinObservationLoader{
 		loader: loader,
 		reader: r,
 	}, nil
+}
+
+// isNilReader reports whether r is nil or holds a nil pointer, such as an unset
+// *bytes.Buffer, which panics when it is read.
+func isNilReader(r io.Reader) bool {
+	if r == nil {
+		return true
+	}
+	v := reflect.ValueOf(r)
+	return v.Kind() == reflect.Pointer && v.IsNil()
 }
 
 // LoadSnapshots implements contracts.ObservationRepository by reading from stdin.
@@ -117,8 +128,17 @@ func (s *StdinObservationLoader) LoadSnapshots(ctx context.Context, _ string) (a
 	// caller has already returned via the ctx.Done() branch.
 	ch := make(chan readResult, 1)
 	go func() {
+		// The reader is the caller's. A panic here would end the program, and
+		// runtime.Goexit would leave the select below waiting.
+		res := readResult{err: errors.New("the reader stopped without a result")}
+		defer func() {
+			if p := recover(); p != nil {
+				res = readResult{err: fmt.Errorf("the reader panicked: %v", p)}
+			}
+			ch <- res
+		}()
 		data, err := fsutil.LimitedReadAll(s.reader, "stdin")
-		ch <- readResult{data, err}
+		res = readResult{data, err}
 	}()
 
 	var data []byte

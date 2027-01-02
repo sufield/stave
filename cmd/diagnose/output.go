@@ -22,7 +22,7 @@ type Presenter struct {
 func (p *Presenter) RenderReport(report *diagops.DiagnosisReport) error {
 	if p.Template != "" {
 		if err := ui.ExecuteTemplate(p.W, p.Template, diagops.NewDiagnosisReadiness(report)); err != nil {
-			return fmt.Errorf("execute template: %w", err)
+			return err //nolint:wrapcheck // names the flag.
 		}
 		return nil
 	}
@@ -40,7 +40,7 @@ func (p *Presenter) RenderReport(report *diagops.DiagnosisReport) error {
 func (p *Presenter) RenderDetail(detail *diagops.FindingDetail) error {
 	if p.Template != "" {
 		if err := ui.ExecuteTemplate(p.W, p.Template, detail); err != nil {
-			return fmt.Errorf("execute template: %w", err)
+			return err //nolint:wrapcheck // names the flag.
 		}
 		return nil
 	}

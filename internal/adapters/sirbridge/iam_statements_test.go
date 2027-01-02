@@ -32,7 +32,7 @@ func TestExtractIAMStatementsForAsset_BucketObjectGrant(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
 	role := iamRole("arn:aws:iam::111122223333:role/AppRole", policyJSON)
 
-	got := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
+	got, _ := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
 	if len(got) != 1 {
 		t.Fatalf("expected 1 statement, got %d", len(got))
 	}
@@ -65,7 +65,7 @@ func TestExtractIAMStatementsForAsset_WildcardResource(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
 	role := iamRole("arn:aws:iam::111122223333:role/Admin", policyJSON)
 
-	got := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
+	got, _ := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
 	if len(got) != 1 {
 		t.Fatalf("expected 1 statement (wildcard matches), got %d", len(got))
 	}
@@ -87,7 +87,7 @@ func TestExtractIAMStatementsForAsset_DifferentBucketSkipped(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
 	role := iamRole("arn:aws:iam::111122223333:role/AppRole", policyJSON)
 
-	got := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
+	got, _ := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
 	if len(got) != 0 {
 		t.Errorf("statement targeting different bucket must not be included; got %d", len(got))
 	}
@@ -109,7 +109,7 @@ func TestExtractIAMStatementsForAsset_BucketARNExactMatch(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
 	role := iamRole("arn:aws:iam::111122223333:role/AppRole", policyJSON)
 
-	got := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
+	got, _ := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
 	if len(got) != 1 {
 		t.Fatalf("exact-ARN match must be included; got %d", len(got))
 	}
@@ -128,7 +128,7 @@ func TestExtractIAMStatementsForAsset_ConditionFlowThrough(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
 	role := iamRole("arn:aws:iam::111122223333:role/AppRole", policyJSON)
 
-	got := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
+	got, _ := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role})
 	if len(got) != 1 {
 		t.Fatalf("expected 1 statement, got %d", len(got))
 	}
@@ -149,8 +149,25 @@ func TestExtractIAMStatementsForAsset_ConditionFlowThrough(t *testing.T) {
 
 func TestExtractIAMStatementsForAsset_NoIdentitiesReturnsNil(t *testing.T) {
 	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
-	got := extractIAMStatementsForAsset(bucket, nil)
+	got, _ := extractIAMStatementsForAsset(bucket, nil)
 	if got != nil {
 		t.Errorf("nil identities must return nil, got %+v", got)
+	}
+}
+
+// An unreadable policy costs only its own statements, and UnreadPolicies names it:
+// without them, the bucket would look less exposed than it may be.
+func TestExtractIAMStatementsForAsset_UnreadablePolicy(t *testing.T) {
+	bucket := bucketAsset("arn:aws:s3:::mybucket", "")
+	role := iamRole("arn:aws:iam::111122223333:role/AppRole", `{"Statement": [`)
+	other := iamRole("arn:aws:iam::111122223333:role/Other", `{"Statement":[{"Effect":"Allow","Action":"s3:*","Resource":"*"}]}`)
+	got, err := extractIAMStatementsForAsset(bucket, []asset.CloudIdentity{role, other})
+	if err != nil || len(got) != 1 {
+		t.Errorf("%d statements, err %v, want the one of the other role", len(got), err)
+	}
+	snap := asset.Snapshot{Identities: []asset.CloudIdentity{role, other}}
+	unread, err := UnreadPolicies([]asset.Snapshot{snap, snap})
+	if err == nil || len(unread) != 1 || unread[0].AssetID != role.ID || unread[0].Field != "identity.policies_json" {
+		t.Errorf("unread %+v, err %v, want the role once", unread, err)
 	}
 }

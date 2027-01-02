@@ -1,7 +1,7 @@
 control: CTL.M365.ENTRA.CA.DEVICE.001
 defect: >
-  No Conditional Access policy requires device compliance or hybrid
-  Azure AD join for M365 access.
+  No Conditional Access policy requires device compliance or Microsoft
+  Entra hybrid join for M365 access.
 infection: >
   Without device compliance requirements, users access M365 resources
   from any device regardless of security posture. Unmanaged devices

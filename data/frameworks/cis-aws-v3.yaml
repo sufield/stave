@@ -2,7 +2,7 @@
 # Configuration-checkable items only. Excludes checks requiring
 # runtime data (CloudWatch alarms, log monitoring, data classification).
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: CIS AWS Foundations Benchmark v3.0
 
 checks:

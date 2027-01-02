@@ -3,15 +3,16 @@ package stave
 import (
 	"time"
 
+	"github.com/sufield/stave/internal/core/asset"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/coverage"
+	"github.com/sufield/stave/internal/core/findings"
 )
 
 // Assessment is the full result of [Apply]. The shape is a trimmed
 // view of the internal evaluation report; fields not listed here
 // are omitted by design. Add fields when a consumer demonstrates a
 // concrete need.
-// Callers: outside this repository, in bucket-intent, stave-explorer, stave-grc, stave-hackerone-tests, stave-preflight.
 type Assessment struct {
 	// SchemaVersion identifies the evaluation output schema
 	// version (e.g. "out.v0.1").
@@ -82,7 +83,63 @@ type Assessment struct {
 	// neither findings nor passes (the CLI exits 5 when these exist and
 	// there are no findings).
 	Indeterminate []Finding
+
+	// WithinLimit are the assets that are unsafe now, but for less time than
+	// the control or Config.MaxUnsafe allows, so they are no findings yet. Conclude: something is
+	// wrong today. It becomes a finding at DueAt unless somebody fixes it.
+	// A file doesn't hold LastSeenUnsafe.
+	WithinLimit []ThresholdItem
+
+	// UndecidedMarkers are the marker controls that couldn't tell whether they
+	// apply, because a field is missing. Conclude: a compound risk that needs the
+	// marker may be there and not reported. UncheckedChains lists the chains that
+	// the missing data left open.
+	UndecidedMarkers []Finding
+
+	// UnlistedKinds are the assets whose kind Stave doesn't know for their type,
+	// such as "iam_role" instead of "role". Conclude: the controls for that kind
+	// didn't check them. Correct the kind in the snapshot and run again.
+	UnlistedKinds []UnlistedKind
+
+	// Scope says which controls Config.ControlIDPrefix left out; nil means none.
+	// Conclude: the result says nothing about what those controls check. It doesn't
+	// count built-in controls that Config.ControlsDir or ControlSources replaced.
+	Scope *Scope
+
+	// NotSaved names the fields of this Assessment that [LoadAssessment] couldn't
+	// fill, because the file doesn't hold them. Conclude: an empty field that is
+	// named here is unknown, not "none". Coverage, SilentRiskControls and
+	// UndecidedMarkers are never in a file; run [Apply] to get them. Empty after
+	// Apply.
+	NotSaved []string
+
+	// UnreadPolicies are the IAM policies that are there but can't be read. Role
+	// chains and permissions that depend on them are missing from the findings'
+	// fact IDs, and [ExtractFacts] refuses the snapshot. Empty when there are none.
+	UnreadPolicies []UnreadPolicy
+
+	// ExemptedAssets are the assets that no control evaluated because they
+	// match a rule in Config.ExemptionRules, each with that rule's pattern
+	// and reason.
+	ExemptedAssets []ExemptedAsset
 }
+
+// ThresholdItem is an asset that a control finds unsafe, and when its time limit
+// ends.
+type ThresholdItem = findings.ThresholdItem
+
+// UnlistedKind is an asset with a kind that its type doesn't allow: the field, its
+// value, and the values that are allowed.
+type UnlistedKind = evaluation.UnlistedKind
+
+// Scope says which controls didn't run, and why.
+type Scope = evaluation.Scope
+
+// UnreadPolicy is an IAM policy that is there but can't be read.
+type UnreadPolicy = evaluation.UnreadPolicy
+
+// ExemptedAsset is an asset left out by an exemption rule.
+type ExemptedAsset = asset.ExemptedAsset
 
 // RunInfo records execution metadata for the evaluation.
 type RunInfo struct {
@@ -90,8 +147,8 @@ type RunInfo struct {
 	// assessment.
 	StaveVersion string
 
-	// Now is the evaluator's effective current time (either the
-	// caller-supplied Config.EvalTime or the real clock at run time).
+	// EvalTime is the evaluator's effective current time in UTC:
+	// Config.EvalTime, or the real time of the run.
 	EvalTime time.Time
 
 	// MaxUnsafe is the maximum-unsafe-duration threshold used

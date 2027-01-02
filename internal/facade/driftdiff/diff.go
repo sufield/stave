@@ -16,13 +16,14 @@ import (
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/adapters/output"
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/facade/cmderr"
 	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/internal/util/jsonutil"
 )
 
-// Config parameterizes [Run]. It mirrors the `stave snapshot diff` flags
+// Config parameterizes [Run]. It mirrors the `stave diff --drift` flags
 // plus the global --sanitize / --path-mode settings.
 type Config struct {
 	ObservationsDir string
@@ -72,7 +73,12 @@ func computeDelta(ctx context.Context, dir string, filter asset.FilterOptions) (
 	}
 	snapshots := res.Snapshots
 	if len(snapshots) < 2 {
-		return asset.InfrastructureDrift{}, nil, fmt.Errorf("need at least 2 snapshots in %s for diff", dir)
+		return asset.InfrastructureDrift{}, nil, contracts.NewFixableError(fmt.Errorf("--drift needs at least 2 snapshots, and %s has %d", dir, len(snapshots)),
+			"Add a snapshot, or compare two files: `stave diff --drift <before> <after>`.", "")
+	}
+
+	if err = checkFilter(filter, snapshots); err != nil {
+		return asset.InfrastructureDrift{}, nil, err
 	}
 
 	prev, curr, err := asset.GetStateTransition(snapshots)
@@ -84,6 +90,32 @@ func computeDelta(ctx context.Context, dir string, filter asset.FilterOptions) (
 		return asset.InfrastructureDrift{}, nil, fmt.Errorf("compute drift: %w", err)
 	}
 	return drift.ApplyFilter(filter), snapshots, nil
+}
+
+// checkFilter refuses an asset or type that no snapshot has: the empty result
+// would look like "nothing changed".
+func checkFilter(filter asset.FilterOptions, snapshots []asset.Snapshot) error {
+	has := func(match func(*asset.Asset) bool) bool {
+		for i := range snapshots {
+			for j := range snapshots[i].Assets {
+				if match(&snapshots[i].Assets[j]) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	if id := filter.AssetID; id != "" && !has(func(a *asset.Asset) bool { return strings.Contains(a.ID.String(), id) }) {
+		return contracts.NewFixableError(fmt.Errorf("--asset-id %q matches no asset in the snapshots", id),
+			"Give an asset_id from the snapshots, or a part of one.", "")
+	}
+	for _, t := range filter.AssetTypes {
+		if !has(func(a *asset.Asset) bool { return a.Type == t }) {
+			return contracts.NewFixableError(fmt.Errorf("--asset-type %q: no asset in the snapshots has this type", t),
+				"Give an asset type from the snapshots, such as aws_s3_bucket.", "")
+		}
+	}
+	return nil
 }
 
 // buildFilter parses the raw flag values into an asset.FilterOptions. An

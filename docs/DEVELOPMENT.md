@@ -538,13 +538,12 @@ Three skill trees, different formats:
 Auto-discovered by Claude Code. Project conventions, naming,
 refactoring patterns. Excluded from public sync.
 
-### `skills/superpowers/` (Superpowers format, private)
+### `skills/superpowers/` (Superpowers format, public)
 
-Four cloud-security pipeline skills:
+`make sync-skills` copies them to the public repo. Three cloud-security skills:
 - `verifying-cloud-security`
 - `writing-stave-controls`
 - `writing-steampipe-mappings`
-- `writing-reasoning-specs`
 
 ### `_skills/` (public, ships with public repo)
 

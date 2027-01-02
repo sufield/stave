@@ -37,7 +37,7 @@ func (e *Explainer) Run(ctx context.Context, req ExplainRequest) (diagops.Explai
 
 	result, err := diagops.ExplainControlWith(ctx, e.Finder, req.ControlID, req.ControlsDir)
 	if err != nil {
-		return diagops.ExplainResult{}, fmt.Errorf("explain control %s: %w", req.ControlID, err)
+		return diagops.ExplainResult{}, err //nolint:wrapcheck // names the ID.
 	}
 	return result, nil
 }
@@ -68,8 +68,7 @@ type repoFinder struct {
 func (f *repoFinder) FindByID(ctx context.Context, dir string, id stave.ControlID) (stave.ControlDefinition, error) {
 	ctl, err := compose.FindControlByID(ctx, f.repo, dir, id)
 	if err != nil {
-		return stave.ControlDefinition{}, ui.WithNextCommand(err,
-			"stave lint --controls "+dir)
+		return stave.ControlDefinition{}, err //nolint:wrapcheck // names the ID and carries the fix.
 	}
 	return ctl, nil
 }
@@ -115,7 +114,7 @@ Exit Codes:
 
 			ctlID, err := diagops.ParseControlID(args[0])
 			if err != nil {
-				return fmt.Errorf("invalid control ID %q: %w", args[0], err)
+				return err //nolint:wrapcheck // names the ID.
 			}
 
 			explainer := &Explainer{Finder: &repoFinder{repo: repo}}

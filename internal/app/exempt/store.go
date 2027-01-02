@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"go.yaml.in/yaml/v3"
@@ -236,19 +237,27 @@ type AuditEvent struct {
 	Note      string `yaml:"note,omitempty" json:"note,omitempty"`
 }
 
-// Load reads an acceptance file from disk. Returns empty file if not found.
+// Load reads an acceptance file from disk. Returns an empty file if there is none;
+// a caller whose user named the file checks that first.
 func Load(path string) (*AcceptanceFile, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil && !os.IsNotExist(err) {
-		return nil, fmt.Errorf("read %s: %w", path, err)
+		return nil, contracts.NewFileError("read acceptance file", path, err)
 	}
 	return parse(path, data)
 }
 
 func parse(path string, data []byte) (*AcceptanceFile, error) {
+	var document map[string]any
+	if err := yaml.Unmarshal(data, &document); err != nil {
+		return nil, contracts.NotAcceptance(path, err)
+	}
+	if err := contracts.CheckAcceptanceKeys(path, document); err != nil {
+		return nil, err
+	}
 	var f AcceptanceFile
 	if err := yaml.Unmarshal(data, &f); err != nil {
-		return nil, fmt.Errorf("parse %s: %w", path, err)
+		return nil, contracts.NotAcceptance(path, err)
 	}
 	if f.SchemaVersion == "" {
 		f.SchemaVersion = "1"
@@ -267,6 +276,9 @@ func Update(path, modifiedBy, timestamp string, allowSymlink bool, change func(*
 			return nil, err
 		}
 		if err = change(f); err != nil {
+			if _, fixable := errors.AsType[*contracts.FixableError](err); !fixable {
+				err = contracts.NewFixableError(err, "Correct this value and run the command again. Nothing was saved.", "")
+			}
 			return nil, err
 		}
 		f.LastModified = timestamp
@@ -277,10 +289,10 @@ func Update(path, modifiedBy, timestamp string, allowSymlink bool, change func(*
 		}
 		return data, nil
 	})
-	if err != nil {
-		return fmt.Errorf("update acceptance file: %w", err)
+	if err != nil && !errors.Is(err, fsutil.ErrLocked) {
+		return contracts.NewFileError("update acceptance file", path, err)
 	}
-	return nil
+	return err //nolint:wrapcheck // names the lock file.
 }
 
 // AddAcknowledgment adds a formal risk acceptance. timestamp is RFC3339.
@@ -424,7 +436,8 @@ func (f *AcceptanceFile) Remove(id, timestamp string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("acknowledgment %q not found", id)
+	return contracts.NewFixableError(fmt.Errorf("no acknowledgment has the ID %q", id),
+		"Copy the ID (<control>@<asset>) from `stave exempt list --expired`.", "")
 }
 
 // ValidateWithCatalog checks all entries including compensating control IDs

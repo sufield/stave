@@ -11,6 +11,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cliflags"
 	"github.com/sufield/stave/cmd/cmdutil/compose"
 	diagops "github.com/sufield/stave/internal/cli/ops/diagnose"
+	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
 
@@ -79,7 +80,8 @@ Examples:
 		SilenceErrors: true,
 		PreRunE: func(cmd *cobra.Command, _ []string) error {
 			if strings.TrimSpace(controlID) == "" || strings.TrimSpace(assetID) == "" {
-				return errors.New("both --control-id and --asset-id are required")
+				return ui.FixableError(errors.New("--control-id or --asset-id is empty"),
+					"Give both: they name the finding to explain.")
 			}
 			var err error
 			if spec, err = controls.Spec(cmd); err != nil {

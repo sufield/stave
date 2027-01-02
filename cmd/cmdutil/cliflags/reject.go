@@ -5,11 +5,13 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
 	"github.com/sufield/stave/internal/core/contracts"
+	"github.com/sufield/stave/internal/core/kernel"
 )
 
 // RejectFlags returns an input error when one of names was given on the command
@@ -51,11 +53,26 @@ func givenFlags(cmd *cobra.Command, names []string) string {
 	return strings.Join(given, ", ")
 }
 
-// CheckValues returns an input error when a flag with fixed values, registered
-// by MustComplete, was given another one.
+// valueFormats are the flags whose text has a format, the same in every command.
+var valueFormats = map[string]struct {
+	ok  func(string) bool
+	fix string
+}{
+	"eval-time":     {func(v string) bool { _, err := time.Parse(time.RFC3339, v); return err == nil }, "Use a time with its zone, such as 2026-01-15T00:00:00Z."},
+	"max-unsafe":    {func(v string) bool { _, err := kernel.ParseDuration(v); return err == nil }, "Use a duration such as 168h, 7d or 1d12h. It can't be negative."},
+	"assert-recent": {func(v string) bool { _, err := time.ParseDuration(v); return err == nil }, "Use a duration such as 24h or 90m."},
+	"expires":       {func(v string) bool { _, err := time.Parse(time.DateOnly, v); return err == nil }, "Use a date such as 2027-12-31."},
+}
+
+// CheckValues returns an input error when a flag on the command line has text
+// that it can't take: another value than the fixed ones that MustComplete
+// registered, or a badly written time, date or duration.
 func CheckValues(cmd *cobra.Command) error {
 	var err error
 	cmd.Flags().Visit(func(f *pflag.Flag) {
+		if format, ok := valueFormats[f.Name]; ok && err == nil && f.Value.String() != "" && !format.ok(f.Value.String()) {
+			err = contracts.NewFixableError(fmt.Errorf("invalid --%s %q", f.Name, f.Value), format.fix, "")
+		}
 		complete, ok := cmd.GetFlagCompletionFunc(f.Name)
 		if err != nil || !ok {
 			return

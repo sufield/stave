@@ -3,7 +3,7 @@
 # C13 (Monitoring). Only requirements where an AWS API response
 # contains the configuration property.
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: OWASP AISVS v1.0
 
 checks:

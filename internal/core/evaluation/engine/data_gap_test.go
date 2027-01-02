@@ -58,6 +58,9 @@ func TestDataGapFinding(t *testing.T) {
 			map[string]any{"public": true}, nil},
 		{"any_match on a missing list", policy.UnsafePredicate{All: []policy.PredicateRule{anyOpen("properties.net.rules")}},
 			map[string]any{"net": map[string]any{"id": "x"}}, []string{"net.rules"}},
+		// A derivation says what it couldn't read; its own field would say nothing.
+		{"unread data of a derived field", policy.UnsafePredicate{All: []policy.PredicateRule{{Field: predicate.NewFieldPath("properties.net.coverage.full"), Op: predicate.OpEq, Value: policy.Bool(false)}}},
+			map[string]any{"net": map[string]any{"coverage": map[string]any{"unread": []any{"net.cidr of b", "net.rules[1]"}}}}, []string{"net.cidr of b", "net.rules[1]"}},
 		{"any_match on an empty list", policy.UnsafePredicate{All: []policy.PredicateRule{anyOpen("properties.net.rules")}},
 			map[string]any{"net": map[string]any{"rules": []any{}}}, nil},
 		// The identities are a list of the snapshot, and this one has none.

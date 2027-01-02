@@ -2,7 +2,7 @@
 # Source: AWS re:Inforce 2019 (Boston) fundamentals talk
 # 27 snapshot-verifiable properties extracted from the talk
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: "re:Inforce 2019 Cloud Security Fundamentals"
 
 checks:

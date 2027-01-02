@@ -1,6 +1,7 @@
 package iam
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
@@ -62,6 +63,32 @@ func BuildResolutionInput(id *asset.CloudIdentity) ResolutionInput {
 	}
 
 	return input
+}
+
+// UnreadPolicy is a policy field of a principal that is there but can't be read.
+type UnreadPolicy struct {
+	Field string
+	Err   error
+}
+
+// UnreadPolicies returns the policies of a principal that are there but can't
+// be read. Facts made without them would look complete.
+func UnreadPolicies(props map[string]any) []UnreadPolicy {
+	raw := props["identity"]
+	identity, ok := raw.(map[string]any)
+	if raw != nil && !ok {
+		return []UnreadPolicy{{"identity", fmt.Errorf("it is a %T, not an object", raw)}}
+	}
+	var out []UnreadPolicy
+	for _, field := range []string{"policies_json", "trust_policy_json", "scp_json", "boundary_json"} {
+		doc, isString := identity[field].(string)
+		if identity[field] != nil && !isString {
+			out = append(out, UnreadPolicy{"identity." + field, fmt.Errorf("it is a %T, not a string", identity[field])})
+		} else if _, err := ParsePolicyDocument(doc); err != nil {
+			out = append(out, UnreadPolicy{"identity." + field, err})
+		}
+	}
+	return out
 }
 
 // ResolveAllPrincipals walks every CloudIdentity in the snapshot,

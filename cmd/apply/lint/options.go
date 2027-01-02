@@ -102,7 +102,13 @@ func (o *options) rejectUnused(cmd *cobra.Command) error {
 		if info, err := os.Stat(o.InputPath); err == nil && info.IsDir() {
 			return cliflags.RejectFlags(cmd, "--in <folder>", append(project, "schema-version", "check")...) //nolint:wrapcheck // names both flags (exit 2).
 		}
-		return cliflags.RejectFlags(cmd, "--in", project...) //nolint:wrapcheck // names both flags (exit 2).
+		if err := cliflags.RejectFlags(cmd, "--in", project...); err != nil {
+			return err //nolint:wrapcheck // names both flags (exit 2).
+		}
+		if strings.TrimSpace(o.Kind) != "" {
+			return nil
+		}
+		return cliflags.RequireWith(cmd, "kind", "schema-version") //nolint:wrapcheck // names both flags (exit 2).
 	}
 	return cliflags.RequireWith(cmd, "in", "kind", "schema-version") //nolint:wrapcheck // names both flags (exit 2).
 }

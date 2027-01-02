@@ -142,3 +142,41 @@ func TestExtractFacts_ErrorNotPartial(t *testing.T) {
 		t.Errorf("missing dir: facts %d err %v, want nil and an error", len(facts), err)
 	}
 }
+
+// A policy that can't be read leaves role chains and permissions out of the
+// facts. The export fails then, and says which policy it is: a solver would
+// take the facts for complete.
+func TestExtractFacts_UnreadablePolicy(t *testing.T) {
+	const role = "arn:aws:iam::111111111111:role/dev"
+	snapshot := func(identity string) string {
+		return `{"schema_version":"obs.v0.1","captured_at":"2026-01-15T00:00:00Z","assets":[{"id":"b","type":"aws_s3_bucket","vendor":"aws","properties":{}}],"identities":[
+{"id":"` + role + `","type":"aws_iam_role","vendor":"aws","properties":{"identity":{"kind":"role",` + identity + `}}}]}`
+	}
+	extract := func(identity string) ([]Fact, error) {
+		return ExtractFacts(context.Background(), Config{
+			Snapshot: strings.NewReader(snapshot(identity)),
+			EvalTime: time.Date(2026, 1, 16, 0, 0, 0, 0, time.UTC),
+		})
+	}
+	if _, err := extract(`"policies_json":"{\"Statement\":[]}","trust_policy_json":""`); err != nil {
+		t.Errorf("readable policies: %v", err)
+	}
+	for field, value := range map[string]string{
+		"policies_json":     `"{\"Statement\": ["`,
+		"trust_policy_json": `"{\"Statement\": 5}"`,
+		"scp_json":          `{"Statement":[]}`,
+		"boundary_json":     `"not JSON"`,
+	} {
+		facts, err := extract(`"` + field + `":` + value)
+		var fixable *FixableError
+		if !errors.As(err, &fixable) || facts != nil {
+			t.Errorf("%s: %d facts, err %v, want a FixableError", field, len(facts), err)
+			continue
+		}
+		for _, want := range []string{role, "identity." + field} {
+			if !strings.Contains(err.Error(), want) {
+				t.Errorf("%s: %q lacks %q", field, err, want)
+			}
+		}
+	}
+}

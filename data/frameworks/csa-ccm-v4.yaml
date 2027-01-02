@@ -3,7 +3,7 @@
 # Only controls where an AWS API response contains the verifiable property.
 # Process/organizational controls excluded (e.g., "establish governance program").
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: CSA Cloud Controls Matrix v4.0
 
 checks:

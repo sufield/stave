@@ -1,6 +1,7 @@
 package stave
 
 import (
+	"slices"
 	"time"
 
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
@@ -28,7 +29,7 @@ func fromReportAssessment(r *report.Assessment) *Assessment {
 	// fromReportAssessment caller that loaded JSON from disk gets
 	// nil here and the resulting Assessment.Coverage stays zero.
 	// Callers that need recomputed coverage should run
-	// buildAssessment / cliapi.Apply against the original controls
+	// Apply against the original snapshots
 	// instead of round-tripping through the JSON wire format.
 	var coverage CoveragePosture
 	if r.CoveragePosture != nil {
@@ -48,12 +49,76 @@ func fromReportAssessment(r *report.Assessment) *Assessment {
 			// to the apply path.
 			MaxUnsafe: time.Duration(r.Run.MaxUnsafeDuration),
 		},
-		Coverage:        coverage,
-		Findings:        convertReportFindings(r.Findings),
-		Issues:          r.Issues,
-		ChainFindings:   convertChainFindings(r.ChainFindings),
-		UncheckedChains: convertUncheckedChains(r.UncheckedChains),
+		Coverage:          coverage,
+		Findings:          convertReportFindings(r.Findings),
+		Issues:            append([]Issue{}, r.Issues...), // empty, never nil
+		ChainFindings:     convertChainFindings(r.ChainFindings),
+		UncheckedChains:   convertUncheckedChains(r.UncheckedChains),
+		WithinLimit:       withinLimit(r),
+		Indeterminate:     convertReportFindings(r.IndeterminateFindings),
+		MarkerFindings:    convertReportFindings(r.MarkerFindings),
+		UnevaluatedAssets: convertUnevaluatedAssets(r.UnevaluatedAssets),
+		UndecidedMarkers:  []Finding{},
+		UnlistedKinds:     append([]UnlistedKind{}, r.UnlistedKinds...), // empty, never nil
+		Scope:             savedScope(r.Scope),
+		NotSaved:          notSaved(r),
+		ExemptedAssets:    append([]ExemptedAsset{}, r.ExemptedAssets...), // empty, never nil
+		UnreadPolicies:    append([]UnreadPolicy{}, r.UnreadPolicies...),  // empty, never nil
 	}
+}
+
+// notSaved names the fields that the file doesn't hold. A complete report of this
+// version has every key, also for an empty list; one of an older version left
+// empty lists out, so a missing key can mean both.
+func notSaved(r *report.Assessment) []string {
+	missing := []string{"Coverage", "SilentRiskControls", "UndecidedMarkers"}
+	for field, absent := range map[string]bool{
+		"ChainFindings":     r.ChainFindings == nil,
+		"ExemptedAssets":    r.ExemptedAssets == nil,
+		"Indeterminate":     r.IndeterminateFindings == nil,
+		"Issues":            r.Issues == nil,
+		"MarkerFindings":    r.MarkerFindings == nil,
+		"Scope":             r.Scope == nil,
+		"UncheckedChains":   r.UncheckedChains == nil,
+		"UnevaluatedAssets": r.UnevaluatedAssets == nil,
+		"UnlistedKinds":     r.UnlistedKinds == nil,
+		"UnreadPolicies":    r.UnreadPolicies == nil,
+		"WithinLimit":       r.RiskSignals == nil,
+	} {
+		if absent {
+			missing = append(missing, field)
+		}
+	}
+	slices.Sort(missing)
+	return missing
+}
+
+// savedScope gives nil when every control ran, as [Apply] does.
+func savedScope(s *Scope) *Scope {
+	if s == nil || s.ControlsNotRun == 0 {
+		return nil
+	}
+	return s
+}
+
+// withinLimit gives the risk signals without a finding.
+func withinLimit(r *report.Assessment) []ThresholdItem {
+	type pair struct {
+		control ControlID
+		asset   AssetID
+	}
+	reported := map[pair]bool{}
+	for i := range r.Findings {
+		reported[pair{r.Findings[i].ControlID, r.Findings[i].AssetID}] = true
+	}
+	out := []ThresholdItem{}
+	for i := range r.RiskSignals {
+		item := &r.RiskSignals[i]
+		if !reported[pair{item.ControlID, item.AssetID}] {
+			out = append(out, *item)
+		}
+	}
+	return out
 }
 
 // convertReportFindings unwraps the remediation.Finding wrapper so

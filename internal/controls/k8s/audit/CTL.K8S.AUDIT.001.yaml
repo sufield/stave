@@ -30,7 +30,7 @@ remediation:
     access is not recorded.
   action: >
     Configure the API server with --audit-policy-file and
-    --audit-log-path. For managed clusters (EKS, GKE), enable
+    --audit-log-path. For managed clusters (such as EKS), enable
     control plane logging via the cloud provider console.
   example: |
     {

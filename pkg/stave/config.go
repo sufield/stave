@@ -14,18 +14,19 @@ import (
 type Tracer = ports.Tracer
 
 // Config selects the inputs and evaluation parameters for [Apply].
-// Zero values carry useful defaults; only SnapshotsDir is required.
+// Zero values carry useful defaults, except that exactly one of
+// SnapshotsDir and Snapshot is required.
 //
 // The fields correspond to the CLI flags that affect evaluation
 // semantics. Flags that shape rendering or reporting (--format,
 // --trace-path, SARIF baselines, etc.) are not in Config — the
 // library returns typed values and
 // leaves those concerns to the caller.
-// Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, semantic-diff.
 type Config struct {
 	// SnapshotsDir is the directory containing observation
 	// snapshots (obs.v0.1 JSON files). Maps to the CLI's
-	// --observations flag. Required.
+	// --observations flag. Set exactly one of SnapshotsDir and
+	// Snapshot. A folder that is missing or has no JSON files is an error.
 	SnapshotsDir string
 
 	// ControlsDir is the directory containing control definitions
@@ -48,7 +49,8 @@ type Config struct {
 	// unsafe state before findings are emitted, for controls without
 	// their own max_unsafe_duration. Zero means "not set" and uses the
 	// default, 7 days. This differs from the CLI, where --max-unsafe 0
-	// allows no unsafe time; use time.Nanosecond for that.
+	// allows no unsafe time; use time.Nanosecond for that. A negative
+	// value is an error.
 	MaxUnsafe time.Duration
 
 	// EvalTime overrides the evaluator's current time, which is used
@@ -80,11 +82,13 @@ type Config struct {
 	ChainSources []string
 
 	// SkipChains evaluates atomic controls only: no chain definitions
-	// are loaded and Assessment.ChainFindings stays empty.
+	// are loaded and Assessment.ChainFindings stays empty. Setting
+	// ChainsDir or ChainSources too is an error.
 	SkipChains bool
 
 	// ControlIDPrefix keeps only the controls whose ID starts with it
-	// (for example "CTL.IAM."). Empty keeps every control.
+	// (for example "CTL.IAM."). Empty keeps every control. A prefix that
+	// no control has is an error.
 	ControlIDPrefix string
 
 	// Snapshot, when non-nil, supplies one obs.v0.1 snapshot to
@@ -97,14 +101,14 @@ type Config struct {
 	// the same inputs with the same EvalTime are not evaluated again.
 	// The report contains ARNs; anyone who can read the folder can read
 	// them. Above 500 MB, the oldest reports are deleted. Empty (default)
-	// means no cache. The CLI has one only with STAVE_ASSESSMENT_CACHE=1.
+	// means no cache. A folder that can't be used is ignored: Apply then
+	// evaluates without a cache. The CLI has one only with STAVE_ASSESSMENT_CACHE=1.
 	CacheDir string
 
 	// ExemptionRules carries asset-level exemptions evaluated
 	// before the engine fires. Assets matching any rule are
-	// excluded from evaluation entirely and surfaced under
-	// Assessment.ExemptedAssets (subject to consumer-visible
-	// surface; see Assessment). Nil disables exemption matching.
+	// excluded from evaluation entirely and listed in
+	// [Assessment.ExemptedAssets]. Nil disables exemption matching.
 	ExemptionRules *ExemptionConfig
 
 	// AcknowledgmentRules suppresses findings for control/asset

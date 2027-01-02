@@ -1,94 +1,51 @@
-# Stave Commands Reference
+# Commands Reference
 
-Quick lookup for the commands the `verifying-cloud-security` skill drives.
-Run `stave <cmd> --help` for the full flag set; this page lists the flags
-and exit codes the workflow depends on.
+The commands that the `verifying-cloud-security` skill uses. `stave <command> --help` has
+every flag.
 
-## Discovery
+Any command can also end with 2 (wrong input) or 4 (internal error).
 
-| Command | Purpose | Exit codes |
+| Command | What it does | Exit codes |
 |---|---|---|
-| `stave search "<intent>"` | Find capabilities by problem description | 0 always |
-| `stave capabilities catalog` | Browse all capabilities grouped by service / category | 0 always |
-| `stave contract show --asset-type <T>` | Schema + read-paths + Steampipe mapping for one asset type | 0, 2 (bad flag) |
-| `stave contract show --list` | All asset types with control/chain counts and mapping presence | 0 always |
+| `stave plan --services s3` | The controls for a service, and the fields they read | 0 |
+| `stave plan --packs` | The packs: frameworks and concerns | 0 |
+| `stave plan --observations <dir>` | Which controls and chains can run on this snapshot, and the missing fields | 0 |
+| `stave lint --observations <dir>` | Check the format of a folder of snapshots | 0 valid |
+| `stave lint --in <file> --kind observation` | Check one file. It doesn't count assets, so an empty snapshot passes too | 0 valid |
+| `stave apply --observations <dir>` | Evaluate the controls and chains | 0 none, 3 violations, 5 not proven |
+| `stave diff <before> <after>` | Compare two snapshot folders, or two reports | 0 clean, 3 violations, 5 not proven |
+| `stave diff --drift <old.json> <new.json>` | What changed between two snapshots, without evaluating them | 0 |
+| `stave ci baseline save --in <report>` | Save the findings of a report as accepted | 0 |
+| `stave ci baseline check --in <report> --baseline <file>` | Compare a report with the baseline, and list the differences | 0 none, 3 new, 5 not proven |
+| `stave ci gate --policy fail_on_new_violation --in <report> --baseline <file>` | The same answer as a pass or fail | 0 pass, 3 new, 5 not proven |
 
-### Example
+## Flags of `stave apply`
+
+- `--eval-time <RFC3339>`: the time to evaluate at. Always pass it.
+- `--max-unsafe <duration>`: how long an asset may stay unsafe before it is a violation.
+  The default is 168h, so a new problem is at first only a risk signal. `0` allows no time.
+- `--include-atomic`: list every finding, also those that a chain covers. Reports for
+  `stave diff` and `stave ci` need it.
+- `--services s3,iam` or `--pack hipaa`: run fewer controls. The report says what didn't run.
+- `--sanitize`: replace ARNs and names, to share the report.
+
+## Lists in the JSON report
+
+| Field | Content |
+|---|---|
+| `findings` | Violations |
+| `chain_findings` | Problems that make an attack path together |
+| `risk_signals` | Assets near or past their time limit |
+| `indeterminate` | Controls that couldn't decide, with the missing fields |
+| `unevaluated_assets` | Assets that no control evaluated |
+| `marker_findings` | Facts that only chains use. They aren't violations |
+
+## Facts for a solver
+
+The command line doesn't write facts. A Go program can get them with `ExtractFacts` of
+`github.com/sufield/stave/pkg/stave`. Programs that write queries for Z3 are in
+`examples/*/smtprove`, for example:
 
 ```bash
-stave search "public S3 bucket"
-# Returns ranked capabilities. Synonyms (open ↔ public, ghost ↔
-# orphan, mfa ↔ two-factor) expand automatically.
-
-stave contract show --asset-type aws_s3_bucket --format json | jq '.property_paths[0:3]'
-# Lists the property paths the catalog actually reads for S3 buckets,
-# ordered by chain-unlock then control-unlock count.
+go run ./examples/s3-public-read-policy/smtprove | z3 -in
 ```
-
-## Validation
-
-| Command | Purpose | Exit codes |
-|---|---|---|
-| `stave validate --in <file> --kind observation --strict` | Schema-validate an observation file | 0 valid, 2 invalid (with field-level error) |
-
-`--strict` rejects partial / under-specified observations. Always pass
-it in agent workflows; the looser default exists for hand-debugging.
-
-## Evaluation
-
-| Command | Purpose | Exit codes |
-|---|---|---|
-| `stave apply --observations <dir> --eval-time <RFC3339> --format json` | Evaluate controls + chains, emit findings | 0 no findings, 3 findings present, 2 input error, 4 internal |
-| `stave gaps --observations <dir> --format json` | Missing properties, typed by remediation class | 0 always |
-| `stave readiness --observations <dir> --format json` | Three-bucket coverage report | 0 always |
-
-### Critical flags
-
-- `--eval-time <RFC3339>` — **always pass** for deterministic output. Match the
-  observation's `captured_at` for reproducibility across CI runs and
-  agent iterations.
-- `--max-unsafe <duration>` — override the SLA threshold (default 7 days).
-  Affects duration-gated controls only.
-
-### Reading the output
-
-```bash
-stave apply --observations ./obs --format json --eval-time $(date -u +%Y-%m-%dT%H:%M:%SZ) | jq '{
-  total: (.findings | length),
-  by_severity: (.findings | group_by(.control_severity) | map({(.[0].control_severity): length}) | add),
-  chains: (.chain_findings // [] | length)
-}'
-```
-
-`.findings` are individual control hits.
-`.marker_findings` are fact-recording markers (compose into chains, never
-fail SLA on their own).
-`.chain_findings` are compound findings — read these BEFORE the
-individual findings; they're the high-leverage signal.
-
-## Export for external solvers
-
-| Command | Purpose | Exit codes |
-|---|---|---|
-| `stave export sir --format jsonl --observations <dir>` | One (subject, predicate, object) triple per line — Soufflé / Clingo | 0 always |
-| `stave export sir --format smt2 --observations <dir>` | SMT-LIB v2 declarations + assertions — Z3 / cvc5 / Yices | 0 always |
-| `stave export sir --format json --observations <dir>` | Full nested SIR document for inspection | 0 always |
-
-Always pass `--eval-time` for byte-stable output. The export covers the SIR's
-projected scope (13 top-level domains today); see `--help` for the
-domain list.
-
-## Snapshot diff
-
-| Command | Purpose | Exit codes |
-|---|---|---|
-| `stave snapshot diff --before <dir1> --after <dir2>` | Property-level changes between two snapshots of the same assets | 0 no changes, 3 changes |
-| `stave snapshot manifest --observations <dir>` | List asset IDs + last-seen timestamps | 0 always |
-
-## CI gates
-
-| Command | Purpose | Exit codes |
-|---|---|---|
-| `stave ci baseline --observations <dir>` | Write a baseline of accepted findings | 0 always |
-| `stave ci gate --observations <dir> --baseline <file>` | Fail if NEW findings appear vs baseline | 0 no new findings, 3 new findings |
-| `stave ci fix-loop --observations <dir>` | Apply automatic remediation suggestions and re-evaluate | 0 fixes converged, 3 unfixable findings remain |

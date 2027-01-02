@@ -246,6 +246,18 @@
      "kind": "iam_role"
     }
    }
+  },
+  {
+   "id": "arn:aws:iam::424242424242:role/canary-unread-role",
+   "type": "aws_iam_role",
+   "vendor": "aws",
+   "properties": {
+    "account_id": "424242424242",
+    "identity": {
+     "kind": "role",
+     "policies_json": "{canary-policy"
+    }
+   }
   }
  ]
 }

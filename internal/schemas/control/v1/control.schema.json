@@ -171,7 +171,7 @@
         "archetype": {
           "type": "string",
           "title": "Archetype",
-          "description": "Structural defect classification (e.g. 'ghost-reference', 'confused-deputy'). Optional; consumed by `stave expand` to surface every control sharing the same defect shape across services."
+          "description": "Structural defect classification (e.g. 'ghost-reference', 'confused-deputy'). Optional; consumed by `stave-author expand` to surface every control sharing the same defect shape across services."
         },
         "scope": {
           "type": "string",
@@ -346,7 +346,7 @@
             "attack_stage": {
               "type": "string",
               "title": "MITRE ATT&CK Stage",
-              "description": "Canonical Stave attack stage. Closed enum aligned with docs/ontology/attack-stages.json (12 stages: 11 ATT&CK tactics plus the Stave-specific 'resilience'). Omit the field for posture / hygiene controls that do not map to a MITRE tactic.",
+              "description": "Canonical Stave attack stage. Closed enum (12 stages: 11 ATT&CK tactics plus the Stave-specific 'resilience'). Omit the field for posture / hygiene controls that do not map to a MITRE tactic.",
               "enum": [
                 "initial_access",
                 "execution",
@@ -539,7 +539,7 @@
         "tests": {
           "type": "array",
           "title": "Embedded Test Cases",
-          "description": "Inline test cases for verifying predicate behavior. Run with stave test.",
+          "description": "Inline test cases for verifying predicate behavior. Run with `stave-author test`.",
           "items": {
             "type": "object",
             "required": ["name", "verdict", "asset"],

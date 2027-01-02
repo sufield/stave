@@ -104,7 +104,8 @@ Exit Codes:
 				return opts.resolveDrift(cmd, args)
 			}
 			if len(args) != 2 {
-				return &ui.UserError{Err: fmt.Errorf("diff needs <before> and <after>; got %d argument(s)", len(args))}
+				return ui.FixableError(fmt.Errorf("diff needs <before> and <after>; got %d argument(s)", len(args)),
+					"Give two folders of snapshots, or two reports of `stave apply --format json --include-atomic`.")
 			}
 			if err := cliflags.RequireWith(cmd, "drift", driftOnly...); err != nil {
 				return err //nolint:wrapcheck // names both flags (exit 2).
@@ -150,7 +151,7 @@ func runObservations(cmd *cobra.Command, rt *ui.Runtime, opts *options) error {
 		Progress:    rt.BeginProgress,
 	})
 	if err != nil {
-		return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+		return err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 
 	if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
@@ -175,7 +176,7 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return &ui.UserError{Err: err}
 		}
-		return err //nolint:wrapcheck // facade already wrapped ("run CI diff"); preserve exit 4.
+		return err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 	if rerr := renderer.Render(cmd.OutOrStdout(), resp); rerr != nil {
 		return fmt.Errorf("write output: %w", rerr)
@@ -185,7 +186,7 @@ func runEvaluations(cmd *cobra.Command, opts *options) error {
 	}
 	verdict, err := ciops.ComparisonVerdict(cmd.Context(), opts.After, resp.HasRegressions(), len(resp.NotSeenFindings), len(resp.UndecidedFindings))
 	if err != nil {
-		return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+		return err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 	return cmdutil.PrintUnproven(cmd.ErrOrStderr(), verdict) //nolint:wrapcheck // exit-code sentinel.
 }
@@ -222,7 +223,7 @@ func runDrift(cmd *cobra.Command, opts *options) error {
 		if errors.Is(err, stave.ErrInvalidInput) {
 			return &ui.UserError{Err: err}
 		}
-		return err //nolint:wrapcheck // facade already wrapped; preserve exit 4.
+		return err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 	pw, closePager := cmdutil.NewPager(cmd.Context(), out, !opts.NoPager && opts.Format != "json")
 	_, werr := pw.Write(rendered)

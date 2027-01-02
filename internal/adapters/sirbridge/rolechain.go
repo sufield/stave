@@ -13,9 +13,14 @@
 package sirbridge
 
 import (
+	"cmp"
+	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/evaluation"
+	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/sir"
 	"github.com/sufield/stave/internal/platform/providers/aws/iam"
 )
@@ -40,6 +45,9 @@ func NewAWSRoleChainSource() *AWSRoleChainSource { return &AWSRoleChainSource{} 
 // snapshots. Cross-snapshot merging dedupes by FinalRoleARN +
 // hop sequence so a principal observed unchanged across two
 // snapshots reports the same chain set once, not twice.
+//
+// A chain through a principal with an unread policy is left out: see
+// UnreadPolicies.
 func (s *AWSRoleChainSource) RoleChains(snapshots []asset.Snapshot) (map[asset.ID][]sir.RoleChainFact, error) {
 	out := make(map[asset.ID][]sir.RoleChainFact)
 	dedupKey := func(c sir.RoleChainFact) string {
@@ -64,6 +72,41 @@ func (s *AWSRoleChainSource) RoleChains(snapshots []asset.Snapshot) (map[asset.I
 	return out, nil
 }
 
+// UnreadPolicies lists the IAM policies that are there but can't be read, each
+// once, and returns an error that names the first. The sources of this package
+// leave out what depends on them, so their facts aren't complete then.
+func UnreadPolicies(snapshots []asset.Snapshot) ([]evaluation.UnreadPolicy, error) {
+	var out []evaluation.UnreadPolicy
+	var first error
+	add := func(id asset.ID, kind kernel.AssetType, props map[string]any) {
+		for _, u := range iam.UnreadPolicies(props) {
+			p := evaluation.UnreadPolicy{AssetID: id, AssetType: kind, Field: u.Field}
+			if slices.Contains(out, p) {
+				continue
+			}
+			out = append(out, p)
+			if first == nil {
+				first = fmt.Errorf("%s: %s can't be read: %w", id, u.Field, u.Err)
+			}
+		}
+	}
+	for i := range snapshots {
+		snap := &snapshots[i]
+		for j := range snap.Identities {
+			add(snap.Identities[j].ID, snap.Identities[j].Type, snap.Identities[j].Properties)
+		}
+		for j := range snap.Assets {
+			if a := &snap.Assets[j]; a.IsIdentityAsset() {
+				add(a.ID, a.Type, a.Properties)
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b evaluation.UnreadPolicy) int {
+		return cmp.Or(cmp.Compare(a.AssetID, b.AssetID), cmp.Compare(a.Field, b.Field))
+	})
+	return out, first
+}
+
 func resolveSnapshotChains(snap *asset.Snapshot, out map[asset.ID][]sir.RoleChainFact, dedupKey func(sir.RoleChainFact) string) {
 	resolved, trusts := iam.ResolveAllPrincipals(snap)
 	if len(resolved) == 0 {
@@ -73,6 +116,18 @@ func resolveSnapshotChains(snap *asset.Snapshot, out map[asset.ID][]sir.RoleChai
 	awsPrincipalTrusts := iam.ExtractAWSTrustedPrincipals(snap)
 	scheduledDeletions := iam.ExtractScheduledDeletions(snap)
 	resourceRoleBindings := iam.ExtractResourceRoleBindings(snap)
+	unread := map[string]bool{}
+	for j := range snap.Identities {
+		unread[string(snap.Identities[j].ID)] = len(iam.UnreadPolicies(snap.Identities[j].Properties)) > 0
+	}
+	for j := range snap.Assets {
+		if a := &snap.Assets[j]; a.IsIdentityAsset() && len(iam.UnreadPolicies(a.Properties)) > 0 {
+			unread[string(a.ID)] = true
+		}
+	}
+	throughUnread := func(c iam.RoleChain) bool {
+		return unread[c.FinalRoleARN] || slices.ContainsFunc(c.Hops, func(h iam.RoleHop) bool { return unread[h.FromARN] || unread[h.ToARN] })
+	}
 	for j := range snap.Identities {
 		id := &snap.Identities[j]
 		chains := iam.ResolveChains(iam.RoleChainInput{
@@ -85,6 +140,7 @@ func resolveSnapshotChains(snap *asset.Snapshot, out map[asset.ID][]sir.RoleChai
 			ResourceRoleBindings: resourceRoleBindings,
 			AccountID:            iam.ExtractAccountIDFromARN(string(id.ID)),
 		})
+		chains = slices.DeleteFunc(chains, throughUnread)
 		if len(chains) == 0 {
 			continue
 		}

@@ -7,12 +7,13 @@ import (
 	"slices"
 	"strings"
 
+	ctlbuiltin "github.com/sufield/stave/internal/adapters/controls/builtin"
 	"github.com/sufield/stave/internal/adapters/controls/controlset"
 	builtinpack "github.com/sufield/stave/internal/adapters/controls/pack"
 	"github.com/sufield/stave/internal/app/fieldcov"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/facade/applycore"
-	"github.com/sufield/stave/pkg/stave"
 	"github.com/sufield/stave/pkg/stave/pack"
 )
 
@@ -86,7 +87,8 @@ func SelectPacks(packNames []string, sums []ControlSummary) ([]string, error) {
 			for j, p := range packs {
 				names[j] = p.Name
 			}
-			return nil, fmt.Errorf("%w: unknown pack %q (available: %s)", stave.ErrInvalidInput, name, strings.Join(names, ", "))
+			return nil, contracts.NewFixableError(fmt.Errorf("unknown pack %q (available: %s)", name, strings.Join(names, ", ")),
+				"Give --pack one of these names. `stave plan --packs` says what is in each.", "")
 		}
 		ids = append(ids, packs[i].Controls...)
 	}
@@ -143,6 +145,13 @@ func ResolveServiceControls(ctx context.Context, services []string, spec control
 	if err != nil {
 		return nil, err
 	}
+	known := make([]string, len(sums))
+	for i := range sums {
+		known[i] = sums[i].ID
+	}
+	if err := CheckServices(services, known); err != nil {
+		return nil, err
+	}
 	want := map[string]bool{}
 	for _, s := range services {
 		want[strings.ToLower(strings.TrimSpace(s))] = true
@@ -154,4 +163,27 @@ func ResolveServiceControls(ctx context.Context, services []string, spec control
 		}
 	}
 	return ids, nil
+}
+
+// CheckServices refuses a service that no control is for, neither one of ids nor
+// a built-in one. Skipping it would hide the typo.
+func CheckServices(services, ids []string) error {
+	builtin, err := ctlbuiltin.ControlIDs()
+	if err != nil {
+		return fmt.Errorf("list built-in controls: %w", err)
+	}
+	known := map[string]bool{}
+	for _, id := range ids {
+		known[pack.ServiceForControlID(id)] = true
+	}
+	for _, id := range builtin {
+		known[pack.ServiceForControlID(id.String())] = true
+	}
+	for _, s := range services {
+		if s = strings.ToLower(strings.TrimSpace(s)); s != "" && !known[s] {
+			return contracts.NewFixableError(fmt.Errorf("--services %q: no control is for this service", s),
+				"Use the second part of a control ID in small letters: s3 for CTL.S3.PUBLIC.001.", "")
+		}
+	}
+	return nil
 }

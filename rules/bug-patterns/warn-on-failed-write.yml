@@ -1,0 +1,13 @@
+id: stave-warn-on-failed-write
+language: go
+severity: error
+message: "A failed write or save is only logged. The run ends as if the output was written."
+note: |
+  Bug class: output that is missing without an error
+  Fix 121ecd4176: stave apply --trace only logged that the trace wasn't saved, and
+  ended as success. Return the error.
+rule:
+  kind: call_expression
+  all:
+    - has: {field: function, regex: '^slog\.Warn$'}
+    - has: {field: arguments, regex: '(?i)failed to (write|save)'}

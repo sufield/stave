@@ -21,6 +21,14 @@ func AddGlobalFlags(root *cobra.Command, flags *globalFlagsType) {
 		if gone := goneFlagError(err); gone != nil {
 			return gone
 		}
+		if invalid, ok := errors.AsType[*pflag.InvalidValueError](err); ok {
+			name := "--" + invalid.GetFlag().Name
+			fix := fmt.Sprintf("Pass a value that %s takes: `%s --help` says which.", name, cmd.CommandPath())
+			if invalid.GetFlag().Value.Type() == "bool" {
+				fix = fmt.Sprintf("Write %s or %s=false.", name, name)
+			}
+			return contracts.NewFixableError(err, fix, "")
+		}
 		return &ui.UserError{Err: ui.SuggestFlagParseError(err, cliflags.CollectVisibleFlags(cmd))}
 	})
 

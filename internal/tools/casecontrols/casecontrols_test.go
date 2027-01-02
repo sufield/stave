@@ -17,7 +17,7 @@ func TestWrite(t *testing.T) {
 		{name: "a known copy", copies: "case\n", control: copied, asset: bucket},
 		{name: "listed without a copy", copies: "case\n", control: own, asset: bucket, err: "remove case from"},
 		{name: "another type", list: "CTL.A.001\n", asset: `{"type":"queue","vendor":"aws"}`, err: "CTL.A.001 applies to no asset"},
-		{name: "another vendor", list: "CTL.A.001\n", asset: `{"type":"bucket","vendor":"gcp"}`, err: "CTL.A.001 applies to no asset"},
+		{name: "another vendor", list: "CTL.A.001\n", asset: `{"type":"bucket","vendor":"m365"}`, err: "CTL.A.001 applies to no asset"},
 		{name: "another type, on purpose", list: "CTL.A.001 # applies to no asset: a queue isn't a bucket\n", control: own, asset: `{"type":"queue","vendor":"aws"}`},
 		{name: "marked for nothing", list: "CTL.A.001 # applies to no asset: wrong\n", asset: bucket, err: "remove the mark"},
 		{name: "mark without a reason", list: "CTL.A.001 # applies to no asset\n", asset: `{"type":"queue","vendor":"aws"}`, err: "say why"},

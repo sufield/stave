@@ -301,7 +301,7 @@ The API server must not use static token authentication via --token-auth-file. S
 
 The Kubernetes API server must have audit logging enabled. Without audit logs, API calls (including unauthorized access attempts) are not recorded for forensic analysis.
 
-**Remediation:** Configure the API server with --audit-policy-file and --audit-log-path. For managed clusters (EKS, GKE), enable control plane logging via the cloud provider console.
+**Remediation:** Configure the API server with --audit-policy-file and --audit-log-path. For managed clusters (such as EKS), enable control plane logging via the cloud provider console.
 
 ---
 

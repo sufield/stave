@@ -33,7 +33,7 @@ func DiffObservationDrift(ctx context.Context, cfg ObservationDriftConfig) ([]by
 		if ie, ok := errors.AsType[*cmderr.InputError](err); ok {
 			return nil, fmt.Errorf("%w: %w", ie.Err, stave.ErrInvalidInput)
 		}
-		return nil, err //nolint:wrapcheck // engine already wrapped; preserve exit 4.
+		return nil, err //nolint:wrapcheck // says what failed and has its exit code.
 	}
 	return out, nil
 }

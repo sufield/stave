@@ -44,7 +44,7 @@
         },
         "provider": {
           "type": "string",
-          "description": "Cloud provider (e.g., 'aws', 'gcp', 'azure')."
+          "description": "Cloud provider (e.g., 'aws', 'm365', 'kubernetes')."
         },
         "provider_version": {
           "type": "string",
@@ -88,7 +88,7 @@
         "vendor": {
           "type": "string",
           "minLength": 1,
-          "description": "Cloud vendor (e.g., 'aws', 'gcp', 'azure')."
+          "description": "Cloud vendor (e.g., 'aws', 'm365', 'kubernetes')."
         },
         "properties": {
           "type": "object",

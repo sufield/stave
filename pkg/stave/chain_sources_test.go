@@ -127,4 +127,13 @@ func TestChainSources_Errors(t *testing.T) {
 	for folder, says := range map[string]string{empty: "has no chains", missing: "does not exist"} {
 		requireChainFolderError(t, apply(stave.Config{ChainSources: []string{stave.Builtin, folder}}), folder, says)
 	}
+	broken := chainFolder(t, "acme_public")
+	if err := os.WriteFile(filepath.Join(broken, "broken.yaml"), []byte("id: [broken\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for name, cfg := range map[string]stave.Config{"ChainsDir": {ChainsDir: broken}, "ChainSources": {ChainSources: []string{stave.Builtin, broken}}} {
+		if err := apply(cfg); err == nil || !strings.Contains(err.Error(), "broken.yaml") {
+			t.Errorf("%s with a broken file: %v, want an error that names it", name, err)
+		}
+	}
 }

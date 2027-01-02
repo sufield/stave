@@ -137,12 +137,12 @@ func isDir(path string) (bool, error) {
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return false, &stave.FixableError{
-				Err:    fmt.Errorf("%s: %w", path, err),
+				Err:    fmt.Errorf("%s: %w", path, os.ErrNotExist),
 				Fix:    fmt.Sprintf("Pass an existing observation directory or evaluation JSON file instead of %q.", path),
 				Reason: "`stave diff` reads both of its arguments, and there is nothing at that path.",
 			}
 		}
-		return false, fmt.Errorf("stat %s: %w", path, err)
+		return false, ui.FileError("read", path, err)
 	}
 	return info.IsDir(), nil
 }

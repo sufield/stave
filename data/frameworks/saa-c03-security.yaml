@@ -3,7 +3,7 @@
 # Domain 1 accounts for 30% of scored content.
 # Checks derived from Task Statement knowledge and skills bullets.
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 name: "SAA-C03 Domain 1: Design Secure Architectures"
 version: "1.1"
 source: "AWS Certified Solutions Architect - Associate (SAA-C03) Exam Guide v1.1"

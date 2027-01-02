@@ -7,6 +7,7 @@ package gate
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/sufield/stave/internal/core/ports"
@@ -80,7 +81,8 @@ type EvaluateResponse struct {
 	NewViolations     int       `json:"new_violations,omitempty"`
 	OverdueUpcoming   int       `json:"overdue_upcoming,omitempty"`
 	// Indeterminate is set when the gate fails only because results are
-	// indeterminate (data missing): no findings, but safety is not proven.
+	// indeterminate (data missing) or baseline findings are not seen: no
+	// findings, but safety is not proven.
 	Indeterminate int `json:"indeterminate,omitempty"`
 	// UnevaluatedAssets is the number of assets no control evaluates. It
 	// does not change the verdict.
@@ -114,6 +116,12 @@ type FindingsCounterPort interface {
 type BaselineCounts struct {
 	Current int
 	New     int
+	// NotSeen is the number of baseline findings whose asset is missing from
+	// the newest snapshot of its collector.
+	NotSeen int
+	// UndecidedChains is the number of baseline chains that are gone without
+	// proof that they are fixed.
+	UndecidedChains int
 	// Unevaluated is the number of assets no control evaluates.
 	Unevaluated int
 	// Note is set when compound findings count as new only because the
@@ -197,7 +205,7 @@ func evaluateAny(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 	}
 	counts, err := deps.FindingsCounter.CountViolations(ctx, req.EvaluationPath)
 	if err != nil {
-		return EvaluateResponse{}, fmt.Errorf("gate: load evaluation %s: %w", req.EvaluationPath, err)
+		return EvaluateResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	count := counts.Violations
@@ -232,7 +240,7 @@ func blockOnIndeterminate(ctx context.Context, req EvaluateRequest, deps Evaluat
 	}
 	n, err := deps.IndeterminateCounter.CountIndeterminate(ctx, req.EvaluationPath)
 	if err != nil {
-		return EvaluateResponse{}, fmt.Errorf("gate: load evaluation %s: %w", req.EvaluationPath, err)
+		return EvaluateResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 	return withIndeterminate(resp, n, noun), nil
 }
@@ -255,7 +263,7 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 	}
 	bc, err := deps.BaselineComparer.CompareAgainstBaseline(ctx, req.EvaluationPath, req.BaselinePath)
 	if err != nil {
-		return EvaluateResponse{}, fmt.Errorf("gate: compare against baseline: %w", err)
+		return EvaluateResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	currentCount, newCount := bc.Current, bc.New
@@ -280,7 +288,21 @@ func evaluateNew(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, no
 		UnevaluatedAssets: bc.Unevaluated,
 		NotChecked:        bc.NotChecked,
 	}
-	return blockOnIndeterminate(ctx, req, deps, resp, "new findings")
+	resp, err = blockOnIndeterminate(ctx, req, deps, resp, "new findings")
+	if err != nil || newCount > 0 || bc.NotSeen+bc.UndecidedChains == 0 {
+		return resp, err
+	}
+	resp.Passed = false
+	var open []string
+	if bc.NotSeen > 0 {
+		open = append(open, fmt.Sprintf("%d baseline findings not seen (the asset is missing from the newest snapshot)", bc.NotSeen))
+	}
+	if n := bc.UndecidedChains; n > 0 {
+		open = append(open, fmt.Sprintf("%d baseline %s undecided (stave ci baseline check says why)", n, map[bool]string{true: "chain", false: "chains"}[n == 1]))
+	}
+	resp.Reason = fmt.Sprintf("no new findings, but %s and %d indeterminate results (data missing): safety not proven", strings.Join(open, ", "), resp.Indeterminate)
+	resp.Indeterminate += bc.NotSeen + bc.UndecidedChains
+	return resp, nil
 }
 
 func evaluateOverdue(ctx context.Context, req EvaluateRequest, deps EvaluateDeps, now time.Time) (EvaluateResponse, error) {
@@ -289,7 +311,7 @@ func evaluateOverdue(ctx context.Context, req EvaluateRequest, deps EvaluateDeps
 	}
 	counts, err := deps.OverdueCounter.CountOverdue(ctx, req.MaxUnsafeDuration, now)
 	if err != nil {
-		return EvaluateResponse{}, fmt.Errorf("gate: count overdue: %w", err)
+		return EvaluateResponse{}, fmt.Errorf("count overdue: %w", err)
 	}
 
 	pass := counts.Overdue == 0

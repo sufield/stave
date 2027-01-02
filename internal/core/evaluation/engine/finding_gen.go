@@ -66,7 +66,7 @@ func CreateDurationFinding(in DurationFindingInput) (*evaluation.Finding, error)
 		duration = -1 * time.Hour
 	}
 	ctx := policy.NewAssetEvalContext(a, in.Control.Params, in.PredicateParser, in.Identities...)
-	misconfigs := policy.ExtractMisconfigurations(&in.Control.UnsafePredicate, ctx)
+	misconfigs := nameUnread(policy.ExtractMisconfigurations(&in.Control.UnsafePredicate, ctx), a.Map())
 	causes := DeriveRootCauses(misconfigs)
 
 	f := newBaseFinding(in.Control, in.ExposureLifecycle)
@@ -197,7 +197,7 @@ func dataGap(ctl *policy.ControlDefinition, a asset.Asset, eval policy.Predicate
 	if g.predicate(ctl.UnsafePredicate) != triUnknown {
 		return nil
 	}
-	return g.unknown
+	return nameUnread(g.unknown, g.props)
 }
 
 // undecideItems makes the finding undecided when its any_match rule holds only
@@ -370,6 +370,31 @@ func (g *gapEval) missing(r policy.PredicateRule, field string) tri {
 		UnsafeValue: r.Value.Raw(),
 	})
 	return triUnknown
+}
+
+// nameUnread replaces an absent derived field by what its derivation couldn't
+// read: the list unread beside the field (see derive.EnrichVPCCIDRCoverage).
+func nameUnread(ms []policy.Misconfiguration, props map[string]any) []policy.Misconfiguration {
+	var out []policy.Misconfiguration
+	for _, m := range ms {
+		field := m.Property.String()
+		var unread []any
+		if dot := strings.LastIndex(field, "."); m.FieldAbsent && dot > 0 {
+			list, _, _ := policy.PredicateRule{Field: predicate.NewFieldPath("properties." + strings.TrimPrefix(field[:dot], "properties.") + ".unread")}.FieldValue(props)
+			unread, _ = list.([]any)
+		}
+		if len(unread) == 0 {
+			out = append(out, m)
+		}
+		for _, item := range unread {
+			name, _ := item.(string)
+			m.Property = predicate.NewFieldPath(name)
+			if !slices.ContainsFunc(out, func(o policy.Misconfiguration) bool { return o.Property.String() == m.Property.String() }) {
+				out = append(out, m)
+			}
+		}
+	}
+	return out
 }
 
 // items answers an any_match rule: each item is checked like an asset whose

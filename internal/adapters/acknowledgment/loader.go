@@ -49,11 +49,18 @@ type exemptionEntry struct {
 func Load(path string) (Acceptance, error) {
 	data, err := fsutil.ReadFileLimited(path)
 	if err != nil {
-		return Acceptance{}, fmt.Errorf("reading acceptance file %q: %w", path, err)
+		return Acceptance{}, appcontracts.NewFileError("read acceptance file", path, err)
+	}
+	var document map[string]any
+	if err := yaml.Unmarshal(data, &document); err != nil {
+		return Acceptance{}, appcontracts.NotAcceptance(path, err)
+	}
+	if err := appcontracts.CheckAcceptanceKeys(path, document); err != nil {
+		return Acceptance{}, err
 	}
 	var f acceptanceFile
 	if err := yaml.Unmarshal(data, &f); err != nil {
-		return Acceptance{}, fmt.Errorf("parsing acceptance YAML from %q: %w", path, err)
+		return Acceptance{}, appcontracts.NotAcceptance(path, err)
 	}
 
 	var out Acceptance
@@ -89,7 +96,7 @@ func Load(path string) (Acceptance, error) {
 		}
 		rule := policy.ExceptionRule{ControlID: e.ControlID, AssetID: e.AssetID, Reason: e.Reason, Expires: expires}
 		if err := rule.Validate(); err != nil {
-			return Acceptance{}, fmt.Errorf("exception %d in %q: %w", i+1, path, err)
+			return Acceptance{}, appcontracts.NewFixableError(fmt.Errorf("exception %d in %q: %w", i+1, path, err), "Correct this entry in the file.", "")
 		}
 		exceptions = append(exceptions, rule)
 	}
@@ -100,7 +107,7 @@ func Load(path string) (Acceptance, error) {
 	exemptions := make([]policy.ExemptionRule, 0, len(f.Exemptions))
 	for i, e := range f.Exemptions {
 		if e.AssetPattern == "" {
-			return Acceptance{}, fmt.Errorf("exemption %d in %q: asset_pattern is required", i+1, path)
+			return Acceptance{}, appcontracts.NewFixableError(fmt.Errorf("exemption %d in %q: asset_pattern is required", i+1, path), "Add asset_pattern to this entry, or delete the entry.", "")
 		}
 		exemptions = append(exemptions, policy.ExemptionRule{Pattern: e.AssetPattern, Reason: e.Reason})
 	}

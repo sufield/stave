@@ -1,7 +1,6 @@
 package sirbridge
 
 import (
-	"log/slog"
 	"strconv"
 	"strings"
 
@@ -38,9 +37,11 @@ import (
 // are passed through; whether a statement actually grants
 // access depends on cross-policy interaction (solver work in
 // L6).
-func extractIAMStatementsForAsset(bucket asset.Asset, identities []asset.CloudIdentity) []sir.IAMPolicyStatementFact {
+//
+// The statements of a policy that can't be read are left out: see UnreadPolicies.
+func extractIAMStatementsForAsset(bucket asset.Asset, identities []asset.CloudIdentity) ([]sir.IAMPolicyStatementFact, error) {
 	if len(identities) == 0 {
-		return nil
+		return nil, nil
 	}
 	bucketARN := string(bucket.ID)
 	bucketARNObjects := bucketARN + "/*"
@@ -48,13 +49,14 @@ func extractIAMStatementsForAsset(bucket asset.Asset, identities []asset.CloudId
 	out := make([]sir.IAMPolicyStatementFact, 0)
 	for i := range identities {
 		id := &identities[i]
-		policiesJSON := iamPolicyJSON(id)
-		if policiesJSON == "" {
+		if len(iam.UnreadPolicies(id.Properties)) > 0 {
 			continue
 		}
+		identity, _ := id.Properties["identity"].(map[string]any)
+		policiesJSON, _ := identity["policies_json"].(string)
 		doc, err := iam.ParsePolicyDocument(policiesJSON)
 		if err != nil {
-			continue
+			return nil, err //nolint:wrapcheck // not in UnreadPolicies
 		}
 		for j := range doc.Statement {
 			stmt := &doc.Statement[j]
@@ -80,7 +82,7 @@ func extractIAMStatementsForAsset(bucket asset.Asset, identities []asset.CloudId
 			out = append(out, fact)
 		}
 	}
-	return out
+	return out, nil
 }
 
 // statementTargetsAsset is the conservative filter described in
@@ -104,41 +106,6 @@ func matchesAssetARN(value, bucketARN, bucketARNObjects string) bool {
 		return true
 	}
 	return false
-}
-
-// iamPolicyJSON extracts the identity's policies JSON blob
-// from asset.Properties using the same path the rest of the
-// IAM pipeline uses (identity.policies_json). Returns "" when
-// absent.
-func iamPolicyJSON(id *asset.CloudIdentity) string {
-	raw, hasIdentity := id.Properties["identity"]
-	if !hasIdentity || raw == nil {
-		return ""
-	}
-	identityMap, ok := raw.(map[string]any)
-	if !ok {
-		// Surface the schema mismatch instead of returning ""
-		// silently. Pre-fix, an `identity` field stored as a
-		// string or list (collector bugs) caused every IAM
-		// statement extraction for that principal to be empty
-		// with no diagnostic.
-		slog.Warn("identity property has unexpected type — skipping policy extraction",
-			"principal_id", string(id.ID),
-			"actual_type", typeName(raw))
-		return ""
-	}
-	jsonRaw, hasJSON := identityMap["policies_json"]
-	if !hasJSON || jsonRaw == nil {
-		return ""
-	}
-	s, ok := jsonRaw.(string)
-	if !ok {
-		slog.Warn("identity.policies_json has unexpected type — skipping",
-			"principal_id", string(id.ID),
-			"actual_type", typeName(jsonRaw))
-		return ""
-	}
-	return s
 }
 
 // iamPolicyName produces the policy-name segment of the

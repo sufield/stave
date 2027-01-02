@@ -36,13 +36,6 @@ func IssuesRef() string {
 // hierarchical) while spaces and other unsafe fragment characters
 // are encoded. Future cmd-side helpers (JiraRef, TelemetryRef) can
 // reuse the same fragment-safe escape rather than re-deriving it.
-//
-// The fallback used to be `"run 'stave docs search " + topic + "'"`
-// — a hint that pointed at a `stave docs` subcommand that has never
-// existed. Every error message including this hint sent the user
-// chasing a phantom command. The fallback now points at the public
-// docs directory on GitHub, which is the authoritative location for
-// users without STAVE_DOCS_URL configured.
 func DocsRef(topic string) string {
 	if topic == "" {
 		topic = "troubleshooting"

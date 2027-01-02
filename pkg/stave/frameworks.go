@@ -8,7 +8,6 @@ import (
 // requirements to Stave controls; [EvaluateFrameworks] scores a
 // snapshot against profiles. Rendering the result (tables, OSCAL,
 // composite reports) is a consumer's job.
-// Callers: outside this repository, in stave-grc.
 type (
 	FrameworkProfile      = coreevidence.FrameworkProfile
 	PassThreshold         = coreevidence.PassThreshold

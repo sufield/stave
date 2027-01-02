@@ -4,7 +4,7 @@
 # Not exhaustive — Prowler has 300+ checks; this covers the
 # high-impact subset for gap analysis.
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: Prowler AWS Checks (v4.x)
 
 checks:

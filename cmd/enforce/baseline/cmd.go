@@ -76,7 +76,7 @@ Exit Codes:
 				if errors.Is(err, stave.ErrInvalidInput) {
 					return &ui.UserError{Err: err}
 				}
-				return err //nolint:wrapcheck // facade already wrapped ("save baseline"); preserve exit 4.
+				return err //nolint:wrapcheck // says what failed and has its exit code.
 			}
 			if _, werr := cmd.OutOrStdout().Write(out); werr != nil {
 				return fmt.Errorf("write output: %w", werr)
@@ -146,7 +146,7 @@ Exit Codes:
 				if errors.Is(err, stave.ErrInvalidInput) {
 					return &ui.UserError{Err: err}
 				}
-				return err //nolint:wrapcheck // facade already wrapped ("check baseline"/"write output"); preserve exit 4.
+				return err //nolint:wrapcheck // says what failed and has its exit code.
 			}
 			if warnOnResolved {
 				ciops.BaselineWarnResolved(cmd.ErrOrStderr(), out)

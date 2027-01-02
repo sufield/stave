@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/platform/metadata"
 )
 
@@ -72,3 +73,10 @@ func withNextCommandAndDocs(err error, command, docsRef string) error {
 	}
 	return fmt.Errorf("%w\nNext: %s\nMore info: %s", err, command, docsRef)
 }
+
+// FixableError is an input error (exit 2) that says how to fix it.
+func FixableError(err error, fix string) error { return contracts.NewFixableError(err, fix, "") }
+
+// FileError is the input error for a file or folder that the user named, as
+// [contracts.NewFileError].
+func FileError(doing, path string, err error) error { return contracts.NewFileError(doing, path, err) }

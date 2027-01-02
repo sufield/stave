@@ -3,7 +3,6 @@ package artifacts
 import (
 	"context"
 	"errors"
-	"fmt"
 
 	evaljson "github.com/sufield/stave/internal/adapters/evaluation"
 	appcontracts "github.com/sufield/stave/internal/core/contracts"
@@ -39,7 +38,7 @@ func (l *Loader) Evaluation(ctx context.Context, path string) (*report.Assessmen
 	}
 	a, err := l.adapter.LoadEnvelopeFromFile(ctx, path)
 	if err != nil {
-		return nil, fmt.Errorf("load evaluation %s: %w", path, err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 	return a, nil
 }
@@ -49,7 +48,7 @@ func (l *Loader) Evaluation(ctx context.Context, path string) (*report.Assessmen
 func (l *Loader) EvaluationBytes(ctx context.Context, data []byte, source string) (*report.Assessment, error) {
 	a, err := l.adapter.LoadEnvelopeFromBytes(ctx, data, source)
 	if err != nil {
-		return nil, fmt.Errorf("load evaluation %s: %w", source, err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 	return a, nil
 }
@@ -61,7 +60,7 @@ func (l *Loader) Baseline(ctx context.Context, path string, expectedKind kernel.
 	}
 	b, err := l.adapter.LoadBaselineFromFile(ctx, path, expectedKind)
 	if err != nil {
-		return nil, fmt.Errorf("load baseline %s: %w", path, err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 	return b, nil
 }

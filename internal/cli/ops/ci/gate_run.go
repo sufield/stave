@@ -44,7 +44,7 @@ func EnforcementGatePolicies() []string { return AllEnforcementGates() }
 // and the full [GateResult], so a caller can tell a definite failure (exit 3)
 // from an indeterminate one ([GateResult.IsIndeterminate], exit 5). Invalid
 // policy / flags inputs wrap [ErrInvalidInput] (exit 2); the
-// underlying gate failure stays plain (exit 4). It is the library entry
+// same holds for a file that it can't read. It is the library entry
 // point behind `stave ci gate`.
 //
 // --eval-time sets the reference time for the verdict (checked_at and the
@@ -95,7 +95,7 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		if cfg.AcceptanceFile != "" {
 			accepted, aerr := acknowledgment.Load(cfg.AcceptanceFile)
 			if aerr != nil {
-				return nil, nil, nil, fmt.Errorf("load --acknowledgment-file: %w: %w", aerr, stave.ErrInvalidInput)
+				return nil, nil, nil, aerr //nolint:wrapcheck // names the file and carries the fix.
 			}
 			gc.ExemptionRules, gc.AcknowledgmentRules, gc.ExceptionRules = accepted.Exemptions, accepted.Acknowledgments, accepted.Exceptions
 		}
@@ -105,7 +105,7 @@ func RunGateResult(ctx context.Context, cfg GateRunConfig) (output []byte, warni
 		err = fmt.Errorf("%w: %w", err, stave.ErrInvalidInput)
 	}
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("run gate: %w", err)
+		return nil, nil, nil, err //nolint:wrapcheck // starts with stave.Gate.
 	}
 
 	out, err := gateRenderResult(format, result)

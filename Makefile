@@ -879,20 +879,20 @@ validate-embed:
 validate-reachability: stave-utils-present
 	@$(GOCMD) run $(STAVE_UTILS)/observation-reachability/main.go $(ARGS)
 
-## gen-steampipe-mappings: Generate contracts/steampipe/*.yaml from the cached column catalog
+## gen-steampipe-mappings: Generate internal/contracts/steampipe/*.yaml from the cached column catalog
 ##                          Skips existing files; new files carry _auto_generated: true and
 ##                          _review_required: N markers for human review.
 gen-steampipe-mappings: stave-utils-present
 	@echo "Generating Steampipe -> Stave mapping YAMLs..."
 	@python3 $(STAVE_UTILS)/gen-steampipe-mappings.py \
-		--output contracts/steampipe/ \
+		--output internal/contracts/steampipe/ \
 		--skip-existing
-	@echo "Total mappings: $$(ls contracts/steampipe/*.yaml 2>/dev/null | wc -l)"
+	@echo "Total mappings: $$(ls internal/contracts/steampipe/*.yaml 2>/dev/null | wc -l)"
 
 ## gen-steampipe-mappings-validate: Measure auto-generator accuracy against hand-authored ground truth.
 gen-steampipe-mappings-validate: stave-utils-present
 	@python3 $(STAVE_UTILS)/gen-steampipe-mappings.py \
-		--validate-against contracts/steampipe/
+		--validate-against internal/contracts/steampipe/
 
 ## gen-contract: Regenerate collector-contract.yaml from control predicate fields
 gen-contract: stave-utils-present
@@ -986,7 +986,6 @@ sync-guide-check:
 	manifest_dests=$$(grep -v '^\s*#' $(MANIFEST) | grep -v '^\s*$$' | cut -f1); \
 	for repo_file in $$(find docs/ -name "*.md" \
 	  -not -path "docs/controls/reference/*" \
-	  -not -path "docs/ontology/*" \
 	  -not -path "docs/images/*" \
 	  | sed 's|^docs/||'); do \
 	  base=$$(basename "$$repo_file"); \
@@ -1045,7 +1044,7 @@ attack-stage-check:
 ## domain-check: Soft-enum check on `domain:` values in control YAMLs
 ##
 ## domain is intentionally an open string field — local extensions are
-## allowed — but values outside docs/ontology/domains.json indicate
+## allowed — but values outside the list below indicate
 ## potential drift. This target prints WARN lines for non-canonical
 ## values and reports any deprecated spellings (e.g. detect, encrypt,
 ## cryptography, compliance, availability) as ERROR. It exits 0 on
@@ -1054,13 +1053,13 @@ domain-check:
 	@deprecated=$$(grep -rEln '^[[:space:]]*domain:[[:space:]]*(detect|encrypt|cryptography|compliance|availability)[[:space:]]*$$' internal/controls/ || true); \
 	if [ -n "$$deprecated" ]; then \
 		echo "ERROR: deprecated domain values found in:"; echo "$$deprecated"; \
-		echo "Migration map (see docs/ontology/domains.json): detect->detection, encrypt->encryption, cryptography->encryption, compliance->governance, availability->resilience"; \
+		echo "Migration map: detect->detection, encrypt->encryption, cryptography->encryption, compliance->governance, availability->resilience"; \
 		exit 2; \
 	fi
 	@canonical='exposure governance identity detection encryption audit network resilience lifecycle storage access hygiene secrets capacity'; \
 	values=$$(grep -rh --include='*.yaml' "^[[:space:]]*domain:" internal/controls/ | awk -F: '{gsub(/^[[:space:]]*/,"",$$2); gsub(/[[:space:]]*$$/,"",$$2); print $$2}' | sort -u); \
 	for v in $$values; do \
-		case " $$canonical " in *" $$v "*) ;; *) echo "WARN: non-canonical domain '$$v' (see docs/ontology/domains.json)" ;; esac; \
+		case " $$canonical " in *" $$v "*) ;; *) echo "WARN: non-canonical domain '$$v' (known: $$canonical)" ;; esac; \
 	done
 
 ## test-agent-tools: Test the Python wrapper that agents call, on the built binary
@@ -1373,7 +1372,6 @@ SYNC_EXCLUDES = \
 	--exclude='dist-local/' \
 	--exclude='skills/' \
 	--exclude='*.pyc' \
-	--exclude='docs/ontology/' \
 	--exclude='/gofixer.md' \
 	--exclude='.stave-backlog/' \
 	--exclude='docs-internal/' \

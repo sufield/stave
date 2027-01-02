@@ -46,8 +46,8 @@ python3 stave_transform.py \
 
 Both agents target Stave's published observation schema as a stable surface:
 
-- `schemas/observation/v1/observation.schema.json` — base envelope
-- `schemas/observation/v1/asset-types/*.schema.json` — 40 per-type property schemas
+- `internal/schemas/observation/v1/observation.schema.json` — base envelope
+- `internal/schemas/observation/v1/asset-types/*.schema.json` — 40 per-type property schemas
 
 Any validator in any language can check the output:
 

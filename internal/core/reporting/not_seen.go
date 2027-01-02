@@ -265,6 +265,21 @@ func followRenames(older []BaselineFinding, current *report.Assessment) {
 	}
 }
 
+// Unproven counts the baseline entries that are neither open nor fixed in the
+// current evaluation, as BaselineCheck sorts them: those with an asset that is
+// missing from the newest snapshot of its collector, and the undecided chains.
+// The caller has given renamed chains their current ID.
+func Unproven(current *report.Assessment, baseline *evaluation.Baseline) (notSeen, undecidedChains int) {
+	_, gone, kept := compareFindings(FindingsFromEntries(baseline.Findings, baseline.ChainRules), FindingsOf(current))
+	c := classify(current, gone, kept)
+	for i := range c.undecided {
+		if c.undecided[i].Chain != "" {
+			undecidedChains++
+		}
+	}
+	return len(c.notSeen), undecidedChains
+}
+
 // FindingsOf returns the findings of an evaluation, each with the assets and
 // controls that a later comparison needs.
 func FindingsOf(a *report.Assessment) []BaselineFinding {

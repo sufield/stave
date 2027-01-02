@@ -72,7 +72,9 @@ Exit Codes:
   2   - Invalid input or configuration error
   3   - Policy failed; violations detected
   4   - Internal error
-  5   - No violations, but indeterminate results (data missing): not a pass
+  5   - No violations, but not a pass: results are indeterminate (data missing), or the
+        asset of a baseline finding is missing from the newest snapshot, or a
+        baseline chain is undecided
   130 - Interrupted (SIGINT)` + metadata.OfflineHelpSuffix,
 		Example: `  # Fail on any findings in evaluation output
   stave ci gate --policy fail_on_any_violation --in output/evaluation.json
@@ -106,7 +108,7 @@ Exit Codes:
 				if errors.Is(err, stave.ErrInvalidInput) {
 					return &ui.UserError{Err: err}
 				}
-				return err //nolint:wrapcheck // facade already wrapped ("run gate"); preserve exit 4.
+				return err //nolint:wrapcheck // says what failed and has its exit code.
 			}
 
 			cmdutil.WriteWarnings(cmd.ErrOrStderr(), warnings)

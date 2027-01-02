@@ -12,8 +12,7 @@
 ; HTTP request to 169.254.169.254 can steal the instance role
 ; credentials.
 ;
-; Currently AWS-specific. The domain predicate has_metadata_endpoint
-; can extend to GCP/Azure metadata services.
+; AWS-specific.
 ;
 ; Encoding: negation — find a compute resource with a metadata
 ; endpoint that does not enforce IMDSv2.

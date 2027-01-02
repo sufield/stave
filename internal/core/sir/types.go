@@ -14,7 +14,7 @@
 // internal/core/controldef, internal/core/asset, internal/core/kernel,
 // and internal/core/predicate (a sibling core package whose types
 // the SIR translates to plain strings before storage). Platform
-// adapters (AWS, GCP) feed the builder via injected aggregator
+// adapters (such as AWS) feed the builder via injected aggregator
 // interfaces; the SIR itself never imports an adapter.
 package sir
 

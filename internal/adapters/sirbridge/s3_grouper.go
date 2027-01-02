@@ -63,6 +63,10 @@ func (g *AWSS3FactGrouper) GroupResources(snapshots []asset.Snapshot, _ time.Tim
 		if err != nil {
 			return nil, err
 		}
+		attachedIAM, err := extractIAMStatementsForAsset(bucket, latest.Identities)
+		if err != nil {
+			return nil, err
+		}
 		group := sir.ResourceFactGroup{
 			AssetID:      string(bucket.ID),
 			Vendor:       "aws",
@@ -70,7 +74,7 @@ func (g *AWSS3FactGrouper) GroupResources(snapshots []asset.Snapshot, _ time.Tim
 			BucketPolicy: bucketPolicy,
 			ACLGrants:    aclGrants,
 			PAB:          extractPublicAccessBlock(bucket),
-			AttachedIAM:  extractIAMStatementsForAsset(bucket, latest.Identities),
+			AttachedIAM:  attachedIAM,
 			Source: sir.SourceRef{
 				Kind: "asset",
 				ID:   string(bucket.ID),

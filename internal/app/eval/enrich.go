@@ -13,6 +13,7 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/remediation"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 )
 
 // Enrich enriches findings from the result and returns a fully-sanitized
@@ -98,6 +99,7 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		unchecked := slices.Clone(r.UncheckedChains)
 		for i := range unchecked {
 			unchecked[i].ScopeID = sanitizeOptionalID(s, unchecked[i].ScopeID) // often a raw asset ID
+			unchecked[i].MissingFields = predicate.MaskAssets(unchecked[i].MissingFields, s.ID)
 		}
 		r.UncheckedChains = unchecked
 	}
@@ -134,6 +136,13 @@ func sanitizeResultSidecars(s kernel.Sanitizer, r *evaluation.ComplianceReport) 
 		}
 		// The order must not hint at the names.
 		slices.SortStableFunc(r.UnlistedKinds, func(a, b evaluation.UnlistedKind) int { return cmp.Compare(a.AssetID, b.AssetID) })
+	}
+	if len(r.UnreadPolicies) > 0 {
+		r.UnreadPolicies = slices.Clone(r.UnreadPolicies)
+		for i := range r.UnreadPolicies {
+			r.UnreadPolicies[i].AssetID = asset.ID(s.ID(string(r.UnreadPolicies[i].AssetID)))
+		}
+		slices.SortStableFunc(r.UnreadPolicies, func(a, b evaluation.UnreadPolicy) int { return cmp.Compare(a.AssetID, b.AssetID) })
 	}
 	if len(r.Assets) > 0 {
 		r.Assets = slices.Clone(r.Assets)
@@ -253,6 +262,7 @@ func SanitizeEvidence(s kernel.Sanitizer, e evaluation.Evidence) evaluation.Evid
 		masked := make([]policy.Misconfiguration, len(e.Misconfigurations))
 		for i, m := range e.Misconfigurations {
 			m.ActualValue = kernel.SanitizeValue(m.ActualValue, s)
+			m.Property = predicate.NewFieldPath(predicate.MaskAssets([]string{m.Property.String()}, s.ID)[0])
 			masked[i] = m
 		}
 		e.Misconfigurations = masked

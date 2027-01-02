@@ -52,7 +52,7 @@ func BaselineSave(ctx context.Context, req BaselineSaveRequest, deps BaselineSav
 
 	findings, err := deps.Loader.LoadFindings(ctx, req.EvaluationPath)
 	if err != nil {
-		return BaselineSaveResponse{}, fmt.Errorf("baseline_save: load evaluation %s: %w", req.EvaluationPath, err)
+		return BaselineSaveResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	if ctxErr := ctx.Err(); ctxErr != nil {
@@ -66,7 +66,7 @@ func BaselineSave(ctx context.Context, req BaselineSaveRequest, deps BaselineSav
 	createdAt := now.UTC()
 
 	if err := deps.Writer.WriteBaseline(ctx, req.OutputPath, findings, createdAt, req.EvaluationPath); err != nil {
-		return BaselineSaveResponse{}, fmt.Errorf("baseline_save: write %s: %w", req.OutputPath, err)
+		return BaselineSaveResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	return BaselineSaveResponse{
@@ -84,7 +84,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 
 	eval, err := deps.EvalLoader.LoadEvaluation(ctx, req.EvaluationPath)
 	if err != nil {
-		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: load evaluation %s: %w", req.EvaluationPath, err)
+		return BaselineCheckResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	if ctxErr := ctx.Err(); ctxErr != nil {
@@ -93,7 +93,7 @@ func BaselineCheck(ctx context.Context, req BaselineCheckRequest, deps BaselineC
 
 	baseline, recordsCompound, err := deps.BaselineLoader.LoadBaseline(ctx, req.BaselinePath)
 	if err != nil {
-		return BaselineCheckResponse{}, fmt.Errorf("baseline_check: load baseline %s: %w", req.BaselinePath, err)
+		return BaselineCheckResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	current := FindingsOf(eval)
@@ -140,7 +140,7 @@ func CIDiff(ctx context.Context, req CIDiffRequest, deps CIDiffDeps) (CIDiffResp
 
 	current, err := deps.CurrentLoader.LoadEvaluation(ctx, req.CurrentPath)
 	if err != nil {
-		return CIDiffResponse{}, fmt.Errorf("ci_diff: load current %s: %w", req.CurrentPath, err)
+		return CIDiffResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	if ctxErr := ctx.Err(); ctxErr != nil {
@@ -149,7 +149,7 @@ func CIDiff(ctx context.Context, req CIDiffRequest, deps CIDiffDeps) (CIDiffResp
 
 	baseline, err := deps.BaselineLoader.LoadEvaluation(ctx, req.BaselinePath)
 	if err != nil {
-		return CIDiffResponse{}, fmt.Errorf("ci_diff: load baseline %s: %w", req.BaselinePath, err)
+		return CIDiffResponse{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 
 	before, after := FindingsOf(baseline), FindingsOf(current)

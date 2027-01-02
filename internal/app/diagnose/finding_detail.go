@@ -1,6 +1,7 @@
 package diagnose
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -49,6 +50,11 @@ func BuildFindingDetail(input FindingDetailInput) (*evaluation.FindingDetail, er
 		TraceBuilder: input.TraceBuilder,
 	}, input.IDGen)
 	if err != nil {
+		if errors.Is(err, remediation.ErrFindingNotFound) {
+			return nil, contracts.NewFixableError(err,
+				"Copy both IDs from a finding in the report of `stave apply --include-atomic`.",
+				"This control has no finding on this asset.")
+		}
 		return nil, fmt.Errorf("build finding detail for %s/%s: %w", input.ControlID, input.AssetID, err)
 	}
 	return detail, nil

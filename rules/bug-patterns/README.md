@@ -1,8 +1,9 @@
 # Bug Pattern Rules
 
 ast-grep rules that encode known Stave bug classes. Each rule was mined
-from a real bug in the git history. When a code change matches a known
-bug shape, CI fails before tests even run.
+from a real bug in the git history. CI checks the files that a change touches.
+Only a match of a rule with `severity: error` stops the merge. A warning is a
+hint for the reviewer: the code may be right.
 
 ## Adding a new rule
 1. Find the bug-fixing commit: `git show <hash>`
@@ -10,7 +11,8 @@ bug shape, CI fails before tests even run.
 3. Write a YAML rule that matches the wrong pattern
 4. Test: `ast-grep scan --rule rules/bug-patterns/<rule>.yml <file-with-known-bug>`
 5. Verify clean code does NOT match: `ast-grep scan --rule rules/bug-patterns/<rule>.yml <fixed-file>`
-6. Verify zero matches on the current codebase: `make lint-patterns`
+6. Run it on all code: `make lint-patterns-all`. A rule at error level must have no
+   matches. If some matches are right as they are, use `severity: warning`.
 
 ## Bug classes
 
@@ -34,3 +36,5 @@ bug shape, CI fails before tests even run.
 | shallow-glob | `filepath.Glob` misses subdirectories | 49680ca22b |
 | os-exit-in-library | `os.Exit` in library code prevents error handling | Architecture policy |
 | cobra-missing-silence | cobra.Command with RunE but no SilenceUsage | CLAUDE.md CLI conventions |
+| swallowed-error-continue | `if err != nil { continue }` leaves the result incomplete | a2c05d540e |
+| warn-on-failed-write | A failed write is only logged | 121ecd4176 |

@@ -614,7 +614,7 @@ func TestCheckUnsafe_Success(t *testing.T) {
 func TestControlVendorIndex_CacheHitConsistent(t *testing.T) {
 	ctls := []policy.ControlDefinition{
 		{ID: "CTL.V.001", ScopeTags: []kernel.ScopeTag{"aws"}},
-		{ID: "CTL.V.002", ScopeTags: []kernel.ScopeTag{"gcp"}},
+		{ID: "CTL.V.002", ScopeTags: []kernel.ScopeTag{"m365"}},
 	}
 	idx := buildControlVendorIndex(ctls)
 	first := idx.controlsFor("aws", ctls)

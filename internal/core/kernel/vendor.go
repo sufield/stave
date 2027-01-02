@@ -6,7 +6,7 @@ import (
 )
 
 // Vendor represents a normalized identifier for a cloud or infrastructure provider.
-// Example: "aws", "gcp", "azure", "onprem".
+// Example: "aws", "m365", "kubernetes", "onprem".
 type Vendor string
 
 // String returns the string representation of the vendor.
@@ -54,7 +54,7 @@ func (v Vendor) MarshalJSON() ([]byte, error) {
 //     vendor (returns true).
 //   - A scope tag is treated as a vendor identifier when it is short
 //     (≤10 characters). Vendor identifiers in the catalog look like
-//     "aws", "gcp", "azure", "kubernetes" — never longer.
+//     "aws", "m365", "github", "kubernetes" — never longer.
 //   - Longer tags are domain or feature tags ("apigateway",
 //     "supply-chain", "kubernetes-runtime") and are ignored by this
 //     check.
@@ -94,8 +94,8 @@ func AppliesToVendor(scopeTags []ScopeTag, vendor Vendor) bool {
 }
 
 // isVendorTag reports whether a scope tag is plausibly a vendor name.
-// Vendor names in this project are short ASCII strings ("aws", "gcp",
-// "azure", "k8s", "github", "dns") — at most 10 characters. Tags longer
+// Vendor names in this project are short ASCII strings ("aws", "m365",
+// "k8s", "github", "dns") — at most 10 characters. Tags longer
 // than that are domain or capability classifiers that AppliesToVendor
 // must skip rather than treat as vendor mismatches.
 //

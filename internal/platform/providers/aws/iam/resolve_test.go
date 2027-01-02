@@ -105,6 +105,23 @@ func TestResolve_TriviallyBroadBoundary(t *testing.T) {
 	}
 }
 
+// AWS ignores the case of action names.
+func TestResolve_TriviallyBroadBoundaryIgnoresCase(t *testing.T) {
+	for _, action := range []string{"iam:*", "IAM:*"} {
+		boundary := mustParse(t, `{"Statement":[{"Effect":"Allow","Action":"`+action+`","Resource":"*"}]}`)
+		result := Resolve(ResolutionInput{
+			PrincipalARN:     "arn:aws:iam::123:role/iam-boundary",
+			IdentityPolicies: []PolicyDocument{mustParse(t, `{"Statement":[{"Effect":"Allow","Action":["iam:PassRole","s3:GetObject"],"Resource":"*"}]}`)},
+			SCPPresent:       true,
+			BoundaryPresent:  true,
+			BoundaryPolicy:   &boundary,
+		})
+		if result.BoundaryEffective {
+			t.Errorf("%s: the boundary counts as effective", action)
+		}
+	}
+}
+
 func TestResolve_ExplicitDenyOverridesAllow(t *testing.T) {
 	// Deny on a specific action blocks that specific allow.
 	input := ResolutionInput{

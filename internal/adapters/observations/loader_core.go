@@ -43,7 +43,7 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 		return appcontracts.LoadResult{}, fmt.Errorf("load snapshots: %w", err)
 	}
 
-	entries, err := listObservationFiles(dir)
+	entries, err := ListFiles(dir)
 	if err != nil {
 		return appcontracts.LoadResult{}, err
 	}
@@ -58,7 +58,7 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 		path := filepath.Join(dir, entry.Name())
 		data, err := fsutil.ReadFileLimited(path)
 		if err != nil {
-			return appcontracts.LoadResult{}, fmt.Errorf("load snapshot %s: %w", path, err)
+			return appcontracts.LoadResult{}, appcontracts.NewFileError("read snapshot", path, err)
 		}
 		obsFiles = append(obsFiles, fileData{entry.Name(), path, data})
 	}
@@ -102,9 +102,9 @@ func (l *ObservationLoader) LoadSnapshots(ctx context.Context, dir string) (appc
 	return appcontracts.LoadResult{Snapshots: snapshots, Hashes: hashes}, nil
 }
 
-// listObservationFiles reads a directory and returns JSON file entries
+// ListFiles reads a directory and returns JSON file entries
 // sorted by name for deterministic loading.
-func listObservationFiles(dir string) ([]os.DirEntry, error) {
+func ListFiles(dir string) ([]os.DirEntry, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return nil, fmt.Errorf("read observations: %w", err)

@@ -72,7 +72,7 @@ Exit Codes:
 			cleanObsPath := fsutil.CleanUserPath(strings.TrimSpace(observation))
 			ctlID, err := diagops.ParseControlID(strings.TrimSpace(controlID))
 			if err != nil {
-				return fmt.Errorf("invalid control ID %q: %w", controlID, err)
+				return err //nolint:wrapcheck // names the ID.
 			}
 
 			// Load control via factory
@@ -121,8 +121,7 @@ Exit Codes:
 func loadTraceControl(ctx context.Context, spec compose.ControlSpec, id stave.ControlID) (stave.ControlDefinition, error) {
 	ctl, err := compose.FindControlByID(ctx, spec.Repository(nil), spec.String(), id)
 	if err != nil {
-		return stave.ControlDefinition{}, ui.WithNextCommand(err,
-			fmt.Sprintf("stave diagnose control --controls %s <control-id>", spec))
+		return stave.ControlDefinition{}, err //nolint:wrapcheck // names the ID and carries the fix.
 	}
 	return ctl, nil
 }
@@ -136,7 +135,7 @@ func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepo
 	// #nosec G304 -- path is an explicit CLI-provided local file path.
 	f, err := os.Open(path)
 	if err != nil {
-		return nil, fmt.Errorf("open observation file: %w", err)
+		return nil, ui.FileError("read snapshot file", path, err)
 	}
 	// Close errors on a read-only file mostly indicate filesystem
 	// instability (lazy unmount, EIO). Log at Debug so they surface
@@ -149,7 +148,7 @@ func loadTraceSnapshot(ctx context.Context, newSnapshotRepo compose.SnapshotRepo
 
 	snapshot, err := obsLoader.LoadSnapshotFromReader(ctx, f, path)
 	if err != nil {
-		return nil, fmt.Errorf("load observation: %w", err)
+		return nil, ui.FileError("read snapshot file", path, err)
 	}
 	return &snapshot, nil
 }

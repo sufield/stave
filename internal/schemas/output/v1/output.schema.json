@@ -310,7 +310,7 @@
         "scope": {
           "type": "object",
           "title": "Scope",
-          "description": "Which controls didn't run, and the flags that left them out. Absent when all controls of --controls ran. The report says nothing about these controls.",
+          "description": "Which controls didn't run, and the flags that left them out. When all controls of --controls ran, controls_not_run is 0 with --include-atomic, and scope is absent otherwise. The report says nothing about these controls.",
           "additionalProperties": false,
           "required": ["controls_not_run"],
           "properties": {
@@ -319,7 +319,7 @@
             "excluded_controls": {"type": "array", "items": {"type": "string"}, "description": "--exclude-controls"},
             "excluded_lifecycles": {"type": "array", "items": {"type": "string"}, "description": "--exclude-lifecycle"},
             "control_id_prefix": {"type": "string", "description": "ControlIDPrefix of the Go library."},
-            "controls_not_run": {"type": "integer", "minimum": 1, "description": "How many controls didn't run."},
+            "controls_not_run": {"type": "integer", "minimum": 0, "description": "How many controls didn't run."},
             "not_run": {"type": "array", "items": {"type": "string"}, "description": "Their IDs. Only with --include-atomic, for stave diff and stave ci baseline check."}
           }
         },
@@ -378,6 +378,31 @@
                 "items": {
                   "type": "string"
                 }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "unread_policies": {
+          "type": "array",
+          "title": "Unread Policies",
+          "description": "IAM policies that are there but can't be read. Role chains and permissions that depend on them are missing.",
+          "items": {
+            "type": "object",
+            "required": [
+              "asset_id",
+              "asset_type",
+              "field"
+            ],
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "asset_type": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
               }
             },
             "additionalProperties": false

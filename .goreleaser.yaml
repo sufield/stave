@@ -93,9 +93,9 @@ homebrew_casks:
     description: "Configuration safety evaluation CLI"
     caveats: |
       Get started:
-        stave demo          Run a demo with bundled sample data
-        stave quickstart    Auto-detect snapshots and evaluate
-        stave init          Scaffold a new project
+        stave plan --packs             List what you can check
+        stave lint -o observations     Check your snapshots
+        stave apply -o observations    Evaluate them
 
       Shell completions:
         stave completion bash > $(brew --prefix)/etc/bash_completion.d/stave

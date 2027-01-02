@@ -45,7 +45,7 @@ remediation:
     via UpdateDomainConfig --advanced-security-
     options. Set up an EventBridge / EWS reminder
     30 days before each expiry; some IdPs (Okta,
-    Azure AD) offer auto-rotation feeds the
+    Microsoft Entra ID) offer auto-rotation feeds the
     domain can subscribe to.
   example: |
     {

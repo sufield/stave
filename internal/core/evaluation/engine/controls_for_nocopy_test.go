@@ -14,7 +14,7 @@ import (
 func TestControlVendorIndex_ReturnsPointersNotCopies(t *testing.T) {
 	all := []policy.ControlDefinition{
 		{ID: "CTL.NC.001", ScopeTags: []kernel.ScopeTag{"aws"}},
-		{ID: "CTL.NC.002", ScopeTags: []kernel.ScopeTag{"gcp"}},
+		{ID: "CTL.NC.002", ScopeTags: []kernel.ScopeTag{"m365"}},
 	}
 	idx := buildControlVendorIndex(all)
 	for range 2 { // cold and cached path

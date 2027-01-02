@@ -9,7 +9,7 @@ import (
 // service.go adds the service-keyed lookup axis: packs are the one grouping
 // concept; "service groups" are just packs queried by AWS service instead of by
 // name. A pack "covers" a service when any control it resolves belongs to that
-// service. `stave discover --services iam,s3` resolves to the packs covering
+// service. `stave-collect discover --services iam,s3` resolves to the packs covering
 // those services and merges their requirement manifests.
 
 // ServiceForControlID maps a control ID to its AWS service. Control IDs are
@@ -25,7 +25,6 @@ func ServiceForControlID(id string) string {
 
 // ServicesForPack returns the distinct, sorted AWS services the pack's resolved
 // controls touch.
-// Callers: outside this repository, in stave-collect.
 func ServicesForPack(p *Pack, catalog []ControlMeta) []string {
 	seen := map[string]bool{}
 	for _, id := range p.Resolve(catalog) {
@@ -39,8 +38,7 @@ func ServicesForPack(p *Pack, catalog []ControlMeta) []string {
 // MergeRequirements unions the requirement manifests of several packs: API calls
 // grouped by service (calls deduped), observation signals deduped, and minimum
 // permissions concatenated line-wise (deduped). This is the combined collection
-// manifest for `stave discover`.
-// Callers: outside this repository, in stave-collect.
+// manifest for `stave-collect discover`.
 func MergeRequirements(packs []*Pack) Requirements {
 	callsByService := map[string][]string{}
 	notesByService := map[string]string{}

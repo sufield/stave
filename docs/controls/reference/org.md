@@ -226,7 +226,7 @@ AWS account is standalone — not a member of an AWS Organization. Farris traces
 
 Organization does not use Identity Center (or an equivalent federated identity mechanism) for human access management. Farris describes per-account IAM Users as the AWS identity anti-pattern. Identity Center provides centralized, role-based, session-credential human access across all accounts. Its absence means human access uses long-term IAM User credentials, per-account. The collector sets identity_center_enabled on the organization asset; this field is true if Identity Center is configured OR if SAML providers exist in member accounts (indicating an equivalent external IdP federation).
 
-**Remediation:** Enable Identity Center in the management account and configure permission sets for human access. Migrate existing IAM User access to Identity Center roles. If using an external IdP (Okta, Azure AD), configure SAML federation per account.
+**Remediation:** Enable Identity Center in the management account and configure permission sets for human access. Migrate existing IAM User access to Identity Center roles. If using an external IdP (Okta, Microsoft Entra ID), configure SAML federation per account.
 
 ---
 

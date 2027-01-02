@@ -2,7 +2,10 @@ package contracts
 
 import (
 	"errors"
+	"fmt"
+	"io/fs"
 	"strings"
+	"syscall"
 
 	"github.com/sufield/stave/internal/core/kernel"
 )
@@ -49,6 +52,28 @@ type FixableError struct {
 // NewFixableError wraps err with the user's fix and the reason for it.
 func NewFixableError(err error, fix, reason string) *FixableError {
 	return &FixableError{Err: err, Fix: fix, Reason: reason}
+}
+
+// NewFileError is the error for a file or folder that the user named and that
+// Stave can't use. doing names the action and the kind of file, such as "read
+// baseline file". The message has the path once.
+func NewFileError(doing, path string, err error) error {
+	if fixable, ok := errors.AsType[*FixableError](err); ok {
+		return fixable // says it better
+	}
+	fix := "Correct the file, or give another one."
+	if pathErr, ok := errors.AsType[*fs.PathError](err); ok {
+		err, fix = pathErr.Err, "Check the path and its permissions."
+	}
+	switch {
+	case errors.Is(err, fs.ErrNotExist):
+		fix = "Check the path: there is no such file or folder."
+	case errors.Is(err, syscall.EISDIR):
+		fix = "Give the path of a file, not of a folder."
+	case errors.Is(err, syscall.ENOTDIR):
+		fix = "Give the path of a folder, not of a file."
+	}
+	return &FixableError{Err: fmt.Errorf("%s %s: %w", doing, path, err), Fix: fix}
 }
 
 func (e *FixableError) Error() string { return e.Err.Error() }

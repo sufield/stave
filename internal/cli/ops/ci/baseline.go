@@ -9,12 +9,14 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 
 	artifact "github.com/sufield/stave/internal/adapters/artifacts"
 	infrabaseline "github.com/sufield/stave/internal/adapters/baseline"
 	"github.com/sufield/stave/internal/adapters/output"
 	infragate "github.com/sufield/stave/internal/app/gate"
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/ports"
 	"github.com/sufield/stave/internal/core/reporting"
 	"github.com/sufield/stave/internal/platform/fileout"
@@ -26,12 +28,21 @@ import (
 // BaselineSave captures the findings in an evaluation artifact as a
 // baseline file at outputPath and returns the human-readable confirmation
 // line. It is the library entry point behind `stave ci baseline save`.
-// Failures stay plain (exit 4).
+// A file that can't be read or written is an input error (exit 2).
 func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwrite, allowSymlink bool) ([]byte, error) {
 	target := outputPath
 	if allowSymlink { // replace the file that a link points to, not the link
 		if linked, err := filepath.EvalSymlinks(outputPath); err == nil {
 			target = linked
+		}
+	}
+	if info, err := os.Stat(target); err == nil {
+		switch {
+		case info.IsDir():
+			return nil, contracts.NewFileError("write baseline file", outputPath, syscall.EISDIR)
+		case !overwrite:
+			return nil, contracts.NewFixableError(fmt.Errorf("baseline file %s already exists", outputPath),
+				"Pass --force to replace it, or give another path to --out.", "")
 		}
 	}
 	writer, err := infrabaseline.NewWriter(func(path string) (*os.File, error) {
@@ -59,7 +70,7 @@ func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwr
 		Clock:  ports.RealClock{},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("save baseline: %w", err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 
 	return fmt.Appendf(nil, "Saved baseline: %s (findings=%d)\n", outputPath, resp.FindingsCount), nil
@@ -68,8 +79,9 @@ func BaselineSave(ctx context.Context, evaluationPath, outputPath string, overwr
 // BaselineCheck compares the findings in an evaluation artifact against a
 // saved baseline and renders the new/resolved report as indented JSON. It
 // returns the rendered bytes and the verdict, which is an exit code (see
-// ComparisonVerdict) and nil when failOnNew is off. Failures stay plain (exit 4). It is the library entry point
-// behind `stave ci baseline check`.
+// ComparisonVerdict) and nil when failOnNew is off. A file that
+// can't be read is an input error (exit 2). It is the library entry point behind
+// `stave ci baseline check`.
 func BaselineCheck(ctx context.Context, evaluationPath, baselinePath string, failOnNew bool, s *sanitize.Sanitizer) (out []byte, verdict, err error) {
 	resp, err := reporting.BaselineCheck(ctx, reporting.BaselineCheckRequest{
 		EvaluationPath: evaluationPath,
@@ -81,7 +93,7 @@ func BaselineCheck(ctx context.Context, evaluationPath, baselinePath string, fai
 		Clock:          ports.RealClock{},
 	})
 	if err != nil {
-		return nil, nil, fmt.Errorf("check baseline: %w", err)
+		return nil, nil, err //nolint:wrapcheck // names the file.
 	}
 
 	resp.Evaluation, resp.BaselineFile = s.Path(resp.Evaluation), s.Path(resp.BaselineFile)

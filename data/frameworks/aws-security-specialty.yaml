@@ -2,7 +2,7 @@
 # Configuration-checkable items only. Excludes topics requiring
 # runtime detection, incident response execution, or process controls.
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 standard: AWS Certified Security - Specialty (SCS-C02)
 
 checks:

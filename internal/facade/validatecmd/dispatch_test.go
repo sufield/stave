@@ -122,8 +122,8 @@ func TestTemplateRenderer_BadTemplateErrors(t *testing.T) {
 	r := TemplateRenderer{template: "{{.Unclosed", exec: testExec}
 	if err := r.Render(&buf, payload); err == nil {
 		t.Fatalf("Render with malformed template: want error, got nil")
-	} else if !strings.Contains(err.Error(), "execute output template") {
-		t.Errorf("error should wrap %q, got: %q", "execute output template", err.Error())
+	} else if !strings.Contains(err.Error(), "parse template") {
+		t.Errorf("error should wrap %q, got: %q", "parse template", err.Error())
 	}
 }
 

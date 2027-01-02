@@ -8,14 +8,14 @@ snapshot.
 ## File layout
 
 ```
-contracts/steampipe/
+internal/contracts/steampipe/
 ├── README.md
 └── <asset_type>.yaml          one per Stave asset type
 ```
 
 Filename matches the `asset_type` field inside the YAML and the
 canonical asset-type schema name at
-`schemas/observation/v1/asset-types/<asset_type>.schema.json`.
+`internal/schemas/observation/v1/asset-types/<asset_type>.schema.json`.
 
 ## Schema
 
@@ -28,7 +28,7 @@ Each YAML declares:
 | `schema_version` | Target observation schema version (`obs.v0.1`) |
 | `asset_id_column` | Steampipe column whose value becomes the asset id |
 | `asset_id_fallback_template` | Filled when the id column is null; vars in `{braces}` reference other columns in the same row |
-| `vendor` | Asset vendor string (`aws`, `gcp`, `azure`) |
+| `vendor` | Asset vendor string (`aws`, `m365`, `kubernetes`) |
 | `operations` | Ordered list of operations that build the asset's `properties` block |
 
 ### Operation kinds
@@ -109,10 +109,10 @@ honours the same shape produces the same output.
 
 1. **Discover the property paths Stave reads for the type.**
    ```bash
-   stave-forge paths --asset-type <type> --snapshot example.obs.json
+   stave plan --services <service> --format json |
+     jq -r '.controls[] | select(.asset_type == "<type>") | .field' | sort -u
    ```
-   Shows every path the catalog's predicates read on that type, with
-   inferred types and presence counts.
+   Shows every path the catalog's controls read on that type.
 
 2. **Inspect the Steampipe columns.**
    ```bash
@@ -139,19 +139,18 @@ honours the same shape produces the same output.
 ## Source of truth
 
 The per-asset JSON Schema at
-`schemas/observation/v1/asset-types/<asset_type>.schema.json` defines
+`internal/schemas/observation/v1/asset-types/<asset_type>.schema.json` defines
 which property paths are valid. These mapping files define how to
-PRODUCE conforming observations from Steampipe. A mapping that writes
-an unrecognised path will fail `stave lint`.
+PRODUCE conforming observations from Steampipe. `stave lint` refuses a wrong
+type, but not a path that no schema has: no control reads that value.
+`stave plan --observations <dir> --format json` lists under `missing_fields` what
+the controls read and the snapshot lacks.
 
 ## What lives where
 
-- **This directory** — Steampipe → Stave mappings. Sibling directories
-  (`contracts/aws-config/`, `contracts/terraform-state/`) hold mappings
-  for other sources. Each source gets its own contract.
-- **`schemas/observation/v1/`** — the target schema every mapping must
-  satisfy. Don't edit; regenerate via `internal/tools/genassetschemas`
-  when the catalog changes.
+- **This directory** — Steampipe → Stave mappings.
+- **`internal/schemas/observation/v1/`** — the target schema every mapping must
+  satisfy. Don't edit it: it is generated from the catalog.
 - **`examples/agents/stave_transform.py`** — the Python reference
   loader. Implements the four operation kinds; other agents can do the
   same in any language.

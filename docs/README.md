@@ -22,7 +22,6 @@ What Stave checks and what it outputs.
 - [Output formats](reference/output-formats.md) — JSON, SARIF, text, JSONL, exit codes
 - [Output contract](contract/output.md) — what `out.v0.1` fields mean and what counts as a breaking change
 - [Observation contract](contract/README.md) — required fields per asset type
-- [Remediation output](remediation/README.md) — machine-readable property changes
 - [Collector IAM policy](trust/collector-policy.md) — read-only IAM policy with SMT proof
 - [Steampipe mappings](../internal/contracts/steampipe/README.md) — Steampipe column → obs.v0.1 field maps
 
@@ -45,7 +44,6 @@ How and why things work.
 - [Exploitability model](explanation/exploitability.md) — the three-tier classification
 - [Snapshot model](explanation/snapshot-model.md) — why snapshots, not live APIs
 - [Evaluation semantics](evaluation-semantics.md) — how predicates, thresholds, and duration work
-- [Ontology](ontology/README.md) — attack stages, resource classes, domain taxonomy
 - [Reasoning engines](../internal/reasoning-specs/README.md) — Z3, Soufflé, Clingo, Prolog specs
 - [Snapshot capture](transform/capture.md) — how to capture cloud state
 

@@ -64,7 +64,6 @@ jobs:
           # Excluded subdirs (point-in-time / internal-process):
           #   docs/plans/        design plans (paths frozen at write)
           #   docs/audits/       audit reports (point-in-time analyses)
-          #   docs/ontology/     versioned ontology snapshots
           #   docs/design/       design discussions
           #   docs/design-notes/ design notes
           #   docs/project/      project tracking
@@ -95,7 +94,6 @@ jobs:
                 --include='*.md' \
                 --exclude-dir=plans \
                 --exclude-dir=audits \
-                --exclude-dir=ontology \
                 --exclude-dir=design \
                 --exclude-dir=design-notes \
                 --exclude-dir=project \

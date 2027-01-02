@@ -25,5 +25,6 @@ func FindControlByID(ctx context.Context, repo appcontracts.ControlRepository, d
 			return *c, nil
 		}
 	}
-	return policy.ControlDefinition{}, fmt.Errorf("%w: %q in %s", ErrControlNotFound, id, dir)
+	return policy.ControlDefinition{}, appcontracts.NewFixableError(fmt.Errorf("%w: %q in %s", ErrControlNotFound, id, dir),
+		"Correct the ID (docs/controls/reference lists the built-in ones), or for a control of your own, give its folder with --controls.", "")
 }

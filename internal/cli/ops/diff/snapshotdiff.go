@@ -9,6 +9,7 @@ import (
 
 	"github.com/sufield/stave/internal/adapters/observations"
 	"github.com/sufield/stave/internal/app/snapshotdiff"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/diff"
 	"github.com/sufield/stave/internal/sanitize"
 	"github.com/sufield/stave/pkg/stave"
@@ -23,7 +24,7 @@ import (
 func DiffSnapshotBundles(beforePath, afterPath, format string, s *sanitize.Sanitizer) ([]byte, error) {
 	beforeSnaps, err := observations.LoadFile(beforePath)
 	if err != nil {
-		return nil, fmt.Errorf("load before snapshot: %w: %w", err, stave.ErrInvalidInput)
+		return nil, contracts.NewFileError("read snapshot file", beforePath, err)
 	}
 	if len(beforeSnaps) == 0 {
 		return nil, fmt.Errorf("before snapshot %s has no snapshots: %w", beforePath, stave.ErrInvalidInput)
@@ -31,7 +32,7 @@ func DiffSnapshotBundles(beforePath, afterPath, format string, s *sanitize.Sanit
 
 	afterSnaps, err := observations.LoadFile(afterPath)
 	if err != nil {
-		return nil, fmt.Errorf("load after snapshot: %w: %w", err, stave.ErrInvalidInput)
+		return nil, contracts.NewFileError("read snapshot file", afterPath, err)
 	}
 	if len(afterSnaps) == 0 {
 		return nil, fmt.Errorf("after snapshot %s has no snapshots: %w", afterPath, stave.ErrInvalidInput)

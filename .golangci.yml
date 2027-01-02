@@ -193,6 +193,12 @@ linters:
         - .WithNextCommand(     # ui.WithNextCommand decorates with a "try X" hint
         - ui.UserError(         # constructs a user-facing error message
         - ui.EnumError(         # constructs a user-facing enum-validation error
+        - .NewFixableError(     # contracts: constructs an input error with its fix
+        - .NewFileError(        # contracts: the same for a file that the user named
+        - .NotAcceptance(       # contracts: the same for an acceptance file
+        - .CheckAcceptanceKeys( # contracts: the same for an acceptance file
+        - ui.FixableError(      # contracts.NewFixableError, for cmd
+        - ui.FileError(         # contracts.NewFileError, for cmd
       ignore-sig-regexps:
         # Stream-writer output. Errors are surfaced via errcheck's exclude-
         # functions and rarely actionable. Wrapping them adds noise without

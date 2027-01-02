@@ -252,3 +252,19 @@ func propsForPrincipal(t *testing.T, snap *asset.Snapshot, arn string) map[strin
 	t.Fatalf("principal %q not in snapshot", arn)
 	return nil
 }
+
+// A malformed deletion date leaves the field out, so the control on it is
+// undecided. Writing present=false would be a pass.
+func TestProjectChainProperties_MalformedDeletionDate(t *testing.T) {
+	snap := snapshotForProjector(t)
+	for _, id := range snap.Identities {
+		if lifecycle, ok := walkProperty(id.Properties, []string{"identity", "lifecycle"}); ok {
+			lifecycle.(map[string]any)["scheduled_for_deletion_at"] = "next week"
+		}
+	}
+	ProjectChainProperties(snap)
+	props := propsForPrincipal(t, snap, "arn:aws:iam::111122223333:role/cfn-deployer")
+	if v, ok := walkProperty(props, []string{"identity", "chain", "ghost_deletion"}); ok {
+		t.Errorf("ghost_deletion = %v, want it absent", v)
+	}
+}

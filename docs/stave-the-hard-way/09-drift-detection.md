@@ -8,25 +8,26 @@ session duration. The fix drifts. How do you catch that?
 Establish a baseline after remediation:
 
 ```bash
-stave ci baseline \
+# doctest:skip — the second command reads the file of the first
+stave apply \
   --observations internal/fixtures/labs/mfa-authage/clean/ \
   --controls internal/controls \
   --eval-time 2026-08-19T14:00:00Z \
-  --out baseline.json 2>/dev/null
+  --include-atomic --format json > evaluation.json 2>/dev/null
+stave ci baseline save --in evaluation.json --out baseline.json
 ```
 
 This captures the current findings state. Now gate against it:
 
 ```bash
-stave ci gate \
-  --observations internal/fixtures/labs/mfa-authage/clean/ \
-  --controls internal/controls \
-  --eval-time 2026-08-19T14:00:00Z \
-  --baseline baseline.json 2>/dev/null
+# doctest:skip — reads the files from the step before
+stave ci gate --policy fail_on_new_violation \
+  --in evaluation.json --baseline baseline.json
 echo "Exit code: $?"
 ```
 
-Exit 0 — no new findings relative to the baseline.
+Exit 5 — no new findings relative to the baseline, but this small fixture lacks the
+data for many controls, so they are undecided. A new finding would be exit 3.
 
 ## Detecting Drift
 

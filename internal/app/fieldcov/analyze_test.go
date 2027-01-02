@@ -180,32 +180,6 @@ func TestCollectRuleRefs_AnyMatch_RawMap(t *testing.T) {
 	}
 }
 
-func TestCollectRuleRefs_AnyIdentityMatch_ImplicitField(t *testing.T) {
-	pred := policy.UnsafePredicate{
-		All: []policy.PredicateRule{
-			{
-				Op: predicate.OpAnyIdentityMatch,
-				Value: policy.NewOperand(&policy.UnsafePredicate{
-					Any: []policy.PredicateRule{
-						{Field: predicate.NewFieldPath("role"), Op: predicate.OpEq},
-					},
-				}),
-			},
-		},
-	}
-	refs := extractFieldRefs(&pred)
-	paths := make(map[string]bool)
-	for _, r := range refs {
-		paths[r.path] = r.silentRisk
-	}
-	if _, ok := paths["identities"]; !ok {
-		t.Error("missing implicit parent path identities")
-	}
-	if _, ok := paths["identities.role"]; !ok {
-		t.Error("missing nested path identities.role")
-	}
-}
-
 func TestCollectRuleRefs_NoAnyMatch_Unchanged(t *testing.T) {
 	pred := policy.UnsafePredicate{
 		All: []policy.PredicateRule{

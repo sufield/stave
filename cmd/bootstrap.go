@@ -16,6 +16,7 @@ import (
 	"github.com/sufield/stave/cmd/cmdutil/cmdctx"
 	predicates "github.com/sufield/stave/internal/adapters/predicate"
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/evaluation/exposure"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/internal/platform/logging"
@@ -170,14 +171,19 @@ func (a *App) closeLogCloser() {
 }
 
 func (a *App) startCPUProfile() error {
-	// ProfilerConfig returns (cpuPath, memPath); memPath is read
-	// later by writeMemProfileTo via its own call. Naming the
-	// discarded value documents the discard so a future reader
-	// doesn't mistake `_` for an error capture (no error channel
-	// exists on ProfilerConfig — path validation would happen here
-	// via SafeCreateFile, and a malformed path surfaces as a
-	// "create CPU profile" wrapped error below).
-	cpuPath, _ /* memPath, see writeMemProfileTo */ := a.Flags.ProfilerConfig()
+	cpuPath, memPath := a.Flags.ProfilerConfig()
+	if memPath != "" { // written at the end, when it is too late to stop the command
+		opts := fsutil.DefaultWriteOpts()
+		opts.Overwrite = true
+		opts.AllowSymlink = a.Flags.AllowSymlinkOut
+		f, err := fsutil.SafeCreateFile(memPath, opts)
+		if err != nil {
+			return contracts.NewFileError("create memory profile", memPath, err)
+		}
+		if err := f.Close(); err != nil {
+			return contracts.NewFileError("create memory profile", memPath, err)
+		}
+	}
 	if cpuPath == "" {
 		return nil
 	}
@@ -193,7 +199,7 @@ func (a *App) startCPUProfile() error {
 		// should still see why profiling did not activate.
 		fmt.Fprintf(os.Stderr,
 			"Warning: --cpu-profile %q could not be opened (%v); profiling is not active\n", cpuPath, err)
-		return fmt.Errorf("create CPU profile: %w", err)
+		return contracts.NewFileError("create CPU profile", cpuPath, err)
 	}
 	if err := pprof.StartCPUProfile(f); err != nil {
 		if closeErr := f.Close(); closeErr != nil {
@@ -311,7 +317,7 @@ func (a *App) initLogger() error {
 	cfg.SanitizeWords = a.typedWords()
 	lc, err := logging.NewLogger(cfg)
 	if err != nil {
-		return fmt.Errorf("failed to initialize logger: %w", err)
+		return contracts.NewFileError("open log file", cfg.LogFile, err)
 	}
 
 	a.bootstrapMu.Lock()

@@ -11,7 +11,7 @@ func TestVendor_String(t *testing.T) {
 		want string
 	}{
 		{Vendor("aws"), "aws"},
-		{Vendor("gcp"), "gcp"},
+		{Vendor("m365"), "m365"},
 		{Vendor(""), "unknown"},
 	}
 	for _, tt := range tests {
@@ -30,7 +30,7 @@ func TestNewVendor(t *testing.T) {
 	}{
 		{"lowercase", "aws", Vendor("aws"), false},
 		{"uppercase normalized", "AWS", Vendor("aws"), false},
-		{"trimmed", "  gcp  ", Vendor("gcp"), false},
+		{"trimmed", "  m365  ", Vendor("m365"), false},
 		{"empty rejected", "", Vendor(""), true},
 		{"whitespace-only rejected", "   ", Vendor(""), true},
 	}
@@ -107,7 +107,7 @@ func TestVendor_MarshalJSON(t *testing.T) {
 }
 
 func TestVendor_JSONRoundTrip(t *testing.T) {
-	v := Vendor("azure")
+	v := Vendor("m365")
 	data, err := json.Marshal(v)
 	if err != nil {
 		t.Fatalf("Marshal error: %v", err)

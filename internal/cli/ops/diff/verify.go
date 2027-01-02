@@ -57,7 +57,7 @@ const (
 // (resolved / remaining / introduced findings, and those not known to be
 // fixed) as JSON, returning the rendered bytes and the outcome, which the
 // caller maps to the exit code; the report is rendered regardless.
-// Load/parse/evaluation failures stay plain (exit 4). It is the library
+// Files that can't be read are input errors (exit 2). It is the library
 // entry point behind `stave diff` on two observation directories.
 func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, outcome VerifyOutcome, err error) {
 	maxUnsafe, err := kernel.ParseDuration(cfg.MaxUnsafe)
@@ -122,7 +122,7 @@ func VerifyRemediation(ctx context.Context, cfg VerifyConfig) (output []byte, ou
 	case errors.Is(perr, appcomparison.ErrUnproven):
 		return buf.Bytes(), VerifyUnproven, nil
 	}
-	return nil, "", perr //nolint:wrapcheck // app layer already wrapped; preserve exit 4.
+	return nil, "", perr //nolint:wrapcheck // says what failed and has its exit code.
 }
 
 // resolveVerifyClock mirrors the CLI clock resolution: empty defers to the

@@ -24,6 +24,11 @@ files, not on Stave's Go types.
 - **Without `--include-atomic`**, when any chain fires, `findings` lists only
   the single-control findings that are not part of a chain, and is often
   empty. With no chains, every single-control finding is listed.
+- **With `--include-atomic`** and no filter flag, the lists below are there even when they
+  are empty, so that a program can tell "none" from "not saved": `risk_signals`,
+  `indeterminate`, `unevaluated_assets`, `unlisted_kinds`, `unread_policies`,
+  `marker_findings`, `chain_findings`, `unchecked_chains`, `issues` and
+  `exempted_assets`. Otherwise an empty list is left out.
 - **With `--include-atomic`**, `findings` lists every single-control finding,
   and each compound finding carries `member_evidence`.
 
@@ -116,8 +121,9 @@ reports again with this version.
 ## `scope`
 
 Which controls didn't run, and the flags that left them out: `--pack`, `--services`,
-`--exclude-controls` and `--exclude-lifecycle`. It is absent when every control of
-`--controls` ran. SARIF has it in `runs[0].properties`.
+`--exclude-controls` and `--exclude-lifecycle`. When every control of
+`--controls` ran, `controls_not_run` is 0 with `--include-atomic`, and otherwise `scope` is
+absent. SARIF has it in `runs[0].properties`.
 
 | Field | Meaning |
 |-------|---------|

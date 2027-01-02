@@ -44,8 +44,8 @@ func TestHintGenerateControl(t *testing.T) {
 	}
 	ctx := hintContext{ControlsDir: "controls/s3"}
 	got := hintGenerateControl(issue, ctx)
-	if !strings.Contains(got, "stave generate control") {
-		t.Fatalf("expected generate control command, got: %q", got)
+	if !strings.Contains(got, "write-a-control.md") {
+		t.Fatalf("expected the page on writing a control, got: %q", got)
 	}
 	if !strings.Contains(got, "CTL.TEST.001") {
 		t.Fatalf("expected control ID, got: %q", got)
@@ -165,7 +165,7 @@ func TestHintForIssue_KnownCode(t *testing.T) {
 	issue := diag.Finding{RuleID: diag.RuleNoControls}
 	ctx := hintContext{ControlsDir: "controls"}
 	got := hintForIssue(issue, ctx)
-	if !strings.Contains(got, "stave generate") {
+	if !strings.Contains(got, "write-a-control.md") {
 		t.Fatalf("expected hint for known code, got: %q", got)
 	}
 }

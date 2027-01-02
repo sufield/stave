@@ -59,7 +59,7 @@ steampipe --version
 # 1-Click image's default login is root (DO convention), but we
 # pre-install the AWS plugin in /root's steampipe dir so the user's
 # first `steampipe query` works out of the box. Other plugins
-# (gcp / kubernetes / azure) are left for the user to add — keeps
+# (such as kubernetes) are left for the user to add — keeps
 # image size lean.
 HOME=/root steampipe plugin install aws
 

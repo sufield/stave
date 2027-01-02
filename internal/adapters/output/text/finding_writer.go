@@ -75,6 +75,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		w.writeUnlistedKinds(d, result.UnlistedKinds)
+		w.writeUnreadPolicies(d, result.UnreadPolicies)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -93,6 +94,7 @@ func (w *FindingWriter) marshalVerbose(enriched *appcontracts.EnrichedResult) ([
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
 	w.writeUnlistedKinds(d, result.UnlistedKinds)
+	w.writeUnreadPolicies(d, result.UnreadPolicies)
 	w.writeSkippedControls(d, &result)
 	writeExemptedAssets(d, enriched)
 
@@ -114,6 +116,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 		w.writeIndeterminate(d, enriched)
 		w.writeUnevaluated(d, result.UnevaluatedAssets)
 		w.writeUnlistedKinds(d, result.UnlistedKinds)
+		w.writeUnreadPolicies(d, result.UnreadPolicies)
 		writeUncheckedChains(d, result.UncheckedChains)
 		if d.err != nil {
 			return nil, d.err
@@ -126,6 +129,7 @@ func (w *FindingWriter) marshalConcise(enriched *appcontracts.EnrichedResult) ([
 	w.writeIndeterminate(d, enriched)
 	w.writeUnevaluated(d, result.UnevaluatedAssets)
 	w.writeUnlistedKinds(d, result.UnlistedKinds)
+	w.writeUnreadPolicies(d, result.UnreadPolicies)
 
 	if result.HasChainFindings() {
 		d.f("\nCompound Chains: %d\n", len(result.ChainFindings))
@@ -638,6 +642,19 @@ func (w *FindingWriter) writeUnlistedKinds(d *drawer, kinds []evaluation.Unliste
 	for _, line := range slices.Sorted(maps.Keys(assets)) {
 		d.f("  %s: %s\n", line, assetSummary(assets[line]))
 	}
+}
+
+// writeUnreadPolicies names the IAM policies that are there but can't be read.
+func (w *FindingWriter) writeUnreadPolicies(d *drawer, policies []evaluation.UnreadPolicy) {
+	if len(policies) == 0 {
+		return
+	}
+	d.f("\nCan't be read: %s — role chains and permissions that depend on them are missing\n", plural(len(policies), "IAM policy", "IAM policies"))
+	d.ln(strings.Repeat("-", 50))
+	for _, p := range policies {
+		d.f("  %s: %s\n", p.AssetID, p.Field)
+	}
+	d.ln("  Correct them in the snapshot, or collect it again.")
 }
 
 // assetSummary renders a group's assets: the name alone for one asset,

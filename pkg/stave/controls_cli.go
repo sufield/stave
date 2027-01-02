@@ -8,10 +8,8 @@ import (
 // Types behind the `stave-author controls` and `stave-author controls fmt` commands.
 type (
 	// ControlRepository loads control definitions from a directory.
-	// Callers: outside this repository, in stave-author.
 	ControlRepository = appcontracts.ControlRepository
 	// AttackStage is a MITRE ATT&CK-aligned attack stage name.
-	// Callers: outside this repository, in stave-author.
 	AttackStage = kernel.AttackStage
 )
 

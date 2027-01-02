@@ -5,8 +5,6 @@
 //
 // AWS-specific parsing of resource-based policies (which builds
 // these types) lives in internal/platform/providers/aws/iam.
-// Future GCP/Azure providers will populate the same types from
-// their native policy formats.
 package access
 
 import "github.com/sufield/stave/internal/core/asset"

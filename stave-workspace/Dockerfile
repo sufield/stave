@@ -70,8 +70,8 @@ RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" -o /tmp/go
 # Install Steampipe (pinned) + AWS plugin. The plugin install runs as
 # a non-root user, so create `coder` first and run the install as it
 # so the plugin lands under that user's $HOME (~/.steampipe/).
-# GCP / other plugins are NOT installed by default — adopters can add
-# them later (`steampipe plugin install gcp`) to keep the image lean.
+# Other plugins are NOT installed by default — adopters can add
+# them later (`steampipe plugin install <name>`) to keep the image lean.
 # ubuntu:24.04 ships an `ubuntu` user with UID 1000; free the UID first.
 RUN userdel -r ubuntu 2>/dev/null || true \
  && useradd -m -s /bin/bash -u 1000 coder \

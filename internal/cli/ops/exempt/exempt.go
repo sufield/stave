@@ -16,6 +16,7 @@ import (
 	"github.com/sufield/stave/internal/cli/ui"
 	"github.com/sufield/stave/internal/controldata"
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
 	"github.com/sufield/stave/pkg/stave"
@@ -51,7 +52,7 @@ func update(file string, allowSymlink bool, command string, change func(f *appex
 	if errors.Is(err, fsutil.ErrLocked) {
 		return &ui.UserError{Err: err}
 	}
-	return err //nolint:wrapcheck // already "update acceptance file: ..."
+	return err //nolint:wrapcheck // names the file.
 }
 
 // AddAcknowledgment appends a formal risk acceptance to the acceptance file
@@ -82,7 +83,7 @@ func AddAcknowledgment(file string, allowSymlink bool, in AcknowledgmentInput) e
 			ReviewCadence:        in.ReviewCadence,
 			CompensatingControls: comps,
 		}, now); err != nil {
-			return fmt.Errorf("add acknowledgment: %w", err)
+			return err //nolint:wrapcheck // says what is wrong.
 		}
 		return nil
 	})
@@ -106,7 +107,8 @@ func computeReviewBy(cadence string, now time.Time) (string, error) {
 	default:
 		d, err := kernel.ParseDuration(cadence)
 		if err != nil || d < 24*time.Hour {
-			return "", &ui.UserError{Err: fmt.Errorf("--review-cadence %q sets no review date: use annual, semi-annual, quarterly, monthly, or a duration of at least a day, such as 90d", cadence)}
+			return "", contracts.NewFixableError(fmt.Errorf("--review-cadence %q sets no review date", cadence),
+				"Use annual, semi-annual, quarterly, monthly, or a duration of at least a day, such as 90d.", "")
 		}
 		return now.Add(d).Format("2006-01-02"), nil
 	}
@@ -132,7 +134,9 @@ func checkControls(spec controlset.Spec, id kernel.ControlID, compensating []ker
 		if slices.Contains(known, id) {
 			return nil
 		}
-		return &ui.UserError{Err: fmt.Errorf("%s: no control has the ID %q, so the entry would never apply: correct the ID (docs/controls/reference lists the built-in ones), or for a control of your own, give its folder with --controls", flag, id)}
+		return contracts.NewFixableError(fmt.Errorf("%s: no control has the ID %q", flag, id),
+			"Correct the ID (docs/controls/reference lists the built-in ones), or for a control of your own, give its folder with --controls.",
+			"The entry would never apply.")
 	}
 	if err := check("--control-id", id); err != nil {
 		return err
@@ -158,7 +162,7 @@ func AddException(file string, allowSymlink bool, in ExceptionInput) error {
 			ExpiryDate: in.Expires,
 			Reason:     in.Reason,
 		}, now); err != nil {
-			return fmt.Errorf("add exception: %w", err)
+			return err //nolint:wrapcheck // says what is wrong.
 		}
 		return nil
 	})
@@ -169,7 +173,7 @@ func AddException(file string, allowSymlink bool, in ExceptionInput) error {
 func AddAssetExemption(file string, allowSymlink bool, pattern, reason string) error {
 	return update(file, allowSymlink, "stave exempt asset", func(f *appexempt.AcceptanceFile, _ string) error {
 		if err := f.AddExemption(appexempt.ExemptionEntry{AssetPattern: pattern, Reason: reason}); err != nil {
-			return fmt.Errorf("add exemption: %w", err)
+			return err //nolint:wrapcheck // says what is wrong.
 		}
 		return nil
 	})
@@ -181,7 +185,7 @@ func AddAssetExemption(file string, allowSymlink bool, pattern, reason string) e
 func RemoveAcceptance(file string, allowSymlink bool, id string) error {
 	return update(file, allowSymlink, "stave exempt remove", func(f *appexempt.AcceptanceFile, now string) error {
 		if err := f.Remove(id, now); err != nil {
-			return fmt.Errorf("revoke entry: %w", err)
+			return err //nolint:wrapcheck // says what is wrong.
 		}
 		return nil
 	})
@@ -193,7 +197,7 @@ func RemoveAcceptance(file string, allowSymlink bool, id string) error {
 func ListAcceptances(file, format, listType string, showExpired bool) ([]byte, error) {
 	f, err := appexempt.Load(file)
 	if err != nil {
-		return nil, fmt.Errorf("load acceptance file: %w", err)
+		return nil, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 	var buf bytes.Buffer
 	if err := appexempt.WriteList(&buf, f, format, listType, showExpired, time.Now().UTC()); err != nil {
@@ -244,7 +248,7 @@ func (r *ExemptValidationResult) HasNoIssues() bool {
 func ValidateAcceptances(file string) (*ExemptValidationResult, error) {
 	f, err := appexempt.Load(file)
 	if err != nil {
-		return nil, fmt.Errorf("load acceptance file: %w", err)
+		return nil, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 	knownIDs := make(map[stave.ControlID]struct{})
 	store := ctlbuiltin.NewControlStore(controldata.FS, ".", ctlbuiltin.WithAliasResolver(predicate.ResolverFunc()))

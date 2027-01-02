@@ -149,6 +149,14 @@ type UnlistedKind struct {
 	asset.UnlistedKind
 }
 
+// UnreadPolicy is an IAM policy that is there but can't be read. The facts that
+// depend on it are missing.
+type UnreadPolicy struct {
+	AssetID   asset.ID         `json:"asset_id"`
+	AssetType kernel.AssetType `json:"asset_type"`
+	Field     string           `json:"field"`
+}
+
 // SeenAsset says when an asset was last captured, so that a comparison can tell
 // a fixed asset from one that is missing.
 type SeenAsset struct {
@@ -187,6 +195,7 @@ type ComplianceReport struct {
 	IndeterminateFindings []Finding               `json:"indeterminate_findings,omitempty"`
 	UnevaluatedAssets     []UnevaluatedAsset      `json:"unevaluated_assets,omitempty"`
 	UnlistedKinds         []UnlistedKind          `json:"unlisted_kinds,omitempty"`
+	UnreadPolicies        []UnreadPolicy          `json:"unread_policies,omitempty"`
 	Assets                []SeenAsset             `json:"assets,omitempty"`
 	MarkerFindings        []Finding               `json:"marker_findings,omitempty"`
 	// UndecidedMarkers are markers whose field is missing. Chain detection
@@ -211,6 +220,10 @@ type ComplianceReport struct {
 
 	// Omitted counts what the output leaves out. Set while rendering.
 	Omitted Omitted `json:"-"`
+
+	// EmptyLists makes the JSON write empty lists too, so that a reader can tell
+	// "none" from "not saved". Set while rendering.
+	EmptyLists bool `json:"-"`
 
 	// Scope says which controls didn't run. Nil when all did. Not in the cache:
 	// the flags of this run decide.

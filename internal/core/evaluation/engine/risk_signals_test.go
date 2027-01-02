@@ -38,7 +38,7 @@ func TestAssess_UpcomingSignalNeedsData(t *testing.T) {
 		bucket("closed", "aws", map[string]any{"public": false}),
 		bucket("unread", "aws", map[string]any{"name": "unread"}),
 		bucket("exempt", "aws", map[string]any{"public": true}),
-		bucket("other-vendor", "gcp", map[string]any{"public": true}),
+		bucket("other-vendor", "m365", map[string]any{"public": true}),
 	}}})
 	testutil.AssertNoError(t, err)
 

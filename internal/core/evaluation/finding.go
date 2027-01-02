@@ -227,7 +227,7 @@ func (f *Finding) UnmarshalJSON(data []byte) error {
 //
 // Exceptions that do NOT count as data gaps:
 //   - op=missing / op=present: designed to fire on absent fields.
-//   - op=any_match / any_identity_match / any_in_field: resolve from
+//   - op=any_match / any_in_field: resolve from
 //     the identity collection, not the property map — absence in the
 //     property map is structural, not a data gap.
 //   - Disjunction siblings: when an `any` (OR) block has at least one

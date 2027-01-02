@@ -68,7 +68,7 @@ func readConditions(ctl *policy.ControlDefinition, t *asset.ExposureLifecycle, i
 			c.ExpectedField = other
 			c.ExpectedValue, _ = readField(other, props)
 		}
-		if r.Op == predicate.OpAnyIdentityMatch || c.Field == "identities" {
+		if c.Field == "identities" {
 			c.Field, c.ObservedValue = "identities", append([]asset.CloudIdentity{}, ids...)
 		} else {
 			c.ObservedValue, c.Missing = readField(r.Field.String(), props)

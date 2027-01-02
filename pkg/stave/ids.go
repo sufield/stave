@@ -9,26 +9,22 @@ import (
 // ControlID identifies a control definition. Aliased from the
 // internal kernel package — library consumers get the same type the
 // evaluation engine uses, with zero conversion cost.
-// Callers: outside this repository, in stave-author, compliance-diff, genassetschemas, remediation, semantic-diff, souffle, validate-universals.
 type ControlID = kernel.ControlID
 
 // AssetID identifies an asset (e.g. an S3 bucket, an IAM policy).
 // Aliased from the internal asset package.
-// Callers: outside this repository, in bucket-intent, stave-hackerone-tests.
 type AssetID = asset.ID
 
 // AssetType categorizes an asset (e.g. "storage_bucket",
 // "iam_policy"). Aliased from the internal kernel package.
-// Callers: outside this repository, in stave-author, genassetschemas, remediation, semantic-diff, souffle.
 type AssetType = kernel.AssetType
 
-// Vendor identifies the provider of an asset (e.g. "aws", "gcp").
+// Vendor identifies the provider of an asset (e.g. "aws", "m365").
 // Aliased from the internal kernel package.
 type Vendor = kernel.Vendor
 
 // ScopeTag labels a control or finding with domain scope (e.g.
 // "aws", "s3"). Aliased from the internal kernel package.
-// Callers: outside this repository, in compliance-diff, triage.
 type ScopeTag = kernel.ScopeTag
 
 // FindingID is the stable per-(control, asset) fingerprint the
@@ -54,7 +50,7 @@ type Classification = policy.Classification
 // consumers can compare library findings against these names
 // without importing internal packages.
 const (
-	StateAssertion     Classification = policy.ClassificationStateAssertion // Callers: outside this repository, in bucket-intent.
+	StateAssertion     Classification = policy.ClassificationStateAssertion
 	ParameterizedCheck Classification = policy.ClassificationParameterizedCheck
 	AbsenceCheck       Classification = policy.ClassificationAbsenceCheck
 	AggregateCheck     Classification = policy.ClassificationAggregateCheck

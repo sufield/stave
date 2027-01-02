@@ -126,7 +126,7 @@ run_scenario() {
   echo ""
 
   # ── 3. The command (what you would run) ────────────────
-  local cmd="stave apply --observations observations --max-unsafe 12h --now $now_time"
+  local cmd="stave apply --observations observations --max-unsafe 12h --eval-time $now_time"
   if [ -n "$flags" ]; then
     cmd="$cmd $flags"
   fi
@@ -138,7 +138,7 @@ run_scenario() {
   stave apply \
     --observations observations \
     --max-unsafe 12h \
-    --now "$now_time" \
+    --eval-time "$now_time" \
     --format text \
     $flags \
     2>/dev/null \
@@ -261,14 +261,17 @@ run_hipaa() {
   echo ""
 
   # ── 2. The command ─────────────────────────────────────
-  echo "\$ stave evaluate --snapshot snapshot.json --profile hipaa --format $format"
+  echo "\$ stave apply --observations observations --pack hipaa --include-atomic --format $format"
   echo ""
 
   # ── 3. The result ──────────────────────────────────────
   rc=0
-  stave evaluate \
-    --snapshot "$snap_file" \
-    --profile hipaa \
+  stave apply \
+    --observations "$(dirname "$snap_file")" \
+    --pack hipaa \
+    --include-atomic \
+    --max-unsafe 0s \
+    --eval-time 2026-03-29T00:00:00Z \
     --format "$format" \
     2>/dev/null \
     || rc=$?

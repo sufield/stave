@@ -2,7 +2,6 @@ package diff
 
 import (
 	"context"
-	"fmt"
 
 	infrabaseline "github.com/sufield/stave/internal/adapters/baseline"
 	"github.com/sufield/stave/internal/adapters/output"
@@ -35,7 +34,7 @@ func CIDiffResult(ctx context.Context, currentPath, baselinePath string, failOnN
 		Clock:          ports.RealClock{},
 	})
 	if err != nil {
-		return nil, fmt.Errorf("run CI diff: %w", err)
+		return nil, err //nolint:wrapcheck // names the file.
 	}
 	resp.CurrentEvaluation = s.Path(resp.CurrentEvaluation)
 	resp.BaselineEvaluation = s.Path(resp.BaselineEvaluation)

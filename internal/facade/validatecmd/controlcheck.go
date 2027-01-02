@@ -20,6 +20,7 @@ import (
 	contractschema "github.com/sufield/stave/internal/contracts/schema"
 	contractvalidator "github.com/sufield/stave/internal/contracts/validator"
 	"github.com/sufield/stave/internal/core/asset"
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	"github.com/sufield/stave/internal/core/controlcheck"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/diag"
@@ -198,7 +199,8 @@ func ValidateControlsDir(ctx context.Context, dir string, strict bool, format, t
 		return Result{}, fmt.Errorf("list controls: %w", err)
 	}
 	if len(paths) == 0 {
-		return Result{}, fmt.Errorf("no control files (*.yaml, *.yml) in %s", dir)
+		return Result{}, appcontracts.NewFixableError(fmt.Errorf("no control files (*.yaml, *.yml) in %s", dir),
+			"Give the folder that holds the control files, or one file.", "")
 	}
 	findings, err := lintControlsDir(ctx, dir)
 	if err != nil {

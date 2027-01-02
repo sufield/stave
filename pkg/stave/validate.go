@@ -2,7 +2,6 @@ package stave
 
 import (
 	"context"
-	"errors"
 	"fmt"
 
 	stavecel "github.com/sufield/stave/internal/adapters/cel"
@@ -73,8 +72,8 @@ type ValidationFinding struct {
 // control definitions. Equivalent to `stave lint` on the command
 // line, minus CLI concerns (formatting, exit codes, hints).
 func Validate(ctx context.Context, cfg ValidateConfig) (*ValidationResult, error) {
-	if cfg.SnapshotsDir == "" {
-		return nil, errors.New("stave.Validate: ValidateConfig.SnapshotsDir is required")
+	if err := checkSnapshotsDir("SnapshotsDir", cfg.SnapshotsDir); err != nil {
+		return nil, fmt.Errorf("stave.Validate: %w", err)
 	}
 
 	spec, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)

@@ -109,13 +109,12 @@ func (r *Runner) runDetailMode(ctx context.Context, cfg Config) error {
 	}
 	targetCtlID, err := diagops.ParseControlID(cfg.ControlID)
 	if err != nil {
-		return fmt.Errorf("invalid control ID %q: %w", cfg.ControlID, err)
+		return err //nolint:wrapcheck // names the ID.
 	}
 
 	detail, err := diagnoseRun.InspectViolation(ctx, diagops.NewFindingInspectionRequest(baseCfg, targetCtlID, cfg.AssetID))
 
 	if err != nil {
-		err = fmt.Errorf("inspect violation: %w", err)
 		if cfg.SanitizeIDs {
 			err = maskedError{err, strings.ReplaceAll(err.Error(), cfg.AssetID, cfg.Sanitizer.ID(cfg.AssetID))}
 		}

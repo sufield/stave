@@ -4,8 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"github.com/sufield/stave/internal/adapters/acknowledgment"
+	"github.com/sufield/stave/internal/adapters/output/dto"
+	policy "github.com/sufield/stave/internal/core/controldef"
+	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/report"
 	"github.com/sufield/stave/internal/platform/fsutil"
 )
@@ -19,7 +23,10 @@ import (
 // [fromReportAssessment] so callers in `cmd/` and external library
 // users see the same public shape they would from a fresh [Apply]
 // call. Pair it with [DiffAssessments] to compare a saved run with a
-// new one. A file that leaves results out, because of a filter flag or because
+// new one. [Assessment.NotSaved] names the fields that the file doesn't hold. An
+// undecided result from a file has only its control, asset and severity.
+//
+// A file that leaves results out, because of a filter flag or because
 // it lists only chains, is refused with [ErrInvalidInput].
 func LoadAssessment(_ context.Context, path string) (*Assessment, error) {
 	data, err := fsutil.ReadFileLimited(path)
@@ -44,7 +51,7 @@ type Acceptance = acknowledgment.Acceptance
 func LoadAcceptance(path string) (Acceptance, error) {
 	acc, err := acknowledgment.Load(path)
 	if err != nil {
-		return Acceptance{}, fmt.Errorf("load acceptance file %q: %w", path, err)
+		return Acceptance{}, fmt.Errorf("stave.LoadAcceptance: %w", err)
 	}
 	return acc, nil
 }
@@ -53,7 +60,6 @@ func LoadAcceptance(path string) (Acceptance, error) {
 // (cmd/score's trend builder) attach to per-assessment rows:
 // "snap-YYYYMMDD" derived from Run.EvalTime, or "" when the assessment
 // carries no timestamp.
-// Callers: outside this repository, in stave-grc.
 func (a *Assessment) SnapshotID() string {
 	if a == nil || a.Run.EvalTime.IsZero() {
 		return ""
@@ -64,7 +70,6 @@ func (a *Assessment) SnapshotID() string {
 // HasFindings reports whether the assessment carries at least one
 // finding. Mirrors [report.Assessment.HasFindings] for the public
 // type so callers don't have to len-check the slice themselves.
-// Callers: outside this repository, in stave-grc.
 func (a *Assessment) HasFindings() bool {
 	return a != nil && len(a.Findings) > 0
 }
@@ -82,8 +87,32 @@ func parseAssessment(data []byte) (*Assessment, error) {
 	if err := json.Unmarshal(data, &internalAsmt); err != nil {
 		return nil, fmt.Errorf("parse assessment: %w: %w", err, ErrInvalidInput)
 	}
+	// The JSON names some values differently from the internal type.
+	var wire struct {
+		RiskSignals   []dto.AtRiskItemDTO    `json:"risk_signals"`
+		Indeterminate []dto.IndeterminateDTO `json:"indeterminate"`
+	}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return nil, fmt.Errorf("parse assessment: %w: %w", err, ErrInvalidInput)
+	}
+	for i := range wire.RiskSignals {
+		w, item := &wire.RiskSignals[i], &internalAsmt.RiskSignals[i]
+		item.AssetType, item.Status = w.AssetType, findings.ThresholdStatus(w.Status)
+		item.DueAt, item.FirstUnsafeAt = w.DueAt, w.FirstUnsafeAt
+		item.Remaining, item.Threshold = hours(w.RemainingHours), hours(w.ThresholdHours)
+	}
+	for i := range wire.Indeterminate {
+		w := &wire.Indeterminate[i]
+		severity, err := policy.ParseSeverity(w.Severity)
+		if err != nil {
+			return nil, fmt.Errorf("parse assessment: undecided %s: %w: %w", w.ControlID, err, ErrInvalidInput)
+		}
+		internalAsmt.IndeterminateFindings[i].ControlSeverity = severity
+	}
 	if err := internalAsmt.RequireAllResults(); err != nil {
 		return nil, fmt.Errorf("%w: %w", err, ErrInvalidInput)
 	}
 	return fromReportAssessment(&internalAsmt), nil
 }
+
+func hours(h float64) time.Duration { return time.Duration(h * float64(time.Hour)) }

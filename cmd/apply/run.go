@@ -41,7 +41,7 @@ func runStrictIntegrityCheck(strict bool, stdout, stderr io.Writer) error {
 	done := rt.BeginProgress("perform strict integrity checks")
 	defer done()
 	if err := applyops.StrictPackIntegrityCheck(); err != nil {
-		return ui.WithNextCommand(err, "stave packs list")
+		return ui.WithNextCommand(err, "stave plan --packs")
 	}
 	return nil
 }

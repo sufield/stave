@@ -12,6 +12,7 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation/risk"
 	"github.com/sufield/stave/internal/core/findings"
 	"github.com/sufield/stave/internal/core/kernel"
+	"github.com/sufield/stave/internal/core/predicate"
 	"github.com/sufield/stave/internal/core/report"
 	staveversion "github.com/sufield/stave/internal/version"
 )
@@ -95,7 +96,7 @@ func Compare(req CompareRequest) (CompareResult, error) {
 		case !undecided && now.passed[pair]:
 			out.Remediated = append(out.Remediated, e)
 		default:
-			e.MissingFields, e.Reason = missing, now.reasons[pair]
+			e.MissingFields, e.Reason = maskMissing(req.Sanitizer, missing), now.reasons[pair]
 			out.Undecided = append(out.Undecided, e)
 		}
 	}
@@ -178,7 +179,7 @@ func compareChains(req *CompareRequest, now targetState, out *report.ComparisonR
 		default:
 			for _, u := range req.Target.UncheckedChains {
 				if u.ChainID == c.ChainID && u.ScopeID == "" {
-					entry.MissingFields = u.MissingFields
+					entry.MissingFields = maskMissing(req.Sanitizer, u.MissingFields)
 				}
 			}
 			out.UndecidedChains = append(out.UndecidedChains, entry)
@@ -240,6 +241,13 @@ func chainToEntry(san kernel.Sanitizer, c *findings.CompoundFinding, unseen map[
 		e.UnseenAssets[i].AssetID = asset.ID(san.ID(string(e.UnseenAssets[i].AssetID)))
 	}
 	return e
+}
+
+func maskMissing(san kernel.Sanitizer, fields []string) []string {
+	if san == nil {
+		return fields
+	}
+	return predicate.MaskAssets(fields, san.ID)
 }
 
 // ComparisonEntries is a domain collection of report.ComparisonEntry items with query methods.

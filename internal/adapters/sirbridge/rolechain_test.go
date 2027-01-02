@@ -130,6 +130,20 @@ func TestAWSRoleChainSource_CrossAccountChainSurfaces(t *testing.T) {
 	}
 }
 
+// A chain isn't reported when a policy of one of its principals can't be read:
+// that policy may deny it.
+func TestRoleChainThroughAnUnreadPolicyIsLeftOut(t *testing.T) {
+	for i := range 2 {
+		snap := crossAccountSnapshot(time.Date(2026, 5, 1, 12, 0, 0, 0, time.UTC))
+		identity, _ := snap.Identities[i].Properties["identity"].(map[string]any)
+		identity["boundary_json"] = "{"
+		chains, err := NewAWSRoleChainSource().RoleChains([]asset.Snapshot{snap})
+		if err != nil || len(chains) != 0 {
+			t.Errorf("boundary of %s unread: chains %v, err %v, want none", snap.Identities[i].ID, chains, err)
+		}
+	}
+}
+
 func TestAWSRoleChainSource_FlowsThroughBuilderToJSON(t *testing.T) {
 	// Drive the bridge through sir.Builder and verify the chain
 	// surfaces in the marshaled SIR document. This is the closest

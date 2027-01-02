@@ -9,8 +9,7 @@ description: >
   from the base GuardDuty detector. An account running Lambda
   functions with GuardDuty enabled but Lambda Protection disabled
   misses serverless-layer network threats. Part of the GuardDuty
-  per-feature protection family discovered through cross-cloud
-  transposition from Azure Defender for App Service.
+  per-feature protection family.
 domain: detection
 severity: medium
 compliance:

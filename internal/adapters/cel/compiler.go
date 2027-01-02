@@ -253,14 +253,12 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 	field := r.Field.String()
 	op := r.Op
 	val := r.Value.Raw()
-	// Empty field name is only valid for the any_identity_match
-	// shorthand, which iterates the implicit `identities` list. Every
-	// other operator needs a field to resolve against; the earlier
+	// Every operator needs a field to resolve against; the earlier
 	// shape returned "" and predicateToExpr filtered the empty
 	// expression out, silently dropping the rule. A rule that does
 	// nothing is a control-authoring defect — surface it at compile
 	// time instead of producing an evaluator that never fires.
-	if field == "" && op != predicate.OpAnyIdentityMatch {
+	if field == "" {
 		return "", errors.New("rule has empty field name")
 	}
 
@@ -372,14 +370,7 @@ func ruleFieldConditionToExpr(r *policy.PredicateRule, scopeVar string, depth in
 		}
 		return fmt.Sprintf("(%s && %s && %s.exists(x, x in %s))", hf, ohf, fa, ofa), nil
 	case predicate.OpAnyMatch:
-		return ruleToExprAnyMatch(r, val, scopeVar, false, depth)
-	case predicate.OpAnyIdentityMatch:
-		// Explicit identity-iteration shorthand. Field can be empty
-		// or "identities" — both mean the same thing. The control
-		// author writes `op: any_identity_match` so the iteration
-		// target is unambiguous, instead of relying on the legacy
-		// silent default that any_match used to apply.
-		return ruleToExprAnyMatch(r, val, scopeVar, true, depth)
+		return ruleToExprAnyMatch(r, val, scopeVar, depth)
 	default:
 		return "", fmt.Errorf("unsupported operator: %s", op)
 	}
@@ -574,14 +565,7 @@ func coerceBool(val any, defaultVal bool) (bool, error) {
 // "identities", which silently broke any_match on any other list field
 // (per-resource lists, asset properties, etc.) by always testing the
 // identities slot regardless of what the rule asked for.
-//
-// `identityShorthand=true` means the caller used the explicit
-// any_identity_match operator: an empty Field defaults to
-// `identities` without erroring. With identityShorthand=false (plain
-// any_match), an empty Field is now an error — silent defaulting
-// produced controls that compiled cleanly but iterated the wrong
-// list.
-func ruleToExprAnyMatch(r *policy.PredicateRule, val any, outerScope string, identityShorthand bool, depth int) (string, error) {
+func ruleToExprAnyMatch(r *policy.PredicateRule, val any, outerScope string, depth int) (string, error) {
 	var nested *policy.UnsafePredicate
 	switch v := val.(type) {
 	case *policy.UnsafePredicate:
@@ -614,7 +598,7 @@ func ruleToExprAnyMatch(r *policy.PredicateRule, val any, outerScope string, ide
 
 	// Compile the nested predicate with "__id" scope — field references
 	// like "type", "id", "purpose" will resolve to __id["type"], etc.
-	// Forward depth+1 so any_match / any_identity_match comprehensions
+	// Forward depth+1 so any_match comprehensions
 	// count toward the maxPredicateDepth cap. The earlier shape
 	// hardcoded depth=1 here, which let a chain of nested any_match
 	// rules bypass the cap and reach unbounded recursion — a stack-
@@ -628,18 +612,6 @@ func ruleToExprAnyMatch(r *policy.PredicateRule, val any, outerScope string, ide
 	}
 
 	field := r.Field.String()
-	if field == "" {
-		if !identityShorthand {
-			// Plain any_match without an explicit field used to
-			// default silently to `identities`, which broke any
-			// control that intended to iterate a different list.
-			// Reject so the author rewrites with an explicit field
-			// (or switches to any_identity_match).
-			return "", errors.New("any_match: `field` is required (use `any_identity_match` for the identities-list shorthand)")
-		}
-		// any_identity_match: identities-list shorthand.
-		return fmt.Sprintf("identities.exists(__id, %s)", innerExpr), nil
-	}
 	fa := scopedFieldAccess(field, outerScope)
 	hf := scopedHasField(field, outerScope)
 	return withUnknownOnAbsent(unknownOnAbsent(field, outerScope, hf))(

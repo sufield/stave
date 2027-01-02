@@ -64,7 +64,7 @@
 // function that does not is a smell; it probably belongs in
 // internal/.
 //
-//	Apply              — run an evaluation over a snapshot directory.
+//	Apply              — run an evaluation over a snapshot directory or reader.
 //	ApplyJSON          — the same evaluation as validated out.v0.1 bytes.
 //	Gate               — apply a CI failure policy to an evaluation.
 //	Validate           — check controls and observations without evaluating.
@@ -107,15 +107,4 @@
 //
 // Every use case follows the same `Verb(ctx, cfg) (*Result, error)`
 // shape — consumer code that knows one knows them all.
-//
-// # Consumers outside this module
-//
-// Declarations that other modules in the monorepo call (stave-author,
-// stave-collect, stave-forge, stave-grc, stave-preflight, stave-reason,
-// stave-utils tools, ...) end their doc comment with
-// "Callers: outside this repository, in <tool>[, <tool>]." naming each
-// tool's folder (a stave-utils tool by its own folder, never stave-utils).
-// Code with that marker is library API for those tools, not dead code, even
-// when nothing in this module calls it. Keep the list current when a tool
-// starts or stops using a declaration.
 package stave

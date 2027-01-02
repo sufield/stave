@@ -1,12 +1,7 @@
-// Package applycore is the shared evaluation orchestration used by
-// pkg/stave.Apply (public API) and pkg/stave/cliapi.Apply (CLI escape
-// hatch). It is internal to pkg/stave/ — Go's internal-package rule
-// prevents external consumers from importing it.
-//
-// Both stave.Apply and cliapi.Apply build the same Inputs from their
-// respective configs, call Run, and then convert the *evaluation.ComplianceReport
-// into the shape their callers expect (a trimmed *stave.Assessment for
-// stave.Apply; both views for cliapi.Apply).
+// Package applycore is the evaluation shared by the library (pkg/stave: Apply,
+// ExtractFacts and Gate) and the CLI (internal/facade/applycmd). Each builds
+// Inputs, calls Run, and converts the *evaluation.ComplianceReport into the
+// shape its callers expect.
 package applycore
 
 import (
@@ -50,31 +45,30 @@ import (
 	"github.com/sufield/stave/internal/version"
 )
 
-// libraryOnce guards the library-mode init that wires the AWS
-// provider and the policy library. cmd/root.NewApp does this for
-// CLI users; pkg/stave callers route through Run, so we replicate
-// the same wiring here on first call.
-var libraryOnce sync.Once
+// isLibraryReady wires the AWS provider and the policy library on the first
+// call, as cmd/root.NewApp does for the CLI, and returns the error of that setup
+// on every call.
+var isLibraryReady = setupOnce(func() error {
+	aws.Register()
+	lib, err := pack.NewLibrary()
+	if err != nil {
+		return fmt.Errorf("load the embedded library: %w", err)
+	}
+	appcapabilities.Configure(lib)
+	return nil
+})
 
-// errLibraryInit captures any panic recovered during library-mode
-// init (typically a misconfigured embedded policy library that
-// pack.MustNewLibrary refuses to construct). Permanent for the
-// process lifetime — sync.Once makes the init body unreachable on
-// every call after the first, so a recovered panic on the first
-// call permanently disables this runner. Callers receive the
-// original panic message wrapped as an error; retries are not
-// attempted.
-var errLibraryInit error
-
-// isLibraryReady reports whether the embedded policy library and
-// cloud adapters initialised successfully. Returns nil on success
-// or the captured init error if the one-time bootstrap panicked.
-// Names the system-health check so Run reads as "is the library
-// ready?" instead of a raw global-error probe — and a future
-// change to the bootstrap status (multiple components, partial
-// init) lands here.
-func isLibraryReady() error {
-	return errLibraryInit
+// setupOnce runs setup on the first call and returns its error on every call.
+// A panic counts as an error: after it, nobody may go on with half a setup.
+func setupOnce(setup func() error) func() error {
+	return sync.OnceValue(func() (err error) {
+		defer func() {
+			if p := recover(); p != nil {
+				err = fmt.Errorf("applycore: setup panicked: %v", p)
+			}
+		}()
+		return setup()
+	})
 }
 
 // DefaultMaxUnsafe is what stave.Apply uses when Config.MaxUnsafe is not set.
@@ -82,7 +76,7 @@ func isLibraryReady() error {
 const DefaultMaxUnsafe = 168 * time.Hour
 
 // Inputs is the engine-relevant subset of the library config.
-// Both stave.Config and cliapi.Apply's config are mapped into this
+// stave.Config and the CLI's request are mapped into this
 // shape before calling [Run].
 //
 // GitMetadata and Tracer are optional CLI affordances —
@@ -153,12 +147,14 @@ type Inputs struct {
 // built for fact-id correlation. Surfacing it on Result lets
 // downstream consumers — pkg/stave.ExportGraph in particular — read
 // transitive role chains and per-asset lifecycle without rebuilding
-// the document. nil when SIR construction failed (the report is
-// still returned).
+// the document. nil when SIR construction failed: SIRError then
+// says why, and the report is still returned. SIRError is also set when an IAM
+// policy can't be read: the document then lacks what depends on it.
 type Result struct {
 	Report             *evaluation.ComplianceReport
 	Controls           []policy.ControlDefinition
 	SIRDocument        *sir.Document
+	SIRError           error
 	SilentRiskControls []SilentRiskControl
 	Snapshots          []asset.Snapshot
 }
@@ -182,15 +178,6 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	if in.SnapshotsDir == "" {
 		return nil, errors.New("applycore.Run: SnapshotsDir is required")
 	}
-	libraryOnce.Do(func() {
-		aws.Register()
-		lib, err := pack.NewLibrary()
-		if err != nil {
-			errLibraryInit = fmt.Errorf("applycore: failed to load embedded library: %w", err)
-			return
-		}
-		appcapabilities.Configure(lib)
-	})
 	if err := isLibraryReady(); err != nil {
 		return nil, err
 	}
@@ -208,11 +195,17 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 	for i := range controls {
 		knownIDs = append(knownIDs, controls[i].ID)
 	}
+	if err := checkPrefix(in.ControlIDPrefix, knownIDs); err != nil {
+		return nil, err
+	}
 	controls, exceptionCfg := applyControlFilters(controls, in)
 	scope := scopeOf(in, knownIDs, controls)
 
 	clock := buildClock(in.EvalTime)
 
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("after loading the controls: %w", err)
+	}
 	celEval, err := stavecel.NewPredicateEval()
 	if err != nil {
 		return nil, fmt.Errorf("initialize CEL evaluator: %w", err)
@@ -279,9 +272,15 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		controls = loaded
 	}
 
+	if err := ctx.Err(); err != nil {
+		return nil, fmt.Errorf("after the assessment: %w", err)
+	}
 	annotateReachability(report.Findings, wf.Snapshots())
 
-	sirDoc := annotateContributingFactIDs(report.Findings, controls, wf.Snapshots(), clock.Now(), celEval)
+	sirDoc, sirErr := annotateContributingFactIDs(report.Findings, controls, wf.Snapshots(), clock.Now(), celEval)
+	var unreadErr error
+	report.UnreadPolicies, unreadErr = sirbridge.UnreadPolicies(wf.Snapshots())
+	sirErr = cmp.Or(sirErr, unreadErr)
 
 	silentRisks := detectSilentRisks(controls, wf.Snapshots())
 
@@ -289,6 +288,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 		Report:             &report,
 		Controls:           controls,
 		SIRDocument:        sirDoc,
+		SIRError:           sirErr,
 		SilentRiskControls: silentRisks,
 		Snapshots:          wf.Snapshots(),
 	}, nil
@@ -301,7 +301,7 @@ func Run(ctx context.Context, in Inputs) (*Result, error) {
 // annotation closes the trace from a CEL finding to the
 // `stave-reason export sir` outputs that describe the same asset.
 //
-// Best-effort: a SIR builder failure is silent — findings ship
+// Best-effort: on a SIR builder failure, which it returns, findings ship
 // un-annotated rather than blocking the report. The omitempty
 // json tag on ContributingFactIDs preserves the prior wire shape
 // for consumers that don't read the new field.
@@ -318,7 +318,7 @@ func annotateContributingFactIDs(
 	snapshots []asset.Snapshot,
 	now time.Time,
 	celEval policy.PredicateEval,
-) *sir.Document {
+) (*sir.Document, error) {
 	// The SIR is built unconditionally — even with zero findings
 	// pkg/stave.ExtractFacts needs the document. Skipping when
 	// findings is empty would silently break `stave-reason export sir`
@@ -346,8 +346,8 @@ func annotateContributingFactIDs(
 	}
 	builder := sir.NewBuilder(opts...)
 	doc, err := builder.Build(controls, snapshots, now)
-	if err != nil || doc == nil {
-		return nil
+	if err != nil {
+		return nil, fmt.Errorf("build facts: %w", err)
 	}
 	facts := sirfacts.ExtractFacts(doc)
 	bySubject := make(map[string][]string, len(facts))
@@ -362,7 +362,7 @@ func annotateContributingFactIDs(
 			findings[i].ContributingFactIDs = ids
 		}
 	}
-	return doc
+	return doc, nil
 }
 
 // filterControlsByID keeps only controls whose ID is in the allowlist,
@@ -398,15 +398,6 @@ func filterByLifecycle(controls []policy.ControlDefinition, exclude []string) []
 // LoadControls loads the controls of spec for read-only inspection
 // (e.g. fingerprint explain).
 func LoadControls(ctx context.Context, spec controlset.Spec) ([]policy.ControlDefinition, error) {
-	libraryOnce.Do(func() {
-		aws.Register()
-		lib, err := pack.NewLibrary()
-		if err != nil {
-			errLibraryInit = fmt.Errorf("applycore: failed to load embedded library: %w", err)
-			return
-		}
-		appcapabilities.Configure(lib)
-	})
 	if err := isLibraryReady(); err != nil {
 		return nil, err
 	}
@@ -428,6 +419,19 @@ func applyControlFilters(controls []policy.ControlDefinition, in Inputs) ([]poli
 		controls = filterByLifecycle(controls, in.ExcludeLifecycle)
 	}
 	return controls, in.ExceptionRules
+}
+
+// checkPrefix refuses a prefix that no control has: the run would evaluate
+// nothing and look clean.
+func checkPrefix(prefix string, known []kernel.ControlID) error {
+	if prefix == "" || slices.ContainsFunc(known, func(id kernel.ControlID) bool { return strings.HasPrefix(string(id), prefix) }) {
+		return nil
+	}
+	return &appcontracts.FixableError{
+		Err:    fmt.Errorf("%w: no control ID starts with %q", appcontracts.ErrNoControls, prefix),
+		Fix:    "Correct ControlIDPrefix, or leave it empty to run every control.",
+		Reason: "With no control to run, the result would say nothing about your assets.",
+	}
 }
 
 // scopeOf says which of the known controls don't run, or nil when all do.
@@ -461,7 +465,7 @@ func loadChainDefs(sources []string) (all, own []policy.ChainDefinition, err err
 		if src == controlset.Builtin {
 			chains, err = loadEmbeddedChains()
 		} else {
-			chains, err = loadChainFolder(src)
+			chains, err = LoadChainFolder(src)
 			own = append(own, chains...)
 		}
 		if err != nil {
@@ -484,11 +488,11 @@ func loadChainDefs(sources []string) (all, own []policy.ChainDefinition, err err
 	return all, own, nil
 }
 
-// loadChainFolder reads the chains in dir. None is an error.
-func loadChainFolder(dir string) ([]policy.ChainDefinition, error) {
+// LoadChainFolder reads the chains in dir. None is an error.
+func LoadChainFolder(dir string) ([]policy.ChainDefinition, error) {
 	chains, err := ctlyaml.LoadChains(dir, capabilities.Builtin())
 	if err != nil {
-		return nil, fmt.Errorf("load chains from %s: %w", dir, err)
+		return nil, appcontracts.NewFileError("load chains from", dir, err)
 	}
 	if len(chains) > 0 {
 		return chains, nil

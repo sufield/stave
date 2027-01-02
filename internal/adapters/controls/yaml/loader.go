@@ -108,7 +108,11 @@ func (l *ControlLoader) LoadControls(ctx context.Context, dir string) ([]policy.
 			return nil, fmt.Errorf("load controls: %w", err)
 		}
 
-		ctl, err := l.loadOne(path)
+		data, err := fsutil.ReadFileLimited(path)
+		if err != nil {
+			return nil, appcontracts.NewFileError("read control file", path, err)
+		}
+		ctl, err := l.loadOne(path, data)
 		if err != nil {
 			return nil, fmt.Errorf("control %q: %w", path, err)
 		}
@@ -176,14 +180,9 @@ func isCwdEquivalent(p string) bool {
 	return cleaned == "." || cleaned == "./"
 }
 
-// loadOne performs IO, schema validation, unmarshal, and semantic enrichment
+// loadOne performs schema validation, unmarshal, and semantic enrichment
 // for a single control file.
-func (l *ControlLoader) loadOne(path string) (policy.ControlDefinition, error) {
-	data, err := fsutil.ReadFileLimited(path)
-	if err != nil {
-		return policy.ControlDefinition{}, fmt.Errorf("read control file %s: %w", path, err)
-	}
-
+func (l *ControlLoader) loadOne(path string, data []byte) (policy.ControlDefinition, error) {
 	issues, err := l.validator.ValidateControlYAML(data, contractvalidator.WithPrefix(path))
 	if err != nil {
 		return policy.ControlDefinition{}, fmt.Errorf("schema validation error: %w", err)

@@ -58,7 +58,7 @@ type TemplateRenderer struct {
 // Render implements Renderer.
 func (t TemplateRenderer) Render(w io.Writer, payload renderPayload) error {
 	if err := t.exec(w, t.template, payload.report); err != nil {
-		return fmt.Errorf("execute output template: %w", err)
+		return err
 	}
 	return nil
 }

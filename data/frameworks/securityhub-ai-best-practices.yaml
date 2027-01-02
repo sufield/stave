@@ -2,7 +2,7 @@
 # Source: docs.aws.amazon.com/securityhub/latest/userguide/standards-ai-security.html
 # 31 automated controls across Bedrock, Bedrock AgentCore, and SageMaker.
 #
-# Format: stave catalog gaps compatible
+# Format: stave-author catalog gaps compatible
 name: AWS Security Hub AI Security Best Practices v1.0.0
 version: "1.0.0"
 source: "arn:aws:securityhub:::standards/ai-security-best-practices/v/1.0.0"

@@ -9,9 +9,8 @@ description: >
   attacker with ec2-instance-connect:SendSerialConsoleSSHPublicKey
   permission and instance-level access can use serial console to
   interact with the instance OS outside the network path that
-  monitoring tools observe. This gap was discovered through
-  cross-cloud transposition — GCP has serial port access, and AWS
-  offers the same capability via EnableSerialConsoleAccess.
+  monitoring tools observe. AWS turns it on with
+  EnableSerialConsoleAccess.
   Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
 domain: exposure
 severity: medium

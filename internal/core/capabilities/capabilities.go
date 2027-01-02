@@ -2,7 +2,7 @@
 // capability strings that chains use in preconditions and
 // postconditions. The vocabulary lives here (catalog layer) rather
 // than in internal/core/ so that adding a capability for a new
-// domain — AWS, M365, Cloudflare, EKS, GCP, Azure, GitHub, or
+// domain — AWS, M365, Cloudflare, EKS, GitHub, or
 // anything else — never requires touching the engine.
 //
 // Adding a capability:

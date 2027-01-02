@@ -25,6 +25,7 @@ import (
 
 	"github.com/sufield/stave/cmd/cmdutil"
 	"github.com/sufield/stave/internal/cli/ui"
+	"github.com/sufield/stave/internal/core/contracts"
 )
 
 func init() {
@@ -148,7 +149,7 @@ Exit codes:
 		SilenceErrors: true,
 		RunE: func(_ *cobra.Command, args []string) error {
 			if err := os.MkdirAll(args[0], 0o750); err != nil {
-				return fmt.Errorf("create man directory: %w", err)
+				return contracts.NewFileError("create folder", args[0], err)
 			}
 			header := &doc.GenManHeader{
 				Title:   "STAVE",
@@ -157,7 +158,7 @@ Exit codes:
 				Manual:  "Stave Manual",
 			}
 			if err := doc.GenManTree(root, header, args[0]); err != nil {
-				return fmt.Errorf("generate man pages: %w", err)
+				return contracts.NewFileError("write man pages to", args[0], err)
 			}
 			return nil
 		},

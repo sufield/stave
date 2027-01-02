@@ -21,22 +21,28 @@ import (
 )
 
 // Apply runs Stave's control evaluation against the snapshots in
-// cfg.SnapshotsDir and returns the typed assessment. Equivalent to
-// `./stave apply` on the command line, minus CLI concerns
-// (formatting, output paths).
+// cfg.SnapshotsDir, or against the one snapshot in cfg.Snapshot, and returns
+// the typed assessment. Equivalent to `./stave apply` on the command line,
+// minus CLI concerns (formatting, output paths).
 //
-// CLI callers that need the full *evaluation.ComplianceReport (for
-// rendering SARIF / JSON / text output) should use
-// pkg/stave/cliapi.Apply instead — that path returns both the
-// trimmed public Assessment and the raw internal report.
-// Callers: outside this repository, in bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight, semantic-diff.
+// No findings doesn't mean safe. Call a result clean only when these are all empty:
+// Findings, ChainFindings, WithinLimit, Indeterminate, UndecidedMarkers,
+// UncheckedChains, UnevaluatedAssets, UnlistedKinds, UnreadPolicies and
+// SilentRiskControls. Then look at Scope and ExemptedAssets: they name what you
+// left out yourself. Findings also lists the ones that somebody accepted; see
+// [Finding.IsSuppressed].
+//
+// A wrong cfg gives an error that wraps [ErrInvalidInput]. Calls may run in
+// parallel, each with its own cfg.Snapshot; they may share a CacheDir.
 func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 	r, err := run(ctx, cfg)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("stave.Apply: %w", err)
 	}
-	a := buildAssessment(r.Report, r.Controls)
-	a.SilentRiskControls = convertSilentRisks(r.SilentRiskControls)
+	a, err := buildAssessment(r.Report, r.Controls, r.SilentRiskControls)
+	if err != nil {
+		return nil, fmt.Errorf("stave.Apply: %w", err)
+	}
 	return a, nil
 }
 
@@ -49,20 +55,24 @@ func Apply(ctx context.Context, cfg Config) (*Assessment, error) {
 func ApplyJSON(ctx context.Context, cfg Config) ([]byte, error) {
 	r, err := run(ctx, cfg)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("stave.ApplyJSON: %w", err)
 	}
 	out, err := applycmd.RenderJSON(ctx, r.Report, r.Controls)
 	if err != nil {
-		return nil, fmt.Errorf("render out.v0.1: %w", err)
+		return nil, fmt.Errorf("stave.ApplyJSON: render out.v0.1: %w", err)
 	}
 	return out, nil
 }
 
+// run is the evaluation behind Apply, ApplyJSON and ExtractFacts. They add their
+// own name to its errors.
 func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
-	if (cfg.SnapshotsDir == "") == (cfg.Snapshot == nil) {
-		return nil, errors.New("stave.Apply: set exactly one of Config.SnapshotsDir and Config.Snapshot")
+	if err := cfg.validate(); err != nil {
+		return nil, err
 	}
-
+	if err := ctx.Err(); err != nil {
+		return nil, err //nolint:wrapcheck // the caller adds the function's name
+	}
 	controls, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)
 	if err != nil {
 		return nil, fmt.Errorf("select controls: %w", err)
@@ -71,18 +81,16 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 	if err != nil {
 		return nil, fmt.Errorf("select chains: %w", err)
 	}
-	in := applyInputs(cfg, controls, chains)
-	if cfg.Snapshot != nil {
-		repo, repoErr := observations.NewStdinObservationLoader(nil, cfg.Snapshot)
-		if repoErr != nil {
-			return nil, fmt.Errorf("read snapshot: %w", repoErr)
-		}
-		in.SnapshotsDir = "-"
-		in.ObservationRepo = repo
+	in, err := applyInputs(cfg, controls, chains)
+	if err != nil {
+		return nil, err
 	}
 	r, err := applycore.Run(ctx, in)
 	if err != nil {
 		return nil, fmt.Errorf("run: %w", err)
+	}
+	if r == nil || r.Report == nil {
+		return nil, errors.New("the evaluation gave no report; this is a bug in Stave")
 	}
 	return r, nil
 }
@@ -91,19 +99,19 @@ func run(ctx context.Context, cfg Config) (*applycore.Result, error) {
 //
 // The rule configs and Tracer are aliased types — they pass through
 // unchanged. Library callers may leave them nil.
-func applyInputs(cfg Config, controls controlset.Spec, chains []string) applycore.Inputs {
+func applyInputs(cfg Config, controls controlset.Spec, chains []string) (applycore.Inputs, error) {
 	// The engine falls back to the latest snapshot's time when no time is
 	// set. The library promises the current time, as the CLI does.
 	evalTime := cfg.EvalTime
 	if evalTime.IsZero() {
-		evalTime = time.Now().UTC()
+		evalTime = time.Now()
 	}
-	return applycore.Inputs{
+	in := applycore.Inputs{
 		SnapshotsDir:        cfg.SnapshotsDir,
 		Controls:            controls,
 		ChainSources:        chains,
 		MaxUnsafe:           cmp.Or(cfg.MaxUnsafe, applycore.DefaultMaxUnsafe),
-		EvalTime:            evalTime,
+		EvalTime:            evalTime.UTC(),
 		ExemptionRules:      cfg.ExemptionRules,
 		AcknowledgmentRules: cfg.AcknowledgmentRules,
 		ExceptionRules:      cfg.ExceptionRules,
@@ -112,13 +120,19 @@ func applyInputs(cfg Config, controls controlset.Spec, chains []string) applycor
 		SkipChains:          cfg.SkipChains,
 		ControlIDPrefix:     cfg.ControlIDPrefix,
 	}
+	if cfg.Snapshot != nil {
+		repo, err := observations.NewStdinObservationLoader(nil, cfg.Snapshot)
+		if err != nil {
+			return in, fmt.Errorf("read snapshot: %w", err)
+		}
+		in.SnapshotsDir = "-"
+		in.ObservationRepo = repo
+	}
+	return in, nil
 }
 
-// buildAssessment converts a *evaluation.ComplianceReport plus its
-// active controls into the public *Assessment shape. Exported
-// because pkg/stave/cliapi.Apply uses it after running its own
-// orchestration; library consumers building Assessments from
-// arbitrary reports may also call it directly.
+// buildAssessment converts the result of a run into the public *Assessment
+// shape.
 //
 // Each Finding's [Finding.ContributingFactIDs] is copied from the
 // internal evaluation.Finding when present. applycore.Run stamps
@@ -127,9 +141,10 @@ func applyInputs(cfg Config, controls controlset.Spec, chains []string) applycor
 // that construct a ComplianceReport themselves may leave the
 // internal field empty (the public Finding's slice will be nil)
 // without breaking the call.
-func buildAssessment(report *evaluation.ComplianceReport, controls []policy.ControlDefinition) *Assessment {
-	if report == nil {
-		return nil
+func buildAssessment(report *evaluation.ComplianceReport, controls []policy.ControlDefinition, silent []applycore.SilentRiskControl) (*Assessment, error) {
+	coverage, err := buildCoverage(controls)
+	if err != nil {
+		return nil, err
 	}
 	return &Assessment{
 		SchemaVersion: string(kernel.SchemaOutput),
@@ -139,15 +154,22 @@ func buildAssessment(report *evaluation.ComplianceReport, controls []policy.Cont
 			EvalTime:     report.Run.EvalTime,
 			MaxUnsafe:    time.Duration(report.Run.MaxUnsafeDuration),
 		},
-		UnevaluatedAssets: convertUnevaluatedAssets(report.UnevaluatedAssets),
-		Findings:          convertFindings(report.Findings),
-		MarkerFindings:    convertFindings(report.MarkerFindings),
-		Issues:            report.Issues,
-		Coverage:          buildCoverage(controls),
-		ChainFindings:     convertChainFindings(report.ChainFindings),
-		UncheckedChains:   convertUncheckedChains(report.UncheckedChains),
-		Indeterminate:     convertFindings(report.IndeterminateFindings),
-	}
+		UnevaluatedAssets:  convertUnevaluatedAssets(report.UnevaluatedAssets),
+		Findings:           convertFindings(report.Findings),
+		MarkerFindings:     convertFindings(report.MarkerFindings),
+		Issues:             append([]Issue{}, report.Issues...), // empty, never nil
+		Coverage:           coverage,
+		SilentRiskControls: convertSilentRisks(silent),
+		ChainFindings:      convertChainFindings(report.ChainFindings),
+		UncheckedChains:    convertUncheckedChains(report.UncheckedChains),
+		Indeterminate:      convertFindings(report.IndeterminateFindings),
+		WithinLimit:        append([]ThresholdItem{}, report.WithinLimit...), // empty, never nil
+		UndecidedMarkers:   convertFindings(report.UndecidedMarkers),
+		UnlistedKinds:      append([]UnlistedKind{}, report.UnlistedKinds...), // empty, never nil
+		Scope:              report.Scope,
+		ExemptedAssets:     append([]ExemptedAsset{}, report.ExemptedAssets...), // empty, never nil
+		UnreadPolicies:     append([]UnreadPolicy{}, report.UnreadPolicies...),  // empty, never nil
+	}, nil
 }
 
 // convertChainFindings copies compound-finding records from the
@@ -284,15 +306,14 @@ func remediationSpecFor(f *evaluation.Finding) policy.RemediationSpec {
 // buildCoverage builds the per-tool, per-domain coverage posture
 // using the same path the CLI uses: load the embedded alternative-
 // tool inventories and aggregate them against the active controls.
-// Inventory load errors are treated as absence — coverage posture
-// is decorative, not foundational.
-func buildCoverage(controls []policy.ControlDefinition) CoveragePosture {
+// The inventories are part of the program, so an error is a bug in Stave.
+func buildCoverage(controls []policy.ControlDefinition) (CoveragePosture, error) {
 	if len(controls) == 0 {
-		return CoveragePosture{}
+		return CoveragePosture{}, nil
 	}
 	inventories, err := covadapter.LoadEmbedded()
 	if err != nil {
-		return CoveragePosture{}
+		return CoveragePosture{}, fmt.Errorf("load the built-in tool inventories: %w", err)
 	}
-	return coverage.BuildCoverageIndex(controls, inventories)
+	return coverage.BuildCoverageIndex(controls, inventories), nil
 }

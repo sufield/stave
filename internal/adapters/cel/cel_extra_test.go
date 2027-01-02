@@ -215,9 +215,7 @@ func TestCompile_EmptyPredicate(t *testing.T) {
 // TestCompile_EmptyFieldRule pins the new contract: a rule with an
 // empty field is a defect (the rule does nothing). The compiler
 // errors instead of returning the empty string and letting
-// predicateToExpr filter it out silently. Identity-shorthand
-// (any_identity_match) is the documented exception and still
-// compiles when field is empty.
+// predicateToExpr filter it out silently.
 func TestCompile_EmptyFieldRule(t *testing.T) {
 	t.Parallel()
 	compiler, err := NewCompiler()

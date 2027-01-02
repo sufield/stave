@@ -51,7 +51,9 @@ description: |-
       2   - Invalid input or configuration error
       3   - Policy failed; violations detected
       4   - Internal error
-      5   - No violations, but indeterminate results (data missing): not a pass
+      5   - No violations, but not a pass: results are indeterminate (data missing), or the
+            asset of a baseline finding is missing from the newest snapshot, or a
+            baseline chain is undecided
       130 - Interrupted (SIGINT)
 
     Offline-only: reads local files; makes zero network connections; no cloud credentials.

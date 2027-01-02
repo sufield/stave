@@ -1698,7 +1698,7 @@ OpenSearch domain has time-series index pattern (e.g., `logs-2026.01.01`, `metri
 
 OpenSearch domain SAML configuration's IdP metadata signing certificate is expired or expires within 30 days. SAML responses signed by the IdP fail validation; users cannot log in. SAML metadata must be re-imported when the IdP rotates its signing cert. Operators rarely automate this; when the cert expires, it's a hard outage with login failures across the org.
 
-**Remediation:** Re-import the IdP's current SAML metadata XML via UpdateDomainConfig --advanced-security- options. Set up an EventBridge / EWS reminder 30 days before each expiry; some IdPs (Okta, Azure AD) offer auto-rotation feeds the domain can subscribe to.
+**Remediation:** Re-import the IdP's current SAML metadata XML via UpdateDomainConfig --advanced-security- options. Set up an EventBridge / EWS reminder 30 days before each expiry; some IdPs (Okta, Microsoft Entra ID) offer auto-rotation feeds the domain can subscribe to.
 
 ---
 

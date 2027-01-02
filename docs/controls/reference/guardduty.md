@@ -44,7 +44,7 @@ GuardDuty ECS Runtime Monitoring must be enabled to detect runtime threats in co
 - **Domain:** detection
 - **Compliance:** nist_800_53_r5: SI-4; soc2: CC7.1;
 
-GuardDuty EKS Audit Log Monitoring must be enabled to detect suspicious Kubernetes API activity — anonymous access, privilege escalation attempts, pod creation from unusual principals, and access from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector and from EKS Runtime Monitoring (CTL.GUARDDUTY.ECS.RUNTIME.001). An account running EKS clusters with GuardDuty enabled but EKS Protection disabled misses Kubernetes-layer threats entirely. Part of the GuardDuty per-feature protection family discovered through cross-cloud transposition from Azure Defender for Containers.
+GuardDuty EKS Audit Log Monitoring must be enabled to detect suspicious Kubernetes API activity — anonymous access, privilege escalation attempts, pod creation from unusual principals, and access from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector and from EKS Runtime Monitoring (CTL.GUARDDUTY.ECS.RUNTIME.001). An account running EKS clusters with GuardDuty enabled but EKS Protection disabled misses Kubernetes-layer threats entirely. Part of the GuardDuty per-feature protection family.
 
 **Remediation:** Enable EKS Protection on the GuardDuty detector: aws guardduty update-detector --detector-id <id> --features Name=EKS_AUDIT_LOGS,Status=ENABLED.
 
@@ -163,7 +163,7 @@ Organization SCPs must deny guardduty:CreateIPSet and guardduty:UpdateIPSet for 
 - **Domain:** detection
 - **Compliance:** nist_800_53_r5: SI-4; soc2: CC7.1;
 
-GuardDuty Lambda Protection must be enabled to monitor Lambda function network activity for suspicious patterns — connections to known malicious endpoints, DNS queries to crypto-mining pools, and unusual outbound traffic. This is a separate feature toggle from the base GuardDuty detector. An account running Lambda functions with GuardDuty enabled but Lambda Protection disabled misses serverless-layer network threats. Part of the GuardDuty per-feature protection family discovered through cross-cloud transposition from Azure Defender for App Service.
+GuardDuty Lambda Protection must be enabled to monitor Lambda function network activity for suspicious patterns — connections to known malicious endpoints, DNS queries to crypto-mining pools, and unusual outbound traffic. This is a separate feature toggle from the base GuardDuty detector. An account running Lambda functions with GuardDuty enabled but Lambda Protection disabled misses serverless-layer network threats. Part of the GuardDuty per-feature protection family.
 
 **Remediation:** Enable Lambda Protection on the GuardDuty detector: aws guardduty update-detector --detector-id <id> --features Name=LAMBDA_NETWORK_LOGS,Status=ENABLED.
 
@@ -253,7 +253,7 @@ GuardDuty is managed from the management account because no delegated administra
 - **Domain:** detection
 - **Compliance:** nist_800_53_r5: SI-4; soc2: CC7.1;
 
-GuardDuty RDS Protection must be enabled to monitor RDS login activity for anomalous access patterns — brute-force login attempts, access from unusual geolocations, and logins from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector. An account running RDS instances with GuardDuty enabled but RDS Protection disabled misses database-layer authentication threats. Part of the GuardDuty per-feature protection family discovered through cross-cloud transposition from Azure Defender for Databases.
+GuardDuty RDS Protection must be enabled to monitor RDS login activity for anomalous access patterns — brute-force login attempts, access from unusual geolocations, and logins from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector. An account running RDS instances with GuardDuty enabled but RDS Protection disabled misses database-layer authentication threats. Part of the GuardDuty per-feature protection family.
 
 **Remediation:** Enable RDS Protection on the GuardDuty detector: aws guardduty update-detector --detector-id <id> --features Name=RDS_LOGIN_EVENTS,Status=ENABLED.
 
@@ -298,7 +298,7 @@ GuardDuty Runtime Monitoring must be enabled to detect runtime threats across EC
 - **Domain:** detection
 - **Compliance:** nist_800_53_r5: SI-4; soc2: CC7.1;
 
-GuardDuty S3 Protection must be enabled to monitor S3 data-plane events for suspicious access patterns — anomalous data retrieval, access from unusual geolocations, and API calls from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector. An account with GuardDuty enabled but S3 Protection disabled has a false sense of coverage — the detector analyzes CloudTrail management events and VPC flow logs but ignores S3 data access entirely. This gap was discovered through cross-cloud transposition from Azure Defender for Storage, which has an explicit per-resource-type enable/disable toggle. The same pattern applies to all GuardDuty feature toggles: EKS audit, Lambda network activity, RDS login events.
+GuardDuty S3 Protection must be enabled to monitor S3 data-plane events for suspicious access patterns — anomalous data retrieval, access from unusual geolocations, and API calls from known malicious IPs. This is a separate feature toggle from the base GuardDuty detector. An account with GuardDuty enabled but S3 Protection disabled has a false sense of coverage — the detector analyzes CloudTrail management events and VPC flow logs but ignores S3 data access entirely. The same pattern applies to all GuardDuty feature toggles: EKS audit, Lambda network activity, RDS login events.
 
 **Remediation:** Enable S3 Protection on the GuardDuty detector: aws guardduty update-detector --detector-id <id> --data-sources S3Logs={Enable=true}. This adds S3 data event analysis to the existing detector without requiring additional CloudTrail configuration.
 

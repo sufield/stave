@@ -10,8 +10,7 @@ description: >
   (CTL.GUARDDUTY.ECS.RUNTIME.001). An account running EKS clusters
   with GuardDuty enabled but EKS Protection disabled misses
   Kubernetes-layer threats entirely. Part of the GuardDuty
-  per-feature protection family discovered through cross-cloud
-  transposition from Azure Defender for Containers.
+  per-feature protection family.
 domain: detection
 severity: medium
 compliance:

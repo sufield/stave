@@ -3,6 +3,7 @@ package controldef
 import (
 	"cmp"
 	"fmt"
+	"reflect"
 	"slices"
 
 	"github.com/sufield/stave/internal/core/predicate"
@@ -128,6 +129,12 @@ func (r *PredicateRule) collect(ctx *EvalContext, misconfigurations []Misconfigu
 		if pVal, ok := ctx.Params.Get(string(r.ValueFromParam)); ok {
 			unsafeVal = pVal
 		}
+	}
+
+	// An asset's own id, type and vendor are named string types. Report a plain
+	// string, as for any other field.
+	if rv := reflect.ValueOf(val); rv.Kind() == reflect.String {
+		val = rv.String()
 	}
 
 	// An object compared with "" only asks whether it was collected.

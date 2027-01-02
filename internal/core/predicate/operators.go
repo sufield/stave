@@ -3,6 +3,7 @@ package predicate
 import (
 	"cmp"
 	"slices"
+	"strings"
 )
 
 // Operator identifies a predicate comparison operator used in control rules.
@@ -42,15 +43,8 @@ const (
 	// OpContains matches when the field value contains a substring or element.
 	OpContains Operator = "contains"
 	// OpAnyMatch matches when any element in a list satisfies the condition.
-	// Requires an explicit `field` referencing the list to iterate. See
-	// OpAnyIdentityMatch for the identity-iterating shorthand.
+	// Requires an explicit `field` referencing the list to iterate.
 	OpAnyMatch Operator = "any_match"
-	// OpAnyIdentityMatch is the explicit form of "iterate the asset's
-	// identities list and apply the nested predicate to each
-	// identity." Equivalent to writing
-	//   { field: identities, op: any_match, value: { ... } }
-	// but more readable for the common identity-traversal case.
-	OpAnyIdentityMatch Operator = "any_identity_match"
 	// OpAnyInField matches when the field is a list containing at least one
 	// element that also appears in another field's list. Used for
 	// list-intersects-list checks where one side is typically a params
@@ -68,7 +62,7 @@ var supportedOps = func() []Operator {
 		OpEq, OpNe, OpGt, OpLt, OpGte, OpLte,
 		OpMissing, OpPresent, OpIn, OpListEmpty,
 		OpNotSubsetOfField, OpNeqField, OpNotInField,
-		OpContains, OpAnyMatch, OpAnyIdentityMatch, OpAnyInField,
+		OpContains, OpAnyMatch, OpAnyInField,
 	}
 	slices.SortFunc(ops, func(a, b Operator) int {
 		return cmp.Compare(string(a), string(b))
@@ -82,7 +76,7 @@ func IsSupported(op Operator) bool {
 	case OpEq, OpNe, OpGt, OpLt, OpGte, OpLte,
 		OpMissing, OpPresent, OpIn, OpListEmpty, OpContains,
 		OpNeqField, OpNotInField, OpNotSubsetOfField,
-		OpAnyMatch, OpAnyIdentityMatch, OpAnyInField:
+		OpAnyMatch, OpAnyInField:
 		return true
 	}
 	return false
@@ -110,8 +104,23 @@ func (p ParamRef) IsZero() bool { return p == "" }
 // field is absent. For the others a missing field leaves the result unknown.
 func DecidesOnAbsence(op Operator) bool {
 	switch op {
-	case OpMissing, OpPresent, OpAnyIdentityMatch:
+	case OpMissing, OpPresent:
 		return true
 	}
 	return false
+}
+
+// OfAsset joins a field and the asset that lacks it, in the name of missing
+// data that isn't on the asset that is checked: "network.cidr_block of subnet-1".
+const OfAsset = " of "
+
+// MaskAssets returns the names of missing fields with the assets in them masked.
+func MaskAssets(fields []string, mask func(string) string) []string {
+	out := slices.Clone(fields)
+	for i, f := range out {
+		if name, id, ok := strings.Cut(f, OfAsset); ok {
+			out[i] = name + OfAsset + mask(id)
+		}
+	}
+	return out
 }

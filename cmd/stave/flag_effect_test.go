@@ -23,7 +23,7 @@ type flagRun struct {
 	base    string // replaces the command's line in flagBases; none for no arguments
 	without string
 	with    string
-	error   string // with must stop with exit 2 or 4 and say this
+	error   string // with must stop with exit 2 and say this
 	reason  string // why no run can show the effect
 }
 
@@ -132,7 +132,7 @@ var flagRuns = map[string]flagRun{
 	"stave diagnose bisect --format":           {with: "--format json"},
 	"stave diagnose bisect --mode":             {with: "--mode scan"},
 	"stave diagnose bisect --observations":     {with: "--observations obs1"},
-	"stave diagnose bisect --resource":         {with: "--resource nothing"},
+	"stave diagnose bisect --resource":         {with: "--resource arn:aws:s3:::canary-phi-bucket"},
 
 	"stave diagnose control --controls":         {base: "CTL.S3.PUBLIC.001", with: "--controls controls", error: "CTL.S3.PUBLIC.001"},
 	"stave diagnose control --exclude-controls": {with: "--exclude-controls CTL.TEST.REGION.001", error: "CTL.TEST.REGION.001"},
@@ -160,8 +160,8 @@ var flagRuns = map[string]flagRun{
 	"stave diagnose trace --format":           {with: "--format json"},
 	"stave diagnose trace --observation":      {with: "--observation other/a.json"},
 
-	"stave diff --asset-id":         {base: drift, with: "--asset-id nothing"},
-	"stave diff --asset-type":       {base: drift, with: "--asset-type nothing"},
+	"stave diff --asset-id":         {base: drift, with: "--asset-id canary-phi-bucket"},
+	"stave diff --asset-type":       {base: drift, with: "--asset-type aws_s3_bucket"},
 	"stave diff --change-type":      {base: drift, with: "--change-type PROVISIONED"},
 	"stave diff --controls":         {with: "--controls builtin"},
 	"stave diff --drift":            {base: none, without: "none.json now.json", with: "obs1/a.json other/a.json --drift"},
@@ -274,7 +274,7 @@ func flagFixture(t *testing.T) string {
 	write("obs3/a.json", safe(first))
 	write("obs3/b.json", second)
 	write("other/a.json", safe(first))
-	write("chains/README.md", "no chains")
+	write("chains/own.yaml", "id: own_chain\nname: Own chain\ndescription: Test chain.\nseverity: high\nescalation_threshold: 2\ncontrols:\n  - CTL.TEST.LIMIT.001\n  - CTL.TEST.REGION.001\n")
 
 	// Evaluations with and without findings, and the baselines of both.
 	for name, obs := range map[string]string{"now": "obs", "none": "other"} {
@@ -391,11 +391,11 @@ func TestEveryFlagHasAnEffect(t *testing.T) {
 				without, with := strings.Join([]string{prefix, base, tc.without}, " "), strings.Join([]string{prefix, base, tc.with}, " ")
 				codeBefore, before := run(t, without)
 				codeAfter, after := run(t, with)
-				failed := slices.Contains([]int{2, 4}, codeAfter)
+				failed := codeAfter == 2 || codeAfter == 4
 				if codeBefore == codeAfter && before == after {
 					t.Errorf("no effect: exit %d for both\n  %s\n  %s\n%.800s", codeAfter, without, with, after)
 				}
-				if failed != (tc.error != "") || !strings.Contains(after, tc.error) {
+				if failed != (tc.error != "") || codeAfter == 4 || !strings.Contains(after, tc.error) {
 					t.Errorf("exit %d, want an error with %q:\n  %s\n%.1500s", codeAfter, tc.error, with, after)
 				}
 			})

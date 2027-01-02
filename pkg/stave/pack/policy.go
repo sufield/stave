@@ -25,7 +25,6 @@ type iamStatement struct {
 // invocation (e.g., "aws iam list-roles") is converted to its IAM
 // action (e.g., "iam:ListRoles"). The resulting policy grants
 // least-privilege read-only access for Stave's collection needs.
-// Callers: outside this repository, in stave-collect.
 func SynthesizePolicy(apiCalls []ServiceCalls) ([]byte, error) {
 	actions := extractIAMActions(apiCalls)
 	if len(actions) == 0 {

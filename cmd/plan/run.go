@@ -127,6 +127,9 @@ func runPreview(ctx context.Context, out io.Writer, o *options) error {
 		for _, m := range metas {
 			add([]string{m.ID})
 		}
+		if err = applyops.CheckServices(o.services, controlIDs); err != nil {
+			return err //nolint:wrapcheck // names the service and carries the fix.
+		}
 		services = o.services
 	}
 

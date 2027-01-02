@@ -19,7 +19,7 @@ func TestClassifyControlID(t *testing.T) {
 			want: ClassPublicExposure,
 		},
 		{
-			name: "Azure storage public exposure",
+			name: "blob public exposure",
 			id:   ControlID("CTL.BLOB.PUBLIC.001"),
 			want: ClassPublicExposure,
 		},

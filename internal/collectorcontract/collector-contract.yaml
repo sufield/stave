@@ -13526,7 +13526,7 @@ contracts:
   - field: identity.trust.oidc.is_ci_provider
     type: boolean
     postcondition: >
-      True if the OIDC provider URL matches a known CI/CD provider. Known CI providers: token.actions.githubusercontent.com (GitHub Actions), gitlab.com (GitLab CI), api.bitbucket.org/2.0 (Bitbucket Pipelines), oidc.circleci.com (CircleCI), app.terraform.io (Terraform Cloud / HCP Terraform), app.harness.io (Harness). Cognito user pools, Google Workspace, Azure AD / Entra ID, and other non-CI OIDC providers MUST be false. Derived from the OIDC provider URL in the trust policy Federated principal.
+      True if the OIDC provider URL matches a known CI/CD provider. Known CI providers: token.actions.githubusercontent.com (GitHub Actions), gitlab.com (GitLab CI), api.bitbucket.org/2.0 (Bitbucket Pipelines), oidc.circleci.com (CircleCI), app.terraform.io (Terraform Cloud / HCP Terraform), app.harness.io (Harness). Cognito user pools, Google Workspace, Microsoft Entra ID, and other non-CI OIDC providers MUST be false. Derived from the OIDC provider URL in the trust policy Federated principal.
     consumers:
       - CTL.IAM.TRUST.OIDC.ORGWILDCARD.001
       - CTL.IAM.TRUST.OIDC.UNSCOPED.001
@@ -21060,7 +21060,7 @@ contracts:
   - field: storage.access.public_list
     type: boolean
     postcondition: >
-      True if anonymous principals can list the bucket's objects: a policy or ACL grants s3:ListBucket (or READ on the bucket) to everyone and Block Public Access does not neutralize it (GCS: storage.objects.list for allUsers or allAuthenticatedUsers).
+      True if anonymous principals can list the bucket's objects: a policy or ACL grants s3:ListBucket (or READ on the bucket) to everyone and Block Public Access does not neutralize it.
     consumers:
       - CTL.S3.PUBLIC.002
       - CTL.S3.PUBLIC.LIST.001
@@ -21070,7 +21070,7 @@ contracts:
   - field: storage.access.public_read
     type: boolean
     postcondition: >
-      True if anonymous principals can read objects in the bucket: a bucket policy or ACL grants read to everyone (Principal "*" without restricting conditions, or the AllUsers/AuthenticatedUsers grantee) and Block Public Access does not neutralize it. Derived from s3:GetBucketPolicy, s3:GetBucketAcl and s3:GetPublicAccessBlock (GCS: allUsers or allAuthenticatedUsers in the IAM policy).
+      True if anonymous principals can read objects in the bucket: a bucket policy or ACL grants read to everyone (Principal "*" without restricting conditions, or the AllUsers/AuthenticatedUsers grantee) and Block Public Access does not neutralize it. Derived from s3:GetBucketPolicy, s3:GetBucketAcl and s3:GetPublicAccessBlock.
     consumers:
       - CTL.S3.CDN.BYPASS.001
       - CTL.S3.ENCRYPT.PUBLIC.COMPOUND.001
@@ -21646,7 +21646,7 @@ contracts:
   - field: storage.logging.enabled
     type: boolean
     postcondition: >
-      True if server access logging is configured for the bucket: s3:GetBucketLogging returns LoggingEnabled (S3), or the bucket has a logging configuration (GCS). False when it is not configured. Controls on the log destination use true as a guard.
+      True if server access logging is configured for the bucket: s3:GetBucketLogging returns LoggingEnabled. False when it is not configured. Controls on the log destination use true as a guard.
     consumers:
       - CTL.S3.ACCESSLOG.DESTINATION.001
       - CTL.S3.LOG.001
@@ -22017,7 +22017,7 @@ contracts:
   - field: storage.versioning.enabled
     type: boolean
     postcondition: >
-      True if object versioning is on: s3:GetBucketVersioning Status "Enabled" ("Suspended" or unset is false), or versioning.enabled on a GCS bucket.
+      True if object versioning is on: s3:GetBucketVersioning Status "Enabled" ("Suspended" or unset is false).
     consumers:
       - CTL.S3.MFADELETE.001
       - CTL.S3.VERSION.001

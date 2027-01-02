@@ -32,7 +32,7 @@
         "source_type": {
           "type": "string",
           "title": "Source Type",
-          "description": "Source type identifier indicating the extraction method (e.g., aws.config_api, gcp.asset_inventory, custom.script)."
+          "description": "Source type identifier indicating the extraction method (e.g., aws.config_api, m365.graph_api, custom.script)."
         },
         "tool": {
           "type": "string",
@@ -47,7 +47,7 @@
         "provider": {
           "type": "string",
           "title": "Provider Name",
-          "description": "Cloud or infrastructure provider name (e.g., aws, gcp, azure)."
+          "description": "Cloud or infrastructure provider name (e.g., aws, m365, kubernetes)."
         },
         "provider_version": {
           "type": "string",
@@ -137,7 +137,7 @@
           "type": "string",
           "minLength": 1,
           "title": "Asset Vendor",
-          "description": "Cloud vendor or platform that provides this asset (e.g., aws, gcp, azure)."
+          "description": "Cloud vendor or platform that provides this asset (e.g., aws, m365, kubernetes)."
         },
         "properties": {
           "type": "object",
@@ -7212,7 +7212,7 @@
           "type": "string",
           "minLength": 1,
           "title": "Identity Vendor",
-          "description": "Cloud vendor or platform that manages this identity (e.g., aws, gcp, azure)."
+          "description": "Cloud vendor or platform that manages this identity (e.g., aws, m365, kubernetes)."
         },
         "properties": {
           "type": "object",

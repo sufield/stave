@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/sufield/stave/internal/adapters/output"
 	appbisect "github.com/sufield/stave/internal/app/bisect"
 	"github.com/sufield/stave/internal/core/asset"
+	"github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/evaluation/engine"
@@ -54,7 +56,7 @@ type BisectOutput struct {
 // BisectControl binary-searches (or linearly scans) a timestamped snapshot
 // archive to find when a single control was first violated, and renders the
 // transition report as "text"/"" or "json". An unknown format wraps
-// [ErrInvalidInput] (exit 2); all other failures stay plain (exit 4). It is
+// [ErrInvalidInput] (exit 2), and so does an unknown control or asset. It is
 // the library entry point behind `stave diagnose bisect`.
 func BisectControl(ctx context.Context, in BisectInput) (BisectOutput, error) {
 	mode, err := parseBisectMode(in.Mode)
@@ -70,12 +72,18 @@ func BisectControl(ctx context.Context, in BisectInput) (BisectOutput, error) {
 	targetID := in.ControlID
 	target, found := appbisect.FindControl(controls, targetID)
 	if !found {
-		return BisectOutput{}, fmt.Errorf("control %s not found in --controls %s", targetID, in.Controls)
+		return BisectOutput{}, contracts.NewFixableError(fmt.Errorf("control %s not found in %s", targetID, in.Controls),
+			"Correct --control-id (docs/controls/reference lists the built-in ones), or for a control of your own, give its folder with --controls.", "")
 	}
 
 	snapshots, err := appbisect.LoadSnapshotDir(fsutil.CleanUserPath(in.ObsDir), fsutil.ReadFileLimited, in.Logger)
 	if err != nil {
-		return BisectOutput{}, fmt.Errorf("load snapshot directory: %w", err)
+		return BisectOutput{}, err //nolint:wrapcheck // names the folder.
+	}
+
+	if in.ResourceARN != "" && !slices.ContainsFunc(snapshots, func(s asset.Snapshot) bool { _, ok := s.FindAsset(in.ResourceARN); return ok }) {
+		return BisectOutput{}, contracts.NewFixableError(fmt.Errorf("no snapshot has the asset %q", in.ResourceARN),
+			"Copy the value for --resource from an asset_id in the snapshots.", "")
 	}
 
 	var clock ports.Clock = ports.RealClock{}

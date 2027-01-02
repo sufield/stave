@@ -35,14 +35,13 @@ func loadSnapshots(ctx context.Context, dir string) ([]asset.Snapshot, error) {
 		return nil, fmt.Errorf("load snapshots: %w", err)
 	}
 	if len(res.Snapshots) == 0 {
-		return nil, fmt.Errorf("no snapshots found in %s", dir)
+		return nil, checkSnapshotsDir("the snapshot folder", dir)
 	}
 	return res.Snapshots, nil
 }
 
 // LoadSnapshots loads every observation snapshot from dir. Returns
 // an error if the directory holds no snapshots or cannot be read.
-// Callers: outside this repository, in stave-author.
 func LoadSnapshots(ctx context.Context, dir string) ([]asset.Snapshot, error) {
 	return loadSnapshots(ctx, dir)
 }

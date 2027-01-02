@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
+	appcontracts "github.com/sufield/stave/internal/core/contracts"
 	policy "github.com/sufield/stave/internal/core/controldef"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/platform/fsutil"
@@ -46,7 +47,7 @@ func LoadChains(dir string, registry policy.CapabilityRegistry) ([]policy.ChainD
 		path := filepath.Join(dir, entry.Name())
 		data, readErr := fsutil.ReadFileLimited(path)
 		if readErr != nil {
-			return nil, fmt.Errorf("read chain %q: %w", path, readErr)
+			return nil, appcontracts.NewFileError("read chain", path, readErr)
 		}
 
 		chain, parseErr := parseAndValidateChain(data, path, registry, idSources)

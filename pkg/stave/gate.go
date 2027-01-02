@@ -1,8 +1,8 @@
 package stave
 
 import (
+	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -165,7 +165,13 @@ func (r *GateResult) PassLabel() string {
 // fixtures at the path inputs.
 func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	if cfg.Policy == "" {
-		return nil, errors.New("stave.Gate: GateConfig.Policy is required")
+		return nil, fmt.Errorf("stave.Gate: GateConfig.Policy is not set: %w", ErrInvalidInput)
+	}
+	if cfg.Policy == GateFailOnOverdueUpcoming { // the only one that evaluates
+		err := cmp.Or(checkMaxUnsafe(cfg.MaxUnsafe), checkSnapshotsDir("ObservationsDir", cfg.ObservationsDir))
+		if err != nil {
+			return nil, fmt.Errorf("stave.Gate: %w", err)
+		}
 	}
 
 	controls, err := controlSpec(cfg.ControlsDir, cfg.ControlSources)
@@ -231,7 +237,7 @@ func Gate(ctx context.Context, cfg GateConfig) (*GateResult, error) {
 	}
 	resp, err := infragate.Evaluate(ctx, req, deps)
 	if err != nil {
-		return nil, fmt.Errorf("gate: %w", err)
+		return nil, fmt.Errorf("stave.Gate: %w", err)
 	}
 	return &GateResult{
 		Policy:            GatePolicy(resp.Policy),

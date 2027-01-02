@@ -9,8 +9,7 @@ description: >
   base GuardDuty detector. An account running RDS instances with
   GuardDuty enabled but RDS Protection disabled misses
   database-layer authentication threats. Part of the GuardDuty
-  per-feature protection family discovered through cross-cloud
-  transposition from Azure Defender for Databases.
+  per-feature protection family.
 domain: detection
 severity: medium
 compliance:

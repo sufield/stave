@@ -48,7 +48,7 @@ func RunDirectoryEvaluation(ctx context.Context, req DirectoryEvaluationRequest)
 	}
 	snapshots := loadResult.Snapshots
 	if len(snapshots) == 0 {
-		return nil, nil, fmt.Errorf("%w: no snapshots in %s", ErrNoSnapshots, req.ObservationsDir)
+		return nil, nil, noSnapshots("no .json files", req.ObservationsDir)
 	}
 
 	own := snapshots

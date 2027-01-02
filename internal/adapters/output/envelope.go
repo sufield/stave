@@ -30,6 +30,7 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 		IndeterminateFindings: toRemediationFindings(enriched.IndeterminateFindings),
 		UnevaluatedAssets:     enriched.Result.UnevaluatedAssets,
 		UnlistedKinds:         enriched.Result.UnlistedKinds,
+		UnreadPolicies:        enriched.Result.UnreadPolicies,
 		Assets:                enriched.Result.Assets,
 		MarkerFindings:        toRemediationFindings(enriched.MarkerFindings),
 		SkippedControls:       enriched.Result.SkippedControls,
@@ -47,6 +48,7 @@ func BuildAssessmentFromEnriched(enriched *appcontracts.EnrichedResult) *report.
 	out.IndeterminateOmitted = enriched.Result.Omitted.Indeterminate
 	out.UncheckedChainsOmitted = enriched.Result.Omitted.UncheckedChains
 	out.Scope = enriched.Result.Scope
+	out.EmptyLists = enriched.Result.EmptyLists
 	out.Extensions = enriched.Result.Metadata.ToExtensions()
 	out.CoveragePosture = enriched.CoveragePosture
 	h := crypto.NewHasher()

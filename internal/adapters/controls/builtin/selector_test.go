@@ -76,7 +76,7 @@ func TestSelector_Matches(t *testing.T) {
 	}{
 		{"match all tags", Selector{Tags: []string{"aws", "s3"}}, ctl, true},
 		{"match subset tag", Selector{Tags: []string{"aws"}}, ctl, true},
-		{"no match missing tag", Selector{Tags: []string{"aws", "gcp"}}, ctl, false},
+		{"no match missing tag", Selector{Tags: []string{"aws", "m365"}}, ctl, false},
 		{"no tags = match all", Selector{}, ctl, true},
 		{"severity exact", Selector{MinSeverity: policy.SeverityHigh}, ctl, true},
 		{"severity lower passes", Selector{MinSeverity: policy.SeverityMedium}, ctl, true},
@@ -112,7 +112,7 @@ func TestMatchesAny(t *testing.T) {
 
 	t.Run("one matches", func(t *testing.T) {
 		sels := []Selector{
-			{Tags: []string{"gcp"}},
+			{Tags: []string{"m365"}},
 			{Tags: []string{"aws"}},
 		}
 		if !MatchesAny(&ctl, sels) {
@@ -122,7 +122,7 @@ func TestMatchesAny(t *testing.T) {
 
 	t.Run("none match", func(t *testing.T) {
 		sels := []Selector{
-			{Tags: []string{"gcp"}},
+			{Tags: []string{"m365"}},
 			{MinSeverity: policy.SeverityCritical},
 		}
 		if MatchesAny(&ctl, sels) {

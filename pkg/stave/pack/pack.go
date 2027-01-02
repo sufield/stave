@@ -18,7 +18,6 @@ import (
 )
 
 // Pack is a named concern grouping plus its data requirements.
-// Callers: outside this repository, in stave-collect.
 type Pack struct {
 	Name         string       `yaml:"name"`
 	Title        string       `yaml:"title"`
@@ -39,7 +38,6 @@ type Selector struct {
 }
 
 // Requirements is the manifest: what data a snapshot must carry for this pack.
-// Callers: outside this repository, in stave-collect.
 type Requirements struct {
 	AWSAPICalls        []ServiceCalls `yaml:"aws_api_calls" json:"aws_api_calls"`
 	ObservationSignals []string       `yaml:"observation_signals" json:"observation_signals"`
@@ -47,13 +45,11 @@ type Requirements struct {
 }
 
 // HasAPICalls reports whether the requirements declare at least one AWS API call.
-// Callers: outside this repository, in stave-collect.
 func (r Requirements) HasAPICalls() bool {
 	return len(r.AWSAPICalls) > 0
 }
 
 // HasObservationSignals reports whether the requirements declare at least one observation signal.
-// Callers: outside this repository, in stave-collect.
 func (r Requirements) HasObservationSignals() bool {
 	return len(r.ObservationSignals) > 0
 }
@@ -66,7 +62,6 @@ type ServiceCalls struct {
 }
 
 // ControlMeta is the minimal control info pack resolution needs.
-// Callers: outside this repository, in stave-collect.
 type ControlMeta struct {
 	ID       string
 	Severity string
@@ -78,7 +73,6 @@ var severityRank = map[string]int{"critical": 5, "high": 4, "medium": 3, "low": 
 // Resolve returns the sorted, deduplicated set of catalog control IDs this pack
 // selects. Explicit IDs that don't exist in the catalog are dropped (a pack may
 // name controls not yet built); use Missing to surface them.
-// Callers: outside this repository, in stave-collect.
 func (p Pack) Resolve(catalog []ControlMeta) []string {
 	want := map[string]bool{}
 	for _, id := range p.Controls.IDs {
@@ -131,7 +125,6 @@ func matchControls(catalog []ControlMeta, want map[string]bool, patterns []strin
 }
 
 // Missing returns explicitly-listed IDs that are not present in the catalog.
-// Callers: outside this repository, in stave-collect.
 func (p Pack) Missing(catalog []ControlMeta) []string {
 	have := make(map[string]bool, len(catalog))
 	for _, c := range catalog {

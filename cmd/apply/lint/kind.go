@@ -1,8 +1,6 @@
 package lint
 
 import (
-	"fmt"
-
 	"github.com/sufield/stave/internal/cli/ui"
 )
 
@@ -26,5 +24,6 @@ func normalizeKind(raw string) (string, error) {
 	if k, ok := kindAliases[ui.NormalizeToken(raw)]; ok {
 		return k, nil
 	}
-	return "", fmt.Errorf("normalize schema kind: %w", ui.EnumError("--kind", raw, []string{"control", "observation", "finding"}))
+	return "", ui.FixableError(ui.EnumError("--kind", raw, []string{"control", "observation", "finding"}),
+		"Use one of these values, or leave --kind out to let Stave find out.")
 }

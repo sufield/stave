@@ -21,13 +21,11 @@ description: |-
       2. apply      - Run control evaluation and produce findings
       3. diagnose   - Understand unexpected results
 
-    Input Formats:
+    Flags of commands such as apply and lint (type them after the command):
       --controls      Directory with YAML control definitions (ctrl.v1)
       --observations  Directory with JSON observation snapshots (obs.v0.1)
-
-    Output Formats:
-      --format json   Machine-readable JSON on commands that support format selection
-      --format text   Human-readable summary on commands that support format selection
+      --format json   Machine-readable JSON
+      --format text   Human-readable summary
 
     Logging:
       -v              Increase verbosity (INFO level)

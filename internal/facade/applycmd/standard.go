@@ -332,6 +332,12 @@ func renderReport(ctx context.Context, format string, verbose bool, includeAtomi
 				enriched.Result.Scope = &short
 			}
 		}
+		if includeAtomic && !findingsOnly && !indeterminateOnly { // a complete report, for a program to load
+			enriched.Result.EmptyLists = true
+			if enriched.Result.Scope == nil {
+				enriched.Result.Scope = &evaluation.Scope{}
+			}
+		}
 		if findingsOnly {
 			enriched.Result.Omitted.Indeterminate = len(enriched.IndeterminateFindings)
 			enriched.Result.Omitted.UncheckedChains = len(enriched.Result.UncheckedChains)
@@ -413,7 +419,7 @@ func loadAcceptance(path string) (acknowledgment.Acceptance, error) {
 	}
 	acc, err := acknowledgment.Load(path)
 	if err != nil {
-		return acknowledgment.Acceptance{}, fmt.Errorf("loading acceptance file %q: %w", path, err)
+		return acknowledgment.Acceptance{}, err //nolint:wrapcheck // names the file and carries the fix.
 	}
 	return acc, nil
 }

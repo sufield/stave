@@ -1,71 +1,75 @@
 # Exported pkg/stave API. See api_ratchet_test.go: this list can only shrink.
+# "# callers:" names the tools outside this repository that use an export, each by
+# its folder name. Such an export is not dead code, even when nothing here calls it.
+# Update the list when a tool starts or stops using one.
 stave.AbsenceCheck
 stave.Acceptance
 stave.AcknowledgmentConfig
 stave.AcknowledgmentRule
 stave.AggregateCheck
-stave.Apply
+stave.Apply  # callers: bucket-intent, semantic-diff, stave-explorer, stave-hackerone-tests, stave-preflight
 stave.ApplyJSON
-stave.Assessment
+stave.Assessment  # callers: bucket-intent, stave-explorer, stave-grc, stave-hackerone-tests, stave-preflight
 stave.Assessment.ConsolidatedIssues
 stave.Assessment.FailingFindingsByFramework
 stave.Assessment.FindingsBySeverity
 stave.Assessment.FindingsForAsset
 stave.Assessment.FindingsForControl
 stave.Assessment.HasChainFindings
-stave.Assessment.HasFindings
+stave.Assessment.HasFindings  # callers: stave-grc
 stave.Assessment.SingletonIssues
-stave.Assessment.SnapshotID
+stave.Assessment.SnapshotID  # callers: stave-grc
 stave.AssessmentDiff
-stave.Asset
-stave.AssetID
-stave.AssetType
-stave.AttackStage
+stave.Asset  # callers: semantic-diff
+stave.AssetID  # callers: bucket-intent, stave-hackerone-tests
+stave.AssetType  # callers: genassetschemas, remediation, semantic-diff, souffle, stave-author
+stave.AttackStage  # callers: stave-author
 stave.Builtin
-stave.BuiltinControls
+stave.BuiltinControls  # callers: compliance-diff, genassetschemas, proofclass, quarterly, stave-author, triage
 stave.CategoryID
-stave.ChainDefinition
+stave.ChainDefinition  # callers: semantic-diff
 stave.ChainFinding
 stave.ChainID
 stave.ChainMembershipEntry
-stave.Citation
+stave.Citation  # callers: stave-grc
 stave.Classification
 stave.Clock
 stave.CloudIdentity
-stave.CompiledPredicate
-stave.CompositeGapReport
-stave.Config
-stave.ControlDefinition
-stave.ControlID
-stave.ControlRepository
+stave.CompiledPredicate  # callers: semantic-diff
+stave.CompositeGapReport  # callers: stave-grc
+stave.Config  # callers: bucket-intent, semantic-diff, stave-explorer, stave-hackerone-tests, stave-preflight
+stave.ControlDefinition  # callers: compliance-diff, genassetschemas, proofclass, quarterly, semantic-diff, stave-author, triage
+stave.ControlID  # callers: compliance-diff, genassetschemas, remediation, semantic-diff, souffle, stave-author, validate-universals
+stave.ControlRepository  # callers: stave-author
 stave.ControlSchemaVersion
 stave.CoveragePosture
 stave.DeltaPath
 stave.DiffAssessments
 stave.DomainCoverage
 stave.ErrFailingTests
-stave.ErrInvalidInput
+stave.ErrInvalidInput  # callers: remediation, stave-author, stave-collect, stave-forge, stave-grc, stave-reason
 stave.ErrNoControls
 stave.ErrNoSnapshots
 stave.ErrOutputContract
 stave.ErrSchemaValidation
-stave.EvidencePackage
-stave.EvidenceRecord
-stave.EvidenceVerdict
+stave.EvidencePackage  # callers: stave-grc
+stave.EvidenceRecord  # callers: stave-grc
+stave.EvidenceVerdict  # callers: stave-grc
 stave.ExceptionConfig
+stave.ExemptedAsset
 stave.ExemptionConfig
 stave.ExemptionRule
 stave.ExtractFacts
 stave.Fact
 stave.FieldPath
-stave.Finding
+stave.Finding  # callers: bucket-intent, stave-explorer, stave-hackerone-tests, stave-preflight
 stave.Finding.Frameworks
 stave.Finding.HasTemporalEvidence
 stave.Finding.IsSuppressed
 stave.FindingID
-stave.FixableError
-stave.FrameworkProfile
-stave.GapImpactSummary
+stave.FixableError  # callers: stave-author, stave-forge
+stave.FrameworkProfile  # callers: stave-grc
+stave.GapImpactSummary  # callers: stave-grc
 stave.Gate
 stave.GateConfig
 stave.GateFailOnAnyViolation
@@ -82,32 +86,31 @@ stave.KindNumber
 stave.KindString
 stave.LoadAcceptance
 stave.LoadAssessment
-stave.LoadSnapshots
+stave.LoadSnapshots  # callers: stave-author
 stave.MatchedClause
-stave.ObservationProperty
+stave.ObservationProperty  # callers: stave-grc
 stave.ObservationSchemaVersion
-stave.OpAnyIdentityMatch
 stave.OpAnyInField
-stave.OpAnyMatch
+stave.OpAnyMatch  # callers: semantic-diff
 stave.OpContains
-stave.OpEq
-stave.OpGt
-stave.OpGte
+stave.OpEq  # callers: semantic-diff
+stave.OpGt  # callers: semantic-diff
+stave.OpGte  # callers: semantic-diff
 stave.OpIn
 stave.OpListEmpty
-stave.OpLt
-stave.OpLte
-stave.OpMissing
-stave.OpNe
+stave.OpLt  # callers: semantic-diff
+stave.OpLte  # callers: semantic-diff
+stave.OpMissing  # callers: semantic-diff
+stave.OpNe  # callers: semantic-diff
 stave.OpNeqField
 stave.OpNotInField
 stave.OpNotSubsetOfField
-stave.OpPresent
-stave.Operand
+stave.OpPresent  # callers: semantic-diff
+stave.Operand  # callers: semantic-diff
 stave.ParameterizedCheck
-stave.PassThreshold
-stave.PredicateRule
-stave.ProfileAssessment
+stave.PassThreshold  # callers: stave-grc
+stave.PredicateRule  # callers: genassetschemas, proofclass, quarterly, semantic-diff, triage
+stave.ProfileAssessment  # callers: stave-grc
 stave.PropertyChange
 stave.Provenance
 stave.Reachability
@@ -118,17 +121,18 @@ stave.ReadinessIndeterminate
 stave.ReadinessOptions
 stave.ReadinessReport
 stave.ReadinessStatus
-stave.ReasoningTrace
+stave.ReasoningTrace  # callers: stave-grc
 stave.Remediation
-stave.RequirementAssessment
+stave.RequirementAssessment  # callers: stave-grc
 stave.RequirementIncomplete
 stave.RequirementMet
 stave.RequirementNotEvaluated
 stave.RequirementNotMet
-stave.RequirementStatus
+stave.RequirementStatus  # callers: stave-grc
 stave.RunInfo
 stave.Sanitizer
-stave.ScopeTag
+stave.Scope
+stave.ScopeTag  # callers: compliance-diff, triage
 stave.Severity
 stave.SeverityChange
 stave.SeverityCritical
@@ -136,9 +140,9 @@ stave.SeverityHigh
 stave.SeverityInfo
 stave.SeverityLow
 stave.SeverityMedium
-stave.SharedGap
+stave.SharedGap  # callers: stave-grc
 stave.SilentRiskControl
-stave.StateAssertion
+stave.StateAssertion  # callers: bucket-intent
 stave.Status
 stave.StatusAtRisk
 stave.StatusCompliant
@@ -147,13 +151,16 @@ stave.StatusNonCompliant
 stave.Suppression
 stave.ThresholdAll
 stave.ThresholdAny
-stave.ThresholdMode
+stave.ThresholdItem
+stave.ThresholdMode  # callers: stave-grc
 stave.ThresholdPercent
 stave.Tracer
 stave.UncheckedChain
 stave.UnevaluatedAsset
-stave.UniqueGap
-stave.UnsafePredicate
+stave.UniqueGap  # callers: stave-grc
+stave.UnlistedKind
+stave.UnreadPolicy
+stave.UnsafePredicate  # callers: genassetschemas, lean-celtype-bridge, proofclass, quarterly, semantic-diff, triage
 stave.UnseenAsset
 stave.Validate
 stave.ValidateConfig
@@ -168,24 +175,24 @@ stave.VerdictFail
 stave.VerdictIncomplete
 stave.VerdictNotApplicable
 stave.VerdictPass
-stave/pack.ControlMeta
+stave/pack.ControlMeta  # callers: stave-collect
 stave/pack.ControlsByService
-stave/pack.Load
-stave/pack.LoadAll
-stave/pack.MergeRequirements
+stave/pack.Load  # callers: stave-collect
+stave/pack.LoadAll  # callers: stave-collect
+stave/pack.MergeRequirements  # callers: stave-collect
 stave/pack.Names
-stave/pack.Pack
-stave/pack.Pack.Missing
-stave/pack.Pack.Resolve
-stave/pack.Requirements
-stave/pack.Requirements.HasAPICalls
-stave/pack.Requirements.HasObservationSignals
+stave/pack.Pack  # callers: stave-collect
+stave/pack.Pack.Missing  # callers: stave-collect
+stave/pack.Pack.Resolve  # callers: stave-collect
+stave/pack.Requirements  # callers: stave-collect
+stave/pack.Requirements.HasAPICalls  # callers: stave-collect
+stave/pack.Requirements.HasObservationSignals  # callers: stave-collect
 stave/pack.Selector
 stave/pack.ServiceCalls
 stave/pack.ServiceControl
 stave/pack.ServiceForControlID
-stave/pack.ServicesForPack
-stave/pack.SynthesizePolicy
+stave/pack.ServicesForPack  # callers: stave-collect
+stave/pack.SynthesizePolicy  # callers: stave-collect
 stave/status.FormatText
 stave/status.Inspector
 stave/status.Inspector.Inspect

@@ -309,8 +309,6 @@ var pathOverrides = map[string]string{ //nolint:gosec // property labels, not cr
 	"identity.analyzer.access_analyzer_enabled":                    "IAM Access Analyzer",
 	"identity.analyzer.unused_access_monitoring":                   "unused access monitoring",
 	"identity.boundary.permissions_boundary_set":                   "permissions boundary",
-	"identity.crosscloud.admin_access":                             "cross-cloud admin access",
-	"identity.crosscloud.mfa_enforced":                             "cross-cloud MFA",
 	"identity.cross_env.production_access_from_dev":                "cross-environment production access",
 	"identity.cross_env.path_exists":                               "cross-environment access path",
 	"identity.hardware_mfa.enabled":                                "hardware MFA token",

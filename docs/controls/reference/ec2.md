@@ -1412,7 +1412,7 @@ EC2 instances booted in UEFI mode must enable Secure Boot. Secure Boot creates a
 - **Domain:** exposure
 - **Compliance:** nist_800_53_r5: AC-17; owasp_subtractive: S03; soc2: CC6.1; subtractive_tier: deletion;
 
-EC2 Serial Console access must be disabled at the account level unless explicitly needed for emergency debugging. Serial console provides direct TTY access to EC2 instances, bypassing SSH, security groups, NACLs, and all network-layer controls. An attacker with ec2-instance-connect:SendSerialConsoleSSHPublicKey permission and instance-level access can use serial console to interact with the instance OS outside the network path that monitoring tools observe. This gap was discovered through cross-cloud transposition — GCP has serial port access, and AWS offers the same capability via EnableSerialConsoleAccess. Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
+EC2 Serial Console access must be disabled at the account level unless explicitly needed for emergency debugging. Serial console provides direct TTY access to EC2 instances, bypassing SSH, security groups, NACLs, and all network-layer controls. An attacker with ec2-instance-connect:SendSerialConsoleSSHPublicKey permission and instance-level access can use serial console to interact with the instance OS outside the network path that monitoring tools observe. AWS turns it on with EnableSerialConsoleAccess. Account-level toggle — same pattern as CTL.EC2.EBS.DEFAULT.001.
 
 **Remediation:** Disable serial console access: aws ec2 disable-serial-console-access. If serial console is needed for emergency debugging, enable it temporarily and disable after use. Use IAM policies to restrict ec2-instance-connect:SendSerialConsoleSSHPublicKey to break-glass roles only.
 

@@ -329,14 +329,11 @@ func collectRuleRefs(rule *policy.PredicateRule, refs []fieldRef) []fieldRef {
 		refs = collectRuleRefs(&rule.All[i], refs)
 	}
 
-	// any_match / any_identity_match nest a sub-predicate in Value.
+	// any_match nests a sub-predicate in Value.
 	// Without recursing into it, fields inside the nested predicate
 	// are invisible to coverage analysis.
-	if rule.Op == predicate.OpAnyMatch || rule.Op == predicate.OpAnyIdentityMatch {
+	if rule.Op == predicate.OpAnyMatch {
 		parent := rule.Field.String()
-		if parent == "" && rule.Op == predicate.OpAnyIdentityMatch {
-			parent = "identities"
-		}
 		if parent != "" {
 			refs = append(refs, fieldRef{path: parent, silentRisk: true})
 			refs = collectNestedValueRefs(parent, rule.Value.Raw(), refs)

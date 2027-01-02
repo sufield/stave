@@ -75,6 +75,9 @@ cover. So "not seen" means only that: nobody has seen a fix.
   under `remediated` or `resolved`. They end with exit 5, unless something is
   new (exit 3). For evaluation files, `--fail-on-new=false` only reports and
   ends with 0.
+- `stave ci gate --policy fail_on_new_violation` doesn't pass either. It says how
+  many baseline findings weren't seen and ends with exit 5. A chain of the baseline
+  that is undecided, for any reason, also gives exit 5.
 
 A chain can also stop firing because its resources no longer have the field that
 links them, such as `account_id`. While its controls still fail, that isn't a

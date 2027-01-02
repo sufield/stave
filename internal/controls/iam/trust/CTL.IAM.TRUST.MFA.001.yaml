@@ -8,8 +8,8 @@ description: >
   ExternalId) but none require MFA. A compromised access key in the
   trusted account can assume the role without a second factor —
   network or time constraints alone do not substitute for
-  authentication strength. This is the AWS equivalent of Azure
-  Conditional Access scoped to named apps but missing ROPC: the
+  authentication strength. This is the AWS equivalent of Microsoft
+  Entra Conditional Access scoped to named apps but missing ROPC: the
   enforcement exists on some paths but not the one the attacker uses.
 domain: identity
 severity: high

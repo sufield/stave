@@ -18,9 +18,9 @@ func TestVendorIndex_UnmatchedVendorReturnsEmpty(t *testing.T) {
 	}
 	idx := buildControlVendorIndex(controls)
 
-	got := idx.controlsFor(kernel.Vendor("azure"), controls)
+	got := idx.controlsFor(kernel.Vendor("m365"), controls)
 	if len(got) != 0 {
-		t.Errorf("controlsFor(azure) = %d controls, want 0 (catalog has only AWS-tagged controls)", len(got))
+		t.Errorf("controlsFor(m365) = %d controls, want 0 (catalog has only AWS-tagged controls)", len(got))
 	}
 }
 
@@ -33,9 +33,9 @@ func TestVendorIndex_UniversalControlsAlwaysApply(t *testing.T) {
 	}
 	idx := buildControlVendorIndex(controls)
 
-	got := idx.controlsFor(kernel.Vendor("azure"), controls)
+	got := idx.controlsFor(kernel.Vendor("m365"), controls)
 	if len(got) != 1 || got[0].ID != "CTL.UNIVERSAL" {
-		t.Errorf("controlsFor(azure) = %v, want [CTL.UNIVERSAL]", got)
+		t.Errorf("controlsFor(m365) = %v, want [CTL.UNIVERSAL]", got)
 	}
 }
 
@@ -44,7 +44,7 @@ func TestVendorIndex_UniversalControlsAlwaysApply(t *testing.T) {
 func TestVendorIndex_MatchingVendorReturnsScopedControls(t *testing.T) {
 	controls := []policy.ControlDefinition{
 		{ID: "CTL.AWS.A", ScopeTags: []kernel.ScopeTag{"aws"}},
-		{ID: "CTL.GCP.A", ScopeTags: []kernel.ScopeTag{"gcp"}},
+		{ID: "CTL.M365.A", ScopeTags: []kernel.ScopeTag{"m365"}},
 	}
 	idx := buildControlVendorIndex(controls)
 

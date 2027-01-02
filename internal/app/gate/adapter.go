@@ -10,6 +10,7 @@ import (
 	"github.com/sufield/stave/internal/core/evaluation"
 	"github.com/sufield/stave/internal/core/kernel"
 	"github.com/sufield/stave/internal/core/report"
+	"github.com/sufield/stave/internal/core/reporting"
 )
 
 // EvaluationLoaderFunc loads a safety envelope evaluation from a path.
@@ -130,14 +131,14 @@ func NewBaselineComparer(
 func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath, baselinePath string) (BaselineCounts, error) {
 	eval, err := b.loadEvaluation(ctx, evalPath)
 	if err != nil {
-		return BaselineCounts{}, fmt.Errorf("loading evaluation: %w", err)
+		return BaselineCounts{}, err
 	}
 	if err = eval.RequireAllResults(); err != nil {
 		return BaselineCounts{}, fmt.Errorf("%s: %w: %w", evalPath, err, appcontracts.ErrInvalidInput)
 	}
 	base, err := b.loadBaseline(ctx, baselinePath, kernel.KindBaseline)
 	if err != nil {
-		return BaselineCounts{}, fmt.Errorf("loading baseline: %w", err)
+		return BaselineCounts{}, err
 	}
 	renamed := eval.RenamedChains()
 	for i := range base.Findings {
@@ -153,12 +154,15 @@ func (b *BaselineComparer) CompareAgainstBaseline(ctx context.Context, evalPath,
 			newCompound++
 		}
 	}
+	notSeen, undecidedChains := reporting.Unproven(eval, base)
 	records := base.RecordsCompoundFindings || slices.ContainsFunc(base.Findings, evaluation.BaselineEntry.IsCompound)
 	return BaselineCounts{
-		Current:     len(bc.Current),
-		New:         len(bc.Comparison.New),
-		Unevaluated: len(eval.UnevaluatedAssets),
-		Note:        evaluation.OldBaselineNote(records, newCompound),
-		NotChecked:  eval.NotChecked(),
+		Current:         len(bc.Current),
+		New:             len(bc.Comparison.New),
+		NotSeen:         notSeen,
+		UndecidedChains: undecidedChains,
+		Unevaluated:     len(eval.UnevaluatedAssets),
+		Note:            evaluation.OldBaselineNote(records, newCompound),
+		NotChecked:      eval.NotChecked(),
 	}, nil
 }
