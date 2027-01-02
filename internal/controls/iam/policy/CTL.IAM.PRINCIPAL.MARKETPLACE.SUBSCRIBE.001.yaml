@@ -98,8 +98,8 @@ tests:
           kind: user
           marketplace:
             can_subscribe: false
-  - name: "user with absent field passes (not-evaluable)"
-    verdict: PASS
+  - name: "user with no marketplace data is undecided"
+    verdict: INCONCLUSIVE
     asset:
       asset_id: "arn:aws:iam::111122223333:user/legacy"
       asset_type: aws_iam_user

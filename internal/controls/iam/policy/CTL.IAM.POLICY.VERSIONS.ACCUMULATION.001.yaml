@@ -84,8 +84,8 @@ tests:
           kind: user
           policy:
             version_count: 1
-  - name: "user without version_count passes (absent field)"
-    verdict: PASS
+  - name: "user with no version_count is undecided"
+    verdict: INCONCLUSIVE
     asset:
       asset_id: "arn:aws:iam::111122223333:user/alice"
       asset_type: aws_iam_user
